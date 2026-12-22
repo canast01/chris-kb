@@ -1,131 +1,108 @@
 ---
 tags:
   - networking
-description: "SNMP polling is the process of an NMS periodically querying devices to collect metrics."
+description: "SNMP polling: read values with snmpget and snmpwalk, useful OIDs for ports, CPU and memory, 64-bit counters, and sensible intervals."
 ---
 # SNMP Polling
 
 <div class="kb-summary">
-SNMP polling is the process of an NMS periodically querying devices to collect metrics.
+The monitoring system asks each device at a fixed interval. Use 64-bit counters for network ports, because the old 32-bit ones overflow within seconds on fast ports.
+
+*Applies to: SNMP v2c and v3 · Net-SNMP tools*
 </div>
 
-Unlike traps, polling is initiated by the manager on a schedule.
-
 ```d2
-direction: down
+shape: sequence_diagram
 
-poll_operations: "Poll Operations" {shape: rectangle}
-common_cli_polling_commands: "Common CLI Polling Commands" {shape: rectangle}
-common_oids_for_polling: "Common OIDs for Polling" {shape: rectangle}
-polling_intervals: "Polling Intervals" {shape: rectangle}
-zabbix_snmp_polling_config: "Zabbix SNMP Polling Config" {shape: rectangle}
-prometheus_snmp_exporter: "Prometheus + SNMP Exporter" {shape: rectangle}
+m: "Monitoring system"
+d: "Switch"
 
-poll_operations -> common_cli_polling_commands: uses
-common_cli_polling_commands -> common_oids_for_polling: uses
-common_oids_for_polling -> polling_intervals: uses
-polling_intervals -> zabbix_snmp_polling_config: uses
-zabbix_snmp_polling_config -> prometheus_snmp_exporter: uses
+m -> d: "10:00  Bytes on port 1?"
+d -> m: "1,000,000,000"
+m -> d: "10:01  Bytes on port 1?"
+d -> m: "1,750,000,000"
+m -> m: "750 MB in 60 s = 100 Mbit/s"
 ```
 
-## Poll Operations
+## Commands
 
-| Operation | Version | Description |
-|---|---|---|
-| `GET` | v1, v2c, v3 | Retrieve a single OID value |
-| `GETNEXT` | v1, v2c, v3 | Retrieve next OID in MIB tree |
-| `GETBULK` | v2c, v3 | Retrieve multiple OIDs in one request (efficient for tables) |
-| `SET` | v1, v2c, v3 | Write a value to a device (requires RW community) |
-
-## Common CLI Polling Commands
+The examples use the settings from [`~/.snmp/snmp.conf`](../snmpv3/index.md#test). For version 2c, add `-v2c -c "$COMMUNITY"`.
 
 ```bash
-# Single OID — system description
-snmpget -v2c -c <community> <device-ip> sysDescr.0
+# One value
+snmpget 10.0.0.1 1.3.6.1.2.1.1.3.0
 
-# Walk a MIB subtree
-snmpwalk -v2c -c <community> <device-ip> system
-snmpwalk -v2c -c <community> <device-ip> interfaces
-snmpwalk -v2c -c <community> <device-ip> ifTable
+# Everything below a number
+snmpwalk 10.0.0.1 1.3.6.1.2.1.1
 
-# Bulk walk (faster for large MIBs)
-snmpbulkwalk -v2c -c <community> -Cn0 -Cr25 <device-ip> ifTable
+# Large tables, faster
+snmpbulkwalk 10.0.0.1 1.3.6.1.2.1.31.1.1
 
-# Translate OID to human-readable name
-snmptranslate -On .1.3.6.1.2.1.1.1.0        # numeric → name
-snmptranslate .1.3.6.1.2.1.1.1.0            # OID info
-snmptranslate -Td sysDescr                  # detailed MIB info
+# Name from number, number from name (needs the MIB files)
+snmptranslate 1.3.6.1.2.1.1.3.0
+snmptranslate -On SNMPv2-MIB::sysUpTime.0
 ```
 
-## Common OIDs for Polling
+!!! warning "Don't walk the whole device"
+    `snmpwalk` without a number reads thousands of values. On a small switch or a busy router, that can use the CPU for minutes. Always give the part that you need.
 
-| OID | Name | Metric |
+## Useful values
+
+| OID | Name | Value |
 |---|---|---|
-| `1.3.6.1.2.1.1.1.0` | sysDescr | Device description |
-| `1.3.6.1.2.1.1.3.0` | sysUpTime | Uptime (hundredths of a second) |
-| `1.3.6.1.2.1.1.5.0` | sysName | Device hostname |
-| `1.3.6.1.2.1.2.1.0` | ifNumber | Number of interfaces |
-| `1.3.6.1.2.1.2.2.1.10` | ifInOctets | Interface inbound bytes (counter) |
-| `1.3.6.1.2.1.2.2.1.16` | ifOutOctets | Interface outbound bytes (counter) |
-| `1.3.6.1.2.1.2.2.1.8` | ifOperStatus | Interface operational status (1=up, 2=down) |
-| `1.3.6.1.4.1.9.9.109.1.1.1.1.3` | Cisco CPU utilisation | CPU % (Cisco) |
-| `1.3.6.1.4.1.2021.10.1.3.1` | UCD-SNMP 1-min load | CPU load (Linux) |
-| `1.3.6.1.4.1.2021.4.6.0` | memAvailReal | Available memory (Linux) |
+| `1.3.6.1.2.1.1.1.0` | sysDescr | Model and version |
+| `1.3.6.1.2.1.1.3.0` | sysUpTime | Time since the SNMP service started, in 1/100 seconds |
+| `1.3.6.1.2.1.1.5.0` | sysName | Name |
+| `1.3.6.1.2.1.2.2.1.7` | ifAdminStatus | Port is turned on: 1 yes, 2 no |
+| `1.3.6.1.2.1.2.2.1.8` | ifOperStatus | Port has a link: 1 yes, 2 no |
+| `1.3.6.1.2.1.2.2.1.14` | ifInErrors | Damaged packets received |
+| `1.3.6.1.2.1.31.1.1.1.1` | ifName | Port name |
+| `1.3.6.1.2.1.31.1.1.1.6` | ifHCInOctets | Bytes received, 64 bits |
+| `1.3.6.1.2.1.31.1.1.1.10` | ifHCOutOctets | Bytes sent, 64 bits |
+| `1.3.6.1.2.1.31.1.1.1.15` | ifHighSpeed | Speed in Mbit/s |
+| `1.3.6.1.2.1.25.3.3.1.2` | hrProcessorLoad | CPU load per core in percent (servers) |
+| `1.3.6.1.4.1.9.9.109.1.1.1.1.7` | cpmCPUTotal1minRev | CPU load over 1 minute (Cisco) |
 
-## Polling Intervals
+An alarm for a port should need both: turned **on** (`ifAdminStatus` 1) and **no** link (`ifOperStatus` 2). Otherwise, every unused port gives an alarm.
 
-| Data type | Recommended interval | Why |
-|---|---|---|
-| Interface counters | 60–300s | Counters roll fast on 10/100G links |
-| CPU/memory | 60–120s | Trend useful; sub-minute polling creates load |
-| Interface status (up/down) | 30–60s | Quick detection of link events |
-| Environmental (temp, PSU) | 300s | Changes slowly |
-| Uptime | 300–600s | Only for reboot detection |
+## Why 64 bits?
 
-## Zabbix SNMP Polling Config
+A 32-bit counter starts again at 0 after about 4.3 billion bytes.
 
-```yaml
-# Zabbix item config (SNMP interface)
-Type: SNMP agent
-Key: ifOperStatus[{#SNMPINDEX}]
-SNMP OID: .1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
-Update interval: 60s
+| Port at full load | 32 bits overflow after |
+|---|---|
+| 100 Mbit/s | 5.7 minutes |
+| 1 Gbit/s | 34 seconds |
+| 10 Gbit/s | 3.4 seconds |
+
+If it overflows more than once between two questions, the result is wrong and nobody notices. So don't use `ifInOctets` and `ifOutOctets`.
+
+## How often?
+
+| Values | Interval |
+|---|---|
+| Port state and counters | 1 minute, or 5 minutes for many devices |
+| CPU and memory | 1 minute |
+| Temperature, power supplies, fans | 5 minutes |
+| Model, serial number, port names | Once a day |
+
+If answers are missing, first ask for less: only the ports and values that you use. Then make the interval longer.
+
+## Port numbers can change
+
+The last part of the number is the index of the port (`ifIndex`). After a restart or a new module, the same port can have another index on some devices. Let your monitoring use the port **name** (`ifName`), or keep the index fixed:
+
+```text
+! Cisco IOS XE
+snmp-server ifindex persist
 ```
 
-## Prometheus + SNMP Exporter
+## Sources
 
-```yaml
-# snmp_exporter/snmp.yml — generator config snippet
-modules:
-  cisco_ios:
-    walk:
-      - 1.3.6.1.2.1.2.2          # interfaces
-      - 1.3.6.1.2.1.31.1.1       # ifXTable
-    metrics:
-      - name: ifOperStatus
-        oid:  1.3.6.1.2.1.2.2.1.8
-        type: gauge
+- [RFC 2863: The Interfaces Group MIB](https://www.rfc-editor.org/rfc/rfc2863)
+- [Net-SNMP: snmpwalk](http://www.net-snmp.org/docs/man/snmpwalk.html)
 
-# prometheus.yml scrape config
-scrape_configs:
-  - job_name: snmp
-    static_configs:
-      - targets: [<device-ip>]
-    metrics_path: /snmp
-    params:
-      module: [cisco_ios]
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - target_label: __address__
-        replacement: <snmp-exporter-host>:9116
-```
+## See also
 
-## Common Issues
-
-| Symptom | Cause | Check |
-|---|---|---|
-| `Timeout: No Response` | Community wrong or UDP 161 blocked | `snmpget` manually; `tcpdump` on device |
-| Counter resets | Interface or device reboot | Normal — NMS should handle counter wraps |
-| Slow poll / timeouts | Device CPU overloaded by SNMP | Increase poll interval; use GETBULK |
-| OID not found | MIB not supported by device | Check with `snmpwalk`; use vendor MIB file |
+- [SNMPv3](../snmpv3/index.md)
+- [Monitoring](../monitoring/index.md)

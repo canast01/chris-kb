@@ -1,116 +1,77 @@
 ---
+title: TLS
 tags:
   - networking
-description: "TLS reference — certificate chain validation, cipher suites, SNI, mTLS, OCSP/CRL revocation, and common TLS failure diagnosis."
+description: "TLS explained: how a secure connection starts, which versions to allow, server settings for nginx, Apache and HAProxy, and the first commands."
 ---
+
 # TLS
 
 <div class="kb-summary">
-TLS reference — certificate chain validation, cipher suites, SNI, mTLS, OCSP/CRL revocation, and common TLS failure diagnosis.
+TLS encrypts a connection and proves that you've reached the right server. Allow versions 1.2 and 1.3, send the complete certificate chain, and renew certificates automatically.
+
+*Applies to: TLS 1.2 and 1.3 · OpenSSL 3 · nginx · Apache 2.4 · HAProxy*
 </div>
 
-```xml
+```d2
+shape: sequence_diagram
 
-<div class="kb-grid kb-grid-1">
+c: "Client"
+s: "Server"
 
-<a class="kb-card" href="certificates/">
-  <strong>Certificates</strong>
-  <span>Certificates notes, checks, commands, and references.</span>
-</a>
+c -> s: "Hello, I want www.example.com (SNI). I can do these versions and ciphers"
+s -> c: "TLS 1.3, this cipher"
+s -> c: "My certificate and the intermediate"
+c -> c: "Name right? Date right? Do I trust the CA?"
+c -> s: "Finished"
+c -> s: "Encrypted data" {style.bold: true}
+s -> c: "Encrypted data" {style.bold: true}
+```
 
-<a class="kb-card" href="chains/">
-  <strong>Chains</strong>
-  <span>Chains notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="expiration/">
-  <strong>Expiration</strong>
-  <span>Expiration notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="validation/"><strong>Validation</strong><span>Certificate chain validation, handshake verification, and openssl testing.</span></a>
-<a class="kb-card" href="ciphers/"><strong>Cipher Suites</strong><span>TLS 1.2/1.3 cipher suite reference, weak cipher identification, and remediation.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>TLS handshake failures, certificate errors, and SNI troubleshooting.</span></a>
-
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="certificates/"><strong>Certificates</strong><span>Contents, requests, formats and key sizes.</span></a>
+<a class="kb-card" href="chains/"><strong>Chains</strong><span>From the server to a trusted root.</span></a>
+<a class="kb-card" href="expiration/"><strong>Expiration</strong><span>The new short lifetimes, alarms, renewal.</span></a>
+<a class="kb-card" href="ciphers/"><strong>Cipher suites</strong><span>What to allow, and server settings.</span></a>
+<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check a server or a certificate file.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Find the reason for a failed connection.</span></a>
 </div>
 
-## Protocol Versions
+## Versions
 
-| Version | Status | Notes |
-|---|---|---|
-| SSLv3 | Prohibited | POODLE vulnerability — disable everywhere |
-| TLS 1.0 | Deprecated | PCI-DSS non-compliant after June 2018 |
-| TLS 1.1 | Deprecated | No support in modern browsers |
-| TLS 1.2 | Current minimum | Required for most compliance frameworks |
-| TLS 1.3 | Preferred | Faster handshake; stronger cipher suites |
+| Version | Judgement |
+|---|---|
+| SSL 2 and 3 | Broken. Never |
+| TLS 1.0 and 1.1 | Officially retired in 2021 (RFC 8996). Turn them off |
+| TLS 1.2 | Good with modern ciphers |
+| TLS 1.3 | Best. Faster, and without unsafe options |
 
-## Certificate and Handshake Inspection
+## What TLS doesn't do
 
-```
+- It doesn't say that a website is **honest**, only that it belongs to the name in the address.
+- It doesn't check **who the user is**. For that, you need a sign-in or a client certificate (mTLS).
+- It ends where it's decrypted. Behind a load balancer, the data is readable unless you encrypt that part too.
 
-```bash
-## Check certificate details for a live service
-echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | \
-  openssl x509 -noout -text | grep -E "Subject:|Issuer:|Not Before:|Not After:|Subject Alternative Name" -A1
-
-## Check expiry only
-echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | \
-  openssl x509 -noout -dates
-
-## Show full TLS handshake (negotiated version + cipher)
-openssl s_client -connect <host>:443 -servername <host> 2>&1 | \
-  grep -E "Protocol|Cipher|Certificate chain|Verify"
-
-## Force specific TLS version (testing)
-openssl s_client -connect <host>:443 -tls1_2
-openssl s_client -connect <host>:443 -tls1_3
-
-## Check certificate chain completeness
-openssl s_client -connect <host>:443 -showcerts 2>/dev/null | grep -E "^---$|subject=|issuer="
-```
+## First commands
 
 ```bash
-## Install testssl.sh for comprehensive audit
-curl -O https://testssl.sh/testssl.sh
-chmod +x testssl.sh
-./testssl.sh <host>:443
+# Version, cipher and result of the check
+openssl s_client -connect www.example.com:443 -servername www.example.com -verify_hostname www.example.com -brief </dev/null
 
-## Quick cipher check with nmap
-nmap --script ssl-enum-ciphers -p 443 <host>
-```
-```nginx
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_prefer_server_ciphers on;
-ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256';
-ssl_session_cache shared:SSL:10m;
-ssl_session_timeout 1d;
-ssl_session_tickets off;
-ssl_stapling on;
-ssl_stapling_verify on;
-
-## HSTS (once TLS is confirmed working)
-add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-```
-```apache
-SSLProtocol -all +TLSv1.2 +TLSv1.3
-SSLCipherSuite ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384
-SSLHonorCipherOrder on
-SSLSessionTickets off
-```
-```bash
-## Check if OCSP stapling is working
-openssl s_client -connect <host>:443 -status -servername <host> 2>/dev/null | \
-  grep -A 10 "OCSP response"
+# Certificate: names, issuer, dates
+openssl s_client -connect www.example.com:443 -servername www.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 ```
 
-```bash
-## Verify a certificate chain (cert.pem + intermediate.pem + root.pem)
-openssl verify -CAfile root.pem -untrusted intermediate.pem cert.pem
+Always give `-servername`. Without it, a server with several websites may show you the wrong certificate.
 
-## Check OCSP status
-openssl ocsp \
-  -issuer intermediate.pem \
-  -cert cert.pem \
-  -url $(openssl x509 -in cert.pem -noout -ocsp_uri) \
-  -resp_text 2>/dev/null | grep "Cert Status"
-```
+## Two changes to know about
+
+- **Shorter lifetimes.** New public certificates are valid for at most 200 days, 100 from March 2027, and 47 from March 2029. See [Expiration](expiration/index.md).
+- **Public certificates are only for servers.** Public CAs are removing the use as a client certificate. Let's Encrypt already did in 2026. For mTLS, use your own CA.
+
+## Sources
+
+- [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [RFC 8996: TLS 1.0 and 1.1 are retired](https://www.rfc-editor.org/rfc/rfc8996)
+- [Let's Encrypt: End of client certificates](https://letsencrypt.org/2025/05/14/ending-tls-client-authentication/)

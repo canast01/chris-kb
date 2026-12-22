@@ -1,109 +1,120 @@
 ---
 tags:
   - networking
+description: "SMB sessions on Windows: who is connected, open files, closing them safely, signing, encryption, version 1, and several network paths."
 ---
-# SMB — Sessions
+# SMB Sessions
+
+<div class="kb-summary">
+See who is connected, with which version, and which files are open. Only close a file or a session after you've asked the user, because unsaved work is lost.
+
+*Applies to: Windows Server 2019 to 2025 · Windows 10 and 11*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-listing_and_managing_sessions: "Listing and Managing Sessions" {shape: rectangle}
-list_all_active_smb_sessions: "List all active SMB sessions" {shape: rectangle}
-show_session_details_including_clien: "Show session details including client IP and username" {shape: rectangle}
-close_a_specific_session_by_id: "Close a specific session by ID" {shape: rectangle}
-close_all_sessions_from_a_specific_c: "Close all sessions from a specific client" {shape: rectangle}
-list_all_active_sessions_legacy: "List all active sessions (legacy)" {shape: rectangle}
+c: "Connection\nclient and server, version"
+s: "Session\none signed-in user"
+t: "Share\nopened in the session"
+f: "Open files\nand locks"
 
-listing_and_managing_sessions -> list_all_active_smb_sessions: uses
-list_all_active_smb_sessions -> show_session_details_including_clien: uses
-show_session_details_including_clien -> close_a_specific_session_by_id: uses
-close_a_specific_session_by_id -> close_all_sessions_from_a_specific_c: uses
-close_all_sessions_from_a_specific_c -> list_all_active_sessions_legacy: uses
+c -> s -> t -> f
 ```
 
-## Overview
-
-An SMB session is established after a client authenticates to a server. Sessions can be inspected, disconnected, and constrained via PowerShell and legacy tools. Understanding active sessions is essential for access audits, capacity planning, and incident response.
-
-| Command | Purpose |
-|---|---|
-| `Get-SmbSession` | List active SMB sessions (PowerShell) |
-| `net session` | List or disconnect sessions (legacy) |
-| `Get-SmbConnection` | List outbound SMB connections from this host |
-| `Get-SmbServerConfiguration` | View SMB signing and version settings |
-
-## Listing and Managing Sessions
+## Who is connected?
 
 ```powershell
-## List all active SMB sessions
-Get-SmbSession
+# On the server
+Get-SmbSession | Select-Object ClientComputerName, ClientUserName, Dialect, NumOpens, SecondsIdle
+Get-SmbOpenFile | Select-Object FileId, ClientUserName, ClientComputerName, Path
 
-## Show session details including client IP and username
-Get-SmbSession | Select-Object SessionId, ClientComputerName, ClientUserName, NumOpens, SecondsExists
-
-## Close a specific session by ID
-Close-SmbSession -SessionId 17179869218 -Force
-
-## Close all sessions from a specific client
-Get-SmbSession | Where-Object { $_.ClientComputerName -eq "192.168.1.55" } |
-    Close-SmbSession -Force
+# On the client
+Get-SmbConnection | Select-Object ServerName, ShareName, Dialect, Signed, Encrypted
 ```
-```bash
-## List all active sessions (legacy)
-net session
 
-## Disconnect a specific session
-net session \\192.168.1.55 /DELETE
+On Linux with Samba, use `sudo smbstatus`.
 
-## Disconnect all sessions
-net session /DELETE
-```
+## A file is locked
+
 ```powershell
-## Check current server signing settings
-Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature
+# 1. Who has it open?
+Get-SmbOpenFile | Where-Object Path -like "*budget.xlsx" | Select-Object FileId, ClientUserName, ClientComputerName, Path
 
-## Require signing on the server (clients without signing cannot connect)
-Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
-
-## Check client signing settings
-Get-SmbClientConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature
-
-## Require signing on the client side
-Set-SmbClientConfiguration -RequireSecuritySignature $true -Force
+# 2. Ask the user to close it. Only if that isn't possible:
+Close-SmbOpenFile -FileId <id>
 ```
+
+!!! danger "Closing loses unsaved work"
+    The program on the client doesn't notice that the file is closed. Unsaved changes are lost, and database files can be damaged. Never run `net session /delete` without a computer name: it disconnects **everybody**.
+
+An idle session is closed by itself after 15 minutes without open files. That isn't an error, and Windows connects again as soon as the user needs it.
+
+## Signing
+
+Signing makes sure that nobody changes the data on the way or passes on a sign-in.
+
 ```powershell
-## Check which SMB versions are enabled on the server
-Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol, EnableSMB2Protocol
+Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EncryptData, RejectUnencryptedAccess
+Get-SmbClientConfiguration | Select-Object RequireSecuritySignature
 
-## Disable SMB1 (do not re-enable unless required for legacy devices)
-Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
-
-## Enable SMB2/3
-Set-SmbServerConfiguration -EnableSMB2Protocol $true -Force
-
-## Check active dialect of an established session
-Get-SmbSession | Select-Object ClientComputerName, Dialect
+# Require it
+Set-SmbServerConfiguration -RequireSecuritySignature $true
+Set-SmbClientConfiguration -RequireSecuritySignature $true
 ```
+
+For many computers, use the Group Policy **Microsoft network server** and **client: Digitally sign communications (always)**. From version 2 on, only "always" matters. The setting `EnableSecuritySignature` has no effect there.
+
+If a device can't sign, update it or turn on signing there. Turning the requirement off opens your Windows systems to attacks for all connections.
+
+## Encryption
+
 ```powershell
-## View current idle timeout settings (AutoDisconnectTimeout in minutes, 0 = never)
-Get-SmbServerConfiguration | Select-Object AutoDisconnectTimeout
-
-## Set idle session timeout to 15 minutes
-Set-SmbServerConfiguration -AutoDisconnectTimeout 15 -Force
-
-## View maximum connections (0 = unlimited for domain editions)
-Get-SmbShare -Name "Finance" | Select-Object ConcurrentUserLimit
-
-## Set per-share connection limit
-Set-SmbShare -Name "Finance" -ConcurrentUserLimit 100 -Force
+Set-SmbShare -Name Finance -EncryptData $true             # one share
+Set-SmbServerConfiguration -EncryptData $true             # the whole server
 ```
+
+Clients that only know version 2 can't connect then. An encrypted connection doesn't need signing as well.
+
+## Version 1
+
 ```powershell
-## List all open files across all shares
-Get-SmbOpenFile | Select-Object FileId, SessionId, ShareRelativePath, ClientComputerName
+# Is it still there?
+Get-WindowsFeature FS-SMB1                                  # server
+Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol  # client
 
-## Close a specific open file (use when a locked file blocks access)
-Close-SmbOpenFile -FileId 4503599627432131 -Force
+# Who still uses it? Record this for some weeks
+Set-SmbServerConfiguration -AuditSmb1Access $true
+Get-WinEvent -LogName Microsoft-Windows-SMBServer/Audit -MaxEvents 50 | Select-Object TimeCreated, Message
 
-## Find open files by share path
-Get-SmbOpenFile | Where-Object { $_.ShareRelativePath -like "*Finance*" }
+# Then remove it (needs a restart)
+Uninstall-WindowsFeature FS-SMB1
 ```
+
+If an old scanner or device needs version 1, don't bring it back on the file server. Let the device send by e-mail or SFTP, or replace it.
+
+## Several network paths
+
+With **multichannel**, SMB uses several network cards by itself. You don't have to set anything up.
+
+```powershell
+Get-SmbMultichannelConnection
+Get-NetAdapterRss | Select-Object Name, Enabled
+```
+
+If the client uses a slow network too, allow only the right cards:
+
+```powershell
+New-SmbMultichannelConstraint -ServerName fs01 -InterfaceAlias "Storage1","Storage2"
+```
+
+## Sources
+
+- [Microsoft: Control SMB signing](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing)
+- [Microsoft: SMB security and encryption](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security)
+- [Microsoft: Detect and disable SMBv1](https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3)
+
+## See also
+
+- [SMB Troubleshooting](../troubleshooting/index.md)
+- [Shares](../shares/index.md)

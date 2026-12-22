@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Protocols section rewritten
+
+- All 73 [protocol](networking/protocols/index.md) pages are new: DNS, DHCP, NTP, TLS, LDAP, SMB, NFS, iSCSI, Fibre Channel, SNMP, syslog, email and APIs. Each has a diagram, working commands and links to its sources.
+- Some old tips were wrong or unsafe, such as turning off SMB signing for speed, creating SPNs with `setspn -A`, or a Prometheus check that never saw the certificate. If you used one, compare it with the new page.
+- Current changes are included: [shorter certificate lifetimes](networking/protocols/tls/expiration/index.md) and the [end of passwords for sending mail](networking/protocols/email-relay/index.md) in Microsoft 365.
+
 ### 2026-12-22 — Disaster recovery section rewritten
 
 - All 27 [DR operations](backup/dr-operations/index.md) pages are new: [recovery design](backup/dr-operations/dr-design/index.md), [runbooks](backup/dr-operations/runbooks/index.md), [recovery tests](backup/dr-operations/recovery-testing/index.md), and the [isolated recovery environment](backup/dr-operations/ire/index.md) for an attack.

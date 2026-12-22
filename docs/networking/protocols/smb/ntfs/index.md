@@ -1,133 +1,136 @@
 ---
 tags:
   - networking
-description: "NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections."
+description: "NTFS permissions explained: levels, inheritance, icacls with backup and restore, effective access, ownership and auditing."
 ---
 # NTFS Permissions
 
 <div class="kb-summary">
-NTFS Permissions reference covering Overview, NTFS Permission Types, icacls Reference, Inheritance, Effective Permissions and 1 more sections.
+NTFS rights protect files on the server and over the network. Save the current rights before every larger change, because there's no undo.
+
+*Applies to: Windows Server 2019 to 2025*
 </div>
 
 ```d2
 direction: down
 
-ntfs_permission_types: "NTFS Permission Types" {shape: rectangle}
-icacls_reference: "icacls Reference" {shape: rectangle}
-inheritance: "Inheritance" {shape: rectangle}
-effective_permissions: "Effective Permissions" {shape: rectangle}
-ownership_and_auditing: "Ownership and Auditing" {shape: rectangle}
+r: "Shares\nAdministrators: Full"
+f: "Finance\n+ Finance group: Modify"
+i: "Invoices\ninherits both"
+c: "Confidential\ninheritance is off:\nonly the managers group"
 
-ntfs_permission_types -> icacls_reference: uses
-icacls_reference -> inheritance: uses
-inheritance -> effective_permissions: uses
-effective_permissions -> ownership_and_auditing: uses
+r -> f: "inherits"
+f -> i: "inherits"
+f -> c: "stopped"
 ```
 
-## Overview
+## Levels
 
-NTFS permissions control access to files and folders at the filesystem level on Windows volumes. They are distinct from share permissions and apply whether access comes over the network or locally. Effective access is determined by combining both layers: the most restrictive result of NTFS and share permissions wins.
-
-| Layer | Scope | Tool |
+| Level | icacls | Allows |
 |---|---|---|
-| Share permissions | Network access only | `net share`, Server Manager |
-| NTFS permissions | Local and network | `icacls`, `Get-Acl` |
-| Effective permissions | Combined result | Security tab → Advanced |
+| Read & Execute | `RX` | View folders, open files, start programs |
+| Read | `R` | Open files |
+| Write | `W` | Create and change, but not delete |
+| Modify | `M` | Read, write and delete. Right for most users |
+| Full Control | `F` | Also change rights and the owner |
 
-## NTFS Permission Types
+Users normally need **Modify**, not Full Control. With Full Control, they can lock out the administrators.
 
-Standard NTFS permissions are composed from these basic rights:
-
-- **Full Control** — read, write, execute, delete, change permissions, take ownership
-- **Modify** — read, write, execute, delete; cannot change permissions
-- **Read & Execute** — list folder contents, open files, run executables
-- **List Folder Contents** — folder-level only; list directory entries
-- **Read** — view file content and attributes
-- **Write** — create files and folders, write data, modify attributes
+## View
 
 ```powershell
-# View NTFS permissions on a folder
-Get-Acl -Path "C:\Shares\Finance" | Format-List
-
-# View ACL entries individually
-(Get-Acl -Path "C:\Shares\Finance").Access | Select-Object IdentityReference, FileSystemRights, AccessControlType, IsInherited
+icacls D:\Shares\Finance
+(Get-Acl D:\Shares\Finance).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType, IsInherited
 ```
 
-## icacls Reference
+| Mark in icacls | Meaning |
+|---|---|
+| `(I)` | Inherited from above |
+| `(OI)(CI)` | Goes down to files and folders |
+| `(IO)` | Only for things below, not for this folder |
+| `(DENY)` | Denied |
 
-`icacls` is the primary command-line tool for viewing and modifying NTFS ACLs.
+## Save, change, restore
 
-```bash
-# Display permissions for a folder and its contents
-icacls "C:\Shares\Finance"
+```powershell
+# 1. Save the rights of the folder and everything below
+icacls D:\Shares\Finance /save D:\acl-backup\finance.txt /T /C
 
-# Grant a user Modify rights (not inherited)
-icacls "C:\Shares\Finance" /grant "DOMAIN\jsmith:(OI)(CI)M"
+# 2. Change
+icacls D:\Shares\Finance /grant "CORP\FS_Finance_RW:(OI)(CI)M"
+icacls D:\Shares\Finance /remove:g "CORP\OldGroup"
 
-# Remove all explicit permissions for a user
-icacls "C:\Shares\Finance" /remove "DOMAIN\jsmith"
-
-# Reset permissions to inherited only (removes all explicit entries)
-icacls "C:\Shares\Finance" /reset /T /C
-
-# Copy permissions from one path to another
-icacls "C:\Shares\Finance" /save ntfs_acl.txt
-icacls "C:\Shares\NewFinance" /restore ntfs_acl.txt
+# 3. If something went wrong: restore into the PARENT folder
+icacls D:\Shares /restore D:\acl-backup\finance.txt
 ```
 
-Inheritance flags: `(OI)` = object inherit, `(CI)` = container inherit, `(NP)` = no propagate, `(IO)` = inherit only.
+The saved file has paths that start with `Finance\`. That's why `/restore` gets the folder **above**.
+
+!!! danger "Commands that change everything below"
+    - `icacls <folder> /reset /T` removes all special rights below and leaves only the inherited ones. Protected subfolders become visible to everyone who may see the parent.
+    - The check box "Replace all child object permission entries" in Explorer does the same.
+
+    Save first, and never run them on a whole drive.
 
 ## Inheritance
 
-By default, child objects inherit permissions from their parent. Inheritance can be blocked at any level.
-
 ```powershell
-# Disable inheritance and copy existing inherited entries as explicit
-$acl = Get-Acl "C:\Shares\Finance\Confidential"
-$acl.SetAccessRuleProtection($true, $true)   # block inheritance, copy existing
-Set-Acl -Path "C:\Shares\Finance\Confidential" -AclObject $acl
+# Stop inheritance, but keep the present rights as own entries
+icacls D:\Shares\Finance\Confidential /inheritance:d
 
-# Re-enable inheritance (removes explicit entries that duplicated inherited ones)
-$acl.SetAccessRuleProtection($false, $false)
-Set-Acl -Path "C:\Shares\Finance\Confidential" -AclObject $acl
+# Then remove those that shouldn't be there
+icacls D:\Shares\Finance\Confidential /remove:g "CORP\FS_Finance_RW"
+
+# Turn it on again
+icacls D:\Shares\Finance\Confidential /inheritance:e
 ```
 
-Check inheritance state in the output of `icacls`: entries marked `(I)` are inherited; entries without `(I)` are explicit.
+Interrupt inheritance as rarely as possible, and near the top. Better make a separate share than rights that change five levels down.
 
-## Effective Permissions
+## Moved files keep their old rights
 
-Effective permissions are the union of all allow rules minus any deny rules across all group memberships. Use the Security tab or PowerShell to evaluate.
+- **Copy**, or move to another drive: the file gets the rights of the new folder.
+- **Move on the same drive:** it keeps its own entries, and the inherited ones are often only updated at the next change of rights.
 
-```powershell
-# Get effective access for a specific user (Windows Server 2012+)
-$path = "C:\Shares\Finance"
-$user = "DOMAIN\jsmith"
-$acl  = Get-Acl -Path $path
-$acl.Access | Where-Object { $_.IdentityReference -like "*jsmith*" } |
-    Select-Object FileSystemRights, AccessControlType, IsInherited
+So after moving something within a drive, look at its rights.
 
-# Use .NET to compute effective rights (requires group membership resolution)
-[System.Security.AccessControl.FileSecurity]
-```
+## What can this user really do?
 
-In Server Manager or File Explorer: Properties → Security → Advanced → Effective Access → select user.
+In Explorer: **Properties > Security > Advanced > Effective Access > Select a user**. This includes groups. To include the share, select the share in **Computer Management** or run it on the server through the network path.
 
-## Ownership and Auditing
+Entries in `Get-Acl` with the name of a user aren't enough, because most rights come through groups.
+
+## Owner
+
+The owner can always change the rights. Set it to the administrators for shared folders:
 
 ```powershell
-# Check current owner
-(Get-Acl "C:\Shares\Finance").Owner
-
-# Take ownership (requires SeRestorePrivilege or local admin)
-icacls "C:\Shares\Finance" /setowner "DOMAIN\admin" /T /C
-
-# Enable auditing on a folder (Success + Failure for all users)
-$audit = New-Object System.Security.AccessControl.FileSystemAuditRule(
-    "Everyone", "FullControl", "ContainerInherit,ObjectInherit", "None", "Success,Failure"
-)
-$acl = Get-Acl "C:\Shares\Finance"
-$acl.AddAuditRule($audit)
-Set-Acl -Path "C:\Shares\Finance" -AclObject $acl
+icacls D:\Shares\Finance /setowner "BUILTIN\Administrators" /T /C
 ```
 
-Audit events appear in the Security event log under Event ID 4663 (object access).
+`takeown` is for folders that you can't open as an administrator any more. Afterwards, grant rights again, and write down that you did it.
+
+## Record access
+
+Two things are necessary: the audit policy, and an entry on the folder.
+
+```powershell
+auditpol /set /subcategory:"File System" /success:enable /failure:enable
+
+$acl  = Get-Acl D:\Shares\Finance -Audit
+$rule = [System.Security.AccessControl.FileSystemAuditRule]::new("Everyone", "Delete,DeleteSubdirectoriesAndFiles", "ContainerInherit,ObjectInherit", "None", "Success")
+$acl.AddAuditRule($rule)
+Set-Acl D:\Shares\Finance $acl
+```
+
+Deleted files then appear as events 4663 and 4660 in the Security log. Only record what you'll look at. Recording every read fills the log within hours.
+
+## Sources
+
+- [Microsoft: icacls](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls)
+- [Microsoft: Permissions when copying and moving files](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/permissions-on-copying-moving-files)
+
+## See also
+
+- [Share permissions](../permissions/index.md)
+- [Shares](../shares/index.md)

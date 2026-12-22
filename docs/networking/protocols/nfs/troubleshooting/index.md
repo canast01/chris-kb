@@ -4,162 +4,144 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more..."
+description: "Find NFS problems step by step: hanging mounts, access denied, stale file handles and slow shares, without losing data."
 ---
 # NFS Troubleshooting
 
 <div class="kb-summary">
-NFS Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues, Performance Tuning, Export Configuration Reference and 2 more sections.
+A hanging share normally means that the server or the network is away, and the programs are waiting. If you bring the server back, they go on and lose nothing.
+
+*Applies to: Linux NFS servers and clients · storage systems with NFS*
 </div>
+
+## Before you begin
+
+- **One client or all?** All means the server. One means its network, its export entry, or the client itself.
+- **Collect:** the output of `nfsstat -m`, the exact error, and the time.
+- **Don't end programs or force an unmount yet.** Data that's still in the memory of the client would be lost.
+
+---
+
+## Find the step
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-quick_diagnostics: "Quick Diagnostics" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-performance_tuning: "Performance Tuning" {shape: rectangle}
-export_configuration_reference: "Export Configuration Reference" {shape: rectangle}
-stale_file_handle_recovery: "Stale File Handle Recovery" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "Do all clients\nhave the problem?" {shape: diamond}
+a1: "Look at the server:\nservice, disk, network"
+b: "Is port 2049\nreachable?" {shape: diamond}
+b1: "Network or firewall"
+c: "What do you see?" {shape: diamond}
+c1: "Access denied\nwhile mounting"
+c2: "Permission denied\non files"
+c3: "Stale file handle"
+c4: "Slow"
+d1: "Export list"
+d2: "User number, root,\ngroups, Kerberos"
+d3: "Mount again"
+d4: "Network, then\nserver disks"
 
-symptom -> diagnostic_flow: investigate
-symptom -> quick_diagnostics: investigate
-symptom -> common_issues: investigate
-symptom -> performance_tuning: investigate
-symptom -> export_configuration_reference: investigate
-symptom -> stale_file_handle_recovery: investigate
-diagnostic_flow -> resolution
-quick_diagnostics -> resolution
-common_issues -> resolution
-performance_tuning -> resolution
-export_configuration_reference -> resolution
-stale_file_handle_recovery -> resolution
+a -> a1: "Yes"
+a -> b: "No"
+b -> b1: "No"
+b -> c: "Yes"
+c -> c1
+c -> c2
+c -> c3
+c -> c4
+c1 -> d1
+c2 -> d2
+c3 -> d3
+c4 -> d4
 ```
 
-## Before you begin
-
-- **Access:** Network admin credentials; console or SSH to devices
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-## Quick Diagnostics
-
 ```bash
-# Test connectivity to NFS port
-nc -zv <nfs-server> 2049
-
-# Show server exports (from client)
-showmount -e <nfs-server>
-
-# Check server-side exports
-exportfs -v
-
-# Show active NFS mounts on client
-mount | grep nfs
+# Client
+nc -zv nfs01.example.com 2049
 nfsstat -m
+sudo dmesg -T | grep -i nfs | tail      # "not responding" and "OK" with times
 
-# NFS client statistics (retransmits, errors)
-nfsstat -c
-
-# NFS server statistics
-nfsstat -s
-
-# RPC service availability (NFSv3)
-rpcinfo -p <nfs-server>
+# Server
+systemctl status nfs-server
+sudo exportfs -v
+sudo ss -tn state established '( sport = :2049 )'
+df -h && df -i                          # full disk, or no free inodes
 ```
 
-## Common Issues
+## "access denied by server while mounting"
 
-| Symptom | Probable cause | Resolution |
-|---|---|---|
-| `mount: no route to host` | Firewall blocking 2049 | Open TCP/UDP 2049 (and 111 for NFSv3) |
-| `access denied by server` | Client IP not in export ACL | Update `/etc/exports`, run `exportfs -ra` |
-| `Stale file handle` | Export path changed or server restarted | Unmount and remount |
-| Files owned by `nobody` | NFSv4 idmapd domain mismatch | Match `Domain =` in `/etc/idmapd.conf` on client and server |
-| `Permission denied` on read/write | UID mismatch or `root_squash` | Use `no_root_squash` for admin mounts; verify UIDs match |
-| Mount hangs indefinitely | `hard` mount + server unreachable | Investigate server; use `intr` option for admin mounts |
-| Slow performance | Default rsize/wsize (4K) | Set `rsize=1048576,wsize=1048576` in mount options |
-| Kerberos auth fails | Clock drift > 5s | Fix NTP; `klist` to check Kerberos ticket |
+The export list doesn't allow this client, or not with these options.
 
-## Performance Tuning
+1. Which address does the server see? With several network cards it may be a different one: `ip route get <server address>` on the client.
+2. Compare it with `sudo exportfs -v` on the server. Look at names too: the server has to resolve the address back to the name in the list.
+3. Look at the path. With `fsid=0`, version 4 paths start below that folder.
+4. Get more detail: `sudo mount -v -t nfs …` on the client, `journalctl -u nfs-mountd` on the server.
+
+"No such file or directory" at the same point means a wrong path, not missing rights.
+
+## "Permission denied" on files
+
+Mounting worked, so the export is fine. Check in this order:
+
+1. Are you root? Then you're "nobody" on the server.
+2. Same number on both sides? `id` and `ls -ln`.
+3. More than 16 groups? See [Permissions](../permissions/index.md#more-than-16-groups).
+4. Does the user have a ticket, if the mount uses Kerberos? `klist`
+5. SELinux on the server: `sudo ausearch -m avc -ts recent`
+
+## "Stale file handle"
+
+The file or the file system behind the mount isn't the same any more: it was deleted, restored, or moved to another disk. A normal restart of the server does **not** cause this.
 
 ```bash
-# Recommended mount options for throughput
-mount -t nfs -o vers=4.1,hard,timeo=600,rsize=1048576,wsize=1048576,nconnect=8 \
-  <server>:/export /mnt
-
-# nconnect=N — use N TCP connections (Linux 5.3+, improves parallel throughput)
-
-# Check current I/O sizes in use
-nfsstat -m | grep rsize
-
-# Test NFS throughput
-dd if=/dev/zero of=/mnt/testfile bs=1M count=1000 oflag=direct
+cd /                                    # leave the folder
+sudo umount /mnt/projects
+sudo mount /mnt/projects
 ```
 
-## Export Configuration Reference
+If it comes back after each restart of the server, its file system has no fixed identity. Set `fsid=<number>` in the export.
+
+## Everything waits
+
+1. Find out whether the server comes back. If yes, wait.
+2. After it's back, "server … OK" appears in `dmesg`, and programs go on.
+3. If it never comes back, follow [Unmount when it hangs](../mounts/index.md#unmount-when-it-hangs).
+
+## Slow
 
 ```bash
-# /etc/exports syntax
-/data/exports   10.0.0.0/8(rw,sync,no_subtree_check,no_root_squash)
-/data/readonly  *(ro,sync,no_subtree_check)
-
-# Apply changes
-exportfs -ra
-
-# Verify active exports
-exportfs -v
-
-# Unexport and re-export all
-exportfs -ua && exportfs -a
+nfsiostat 5 3 /mnt/projects
 ```
 
-## Stale File Handle Recovery
-
-```bash
-# Unmount (force if stuck)
-umount -l /mnt/data   # lazy unmount — detaches immediately
-
-# Re-establish mount
-mount -t nfs -o vers=4.1 <server>:/export /mnt/data
-
-# If mount is hung and blocking
-fuser -mk /mnt/data    # kill processes using the mountpoint
-umount -f /mnt/data
-```
-
-## Log Locations
-
-| Platform | Log |
+| You see | Meaning |
 |---|---|
-| RHEL/Rocky client | `journalctl -u nfs-client.target` |
-| RHEL/Rocky server | `journalctl -u nfs-server` |
-| NetApp ONTAP | `event log show -messagename nfs*` |
-| Kernel messages | `dmesg | grep -i nfs` |
+| High `avg RTT` | The server or the network is slow |
+| Low `avg RTT`, high `avg exe` | Requests wait in the client. `nconnect` may help |
+| `retrans` grows | Packets get lost. Look at the network first |
+
+Many small files are always slower than one large file, because each open and close needs an answer from the server. No option changes that. Pack them, or work on a local disk and copy the result.
+
+Test with a file of your own, never with an existing one:
+
+```bash
+dd if=/dev/zero of=/mnt/projects/speedtest.$$ bs=1M count=2000 conv=fsync
+rm /mnt/projects/speedtest.$$
+```
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Read **and** write a test file as the user who had the problem.
+- `nfsstat -m` shows the expected version and options.
+- Restart the client in a maintenance window if you changed `/etc/fstab`.
+
+## Sources
+
+- [nfs(5): mount options](https://man7.org/linux/man-pages/man5/nfs.5.html)
+- [exports(5)](https://man7.org/linux/man-pages/man5/exports.5.html)
 
 ## See also
 
-- [Exports](../exports/)
-- [Mounts](../mounts/)
-- [Permissions](../permissions/)
-- [Versions](../versions/)
-- [NFS — Overview](../)
+- [NFS — Known Issues](known-issues.md)
+- [Mounts](../mounts/index.md)

@@ -1,79 +1,53 @@
 ---
 tags:
   - networking
-description: "Reference coverage for the networking and storage protocols used in enterprise infrastructure — Fibre Channel, iSCSI, NFS, SMB, NTP, SNMP, TLS, DNS, DHCP..."
+description: "Networking and storage protocols in plain words: DNS, DHCP, NTP, TLS, LDAP, SMB, NFS, iSCSI, Fibre Channel, SNMP, syslog, email and APIs."
 ---
 # Protocols
 
 <div class="kb-summary">
-Reference coverage for the networking and storage protocols used in enterprise infrastructure — Fibre Channel, iSCSI, NFS, SMB, NTP, SNMP, TLS, DNS, DHCP, and LDAP.
+How the basic protocols work, how to set them up safely, and how to find errors. If you don't know where to start, check DNS, time and certificates first. They cause a large part of all problems.
 </div>
 
+```d2
+direction: down
+
+b: "Everything needs these" {
+  dns: "DNS\nnames"
+  ntp: "NTP\ntime"
+  dhcp: "DHCP\naddresses"
+}
+s: "Security" {
+  tls: "TLS\nencryption"
+  ldap: "LDAP\nusers and groups"
+}
+d: "Storage" {
+  f: "Files: SMB, NFS"
+  k: "Disks: iSCSI, Fibre Channel"
+}
+o: "Operations" {
+  snmp: "SNMP, syslog"
+  mail: "Email, APIs"
+}
+
+b -> s
+s -> d
+s -> o
+```
+
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="dhcp/">
-  <strong>DHCP</strong>
-  <span>IP address lease management, scope configuration, reservations, and relay agent troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="dns/">
-  <strong>DNS</strong>
-  <span>Name resolution, zone management, record types, TTL, and DNS troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="fibre-channel/">
-  <strong>Fibre Channel</strong>
-  <span>FC protocol fundamentals, WWN addressing, zoning, and login (FLOGI/PLOGI/PRLI) troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="iscsi/">
-  <strong>iSCSI</strong>
-  <span>Block storage over IP: initiator/target configuration, IQN naming, CHAP auth, and path management.</span>
-</a>
-
-<a class="kb-card" href="ldap/">
-  <strong>LDAP</strong>
-  <span>Directory service query protocol for authentication and attribute lookup, with bind and search operations.</span>
-</a>
-
-<a class="kb-card" href="nfs/">
-  <strong>NFS</strong>
-  <span>Network File System exports, mount options, version differences (v3 vs v4.1), and permission mapping.</span>
-</a>
-
-<a class="kb-card" href="ntp/">
-  <strong>NTP</strong>
-  <span>Network time synchronization, stratum hierarchy, server configuration, and drift troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="smb/">
-  <strong>SMB</strong>
-  <span>Windows file sharing protocol including SMB versions, share permissions, signing, and diagnostics.</span>
-</a>
-
-<a class="kb-card" href="snmp/">
-  <strong>SNMP</strong>
-  <span>Network device monitoring via SNMP v2c/v3, OID references, trap configuration, and community strings.</span>
-</a>
-
-<a class="kb-card" href="tls/">
-  <strong>TLS</strong>
-  <span>TLS 1.2/1.3 handshake, certificate chain validation, cipher suite review, and expiry monitoring.</span>
-</a>
-
-<a class="kb-card" href="syslog/">
-  <strong>Syslog</strong>
-  <span>Centralised logging architecture, syslog forwarding configuration, filtering, and SIEM integration.</span>
-</a>
-
-<a class="kb-card" href="api-connectivity/">
-  <strong>API Connectivity</strong>
-  <span>REST and API integration patterns, authentication, and connectivity standards.</span>
-</a>
-
-<a class="kb-card" href="email-relay/">
-  <strong>Email Relay (SMTP)</strong>
-  <span>SMTP relay configuration, mail flow, authentication, and relay troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="service-integrations/"><strong>Service Integrations</strong><span>Cross-platform service integration patterns and connection standards.</span></a>
+<a class="kb-card" href="dns/"><strong>DNS</strong><span>Names, zones, forwarding and security.</span></a>
+<a class="kb-card" href="dhcp/"><strong>DHCP</strong><span>Addresses, reservations, relay and failover.</span></a>
+<a class="kb-card" href="ntp/"><strong>NTP</strong><span>The same time everywhere.</span></a>
+<a class="kb-card" href="tls/"><strong>TLS</strong><span>Certificates, ciphers and expiry.</span></a>
+<a class="kb-card" href="ldap/"><strong>LDAP</strong><span>Users and groups from a directory.</span></a>
+<a class="kb-card" href="smb/"><strong>SMB</strong><span>Windows file shares and their rights.</span></a>
+<a class="kb-card" href="nfs/"><strong>NFS</strong><span>File shares for Linux and VMware.</span></a>
+<a class="kb-card" href="iscsi/"><strong>iSCSI</strong><span>Disks over the normal network.</span></a>
+<a class="kb-card" href="fibre-channel/"><strong>Fibre Channel</strong><span>Disks over a network of their own.</span></a>
+<a class="kb-card" href="snmp/"><strong>SNMP</strong><span>Read values from devices, and get alarms.</span></a>
+<a class="kb-card" href="syslog/"><strong>Syslog</strong><span>Collect all logs in one place.</span></a>
+<a class="kb-card" href="email-relay/"><strong>Email relay</strong><span>Alarms and scans by email.</span></a>
+<a class="kb-card" href="api-connectivity/"><strong>API connectivity</strong><span>Test and use REST APIs.</span></a>
+<a class="kb-card" href="service-integrations/"><strong>Service integrations</strong><span>Connect services with each other.</span></a>
 </div>

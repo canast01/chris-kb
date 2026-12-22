@@ -4,165 +4,124 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1..."
+description: "Find LDAP problems step by step: name, port, certificate, sign-in and search, with the exact meaning of error 49 in Active Directory."
 ---
 # LDAP Troubleshooting
 
 <div class="kb-summary">
-LDAP Troubleshooting reference covering Overview, Bind Failure Diagnostics, Certificate Errors, Using ldp.exe (Windows GUI Tool), LDAP Referrals and 1 more sections.
+Check in this order: name, port, certificate, sign-in, search. The first step that fails is your problem.
+
+*Applies to: Active Directory · OpenLDAP · Linux clients*
 </div>
+
+## Before you begin
+
+- **Who is affected?** One user means the account. Everyone in one application means the service account or the certificate. All applications mean the domain controller.
+- **Collect:** the exact error with its number, the time, and the server name in the application's settings.
+- **Don't test passwords again and again.** You can lock the account, and then every application that uses it stops.
+
+---
+
+## Find the step
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-bind_failure_diagnostics: "Bind Failure Diagnostics" {shape: rectangle}
-certificate_errors: "Certificate Errors" {shape: rectangle}
-using_ldpexe_windows_gui_tool: "Using ldp.exe (Windows GUI Tool)" {shape: rectangle}
-ldap_referrals: "LDAP Referrals" {shape: rectangle}
-event_log_and_debug_logging: "Event Log and Debug Logging" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+n: "Does the server\nname resolve?" {shape: diamond}
+n1: "DNS"
+p: "Is the port open?" {shape: diamond}
+p1: "Firewall, or\nserver is down"
+c: "Is the certificate valid?" {shape: diamond}
+c1: "Expired, wrong name,\nor CA not trusted"
+b: "Does the service\naccount sign in?" {shape: diamond}
+b1: "Read the code\nafter 'data'"
+s: "Is the user found?" {shape: diamond}
+s1: "Base DN, filter\nor permissions"
+u: "Look at the user:\nlocked, expired, group"
 
-symptom -> bind_failure_diagnostics: investigate
-symptom -> certificate_errors: investigate
-symptom -> using_ldpexe_windows_gui_tool: investigate
-symptom -> ldap_referrals: investigate
-symptom -> event_log_and_debug_logging: investigate
-symptom -> verify_resolution: investigate
-bind_failure_diagnostics -> resolution
-certificate_errors -> resolution
-using_ldpexe_windows_gui_tool -> resolution
-ldap_referrals -> resolution
-event_log_and_debug_logging -> resolution
-verify_resolution -> resolution
+n -> n1: "No"
+n -> p: "Yes"
+p -> p1: "No"
+p -> c: "Yes"
+c -> c1: "No"
+c -> b: "Yes"
+b -> b1: "No"
+b -> s: "Yes"
+s -> s1: "No"
+s -> u: "Yes"
 ```
 
-## Before you begin
+Run the tests **on the application server**, with the same server name as in its settings:
 
-- **Access:** Network admin credentials; console or SSH to devices
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+```bash
+getent hosts dc01.corp.example.com
+nc -zv dc01.corp.example.com 636
+openssl s_client -connect dc01.corp.example.com:636 -servername dc01.corp.example.com \
+  -verify_hostname dc01.corp.example.com </dev/null 2>&1 | grep -i verif
+ldapsearch -x -H ldaps://dc01.corp.example.com -D "svc-ldap@corp.example.com" -W \
+  -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" dn
+```
 
----
+## Error 49: read the code after "data"
 
-## Overview
+Active Directory answers every failed sign-in with error 49. The real reason is in the text, for example `AcceptSecurityContext error, data 52e`:
 
-LDAP failures usually manifest as bind errors, query timeouts, certificate problems, or referrals to other directories. Identify the failure layer first: DNS, TCP connectivity, TLS, bind credentials, or query filter.
-
-| Error | Common Cause | First Check |
+| Code | Meaning | What to do |
 |---|---|---|
-| `49` Invalid credentials | Wrong DN or password | Verify DN format, account lock status |
-| `32` No such object | Wrong search base or DN | Check OU structure in AD |
-| `52e` Invalid credentials (AD) | Account disabled or locked | `Get-ADUser -Identity` check |
-| Connection refused | Port closed or DC not running | `Test-NetConnection -Port 389` |
-| SSL handshake failure | Cert untrusted or expired | `openssl s_client -connect :636` |
-| Referral returned | Query crossed domain boundary | Use GC port 3268 instead |
-
-## Bind Failure Diagnostics
-
-```bash
-# Test anonymous bind (check if anonymous access is allowed)
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -b "DC=corp,DC=example,DC=com" "(objectClass=domain)" dn
-
-# Test simple bind with explicit DN
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -D "CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com" \
-           -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" "(objectClass=domain)" dn
-
-# Test bind using UPN format (common for AD)
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" "(objectClass=domain)" dn
-```
-
-## Certificate Errors
-
-```bash
-# Check certificate presented by the LDAPS server
-openssl s_client -connect dc01.corp.example.com:636 </dev/null 2>&1 | \
-    grep -E "subject=|issuer=|Verify return code"
-
-# Check certificate expiry date
-openssl s_client -connect dc01.corp.example.com:636 </dev/null 2>/dev/null | \
-    openssl x509 -noout -dates
-
-# Test with certificate verification disabled (confirms cert is the problem)
-LDAPTLS_REQCERT=never ldapsearch -H ldaps://dc01.corp.example.com:636 -x \
-    -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-    -b "" -s base "(objectClass=*)" supportedSASLMechanisms
-
-# Add DC CA cert to trusted store (Linux)
-cp corp-root-ca.crt /usr/local/share/ca-certificates/
-update-ca-certificates
-```
-
-## Using ldp.exe (Windows GUI Tool)
-
-`ldp.exe` is built into Windows and provides a graphical interface for LDAP testing.
+| `525` | User not found | Check the name and its form |
+| `52e` | Wrong password | Check the password in the application |
+| `530` | Not allowed at this time | Logon hours of the account |
+| `531` | Not allowed from this computer | "Log on to" list of the account |
+| `532` | Password expired | Change it |
+| `533` | Account is disabled | Find out why before you enable it |
+| `701` | Account has expired | Check the end date |
+| `773` | Password must be changed at next logon | Change it once |
+| `775` | Account is locked | Find the source of the wrong passwords first |
 
 ```powershell
-# Launch ldp.exe
-ldp.exe
+Get-ADUser svc-ldap -Properties LockedOut, PasswordExpired, PasswordLastSet, AccountExpirationDate, Enabled
 
-# Steps in ldp.exe:
-# 1. Connection > Connect: enter DC hostname and port (389 or 636)
-# 2. Connection > Bind: enter credentials
-# 3. View > Tree: set base DN to browse directory
-# 4. Browse > Search: enter custom LDAP filters
+# Where do the wrong passwords come from? Run it on the PDC emulator
+Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4740} -MaxEvents 10 | Format-List TimeCreated, Message
 ```
 
-## LDAP Referrals
+## Other errors
 
-Referrals occur when a DC redirects a query to another directory server (typically another domain). Use the Global Catalog to avoid cross-domain referrals.
+| Error | Meaning | What to do |
+|---|---|---|
+| 4 Size limit exceeded | More than 1,000 results | [Use pages](../queries/index.md#large-results) |
+| 8 Stronger authentication required | The server wants signing or TLS | Use 636. See [signing](../tls/index.md#signing) |
+| 10 Referral | The object is in another domain | Correct the base DN, or use the [global catalog](../ports/index.md#global-catalog) |
+| 13 Confidentiality required | OpenLDAP wants TLS | Use 636 or StartTLS |
+| 32 No such object | The base DN is wrong | Copy it from `defaultNamingContext` |
+| -1 Can't contact LDAP server | Name, port, **or** certificate | Add `-d 1` to `ldapsearch` and read the TLS lines |
 
-```bash
-# If ldapsearch returns referrals, add -r to follow them automatically
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" \
-           -r "(objectClass=user)" cn
+## Search from the domain root
 
-# Alternatively, query the GC to span the entire forest without referrals
-ldapsearch -H ldap://dc01.corp.example.com:3268 -x \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" \
-           "(sAMAccountName=jsmith)" cn mail
-```
+If a search starts at the root of the domain, Active Directory also returns references to other partitions, such as `ForestDnsZones`. `ldapsearch` only prints them. Some applications follow them and become very slow, or hang if those servers can't be reached. Turn off "follow referrals" there, or start in an OU.
 
-## Event Log and Debug Logging
+## With a graphical tool
 
-```powershell
-# Enable LDAP interface event logging on the DC (level 2 = verbose)
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics" `
-                 -Name "16 LDAP Interface Events" -Value 2
+`ldp.exe` is part of the AD tools (RSAT) on Windows:
 
-# View LDAP events in Directory Service log
-Get-WinEvent -LogName "Directory Service" -MaxEvents 50 |
-    Where-Object { $_.Message -like "*LDAP*" } |
-    Select-Object TimeCreated, Id, Message
-
-# Return logging to default (1 = errors only)
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics" `
-                 -Name "16 LDAP Interface Events" -Value 1
-```
+1. **Connection > Connect**: server name, port 636, and select **SSL**.
+2. **Connection > Bind**: sign in.
+3. **Browse > Search**: enter base DN and filter.
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Sign in to the application as a normal user, not only with the service account.
+- Test with the second domain controller too.
+- If you raised the logging level, set it back to 0.
+
+## Sources
+
+- [Broadcom: Common Active Directory LDAP bind errors](https://knowledge.broadcom.com/external/article/51487/common-active-directory-ldap-bind-errors.html)
+- [Symas: LDAP return codes](https://kb.symas.com/troubleshooting/ldap-return-codes)
 
 ## See also
 
-- [Binds](../binds/)
-- [Ports](../ports/)
-- [Queries](../queries/)
-- [Tls](../tls/)
-- [LDAP — Overview](../)
+- [LDAP — Known Issues](known-issues.md)
+- [LDAP over TLS](../tls/index.md)

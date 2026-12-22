@@ -4,65 +4,66 @@ tags:
   - iscsi
   - networking
   - known-issues
-description: "Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication."
+description: "Common iSCSI problems with cause and solution: login, CHAP, cloned servers, missing disks after a restart, multipathing and hanging copies."
 ---
-# iSCSI — Known Issues and Error Codes
+# iSCSI — Known Issues
 
 <div class="kb-summary">
-Catalog of known iSCSI issues covering initiator discovery, session stability, multipath, and CHAP authentication.
+Common iSCSI problems, each with its cause and solution. For an unknown cause, start with [iSCSI Troubleshooting](index.md).
 
-*Applies to: Linux open-iscsi, Windows iSCSI initiator, VMware iSCSI*
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
 </div>
-![iSCSI — Known Issues and Error Codes](../../../../assets/networking-protocols-iscsi-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-discovery_and_login: "Discovery and Login" {shape: rectangle}
-multipath: "Multipath" {shape: rectangle}
-performance: "Performance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+n: "Network\nVLAN, MTU, port 3260"
+l: "Login\nIQN, CHAP"
+d: "Disk\nassigned, rescan"
+m: "Multipath\nboth paths"
 
-symptom -> discovery_and_login: investigate
-symptom -> multipath: investigate
-symptom -> performance: investigate
-discovery_and_login -> resolution
-multipath -> resolution
-performance -> resolution
+n -> l -> d -> m: "check in this order"
 ```
 
 ## Before you begin
 
-- Linux iSCSI: `iscsiadm -m session` for active sessions; `/var/log/syslog` or `dmesg` for errors.
-- Windows: iSCSI Initiator Properties → Sessions tab.
-- Multipath must be configured before multiple paths are visible — a single-path iSCSI setup is not redundant.
+- Check that the disk still has a working path before you change anything.
+- Never log out from a target while its disks are in use.
 
-## Discovery and Login
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Login
+
+| Problem | Cause | Solution |
 |---|---|---|
-| `iscsiadm -m discovery` returns nothing | Target portal unreachable; TCP 3260 blocked | Verify TCP 3260 from initiator to target IP; check iSCSI portal on array |
-| `Login failed: authentication failure` | CHAP credentials mismatch | Verify CHAP username/password on initiator matches array CHAP configuration |
-| Session logs out intermittently | Network instability or iSCSI keepalive timeout | Increase `node.session.timeo.replacement_timeout`; check network for packet loss |
+| CHAP fails after a password change | Linux keeps the old one for known targets | Update the stored entry with `iscsiadm -m node -T <iqn> -o update -n node.session.auth.password -v <secret>`, or discover again |
+| CHAP fails on Windows only | The secret isn't 12 to 16 characters long | Choose another one on both sides |
+| Two servers disturb each other | They're clones with the same IQN | Stop one **at once**, and give it a new name |
+| Start of the server takes minutes | It tries addresses that it can't reach | Remove these entries, or limit the discovery |
 
-## Multipath
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Disks
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Only one path visible despite two target IPs | Initiator only discovering one portal | Configure discovery for both target IPs; verify `node.startup = automatic` for both |
-| Device mapper multipath showing `failed faulty running` | Path failure; multipath detected I/O error | Check physical connectivity; run `multipath -ll` to verify path state; `multipath -r` to reload |
-| iSCSI device shown twice with no multipath | Multipath daemon not running or not configured | Start multipath: `systemctl start multipathd`; configure `multipath.conf` |
+| Disk is gone after a restart | Login isn't automatic | `node.startup = automatic`, or `-IsPersistent $true` on Windows |
+| Linux stops in emergency mode at start | The mount waits for a disk that isn't there yet | Add `_netdev` in `/etc/fstab`, and `nofail` if the server can run without it |
+| New disk isn't shown | No rescan | `iscsiadm -m session --rescan` |
+| Disk got another name | `/dev/sdX` isn't fixed | Use `/dev/mapper/` or the UUID |
 
-## Performance
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Paths and speed
+
+| Problem | Cause | Solution |
 |---|---|---|
-| High latency on iSCSI LUN | Network congestion; Jumbo Frames not configured | Enable Jumbo Frames (MTU 9000) end-to-end; verify with `ping -s 8972 -M do <target>` |
+| Large copies hang, small ones work | Jumbo frames aren't set everywhere | [Test each path](index.md#test-jumbo-frames) |
+| Two minutes without I/O when a path fails | Default timeout of 120 seconds | [Shorten it](../sessions/index.md#timeouts-with-multipathing) |
+| Only one path on ESXi | Two ports in one subnet without port binding | [Set up port binding](../initiators/index.md#vmware-esxi) |
+| ESXi rescan takes very long | Port binding with two subnets | Remove the binding |
 
 ## See also
 
+- [iSCSI Troubleshooting](index.md)
+- [Initiators](../initiators/index.md)

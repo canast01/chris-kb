@@ -1,113 +1,105 @@
 ---
 tags:
   - networking
-description: "NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections."
+description: "Clock drift explained: how much is normal, why virtual machines lose time, who should set the clock in a VM, and limits against large jumps."
 ---
 # NTP Drift
 
 <div class="kb-summary">
-NTP Drift reference covering Drift Concepts, Reading Drift Values, Drift File, Interpreting Drift History, Drift After VM Operations and 1 more sections.
+Every clock runs a little fast or slow. NTP measures that and corrects it all the time. It only becomes a problem if NTP stops, or if two programs correct the same clock.
+
+*Applies to: Linux with chrony · Windows Server · virtual machines on ESXi and Hyper-V*
 </div>
 
-Clock drift is the natural tendency of a system clock to run fast or slow relative to real time. NTP continuously corrects drift by applying small frequency adjustments (slewing) to keep the clock accurate.
-
 ```d2
-direction: down
+direction: right
 
-drift_concepts: "Drift Concepts" {shape: rectangle}
-reading_drift_values: "Reading Drift Values" {shape: rectangle}
-drift_file: "Drift File" {shape: rectangle}
-interpreting_drift_history: "Interpreting Drift History" {shape: rectangle}
-drift_after_vm_operations: "Drift After VM Operations" {shape: rectangle}
-windows_drift: "Windows Drift" {shape: rectangle}
+hw: "Hardware clock\nruns 12 ppm fast"
+ch: "chrony measures\nand corrects"
+ok: "Exact time"
+st: "NTP stops"
+w: "1 second wrong\nafter one day"
 
-drift_concepts -> reading_drift_values: uses
-reading_drift_values -> drift_file: uses
-drift_file -> interpreting_drift_history: uses
-interpreting_drift_history -> drift_after_vm_operations: uses
-drift_after_vm_operations -> windows_drift: uses
+hw -> ch -> ok
+hw -> st -> w
 ```
 
-## Drift Concepts
+## How much is that?
 
-| Term | Definition |
+Drift is measured in ppm (parts per million).
+
+| Drift | Error in a day without NTP |
 |---|---|
-| **Drift / Frequency error** | How many parts-per-million (ppm) the clock runs fast or slow |
-| **Offset** | The current difference between local clock and NTP source |
-| **Slewing** | Gradually adjusting the clock rate to correct offset (max ~500ppm) |
-| **Stepping** | Abrupt clock jump — used only when offset is too large to slew |
-| **Drift file** | Saved frequency correction so the daemon starts with a good estimate |
+| 1 ppm | 0.09 seconds |
+| 12 ppm | 1 second |
+| 100 ppm | 8.6 seconds |
 
-1 ppm ≈ 0.0864 seconds per day. A 100 ppm drift = ~8.6 seconds per day without NTP.
-
-## Reading Drift Values
+Up to about 100 ppm is normal for a server. What matters is whether the value is **stable**.
 
 ```bash
-# chronyc — frequency offset and skew
-chronyc tracking | grep -E "Frequency|Skew|System time|Last offset"
-
-# Example output:
-# System time     :  0.000012345 seconds fast of NTP time
-# Last offset     : +0.000001234 seconds
-# Frequency       : 12.345 ppm fast   ← clock runs 12.345 ppm fast
-# Skew            :  0.123 ppm        ← uncertainty in the frequency estimate
-```
-
-| Value | Healthy range | Concern |
-|---|---|---|
-| Frequency | ±500 ppm | > ±1000 ppm — hardware issue |
-| Skew | < 10 ppm | > 100 ppm — few or unstable sources |
-| System time offset | < 100ms | > 1s — risk of auth/Kerberos failures |
-
-## Drift File
-
-The drift file stores the last known frequency correction. On startup, the NTP daemon loads this value to avoid large initial offsets.
-
-```bash
-# chronyd drift file location
-cat /var/lib/chrony/drift
-
-# ntpd drift file location
-cat /var/lib/ntp/drift
-
-# Example content: a single floating-point number (ppm)
-# 12.345678
-```
-
-If the drift file is deleted or corrupt, the daemon will start from zero correction and take longer to converge.
-
-## Interpreting Drift History
-
-```bash
-# chronyc — show drift over time (last N measurements)
+chronyc tracking | grep -E 'Frequency|Skew'
 chronyc sourcestats
-
-# Output columns: Name/IP, N, Polls, Reach, Last_Rx, Last sample, Est offset, Est error
 ```
 
-## Drift After VM Operations
+| Line | Meaning |
+|---|---|
+| `Frequency` | How much the clock runs fast or slow |
+| `Skew` | How uncertain this value is. A large one means unstable sources or a disturbed VM |
 
-VMs commonly accumulate clock drift after:
-- **Suspend/resume** — clock stops, then jumps on resume
-- **vMotion** — minor timing discontinuity
-- **High CPU load** — timer interrupts delayed
+chrony stores the value in `/var/lib/chrony/drift`, so it's exact again soon after a restart. If you clone a server, delete this file in the copy.
+
+## Virtual machines
+
+The clock of a VM stops while the VM is paused: for a suspend, a snapshot with memory, or a long moment during vMotion.
+
+**One method only.** The recommendation for servers is NTP in the guest, and no permanent synchronization with the host:
 
 ```bash
-# Force immediate resync after VM resume
-chronyc makestep
-
-# Configure chrony to step on large offsets (in /etc/chrony.conf)
-makestep 1.0 3   # step if offset > 1s on first 3 updates
+# In a Linux guest with VMware Tools
+vmware-toolbox-cmd timesync status
+sudo vmware-toolbox-cmd timesync disable
 ```
 
-## Windows Drift
+In Windows, the same tool is `VMwareToolboxCmd.exe` in the folder of VMware Tools.
+
+!!! warning "The host can still set the time once"
+    Even with this turned off, VMware Tools sets the clock after certain events, such as resuming or going back to a snapshot. So **every ESXi host needs the right time too**. A host with a wrong clock can move a domain controller to another year.
+
+    For domain controllers, turn it off completely: **Edit Settings > VM Options > VMware Tools**, both options for time synchronization.
+
+On Hyper-V, remove the check mark for **Time synchronization** in the integration services of virtual domain controllers.
+
+## Limits against large jumps on Windows
+
+`MaxPosPhaseCorrection` and `MaxNegPhaseCorrection` say how large a correction Windows accepts:
+
+| Computer | Default |
+|---|---|
+| Domain controller | 172,800 seconds (48 hours) |
+| Member server | No limit |
+| Computer without a domain | 54,000 seconds (15 hours) |
 
 ```powershell
-# Check frequency offset
-w32tm /query /status | Select-String "Frequency"
-
-# Adjust max drift allowed (registry)
-# HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\MaxPosPhaseCorrection
-# HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\MaxNegPhaseCorrection
-# Default 54000 seconds (15 hours) — reduce for stricter environments
+Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Config |
+  Select-Object MaxPosPhaseCorrection, MaxNegPhaseCorrection, UtilizeSslTimeData
 ```
+
+A limit protects you from a source that suddenly gives a wrong year. But a computer that's further off doesn't correct itself any more, and you have to set it by hand.
+
+`UtilizeSslTimeData` lets Windows guess the time from TLS connections. In rare cases, this gave completely wrong times. On domain controllers with good time sources, set it to `0`.
+
+## A clock that doesn't get stable
+
+1. Look for a second program: VMware Tools, `systemd-timesyncd`, or `ntpd` next to chrony.
+2. Look at the host: a CPU that's overloaded disturbs the clock of its VMs.
+3. On hardware: is the battery empty? Then the clock is wrong after each time without power.
+
+## Sources
+
+- [chronyc(1): tracking](https://chrony-project.org/doc/latest/chronyc.html)
+- [Microsoft: Time service and large offsets](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-w32ime-against-huge-time-offset)
+
+## See also
+
+- [Sync state](../sync-state/index.md)
+- [Sources](../sources/index.md)

@@ -1,102 +1,106 @@
 ---
 tags:
   - networking
-description: "An iSCSI target is the storage-side endpoint — a port on an array, NAS gateway, or software target — that presents LUNs to initiators."
+description: "The storage side of iSCSI: targets, portals and LUNs, how to give a server access, a small test target on Linux, and how to remove old targets."
 ---
 # iSCSI Targets
 
 <div class="kb-summary">
-An iSCSI target is the storage-side endpoint — a port on an array, NAS gateway, or software target — that presents LUNs to initiators.
+A target is the storage side of iSCSI. It has a name, one or more addresses, and a list of the servers that may use each disk.
+
+*Applies to: any iSCSI storage. The test target needs RHEL or Ubuntu*
 </div>
 
-        iSCSI TARGET STRUCTURE
-
 ```d2
-direction: down
+direction: right
 
-target_address_format: "Target Address Format" {shape: rectangle}
-target_portal_groups: "Target Portal Groups" {shape: rectangle}
-discovery_methods: "Discovery Methods" {shape: rectangle}
-host_initiator_group_mapping: "Host / Initiator Group Mapping" {shape: rectangle}
-verifying_target_connectivity: "Verifying Target Connectivity" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+i: "Server\niqn...:server01"
+t: "Target\niqn...:array1" {
+  p1: "Portal 10.10.1.10"
+  p2: "Portal 10.10.2.10"
+  g: "Access list\nserver01 -> LUN 0, 1"
+  p1 -> g
+  p2 -> g
+}
 
-target_address_format -> target_portal_groups: uses
-target_portal_groups -> discovery_methods: uses
-discovery_methods -> host_initiator_group_mapping: uses
-host_initiator_group_mapping -> verifying_target_connectivity: uses
-verifying_target_connectivity -> common_issues: uses
+i -> t.p1: "network 1"
+i -> t.p2: "network 2"
 ```
 
-## Target Address Format
+---
 
-```text
-iqn.2020-01.com.purestorage:flasharray-m70-ct0   (target IQN)
-192.168.10.10:3260                                 (portal — IP:port)
-```
+## Give a server access
 
-TCP port 3260 is the standard iSCSI port.
+1. Copy the IQN from the server. Don't type it.
+2. On the storage, create a host (or initiator group) with this IQN and the right operating system type.
+3. Assign the volume to this host **only**. More than one server may share a volume only if they form a cluster, or use VMFS.
+4. Rescan the server, and compare the serial number and size of the disk before you use it.
 
-## Target Portal Groups
-
-A **Target Portal Group (TPG)** is a set of IP addresses (portals) through which a target is reachable. Arrays typically present multiple portals for load distribution and redundancy.
-
-```bash
-# Linux — show discovered targets and their portals
-iscsiadm -m node -o show
-
-# Show all portal addresses for a discovered target
-iscsiadm -m node --targetname <IQN> -o show | grep portal
-```
-
-## Discovery Methods
-
-| Method | How it works | Use case |
-|---|---|---|
-| **SendTargets** | Initiator queries a portal; portal returns all targets | Most common — use for dedicated storage networks |
-| **iSNS** | Central iSNS server registers and serves target info | Large environments with many targets |
-| **Static** | Targets entered manually | Simple/lab environments |
-
-```bash
-# Linux — SendTargets discovery
-iscsiadm -m discovery -t sendtargets -p <target-ip>:3260
-
-# Linux — list discovered targets
-iscsiadm -m node
-
-# Linux — remove stale target record
-iscsiadm -m node -o delete -T <IQN> -p <ip>:3260
-```
-
-## Host / Initiator Group Mapping
-
-All storage arrays require the initiator IQN to be registered in a host or initiator group before a LUN is visible:
-
-| Array | Where to configure |
+| Storage | Where |
 |---|---|
-| Pure FlashArray | Storage → Hosts → Add Host (iSCSI IQN) |
-| NetApp ONTAP | `igroup create -protocol iscsi -ostype vmware` |
-| Dell PowerStore | Hosts → Create Host → iSCSI Initiators |
-| Dell Unity | Hosts → Create Host → iSCSI Initiators |
+| NetApp ONTAP | Initiator group (igroup), then map the LUN |
+| Pure FlashArray | Host with the IQN, then connect the volume |
+| Windows Server | iSCSI target with an initiator ID, then the virtual disk |
 
-## Verifying Target Connectivity
+---
+
+## Discovery
+
+| Method | How | Use it |
+|---|---|---|
+| SendTargets | The server asks one address, and gets all targets | Normal |
+| Static | You enter each target by hand | If the storage offers more addresses than this server can reach |
+| iSNS | A central list | Rare |
+
+The storage answers with **all** its addresses. If the server can't reach some of them, each start and rescan takes long. Then remove those entries, or limit the addresses on the storage.
+
+---
+
+## A small test target on Linux
+
+For a lab, not for production:
 
 ```bash
-# Check target portal is reachable (TCP handshake)
-nc -zv <target-ip> 3260
+sudo dnf install targetcli          # Ubuntu: apt install targetcli-fb
 
-# Discover targets
-iscsiadm -m discovery -t sendtargets -p <target-ip>
+sudo targetcli /backstores/fileio create disk1 /var/lib/iscsi-disk1.img 10G
+sudo targetcli /iscsi create iqn.2024-01.com.example:lab
+sudo targetcli /iscsi/iqn.2024-01.com.example:lab/tpg1/luns create /backstores/fileio/disk1
+sudo targetcli /iscsi/iqn.2024-01.com.example:lab/tpg1/acls create iqn.2024-01.com.example:server01
+sudo targetcli saveconfig
 
-# Show active sessions to a target
-iscsiadm -m session -P 3 | grep -A10 <IQN>
+sudo systemctl enable --now target
+sudo firewall-cmd --permanent --add-service=iscsi-target && sudo firewall-cmd --reload
 ```
 
-## Common Issues
+---
 
-| Symptom | Cause | Action |
-|---|---|---|
-| No targets returned from discovery | Wrong portal IP or TCP 3260 blocked | `nc -zv <ip> 3260` — check firewall |
-| Target visible but LUN not seen | Initiator IQN not in host group | Add IQN to storage host/initiator group |
-| Target disappears after reboot | Non-persistent login | Use `iscsiadm -m node -l -o automatic` |
-| Multiple targets seen unexpectedly | iSNS or SendTargets returning unrelated targets | Scope discovery to dedicated storage VLAN |
+## Remove an old target from a server
+
+1. Make sure that nothing uses its disks: no mount, volume group, cluster or datastore.
+2. Remove only the multipath device of this target, as described in the storage guide of your Linux distribution (*Removing storage devices* at Red Hat).
+3. [Log out](../sessions/index.md#log-out-safely) from this target only.
+4. Delete the entry, so it isn't used at the next start:
+
+```bash
+sudo iscsiadm -m node -T <target-iqn> -p <address>:3260 -o delete
+```
+
+5. Only then remove the access on the storage.
+
+---
+
+## Common problems
+
+| Problem | Cause |
+|---|---|
+| Discovery finds nothing | Address, firewall, or the iSCSI service on the storage |
+| Discovery finds the target, but login is refused | The IQN isn't allowed, or CHAP |
+| Login works, but no disk | No volume is assigned, or no rescan |
+
+---
+
+## See also
+
+- [Initiators](../initiators/index.md)
+- [Sessions](../sessions/index.md)

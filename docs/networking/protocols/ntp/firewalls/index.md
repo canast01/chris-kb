@@ -1,128 +1,105 @@
 ---
 tags:
   - networking
-description: "NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more..."
+description: "Firewall rules for NTP: UDP 123, why a rule for the source port blocks clients, rules for Linux and Windows, and tests that really work."
 ---
 # NTP Firewall Rules
 
 <div class="kb-summary">
-NTP Firewall Rules reference covering Required Firewall Rules, Linux — firewalld, Linux — iptables, Windows Firewall, Cisco ASA / Firepower and 2 more sections.
+A client needs one rule: UDP to port 123 of the time server. Don't limit the client's own port, because modern clients use a different one each time.
+
+*Applies to: Linux with firewalld · Windows · network firewalls*
 </div>
 
-NTP uses **UDP port 123** for all client-server and peer communication. If this port is blocked between a host and its NTP server, the clock will not synchronise.
-
 ```d2
-direction: down
+direction: right
 
-required_firewall_rules: "Required Firewall Rules" {shape: rectangle}
-linux_firewalld: "Linux — firewalld" {shape: rectangle}
-linux_iptables: "Linux — iptables" {shape: rectangle}
-windows_firewall: "Windows Firewall" {shape: rectangle}
-cisco_asa_firepower: "Cisco ASA / Firepower" {shape: rectangle}
-testing_connectivity: "Testing Connectivity" {shape: rectangle}
+c: "Client\nany port above 1023"
+f: "Firewall"
+s: "Time server\nUDP 123"
 
-required_firewall_rules -> linux_firewalld: uses
-linux_firewalld -> linux_iptables: uses
-linux_iptables -> windows_firewall: uses
-windows_firewall -> cisco_asa_firepower: uses
-cisco_asa_firepower -> testing_connectivity: uses
+c -> f: "request to 123"
+f -> s: "allowed"
+s -> f: "answer from 123"
+f -> c: "allowed as an answer"
 ```
 
-## Required Firewall Rules
+## Rules
 
-| Direction | Source | Destination | Port | Protocol |
-|---|---|---|---|---|
-| Outbound | All servers | NTP server(s) | 123 | UDP |
-| Inbound (on NTP server) | All clients | NTP server | 123 | UDP |
-| Inbound response | NTP server | Client (ephemeral port) | 123 | UDP |
+| From | To | Port | Needed for |
+|---|---|---|---|
+| All systems | Your time servers | UDP 123 | Normal operation |
+| Your time servers | External time servers | UDP 123 | Their own time |
+| Your time servers | External servers with NTS | TCP 4460 | Signed time, if you use it |
 
-NTP responses use UDP source port 123. Stateful firewalls handle the return traffic automatically. Stateless ACLs need both directions explicit.
+Don't allow UDP 123 from all systems to the internet. Only your time servers need that.
 
-## Linux — firewalld
+## Linux
+
+A **client** needs no rule in firewalld. Answers come in by themselves.
+
+A **time server** needs this:
 
 ```bash
-# Allow NTP client (outbound to NTP servers)
-firewall-cmd --permanent --add-service=ntp
-firewall-cmd --reload
-
-# If the host IS an NTP server — allow clients to reach it
-firewall-cmd --permanent --add-service=ntp
-firewall-cmd --reload
-
-# Restrict NTP access to specific source network
-firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.0.0/8" service name="ntp" accept'
-firewall-cmd --reload
-
-# Verify
-firewall-cmd --list-services
-firewall-cmd --list-rich-rules
+sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.0.0/8" service name="ntp" accept'
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-rich-rules
 ```
 
-## Linux — iptables
+With this rule, don't add `--add-service=ntp` as well, because that opens the port for everyone. chrony itself also needs an `allow` line for the network. See [Sources](../sources/index.md#your-own-time-server).
 
-```bash
-# Allow outbound NTP
-iptables -A OUTPUT -p udp --dport 123 -j ACCEPT
-iptables -A INPUT  -p udp --sport 123 -j ACCEPT
+## Windows
 
-# Save
-iptables-save > /etc/iptables/rules.v4
-```
-
-## Windows Firewall
+Clients need nothing if outgoing traffic is allowed, which is the default. Domain controllers get their rule when they're promoted. For another Windows time server:
 
 ```powershell
-# Allow outbound NTP (client)
-New-NetFirewallRule -DisplayName "NTP Outbound" -Direction Outbound `
-  -Protocol UDP -RemotePort 123 -Action Allow
-
-# Allow inbound NTP (if this server serves time to others)
-New-NetFirewallRule -DisplayName "NTP Inbound" -Direction Inbound `
-  -Protocol UDP -LocalPort 123 -Action Allow
+New-NetFirewallRule -DisplayName "NTP server" -Direction Inbound -Protocol UDP -LocalPort 123 -RemoteAddress 10.0.0.0/8 -Action Allow
 ```
 
-## Cisco ASA / Firepower
+## Rules without state
+
+An access list that doesn't remember connections needs both directions:
+
+```text
+! Cisco IOS XE: 10.0.0.11 is the time server, clients are behind this list
+ip access-list extended CLIENTS-IN
+ permit udp 10.20.0.0 0.0.255.255 host 10.0.0.11 eq 123
+ip access-list extended CLIENTS-OUT
+ permit udp host 10.0.0.11 eq 123 10.20.0.0 0.0.255.255
+```
+
+## Test
+
+UDP has no connection, so `nc -u` or `nmap` often say "open" when nobody answers. Ask for the time instead:
 
 ```bash
-# Outbound NTP from inside
-access-list INSIDE_OUT extended permit udp any host <ntp-server> eq 123
+# Linux. Doesn't change the clock
+sudo chronyd -Q 'server 10.0.0.11 iburst'
 
-# Inbound response (stateful — handled automatically by connection tracking)
-# If stateless — also permit:
-access-list OUTSIDE_IN extended permit udp host <ntp-server> eq 123 any
+# Do requests go out, and do answers come back?
+sudo tcpdump -ni any udp port 123
 ```
 
-## Testing Connectivity
-
-```bash
-# Test UDP 123 reachability (requires ntpdate or nmap)
-ntpdate -q <ntp-server>       # query without adjusting clock
-
-# Using nmap
-nmap -sU -p 123 <ntp-server>
-
-# Direct NTP packet probe
-chronyc -h <ntp-server> tracking 2>/dev/null && echo "Reachable"
-
-# Check current sources — ? means blocked
-chronyc sources | grep "?"
-
-# Watch source reach register — should reach 377 if packets are getting through
-watch -n 10 'chronyc sources'
+```powershell
+w32tm /stripchart /computer:10.0.0.11 /samples:3 /dataonly
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Nmap scan report for ntp.example.com (203.0.113.45) | Host seems down | QUITTING!` | Confirm the host is online with `ping` and that your network allows ICMP; use `nmap -Pn -sU -p 123 <ntp-server>` to skip ping checks. |
+| You see | Meaning |
+|---|---|
+| Requests, no answers | A firewall, or the server doesn't allow this client |
+| Answers, but the source stays at `?` | The server isn't synchronized itself |
+| Works now and then | Several paths, and one of them blocks |
 
-## NTP Server Access Control (chrony)
+!!! warning "Never offer time to the whole internet by accident"
+    An open time server gets used for attacks on others. Limit it in the firewall **and** in chrony.
 
-If a host acts as an NTP server for other hosts, restrict which clients can query it:
+## Sources
 
-```bash
-# /etc/chrony.conf — on the NTP server
-allow 10.0.0.0/8           # allow internal network
-allow 192.168.0.0/16
-deny all                   # deny everyone else
-```
+- [chrony FAQ](https://chrony-project.org/faq.html)
+- [RFC 8633: NTP best practices](https://www.rfc-editor.org/rfc/rfc8633)
+- [RFC 8915: Network Time Security](https://www.rfc-editor.org/rfc/rfc8915)
+
+## See also
+
+- [Sources](../sources/index.md)
+- [Sync state](../sync-state/index.md)

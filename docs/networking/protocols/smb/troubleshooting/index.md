@@ -4,164 +4,148 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1..."
+description: "Find SMB problems step by step: name, port, sign-in, signing, share and NTFS rights, and slow copies, with the logs that help."
 ---
 # SMB Troubleshooting
 
 <div class="kb-summary">
-SMB Troubleshooting reference covering Overview, Access Denied Diagnostics, SMB1 Disabled Issues, Kerberos vs NTLM Authentication, Signing Mismatch and 1 more sections.
+The error text tells you the step: "path not found" is the network, "wrong password" is the sign-in, and "access is denied" is the rights.
+
+*Applies to: Windows Server 2019 to 2025 · Windows 10 and 11 · Linux clients*
 </div>
+
+## Before you begin
+
+- **One user, one computer, or everybody?** One user means rights or password. One computer means settings or network. Everybody means the server.
+- **Collect:** the exact error with its number, the full path, the user name, and the time.
+- **Don't change rights to test something.** First look at what is set.
+
+---
+
+## Find the step
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-access_denied_diagnostics: "Access Denied Diagnostics" {shape: rectangle}
-smb1_disabled_issues: "SMB1 Disabled Issues" {shape: rectangle}
-kerberos_vs_ntlm_authentication: "Kerberos vs NTLM Authentication" {shape: rectangle}
-signing_mismatch: "Signing Mismatch" {shape: rectangle}
-performance_and_connectivity_tests: "Performance and Connectivity Tests" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+n: "Does the name resolve,\nand is port 445 open?" {shape: diamond}
+n1: "DNS, network\nor firewall"
+s: "Does the sign-in\nwork?" {shape: diamond}
+s1: "Password, stored password,\nclock, or signing"
+r: "Can the user open\nthe share?" {shape: diamond}
+r1: "Share rights"
+f: "Can the user open\nthe file?" {shape: diamond}
+f1: "NTFS rights,\nor file is in use"
+p: "Look at the speed"
 
-symptom -> access_denied_diagnostics: investigate
-symptom -> smb1_disabled_issues: investigate
-symptom -> kerberos_vs_ntlm_authentication: investigate
-symptom -> signing_mismatch: investigate
-symptom -> performance_and_connectivity_tests: investigate
-symptom -> verify_resolution: investigate
-access_denied_diagnostics -> resolution
-smb1_disabled_issues -> resolution
-kerberos_vs_ntlm_authentication -> resolution
-signing_mismatch -> resolution
-performance_and_connectivity_tests -> resolution
-verify_resolution -> resolution
+n -> n1: "No"
+n -> s: "Yes"
+s -> s1: "No"
+s -> r: "Yes"
+r -> r1: "No"
+r -> f: "Yes"
+f -> f1: "No"
+f -> p: "Yes"
 ```
-
-## Before you begin
-
-- **Access:** Network admin credentials; console or SSH to devices
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
-
-## Overview
-
-SMB access problems fall into a small set of categories: permission denials, authentication failures (Kerberos vs NTLM), performance issues, version mismatches, and signing conflicts. Start by narrowing which layer is failing before diving into logs.
-
-| Symptom | Likely Cause | First Check |
-|---|---|---|
-| Access denied | NTFS or share permission | `icacls`, `Get-SmbShareAccess` |
-| Slow file transfers | SMB1 negotiated, offload disabled | `Get-SmbSession` dialect |
-| Cannot connect at all | SMB disabled, firewall | `Test-NetConnection -Port 445` |
-| Signing mismatch | Require vs Enable conflict | `Get-SmbServerConfiguration` |
-| Kerberos fallback to NTLM | DNS resolution, SPN missing | `klist`, `setspn` |
-
-## Access Denied Diagnostics
 
 ```powershell
-# Verify share permissions
-Get-SmbShareAccess -Name "Finance"
-
-# Verify NTFS permissions on the path
-icacls "C:\Shares\Finance"
-
-# Check effective NTFS rights for a specific user
-(Get-Acl "C:\Shares\Finance").Access |
-    Where-Object { $_.IdentityReference -match "jsmith" } |
-    Select-Object FileSystemRights, AccessControlType, IsInherited
-
-# Check Event ID 5145 (share access check) in Security log
-Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5145} -MaxEvents 20 |
-    Select-Object TimeCreated, Message
-```
-
-## SMB1 Disabled Issues
-
-SMB1 is disabled by default on Windows Server 2016+ and Windows 10 1709+. Legacy devices (NAS, printers, old workstations) may still require it.
-
-```powershell
-# Check SMB1 status
-Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol
-
-# Check if SMB1 feature is installed
-Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol
-
-# Enable SMB1 temporarily for legacy device (then disable after migration)
-Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
-
-# Disable SMB1
-Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
-```
-
-## Kerberos vs NTLM Authentication
-
-```bash
-# Check Kerberos tickets on the client
+Resolve-DnsName fs01.corp.example.com
+Test-NetConnection fs01.corp.example.com -Port 445
+Get-SmbConnection
+cmdkey /list
 klist
-
-# Purge Kerberos cache and force re-authentication
-klist purge
-
-# Check SPN for file server (required for Kerberos to work)
-setspn -Q host/fileserver01
-setspn -Q host/fileserver01.corp.example.com
-
-# Register missing SPN
-setspn -A cifs/fileserver01 DOMAIN\fileserver01$
-setspn -A cifs/fileserver01.corp.example.com DOMAIN\fileserver01$
 ```
 
-## Signing Mismatch
+## Error numbers
+
+| Error | Meaning | First step |
+|---|---|---|
+| 53, `0x80070035` | Path not found | Name and port 445. On Windows 11 24H2 and Server 2025: [signing or guest access](#signing-and-guest-access) |
+| 67 | Share name not found | `Get-SmbShare` on the server |
+| 5 | Access is denied | [Rights](#access-is-denied) |
+| 86, 1326 | Wrong password | Stored password: `cmdkey /list` |
+| 1219 | Already connected as another user | `net use`, then disconnect that one |
+| 1396 | Wrong target name | Name points to another server, or SPN is wrong |
+| 1909 | Account is locked | Find the source first |
+| 64, 59 | Connection was cut | Network, or restart of the server |
+
+## Access is denied
+
+On the server:
 
 ```powershell
-# Server requires signing; client does not support it — or vice versa
-# Check server
-Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature
-
-# Check client
-Get-SmbClientConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature
-
-# Fix: align both sides (either both require, or server enables/does not require)
-Set-SmbServerConfiguration -EnableSecuritySignature $true -RequireSecuritySignature $false -Force
-Set-SmbClientConfiguration -EnableSecuritySignature $true -RequireSecuritySignature $false -Force
+Get-SmbShareAccess -Name Finance
+icacls D:\Shares\Finance
 ```
 
-## Performance and Connectivity Tests
+1. Which groups does the user have? On the client: `whoami /groups`. A new group only appears after a new sign-in.
+2. Is one of them in **both** lists?
+3. Is there a Deny entry?
+4. Use **Effective Access** in the advanced security settings. See [NTFS](../ntfs/index.md#what-can-this-user-really-do).
+
+## Signing and guest access
+
+Since Windows 11 24H2 and Windows Server 2025, connections to devices without signing fail. Windows doesn't allow shares without a password either.
 
 ```powershell
-# Test SMB port connectivity from client to server
-Test-NetConnection -ComputerName fileserver01 -Port 445
-
-# Check negotiated SMB dialect on active sessions
-Get-SmbSession | Select-Object ClientComputerName, Dialect, NumOpens
-
-# Run SMB bandwidth test (requires SmbBandwidthLimit module or robocopy timing)
-Measure-Command {
-    Copy-Item -Path "\\fileserver01\Finance\testfile.dat" -Destination "C:\Temp\" -Force
-}
-
-# Enable SMB tracing for deep diagnostics
-netsh trace start capture=yes provider="Microsoft-Windows-SMBClient" level=4
-# Reproduce the issue, then stop:
-netsh trace stop
+Get-WinEvent -LogName Microsoft-Windows-SMBClient/Security -MaxEvents 20 | Format-List TimeCreated, Id, Message
 ```
+
+**Solution:** turn on signing on the storage device, and create an account with a password there. Update its firmware if the option is missing. Only if a device can't be replaced yet, make an exception on **one** computer and set an end date for it.
+
+## Kerberos or NTLM?
+
+```powershell
+klist get cifs/fs01.corp.example.com
+```
+
+If that fails, Windows falls back to NTLM, or the sign-in fails. Common reasons:
+
+- You use the **IP address** or an alias. Use the real name.
+- The clocks differ by more than 5 minutes.
+- The alias isn't registered. Add it on the server, so that the SPN and the settings are right:
+
+```powershell
+netdom computername fs01 /add:files.corp.example.com
+setspn -Q cifs/files.corp.example.com
+setspn -X          # looks for duplicates
+```
+
+Don't add SPNs by hand for the server's normal name. Windows covers `cifs/` with the existing `HOST/` entry.
+
+## Slow
+
+| Question | How |
+|---|---|
+| Which version and path? | `Get-SmbConnection`, `Get-SmbMultichannelConnection` |
+| Network or disk? | Copy one large file, then look at the server's disks in Performance Monitor |
+| Many small files? | Normal. `robocopy <source> <target> /E /MT:16` works on several at once |
+| Virus scanner? | Look at its load on the server and the client |
+
+Signing isn't the usual reason on current processors. Don't turn it off for speed.
+
+## Logs
+
+| Log | Contains |
+|---|---|
+| `Microsoft-Windows-SMBClient/Connectivity` | Failed connections |
+| `Microsoft-Windows-SMBClient/Security` | Signing, guest access |
+| `Microsoft-Windows-SMBServer/Security` | Refused sign-ins |
+| `Microsoft-Windows-SMBServer/Operational` | Problems of the server |
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Test with the account of the user who had the problem, not as an administrator.
+- Create, change and delete a test file.
+- `Get-SmbConnection` shows version 3 and `Signed` or `Encrypted` as `True`.
+
+## Sources
+
+- [Microsoft: Control SMB signing](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing)
+- [Microsoft: Slow SMB file transfer](https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/slow-file-transfer)
 
 ## See also
 
-- [Ntfs](../ntfs/)
-- [Permissions](../permissions/)
-- [Sessions](../sessions/)
-- [Shares](../shares/)
-- [SMB — Overview](../)
+- [SMB — Known Issues](known-issues.md)
+- [Share permissions](../permissions/index.md)

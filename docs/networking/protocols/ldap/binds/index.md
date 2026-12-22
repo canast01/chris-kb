@@ -1,129 +1,128 @@
 ---
 tags:
   - networking
-description: "LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections."
+description: "LDAP binds explained: simple bind, Kerberos and anonymous, which one is safe, how to set up a service account, and how to find old clients."
 ---
 # LDAP Binds
 
 <div class="kb-summary">
-LDAP Binds reference covering Overview, Simple Bind, SASL / Kerberos Bind, Service Account Bind Configuration, Anonymous Bind Risks and 1 more sections.
+A bind is the sign-in to the directory. Use Kerberos where you can, and a simple bind only inside TLS.
+
+*Applies to: Active Directory (Windows Server 2019 to 2025) · OpenLDAP clients*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-simple_bind: "Simple Bind" {shape: rectangle}
-sasl_kerberos_bind: "SASL / Kerberos Bind" {shape: rectangle}
-service_account_bind_configuration: "Service Account Bind Configuration" {shape: rectangle}
-anonymous_bind_risks: "Anonymous Bind Risks" {shape: rectangle}
-bind_test_checklist: "Bind Test Checklist" {shape: rectangle}
+s: "Simple bind\nname + password"
+k: "Kerberos bind\nticket, no password sent"
+a: "Anonymous\nno sign-in"
+t: "Inside TLS?" {shape: diamond}
+ok: "Safe to use"
+no: "Password is readable\non the network"
+r: "Only server information\nin Active Directory"
 
-simple_bind -> sasl_kerberos_bind: uses
-sasl_kerberos_bind -> service_account_bind_configuration: uses
-service_account_bind_configuration -> anonymous_bind_risks: uses
-anonymous_bind_risks -> bind_test_checklist: uses
+s -> t
+t -> ok: "Yes"
+t -> no: "No"
+k -> ok: "with signing or TLS"
+a -> r
 ```
 
-## Overview
+## Types
 
-A bind is how an LDAP client authenticates to a directory server. The bind operation establishes the identity used for subsequent queries. Choosing the wrong bind method exposes credentials or fails entirely in hardened environments.
-
-| Bind Type | Auth Method | Use Case |
+| Type | How it signs in | Use it for |
 |---|---|---|
-| Anonymous | None | Public directory queries (if permitted) |
-| Simple | DN + password (cleartext) | Service accounts over LDAPS only |
-| SASL GSSAPI | Kerberos ticket | Preferred for AD environments |
-| SASL DIGEST-MD5 | Hashed password | Legacy; avoid in new deployments |
-| NTLM (SASL GSS-SPNEGO) | NTLM token | Windows clients without Kerberos |
+| Simple | Name and password as readable text | Applications without Kerberos, **only** inside TLS |
+| SASL with Kerberos (GSSAPI) | A Kerberos ticket | Servers that belong to the domain |
+| SASL with NTLM | Challenge and response | Nothing new. It's outdated |
+| SASL with DIGEST-MD5 | A hash of the password | Nothing new. It's outdated |
+| Anonymous | Nothing | Reading the root DSE |
 
-## Simple Bind
+Active Directory accepts three forms of the name in a simple bind: the DN, `user@domain`, and `DOMAIN\user`. `user@domain` keeps working when somebody moves the account to another OU.
 
-Simple bind sends the Distinguished Name (DN) and password in plaintext (base64 encoded, not encrypted). Always use LDAPS (port 636) or StartTLS with simple bind.
+## Simple bind
 
 ```bash
-# Test simple bind with ldapsearch
-ldapsearch -H ldap://dc01.corp.example.com \
-           -D "CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com" \
-           -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" \
-           "(objectClass=user)" cn
-
-# Bind using LDAPS (encrypted)
-ldapsearch -H ldaps://dc01.corp.example.com:636 \
-           -D "CN=svc-ldap,OU=Service Accounts,DC=corp,DC=example,DC=com" \
-           -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" \
-           "(sAMAccountName=jsmith)" cn mail
+ldapsearch -x -H ldaps://dc01.corp.example.com \
+  -D "svc-ldap@corp.example.com" -W \
+  -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" cn mail
 ```
 
-## SASL / Kerberos Bind
+!!! danger "Don't write the password on the command line"
+    With `-w <password>`, it lands in the shell history and other users can see it in the process list. Use `-W` to be asked for it. In a script, use `-y <file>`, with a file that only the script's user can read. The file must not end with a line break, because it would count as part of the password.
 
-SASL with GSSAPI uses a Kerberos ticket, avoiding password exposure. This is the preferred method for Active Directory.
+## Kerberos bind
 
 ```bash
-# Obtain Kerberos ticket first
-kinit svc-ldap@CORP.EXAMPLE.COM
-
-# Bind using existing Kerberos ticket (GSSAPI / SASL)
-ldapsearch -H ldap://dc01.corp.example.com \
-           -Y GSSAPI \
-           -b "DC=corp,DC=example,DC=com" \
-           "(objectClass=organizationalUnit)" ou
-
-# Check current Kerberos tickets
+kinit jsmith@CORP.EXAMPLE.COM
 klist
+ldapsearch -Y GSSAPI -H ldap://dc01.corp.example.com \
+  -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" cn
 ```
 
-## Service Account Bind Configuration
+Use the full server name, not the IP address, or Kerberos finds no ticket for it. The clocks may differ by at most 5 minutes by default.
 
-Service accounts used for LDAP bind should be dedicated, low-privilege accounts.
+## Service account
+
+1. Create one account for each application. Then you can change or block one without touching the others.
+2. Give it no extra rights. Every domain account can already read most of the directory.
+3. Use a long random password from your password store, and plan how to change it.
+4. Deny interactive sign-in for it.
+5. If the application runs on Windows and supports it, use a **group managed service account**. Windows changes its password by itself.
 
 ```powershell
-# Create a dedicated service account in AD
-New-ADUser -Name "svc-ldap" `
-           -SamAccountName "svc-ldap" `
-           -UserPrincipalName "svc-ldap@corp.example.com" `
-           -AccountPassword (ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force) `
-           -PasswordNeverExpires $true `
-           -Enabled $true `
-           -Path "OU=Service Accounts,DC=corp,DC=example,DC=com"
-
-# Grant only read access to the directory (deny write by default via AD defaults)
-# Set delegation: right-click OU > Delegate Control > Read all user info
+New-ADUser -Name "svc-ldap" -SamAccountName "svc-ldap" `
+  -UserPrincipalName "svc-ldap@corp.example.com" `
+  -Path "OU=Service Accounts,DC=corp,DC=example,DC=com" `
+  -AccountPassword (Read-Host -AsSecureString "Password") `
+  -Description "LDAP lookups for <application>" -Enabled $true
 ```
 
-## Anonymous Bind Risks
+If the password expires, the application stops working on that day. So either put the date in your calendar, or use a managed account.
 
-Anonymous bind allows queries without authentication. In Active Directory, anonymous bind is disabled by default since Windows Server 2003.
+## Anonymous access
+
+By default, Active Directory answers anonymous clients only with the root DSE. Everything else needs a sign-in. Test it:
 
 ```bash
-# Test whether anonymous bind is permitted
-ldapsearch -H ldap://dc01.corp.example.com \
-           -x \
-           -b "DC=corp,DC=example,DC=com" \
-           "(objectClass=*)" dn 2>&1 | head -20
-
-# If anonymous access returns results, enforce restriction on the DC:
-# HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
-# "DSHeuristics" value — see KB 326690
+ldapsearch -x -H ldaps://dc01.corp.example.com -b "DC=corp,DC=example,DC=com" "(objectClass=user)" dn
 ```
 
-## Bind Test Checklist
+You should get an "Operations error" with the note that a successful bind must be completed first. If you see users, somebody has opened the directory. This is controlled by the seventh character of the **attribute** `dSHeuristics` in the configuration partition. It isn't a registry value.
 
-```bash
-# 1. Resolve the DC name
-nslookup dc01.corp.example.com
-
-# 2. Test port reachability
-nc -zv dc01.corp.example.com 389
-nc -zv dc01.corp.example.com 636
-
-# 3. Test simple bind
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "" -s base "(objectClass=*)" supportedSASLMechanisms
-
-# 4. Check supported SASL mechanisms
-ldapsearch -H ldap://dc01.corp.example.com -x \
-           -b "" -s base "(objectClass=*)" supportedSASLMechanisms
+```powershell
+$cfg = (Get-ADRootDSE).configurationNamingContext
+Get-ADObject "CN=Directory Service,CN=Windows NT,CN=Services,$cfg" -Properties dSHeuristics
 ```
+
+A `2` in the seventh position allows anonymous access.
+
+## Find clients with unsafe binds
+
+Do this before you [require signing](../tls/index.md#signing). Event **2887** in the log "Directory Service" counts them once a day. For the name and address of each client, turn on more detail for a short time:
+
+```powershell
+$key = "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics"
+Set-ItemProperty $key -Name "16 LDAP Interface Events" -Value 2
+
+# Some hours later: one event for each unsafe bind
+Get-WinEvent -FilterHashtable @{LogName="Directory Service"; Id=2889} -MaxEvents 50 |
+  Select-Object TimeCreated, Message
+
+# Turn it off again
+Set-ItemProperty $key -Name "16 LDAP Interface Events" -Value 0
+```
+
+Repeat this on **every** domain controller, because each one only logs its own clients.
+
+## Sources
+
+- [Microsoft: LDAP signing overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)
+- [Microsoft: Configure LDAP signing](https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy)
+- [OpenLDAP: ldapsearch](https://www.openldap.org/software/man.cgi?query=ldapsearch)
+
+## See also
+
+- [LDAP over TLS](../tls/index.md)
+- [LDAP Troubleshooting](../troubleshooting/index.md)

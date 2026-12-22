@@ -1,112 +1,111 @@
 ---
 tags:
   - networking
-description: "DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043)..."
+description: "DHCP options on Windows Server: common option numbers, which level wins, commands, network boot for BIOS and UEFI, and vendor options for phones."
 ---
 # DHCP Options
 
 <div class="kb-summary">
-DHCP Options reference covering Overview, Common Option Codes, Setting Scope-Level Options, Setting Server-Level Options, Vendor-Specific Options (043) and 2 more sections.
+Options tell a device more than its address: gateway, DNS servers, domain, and where to boot from.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role. The option numbers are the same everywhere*
 </div>
 
-        DHCP OPTION HIERARCHY (most specific wins)
+---
+
+## Common options
+
+| Number | Content | Example |
+|---|---|---|
+| 3 | Gateway | `192.168.10.1` |
+| 6 | DNS servers. In a domain, **internal ones only** | `192.0.2.53, 192.0.2.54` |
+| 15 | Domain name | `corp.example.com` |
+| 42 | Time servers | `192.0.2.123` |
+| 43 | Vendor information, such as the address of a controller | Depends on the vendor |
+| 51 | Lease time | The scope sets it. Don't set it as an option |
+| 60 | What kind of device it is, sent by the client | |
+| 66, 67 | Boot server and boot file | See below |
+| 119 | List of search domains | |
+| 121 | Extra routes | |
+
+---
+
+## Which value wins?
 
 ```d2
-direction: down
+direction: right
 
-common_option_codes: "Common Option Codes" {shape: rectangle}
-setting_scopelevel_options: "Setting Scope-Level Options" {shape: rectangle}
-setting_serverlevel_options: "Setting Server-Level Options" {shape: rectangle}
-vendorspecific_options_043: "Vendor-Specific Options (043)" {shape: rectangle}
-removing_options: "Removing Options" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+s: "Server\nall scopes"
+c: "Scope\none subnet"
+p: "Policy\nsome devices"
+r: "Reservation\none device"
 
-common_option_codes -> setting_scopelevel_options: uses
-setting_scopelevel_options -> setting_serverlevel_options: uses
-setting_serverlevel_options -> vendorspecific_options_043: uses
-vendorspecific_options_043 -> removing_options: uses
-removing_options -> known_issues: uses
+s -> c -> p -> r: "more specific wins"
 ```
 
-## Overview
-
-DHCP options deliver network configuration alongside an IP address. Options can be set at the server level (apply to all scopes), scope level (apply to one subnet), reservation level (apply to one client), or class level (apply to clients presenting a matching vendor or user class).
-
-## Common Option Codes
-
-| Code | Name | Typical Value |
-|------|------|---------------|
-| 003 | Router | Default gateway IP |
-| 006 | DNS Servers | Up to 4 DNS server IPs |
-| 015 | DNS Domain Name | `corp.local` |
-| 043 | Vendor-Specific Info | PXE, VoIP phone config |
-| 044 | WINS Servers | WINS server IP |
-| 046 | WINS Node Type | 0x8 (H-node) |
-| 066 | Boot Server Hostname | PXE/TFTP server |
-| 067 | Bootfile Name | `pxelinux.0` |
-
-## Setting Scope-Level Options
+Set DNS servers and the domain at the **server** level, and the gateway for each **scope**.
 
 ```powershell
-# Set default gateway for a scope
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 3 -Value 192.168.10.1
+# Server level
+Set-DhcpServerv4OptionValue -DnsServer 192.0.2.53, 192.0.2.54 -DnsDomain "corp.example.com"
 
-# Set DNS servers for a scope
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 6 -Value 10.0.0.53, 10.0.0.54
+# Scope level
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -Router 192.168.10.1
 
-# Set DNS domain name
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 15 -Value "corp.local"
-
-# View all options on a scope
-Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0
-```
-
-## Setting Server-Level Options
-
-```powershell
-# Server-level DNS servers (apply to all scopes unless overridden)
-Set-DhcpServerv4OptionValue -OptionId 6 -Value 10.0.0.53, 10.0.0.54
-
-# View all server-level options
+# Look at each level
 Get-DhcpServerv4OptionValue
+Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0
+Get-DhcpServerv4OptionValue -ReservedIP 192.168.10.60
 
-# Show effective options for a scope (includes inherited server options)
-Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -All
-```
-
-## Vendor-Specific Options (043)
-
-```powershell
-# Define a vendor class (e.g., for Cisco VoIP phones)
-Add-DhcpServerv4Class -Name "CiscoPhone" -Type Vendor `
-  -Data "Cisco Systems, Inc. IP Phone"
-
-# Set vendor-specific option for that class
-Set-DhcpServerv4OptionValue `
-  -ScopeId 192.168.30.0 `
-  -VendorClass "CiscoPhone" `
-  -OptionId 43 `
-  -Value ([byte[]](0x01,0x04,0x0A,0x00,0x00,0x0A))
-```
-
-## Removing Options
-
-```powershell
-# Remove a scope-level option (falls back to server-level)
+# Remove a value from the scope, so the server's value counts again
 Remove-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 6
-
-# Remove a server-level option
-Remove-DhcpServerv4OptionValue -OptionId 15
-
-# Remove a reservation-level option
-Remove-DhcpServerv4OptionValue `
-  -ScopeId 192.168.10.0 `
-  -ReservedIP 192.168.10.200 `
-  -OptionId 6
 ```
 
-## Known Issues
+Devices get new values at their next renewal, not at once.
 
-- Scope options override server options for the same code. If a client is getting unexpected DNS servers, check for a conflicting scope-level option 006.
-- Vendor option 043 must match the exact vendor class string the client broadcasts in option 060. Capture a packet with Wireshark to verify the client's `Vendor Class Identifier` before configuring.
-- Option 051 (lease time) set at scope level overrides the scope's configured lease duration shown in the DHCP console. Use `Get-DhcpServerv4OptionValue -All` to detect hidden overrides.
+---
+
+## Network boot (PXE)
+
+BIOS and UEFI computers need **different boot files**, but options 66 and 67 hold only one. So there are two ways:
+
+1. **Better:** add the boot server as a second relay address on the router (`ip helper-address`). It answers with the right file for each computer. Don't set options 66 and 67 then.
+2. If you must use options, create a DHCP **policy** for each type of computer. It checks the vendor class: `PXEClient:Arch:00000` is BIOS, and `PXEClient:Arch:00007` is UEFI with 64 bits.
+
+For Configuration Manager and Windows Deployment Services, Microsoft only supports the first way.
+
+---
+
+## Phones and access points
+
+They usually need option 43 or 150 to find their controller. The format is different for each vendor, so copy it from the vendor's guide. A policy with the device's vendor class keeps the option away from normal computers.
+
+```powershell
+# Which vendor classes does the server know?
+Get-DhcpServerv4Class -Type Vendor
+```
+
+To see what the device really sends in option 60, record its request with Wireshark or `tcpdump -v`.
+
+---
+
+## Common problems
+
+| Problem | Cause |
+|---|---|
+| Some clients have old DNS servers | They haven't renewed yet, or their scope has its own value |
+| Right on the server, wrong on the client | A foreign DHCP server answers, or the value is set by hand on the client |
+| Different values from time to time | The two failover servers have different settings. [Copy them](../failover/index.md#copy-changes-to-the-partner). **Server options aren't copied** |
+
+---
+
+## Sources
+
+- Microsoft: [Set-DhcpServerv4OptionValue](https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4optionvalue)
+- Microsoft: [PXE boot and DHCP options](https://learn.microsoft.com/troubleshoot/mem/configmgr/os-deployment/boot-from-pxe-server)
+- IANA: [list of DHCP options](https://www.iana.org/assignments/bootp-dhcp-parameters/)
+
+## See also
+
+- [Scopes](../scopes/index.md)
+- [Reservations](../reservations/index.md)

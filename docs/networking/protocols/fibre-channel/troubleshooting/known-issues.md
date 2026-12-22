@@ -5,66 +5,66 @@ tags:
   - san
   - networking
   - known-issues
-description: "Catalog of known Fibre Channel issues covering HBA, fabric login, zoning, and link instability."
+description: "Common Fibre Channel problems with cause and solution: ports that don't come up, zones, joined switches, missing paths and slow storage."
 ---
-# Fibre Channel — Known Issues and Error Codes
+# Fibre Channel — Known Issues
 
 <div class="kb-summary">
-Catalog of known Fibre Channel issues covering HBA, fabric login, zoning, and link instability.
+Common Fibre Channel problems, each with its cause and solution. For an unknown cause, start with [FC Troubleshooting](index.md).
 
-*Applies to: Fibre Channel fabric (Brocade / Cisco MDS), 16G / 32G FC*
+*Applies to: Brocade Fabric OS and Cisco MDS NX-OS*
 </div>
-![Fibre Channel — Known Issues and Error Codes](../../../../assets/networking-protocols-fibre-channel-troubleshooting-known-iss.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-hba_and_link: "HBA and Link" {shape: rectangle}
-zoning: "Zoning" {shape: rectangle}
-performance: "Performance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+l: "Link\noptic, cable, speed"
+f: "Fabric\nlogin, zone, ISL"
+s: "Storage\nhost, volume"
+h: "Server\ndriver, multipath"
 
-symptom -> hba_and_link: investigate
-symptom -> zoning: investigate
-symptom -> performance: investigate
-hba_and_link -> resolution
-zoning -> resolution
-performance -> resolution
+l -> f -> s -> h: "check in this order"
 ```
 
 ## Before you begin
 
-- HBA state: `cat /sys/class/fc_host/host*/port_state` (Linux); check HBA management software (QConvergeConsole, OneCommand Manager).
-- FC errors surface as SCSI errors in OS (`dmesg | grep scsi`), storage array port stats, or switch port counters.
+- Check that the server still has working paths in the other fabric.
+- Save the active zones and the error counters before you change something.
 
-## HBA and Link
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Link and login
+
+| Problem | Cause | Solution |
 |---|---|---|
-| HBA port `Link Down` | Fiber broken, SFP failure, or switch port disabled | Check fiber; replace SFP; verify switch port enabled |
-| `LOGO` events in switch log — HBA logging out | HBA driver crash or host reboot | Check HBA driver version; update to current stable version |
-| High CRC error count on switch port | Dirty fiber connectors or faulty SFP | Clean connectors; replace SFP |
-| F_Port stuck in `Initializing` | Zoning not configured for HBA WWN | Add HBA WWN to zone and activate zoneset |
+| Port stays down | Dirty or bad optic, wrong cable, speeds that don't match | Check the light level with `sfpshow` or `show interface transceiver`. Set the same speed on both ends |
+| Port is disabled after errors | The switch protected the fabric | Read the reason in the log and fix it **before** you enable the port |
+| Port is online, but in the wrong VSAN | Cisco: the port belongs to VSAN 1 | Put it into the right VSAN |
+| Server logs in and out | Restarting server, bad optic, HBA firmware | Compare the times with the server's log |
 
-## Zoning
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Zones
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Host sees all storage devices (no zoning) | No zoneset active | Create zones; activate zoneset |
-| Zone merge failed during ISL bring-up | Zone database conflict between switches | Resolve conflict: isolate switches; reconcile zone DBs; remerge |
-| New LUN not visible after zoning | Host HBA not logged into fabric after zone add | Rescan HBA: `echo "- - -" > /sys/class/scsi_host/hostX/scan` |
+| New server sees nothing | The zone was saved but not activated | `cfgenable`, or `zoneset activate` and, in enhanced mode, `zone commit` |
+| A server lost storage after a zone change | An old configuration was activated | Activate the right one again. Then find out who used which name |
+| A new HBA sees nothing | The zone and storage still have the old WWPN | Change it in both places |
+| Two switches stay separate | Different zones, or the same domain ID twice | Compare zones and IDs before you join them |
 
-## Performance
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Paths and speed
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Intermittent I/O latency spikes | ISL congestion or buffer credit depletion | Monitor BB credits on switch; add ISL bandwidth; enable BB credit recovery |
-| SCSI timeouts from application | Queue depth too high or path failover taking too long | Reduce HBA queue depth; verify multipath failover time <30s |
+| Only half of the paths | One fabric has no zone or cable | Check that fabric only |
+| Everything works until a controller restarts | Paths go to one controller only | Zone each server port to **both** controllers |
+| All servers are slow, no errors | One slow device blocks the fabric | [Find it](index.md#slow-but-no-errors) |
+| Slow after an update | Path policy was changed, or data takes the longer way | Check the [policy](../paths/index.md#path-policy) and which paths are optimized |
 
 ## See also
 
+- [FC Troubleshooting](index.md)
+- [Zoning](../zoning/index.md)

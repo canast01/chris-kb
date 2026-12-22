@@ -1,139 +1,117 @@
 ---
 tags:
   - networking
+description: "iSCSI sessions: check connections, find new or bigger disks, set timeouts for multipathing, and log out without losing data."
 ---
 # iSCSI — Sessions
 
-```text
-Each session can carry multiple connections (TCP streams) for performance.
+<div class="kb-summary">
+A session is one connection between a server and a target. With two networks, you need at least two sessions, one for each path.
 
-## Session Lifecycle
-
-```
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-a: "Discovery" {shape: rectangle}
-b: "Login" {shape: rectangle}
-c: "Session active\nI/O and keepalives" {shape: rectangle}
-f: "Session recovery" {shape: rectangle}
-e: "Session closed" {shape: rectangle}
+a: "Logged in"
+b: "Connection lost\nI/O waits"
+c: "I/O moves to\nanother path"
 
-a -> b
-b -> c
-c -> f: "error or timeout"
-f -> c: "reconnected"
-c -> e: "logout"
+a -> b: "no answer"
+b -> a: "reconnected"
+b -> c: "timeout ends"
+c -> a: "reconnected"
 ```
 
-## Session Establishment and Multipath Data Flow
+---
 
-The sequence below covers the full path from initial iSCSI discovery through SendTargets negotiation, session login, and MPIO/DM-Multipath path selection for active I/O.
+## Check
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant INI as Initiator<br/>(Linux / Windows / ESXi)
-    participant ISW as IP Network<br/>(Storage VLAN)
-    participant TGT as iSCSI Target<br/>(Portal :3260)
-    participant MPIO as MPIO Layer<br/>(dm-multipath / NMP)
-
-    Note over INI,TGT: Phase 1 — Discovery (SendTargets)
-    INI->>ISW: TCP SYN → Target IP:3260 (discovery session)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: iSCSI Login Request (discovery session type)
-    TGT-->>INI: Login Response (Auth negotiation if CHAP configured)
-    INI->>TGT: SendTargets (text request)
-    TGT-->>INI: SendTargets response (IQN list + portal group addresses)
-    INI->>TGT: Logout (discovery session closed)
-    Note over INI: Initiator now knows target IQNs and all portal IPs
-
-    Note over INI,TGT: Phase 2 — Normal Session Login (per path)
-    INI->>ISW: TCP SYN → Portal A IP:3260  (path 1 — NIC0)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: Login Request (operational session, ISID, CmdSN=0)
-    TGT-->>INI: Login Response — negotiate MaxRecvDataSegmentLength, ImmediateData, HeaderDigest
-    INI->>TGT: Login Request (final — transition to Full Feature Phase)
-    TGT-->>INI: Login Response (StatSN, TSIH assigned — session handle)
-    Note over INI,TGT: Session 1 active on path 1 (NIC0 → Portal A)
-
-    INI->>ISW: TCP SYN → Portal B IP:3260  (path 2 — NIC1)
-    ISW-->>INI: TCP SYN-ACK
-    INI->>TGT: Login Request (same ISID, new connection CID)
-    TGT-->>INI: Login Response (TSIH matches — MCS connection added to session)
-    Note over INI,TGT: Session 1 now has 2 TCP connections (MCS)<br/>OR Session 2 established independently for MPIO
-
-    Note over INI,MPIO: Phase 3 — MPIO Path Registration
-    INI->>MPIO: Register block device sdb (path 1 — Portal A)
-    INI->>MPIO: Register block device sdc (path 2 — Portal B)
-    MPIO->>MPIO: ALUA query (Report Target Port Groups) → identify Active-Optimized vs Active-Non-Optimized
-    MPIO-->>INI: Expose single multipath device /dev/mapper/mpatha
-
-    Note over INI,MPIO: Phase 4 — I/O Path Selection
-    INI->>MPIO: Write 512KB to /dev/mapper/mpatha
-    MPIO->>MPIO: Path selector (Round Robin / Service-Time / Least-Queue)
-    MPIO->>TGT: iSCSI SCSI Command PDU via active path (e.g. sdb — Portal A)
-    TGT-->>MPIO: iSCSI SCSI Response PDU (status 0x00 — success)
-    Note over MPIO: On path failure: MPIO marks path down,<br/>retries on remaining active path within error recovery window
-```
-
-| Phase | Protocol | Key Negotiation | Outcome |
-|---|---|---|---|
-| Discovery | iSCSI text (SendTargets) | None (or CHAP) | IQN list + portal group IPs returned |
-| Session login | iSCSI Login PDU sequence | MaxRecvDataSegmentLength, ImmediateData, digest | TSIH (session handle) assigned |
-| MCS / MPIO | TCP + iSCSI | Additional CID on same TSIH (MCS) or separate sessions | Multiple TCP paths to same target |
-| ALUA | SCSI RTPG (Report Target Port Groups) | Active-Optimized vs Standby port group | MPIO prefers optimized path |
-| Path failover | dm-multipath / NMP | Failover timeout, path checker (tur / readsector0) | I/O retried on next available path |
 ```bash
-## List all active sessions (brief)
-iscsiadm -m session
+# Linux: list, then details with network card, timeouts and disks
+sudo iscsiadm -m session
+sudo iscsiadm -m session -P 3
+sudo iscsiadm -m session -s            # counters
 
-## Detailed session info (connections, state, target IQN)
-iscsiadm -m session -P 3
+# ESXi
+esxcli iscsi session list
+esxcli iscsi session connection list
+```
 
-## Show session parameters (timeouts, queue depth)
-iscsiadm -m session -P 3 | grep -E "Target|State|Recovery|Queue"
+```powershell
+# Windows
+Get-IscsiSession | Select-Object TargetNodeAddress, InitiatorPortalAddress, IsConnected, IsPersistent
+Get-IscsiConnection
+```
 
-## Session stats (bytes tx/rx, retries)
-iscsiadm -m session -s
+**Count them:** servers with two paths need sessions from **both** of their addresses. `IsPersistent` must be `True`, or the disk is gone after a restart.
+
+---
+
+## New or bigger disks
+
+```bash
+# Linux: ask all sessions for new LUNs and new sizes
+sudo iscsiadm -m session --rescan
+sudo multipathd resize map <name>      # after a disk was made bigger
+```
+
+```powershell
+# Windows
+Update-HostStorageCache
+```
+
+After that, make the partition, volume and file system bigger. A rescan doesn't remove old disks.
+
+---
+
+## Timeouts with multipathing
+
+If a path fails, Linux waits up to **120 seconds** by default before it gives up. With multipathing, this is too long, because a second path is ready.
+
+```ini
+# /etc/iscsi/iscsid.conf, for targets that are discovered later
+node.session.timeo.replacement_timeout = 15
 ```
 
 ```bash
-## Login to all discovered targets (persistent)
-iscsiadm -m node --login
-
-## Login to a specific target
-iscsiadm -m node -T <IQN> -p <ip>:3260 --login
-
-## Make login persistent across reboots
-iscsiadm -m node -T <IQN> -p <ip>:3260 -o update -n node.startup -v automatic
+# For a target that's already known. It counts from the next login
+sudo iscsiadm -m node -T <target-iqn> -o update -n node.session.timeo.replacement_timeout -v 15
 ```
 
-```text title="Expected output"
-Example only. Output varies by host and target. Read the full results, including errors.
-```
+| Setting | With multipathing | One path, or system disk on iSCSI |
+|---|---|---|
+| `replacement_timeout` | 5 to 20 seconds | Long, 120 seconds or more |
+
+On devices under multipath control, `fast_io_fail_tmo` in `/etc/multipath.conf` wins. Use the values of your storage vendor if there are any.
+
+---
+
+## Log out safely
+
+!!! danger "A logout takes the disks away at once"
+    Without a target name, `iscsiadm -m node --logout` ends **all** sessions, perhaps even the one with the system disk. Always give the target and the address.
+
+1. Stop the application, unmount the file system, and release the volume group.
+2. Check that nothing uses the disk any more: `lsblk`, `findmnt`, `sudo multipath -ll`.
+3. Remove the multipath device: `sudo multipath -f <name>`.
+4. Log out from this one target:
 
 ```bash
-## /etc/iscsi/iscsid.conf
-node.session.nr_sessions = 2
-
-## Or per-node override
-iscsiadm -m node -T <IQN> -p <ip> -o update -n node.session.nr_sessions -v 2
+sudo iscsiadm -m node -T <target-iqn> -p <address>:3260 --logout
 ```
 
-!!! danger "Logging out can disconnect storage that's in use"
-    **Don't log out to fix or reconnect a session.** Logging out of every session can
-    disconnect **all** the host's iSCSI storage, including a disk it starts from. Check each
-    disk's mounts, volumes, cluster, apps and other paths. Save the logs, follow the vendor's
-    steps, and get approval.
+To repair a session, you don't need to log out. It reconnects by itself as soon as the network works.
 
-```bash
-## Check session state during recovery
-iscsiadm -m session -P 3 | grep -i state
-```
+---
 
+## Sources
 
-```text title="Expected output"
-Example only. Output varies by host and target. Read the full results, including errors.
-```
+- [open-iscsi README](https://github.com/open-iscsi/open-iscsi/blob/master/README), chapter 8: settings for dm-multipath
+- Red Hat: [changing how a lost link is handled](https://docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/7/html/storage_administration_guide/modifying-link-loss-behavior)
+
+## See also
+
+- [Multipathing](../multipathing/index.md)
+- [Troubleshooting](../troubleshooting/index.md)

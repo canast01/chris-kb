@@ -1,165 +1,124 @@
 ---
 tags:
   - networking
-description: "NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more..."
+description: "NFS versions compared: 3, 4.0, 4.1 and 4.2, with ports, locks, what happens when the server restarts, and how to turn off old versions."
 ---
 # NFS Versions
 
 <div class="kb-summary">
-NFS Versions reference covering Version Comparison, Recommended Version, Checking NFS Version in Use, Configuring NFS Version, NFSv4 ID Mapping and 1 more sections.
+Use version 4.2 or 4.1: one port, built-in locks, and a clean recovery after a restart. Keep version 3 only for systems that need it.
+
+*Applies to: Linux NFS servers and clients · storage systems with NFS*
 </div>
 
-        NFSv3 vs NFSv4 vs NFSv4.1 COMPARISON
+```d2
+direction: right
 
-## NFSv4.1 Session Model and pNFS Data Path
+c3: "Client with\nversion 3"
+s3: "Server" {
+  r: "rpcbind 111"
+  m: "mountd\nother port"
+  l: "lockd and statd\nother ports"
+  n: "nfs 2049"
+}
+c4: "Client with\nversion 4"
+s4: "Server" {
+  n: "nfs 2049\nmount, locks, data"
+}
 
-NFSv4.1 introduces a formal session abstraction (replacing the stateless NFSv3 model) and pNFS, which separates metadata operations from bulk data I/O. The Metadata Server (MDS) handles namespace, locking, and layout grants; Data Servers (DS) serve actual file data directly to the client.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CLI as NFS Client<br/>(Linux kernel nfs module)
-    participant MDS as Metadata Server (MDS)<br/>(NFS server — port 2049)
-    participant DS1 as Data Server 1 (DS)<br/>(Storage node A)
-    participant DS2 as Data Server 2 (DS)<br/>(Storage node B)
-
-    Note over CLI,MDS: Phase 1 — NFSv4.1 Session Establishment
-    CLI->>MDS: EXCHANGE_ID (client owner, flags: SUPP_MOVED_REFER | USE_PNFS_MDS)
-    MDS-->>CLI: EXCHANGE_ID response (clientid, server owner, sequence window)
-    CLI->>MDS: CREATE_SESSION (clientid, sequence, channel attrs: max ops, slots)
-    MDS-->>CLI: CREATE_SESSION response (sessionid, slot table size, max request size)
-    Note over CLI,MDS: Slot-based session replaces RPC request-response<br/>Each slot tracks sequence — enables exactly-once semantics
-
-    Note over CLI,MDS: Phase 2 — NFSv4.1 Compound Operations (metadata)
-    CLI->>MDS: COMPOUND [ SEQUENCE | PUTROOTFH | LOOKUP "data" | GETATTR ]
-    MDS-->>CLI: COMPOUND response (fh, attrs: size, mtime, mode, ACL)
-    CLI->>MDS: COMPOUND [ SEQUENCE | PUTFH | OPEN (file.vmdk, OPEN4_CREATE) | GETATTR ]
-    MDS-->>CLI: COMPOUND response (stateid, open delegation if granted)
-    Note over CLI: Client holds stateid — used for all lock/layout requests
-
-    Note over CLI,MDS: Phase 3 — pNFS Layout Grant (LAYOUTGET)
-    CLI->>MDS: COMPOUND [ SEQUENCE | PUTFH | LAYOUTGET (type=FILE, offset=0, length=EOF) ]
-    MDS-->>CLI: COMPOUND response — layout: DS1 handles stripe 0..511MB, DS2 handles 512MB..EOF<br/>deviceid → DS1 addr (10.0.1.11:2049), DS2 addr (10.0.1.12:2049)
-    Note over CLI: Client now has full layout — MDS not in I/O path
-
-    Note over CLI,DS2: Phase 4 — Direct Client-to-DS I/O (pNFS data path)
-    CLI->>DS1: COMPOUND [ SEQUENCE | PUTFH | READ offset=0 count=4MB ]
-    DS1-->>CLI: READ response (data, eof=false)
-    CLI->>DS2: COMPOUND [ SEQUENCE | PUTFH | WRITE offset=512MB count=4MB ]
-    DS2-->>CLI: WRITE response (count, verifier)
-    Note over CLI,DS2: MDS receives NO data plane traffic<br/>Both DSes serve I/O in parallel → aggregate bandwidth
-
-    Note over CLI,MDS: Phase 5 — Layout Return and State Cleanup
-    CLI->>MDS: COMPOUND [ SEQUENCE | PUTFH | LAYOUTRETURN (stateid, range) ]
-    MDS-->>CLI: COMPOUND response (layout returned)
-    CLI->>MDS: COMPOUND [ SEQUENCE | PUTFH | CLOSE (stateid) ]
-    MDS-->>CLI: COMPOUND response (stateid invalidated)
-    CLI->>MDS: DESTROY_SESSION (sessionid)
-    MDS-->>CLI: DESTROY_SESSION response
+c3 -> s3.r: "1. which ports?"
+c3 -> s3.m: "2. mount"
+c3 -> s3.n: "3. data"
+c3 -> s3.l: "4. locks"
+c4 -> s4.n: "everything"
 ```
 
-### MDS vs DS Role Separation
+## Comparison
 
-![MDS vs DS Role Separation](../../../../assets/networking-protocols-nfs-versions-mermaid-svg.svg)
+| | 3 | 4.0 | 4.1 | 4.2 |
+|---|---|---|---|---|
+| Ports | 2049, 111 and three more | 2049 | 2049 | 2049 |
+| Locks | Separate service | Built in | Built in | Built in |
+| Repeated requests are recognized safely | No | No | Yes (sessions) | Yes |
+| Server can call the client back | – | Needs a port on the client | Same connection | Same connection |
+| Several storage servers in parallel (pNFS) | No | No | Yes, if the server supports it | Yes |
+| Copy on the server without the network | No | No | No | Yes |
+| Tool for access lists on the client | `getfacl` | `nfs4_getfacl` | `nfs4_getfacl` | `nfs4_getfacl` |
 
-| Concept | NFSv3 | NFSv4.0 | NFSv4.1 |
-|---|---|---|---|
-| Session | None (stateless) | None (pseudo-stateful) | Formal session (sessionid + slot table) |
-| Exactly-once semantics | No | No | Yes (slot sequence numbers) |
-| pNFS | No | No | Yes — FILE, BLOCK, OBJECT layouts |
-| Metadata server | Combined | Combined | Dedicated MDS role |
-| Data path | Always through server | Always through server | Direct client → DS (bypasses MDS) |
-| Callback channel | Separate connection | Single forward channel | Backchannel on same session |
+Version 4.0 has no advantage over 4.1. Skip it.
 
-## Version Comparison
+pNFS isn't something that you just turn on. It needs a storage system that offers it. A normal Linux server sends all data itself.
 
-| Feature | NFSv3 | NFSv4 | NFSv4.1 |
-|---|---|---|---|
-| Transport | UDP or TCP | TCP only | TCP only |
-| Stateful | No | Yes | Yes |
-| Security | AUTH_SYS (UID/GID) | Kerberos, RPCSEC_GSS | Kerberos, RPCSEC_GSS |
-| ACLs | No native ACLs | NFSv4 ACLs | NFSv4 ACLs |
-| Locking | NLM (separate protocol) | Built-in | Built-in |
-| Multipath (pNFS) | No | No | Yes (pNFS) |
-| Port | 2049 + portmapper (111) | 2049 fixed | 2049 fixed |
-| ID mapping | UID/GID numbers | user@domain strings | user@domain strings |
-
-## Recommended Version
-
-- **NFSv4.1** — preferred for new deployments. Stateful, single port (2049), pNFS capable, strongest security options.
-- **NFSv3** — legacy compatibility only. Required for some storage arrays and older clients.
-- **NFSv4.0** — functional but superseded; prefer 4.1.
-
-## Checking NFS Version in Use
+## Which version is in use?
 
 ```bash
-# Linux client — show mount options including NFS version
-mount | grep nfs
-# or
-cat /proc/mounts | grep nfs
-
-# Verbose mount info including vers=
+# Client: look for vers=
 nfsstat -m
 
-# Server-side — which versions are enabled
-cat /proc/fs/nfsd/versions
-
-# Show active NFS connections and versions
-ss -tnp | grep :2049
+# Server: what it offers
+sudo cat /proc/fs/nfsd/versions
 ```
 
-## Configuring NFS Version
+In this output, `+4.2` means on and `-3` means off. Without `vers=`, a Linux client starts with 4.2 and goes down until the server agrees.
 
-### Mount — Client Side
+## Turn off version 3 on the server
+
+Check first that nobody uses it:
 
 ```bash
-# Force NFSv4.1
-mount -t nfs -o vers=4.1,rw <server>:<export> /mnt/data
-
-# Force NFSv3
-mount -t nfs -o vers=3,tcp <server>:<export> /mnt/data
-
-# Persistent in /etc/fstab
-<server>:/export  /mnt/data  nfs  vers=4.1,hard,timeo=600,rsize=1048576,wsize=1048576  0 0
+nfsstat -s -3            # the counters must not grow
 ```
 
-### NFS Server — Enable/Disable Versions (RHEL/Rocky)
-
-```bash
-# /etc/nfs.conf — set which versions the server offers
+```text
+# /etc/nfs.conf
 [nfsd]
-vers3=n       # disable NFSv3
-vers4=y
-vers4.0=n     # disable NFSv4.0
+vers3=n
+vers4.0=n
 vers4.1=y
 vers4.2=y
-
-systemctl restart nfs-server
-cat /proc/fs/nfsd/versions
 ```
-
-## NFSv4 ID Mapping
-
-NFSv4 maps file ownership using `user@domain` strings instead of raw UID/GID. Misconfigured ID mapping causes files to appear as `nobody`.
 
 ```bash
-# Check idmapd is running
-systemctl status rpcidmapd
-
-# /etc/idmapd.conf
-[General]
-Domain = example.com   # must match on client and server
-
-# Flush ID mapping cache
-nfsidmap -c
+sudo systemctl restart nfs-server
+sudo cat /proc/fs/nfsd/versions
 ```
 
-## Common Version-Related Issues
+On RHEL, you can turn off the helper services too, if nothing else on the server uses them:
 
-| Symptom | Cause | Check |
-|---|---|---|
-| Files owned by `nobody` | NFSv4 ID mapping mismatch | Verify `Domain =` in `/etc/idmapd.conf` matches on both sides |
-| Mount hangs / slow | NFSv4 state recovery after server restart | Use `hard` mount option; check `nfsstat` for retries |
-| Kerberos auth fails | Clock skew > 5 minutes | Verify NTP sync on client and server |
-| NFSv3 locks not released | Stale NLM lock | `sm-notify` restart or server-side lock clear |
-| Client defaults to NFSv3 | Default mount type | Explicitly specify `vers=4.1` in mount options |
+```bash
+sudo systemctl mask --now rpc-statd.service rpcbind.service rpcbind.socket
+```
+
+After that, `showmount -e` doesn't work any more. That's normal: it uses the version 3 services.
+
+## If you need version 3 through a firewall
+
+Its helper services use changing ports. Give them fixed ones, then open these and 111 and 2049:
+
+```text
+# /etc/nfs.conf
+[mountd]
+port=20048
+[statd]
+port=32765
+[lockd]
+port=32803
+udp-port=32769
+```
+
+## When the server restarts
+
+- **Version 4:** clients wait. After the start, they have some time, 90 seconds by default on Linux, to get their locks back. Nobody gets new locks in that time, so programs seem to hang for a moment. That's normal.
+- **Version 3:** the server tells clients through a separate service (statd). If a firewall blocks it, locks can stay behind or get lost.
+
+## Sources
+
+- [nfs(5): mount options](https://man7.org/linux/man-pages/man5/nfs.5.html)
+- [RFC 8881: NFS 4.1](https://www.rfc-editor.org/rfc/rfc8881)
+- [RFC 7862: NFS 4.2](https://www.rfc-editor.org/rfc/rfc7862)
+- [Red Hat: Configure an NFSv4-only server](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/storage-configuring_an_nfsv4_only_server)
+
+## See also
+
+- [Mounts](../mounts/index.md)
+- [Permissions](../permissions/index.md)

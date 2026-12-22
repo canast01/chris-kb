@@ -1,123 +1,105 @@
 ---
 tags:
   - networking
-description: "An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base..."
+description: "SNMP communities for version 2c: why they aren't safe, how to limit them on Linux, Cisco and Arista, and how to change them without a gap."
 ---
 # SNMP Communities
 
 <div class="kb-summary">
-An SNMP community string is a plaintext password used in SNMPv1 and SNMPv2c to authenticate read or write access to a device's management information base (MIB).
+A community is a password that everyone shares and that crosses the network as plain text. Only use it for devices that can't do version 3, and limit it to the monitoring system.
+
+*Applies to: SNMP v1 and v2c · Linux with Net-SNMP · Cisco IOS XE · Arista EOS*
 </div>
 
-        COMMUNITY STRING FLOW (SNMPv1/v2c)
-
-Community strings provide no encryption.
-
-!!! warning "SNMPv2c security"
-    Community strings are transmitted in plaintext and are visible in packet captures. Treat them as secrets and use SNMPv3 for any environment with compliance requirements or sensitive data. SNMPv2c is acceptable only on isolated management VLANs with strict ACLs.
-
 ```d2
-direction: down
+direction: right
 
-community_types: "Community Types" {shape: rectangle}
-configuring_communities_linux_snmpd: "Configuring Communities — Linux (snmpd)" {shape: rectangle}
-cisco_ios: "Cisco IOS" {shape: rectangle}
-arista_eos: "Arista EOS" {shape: rectangle}
-brocade_fos: "Brocade FOS" {shape: rectangle}
-testing_community_access: "Testing Community Access" {shape: rectangle}
+m: "Monitoring system\n10.10.0.20"
+o: "Any other computer"
+a: "Access list\non the device"
+d: "Read-only access"
 
-community_types -> configuring_communities_linux_snmpd: uses
-configuring_communities_linux_snmpd -> cisco_ios: uses
-cisco_ios -> arista_eos: uses
-arista_eos -> brocade_fos: uses
-brocade_fos -> testing_community_access: uses
+m -> a: "right community"
+a -> d: "allowed"
+o -> a: "right community" {style.stroke-dash: 4}
+a -> o: "no answer" {style.stroke-dash: 4}
 ```
 
-## Community Types
+!!! warning "Anyone who can capture the traffic can read it"
+    A long and random community doesn't help against this. Only the access list and a separate management network do. The real solution is [SNMPv3](../snmpv3/index.md).
 
-| Community | Access | Typical name | Risk |
-|---|---|---|---|
-| **Read-only (RO)** | GET, GETNEXT, GETBULK | `public`, `ro-community` | Data exposure |
-| **Read-write (RW)** | All RO + SET | `private`, `rw-community` | Device misconfiguration |
+## Linux
 
-Never use default community strings (`public` / `private`) in production.
+In `/etc/snmp/snmpd.conf`:
 
-## Configuring Communities — Linux (snmpd)
-
-```bash
-# /etc/snmp/snmpd.conf
-rocommunity  monitoring-ro  10.0.0.0/8    # read-only, restricted to management network
-rocommunity6 monitoring-ro  ::1/128
-
-# Remove default "public" if present
-# Comment out: rocommunity public default
-
-systemctl restart snmpd
-
-# Test locally
-snmpwalk -v2c -c monitoring-ro localhost system
+```text
+rocommunity <community> 10.10.0.20
 ```
 
-## Cisco IOS
+Remove the lines with `public`, and check that `agentAddress` lists the management address and not only `127.0.0.1`. Then:
 
 ```bash
-# Read-only community with ACL restriction
+sudo systemctl restart snmpd
+sudo ss -ulpn 'sport = :161'
+```
+
+## Cisco IOS XE
+
+```text
 ip access-list standard SNMP-MGMT
- permit 10.10.0.0 0.0.255.255
-
-snmp-server community <community-string> RO SNMP-MGMT
-snmp-server community <rw-string> RW SNMP-MGMT
-
-# Remove defaults
+ permit host 10.10.0.20
+!
+snmp-server community <community> RO SNMP-MGMT
 no snmp-server community public
 no snmp-server community private
-
-# Verify
-show snmp community
 ```
+
+Check it with `show snmp community` and `show ip access-lists SNMP-MGMT`.
 
 ## Arista EOS
 
 ```text
-snmp-server community <community-string> ro
-snmp-server community <community-string> view system-view ro
-show snmp community
+ip access-list standard SNMP-MGMT
+   permit host 10.10.0.20
+!
+snmp-server community <community> ro SNMP-MGMT
 ```
 
-## Brocade FOS
+## Test
 
 ```bash
-snmpconfig --set snmpv1
-# Follow prompts to set community strings and access list
-snmpconfig --show snmpv1
+# From the monitoring system: must answer
+snmpget -v2c -c "$COMMUNITY" 10.0.0.1 1.3.6.1.2.1.1.5.0
+
+# From another computer: must time out
 ```
 
-## Testing Community Access
+Read the community into a variable (`read -rs COMMUNITY`), so it isn't in the history of your shell.
 
-```bash
-# Test from NMS / monitoring server
-snmpget  -v2c -c <community> <device-ip> sysDescr.0
-snmpwalk -v2c -c <community> <device-ip> system
+## Never use write access
 
-# If no response — check:
-# 1. Community string correct
-# 2. NMS IP in ACL on device
-# 3. UDP 161 not blocked by firewall
+With a read-write community, others can change the configuration, and on some devices copy it or turn off ports. No monitoring needs it. Find it on your devices:
+
+```text
+show running-config | include snmp-server community
 ```
 
-## Community String Standards
+Every line with `RW` should go. First find out whether an old tool still uses it.
 
-- Minimum 16 characters, mixed alphanumeric
-- Different strings for RO and RW
-- Store in CyberArk or secrets manager — never in plaintext config files
-- Rotate annually or when staff leave
-- Scope with ACLs to management network ONLY
+## Change a community without a gap
 
-## Common Issues
+1. Add the new community on the device, next to the old one.
+2. Change the monitoring system, and check that values arrive.
+3. Remove the old community.
 
-| Symptom | Cause | Check |
-|---|---|---|
-| `Timeout: No Response` | Wrong community or UDP 161 blocked | Test with `snmpget`; check firewall |
-| No response from new device | Community not configured | Verify `show snmp community` on device |
-| NMS sees wrong data | RW community accidentally used for RO polling | Use separate strings for read and write |
-| Community string visible in Wireshark | SNMPv2c by design | Migrate to SNMPv3 for sensitive environments |
+Do the same when somebody with access leaves, or better, use this chance to move to version 3.
+
+## Sources
+
+- [snmpd.conf(5)](http://www.net-snmp.org/docs/man/snmpd.conf.html)
+- [Cisco: Secure SNMP](https://www.cisco.com/c/en/us/support/docs/ip/simple-network-management-protocol-snmp/20370-snmpsecurity-20370.html)
+
+## See also
+
+- [SNMPv3](../snmpv3/index.md)
+- [Polling](../polling/index.md)

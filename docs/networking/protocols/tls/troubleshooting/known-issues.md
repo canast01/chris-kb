@@ -5,66 +5,83 @@ tags:
   - networking
   - certificates
   - known-issues
-description: "Catalog of known TLS issues covering handshake failures, certificate validation errors, and version/cipher compatibility."
+description: "Common TLS problems with cause and solution: missing intermediate, renewal without reload, old devices, Java, OpenSSL 3 and client certificates."
 ---
-# TLS / SSL — Known Issues and Error Codes
+# TLS / SSL — Known Issues
 
 <div class="kb-summary">
-Catalog of known TLS issues covering handshake failures, certificate validation errors, and version/cipher compatibility.
+Common TLS problems, each with its cause and solution. For an unknown cause, start with [TLS Troubleshooting](index.md).
 
-*Applies to: TLS 1.2 / 1.3*
+*Applies to: TLS 1.2 and 1.3 · OpenSSL 3*
 </div>
-![TLS / SSL — Known Issues and Error Codes](../../../../assets/networking-protocols-tls-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-handshake_failures: "Handshake Failures" {shape: rectangle}
-certificate_errors: "Certificate Errors" {shape: rectangle}
-tls_version_compatibility: "TLS Version Compatibility" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+w: "What changed?"
+r: "Certificate renewed"
+u: "System updated"
+s: "Server hardened"
+n: "Nothing"
+r1: "Reload, chain,\nclient use"
+u1: "Weak keys, old PFX,\nCA list"
+s1: "Old devices"
+n1: "Expired"
 
-symptom -> handshake_failures: investigate
-symptom -> certificate_errors: investigate
-symptom -> tls_version_compatibility: investigate
-handshake_failures -> resolution
-certificate_errors -> resolution
-tls_version_compatibility -> resolution
+w -> r -> r1
+w -> u -> u1
+w -> s -> s1
+w -> n -> n1
 ```
 
 ## Before you begin
 
-- Diagnose with: `openssl s_client -connect <host>:443 -showcerts` — shows full certificate chain and TLS negotiation.
-- TLS 1.0 and 1.1 are disabled by default on modern operating systems and browsers.
-- Check both sides: server must support a cipher/version that the client supports.
+- Run the [quick check](../validation/index.md#the-quick-check) on the client that has the problem.
+- Note the complete error text.
 
-## Handshake Failures
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## After a renewal
+
+| Problem | Cause | Solution |
 |---|---|---|
-| `SSL_ERROR_NO_CYPHER_OVERLAP` (Firefox) / `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` (Chrome) | Client and server have no common TLS version or cipher suite | Enable TLS 1.2/1.3 on server; update legacy server software |
-| `SSL3_GET_SERVER_CERTIFICATE:certificate verify failed` | Server certificate chain not trusted by client | Install CA certificate in client trust store; verify intermediate CA chain is complete |
-| TLS handshake timeout | Server not responding on TLS port; or firewall dropping TLS traffic silently | Verify TCP connectivity: `nc -zv <host> 443`; check firewall for TLS inspection blocking |
+| Clients still see the old date | The service wasn't reloaded, or one server behind the load balancer was forgotten | Reload it, then [check each one](../validation/index.md#checklist-after-a-change) |
+| Works in the browser, not with `curl` or Java | The intermediate is missing | [Send the full chain](../chains/index.md#build-the-file) |
+| nginx: `key values mismatch` | The key belongs to another certificate | [Compare both](../validation/index.md#do-the-key-and-certificate-belong-together) |
+| mTLS fails | The new certificate isn't allowed for clients any more | [Internal CA](index.md#client-certificates-mtls) |
+| nginx: `"ssl_stapling" ignored` | The certificate has no OCSP address | Remove the line. It isn't an error |
 
-## Certificate Errors
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## After an update
+
+| Problem | Cause | Solution |
 |---|---|---|
-| `Certificate has expired` | Server certificate past NotAfter date | Renew certificate; automate with ACME/Certbot |
-| `hostname mismatch` | Certificate CN/SAN doesn't match the hostname being accessed | Reissue certificate with correct SAN for all hostnames |
-| `self-signed certificate in certificate chain` | Intermediate or root CA is self-signed and not trusted | Add self-signed CA to client trust store; or use a trusted CA |
+| `unsafe legacy renegotiation disabled` | OpenSSL 3 refuses very old servers | Update the server |
+| `ee key too small`, `ca md too weak` | Keys below 2048 bits, or SHA-1 | A new certificate |
+| PFX can't be opened: `unsupported` | It uses an old encryption | `openssl pkcs12 -legacy`, then create it again |
+| Java: `PKIX path building failed` | The internal CA is missing in the new Java | [Import it again](../chains/index.md#programs-with-their-own-list) |
 
-## TLS Version Compatibility
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Old devices
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Legacy application fails after TLS 1.0/1.1 disabled on server | Application hardcoded TLS 1.0 | Update application to support TLS 1.2+; or use TLS termination proxy |
-| Mutual TLS (mTLS) failing: `certificate required` | Client not presenting certificate | Configure client certificate in application; verify client cert issued by server-trusted CA |
+| Scanner or machine can't connect since TLS 1.0 was turned off | It can't do TLS 1.2 | Update or replace it. Until then, a separate proxy in its own network, only for this device |
+| Management page of old hardware doesn't open | Weak cipher or certificate | Update the firmware. If that's impossible, use a separate, isolated admin computer |
+
+---
+
+## Other
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Large pages hang, small ones work | Packets are too large for a VPN | Check the MTU |
+| Fails only now and then | One of several servers is different | Check each one with `--resolve` |
+| Only fails in containers | The image has no CA list | Install the package `ca-certificates` |
 
 ## See also
 
+- [TLS Troubleshooting](index.md)
+- [Expiration](../expiration/index.md)

@@ -1,113 +1,91 @@
 ---
 tags:
   - networking
-description: "DHCP Reservations reference covering Overview, Creating a Reservation, Bulk Reservations from CSV, Reservation Conflicts, Reservation Management Reference..."
+description: "DHCP reservations on Windows Server: give a device the same address every time, turn a lease into a reservation, import many from a file, and avoid conflicts."
 ---
 # DHCP Reservations
 
 <div class="kb-summary">
-DHCP Reservations reference covering Overview, Creating a Reservation, Bulk Reservations from CSV, Reservation Conflicts, Reservation Management Reference and 2 more sections.
+With a reservation, a device always gets the same address, but you still manage it in one place. It's good for printers, cameras and phones.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role*
 </div>
+
+---
+
+## Reservation or fixed address?
 
 ```d2
 direction: down
 
-creating_a_reservation: "Creating a Reservation" {shape: rectangle}
-bulk_reservations_from_csv: "Bulk Reservations from CSV" {shape: rectangle}
-reservation_conflicts: "Reservation Conflicts" {shape: rectangle}
-reservation_management_reference: "Reservation Management Reference" {shape: rectangle}
-reservation_option_overrides: "Reservation Option Overrides" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+q: "Must the device work even if\nDHCP is down for days?" {shape: diamond}
+f: "Fixed address, outside the range\nDNS servers, domain controllers, gateways"
+r: "Must others find it\nat the same address?" {shape: diamond}
+y: "Reservation"
+n: "Normal lease, and use its name"
 
-creating_a_reservation -> bulk_reservations_from_csv: uses
-bulk_reservations_from_csv -> reservation_conflicts: uses
-reservation_conflicts -> reservation_management_reference: uses
-reservation_management_reference -> reservation_option_overrides: uses
-reservation_option_overrides -> known_issues: uses
+q -> f: "Yes"
+q -> r: "No"
+r -> y: "Yes"
+r -> n: "No"
 ```
 
-## Overview
+---
 
-A DHCP reservation pins a specific IP address to a client's MAC address. The IP must fall within the scope range but is excluded from the dynamic pool. Reservations inherit scope options unless overridden at the reservation level.
-
-## Creating a Reservation
+## Commands
 
 ```powershell
-# Create a single reservation
-Add-DhcpServerv4Reservation `
-  -ScopeId 192.168.10.0 `
-  -IPAddress 192.168.10.200 `
-  -ClientId "00-1A-2B-3C-4D-5E" `
-  -Name "printer-floor2" `
-  -Description "HP LaserJet MFP floor 2"
+# New reservation
+Add-DhcpServerv4Reservation -ScopeId 192.168.10.0 -IPAddress 192.168.10.60 `
+  -ClientId "00-1A-2B-3C-4D-5E" -Name "printer-floor2" -Description "Copy room"
 
-# Verify it was created
+# Turn the lease that a device has now into a reservation
+Get-DhcpServerv4Lease -IPAddress 192.168.10.155 | Add-DhcpServerv4Reservation
+
+# List and remove
 Get-DhcpServerv4Reservation -ScopeId 192.168.10.0
+Remove-DhcpServerv4Reservation -IPAddress 192.168.10.60
 ```
 
-## Bulk Reservations from CSV
+The device gets its new address at the next renewal. To speed it up, restart it or unplug its network cable for a moment.
+
+**Many at once:** the file needs the columns `ScopeId,IPAddress,ClientId,Name,Description`.
 
 ```powershell
-# CSV columns: IPAddress,ClientId,Name,Description
-# Example row: 192.168.10.201,00-AA-BB-CC-DD-01,srv-mon,Monitoring server
-
-$reservations = Import-Csv -Path C:\dhcp-reservations.csv
-foreach ($r in $reservations) {
-  Add-DhcpServerv4Reservation `
-    -ScopeId 192.168.10.0 `
-    -IPAddress $r.IPAddress `
-    -ClientId $r.ClientId `
-    -Name $r.Name `
-    -Description $r.Description
-}
+Import-Csv C:\Temp\reservations.csv | Add-DhcpServerv4Reservation -WhatIf
 ```
 
-## Reservation Conflicts
+Check the output, then run it again without `-WhatIf`.
 
-If a reservation IP is already leased to a different client, the new client will not receive it until the existing lease expires or is removed.
+With failover, a reservation must exist on both servers. [Copy the change](../failover/index.md#copy-changes-to-the-partner), or a renewal at the partner gives another address.
+
+---
+
+## Own options for one device
 
 ```powershell
-# Check if the target IP is currently leased
-Get-DhcpServerv4Lease -ScopeId 192.168.10.0 -IPAddress 192.168.10.200
-
-# Remove the conflicting lease before creating the reservation
-Remove-DhcpServerv4Lease -ScopeId 192.168.10.0 -IPAddress 192.168.10.200
-
-# Convert an existing active lease to a reservation
-$lease = Get-DhcpServerv4Lease -ScopeId 192.168.10.0 -IPAddress 192.168.10.55
-Add-DhcpServerv4Reservation `
-  -ScopeId 192.168.10.0 `
-  -IPAddress $lease.IPAddress `
-  -ClientId $lease.ClientId `
-  -Name $lease.HostName
+Set-DhcpServerv4OptionValue -ReservedIP 192.168.10.60 -DnsServer 192.0.2.60
+Get-DhcpServerv4OptionValue -ReservedIP 192.168.10.60
 ```
 
-## Reservation Management Reference
+---
 
-| Action | Command |
-|--------|---------|
-| List all reservations in scope | `Get-DhcpServerv4Reservation -ScopeId` |
-| Remove a reservation | `Remove-DhcpServerv4Reservation -ScopeId -IPAddress` |
-| Update reservation name | `Set-DhcpServerv4Reservation -IPAddress -Name` |
-| Export reservations | `Export-DhcpServer -File -ScopeId` |
-| Set reservation-level option | `Set-DhcpServerv4OptionValue -ScopeId -ReservedIP -OptionId` |
+## Common problems
 
-## Reservation Option Overrides
+| Problem | Cause | Solution |
+|---|---|---|
+| The device gets another address | Wrong MAC address: Wi-Fi instead of cable, a docking station, or a random one | Look at its current [lease](../leases/index.md#find-a-device) and compare |
+| The address is in use | Another device still has the lease | Choose another address, or wait until the lease ends |
+| It worked until the hardware was replaced | New network card, new MAC address | Change the reservation |
+| A computer gets another address during network boot | The boot program sends another client ID than Windows | Use a normal lease for booting |
 
-```powershell
-# Set a reservation-level DNS server (overrides scope)
-Set-DhcpServerv4OptionValue `
-  -ScopeId 192.168.10.0 `
-  -ReservedIP 192.168.10.200 `
-  -OptionId 6 `
-  -Value 10.0.0.60
+---
 
-# View reservation-level options
-Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -ReservedIP 192.168.10.200
-```
+## Sources
 
-## Known Issues
+- Microsoft: [Add-DhcpServerv4Reservation](https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4reservation)
 
-- MAC address format must use dashes (`00-AA-BB-CC-DD-EE`), not colons. The cmdlet rejects colon-separated MACs.
-- If the reserved IP is outside the scope range, the cmdlet succeeds but the client never receives the address. Always verify the IP falls within the scope's start/end range.
-- Wireless clients using MAC address randomization will not reliably receive reservations. Disable randomization on managed endpoints or use 802.1X identity-based assignment instead.
+## See also
+
+- [Leases](../leases/index.md)
+- [Options](../options/index.md)

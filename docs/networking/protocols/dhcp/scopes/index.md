@@ -1,120 +1,129 @@
 ---
 tags:
   - networking
-description: "DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections."
+description: "Plan and create DHCP scopes on Windows Server: ranges, exclusions, relays for other subnets, making a scope bigger, and superscopes."
 ---
 # DHCP Scopes
 
 <div class="kb-summary">
-DHCP Scopes reference covering Overview, Creating a Scope, Exclusions, Scope Planning Reference, Superscopes and 2 more sections.
+A scope is the range of addresses for one subnet, with its lease time and options.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role*
 </div>
 
+---
+
+## Plan
+
+Example for `192.168.10.0/24`:
+
+| Addresses | Use |
+|---|---|
+| .1 to .9 | Gateway and network devices, **outside** the range |
+| .10 to .49 | Servers with fixed addresses, **outside** the range |
+| .50 to .99 | Reservations: printers, cameras |
+| .100 to .254 | Everyone else |
+
+If fixed addresses are never in the range, you don't need exclusions. Keep at least 20% free on a normal day.
+
+---
+
+## Create a scope
+
+```powershell
+# In a domain, a new DHCP server must be authorized once
+Add-DhcpServerInDC -DnsName dhcp01.corp.example.com
+
+# Create it switched off, so nobody gets an address yet
+Add-DhcpServerv4Scope -Name "Office floor 1" -StartRange 192.168.10.50 -EndRange 192.168.10.254 `
+  -SubnetMask 255.255.255.0 -LeaseDuration 8.00:00:00 -State InActive
+
+# Gateway, DNS servers, domain
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -Router 192.168.10.1 `
+  -DnsServer 192.0.2.53, 192.0.2.54 -DnsDomain "corp.example.com"
+
+# Keep .50 to .99 for reservations
+Add-DhcpServerv4ExclusionRange -ScopeId 192.168.10.0 -StartRange 192.168.10.50 -EndRange 192.168.10.99
+
+# Check, then switch it on
+Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0
+Set-DhcpServerv4Scope -ScopeId 192.168.10.0 -State Active
+```
+
+Reservations also work inside an exclusion range.
+
+---
+
+## Relay for other subnets
+
+The router or switch takes the broadcast and sends it to the DHCP server. It writes its own address into the request. The server uses this address to choose the scope.
+
 ```d2
-direction: down
+direction: right
 
-creating_a_scope: "Creating a Scope" {shape: rectangle}
-exclusions: "Exclusions" {shape: rectangle}
-scope_planning_reference: "Scope Planning Reference" {shape: rectangle}
-superscopes: "Superscopes" {shape: rectangle}
-dhcp_relay_ip_helper: "DHCP Relay (IP Helper)" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+c: "Client\n192.168.10.0/24"
+r: "Router\n192.168.10.1"
+s: "DHCP server\n192.0.2.67"
 
-creating_a_scope -> exclusions: uses
-exclusions -> scope_planning_reference: uses
-scope_planning_reference -> superscopes: uses
-superscopes -> dhcp_relay_ip_helper: uses
-dhcp_relay_ip_helper -> known_issues: uses
+c -> r: "broadcast"
+r -> s: "direct, with\n'from 192.168.10.1'"
+s -> r: "address from\nscope 192.168.10.0"
+r -> c
 ```
 
-## Overview
-
-A DHCP scope defines the pool of IP addresses available for a subnet. Scopes include a range, exclusions, lease duration, and options. Superscopes group multiple scopes for multinet subnets. DHCP relay (IP helper) is required when the DHCP server is on a different subnet from clients.
-
-## Creating a Scope
-
-```powershell
-# Create a new scope
-Add-DhcpServerv4Scope `
-  -Name "Corp LAN - Floor 1" `
-  -StartRange 192.168.10.1 `
-  -EndRange 192.168.10.254 `
-  -SubnetMask 255.255.255.0 `
-  -LeaseDuration 8.00:00:00 `
-  -State Active
-
-# Set common options on the new scope
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 3 -Value 192.168.10.1
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 6 -Value 10.0.0.53, 10.0.0.54
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -OptionId 15 -Value "corp.local"
+```text
+! Cisco IOS, on the interface of the CLIENT subnet. With failover, add both servers
+interface Vlan10
+ ip helper-address 192.0.2.67
+ ip helper-address 192.0.2.68
 ```
 
-## Exclusions
+Allow UDP port 67 in both directions between the relay and the servers. `ip helper-address` also forwards some other broadcasts, such as TFTP and DNS.
+
+---
+
+## Make a scope bigger
+
+You can move the start or end inside the same subnet:
 
 ```powershell
-# Exclude static range from the dynamic pool
-Add-DhcpServerv4ExclusionRange `
-  -ScopeId 192.168.10.0 `
-  -StartRange 192.168.10.1 `
-  -EndRange 192.168.10.20
-
-# View current exclusions
-Get-DhcpServerv4ExclusionRange -ScopeId 192.168.10.0
-
-# Remove an exclusion range
-Remove-DhcpServerv4ExclusionRange `
-  -ScopeId 192.168.10.0 `
-  -StartRange 192.168.10.1 `
-  -EndRange 192.168.10.20
+Set-DhcpServerv4Scope -ScopeId 192.168.10.0 -StartRange 192.168.10.30 -EndRange 192.168.10.254
 ```
 
-## Scope Planning Reference
+You **can't change the subnet mask**. For a bigger subnet, plan a new scope: export, remove, create it again, and change the router and all devices with fixed addresses. It's often easier to add a second VLAN.
 
-| Block | Suggested Use | Example Range |
-|-------|---------------|---------------|
-| .1 - .10 | Network devices (gateways, switches) | 192.168.10.1–10 |
-| .11 - .50 | Servers (statically assigned, excluded) | 192.168.10.11–50 |
-| .51 - .100 | Printers, APs, reservations | 192.168.10.51–100 |
-| .101 - .254 | Dynamic DHCP pool for workstations | 192.168.10.101–254 |
+With failover, [copy the change](../failover/index.md#copy-changes-to-the-partner) to the partner.
 
-## Superscopes
+---
+
+## Superscope
+
+A superscope joins several scopes for one physical network with more than one subnet.
 
 ```powershell
-# Create a superscope grouping two scopes (multinet)
-Add-DhcpServerv4Superscope `
-  -SuperscopeName "Building-A-Multinet" `
-  -ScopeId 192.168.10.0, 192.168.11.0
-
-# View superscopes and their member scopes
+Add-DhcpServerv4Superscope -SuperscopeName "Building A" -ScopeId 192.168.10.0, 192.168.11.0
 Get-DhcpServerv4Superscope
-
-# Remove a scope from a superscope
-Set-DhcpServerv4Scope -ScopeId 192.168.11.0 -SuperscopeName ""
 ```
 
-## DHCP Relay (IP Helper)
+It's a workaround. All devices share one broadcast domain, and traffic between the two subnets goes through the router. Separate VLANs are better.
 
-DHCP relay forwards broadcast DHCP packets from clients on remote subnets to the DHCP server. Configure on the Layer 3 switch or router interface facing the client subnet.
+---
 
-```bash
-# Cisco IOS — add IP helper on the client-facing interface
-interface GigabitEthernet0/1
-  ip helper-address 10.0.0.10   ! primary DHCP server
-  ip helper-address 10.0.0.11   ! secondary DHCP server
-```
+## Common problems
 
-```powershell
-# Verify scope is active and check utilization
-Get-DhcpServerv4ScopeStatistics -ScopeId 192.168.10.0
+| Problem | Cause |
+|---|---|
+| Free addresses, but clients get none | The scope is off, the server isn't authorized, or exclusions cover the whole range |
+| Clients in one subnet get nothing | No relay, wrong server address in it, or a firewall |
+| Clients get addresses from the wrong subnet | Wrong VLAN on the port, or a superscope |
 
-# Resize an existing scope
-Set-DhcpServerv4Scope `
-  -ScopeId 192.168.10.0 `
-  -StartRange 192.168.10.1 `
-  -EndRange 192.168.10.254
-```
+---
 
-## Known Issues
+## Sources
 
-- A scope shows 0% utilization but clients report "no IP available": check that `Add-DhcpServerv4ExclusionRange` has not accidentally excluded the entire pool.
-- Superscope members must each have their own default gateway option; the superscope itself cannot hold options.
-- After resizing a scope, run `Repair-DhcpServerv4IPRecord -ScopeId -Force` to reconcile the lease database with the new bounds.
+- Microsoft: [Add-DhcpServerv4Scope](https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4scope) and [Set-DhcpServerv4Scope](https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4scope)
+
+## See also
+
+- [Options](../options/index.md)
+- [Failover](../failover/index.md)

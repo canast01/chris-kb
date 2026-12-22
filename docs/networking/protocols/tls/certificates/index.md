@@ -1,129 +1,113 @@
 ---
 tags:
   - networking
-description: "A TLS certificate is a signed X.509 document that binds a public key to an identity (hostname, IP, or service)."
+description: "TLS certificates explained: contents, public or internal CA, key types, a certificate request with OpenSSL, file formats, and safe handling of keys."
 ---
 # TLS Certificates
 
 <div class="kb-summary">
-A TLS certificate is a signed X.509 document that binds a public key to an identity (hostname, IP, or service).
+A certificate connects a name with a public key, and a CA signs it. Clients only look at the names in the field Subject Alternative Name (SAN). The common name (CN) no longer counts.
+
+*Applies to: X.509 certificates for servers · OpenSSL 3*
 </div>
 
-The certificate allows clients to verify they are talking to the correct server and to establish encrypted sessions.
-
 ```d2
-direction: down
+direction: right
 
-certificate_components: "Certificate Components" {shape: rectangle}
-certificate_types: "Certificate Types" {shape: rectangle}
-reading_a_certificate: "Reading a Certificate" {shape: rectangle}
-generating_a_csr: "Generating a CSR" {shape: rectangle}
-certificate_formats: "Certificate Formats" {shape: rectangle}
-key_sizes_and_algorithms: "Key Sizes and Algorithms" {shape: rectangle}
+k: "1. Private key\nstays on the server"
+r: "2. Request (CSR)\nnames and public key"
+ca: "3. CA checks\nand signs"
+c: "4. Certificate"
+s: "5. Server uses\ncertificate and key"
 
-certificate_components -> certificate_types: uses
-certificate_types -> reading_a_certificate: uses
-reading_a_certificate -> generating_a_csr: uses
-generating_a_csr -> certificate_formats: uses
-certificate_formats -> key_sizes_and_algorithms: uses
+k -> r -> ca -> c -> s
+k -> s
 ```
 
-## Certificate Components
+## Important fields
 
-| Field | Description | Example |
+| Field | Meaning |
+|---|---|
+| Subject Alternative Name | All names and IP addresses that it's valid for |
+| Issuer | The CA that signed it |
+| Not Before, Not After | Valid from and until, in UTC |
+| Extended Key Usage | `TLS Web Server Authentication` for servers |
+| Basic Constraints | `CA:FALSE` for servers |
+
+A wildcard `*.example.com` covers `www.example.com`, but not `example.com` and not `a.b.example.com`.
+
+## Which CA?
+
+| CA | For | Note |
 |---|---|---|
-| Subject | Identity the cert belongs to | `CN=web.example.com` |
-| Issuer | CA that signed the certificate | `CN=Example Internal CA` |
-| Subject Alternative Names (SANs) | All hostnames / IPs the cert covers | `web.example.com, api.example.com, 10.0.0.10` |
-| Not Before / Not After | Validity window | `2026-01-01` to `2027-01-01` |
-| Public Key | Used for encryption | RSA 2048/4096 or ECDSA P-256/P-384 |
-| Signature | CA's digital signature over the cert | SHA-256 with RSA |
-| Key Usage | Permitted operations | `Digital Signature, Key Encipherment` |
-| Extended Key Usage | Application-specific use | `TLS Web Server Authentication` |
+| Public | Everything that others reach | All issued certificates are listed publicly, so don't put secret names in them |
+| Internal | Internal servers, client certificates | Every client has to trust your root |
+| Self-signed | A lab | Others can't check it |
 
-## Certificate Types
+## Which key?
 
-| Type | Issued to | Typical use |
-|---|---|---|
-| **DV (Domain Validated)** | Domain owner only | Public websites (Let's Encrypt) |
-| **OV (Organization Validated)** | Verified organization | Internal services, public corporate sites |
-| **EV (Extended Validation)** | Full business verification | High-assurance external portals |
-| **Wildcard** | `*.example.com` | Covers all subdomains at one level |
-| **SAN / Multi-SAN** | Multiple explicit names | Services with many hostnames |
-| **Client cert** | User or service identity | Mutual TLS (mTLS) |
-| **Code signing** | Software publisher | Signing executables |
+| Key | Use |
+|---|---|
+| ECDSA P-256 | Small and fast. Good for new servers |
+| RSA 2048 | Works everywhere, but the smallest size that's accepted |
+| RSA 3072 | If a rule demands more |
+| RSA 4096 | Noticeably slower for each new connection. Rarely needed |
 
-## Reading a Certificate
+## Make a request
 
 ```bash
-# View cert details from a file
-openssl x509 -in certificate.pem -noout -text
+umask 077
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc \
+  -keyout www.key -out www.csr \
+  -subj "/CN=www.example.com" \
+  -addext "subjectAltName=DNS:www.example.com,DNS:example.com"
 
-# Quick view — subject, issuer, dates, SANs
-openssl x509 -in certificate.pem -noout \
-  -subject -issuer -dates -ext subjectAltName
-
-# View cert served by a live server
-openssl s_client -connect <hostname>:443 -servername <hostname> </dev/null 2>/dev/null \
-  | openssl x509 -noout -text
-
-# Check expiry only
-openssl x509 -in certificate.pem -noout -enddate
+# Check it before you send it
+openssl req -in www.csr -noout -text -verify
 ```
 
-## Generating a CSR
+For RSA, use `-newkey rsa:3072` without `-pkeyopt`. `umask 077` makes sure that only you can read the key. `-noenc` stores it without a password, so that the server can start by itself.
 
-```bash
-# Generate private key and CSR together
-openssl req -newkey rsa:4096 -keyout server.key -out server.csr \
-  -subj "/CN=web.example.com/O=Example Corp/C=GB"
+Only send the **CSR** to the CA, never the key.
 
-# CSR with SANs (requires config file)
-cat > san.cnf <<EOF
-[req]
-req_extensions = v3_req
-distinguished_name = dn
-[dn]
-[v3_req]
-subjectAltName = DNS:web.example.com, DNS:api.example.com, IP:10.0.0.10
-EOF
+## Formats
 
-openssl req -newkey rsa:4096 -keyout server.key -out server.csr \
-  -config san.cnf -subj "/CN=web.example.com"
-```
-
-## Certificate Formats
-
-| Format | Extension | Description | Convert |
-|---|---|---|---|
-| PEM | `.pem`, `.crt`, `.cer` | Base64, human-readable headers | Default for Linux |
-| DER | `.der`, `.cer` | Binary format | `openssl x509 -inform DER` |
-| PKCS#12 | `.pfx`, `.p12` | Cert + key bundled | Windows / Java |
-| PKCS#7 | `.p7b`, `.p7c` | Cert chain, no key | IIS |
-
-```bash
-# PEM → PKCS#12 (for Windows)
-openssl pkcs12 -export -out server.pfx \
-  -inkey server.key -in server.crt -certfile chain.pem
-
-# PKCS#12 → PEM
-openssl pkcs12 -in server.pfx -nokeys -out cert.pem
-openssl pkcs12 -in server.pfx -nocerts -nodes -out key.pem
-```
-
-## Key Sizes and Algorithms
-
-| Algorithm | Minimum | Recommended | Notes |
-|---|---|---|---|
-| RSA | 2048 bits | 4096 bits | Universal compatibility |
-| ECDSA | P-256 | P-384 | Smaller keys, faster — prefer for new deployments |
-| Ed25519 | — | — | Not widely supported for TLS certs yet |
-
-## Common Issues
-
-| Symptom | Cause | Check |
+| Format | Files | Contains |
 |---|---|---|
-| `Certificate not trusted` | Chain incomplete or unknown CA | Install intermediate CA; check bundle |
-| `Name mismatch` | Hostname not in SAN or CN | `openssl x509 -noout -ext subjectAltName` |
-| `Certificate expired` | Past `Not After` date | Replace certificate; set up expiry alerts |
-| `Wrong key for certificate` | Mismatched key and cert | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. |
+| PEM | `.pem`, `.crt`, `.cer`, `.key` | Text, starts with `-----BEGIN` |
+| DER | `.der`, `.cer` | The same in binary form |
+| PKCS#12 | `.pfx`, `.p12` | Certificate, chain and **key**, with a password |
+| PKCS#7 | `.p7b` | Certificates without a key |
+
+```bash
+# PEM to PFX, for Windows
+openssl pkcs12 -export -inkey www.key -in www.crt -certfile intermediate.crt -out www.pfx
+
+# PFX to PEM
+openssl pkcs12 -in www.pfx -nokeys -clcerts -out www.crt
+( umask 077; openssl pkcs12 -in www.pfx -nocerts -noenc -out www.key )
+
+# DER to PEM
+openssl x509 -inform DER -in www.der -out www.crt
+```
+
+If OpenSSL 3 can't read an old PFX (`unsupported`), add `-legacy`.
+
+## Take care of the key
+
+- Only the service may read it: `chmod 600`, or 640 with the group of the service.
+- Make a **new key** for every renewal, and don't send keys by e-mail or chat.
+- Don't use one wildcard key on many servers. If one is attacked, all are affected.
+- If a key has become known, have the certificate **revoked** and make a new key. A renewal with the same key doesn't help.
+
+## Sources
+
+- [openssl-req](https://docs.openssl.org/3.0/man1/openssl-req/)
+- [openssl-pkcs12](https://docs.openssl.org/3.0/man1/openssl-pkcs12/)
+- [CA/Browser Forum: Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/)
+
+## See also
+
+- [Chains](../chains/index.md)
+- [Expiration](../expiration/index.md)
+- [Certificates and PKI](../../../../security/certificates/index.md)

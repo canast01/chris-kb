@@ -1,139 +1,145 @@
 ---
-title: TLS (LDAP)
+title: LDAP over TLS
 tags:
   - networking
-description: "TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing..."
+description: "Protect LDAP in Active Directory: certificates for domain controllers, trust on clients, LDAP signing and channel binding, and how to turn them on safely."
 ---
 
-# TLS (LDAP)
+# LDAP over TLS
 
 <div class="kb-summary">
-TLS (LDAP) reference covering Overview, Certificate Requirements for LDAPS, Configuring LDAPS on Active Directory, Channel Binding and LDAP Signing, LdapClientIntegrity (Client Side) and 1 more sections.
-</div>
+Protecting LDAP takes three things: a certificate on every domain controller, LDAP signing, and channel binding. Find the old clients first, then turn on the requirements.
 
-        STARTTLS vs LDAPS
+*Applies to: Active Directory (Windows Server 2019 to 2025) · Linux clients with OpenLDAP*
+</div>
 
 ```d2
 direction: down
 
-certificate_requirements_for_ldaps: "Certificate Requirements for LDAPS" {shape: rectangle}
-configuring_ldaps_on_active_director: "Configuring LDAPS on Active Directory" {shape: rectangle}
-channel_binding_and_ldap_signing: "Channel Binding and LDAP Signing" {shape: rectangle}
-ldapclientintegrity_client_side: "LdapClientIntegrity (Client Side)" {shape: rectangle}
-testing_tls_configuration: "Testing TLS Configuration" {shape: rectangle}
+c: "1. Certificate on\nevery domain controller"
+t: "2. Clients trust the CA\nand use LDAPS or Kerberos"
+l: "3. Watch the events\n2887, 2889, 3039, 3074, 3075"
+q: "Old clients left?" {shape: diamond}
+f: "Fix them one by one"
+r: "4. Require signing\nand channel binding"
 
-certificate_requirements_for_ldaps -> configuring_ldaps_on_active_director: uses
-configuring_ldaps_on_active_director -> channel_binding_and_ldap_signing: uses
-channel_binding_and_ldap_signing -> ldapclientintegrity_client_side: uses
-ldapclientintegrity_client_side -> testing_tls_configuration: uses
+c -> t -> l -> q
+q -> f: "Yes"
+f -> l
+q -> r: "No"
 ```
 
-## Overview
+## What protects against what
 
-LDAPS (LDAP over TLS on port 636) and StartTLS (TLS upgrade on port 389) protect LDAP traffic from eavesdropping and tampering. Active Directory enforces LDAP channel binding and signing requirements via KB4520412 and related updates. Misconfigured TLS is a common cause of bind failures after patch cycles.
-
-| Setting | Description | Registry Path |
+| Protection | Works on | Stops |
 |---|---|---|
-| `LdapEnforceChannelBinding` | Require channel binding tokens | `HKLM\SYSTEM\CCS\Services\NTDS\Parameters` |
-| `LDAPServerIntegrity` | Require signing (0=none, 1=negotiate, 2=require) | `HKLM\SYSTEM\CCS\Services\NTDS\Parameters` |
-| `LdapClientIntegrity` | Client-side signing requirement | `HKLM\SYSTEM\CCS\Services\ldap` |
+| TLS (636, or StartTLS) | Everything | Reading along and changing data |
+| Signing | Kerberos and NTLM sign-ins **without** TLS | Changing data on the way |
+| Channel binding | Kerberos and NTLM sign-ins **inside** TLS | Passing on a sign-in to another connection (relay) |
 
-## Certificate Requirements for LDAPS
+A simple bind inside TLS isn't affected by either requirement and keeps working.
 
-A Domain Controller's LDAPS certificate must meet:
+## Certificate for a domain controller
 
-- Subject or SAN matches the DC's FQDN (e.g., `dc01.corp.example.com`)
-- Key Usage includes **Digital Signature** and **Key Encipherment**
-- Enhanced Key Usage includes **Server Authentication** (OID 1.3.6.1.5.5.7.3.1)
-- Not expired and trusted by clients (issued by an enterprise or public CA)
+It needs all of these:
 
-```bash
-# Check the LDAPS certificate presented by a DC
-openssl s_client -connect dc01.corp.example.com:636 -showcerts </dev/null 2>/dev/null |
-    openssl x509 -noout -text | grep -E "Subject:|DNS:|Not After"
+- The full server name, such as `dc01.corp.example.com`, in the subject alternative name
+- The purpose **Server Authentication** (1.3.6.1.5.5.7.3.1)
+- A private key, in the **computer's** personal certificate store
+- A CA that the clients trust
 
-# Test full TLS handshake
-openssl s_client -connect dc01.corp.example.com:636 </dev/null
-```
-
-## Configuring LDAPS on Active Directory
+With an enterprise CA and auto-enrollment, domain controllers get and renew it by themselves. If clients use an alias such as `ldap.corp.example.com`, that name has to be in the certificate too.
 
 ```powershell
-# LDAPS is enabled automatically when a valid certificate is installed on the DC.
-# Request a certificate from your enterprise CA:
-$cert = Get-Certificate -Template "DomainController" -CertStoreLocation "Cert:\LocalMachine\My"
-
-# Verify the DC is listening on 636 after certificate is installed
-netstat -an | findstr ":636"
-
-# Test LDAPS from a Windows client
-Test-NetConnection -ComputerName dc01.corp.example.com -Port 636
+# On the domain controller
+Get-ChildItem Cert:\LocalMachine\My |
+  Where-Object { $_.EnhancedKeyUsageList.ObjectId -contains "1.3.6.1.5.5.7.3.1" } |
+  Select-Object Subject, NotAfter, HasPrivateKey, Thumbprint
 ```
+
+If several certificates fit, the one that Windows picks may surprise you. Remove old ones after you've checked that nothing else uses them.
 
 ```bash
-# Test LDAPS bind from Linux
-ldapsearch -H ldaps://dc01.corp.example.com:636 \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" \
-           "(objectClass=domain)" dn
-
-# Disable certificate verification for testing only (never in production)
-LDAPTLS_REQCERT=never ldapsearch -H ldaps://dc01.corp.example.com:636 \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "" -s base "(objectClass=*)"
+# What clients really get
+openssl s_client -connect dc01.corp.example.com:636 -servername dc01.corp.example.com </dev/null 2>/dev/null |
+  openssl x509 -noout -subject -issuer -enddate -ext subjectAltName
 ```
 
-## Channel Binding and LDAP Signing
-
-Enforced via Group Policy or registry. Required for security hardening (Microsoft guidance post-2020).
-
-```powershell
-# Check current LDAP server integrity setting
-Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters" |
-    Select-Object LDAPServerIntegrity
-
-# Set LDAP signing to Required (2) on the DC
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters" `
-                 -Name "LDAPServerIntegrity" -Value 2
-
-# Check channel binding token requirement
-Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters" |
-    Select-Object LdapEnforceChannelBinding
-# 0 = disabled, 1 = supported clients, 2 = always required
-
-# Set channel binding to always required
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters" `
-                 -Name "LdapEnforceChannelBinding" -Value 2
-```
-
-## LdapClientIntegrity (Client Side)
-
-```powershell
-# Check client-side LDAP signing policy
-Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\ldap" |
-    Select-Object LdapClientIntegrity
-# 0 = none, 1 = negotiate signing, 2 = require signing
-
-# Set client to negotiate signing
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\ldap" `
-                 -Name "LdapClientIntegrity" -Value 1
-
-# Via Group Policy: Computer Configuration > Windows Settings > Security Settings >
-# Local Policies > Security Options > "Network security: LDAP client signing requirements"
-```
-
-## Testing TLS Configuration
+## Trust on Linux clients
 
 ```bash
-# Check supported TLS versions on the DC
-nmap --script ssl-enum-ciphers -p 636 dc01.corp.example.com
+# RHEL
+sudo cp corp-root-ca.crt /etc/pki/ca-trust/source/anchors/
+sudo update-ca-trust
 
-# Verify certificate chain is complete
-openssl s_client -connect dc01.corp.example.com:636 -CAfile /etc/ssl/certs/ca-certificates.crt \
-    </dev/null 2>&1 | grep -E "Verify return code|certificate"
-
-# Test StartTLS upgrade (port 389)
-ldapsearch -H ldap://dc01.corp.example.com:389 -ZZ \
-           -D "svc-ldap@corp.example.com" -w "P@ssw0rd!" \
-           -b "DC=corp,DC=example,DC=com" "(objectClass=domain)" dn
+# Ubuntu and Debian. The file name must end with .crt
+sudo cp corp-root-ca.crt /usr/local/share/ca-certificates/
+sudo update-ca-certificates
 ```
+
+If `ldapsearch` still doesn't trust it, look for `TLS_CACERT` in `/etc/openldap/ldap.conf` (RHEL) or `/etc/ldap/ldap.conf` (Ubuntu).
+
+!!! danger "Don't turn the check off"
+    `TLS_REQCERT never`, or "ignore certificate errors" in an application, removes the protection: anyone in between can pretend to be your server and collect passwords. It's all right for one test with a test account. Never leave it that way.
+
+## Signing
+
+| Version | Default on a domain controller |
+|---|---|
+| Windows Server 2022 and earlier | Not required |
+| Windows Server 2025, new forest | **Required** |
+| Upgrade to Windows Server 2025 | An existing policy stays. Without one, signing is required |
+
+Set it by Group Policy on the domain controllers, not in the registry, or the policy overwrites it:
+
+1. Open the **Default Domain Controllers Policy** or your own policy for them.
+2. Go to **Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options**.
+3. Set **Domain controller: LDAP server signing requirements** to **Require signing**.
+4. On Windows Server 2025, look at **LDAP server signing requirements enforcement** too. It takes precedence over the first one.
+
+After that, domain controllers refuse simple binds without TLS, and Kerberos or NTLM binds without signing. [Find those clients first](../binds/index.md#find-clients-with-unsafe-binds).
+
+## Channel binding
+
+Policy **Domain controller: LDAP server channel binding token requirements**:
+
+| Value | Meaning |
+|---|---|
+| Never (0) | Not checked. Default up to Windows Server 2022 |
+| When supported (1) | Clients that can do it must do it. Default in new Windows Server 2025 forests |
+| Always (2) | Everyone must do it |
+
+Go to **When supported** first. Watch the events for a few weeks, and only then choose **Always**.
+
+## Events
+
+All are in the log **Directory Service** on the domain controllers.
+
+| Event | Meaning |
+|---|---|
+| 2886 | Reminder: signing isn't required |
+| 2887 | Number of unsafe binds in 24 hours that were **allowed** |
+| 2888 | Number in 24 hours that were **refused** |
+| 2889 | One unsafe bind, with address and account. Needs logging level 2 |
+| 3039 | A client failed the channel binding check |
+| 3074, 3075 | A client **would** fail, or sends nothing. Needs logging level 2 |
+
+## Test
+
+```bash
+# Encrypted: must work
+ldapsearch -x -H ldaps://dc01.corp.example.com -D "svc-ldap@corp.example.com" -W -b "" -s base
+```
+
+To test that signing is enforced, use a throwaway account in a lab: a simple bind on port 389 has to fail with "Strong(er) authentication required (8)". Its password crosses the network as readable text, so never use a real account for this.
+
+## Sources
+
+- [Microsoft: LDAP signing overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)
+- [Microsoft: LDAP channel binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)
+- [Microsoft: Configure LDAP signing](https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy)
+
+## See also
+
+- [Binds](../binds/index.md)
+- [Ports](../ports/index.md)

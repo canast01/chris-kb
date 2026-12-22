@@ -1,133 +1,125 @@
 ---
 tags:
   - networking
-description: "LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections."
+description: "LDAP queries for Active Directory that work: filters, disabled accounts, nested groups, search scope, special characters and large results."
 ---
 # LDAP Queries
 
 <div class="kb-summary">
-LDAP Queries reference covering Overview, Filter Syntax, Common AD Attributes, PowerShell: Get-ADObject, Search Scope and Base and 1 more sections.
+A query has a starting point, a depth, a filter, and a list of attributes. Keep all four small, and the search is fast.
+
+*Applies to: Active Directory · OpenLDAP clients · Windows PowerShell with the ActiveDirectory module*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-filter_syntax: "Filter Syntax" {shape: rectangle}
-common_ad_attributes: "Common AD Attributes" {shape: rectangle}
-powershell_getadobject: "PowerShell: Get-ADObject" {shape: rectangle}
-search_scope_and_base: "Search Scope and Base" {shape: rectangle}
-paging_large_result_sets: "Paging Large Result Sets" {shape: rectangle}
+b: "Base DN\nwhere to start"
+s: "Scope\nhow deep"
+f: "Filter\nwhich objects"
+a: "Attributes\nwhich fields"
+r: "Result"
 
-filter_syntax -> common_ad_attributes: uses
-common_ad_attributes -> powershell_getadobject: uses
-powershell_getadobject -> search_scope_and_base: uses
-search_scope_and_base -> paging_large_result_sets: uses
+b -> s -> f -> a -> r
 ```
 
-## Overview
+The examples leave out the sign-in. Add `-x -H ldaps://dc01.corp.example.com -D "svc-ldap@corp.example.com" -W` to each `ldapsearch`.
 
-LDAP queries use a filter syntax based on RFC 4515. Filters are composed of attribute-value assertions enclosed in parentheses. Boolean operators (`&`, `|`, `!`) combine multiple assertions. Knowing the common AD attributes and search bases is essential for effective directory lookups.
+## Filters
 
-| Filter | Matches |
+| Filter | Finds |
 |---|---|
-| `(objectClass=user)` | All user objects |
-| `(sAMAccountName=jsmith)` | Specific user by login name |
-| `(mail=*)` | Objects with any email address |
-| `(&(objectClass=user)(enabled=TRUE))` | Enabled users (use `userAccountControl`) |
-| `(memberOf=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)` | Members of a group (direct) |
+| `(sAMAccountName=jsmith)` | One user, by sign-in name |
+| `(mail=*)` | Everything with a mail address |
+| `(&(A)(B))` | Both conditions |
+| <code>(&#124;(A)(B))</code> | One of the two |
+| `(!(A))` | Not this one |
+| `(&(objectCategory=person)(objectClass=user))` | People. `objectClass=user` alone finds computers too |
 
-## Filter Syntax
+These need a special form in Active Directory:
 
-```bash
-# Single attribute match
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)"
+| You want | Filter |
+|---|---|
+| Disabled accounts | `(userAccountControl:1.2.840.113556.1.4.803:=2)` |
+| Enabled accounts | `(!(userAccountControl:1.2.840.113556.1.4.803:=2))` |
+| Locked now | No simple filter. Use `Search-ADAccount -LockedOut` |
+| Direct members of a group | `(memberOf=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)` |
+| Members, nested groups included | `(memberOf:1.2.840.113556.1.4.1941:=CN=Finance,OU=Groups,DC=corp,DC=example,DC=com)` |
 
-# AND filter — user named jsmith with an email address
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(&(objectClass=user)(sAMAccountName=jsmith)(mail=*))"
+!!! note "There is no attribute `enabled`"
+    PowerShell shows `Enabled`, but the directory doesn't have such a field. A filter with `(enabled=TRUE)` finds nothing, and you get no error.
 
-# OR filter — objects that are either users or contacts
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(|(objectClass=user)(objectClass=contact))"
-
-# NOT filter — all users except disabled accounts
-# userAccountControl bit 2 = ACCOUNTDISABLE
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))"
-```
-
-## Common AD Attributes
+## Examples
 
 ```bash
-# Return specific attributes only (saves bandwidth)
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(objectClass=user)" cn sAMAccountName mail userPrincipalName memberOf
+# One user, three fields
+ldapsearch … -b "DC=corp,DC=example,DC=com" "(sAMAccountName=jsmith)" cn mail memberOf
 
-# Find all groups a user belongs to (recursive via AD memberOf)
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(sAMAccountName=jsmith)" memberOf
+# All enabled people with a mail address
+ldapsearch … -b "OU=Users,DC=corp,DC=example,DC=com" \
+  '(&(objectCategory=person)(objectClass=user)(mail=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))' \
+  sAMAccountName mail
 
-# Find all members of a group
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    "(CN=Finance Team)" member
+# Members of a group
+ldapsearch … -b "CN=Finance,OU=Groups,DC=corp,DC=example,DC=com" -s base member
 ```
 
-## PowerShell: Get-ADObject
+Put the filter in **single** quotes. In double quotes, an interactive bash can replace the `!`.
 
 ```powershell
-# Basic user lookup
-Get-ADUser -Identity "jsmith" -Properties mail, memberOf, LastLogonDate
-
-# Find all disabled users
-Get-ADUser -Filter { Enabled -eq $false } -Properties DistinguishedName |
-    Select-Object Name, DistinguishedName
-
-# Raw LDAP filter with Get-ADObject
-Get-ADObject -LDAPFilter "(&(objectClass=user)(mail=*@corp.example.com))" `
-             -Properties sAMAccountName, mail |
-    Select-Object sAMAccountName, mail
-
-# Search with a specific search base (limit to one OU)
-Get-ADUser -SearchBase "OU=Finance,DC=corp,DC=example,DC=com" `
-           -Filter * -Properties Title, Department |
-    Select-Object Name, Title, Department
+Get-ADUser jsmith -Properties mail, memberOf
+Get-ADUser -Filter "Enabled -eq 'False'" | Select-Object Name, DistinguishedName
+Get-ADUser -LDAPFilter "(mail=*@corp.example.com)" -Properties mail
+Get-ADGroupMember "Finance" -Recursive
 ```
 
-## Search Scope and Base
+## Groups: what `memberOf` leaves out
+
+- **Nested groups.** It only shows the direct ones.
+- **The primary group**, normally "Domain Users".
+- **Groups from other domains** in many cases.
+
+So for permissions, use the filter with `1.2.840.113556.1.4.1941`, but on a small part of the directory, because it's slow.
+
+## Scope
+
+| Option | Searches |
+|---|---|
+| `-s base` | Only the object itself |
+| `-s one` | One level below |
+| `-s sub` | Everything below. This is the default |
+
+## Large results
+
+Active Directory returns at most 1,000 objects for each request (`MaxPageSize`). Then you get "Size limit exceeded (4)" and only a part. Ask for pages instead of raising the limit:
 
 ```bash
-# Scope: base (only the entry itself), one (one level below), sub (full subtree, default)
-# Search base only
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" -s base "(objectClass=*)"
-
-# One level below the search base
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" -s one "(objectClass=organizationalUnit)" ou
-
-# Full subtree (default)
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "OU=Finance,DC=corp,DC=example,DC=com" -s sub "(objectClass=user)" cn
+ldapsearch … -E pr=500/noprompt -b "DC=corp,DC=example,DC=com" "(objectCategory=person)" cn
 ```
 
-## Paging Large Result Sets
+`Get-ADUser` does this by itself. A group with more than 1,500 members has a second limit: `member` then comes in parts, such as `member;range=0-1499`. Many applications can't handle this and miss people.
 
-```bash
-# Enable paged results to retrieve more than 1000 objects (AD default limit)
-ldapsearch -H ldap://dc01 -x -D "svc@corp.example.com" -w "pass" \
-    -b "DC=corp,DC=example,DC=com" \
-    -E pr=500/noprompt \
-    "(objectClass=user)" cn sAMAccountName
+## Special characters
 
-# PowerShell: ResultPageSize controls paging automatically
-Get-ADUser -Filter * -ResultPageSize 200 -Properties mail |
-    Select-Object SamAccountName, mail |
-    Export-Csv -Path "C:\Temp\all_users.csv" -NoTypeInformation
-```
+These characters need a code in a filter:
+
+| Character | Write |
+|---|---|
+| `*` | `\2a` |
+| `(` | `\28` |
+| `)` | `\29` |
+| `\` | `\5c` |
+
+!!! danger "User input in a filter"
+    If your own program puts user input into a filter without these codes, a visitor can change the search (LDAP injection). Use the escape function of your LDAP library.
+
+## Sources
+
+- [Microsoft: Search filter syntax](https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax)
+- [Microsoft: LDAP policies such as MaxPageSize](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/view-set-ldap-policy-using-ntdsutil)
+- [RFC 4515: LDAP search filters](https://www.rfc-editor.org/rfc/rfc4515)
+
+## See also
+
+- [Binds](../binds/index.md)
+- [Ports: global catalog](../ports/index.md#global-catalog)

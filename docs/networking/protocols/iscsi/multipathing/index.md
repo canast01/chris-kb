@@ -1,139 +1,140 @@
 ---
 tags:
   - networking
-description: "iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution."
+description: "iSCSI multipathing on Linux, Windows Server and VMware ESXi: network layout, setup, policies, and a failover test before you go live."
 ---
 # iSCSI Multipathing
 
 <div class="kb-summary">
-iSCSI multipathing uses multiple network paths between initiator and target for redundancy and load distribution.
+Multipathing joins several connections to one disk. If a cable, switch or controller fails, the server goes on without a break.
+
+*Applies to: Linux with multipath-tools · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-        iSCSI MULTIPATH TOPOLOGY
-
-On Linux, DM-Multipath handles this; on Windows, MPIO; on ESXi, NMP with PSP.
-
 ```d2
-direction: down
+direction: right
 
-recommended_network_layout: "Recommended Network Layout" {shape: rectangle}
-linux_dmmultipath: "Linux — DM-Multipath" {shape: rectangle}
-windows_mpio: "Windows — MPIO" {shape: rectangle}
-vmware_esxi_nmp: "VMware ESXi — NMP" {shape: rectangle}
-load_balance_policies: "Load Balance Policies" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+s: "Server" {
+  n1: "Network card 1\n10.10.1.21"
+  n2: "Network card 2\n10.10.2.21"
+}
+w1: "Switch 1"
+w2: "Switch 2"
+a: "Storage" {
+  c1: "Controller 1\n10.10.1.10"
+  c2: "Controller 2\n10.10.2.10"
+}
 
-recommended_network_layout -> linux_dmmultipath: uses
-linux_dmmultipath -> windows_mpio: uses
-windows_mpio -> vmware_esxi_nmp: uses
-vmware_esxi_nmp -> load_balance_policies: uses
-load_balance_policies -> common_issues: uses
+s.n1 -> w1 -> a.c1
+s.n2 -> w2 -> a.c2
 ```
 
-## Recommended Network Layout
+---
 
-```text
-Server NIC0 → Storage VLAN A (10.10.1.x) → Array Port A
-Server NIC1 → Storage VLAN B (10.10.2.x) → Array Port B
-```
-
-Use separate NICs and separate switches (or VLANs at minimum) for each path. Never share iSCSI with management traffic.
-
-## Linux — DM-Multipath
+## Linux
 
 ```bash
-# Install
-dnf install device-mapper-multipath
+sudo dnf install device-mapper-multipath     # Ubuntu: apt install multipath-tools
+sudo mpathconf --enable --with_multipathd y  # RHEL: creates /etc/multipath.conf
+sudo systemctl enable --now multipathd
 
-# Enable and start
-systemctl enable --now multipathd
-
-# View all multipath devices and path state
-multipath -ll
-
-# Sample output interpretation:
-# mpatha (360000000000000) dm-0 PURE,FlashArray
-# size=100G features='0' hwhandler='1 alua' wp=rw
-# |-+- policy='service-time 0' prio=50 status=active
-# | |- 33:0:0:1  sdb 8:16 active ready running
-# | |- 34:0:0:1  sdd 8:48 active ready running
-# +-+- policy='service-time 0' prio=10 status=enabled
-#   |- 33:0:1:1  sdc 8:32 active ready running
-#   |- 34:0:1:1  sde 8:64 active ready running
-
-# Reload path config after changes
-multipath -r
-
-# Show multipath topology
-multipath -t
+# Each disk should show all its paths
+sudo multipath -ll
 ```
 
-### /etc/multipath.conf — Key Settings
+- Most storage systems are already known. Add settings only if the **vendor** asks for them. `multipath -t` shows what's active.
+- Leave out local disks by their **WWID**, not by a name like `sda`. Names can change at each start.
+- Always use `/dev/mapper/<name>`, never `/dev/sdb`.
 
-```conf
-defaults {
-    find_multipaths  yes
-    user_friendly_names yes
-}
-
+```ini
+# /etc/multipath.conf
 blacklist {
-    devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
-    devnode "^hd[a-z]"
-    devnode "^sda$"   # local OS disk — always blacklist
+    wwid "<wwid of the local disk>"
 }
 ```
 
-Most major arrays (Pure, NetApp, Dell) have well-known hardware handlers — use vendor-recommended multipath.conf from their support portal.
+After a change: `sudo systemctl reload multipathd`.
 
-## Windows — MPIO
+---
+
+## Windows Server
 
 ```powershell
-# Install MPIO feature
-Install-WindowsFeature -Name Multipath-IO
+# 1. Install it. A restart is needed
+Install-WindowsFeature -Name Multipath-IO -Restart
 
-# Add iSCSI device support to MPIO
-New-MSDSMSupportedHW -VendorId PURE -ProductId FlashArray
+# 2. Take over iSCSI disks
+Enable-MSDSMAutomaticClaim -BusType iSCSI
 
-# View MPIO paths
-Get-MpioDisk
-Get-MpioAvailableDriveLetters
+# 3. Policy, if the vendor doesn't have its own module
+Set-MSDSMGlobalDefaultLoadBalancePolicy -Policy RR
 
-# Set load balance policy
-Set-MSDSMGlobalDefaultLoadBalancePolicy -Policy RR   # Round Robin
+# 4. After the logins: all disks, then the paths of disk 0
+mpclaim -s -d
+mpclaim -s -d 0
 ```
 
-## VMware ESXi — NMP
+---
+
+## VMware ESXi
 
 ```bash
-# Show PSP (path selection policy) per datastore
+# Policy and paths
 esxcli storage nmp device list
+esxcli storage core path list -d <naa-id>
 
-# Change PSP for a device
-esxcli storage nmp device set \
-  -d naa.<id> \
-  --psp VMW_PSP_RR
-
-# View active paths
-esxcli storage core path list -d naa.<id>
-
-# Set Round Robin I/O operations limit (default 1000)
-esxcli storage nmp psp roundrobin deviceconfig set \
-  -d naa.<id> --type iops --iops 1
+# Round robin for one disk, if the vendor recommends it
+esxcli storage nmp device set -d <naa-id> --psp VMW_PSP_RR
 ```
 
-## Load Balance Policies
+For new disks, a claim rule is better than changing each one. Storage vendors publish the right rule. Many recommend changing paths after every request instead of every 1,000.
 
-| Policy | Linux | Windows | ESXi | Best for |
-|---|---|---|---|---|
-| Round Robin | `round-robin 0` | `RR` | `VMW_PSP_RR` | Active-active arrays |
-| Least Queue | `queue-length 0` | `LQD` | — | Mixed latency |
-| Fixed / MRU | `failover` | `FO` | `VMW_PSP_MRU` | Active-passive arrays |
+For the network, see [port binding](../initiators/index.md#vmware-esxi).
 
-## Common Issues
+---
 
-| Symptom | Cause | Check |
-|---|---|---|
-| Single path only | Second NIC not bound to iSCSI | Verify both NICs have iSCSI sessions established |
-| All paths failed | Network outage or array port down | `multipath -ll` — check path states |
-| I/O pinned to one path | Round robin not configured | Set PSP to RR on ESXi; `multipath -ll` policy on Linux |
-| Device shows as `dm-N` but no multipath | OS disk accidentally included | Add to `blacklist` in multipath.conf |
+## Policies
+
+| | Linux | Windows | ESXi |
+|---|---|---|---|
+| All paths in turn | `round-robin 0` | `RR` | `VMW_PSP_RR` |
+| The one with the least waiting | `queue-length 0` | `LQD` | Round robin with type `latency` |
+| The one with the shortest time | `service-time 0` (default) | | |
+| One path, others as reserve | `path_grouping_policy failover` | `FOO` | `VMW_PSP_MRU` |
+
+---
+
+## Test the failover
+
+Before you go live, with a test file being copied:
+
+1. Count the paths.
+2. Disable **one switch port**. The copy may stop for a few seconds, then it must go on.
+3. Check that the paths are marked as failed, then enable the port again.
+4. Wait until all paths are back. Then test the **other** network.
+
+If the copy stops for minutes, look at the [timeouts](../sessions/index.md#timeouts-with-multipathing).
+
+---
+
+## Common problems
+
+| Problem | Cause |
+|---|---|
+| Only one path | Only one login, or both cards are in the same subnet without port binding |
+| The same disk twice | Multipathing is off. **Don't write to it** |
+| Both paths fail together | They share a switch, a card, or a controller |
+| Many paths, and slow failover | Too many addresses. Four paths for each disk are enough |
+
+---
+
+## Sources
+
+- Red Hat: [configuring device mapper multipath](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/index)
+- Microsoft: [Enable-MSDSMAutomaticClaim](https://learn.microsoft.com/powershell/module/mpio/enable-msdsmautomaticclaim)
+- Broadcom: [best practices for software iSCSI networks](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-storage/configuring-iscsi-and-iser-adapters-and-storage-with-esxi/setting-up-network-for-iscsi-and-iser-with-esxi/best-practices-for-configuring-networking-with-software-iscsi.html)
+
+## See also
+
+- [Sessions](../sessions/index.md)
+- [FC Paths](../../fibre-channel/paths/index.md)

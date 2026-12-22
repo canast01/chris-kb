@@ -1,102 +1,117 @@
 ---
 tags:
   - networking
-description: "NFS Mounts reference covering Overview, Manual Mounts, /etc/fstab Options, Mount Option Reference, Automount with autofs and 1 more sections."
+description: "Mount NFS shares on Linux: by hand, at start with /etc/fstab, or on demand with systemd or autofs, and which options are safe to change."
 ---
 # NFS Mounts
 
 <div class="kb-summary">
-NFS Mounts reference covering Overview, Manual Mounts, /etc/fstab Options, Mount Option Reference, Automount with autofs and 1 more sections.
+The default options are good: the client picks the newest version and the largest block size by itself. Add an option only if you know why you need it.
+
+*Applies to: Linux NFS clients (RHEL 9 and 10, Ubuntu 22.04 and later)*
 </div>
 
 ```d2
 direction: down
 
-manual_mounts: "Manual Mounts" {shape: rectangle}
-etcfstab_options: "/etc/fstab Options" {shape: rectangle}
-mount_option_reference: "Mount Option Reference" {shape: rectangle}
-automount_with_autofs: "Automount with autofs" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+q1: "Is the share needed\nall the time?" {shape: diamond}
+q2: "Can the server start\nwithout it?" {shape: diamond}
+q3: "Many shares,\nor one per user?" {shape: diamond}
+f1: "fstab"
+f2: "fstab with nofail"
+sy: "fstab with\nx-systemd.automount"
+au: "autofs"
 
-manual_mounts -> etcfstab_options: uses
-etcfstab_options -> mount_option_reference: uses
-mount_option_reference -> automount_with_autofs: uses
-automount_with_autofs -> known_issues: uses
+q1 -> q2: "Yes"
+q1 -> q3: "No"
+q2 -> f1: "No"
+q2 -> f2: "Yes"
+q3 -> sy: "No"
+q3 -> au: "Yes"
 ```
 
-## Overview
-
-NFS mounts attach remote exports to the local filesystem. Mounts can be done manually with `mount`, made persistent via `/etc/fstab`, or managed automatically with autofs. Mount options control reliability, timeout behavior, and NFS version negotiation.
-
-## Manual Mounts
+## By hand
 
 ```bash
-# Basic NFSv3 mount
-mount -t nfs 192.168.10.10:/data/shared /mnt/shared
-
-# Force NFSv4
-mount -t nfs4 192.168.10.10:/data/shared /mnt/shared
-
-# Mount with specific options
-mount -t nfs -o vers=3,rw,hard,timeo=600,retrans=3 \
-  192.168.10.10:/data/shared /mnt/shared
-
-# Mount NFSv4 with Kerberos integrity
-mount -t nfs4 -o sec=krb5i,rw 192.168.10.10:/data/secure /mnt/secure
-
-# Unmount
-umount /mnt/shared
-
-# Force unmount (use only if server is unreachable)
-umount -f -l /mnt/shared
+sudo mkdir -p /mnt/projects
+sudo mount -t nfs nfs01.example.com:/srv/projects /mnt/projects
+nfsstat -m
+sudo umount /mnt/projects
 ```
 
-## /etc/fstab Options
+## At every start
+
+```text
+# /etc/fstab
+nfs01.example.com:/srv/projects  /mnt/projects  nfs  defaults,_netdev,nofail  0 0
+```
+
+Test the line before you restart, because an error in this file can stop the start:
 
 ```bash
-# NFSv4 persistent mount
-192.168.10.10:/data/shared  /mnt/shared  nfs4  rw,hard,timeo=600,retrans=3,_netdev  0 0
-
-# NFSv3 with soft mount (returns error after timeout instead of hanging)
-192.168.10.10:/data/logs  /mnt/logs  nfs  ro,soft,timeo=30,retrans=2,vers=3,_netdev  0 0
+sudo findmnt --verify
+sudo systemctl daemon-reload
+sudo mount -a
+findmnt /mnt/projects
 ```
 
-## Mount Option Reference
+## On first use
 
-| Option | Effect |
-|--------|--------|
-| `hard` | Retry indefinitely until server responds (default) |
-| `soft` | Return error after `retrans` retries (risk of data corruption) |
-| `timeo=N` | Timeout in tenths of a second before retry (default 600 = 60s) |
-| `retrans=N` | Number of retries before reporting error |
-| `_netdev` | Wait for network before mounting at boot |
-| `nofail` | Do not fail boot if mount fails |
-| `vers=3/4/4.1` | Force NFS version |
-| `sec=krb5i` | Use Kerberos with integrity checking |
+With systemd, the share is only mounted when somebody opens the folder:
 
-## Automount with autofs
+```text
+nfs01.example.com:/srv/projects  /mnt/projects  nfs  noauto,x-systemd.automount,x-systemd.idle-timeout=600,_netdev  0 0
+```
+
+For many shares or home directories, use autofs:
+
+```text
+# /etc/auto.master.d/home.autofs
+/home  /etc/auto.home  --timeout=600
+
+# /etc/auto.home : one line for all users
+*  -rw  nfs01.example.com:/srv/home/&
+```
 
 ```bash
-# Install autofs
-dnf install autofs   # RHEL/CentOS
-apt install autofs   # Debian/Ubuntu
-
-# /etc/auto.master — add a map
-/mnt/nfs  /etc/auto.nfs  --timeout=300
-
-# /etc/auto.nfs — define mounts
-shared  -rw,hard,timeo=600  192.168.10.10:/data/shared
-logs    -ro,soft,timeo=30   192.168.10.10:/data/logs
-
-# Enable and start autofs
-systemctl enable --now autofs
-
-# Force autofs to re-read maps
-systemctl reload autofs
+sudo systemctl enable --now autofs
 ```
 
-## Known Issues
+## Options
 
-- `hard` mounts can cause processes to hang indefinitely if the NFS server goes offline. For non-critical mounts, use `soft` with a short `timeo` and handle errors in the application layer.
-- `_netdev` is required in `/etc/fstab` for NFS mounts — without it, mounts may be attempted before the network is up, causing boot failures.
-- NFSv4 mounts require the server to export a pseudo-root (`fsid=0`). If the mount hangs at `Waiting for server…`, verify the NFSv4 pseudo-root export exists with `showmount -e <server>`.
+| Option | Meaning | Advice |
+|---|---|---|
+| `hard` | Waits until the server is back | Default. Keep it |
+| `soft`, `softerr` | Gives up with an error after a while | Only for data that you just read |
+| `vers=4.2` | Fixed version | Leave it out, and the client starts with 4.2 and goes down |
+| `rsize`, `wsize` | Block size | Leave them out. Client and server agree on the largest one |
+| `nconnect=8` | Several TCP connections, up to 16 | Helps with a lot of parallel traffic. Test it |
+| `noatime` | Doesn't do much with NFS | Leave it out |
+| `sync` | Each write waits for the server | Very slow. Rarely necessary |
+| `_netdev` | Waits for the network | Use it in fstab |
+| `nofail` | The start goes on without it | Use it if the server can run without the share |
+| `intr` | Nothing. Ignored since kernel 2.6.25 | Remove it |
+
+!!! danger "soft can damage files"
+    When `soft` gives up in the middle of a write, the program gets an error that many don't handle. The file is then incomplete, and nobody notices. Use `hard` for everything that you write to.
+
+The mount option `async` is the default and is **safe**. It isn't the same as the `async` export option, which can lose data.
+
+## Unmount when it hangs
+
+1. Is the server coming back? Then **wait**. Programs go on by themselves and lose nothing.
+2. If not, find the programs: `sudo lsof -N` can hang too, so try `ps -eo pid,stat,wchan:30,cmd | grep ' D'`.
+3. As a last step: `sudo umount -f /mnt/projects`, and then `sudo umount -l /mnt/projects`.
+
+!!! warning
+    `umount -l` only hides the folder. Programs with open files go on waiting, and data that isn't written yet can be lost. Plan a restart after that.
+
+## Sources
+
+- [nfs(5): mount options](https://man7.org/linux/man-pages/man5/nfs.5.html)
+- [systemd.mount(5)](https://man7.org/linux/man-pages/man5/systemd.mount.5.html)
+
+## See also
+
+- [Exports](../exports/index.md)
+- [NFS Troubleshooting](../troubleshooting/index.md)

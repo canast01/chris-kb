@@ -1,131 +1,87 @@
 ---
 tags:
   - networking
-description: "Dynamic Host Configuration Protocol (DHCP) automates IP address assignment using a four-step DORA handshake (Discover, Offer, Request, Ack) over UDP —..."
+description: "DHCP explained: how a computer gets its address, renewal times, lease lengths, commands for Windows and Linux, and quick help when a client gets no address."
 ---
 # DHCP
 
 <div class="kb-summary">
-Dynamic Host Configuration Protocol (DHCP) automates IP address assignment using a four-step DORA handshake (Discover, Offer, Request, Ack) over UDP — client broadcasts on port 68, server listens on port 67. The primary operational concerns are scope design, lease time tuning, option correctness (gateway, DNS, domain), and failover configuration for high availability, as DHCP failure renders an entire subnet unreachable without static fallback.
+DHCP gives each device its address, gateway and DNS servers automatically. If it fails, existing devices work until their lease ends, but new ones can't connect.
+
+*Applies to: Windows Server 2016 to 2025 with the DHCP Server role · Kea on Linux · any client*
 </div>
 
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="scopes/">
-  <strong>Scopes</strong>
-  <span>IP range configuration, subnet mask, exclusions, and scope activation across server implementations.</span>
-</a>
-
-<a class="kb-card" href="leases/">
-  <strong>Leases</strong>
-  <span>Lease duration recommendations, renewal (T1/T2) timers, lease database inspection, and pool exhaustion.</span>
-</a>
-
-<a class="kb-card" href="reservations/">
-  <strong>Reservations</strong>
-  <span>MAC-based IP reservations for servers, printers, and infrastructure — static assignment via DHCP.</span>
-</a>
-
-<a class="kb-card" href="options/">
-  <strong>Options</strong>
-  <span>Common DHCP options: option 3 (gateway), option 6 (DNS), option 15 (domain), option 66/67 (PXE boot).</span>
-</a>
-
-<a class="kb-card" href="failover/">
-  <strong>Failover</strong>
-  <span>Windows DHCP failover (hot-standby / load balance), ISC dhcpd failover, and Kea HA configuration.</span>
-</a>
-
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="scopes/"><strong>Scopes</strong><span>Address ranges, exclusions, relays, and planning a subnet.</span></a>
+<a class="kb-card" href="leases/"><strong>Leases</strong><span>Find a device, free addresses, backup and move.</span></a>
+<a class="kb-card" href="reservations/"><strong>Reservations</strong><span>The same address for one device, every time.</span></a>
+<a class="kb-card" href="options/"><strong>Options</strong><span>Gateway, DNS, network boot and phones.</span></a>
+<a class="kb-card" href="failover/"><strong>Failover</strong><span>Two servers, and what to do if one is lost.</span></a>
 </div>
 
-## Quick Reference
+## How a device gets an address
 
-**DORA handshake:**
+```d2
+shape: sequence_diagram
 
-| Step | Direction | Description |
+c: "Client"
+s: "DHCP server"
+
+c -> s: "Discover: is there a server? (broadcast)"
+s -> c: "Offer: you can have this address"
+c -> s: "Request: I take it (broadcast)"
+s -> c: "Ack: it's yours for this long"
+c -> s: "At half of the time: Request again (direct)"
+s -> c: "Ack: the time starts again"
+```
+
+The server listens on UDP port 67, and the client on UDP port 68. A broadcast doesn't cross a router, so other subnets need a [relay](scopes/index.md#relay-for-other-subnets).
+
+**Renewal:** the client asks its server at 50% of the lease time. Without an answer, it asks **any** server at 87.5%. When the lease ends, it stops using the address.
+
+## How long should a lease be?
+
+| Network | Example | Why |
 |---|---|---|
-| Discover | Client → Broadcast (255.255.255.255) | Client searches for a DHCP server |
-| Offer | Server → Client (broadcast or unicast) | Server proposes IP + lease terms |
-| Request | Client → Broadcast | Client requests the offered IP |
-| Ack | Server → Client | Server confirms; lease begins |
+| Office computers | 8 days, the Windows default | They survive a long weekend without the server |
+| Wi-Fi for staff | 8 to 24 hours | Many devices come and go |
+| Guests | 1 to 4 hours | Addresses are free again soon |
 
-**Common DHCP options:**
+A long lease survives server failures. A short lease uses addresses better. Before you change a gateway or DNS server, shorten the lease a few days ahead.
 
-| Option | Name | Example value |
-|---|---|---|
-| 1 | Subnet mask | 255.255.255.0 |
-| 3 | Default gateway | 192.168.1.1 |
-| 6 | DNS servers | 8.8.8.8, 8.8.4.4 |
-| 15 | Domain name | corp.example.com |
-| 51 | Lease time | 86400 (24 hours) |
-| 66 | TFTP server | 192.168.1.10 |
-| 67 | Bootfile name | pxelinux.0 |
+## Everyday commands
 
-**Lease time guidelines:**
+```powershell
+# Windows Server: scopes, and how full they are
+Get-DhcpServerv4Scope
+Get-DhcpServerv4ScopeStatistics | Select-Object ScopeId, Free, InUse, PercentageInUse
+```
 
-| Environment | Recommended lease time |
-|---|---|
-| Servers / infrastructure | 8 days (long — reduces churn) |
-| Workstations | 24 hours |
-| Guest / public WiFi | 1–4 hours |
-| High-density / transient | 30 minutes |
-
-## Common Commands / Config
-
-```bash
-# Linux: View current DHCP lease details
-cat /var/lib/dhclient/dhclient.leases
-# or for systemd-networkd:
-networkctl status
-
-# Linux: Force DHCP renewal
-dhclient -r eth0 && dhclient eth0
-# or with NetworkManager:
-nmcli con up <connection-name>
-
-# View DHCP leases on ISC dhcpd server
-cat /var/lib/dhcpd/dhcpd.leases
-
-# Windows: View current IP configuration (shows lease expiry)
+```cmd
+rem Windows client. Don't release over a remote connection: you lose it
 ipconfig /all
-
-# Windows: Release and renew DHCP lease
-ipconfig /release && ipconfig /renew
-
-# Windows Server: List all DHCP scopes (PowerShell)
-Get-DhcpServerv4Scope -ComputerName <dhcp-server>
-
-# Windows Server: Show active leases in a scope
-Get-DhcpServerv4Lease -ComputerName <dhcp-server> -ScopeId 192.168.1.0
-
-# Windows Server: Add a reservation
-Add-DhcpServerv4Reservation -ScopeId 192.168.1.0 `
-  -IPAddress 192.168.1.50 -ClientId "AA-BB-CC-DD-EE-FF" `
-  -Description "Printer-01"
-
-# Check DHCP pool utilisation (Windows)
-Get-DhcpServerv4ScopeStatistics -ComputerName <dhcp-server>
+ipconfig /renew
 ```
 
-**ISC dhcpd scope example (/etc/dhcp/dhcpd.conf):**
 ```bash
-subnet 192.168.1.0 netmask 255.255.255.0 {
-  range 192.168.1.100 192.168.1.200;
-  option routers 192.168.1.1;
-  option domain-name-servers 192.168.1.10, 192.168.1.11;
-  option domain-name "corp.example.com";
-  default-lease-time 86400;
-  max-lease-time 604800;
-}
+# Linux client
+nmcli device show <interface>          # NetworkManager
+networkctl status <interface>          # systemd-networkd
+
+# Watch the conversation. -e shows the MAC addresses
+sudo tcpdump -ni <interface> -e port 67 or port 68
 ```
 
-## Troubleshooting
+**On Linux servers**, use Kea. The older ISC DHCP server (`dhcpd`) has had no maintenance since the end of 2022.
 
-| Symptom | Check | Action |
-|---|---|---|
-| Client gets APIPA address (169.254.x.x) | DHCP server unreachable; scope exhausted | Verify DHCP service is running; check scope pool utilisation; confirm L3 relay agent (ip helper-address) on router |
-| Correct IP but wrong gateway/DNS | Option configuration on scope | Review scope options 3 and 6; check for server-level options overriding scope options |
-| Lease pool exhausted | Lease database size; short lease times | Extend lease time; increase pool range; check for rogue devices; review lease database for stale entries |
-| Duplicate IP address conflict | Reservation or static conflict | Exclude static IPs from scope range; verify no duplicate MAC reservations |
-| DHCP failover replication broken | Partner server unreachable; clock skew | Check failover partner connectivity; sync time between servers; restart DHCP service |
-| PXE boot fails at DHCP stage | Options 66/67 missing or wrong | Verify TFTP server IP (opt 66) and bootfile (opt 67); confirm scope is active on correct VLAN |
+## Quick help
+
+| Problem | Check |
+|---|---|
+| Address starts with `169.254` | The client got no answer: service, scope, relay, VLAN of the port |
+| No free addresses | [Free some](leases/index.md#the-scope-is-full). **Shorten** the lease, don't extend it |
+| Wrong gateway or DNS server | [Which level](options/index.md#which-value-wins) sets the option? Or a foreign DHCP server answers |
+| Address conflict | Someone uses a fixed address from the range. Add an exclusion |
+| Addresses from an unknown network | A foreign DHCP server, often a small router. Find it with `tcpdump`, and turn on DHCP snooping on the switches |
+| Network boot fails | [Boot options](options/index.md#network-boot-pxe) |
+| It works in one subnet only | The relay in the other subnet |

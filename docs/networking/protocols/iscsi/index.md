@@ -2,164 +2,78 @@
 title: iSCSI
 tags:
   - networking
-description: "iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260..."
+description: "iSCSI explained: block storage over a normal network, how a server connects, network design, jumbo frames, CHAP, and the everyday commands."
 ---
 
 # iSCSI
 
 <div class="kb-summary">
-iSCSI (Internet Small Computer Systems Interface) encapsulates SCSI commands over TCP/IP, delivering block storage across standard Ethernet on port 3260. Coverage includes initiator IQN naming, target discovery, CHAP authentication, multipathing (dm-multipath/MPIO), and network tuning for storage VLANs.
+iSCSI gives servers disks over a normal Ethernet network. It works as well as the network under it, so plan two separate paths and test them.
+
+*Applies to: Linux with open-iscsi · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-        iSCSI END-TO-END ARCHITECTURE
+```d2
+shape: sequence_diagram
 
-## iSCSI Session Establishment
+i: "Initiator (server)"
+t: "Target (storage, TCP 3260)"
 
-The sequence below traces a complete iSCSI session from TCP connection through discovery, CHAP authentication, operational parameter negotiation, and SCSI command flow.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant I as Initiator<br/>(Host IQN)
-    participant T as Target<br/>(Array port 3260)
-
-    Note over I,T: Discovery Phase
-    I->>T: TCP connect to port 3260
-    I->>T: Text Request — SendTargets=All
-    T-->>I: Text Response — TargetName + TargetAddress list
-    Note over I: Initiator selects target IQN and portal IP for login
-
-    Note over I,T: Login Phase — Security Negotiation
-    I->>T: LoginRequest (CSG=SecurityNeg) — InitiatorName IQN, ISID, TSIH=0
-    T-->>I: LoginResponse — AuthMethod=CHAP, CHAP_A=5 (MD5), CHAP_I, CHAP_C (challenge)
-    I->>T: LoginRequest — CHAP_N=username, CHAP_R=MD5(CHAP_I+secret+CHAP_C)
-    T-->>I: LoginResponse (NSG=OpNeg) — CHAP verified, TSIH assigned, transit approved
-
-    Note over I,T: Login Phase — Operational Parameter Negotiation
-    I->>T: LoginRequest (CSG=OpNeg) — MaxRecvDataSegmentLength, ImmediateData, InitialR2T
-    T-->>I: LoginResponse (NSG=FullFeature) — agreed parameters, Login Final=Yes
-
-    Note over I,T: Full Feature Phase — SCSI I/O
-    I->>T: SCSI CMD PDU (CmdSN=1, opcode=READ, LUN=0, ExpDataTransferLength=512K)
-    T-->>I: Data-In PDU (DataSN=0..N — multiple 65 kB segments until Final flag set)
-    T-->>I: SCSI Response PDU (Status=Good, ExpCmdSN=2, ResidualCount=0)
-    Note over I,T: Second TCP session on separate NIC+portal = second path<br/>dm-multipath (Linux) / MPIO (Windows) selects or balances across paths
+i -> t: "Discovery: which targets do you have?"
+t -> i: "Names (IQN) and addresses"
+i -> t: "Login with my IQN, and CHAP if needed"
+t -> i: "Accepted: a session starts"
+i -> t: "Which LUNs may I use?"
+t -> i: "Those assigned to your IQN"
+i -> t: "Same again over the second network"
 ```
 
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="initiators/">
-  <strong>Initiators</strong>
-  <span>iSCSI initiator software configuration, IQN naming, initiator IQN assignment, and host-side setup.</span>
-</a>
-
-<a class="kb-card" href="targets/">
-  <strong>Targets</strong>
-  <span>Target IQN naming, LUN assignment, target portal configuration, and storage array setup.</span>
-</a>
-
-<a class="kb-card" href="sessions/">
-  <strong>Sessions</strong>
-  <span>Session establishment via SendTargets, login/logout, session persistence, and connection parameters.</span>
-</a>
-
-<a class="kb-card" href="multipathing/">
-  <strong>Multipathing</strong>
-  <span>dm-multipath on Linux, MPIO on Windows, path policies (round-robin, failover), and path verification.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Session drops, login failures, CHAP errors, multipath path failures, and performance issues.</span>
-</a>
-
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="initiators/"><strong>Initiators</strong><span>Set up the server: Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="targets/"><strong>Targets</strong><span>The storage side: portals, discovery and access.</span></a>
+<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Log in, reconnect, timeouts, and safe logout.</span></a>
+<a class="kb-card" href="multipathing/"><strong>Multipathing</strong><span>Two paths to every disk, on each system.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the network to the disk, step by step.</span></a>
 </div>
 
-## Quick Reference
+## Terms
 
-| Property | Value |
+| Term | Meaning |
 |---|---|
-| Transport | TCP |
-| Port | 3260 |
-| IQN format | `iqn.YYYY-MM.com.example:target-name` |
-| Authentication | CHAP (one-way or mutual) |
-| Multipathing (Linux) | dm-multipath |
-| Multipathing (Windows) | MPIO |
-| Recommended MTU | 9000 (jumbo frames) |
-| Dedicated VLAN | Strongly recommended |
+| Initiator | The server that uses the storage |
+| Target | The storage system that offers it |
+| IQN | The name of an initiator or target, such as `iqn.2024-01.com.example:server01` |
+| Portal | Address and port of a target, usually TCP 3260 |
+| LUN | One disk inside a target |
+| Session | One connection between an initiator and a target |
 
-**IQN naming format:**
+An IQN has the form `iqn.<year-month>.<reversed domain>:<any name>`. The date is a month in which you owned the domain.
 
-| Component | Description | Example |
-|---|---|---|
-| `iqn` | Prefix | `iqn` |
-| `YYYY-MM` | Year and month the domain was owned | `2024-01` |
-| `com.example` | Reversed domain name | `com.example` |
-| `:identifier` | Unique target/initiator identifier | `:storage01-lun0` |
+## Design rules
 
-Full example: `iqn.2024-01.com.example:storage01-lun0`
+1. **Two networks:** two network cards, two switches, two subnets.
+2. No other traffic in these networks, and no gateway if you don't need routing.
+3. **Don't use link aggregation (LACP) for the paths.** Multipathing does this job better.
+4. iSCSI isn't encrypted, and CHAP only checks who logs in. So keep the network separate, or use IPsec.
+5. **Jumbo frames** (MTU 9000) are optional. They only help if **every** device on the way has them. If one doesn't, you get hanging disks that are hard to explain.
 
-**CHAP modes:**
-
-| Mode | Description |
-|---|---|
-| One-way CHAP | Target authenticates the initiator |
-| Mutual CHAP | Both initiator and target authenticate each other |
-
-## Common Commands / Config
+## Everyday commands
 
 ```bash
-# Linux: Discover targets on a portal (SendTargets)
-iscsiadm -m discovery -t sendtargets -p <target-ip>:3260
-
-# Linux: Log in to all discovered targets
-iscsiadm -m node --loginall all
-
-# Linux: Log in to a specific target
-iscsiadm -m node -T <target-iqn> -p <target-ip>:3260 --login
-
-# Linux: List active sessions
-iscsiadm -m session
-
-# Linux: Show session details (performance counters)
-iscsiadm -m session -P 3
-
-# Linux: Show multipath status
-multipath -ll
-
-# Linux: Check path state for a multipath device
-multipathd show paths
-
-# Windows: Discover and connect iSCSI target (PowerShell)
-New-IscsiTargetPortal -TargetPortalAddress <target-ip>
-Connect-IscsiTarget -NodeAddress <target-iqn> -IsPersistent $true
-
-# Windows: Show iSCSI sessions
-Get-IscsiSession
-
-# Check MTU on storage interface (Linux)
-ip link show eth1 | grep mtu
-# Set jumbo frames
-ip link set eth1 mtu 9000
+# Linux
+iscsiadm -m session                     # connections now
+iscsiadm -m node                        # known targets
+multipath -ll                           # paths of each disk
 ```
 
-**iscsid.conf CHAP example:**
+```powershell
+# Windows
+Get-IscsiSession | Select-Object TargetNodeAddress, IsConnected, IsPersistent
+mpclaim -s -d
+```
+
 ```bash
-# /etc/iscsi/iscsid.conf
-node.session.auth.authmethod = CHAP
-node.session.auth.username = initiator-user
-node.session.auth.password = initiator-secret
-node.session.auth.username_in = target-user
-node.session.auth.password_in = target-secret
+# ESXi
+esxcli iscsi session list
+esxcli storage core path list
 ```
-
-## Troubleshooting
-
-| Symptom | Check | Action |
-|---|---|---|
-| Login fails: `initiator error` | CHAP credentials; IQN ACL on target | Verify CHAP username/password match target config; confirm initiator IQN is in target ACL |
-| Session drops under load | MTU mismatch; NIC driver offload issues | Enable jumbo frames consistently end-to-end; disable iSCSI offload if causing drops; check NIC firmware |
-| LUN not visible after login | Multipath not recognising device; udev not triggered | Run `multipath -v3`; `partprobe`; check `dmesg` for SCSI scan; verify LUN masking on array |
-| Multipath shows failed paths | NIC failure; cable; switch port | Check `ip link`; verify switch port; run `multipathd show paths`; replace failed NIC/cable |
-| High latency on iSCSI storage | Shared NIC with other traffic; no QoS | Dedicate NICs to iSCSI; place on separate VLAN; enable flow control (PFC) on switch |
-| `iscsiadm: No records found` | Targets not discovered yet | Run discovery first: `iscsiadm -m discovery -t sendtargets -p <ip>` |

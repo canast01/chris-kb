@@ -1,136 +1,98 @@
 ---
 tags:
   - networking
-description: "NTP Validation reference covering Validation Checklist, Validation Commands, Post-Config Convergence, Validating NTP on Multiple Hosts, Common Validation..."
+description: "Check NTP after a change or before a go-live: limits, commands for one system and for many, monitoring, and what to do when it fails."
 ---
 # NTP Validation
 
 <div class="kb-summary">
-NTP Validation reference covering Validation Checklist, Validation Commands, Post-Config Convergence, Validating NTP on Multiple Hosts, Common Validation Failures.
+Check three things: a selected source, a small offset, and more than one source that answers. Then do the same for all systems at once, because one wrong clock is enough for trouble.
+
+*Applies to: Linux with chrony · Windows Server · VMware ESXi*
 </div>
 
-Use these checks after configuring NTP on a new system, after a maintenance window, or when time-sensitive services (Kerberos, TLS, log correlation) report failures.
-
 ```d2
-direction: down
+direction: right
 
-validation_checklist: "Validation Checklist" {shape: rectangle}
-validation_commands: "Validation Commands" {shape: rectangle}
-postconfig_convergence: "Post-Config Convergence" {shape: rectangle}
-validating_ntp_on_multiple_hosts: "Validating NTP on Multiple Hosts" {shape: rectangle}
-common_validation_failures: "Common Validation Failures" {shape: rectangle}
+a: "Source\nselected?"
+b: "Offset\nsmall?"
+c: "Three sources\nanswer?"
+d: "Still right after\na restart?"
+e: "In monitoring"
 
-validation_checklist -> validation_commands: uses
-validation_commands -> postconfig_convergence: uses
-postconfig_convergence -> validating_ntp_on_multiple_hosts: uses
-validating_ntp_on_multiple_hosts -> common_validation_failures: uses
+a -> b -> c -> d -> e
 ```
 
-## Validation Checklist
+## Limits
 
-| Check | Command | Pass Criteria |
-|---|---|---|
-| Sync state | `chronyc tracking` | Leap status: Normal |
-| Offset | `chronyc tracking` | System time < 100ms from NTP |
-| Sources reachable | `chronyc sources` | At least one source marked `*` |
-| Reach register | `chronyc sources` | Reach = `377` (all polls received) |
-| Stratum | `chronyc tracking` | Stratum 2–4 |
-| No firewall block | `ntpdate -q <server>` | Returns offset and delay |
+| What | Good | Look at it | Act now |
+|---|---|---|---|
+| Offset | Under 0.1 s | 0.1 to 1 s | Over 1 s |
+| Sources that answer | 3 or more | 2 | 0 or 1 |
+| Kerberos | – | Over 1 minute | 5 minutes: sign-ins fail |
 
-## Validation Commands
+These are practical values for normal servers. Clusters, databases and trading systems can need much smaller ones, so look in their documentation.
 
-### Linux — chrony
+## One system
 
 ```bash
-# Full sync summary
-chronyc tracking
-
-# Source states (* = selected, + = acceptable, ? = unreachable)
-chronyc sources -v
-
-# Detailed per-source statistics
-chronyc sourcestats -v
-
-# Watch sync converge (useful after first config)
-watch -n 5 'chronyc tracking | grep -E "System time|Stratum|Leap"'
-
-# Check daemon is running
-systemctl is-active chronyd
+# Linux
+systemctl is-active chronyd              # Ubuntu: chrony
+chronyc tracking | grep -E 'Reference|System time|Leap'
+chronyc sources
 ```
-
-### Linux — systemd-timesyncd
-
-```bash
-timedatectl status
-timedatectl show-timesync --all
-```
-
-### Windows
 
 ```powershell
-# Sync status
-w32tm /query /status
-
-# Peer information
-w32tm /query /peers
-
-# Force resync and verify
-w32tm /resync /force
-w32tm /query /status | Select-String "Source|Stratum|Last Successful"
+# Windows
+w32tm /query /source
+w32tm /stripchart /computer:dc01.corp.example.com /samples:3 /dataonly
 ```
 
-### Network Devices
+After a new setup, wait some minutes. Restart the system once and check again, because a service that isn't enabled only shows then.
+
+In a script, this waits until the clock is right (at most 10 tries, offset under 0.1 seconds):
 
 ```bash
-# Cisco IOS
-show ntp status          # synchronized: yes
-show ntp associations    # peer table with offsets
-
-# Arista EOS
-show ntp status
-show ntp associations
-
-# Expected: "system clock is synchronized"
+chronyc waitsync 10 0.1
 ```
 
-## Post-Config Convergence
-
-After adding NTP sources, allow up to 5 minutes for chrony to:
-1. Poll sources (`iburst` accelerates this to ~2 minutes)
-2. Build offset history
-3. Select the best source
-4. Slew or step the clock
-
-Force immediate convergence:
+## Many systems
 
 ```bash
-# Immediate step if offset is large
-chronyc makestep
-
-# Then verify
-chronyc tracking | grep "System time"
+# Ansible: the shell module is needed for the pipe
+ansible all -m shell -a "chronyc -n tracking | grep -E 'System time|Leap'"
 ```
 
-## Validating NTP on Multiple Hosts
+```powershell
+# All domain controllers
+w32tm /monitor
 
-```bash
-# Quick check across inventory via Ansible
-ansible all -i inventory/production/ -m command \
-  -a "chronyc tracking | grep -E 'Leap|System time|Stratum'"
-
-# Or via SSH loop
-for host in server{01..10}.example.com; do
-  echo -n "$host: "
-  ssh "$host" "chronyc tracking | grep 'Leap status'"
-done
+# Windows servers
+$servers = Get-ADComputer -Filter "OperatingSystem -like '*Server*'" | Select-Object -ExpandProperty DNSHostName
+Invoke-Command -ComputerName $servers -ScriptBlock { w32tm /query /source } |
+  Sort-Object PSComputerName | Format-Table PSComputerName, @{n='Source';e={$_}}
 ```
 
-## Common Validation Failures
+## Monitoring
 
-| Failure | Cause | Fix |
-|---|---|---|
-| `Not synchronised` | No sources reachable | Check firewall (UDP 123), source IPs |
-| Offset > 1 second | Clock drifted heavily or stepped | `chronyc makestep` then monitor |
-| Stratum 16 | No upstream source | chronyd running but all sources failed |
-| Reach not `377` | Packet loss to NTP server | Check network path, DNS resolution of server name |
-| Kerberos failure after fix | System clock now correct but Kerberos tickets old | `klist -k` / `kinit` to refresh |
+Let your monitoring measure the offset against **your own** time servers, and set alarms at 0.1 and 1 second. Also set one for "not synchronized for an hour", because the offset grows slowly after the synchronization stops.
+
+## If it fails
+
+| Problem | First step |
+|---|---|
+| No source answers | [Firewall](../firewalls/index.md#test) |
+| Sources answer, but none is selected | `chronyc selectdata` |
+| Windows shows "Local CMOS Clock" | [Set it again](../sources/index.md#windows-domain) |
+| The offset comes back again and again | [Second program or VM](../drift/index.md#virtual-machines) |
+| Clock is right, but Kerberos still fails | Get a new ticket: `kinit`, or `klist purge` on Windows. Check the clock of the **other** side too |
+
+## Sources
+
+- [chronyc(1): waitsync, tracking](https://chrony-project.org/doc/latest/chronyc.html)
+- [Microsoft: Windows Time service tools](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+
+## See also
+
+- [Sync state](../sync-state/index.md)
+- [Drift](../drift/index.md)

@@ -1,106 +1,134 @@
 ---
 tags:
   - networking
+description: "Test and use REST APIs with curl: find where a request fails, status codes, sign-in with tokens and OAuth 2.0, retries, limits and pages."
 ---
-# Integration — API Connectivity
+# API Connectivity
 
-```bash
-# HTTP status check
-curl -o /dev/null -sw "%{http_code} %{time_total}s\n" https://api.example.com/health
+<div class="kb-summary">
+When an API call fails, first find the layer: name, connection, TLS, sign-in, or the request itself. The status code tells you most of it.
 
-# Full response headers (useful for auth debugging)
-curl -v -I https://api.example.com/endpoint
-
-# Test with Bearer token
-curl -s -H "Authorization: Bearer <token>" https://api.example.com/v1/resource | jq .
-
-# Test with API key header
-curl -s -H "X-API-Key: <key>" https://api.example.com/v1/resource
-
-# Test POST with JSON body
-curl -s -X POST \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <token>" \
-  -d '{"key":"value"}' \
-  https://api.example.com/v1/resource | jq .
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# OAuth2 — obtain token via client credentials flow
-curl -s -X POST https://auth.example.com/oauth/token \
-  -d "grant_type=client_credentials&client_id=<id>&client_secret=<secret>&scope=read" | jq .access_token
-
-# Azure — get bearer token via managed identity
-curl -s "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://management.azure.com/" \
-  -H "Metadata: true" | jq .access_token
-
-# AWS — call API via IAM role (SigV4 — use AWS CLI)
-aws sts get-caller-identity    # verify identity before API calls
-
-# Check token expiry (JWT)
-echo "<jwt-payload-base64>" | base64 -d | jq .exp | xargs -I {} date -d @{}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Azure Resource Manager API
-az rest --method get --url "https://management.azure.com/subscriptions?api-version=2022-12-01" | jq '.value | length'
-
-# AWS — test API reachability
-aws sts get-caller-identity --region eu-west-1
-
-# Kubernetes API
-kubectl get --raw /healthz
-kubectl get --raw /readyz
-
-# Vault (HashiCorp)
-curl -s http://vault:8200/v1/sys/health | jq '{sealed:.sealed,initialized:.initialized}'
-```
-
-```bash
-# Check rate limit headers in response
-curl -v https://api.example.com/endpoint 2>&1 | grep -i "x-rate-limit\|retry-after\|x-ratelimit"
-
-# Test with retry on 429
-curl --retry 5 --retry-delay 10 --retry-max-time 120 https://api.example.com/endpoint
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-#!/bin/bash
-# Quick health check across multiple endpoints
-declare -A ENDPOINTS=(
-  ["azure-mgmt"]="https://management.azure.com/subscriptions?api-version=2022-12-01"
-  ["app-api"]="https://api.example.com/health"
-  ["vault"]="http://vault:8200/v1/sys/health"
-)
-
-for name in "${!ENDPOINTS[@]}"; do
-  code=$(curl -o /dev/null -sw "%{http_code}" "${ENDPOINTS[$name]}" 2>/dev/null)
-  echo "$name: HTTP $code"
-done
-```
+*Applies to: REST APIs over HTTPS · curl 7.76 and later · jq*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+d: "DNS"
+t: "TCP 443"
+s: "TLS"
+a: "Sign-in\n401, 403"
+r: "Request\n400, 404, 422"
+l: "Limit\n429"
+ok: "200"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+d -> t -> s -> a -> r -> l -> ok
 ```
+
+## Where does it stop?
+
+```bash
+curl -sS -o /dev/null -w 'dns %{time_namelookup}s | tcp %{time_connect}s | tls %{time_appconnect}s | first byte %{time_starttransfer}s | code %{http_code}\n' https://api.example.com/health
+```
+
+The times add up from the start. If "first byte" is much later than "tls", the server itself is slow.
+
+| curl error | Meaning |
+|---|---|
+| 6 | Name isn't found |
+| 7 | Connection refused, or no route |
+| 28 | Timeout, often a firewall |
+| 35 | TLS handshake failed |
+| 60 | The certificate isn't trusted. Correct it, don't use `-k`. See [TLS](../tls/troubleshooting/index.md) |
+
+Behind a proxy, set `HTTPS_PROXY`. A **407** comes from the proxy, not from the API.
+
+## Status codes
+
+| Code | Meaning | Try again? |
+|---|---|---|
+| 400, 422 | The request is wrong. The reason is often in the answer | No |
+| 401 | Not signed in, or the token has expired | Only with a new token |
+| 403 | Signed in, but not allowed | No |
+| 404 | Wrong path. Some APIs also say this if you may not see it | No |
+| 409 | Conflict with the present state | Read the state first |
+| 429 | Too many requests | Yes, after the time in `Retry-After` |
+| 500, 502, 503, 504 | Problem on the server | Yes, with longer and longer pauses |
+
+## Sign in
+
+Don't write tokens into the command. Others can see it in the list of processes, and it stays in your history. Put the header into a file that only you can read:
+
+```bash
+umask 077
+read -rs TOKEN && printf 'Authorization: Bearer %s\n' "$TOKEN" > ~/.api-header
+curl -sS --fail-with-body -H @"$HOME/.api-header" https://api.example.com/v1/items | jq .
+```
+
+`--fail-with-body` makes the command fail for codes from 400 on, and still shows the answer.
+
+| Kind | Note |
+|---|---|
+| API key | Simple, but often valid forever. Change it regularly, and limit its rights |
+| OAuth 2.0 (client credentials) | A short-lived token. The best choice between two services |
+| mTLS | Both sides show a certificate |
+| Managed identity (Azure), role (AWS) | No password at all. Best inside a cloud |
+
+### OAuth 2.0
+
+```bash
+# The file contains: client_secret=<secret>
+curl -sS --fail-with-body https://login.example.com/oauth2/token \
+  -d grant_type=client_credentials -d client_id=my-app -d scope=read \
+  -d @"$HOME/.api-secret" | jq -r '.expires_in'
+```
+
+Use the token until shortly before it expires. Don't ask for a new one for each request.
+
+To see what's in a token (JWT), decode it on your own computer. Never paste real tokens into a website:
+
+```bash
+jq -R 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson | {iss, aud, scope, exp: (.exp | todate)}' <<< "$TOKEN"
+```
+
+This only reads it. It doesn't check the signature.
+
+## Write robust scripts
+
+```bash
+curl -sS --fail-with-body --connect-timeout 5 --max-time 30 \
+  --retry 4 --retry-max-time 120 \
+  -H @"$HOME/.api-header" https://api.example.com/v1/items
+```
+
+- **Always set a timeout.** Without one, a script can hang forever.
+- `--retry` covers timeouts and 408, 429, 500, 502, 503 and 504. It follows `Retry-After`.
+- **Take care with POST.** If the answer gets lost, the order may still have been carried out. Repeating it creates a second one. Use an idempotency key, if the API has one.
+- **Get all pages.** Most APIs only return part of a long list. Look for `next`, a `Link` header or a token, and go on until there are no more.
+- **Give the version**, for example `/v1/` or `api-version=`. Read the announcements about versions that end.
+
+## Common tests
+
+```bash
+# Kubernetes
+kubectl get --raw '/readyz?verbose'
+
+# AWS and Azure: who am I?
+aws sts get-caller-identity
+az account show --query '{user:user.name, subscription:name}'
+
+# Vault: 200 is active, 429 a standby, 503 sealed
+curl -sS -o /dev/null -w '%{http_code}\n' https://vault.example.com:8200/v1/sys/health
+```
+
+## Sources
+
+- [curl manual](https://curl.se/docs/manpage.html)
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
+- [RFC 6749: OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749)
+- [Vault: /sys/health](https://developer.hashicorp.com/vault/api-docs/system/health)
+
+## See also
+
+- [TLS](../tls/index.md)
+- [Service integrations](../service-integrations/index.md)

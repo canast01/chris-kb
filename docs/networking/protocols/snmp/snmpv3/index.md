@@ -2,152 +2,126 @@
 title: SNMPv3
 tags:
   - networking
-description: "SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c."
+description: "Set up SNMPv3 with authentication and encryption on Linux and Cisco: users, groups, engine ID, tests, and a safe move from version 2c."
 ---
 
 # SNMPv3
 
 <div class="kb-summary">
-SNMPv3 adds authentication and encryption to SNMP, replacing the plaintext community strings of v1/v2c.
+SNMPv3 has users with a password for the sign-in and a second one for encryption. Always use the level authPriv with SHA and AES.
+
+*Applies to: Linux with Net-SNMP 5.8 and later · Cisco IOS XE 17 · Prometheus snmp_exporter*
 </div>
 
-        SNMPv3 authPriv SECURITY MODEL (USM)
-
-It is the required version for any environment with compliance requirements.
-
 ```d2
-direction: down
+direction: right
 
-security_models: "Security Models" {shape: rectangle}
-snmpv3_parameters_usm: "SNMPv3 Parameters (USM)" {shape: rectangle}
-linux_create_snmpv3_user_snmpd: "Linux — Create SNMPv3 User (snmpd)" {shape: rectangle}
-cisco_ios: "Cisco IOS" {shape: rectangle}
-arista_eos: "Arista EOS" {shape: rectangle}
-snmpv3_trap_inform_cisco: "SNMPv3 Trap / Inform (Cisco)" {shape: rectangle}
+u: "User: monitor"
+a: "Password 1\nSHA-256: who are you?"
+p: "Password 2\nAES: nobody can read it"
+g: "Group\nmay only read"
+d: "Values"
 
-security_models -> snmpv3_parameters_usm: uses
-snmpv3_parameters_usm -> linux_create_snmpv3_user_snmpd: uses
-linux_create_snmpv3_user_snmpd -> cisco_ios: uses
-cisco_ios -> arista_eos: uses
-arista_eos -> snmpv3_trap_inform_cisco: uses
+u -> a -> p -> g -> d
 ```
 
-## Security Models
+## Levels
 
-| Level | Authentication | Encryption | Use case |
+| Level | Sign-in | Encryption | Use it |
 |---|---|---|---|
-| `noAuthNoPriv` | None | None | Same as SNMPv2c — avoid |
-| `authNoPriv` | MD5 or SHA | None | Authentication only — still exposes data |
-| `authPriv` | SHA (preferred) | AES (preferred) | Full security — use this |
+| `noAuthNoPriv` | No | No | Never. Not better than a community |
+| `authNoPriv` | Yes | No | Only if a device can't encrypt |
+| `authPriv` | Yes | Yes | **Always** |
 
-Always use `authPriv` with SHA + AES in production.
+Don't use MD5 and DES any more. Take SHA-256 if both sides can do it, or else SHA. AES with 128 bits works everywhere. With 192 and 256 bits, manufacturers use different methods, so test it before you choose it for all devices.
 
-## SNMPv3 Parameters (USM)
+## Linux
 
-| Parameter | Description |
-|---|---|
-| `securityName` | Username (not community string) |
-| `authProtocol` | Authentication algorithm: MD5 (deprecated) or SHA, SHA-256, SHA-512 |
-| `authKey` | Authentication passphrase (min 8 chars) |
-| `privProtocol` | Encryption algorithm: DES (deprecated), AES, AES-128, AES-256 |
-| `privKey` | Encryption passphrase (min 8 chars) |
-| `securityLevel` | `noAuthNoPriv` / `authNoPriv` / `authPriv` |
-
-## Linux — Create SNMPv3 User (snmpd)
+Stop the service first. Otherwise, it overwrites the change:
 
 ```bash
-# Stop snmpd before editing
-systemctl stop snmpd
-
-# Create user in /var/lib/snmp/snmpd.conf (not /etc/snmp/snmpd.conf)
-net-snmp-create-v3-user -ro -A <authpass> -a SHA -X <privpass> -x AES <username>
-
-# Or manually in /var/lib/snmp/snmpd.conf:
-createUser <username> SHA "<authpass>" AES "<privpass>"
-
-# Grant access in /etc/snmp/snmpd.conf
-rouser <username> authpriv
-
-systemctl start snmpd
-
-# Test
-snmpget -v3 -u <username> -l authPriv \
-  -a SHA -A <authpass> \
-  -x AES -X <privpass> \
-  <device-ip> sysDescr.0
+sudo systemctl stop snmpd
+read -rs AUTH; read -rs PRIV
+sudo net-snmp-create-v3-user -ro -a SHA-256 -A "$AUTH" -x AES -X "$PRIV" monitor
+sudo systemctl start snmpd
 ```
 
-## Cisco IOS
+`-ro` allows only reading. Without it, the user may write. The script adds a line `rouser monitor`. Change it to `rouser monitor priv` in `/etc/snmp/snmpd.conf`, so that requests without encryption are refused.
 
-```bash
-# Create SNMPv3 user
-snmp-server group SNMPv3GROUP v3 priv
-snmp-server user <username> SNMPv3GROUP v3 auth sha <authpass> priv aes 128 <privpass>
+On Debian and Ubuntu, the script is in the package `libsnmp-dev`.
 
-# Restrict to management network
-ip access-list standard SNMP-MGMT
- permit 10.10.0.0 0.0.255.255
-snmp-server group SNMPv3GROUP v3 priv access SNMP-MGMT
-
-# Verify
-show snmp user
-show snmp group
-```
-
-## Arista EOS
+## Cisco IOS XE
 
 ```text
-snmp-server group SNMPv3GROUP v3 priv
-snmp-server user <username> SNMPv3GROUP v3 auth sha <authpass> priv aes <privpass>
-show snmp user
-show snmp group
+ip access-list standard SNMP-MGMT
+ permit host 10.10.0.20
+!
+snmp-server view MONITOR iso included
+snmp-server group MONITOR-RO v3 priv read MONITOR access SNMP-MGMT
+snmp-server user monitor MONITOR-RO v3 auth sha <password1> priv aes 128 <password2>
 ```
 
-## SNMPv3 Trap / Inform (Cisco)
+Newer versions also have `auth sha-2 256`. Check it with `show snmp user` and `show snmp group`.
+
+!!! note "The user isn't in the running configuration"
+    `show running-config` doesn't show users with a password. So a backup of the configuration doesn't contain them, and after replacing a device you have to create them again. Write this into your procedure.
+
+## Test
 
 ```bash
-# Send v3 traps to NMS
-snmp-server host <nms-ip> version 3 priv <username>
-snmp-server enable traps
+snmpget -v3 -l authPriv -u monitor -a SHA-256 -A "$AUTH" -x AES -X "$PRIV" 10.0.0.1 1.3.6.1.2.1.1.5.0
 ```
 
-## Polling with SNMPv3
+To keep passwords out of the list of processes, put them into `~/.snmp/snmp.conf` (`chmod 600`):
 
-```bash
-# snmpwalk
-snmpwalk -v3 -u <username> -l authPriv \
-  -a SHA -A <authpass> \
-  -x AES -X <privpass> \
-  <device-ip> system
-
-# snmpbulkwalk
-snmpbulkwalk -v3 -u <username> -l authPriv \
-  -a SHA -A <authpass> \
-  -x AES -X <privpass> \
-  <device-ip> ifTable
+```text
+defVersion 3
+defSecurityLevel authPriv
+defSecurityName monitor
+defAuthType SHA-256
+defAuthPassphrase <password1>
+defPrivType AES
+defPrivPassphrase <password2>
 ```
 
-## Prometheus SNMP Exporter — SNMPv3 Config
+Then `snmpget 10.0.0.1 1.3.6.1.2.1.1.5.0` is enough.
 
-```yaml
-# snmp.yml
-modules:
-  cisco_v3:
-    version: 3
-    auth:
-      username: <username>
-      security_level: authPriv
-      auth_protocol: SHA
-      auth_password: <authpass>
-      priv_protocol: AES
-      priv_password: <privpass>
+## Engine ID
+
+Every device has its own engine ID, and the passwords are stored in a form that only fits this ID.
+
+- If the ID changes, all users on that device stop working and have to be created again.
+- Two devices with the **same** ID, often from cloned virtual machines, cause errors that come and go.
+- For traps, the receiver needs the engine ID of the **sender**. See [Traps](../traps/index.md#receive-version-3-traps).
+
+```text
+show snmp engineID
 ```
 
-## Common Issues
+## Errors
 
-| Symptom | Cause | Check |
-|---|---|---|
-| `Authentication failure` | Wrong auth password or protocol | Verify `-a SHA -A <pass>` matches device config |
-| `Unknown security name` | Username not created on device | `show snmp user` on device |
-| `Timeout: No Response` | User created but no group access | Check `show snmp group` — user must be in a group |
-| Engine ID mismatch | Trap engine ID mismatch | Use `snmpwalk` to get remote engine ID |
+| Message | Cause |
+|---|---|
+| `Unknown user name` | The user doesn't exist, or the engine ID has changed |
+| `Authentication failure` | Wrong first password, or another algorithm |
+| `Decryption error`, or a timeout | Wrong second password, or another AES length |
+| `Unsupported security level` | The device requires encryption, and you asked without it |
+| `Not in time window` | The device restarted, or its counter is wrong. Try again, then look at its clock and engine ID |
+
+## Move from version 2c
+
+1. Set up version 3 on the device, next to 2c.
+2. Change it in the monitoring system, and compare the values for a day.
+3. Remove the community.
+4. Look for forgotten ones: `show running-config | include community`.
+
+## Sources
+
+- [net-snmp-create-v3-user](https://github.com/net-snmp/net-snmp/blob/master/man/net-snmp-create-v3-user.1.def)
+- [snmpd.conf(5)](http://www.net-snmp.org/docs/man/snmpd.conf.html)
+- [Cisco: SNMP configuration guide, IOS XE 17](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/snmp/configuration/xe-17-x/snmp-xe-17-book/nm-snmp-cfg-snmp-support.html)
+
+## See also
+
+- [Communities](../communities/index.md)
+- [Traps](../traps/index.md)

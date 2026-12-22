@@ -1,105 +1,139 @@
 ---
 tags:
   - networking
-description: "Zoning restricts which initiators (HBAs) can communicate with which targets (storage ports) in a Fibre Channel fabric."
+description: "Fibre Channel zoning: one server port per zone, peer and smart zoning, step-by-step commands for Brocade and Cisco MDS, and how to go back after a mistake."
 ---
 # FC Zoning
 
 <div class="kb-summary">
-Zoning restricts which initiators (HBAs) can communicate with which targets (storage ports) in a Fibre Channel fabric.
+A zone says which ports may talk to each other. A wrong activation can cut off every server in the fabric, so save the old state first and change one fabric at a time.
+
+*Applies to: Brocade Fabric OS 9 and later · Cisco MDS NX-OS 9 and later*
 </div>
 
-Every production fabric must have active zoning; unzoned fabrics allow all nodes to see each other.
+---
+
+## Choose a method
+
+| Method | A zone contains | Use it |
+|---|---|---|
+| **Peer zoning** (Brocade) or **smart zoning** (Cisco) | One storage port or group, and many servers. The switch keeps the servers apart | For new fabrics, because you need far fewer zones |
+| **Single initiator** | One server port and its storage ports | Works everywhere |
+| Many servers in a normal zone | | Avoid it. Servers disturb each other |
+
+Always use WWPNs. A zone with switch port numbers stops working when someone moves a cable. Don't mix both in one zone.
+
+---
+
+## The safe order
 
 ```d2
 direction: down
 
-zone_types: "Zone Types" {shape: rectangle}
-zoning_standards: "Zoning Standards" {shape: rectangle}
-brocade_fos_zone_commands: "Brocade FOS — Zone Commands" {shape: rectangle}
-cisco_mds_nxos_zone_commands: "Cisco MDS / NX-OS — Zone Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+a: "Save the active zones\nand the configuration"
+b: "Change fabric A"
+c: "All old paths still there,\nand the new one too?" {shape: diamond}
+d: "Change fabric B"
+e: "Go back to the\nsaved zones"
 
-zone_types -> zoning_standards: uses
-zoning_standards -> brocade_fos_zone_commands: uses
-brocade_fos_zone_commands -> cisco_mds_nxos_zone_commands: uses
-cisco_mds_nxos_zone_commands -> common_issues: uses
+a -> b -> c
+c -> d: "Yes"
+c -> e: "No"
 ```
 
-## Zone Types
+---
 
-| Type | Membership | Notes |
-|---|---|---|
-| **WWN zoning** | World Wide Port Name | Preferred — survives port moves, hardware-independent |
-| **Port zoning** | Switch domain:port | Rigid; breaks on HBA replacement or port change |
-| **Mixed** | WWN + port | Avoid — complex and error-prone |
+## Brocade
 
-## Zoning Standards
+```text
+# 1. Look first, and keep the output. Is someone else changing zones?
+cfgactvshow
+cfgtransshow
+configupload
 
-- One initiator per zone — never put two initiators in the same zone
-- Include all target ports the initiator should access
-- Name zones: `<initiator-host>_<target-array>_<port>` e.g. `esxi01_pure01_ctA1`
-- Use a single zoneset per fabric; activate on both switches in a dual-fabric config
+# 2. Names for the ports
+alicreate "esx01_hba1", "10:00:00:10:9b:00:00:01"
+alicreate "array1_ct1", "50:00:00:00:00:00:00:01"
 
-## Brocade FOS — Zone Commands
+# 3a. Normal zone
+zonecreate "esx01_hba1__array1", "esx01_hba1; array1_ct1"
 
-```bash
-# View active zoneset
-cfgshow
+# 3b. Or a peer zone: storage is the principal, servers are members
+zonecreate --peerzone "array1_peer" -principal "array1_ct1" -members "esx01_hba1"
 
-# Create a zone
-zonecreate "esxi01_pure01_ctA1", "21:00:00:xx:xx:xx:xx:xx;50:00:99:xx:xx:xx:xx:xx"
+# 4. Add it to the configuration that's ACTIVE now, then activate
+cfgadd "fabric_a_cfg", "esx01_hba1__array1"
+cfgenable "fabric_a_cfg"
 
-# Add zone to config
-cfgadd "PROD_CFG", "esxi01_pure01_ctA1"
-
-# Activate the config
-cfgenable "PROD_CFG"
-
-# Verify zone membership
-zoneshow "esxi01_pure01_ctA1"
-
-# Show all zones containing a WWN
-nsallshow | grep <wwn>
+# 5. Check
+cfgactvshow
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Zone already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+- `cfgenable` also saves. `cfgsave` alone **doesn't activate** anything, and leaves saved and active zones different.
+- Check the name of the configuration twice. `cfgenable` with an old one replaces all active zones.
+- To drop changes that you haven't saved, use `cfgtransabort`.
 
-## Cisco MDS / NX-OS — Zone Commands
+---
 
-```bash
-# Show active zoneset
+## Cisco MDS
+
+```text
+! 1. Look first, and keep the output. Is the mode "basic" or "enhanced"?
 show zoneset active vsan 10
+show zone status vsan 10
+copy running-config bootflash:before-zoning.cfg
 
-# Create zone
-zone name esxi01_pure01_ctA1 vsan 10
-  member pwwn 21:00:00:xx:xx:xx:xx:xx
-  member pwwn 50:00:99:xx:xx:xx:xx:xx
+configure terminal
 
-# Add to zoneset and activate
-zoneset name PROD_ZONESET vsan 10
-  member esxi01_pure01_ctA1
+! 2. Names for the ports
+device-alias database
+  device-alias name esx01_hba1 pwwn 10:00:00:10:9b:00:00:01
+  device-alias name array1_ct1 pwwn 50:00:00:00:00:00:00:01
+device-alias commit
 
-zoneset activate name PROD_ZONESET vsan 10
+! 3. Zone. With smart zoning, add "init" or "target" after each member
+zone name esx01_hba1__array1 vsan 10
+  member device-alias esx01_hba1
+  member device-alias array1_ct1
 
-# Verify
-show zone name esxi01_pure01_ctA1 vsan 10
+! 4. Add it to the ACTIVE zone set and activate it
+zoneset name fabric_a_zs vsan 10
+  member esx01_hba1__array1
+zoneset activate name fabric_a_zs vsan 10
+
+! 5. Only in enhanced mode: look at the changes, then commit
+show zone pending-diff vsan 10
+zone commit vsan 10
+end
+
+! 6. Check, then save on all switches of the fabric
 show zoneset active vsan 10
+copy running-config startup-config fabric
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+- In the output, a `*` in front of a member means that it's logged in.
+- Without the last command, the full zone list can be lost at a restart.
+- Turn on `zoneset distribute full vsan 10`, so all switches keep the same list.
 
-## Common Issues
+---
 
-| Symptom | Likely cause | Check |
+## Common problems
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Host cannot see LUNs | Missing zone or wrong WWPN | `zoneshow` / `show zoneset active` |
-| Zone works on one fabric, not the other | Zonesets not mirrored across fabrics | Compare active zonesets on both switches |
-| New HBA not seen after zone change | Zone not activated after edit | `cfgenable` / `zoneset activate` |
-| Performance issues after zoning change | Multiple initiators in same zone | Audit zone membership |
+| Zone exists, but no storage | It isn't active, or the WWPN is wrong | Look at the **active** zones, and compare addresses |
+| Zone is right, still no storage | The storage doesn't know the server | Add the WWPN on the storage system |
+| Another change is in progress | Someone else has an open session | **Ask them** before you cancel it |
+| Two switches don't join | Their zone lists differ, or have the same names with other content | Keep the link off. Compare both lists, and let one switch take over the list of the other |
+
+---
+
+## Sources
+
+- Broadcom: [zoneCreate](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/zoneCreate.html), [cfgSave](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgSave.html) and [peer zoning](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html)
+- Cisco: [configuring and managing zones](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html) and [smart zoning](https://www.cisco.com/c/en/us/support/docs/storage-networking/zoning/116390-technote-smartzoning-00.html)
+
+## See also
+
+- [WWNs](../wwns/index.md)
+- [Paths](../paths/index.md)

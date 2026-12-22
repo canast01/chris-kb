@@ -1,140 +1,142 @@
 ---
 tags:
   - networking
-description: "NTP Sources reference covering Stratum Hierarchy, Viewing Sources — chrony (Linux), Source Statistics, Configuring Sources (chrony), Windows — w32tm..."
+description: "Set NTP sources on Linux, Windows domains, ESXi and network devices: how many, which ones, and how the PDC emulator fits in."
 ---
 # NTP Sources
 
 <div class="kb-summary">
-NTP Sources reference covering Stratum Hierarchy, Viewing Sources — chrony (Linux), Source Statistics, Configuring Sources (chrony), Windows — w32tm Source Config and 2 more sections.
+Use at least three sources, better four, and the same ones for all systems. In a Windows domain, only the PDC emulator gets them. All others follow the domain.
+
+*Applies to: Linux with chrony · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
-An NTP source is a time server that the local daemon polls to correct the system clock. Source quality determines how accurate the local clock can be.
-
 ```d2
-direction: down
+direction: right
 
-stratum_hierarchy: "Stratum Hierarchy" {shape: rectangle}
-viewing_sources_chrony_linux: "Viewing Sources — chrony (Linux)" {shape: rectangle}
-source_statistics: "Source Statistics" {shape: rectangle}
-configuring_sources_chrony: "Configuring Sources (chrony)" {shape: rectangle}
-windows_w32tm_source_config: "Windows — w32tm Source Config" {shape: rectangle}
-cisco_arista_sources: "Cisco / Arista Sources" {shape: rectangle}
+a: "Source A: 10:00:00"
+b: "Source B: 10:00:00"
+c: "Source C: 10:00:00"
+d: "Source D: 10:07:00"
+s: "chrony compares"
+ok: "A, B and C agree:\nused"
+x: "D is alone:\nignored (x)"
 
-stratum_hierarchy -> viewing_sources_chrony_linux: uses
-viewing_sources_chrony_linux -> source_statistics: uses
-source_statistics -> configuring_sources_chrony: uses
-configuring_sources_chrony -> windows_w32tm_source_config: uses
-windows_w32tm_source_config -> cisco_arista_sources: uses
+a -> s
+b -> s
+c -> s
+d -> s
+s -> ok
+s -> x
 ```
 
-## Stratum Hierarchy
+## How many?
 
-```text
-Stratum 0 — atomic clock / GPS receiver (hardware reference)
-Stratum 1 — directly connected to stratum 0 (public NTP servers)
-Stratum 2 — synced from stratum 1 (most enterprise NTP servers)
-Stratum 3 — synced from stratum 2 (internal hosts syncing from internal NTP)
-```
-
-Production servers should sync to internal stratum 2 servers. Stratum 10+ or `unsynchronised` is a problem.
-
-## Viewing Sources — chrony (Linux)
-
-```bash
-# Source list with reach, offset, and jitter
-chronyc sources -v
-
-# Output interpretation:
-# M — mode: * = current best, + = acceptable, - = excluded, ? = not reached
-# Name/IP — source address
-# Stratum — source stratum
-# Poll — current poll interval (log2 seconds)
-# Reach — 8-bit shift register (377 = all 8 polls reached)
-# Last Rx — seconds since last sample
-# Last sample — offset and error estimate
-```
-
-```text
-MS Name/IP address         Stratum Poll Reach Last Rx Last sample
-==================================================================
-^* ntp1.example.com              2   6   377    23   -1.2ms[  -1.1ms] +/- 4.5ms
-^+ ntp2.example.com              2   6   377    24   +0.3ms[  +0.3ms] +/- 6.1ms
-^- ntp3.example.com              3   6   377    25   +2.1ms[  +2.1ms] +/- 9.0ms
-```
-
-| Symbol | Meaning |
+| Sources | What happens if one is wrong |
 |---|---|
-| `*` | Currently selected source |
-| `+` | Acceptable alternative (will be used if `*` fails) |
-| `-` | Discarded by the selection algorithm |
-| `?` | Source not reachable |
-| `x` | Falseticker (clock appears wrong) |
+| 1 | You follow it, and don't notice |
+| 2 | Nobody knows which one is right |
+| 3 | The wrong one is outvoted |
+| 4 or more | Still safe if one more is down |
 
-## Source Statistics
+Public choices are the pool (`2.pool.ntp.org`) or the time service of your cloud provider. For more than a few servers, run your own time servers and let only those ask outside.
 
-```bash
-# Per-source frequency offset and jitter history
-chronyc sourcestats -v
+!!! warning "Don't mix services that treat leap seconds differently"
+    Google and some cloud services spread a leap second over many hours. Normal servers don't. If you mix both, sources disagree on such a day.
 
-# Show reference ID and source details
-chronyc tracking
-```
+## Linux with chrony
 
-## Configuring Sources (chrony)
+The file is `/etc/chrony.conf` on RHEL and `/etc/chrony/chrony.conf` on Ubuntu.
 
-```bash
-# /etc/chrony.conf
-server ntp1.example.com iburst prefer
+```text
+server ntp1.example.com iburst
 server ntp2.example.com iburst
 server ntp3.example.com iburst
-
-# iburst — sends 4 packets immediately on startup for faster initial sync
-# prefer — prefer this source over others of similar quality
-# minpoll/maxpoll — override default polling interval (log2 seconds)
-server ntp1.example.com iburst minpoll 4 maxpoll 8
-
-# Reload without restarting
-chronyc reload sources
+driftfile /var/lib/chrony/drift
+makestep 1.0 3
+rtcsync
 ```
 
-## Windows — w32tm Source Config
-
-```powershell
-# Set NTP sources
-w32tm /config /manualpeerlist:"ntp1.example.com,0x8 ntp2.example.com,0x8" \
-  /syncfromflags:manual /update
-
-# Show current peers and their offsets
-w32tm /query /peers
-
-# Force sync
-w32tm /resync /force
-```
-
-## Cisco / Arista Sources
+| Setting | Meaning |
+|---|---|
+| `iburst` | Several quick requests at the start, so the first sync is fast |
+| `makestep 1.0 3` | A jump is only allowed in the first three updates, and only if the difference is over 1 second |
+| `rtcsync` | Copies the time to the hardware clock |
 
 ```bash
-# Cisco IOS
-ntp server ntp1.example.com prefer
-ntp server ntp2.example.com
-
-show ntp associations     # sync status per peer
-show ntp status           # current stratum and sync state
-
-# Arista EOS
-ntp server ntp1.example.com prefer
-ntp server ntp2.example.com
-
-show ntp status
-show ntp associations
+sudo systemctl restart chronyd        # Ubuntu: chrony
+chronyc sources -v
 ```
 
-## Common Source Issues
+`chronyc reload sources` doesn't read this file again. It only reads `*.sources` files in the folder of the `sourcedir` line.
 
-| Symptom | Cause | Check |
-|---|---|---|
-| All sources `?` | UDP 123 blocked | Firewall rules; `nc -u <ntp-ip> 123` |
-| `x` (falseticker) | Source clock is wrong | Remove source; investigate server |
-| Reach not `377` | Intermittent packet loss | Check network path to NTP server |
-| Only one source available | Other sources unreachable | Ensure minimum 3 sources for proper selection |
+Before you use a server, test it. This doesn't change your clock:
+
+```bash
+sudo chronyd -Q 'server ntp1.example.com iburst'
+```
+
+### Your own time server
+
+Add the networks that may ask it:
+
+```text
+allow 10.0.0.0/8
+local stratum 10 orphan
+```
+
+`local` lets a group of time servers go on if the internet is down. Set it **only** on your time servers. On a normal client, it hides the fact that the clock isn't synchronized.
+
+## Windows domain
+
+```powershell
+# Which server has the role?
+netdom query fsmo
+
+# Only on the PDC emulator of the forest's root domain
+w32tm /config /manualpeerlist:"ntp1.example.com,0x8 ntp2.example.com,0x8 ntp3.example.com,0x8" /syncfromflags:manual /reliable:yes /update
+Restart-Service w32time
+w32tm /resync /rediscover
+w32tm /query /source
+```
+
+All other domain members, other domain controllers included:
+
+```powershell
+w32tm /config /syncfromflags:domhier /reliable:no /update
+Restart-Service w32time
+```
+
+When you move the role to another server, set both of them again. The better way is a Group Policy with a filter for the PDC emulator, because then the new one gets the setting by itself.
+
+## VMware ESXi
+
+```bash
+esxcli system ntp set --server=ntp1.example.com --server=ntp2.example.com --server=ntp3.example.com --enabled=true
+esxcli system ntp get
+ntpq -p
+```
+
+In the vSphere Client it's under **Host > Configure > System > Time Configuration**.
+
+## Network devices
+
+```text
+! Cisco IOS XE
+ntp server 10.0.0.11 prefer
+ntp server 10.0.0.12
+ntp server 10.0.0.13
+```
+
+Use addresses here if the device can't resolve names at start.
+
+## Sources
+
+- [chrony.conf(5)](https://chrony-project.org/doc/latest/chrony.conf.html)
+- [chrony FAQ: minimum configuration](https://chrony-project.org/faq.html)
+- [Microsoft: Configure the root PDC with a time source](https://learn.microsoft.com/en-us/services-hub/health/remediation-steps-ad/configure-the-root-pdc-with-an-authoritative-time-source-and-avoid-widespread-time-skew)
+
+## See also
+
+- [Sync state](../sync-state/index.md)
+- [Firewalls](../firewalls/index.md)

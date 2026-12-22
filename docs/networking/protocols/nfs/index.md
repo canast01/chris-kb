@@ -2,161 +2,85 @@
 title: NFS
 tags:
   - networking
-description: "Network File System (NFS) allows hosts to mount remote directories over TCP. Coverage includes version selection (NFSv3/4/4.1), export configuration..."
+description: "NFS explained: share folders between Linux servers, which version to use, a first share in five steps, and what to plan before you start."
 ---
 
 # NFS
 
 <div class="kb-summary">
-Network File System (NFS) allows hosts to mount remote directories over TCP. Coverage includes version selection (NFSv3/4/4.1), export configuration, UID/GID permission mapping, mount option tuning (hard/soft, sync/async, rsize/wsize), and troubleshooting stale handles and mount failures.
+NFS lets Linux and Unix servers, and ESXi, use a folder on another server as if it were local. Use version 4.1 or later, and remember that by default the server trusts the client about who the user is.
+
+*Applies to: RHEL 9 and 10 · Ubuntu 22.04 and later · storage systems with NFS*
 </div>
 
-## NFSv4.1 Session and pNFS Data Path
+```d2
+direction: right
 
-NFSv4.1 introduces explicit sessions (slot tables replacing per-RPC XIDs) and pNFS, which allows clients to perform I/O directly to data servers without routing data through the metadata server.
+app: "Program\nopens a file"
+cl: "NFS client\ncache in memory"
+srv: "NFS server\nTCP 2049"
+exp: "Export list\nwho may do what"
+fs: "File system\nowner and rights"
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as NFS Client
-    participant MS as Metadata Server<br/>(MDS, port 2049)
-    participant DS1 as Data Server 1<br/>(pNFS DS)
-    participant DS2 as Data Server 2<br/>(pNFS DS)
-
-    Note over C,MS: NFSv4.1 — Session Establishment
-    C->>MS: EXCHANGE_ID (client_owner verifier)
-    MS-->>C: clientid (64-bit), server_owner, server_scope
-    C->>MS: CREATE_SESSION (clientid, fore/back channel attrs, slot table size)
-    MS-->>C: sessionid (128-bit), negotiated slot table depth
-
-    Note over C,MS: File Open — Compound Procedure (single RTT)
-    C->>MS: COMPOUND [SEQUENCE + PUTROOTFH + LOOKUP("path/file") + OPEN(RW) + GETFH]
-    MS-->>C: filehandle, open_stateid, change_info, caching delegation
-
-    Note over C,MS: pNFS — Layout Acquisition
-    C->>MS: LAYOUTGET (filehandle, iomode=RW, offset=0, length=EOF, layout_type=files)
-    MS-->>C: layout (stripe_unit=1 MiB, DS1 → stripes 0,2,4…  DS2 → stripes 1,3,5…)
-
-    Note over C,DS2: pNFS — Parallel Direct I/O to Data Servers (MDS not in data path)
-    C->>DS1: WRITE stripe 0 direct to DS1
-    C->>DS2: WRITE stripe 1 direct to DS2 (parallel)
-    DS1-->>C: Write response
-    DS2-->>C: Write response
-
-    Note over C,MS: Close — Layout Return
-    C->>MS: LAYOUTRETURN (filehandle, range, layout stateid)
-    C->>MS: CLOSE (open_stateid)
-    MS-->>C: new_stateid, layout committed to stable storage
+app -> cl
+cl -> srv: "request with user number"
+srv -> exp: "1. is this client allowed?"
+srv -> fs: "2. is this user allowed?"
 ```
 
-| Version | Ports Required | Session Model | Locking | Parallel I/O |
-|---|---|---|---|---|
-| NFSv3 | 2049 + rpcbind/111 + mountd + NLM | Stateless per RPC | External (NLM daemon) | No |
-| NFSv4 | 2049 only | Stateful (lease-based) | Built-in | No |
-| NFSv4.1 | 2049 only | Stateful + explicit sessions (slot table) | Built-in | Yes (pNFS) |
-
-<div class="kb-grid kb-grid-5">
-
-<a class="kb-card" href="exports/">
-  <strong>Exports</strong>
-  <span>Configuring /etc/exports, export rules, squash options, and reloading exports with exportfs.</span>
-</a>
-
-<a class="kb-card" href="mounts/">
-  <strong>Mounts</strong>
-  <span>Mount options (hard/soft, sync/async, noatime, rsize/wsize), /etc/fstab entries, and autofs.</span>
-</a>
-
-<a class="kb-card" href="permissions/">
-  <strong>Permissions</strong>
-  <span>UID/GID mapping, root squash, no_root_squash, and Kerberos-based identity with NFSv4.</span>
-</a>
-
-<a class="kb-card" href="versions/">
-  <strong>Versions</strong>
-  <span>NFSv3 vs NFSv4 vs NFSv4.1 feature comparison, stateful sessions, pNFS, and protocol negotiation.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Stale file handles, mount timeouts, permission denied errors, rpcbind failures, and nfsstat analysis.</span>
-</a>
-
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="exports/"><strong>Exports</strong><span>Share a folder, and decide who may use it.</span></a>
+<a class="kb-card" href="mounts/"><strong>Mounts</strong><span>Use it on a client, now and after a restart.</span></a>
+<a class="kb-card" href="permissions/"><strong>Permissions</strong><span>User numbers, root, groups and Kerberos.</span></a>
+<a class="kb-card" href="versions/"><strong>Versions</strong><span>3, 4.0, 4.1 and 4.2, and their ports.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Hanging mounts, stale handles, access denied.</span></a>
 </div>
 
-## Quick Reference
+## First share in five steps
 
-| Property | NFSv3 | NFSv4 | NFSv4.1 |
-|---|---|---|---|
-| Transport | TCP / UDP | TCP only | TCP only |
-| Port | 2049 + rpcbind (111) | 2049 only | 2049 only |
-| Stateful | No | Yes | Yes |
-| Locking | NLM (separate daemon) | Built-in | Built-in |
-| Kerberos auth | Optional | Supported | Supported |
-| pNFS (parallel) | No | No | Yes |
-| Recommended use | Legacy / simple | General | High-performance / modern |
+```bash
+# Server (RHEL)
+sudo dnf install nfs-utils
+sudo mkdir -p /srv/projects
+echo '/srv/projects 192.168.10.0/24(rw,sync)' | sudo tee -a /etc/exports
+sudo systemctl enable --now nfs-server
+sudo exportfs -ra && sudo exportfs -v
+sudo firewall-cmd --permanent --add-service=nfs && sudo firewall-cmd --reload
+```
 
-**Common mount options:**
+```bash
+# Client
+sudo dnf install nfs-utils          # Ubuntu: sudo apt install nfs-common
+sudo mkdir -p /mnt/projects
+sudo mount -t nfs nfs01.example.com:/srv/projects /mnt/projects
+nfsstat -m                          # shows the version in use
+```
 
-| Option | Effect |
+## Plan before you start
+
+| Question | Recommendation |
 |---|---|
-| `hard` | Retries indefinitely on server failure — recommended for data integrity |
-| `soft` | Returns error after timeout — use only for non-critical mounts |
-| `sync` | Writes confirmed before returning — safer, slower |
-| `async` | Writes buffered — faster, risk of data loss on crash |
-| `noatime` | Disables access time updates — reduces write traffic |
-| `rsize=1048576` | Read buffer size (1 MiB) — tune for throughput |
-| `wsize=1048576` | Write buffer size (1 MiB) — tune for throughput |
-| `nfsvers=4.1` | Force specific NFS version |
+| Which version? | 4.2 or 4.1. See [Versions](versions/index.md) |
+| Who may mount it? | Only the servers that need it, never `*` for writing |
+| Same user numbers everywhere? | Yes, from a central directory. See [Permissions](permissions/index.md) |
+| Is the network trusted? | If not, use Kerberos with encryption (`sec=krb5p`) |
+| What if the server is down? | Programs **wait** until it's back. That protects your data |
 
-## Common Commands / Config
+!!! warning "NFS isn't a backup and isn't encrypted by default"
+    With the normal setting (`sec=sys`), everyone on the network path can read the data, and a client with root rights can pretend to be any user.
 
-```bash
-# Show exports from a remote NFS server
-showmount -e <nfs-server>
+## Everyday commands
 
-# Mount an NFS share manually (NFSv4.1, hard mount)
-mount -t nfs -o vers=4.1,hard,noatime,rsize=1048576,wsize=1048576 \
-  <nfs-server>:/export/path /mnt/nfs
-
-# /etc/fstab entry for persistent NFSv4 mount
-# <nfs-server>:/export/path  /mnt/nfs  nfs  vers=4,hard,noatime,_netdev  0 0
-
-# Reload exports after editing /etc/exports (no restart needed)
-exportfs -ra
-
-# Show currently active exports
-exportfs -v
-
-# Display NFS client and server statistics
-nfsstat -c   # client stats
-nfsstat -s   # server stats
-nfsstat -m   # mounted filesystems and options
-
-# Check RPC services (needed for NFSv3 portmapper)
-rpcinfo -p <nfs-server>
-
-# Unmount a stuck NFS mount (lazy unmount)
-umount -l /mnt/nfs
-
-# Check NFS mount details including negotiated version
-mount | grep nfs
-```
-
-**Example /etc/exports entry:**
-```bash
-# /etc/exports
-/data/shared  192.168.1.0/24(rw,sync,no_subtree_check,root_squash)
-/data/readonly  10.0.0.0/8(ro,sync,no_subtree_check,all_squash)
-```
-
-## Troubleshooting
-
-| Symptom | Check | Action |
+| Command | Where | Shows |
 |---|---|---|
-| `mount.nfs: Connection timed out` | Firewall on port 2049; rpcbind (111) for v3 | Open port 2049/tcp; for NFSv3 also open 111/tcp+udp and ensure rpcbind is running |
-| `Stale file handle` | Server-side export was removed or path changed | Unmount (`umount -l`) and remount; verify export still exists with `showmount -e` |
-| `Permission denied` on client | UID/GID mismatch between client and server | Confirm UIDs match or configure `all_squash` + `anonuid`/`anongid` in exports |
-| Mount hangs indefinitely | Hard mount + server unreachable | Use `umount -l` (lazy); consider `soft,timeo=30` for non-critical mounts |
-| `rpc.statd: unable to register` | rpcbind not running | Start rpcbind: `systemctl start rpcbind` |
-| High NFS latency | rsize/wsize too small; async disabled | Increase rsize/wsize to 1 MiB; consider `async` if data loss risk is acceptable |
+| `nfsstat -m` | Client | Mounts with version and all options |
+| `exportfs -v` | Server | Active exports with all options |
+| `nfsstat -s` | Server | Counters for each operation |
+| `showmount -e <server>` | Client | Exports. Only works if the server offers version 3 |
+| `nfsiostat 5` | Client | Speed and waiting time for each mount |
+
+## Sources
+
+- [nfs(5): mount options](https://man7.org/linux/man-pages/man5/nfs.5.html)
+- [exports(5)](https://man7.org/linux/man-pages/man5/exports.5.html)
+- [Red Hat: Deploying an NFS server](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_using_network_file_services/deploying-an-nfs-server_configuring-and-using-network-file-services)

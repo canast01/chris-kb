@@ -1,138 +1,124 @@
 ---
 tags:
   - networking
-description: "A certificate chain (or chain of trust) links a server certificate back to a trusted root CA through one or more intermediate CAs."
+description: "TLS certificate chains: what the server must send, how to build and check the file, settings for nginx, Apache and HAProxy, and internal CAs."
 ---
 # TLS Certificate Chains
 
 <div class="kb-summary">
-A certificate chain (or chain of trust) links a server certificate back to a trusted root CA through one or more intermediate CAs.
+The server has to send its own certificate and all intermediate certificates. The root must already be on the client. A missing intermediate is the most common mistake.
+
+*Applies to: OpenSSL 3 · nginx · Apache 2.4.8 and later · HAProxy · RHEL and Ubuntu clients*
 </div>
 
-If the chain is broken or incomplete, clients will reject the certificate.
+```d2
+direction: right
 
-## Chain Structure
+s: "Server sends" {
+  a: "www.example.com"
+  b: "Intermediate CA"
+}
+c: "Client has" {
+  r: "Root CA"
+}
+
+s.a -> s.b: "signed by"
+s.b -> c.r: "signed by"
+```
+
+## Why it works in the browser, but not elsewhere
+
+Browsers remember intermediate certificates from other websites, or download them. `curl`, Java, Python and most devices don't. So "it works in my browser" doesn't prove that the chain is complete.
+
+## Build the file
+
+Your own certificate comes first, then each one that signed the one before. Leave out the root.
+
+```bash
+cat www.crt intermediate.crt > fullchain.pem
+
+# Show the order
+openssl storeutl -noout -text -certs fullchain.pem | grep -E 'Subject:|Issuer:'
+```
+
+## Check the files
+
+```bash
+openssl verify -CAfile root.crt -untrusted intermediate.crt www.crt
+```
+
+The answer must be `www.crt: OK`. Give the intermediate with `-untrusted`. `openssl verify` only checks the **first** certificate in a file, so checking `fullchain.pem` alone doesn't check the others.
+
+## Check a server
+
+```bash
+openssl s_client -connect www.example.com:443 -servername www.example.com -showcerts </dev/null
+```
 
 ```text
-Root CA (self-signed, in OS/browser trust store)
-  └── Intermediate CA (signed by Root CA)
-        └── Server Certificate (signed by Intermediate CA)
+Certificate chain
+ 0 s:CN = www.example.com
+   i:CN = Example Intermediate CA
+ 1 s:CN = Example Intermediate CA
+   i:CN = Example Root CA
 ```
 
-The server presents its certificate plus all intermediate certificates. The client verifies each signature up to a trusted root.
+`s` is the owner, and `i` is who signed it. Each `i` must be the `s` of the next one. If only number 0 is there, the intermediate is missing.
 
-## Why Chains Break
+## Server settings
 
-- Server configured with certificate only (no intermediate)
-- Intermediate CA certificate not included in the bundle
-- Wrong intermediate (from a different CA hierarchy)
-- Intermediate and server certificate order reversed
-- Root CA not in client's trust store (self-signed internal CA)
+| Server | Setting |
+|---|---|
+| nginx | `ssl_certificate fullchain.pem;` and `ssl_certificate_key www.key;` |
+| Apache | `SSLCertificateFile fullchain.pem` and `SSLCertificateKeyFile www.key` |
+| HAProxy | `crt www.pem`: one file with certificate, intermediate and key |
+| Windows (IIS) | Import the intermediate into **Intermediate Certification Authorities** of the computer |
 
-## Checking the Chain
+!!! warning "Apache: not SSLCACertificateFile"
+    `SSLCACertificateFile` is for checking **client** certificates. It's the wrong place for the intermediate. `SSLCertificateChainFile` has been outdated since version 2.4.8.
+
+The HAProxy file contains the private key. Create it with the right permissions from the start, and under a new name, so that a mistake doesn't overwrite the active one:
 
 ```bash
-# View full chain served by a live endpoint
-openssl s_client -connect <hostname>:443 -servername <hostname>
-
-# Output shows: Certificate chain
-# 0 s:CN=web.example.com (server cert)
-#   i:CN=Example Intermediate CA
-# 1 s:CN=Example Intermediate CA
-#   i:CN=Example Root CA
-
-# Verify chain file locally
-openssl verify -CAfile chain.pem server.crt
-
-# Check chain order in a bundle file
-openssl crl2pkcs7 -nocrl -certfile bundle.pem | \
-  openssl pkcs7 -print_certs -noout
+( umask 077; cat www.crt intermediate.crt www.key > www.pem.new )
 ```
 
-## Building a Chain Bundle
+HAProxy can also load the key from a file of its own (`www.pem.key` next to `www.pem`).
 
-The bundle should be ordered: server cert → intermediate(s) → (optionally root).
+## Trust an internal CA
+
+First compare the fingerprint with the owner of the CA, over another channel. Whoever controls this CA can pretend to be any server for this client.
 
 ```bash
-# Concatenate into bundle
-cat server.crt intermediate.crt > bundle.pem
+openssl x509 -in internal-root.crt -noout -fingerprint -sha256
 
-# Optional: include root (some applications require it)
-cat server.crt intermediate.crt root.crt > full-chain.pem
+# RHEL
+sudo cp internal-root.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust
 
-# Verify the bundle
-openssl verify -CAfile root.crt -untrusted intermediate.crt server.crt
+# Debian, Ubuntu: the name must end in .crt
+sudo cp internal-root.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates
 ```
 
-## Configuring Chain in Common Web Servers
+On Windows, distribute it with a Group Policy into **Trusted Root Certification Authorities**.
 
-### nginx
+### Programs with their own list
 
-```nginx
-# nginx — combine cert and intermediates into one file
-ssl_certificate     /etc/ssl/server-chain.pem;   # cert + intermediates
-ssl_certificate_key /etc/ssl/server.key;
+| Program | Setting |
+|---|---|
+| Java | `keytool -importcert -cacerts -alias internal-root -file internal-root.crt` |
+| Python (requests) | `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.crt` |
+| Node.js | `NODE_EXTRA_CA_CERTS=/path/to/internal-root.crt` |
+| Firefox | Policy `ImportEnterpriseRoots` |
 
-# Build the chain file:
-# cat server.crt intermediate.crt > /etc/ssl/server-chain.pem
-```
+The Java list belongs to one Java version. After an update to a new directory, the entry can be missing.
 
-### Apache httpd
+## Sources
 
-```apache
-SSLCertificateFile    /etc/ssl/server.crt
-SSLCertificateKeyFile /etc/ssl/server.key
-SSLCACertificateFile  /etc/ssl/intermediate.crt  # or chain bundle
-```
+- [Apache mod_ssl](https://httpd.apache.org/docs/current/mod/mod_ssl.html)
+- [openssl-verify](https://docs.openssl.org/3.0/man1/openssl-verify/)
+- [nginx: SSL certificate chains](https://nginx.org/en/docs/http/configuring_https_servers.html#chains)
 
-### HAProxy
+## See also
 
-
-!!! danger "Command that joined a private key and certificate removed"
-    The combined file contains the **private key**, but the command didn't limit who could read it. It could also **replace the file HAProxy uses now**. If anyone used it, check who can read the file and its copies, and whether HAProxy still works. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Follow HAProxy's guide for your version, and create the new file in a protected folder. Limit who can read it **before** adding the key. Check that the key and certificate match, test the settings and keep a safe way to undo the change. **Don't overwrite the file HAProxy is using.** This is general safety guidance.
-
-## Installing Internal CA Certificates
-
-To make an internal CA trusted by Linux hosts:
-
-```bash
-# RHEL/Rocky
-cp internal-ca.crt /etc/pki/ca-trust/source/anchors/
-update-ca-trust
-
-# Ubuntu/Debian
-cp internal-ca.crt /usr/local/share/ca-certificates/
-update-ca-certificates
-
-# Verify
-openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt server.crt
-```
-
-## Online Chain Verification Tools
-
-```bash
-# SSL Labs (external)
-# https://www.ssllabs.com/ssltest/
-
-# Check chain via openssl — simulates client verification
-openssl s_client -connect <hostname>:443 -servername <hostname> -verify_return_error
-
-# Verify with specific CA bundle
-curl --cacert /path/to/ca-bundle.pem https://<hostname>/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `verify error:num=20:unable to get local issuer certificate` | The server isn't sending the intermediate CA certificate. Fix the server to send the complete chain, or add the intermediate to your CA bundle. Don't skip the check with `curl -k`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Check the certificate's fingerprint with the server's owner, then save it to a file and pass it with `--cacert`. Don't skip the check with `curl -k`. |
-
-## Common Issues
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| `unable to get local issuer certificate` | Intermediate missing | Add intermediate CA to bundle |
-| `certificate verify failed` | Internal CA not trusted | Install internal CA cert on client |
-| `self signed certificate in certificate chain` | Root in chain but not in trust store | Install root CA or remove from chain |
-| Chain shows only depth 0 | Server not sending intermediate | Configure server to send full chain |
-| Chain correct in browser, fails in app | App uses its own trust store (Java) | Import CA into Java keystore: `keytool -import` |
+- [Certificates](../certificates/index.md)
+- [Validation](../validation/index.md)

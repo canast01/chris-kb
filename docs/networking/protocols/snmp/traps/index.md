@@ -1,145 +1,130 @@
 ---
 tags:
   - networking
-description: "SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs"
+description: "SNMP traps and informs: send them from Linux and Cisco, receive them with snmptrapd, handle version 3 engine IDs, and test the whole way."
 ---
 # SNMP Traps
 
 <div class="kb-summary">
-SNMP traps are unsolicited notifications sent from a device to a trap receiver (NMS) when an event occurs
+A trap is an alarm that a device sends at once. Nobody confirms it, so it can get lost. That's why you need polling as well.
+
+*Applies to: Linux with Net-SNMP · Cisco IOS XE · SNMP v2c and v3*
 </div>
 
-        TRAP FLOW (device-initiated, async)
-
-— a link going down, a threshold being crossed, or a hardware fault. Unlike polling, traps push alerts in real time.
-
 ```d2
-direction: down
+shape: sequence_diagram
 
-trap_vs_inform: "Trap vs Inform" {shape: rectangle}
-configuring_trap_destinations: "Configuring Trap Destinations" {shape: rectangle}
-testing_trap_delivery: "Testing Trap Delivery" {shape: rectangle}
-common_trap_oids: "Common Trap OIDs" {shape: rectangle}
-trap_receiver_snmptrapd: "Trap Receiver — snmptrapd" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+d: "Switch"
+r: "Receiver (UDP 162)"
 
-trap_vs_inform -> configuring_trap_destinations: uses
-configuring_trap_destinations -> testing_trap_delivery: uses
-testing_trap_delivery -> common_trap_oids: uses
-common_trap_oids -> trap_receiver_snmptrapd: uses
-trap_receiver_snmptrapd -> common_issues: uses
+d -> r: "Trap: port 1 is down"
+r -> r: "Nobody knows if it arrived"
+d -> r: "Inform: port 1 is down"
+r -> d: "Received"
 ```
 
-## Trap vs Inform
+## Trap or inform?
 
-| Type | Acknowledgement | Reliability | Version |
-|---|---|---|---|
-| **Trap** | None | Fire-and-forget | v1, v2c, v3 |
-| **Inform** | Manager sends ACK | Reliable delivery | v2c, v3 |
+| | Trap | Inform |
+|---|---|---|
+| Confirmed | No | Yes. The device sends it again if there's no answer |
+| Load on the device | Very low | It has to remember open messages |
+| Versions | All | v2c and v3 |
 
-Use Informs where delivery confirmation matters (e.g. critical hardware alarms).
+Use informs for the few alarms that must arrive, if the device supports them.
 
-## Configuring Trap Destinations
+## Send
 
-### Linux (snmpd)
-
-```bash
-# /etc/snmp/snmpd.conf
-
-# SNMPv2c trap destination
-trapsink    <nms-ip>  <community>  162
-
-# SNMPv2c inform destination
-trap2sink   <nms-ip>  <community>  162
-
-# SNMPv3 trap
-trapsess -v 3 -u trapuser -l authPriv -a SHA -A <authpass> -x AES -X <privpass> <nms-ip>
-
-systemctl restart snmpd
-```
-
-### Cisco IOS
-
-```bash
-snmp-server enable traps
-snmp-server host <nms-ip> version 2c <community>
-
-# Specific trap types
-snmp-server enable traps snmp linkdown linkup
-snmp-server enable traps envmon
-snmp-server enable traps bgp
-
-# Verify
-show snmp host
-show snmp trap
-```
-
-### Arista EOS
+### Cisco IOS XE
 
 ```text
-snmp-server host <nms-ip> version 2c <community>
-snmp-server enable traps
-show snmp host
+snmp-server host 10.10.0.20 version 3 priv monitor
+snmp-server enable traps snmp linkdown linkup coldstart
+snmp-server enable traps envmon
+snmp-server enable traps config
 ```
 
-### Brocade FOS
+`snmp-server enable traps` without anything after it turns on **all** of them. Then important ones get lost among hundreds. For ports with computers, turn off the link messages with `no snmp trap link-status` on the port.
 
-```bash
-snmpconfig --set mibCapability
-# Enable trap categories via prompts
+### Linux
 
-snmpconfig --set snmpv1
-# Set trap recipient IP and community
+In `/etc/snmp/snmpd.conf`, for version 2c. The names are easy to confuse:
 
-snmpconfig --show mibCapability
-```
-
-## Testing Trap Delivery
-
-```bash
-# Send a test trap from Linux to NMS
-snmptrap -v2c -c <community> <nms-ip> '' \
-  1.3.6.1.6.3.1.1.5.3 \
-  1.3.6.1.2.1.2.2.1.1.1 i 1
-
-# Or use snmptrapd to listen and verify locally
-snmptrapd -f -Lo -c /etc/snmp/snmptrapd.conf
-
-# Check NMS received the trap
-# → Zabbix: Monitoring → Latest Data → filter by host
-# → Prometheus: check alertmanager log for SNMP trap receiver
-```
-
-## Common Trap OIDs
-
-| Trap | OID |
+| Line | Sends |
 |---|---|
-| Link Down | 1.3.6.1.6.3.1.1.5.3 |
-| Link Up | 1.3.6.1.6.3.1.1.5.4 |
-| Cold Start | 1.3.6.1.6.3.1.1.5.1 |
-| Warm Start | 1.3.6.1.6.3.1.1.5.2 |
-| Authentication Failure | 1.3.6.1.6.3.1.1.5.5 |
+| `trapsink <host> <community>` | Version **1** traps |
+| `trap2sink <host> <community>` | Version 2c traps |
+| `informsink <host> <community>` | Version 2c informs |
 
-## Trap Receiver — snmptrapd
+## Receive with snmptrapd
 
-```bash
-# /etc/snmp/snmptrapd.conf
-authCommunity log,execute,net <community>
+`/etc/snmp/snmptrapd.conf` has to say what's allowed. Without such a line, everything is thrown away:
 
-# Log all traps
-logOption f /var/log/snmptrapd.log
-
-# Forward to syslog
-traphandle default /usr/sbin/snmptrapd-handler
-
-systemctl enable --now snmptrapd
+```text
+authCommunity log <community>
 ```
 
-## Common Issues
+`log` only writes them down. `execute` also starts programs, so only allow it if you need it.
 
-| Symptom | Cause | Check |
-|---|---|---|
-| No traps received at NMS | Destination IP/port wrong or UDP 162 blocked | `tcpdump -i any udp port 162` at NMS |
-| Traps arrive but NMS ignores | Community mismatch | Verify community on device matches NMS config |
-| Trap storm | Device sending traps in a loop | Check device state; apply trap rate limiting |
-| Inform not acknowledged | NMS not configured for informs | Check NMS SNMP inform handling |
+```bash
+# Look at them in the foreground
+sudo snmptrapd -f -Lo -c /etc/snmp/snmptrapd.conf
+
+# As a service
+sudo systemctl enable --now snmptrapd
+sudo firewall-cmd --permanent --add-service=snmptrap && sudo firewall-cmd --reload
+```
+
+### Receive version 3 traps
+
+For a trap, the engine ID of the **sender** counts. So the receiver needs one line for each device:
+
+```text
+createUser -e 0x<engine-id-of-the-device> monitor SHA <password1> AES <password2>
+authUser log monitor priv
+```
+
+On Cisco, `show snmp engineID` shows it. If this line is missing, version 3 traps disappear without a message. For informs it's the other way round: there, the engine ID of the **receiver** counts.
+
+## Test the whole way
+
+```bash
+# 1. Send a test alarm. 1.3.6.1.6.3.1.1.5.3 means "link down"
+snmptrap -v2c -c "$COMMUNITY" 10.10.0.20 '' 1.3.6.1.6.3.1.1.5.3 1.3.6.1.2.1.2.2.1.1.1 i 1
+
+# 2. Does it arrive at the receiver?
+sudo tcpdump -ni any udp port 162
+```
+
+3. Does it appear in the monitoring system, and does somebody get a message?
+
+Also do a real test: unplug a port that isn't used, and see if the alarm arrives.
+
+## Standard traps
+
+| OID | Meaning |
+|---|---|
+| `1.3.6.1.6.3.1.1.5.1` | Cold start: the device was started |
+| `1.3.6.1.6.3.1.1.5.2` | Warm start: the service was restarted |
+| `1.3.6.1.6.3.1.1.5.3` | Link down |
+| `1.3.6.1.6.3.1.1.5.4` | Link up |
+| `1.3.6.1.6.3.1.1.5.5` | Somebody asked with a wrong community or password |
+
+## Problems
+
+| Problem | Cause |
+|---|---|
+| `tcpdump` shows nothing | Wrong address on the device, a firewall, or this trap isn't turned on |
+| `tcpdump` shows it, the log doesn't | `authCommunity` or `createUser` is missing |
+| It comes from an unexpected address | Set the sender: `snmp-server trap-source Loopback0` |
+| Hundreds in a minute | A port that goes up and down. Repair the cause, and turn off traps that nobody uses |
+
+## Sources
+
+- [snmptrapd.conf(5)](http://www.net-snmp.org/docs/man/snmptrapd.conf.html)
+- [snmpd.conf(5): notifications](http://www.net-snmp.org/docs/man/snmpd.conf.html)
+
+## See also
+
+- [Polling](../polling/index.md)
+- [Monitoring](../monitoring/index.md)

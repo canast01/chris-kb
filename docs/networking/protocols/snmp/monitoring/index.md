@@ -1,147 +1,139 @@
 ---
 tags:
   - networking
-description: "SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native..."
+description: "Connect SNMP to Prometheus with snmp_exporter and to Zabbix: working configuration, credentials, alarms that make sense, and how to test."
 ---
 # SNMP in Monitoring
 
 <div class="kb-summary">
-SNMP is the primary protocol for collecting metrics from network devices, storage arrays, and infrastructure components that do not expose native Prometheus endpoints. This page covers integrating SNMP with the main monitoring platforms.
+Monitoring systems use SNMP for devices where you can't install an agent. Test with snmpget from the monitoring system first, and only then set up the tool.
+
+*Applies to: Prometheus with snmp_exporter 0.23 and later · Zabbix 6 and 7*
 </div>
 
-## Architecture
-
 ```d2
-direction: down
+direction: right
 
-dev: "Switches, routers\nstorage, UPS" {shape: rectangle}
-col: "Collector\nSNMP exporter or NMS" {shape: rectangle}
-trap: "Trap receiver" {shape: rectangle}
-mon: "Monitoring system\nPrometheus, Zabbix, LibreNMS" {shape: rectangle}
-out: "Dashboards and alerts" {shape: rectangle}
+s: "Switch, storage, UPS"
+e: "snmp_exporter\nport 9116"
+p: "Prometheus"
+a: "Alertmanager"
+z: "Zabbix server\nor proxy"
 
-col -> dev: "polls on UDP 161"
-dev -> trap: "sends traps to UDP 162"
-col -> mon
-trap -> mon
-mon -> out
+p -> e: "HTTP: ask 10.0.0.1"
+e -> s: "SNMP: UDP 161"
+p -> a: "alarm"
+z -> s: "SNMP: UDP 161"
 ```
 
-## Prometheus + SNMP Exporter
+## Prometheus
+
+`snmp_exporter` translates. It has two separate parts in its configuration since version 0.23:
+
+- **module**: which values, for example `if_mib` for network ports
+- **auth**: how to sign in
+
+Keep the credentials in a file of their own:
+
+```yaml
+# /etc/snmp_exporter/auth.yml   (chmod 640, only for the exporter's user)
+auths:
+  monitor_v3:
+    version: 3
+    username: monitor
+    security_level: authPriv
+    auth_protocol: SHA256
+    password: <password1>
+    priv_protocol: AES
+    priv_password: <password2>
+```
 
 ```bash
-# Install SNMP exporter
-wget https://github.com/prometheus/snmp_exporter/releases/download/v0.26.0/snmp_exporter-0.26.0.linux-amd64.tar.gz
-tar xzf snmp_exporter-*.tar.gz
-install -m 755 snmp_exporter-*/snmp_exporter /usr/local/bin/
-
-# Systemd unit
-cat > /etc/systemd/system/snmp_exporter.service <<EOF
-[Unit]
-Description=Prometheus SNMP Exporter
-After=network.target
-[Service]
-ExecStart=/usr/local/bin/snmp_exporter --config.file=/etc/snmp_exporter/snmp.yml
-Restart=on-failure
-[Install]
-WantedBy=multi-user.target
-EOF
-
-systemctl daemon-reload
-systemctl enable --now snmp_exporter
+snmp_exporter --config.file=/etc/snmp_exporter/snmp.yml --config.file=/etc/snmp_exporter/auth.yml
 ```
 
 ```yaml
-# prometheus.yml — scrape SNMP targets
+# prometheus.yml
 scrape_configs:
-  - job_name: snmp_network
-    static_configs:
-      - targets:
-          - 10.0.0.1   # switch
-          - 10.0.0.2   # router
+  - job_name: snmp
+    scrape_interval: 60s
+    scrape_timeout: 30s
     metrics_path: /snmp
     params:
       module: [if_mib]
+      auth: [monitor_v3]
+    static_configs:
+      - targets: ["10.0.0.1", "10.0.0.2"]
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: localhost:9116   # SNMP exporter
+        replacement: 127.0.0.1:9116
 ```
 
-## Zabbix SNMP Configuration
+Test one device. The quotes are necessary because of the `&`:
 
 ```bash
-# Add SNMP host in Zabbix:
-# Configuration → Hosts → Create host
-# Interface: SNMP, IP: <device-ip>, Port: 161
-# SNMP version: SNMPv3
-# SNMP community / credentials: <configured above>
-
-# Apply template:
-# Templates: "Template Net Cisco IOS SNMPv2" or similar
-
-# Verify:
-# Monitoring → Latest data → filter by host → check ifOperStatus, CPU, memory
+curl -s "http://127.0.0.1:9116/snmp?target=10.0.0.1&module=if_mib&auth=monitor_v3" | head
 ```
 
-## LibreNMS SNMP Setup
+The large file `snmp.yml` is made by the **generator** of the project from MIB files. Don't write it by hand. For your own values, change `generator.yml` and run the generator.
 
-```bash
-# Add device
-lnms device:add <device-ip> --community <community> --version v2c
-# or SNMPv3:
-lnms device:add <device-ip> --version v3 \
-  --v3-username <user> --v3-authalgo SHA --v3-authpw <authpass> \
-  --v3-cryptoalgo AES --v3-cryptopw <privpass>
+!!! warning "The exporter has no sign-in of its own"
+    Whoever reaches port 9116 can use your credentials to ask any device. Let it listen only on `127.0.0.1`, or limit it in the firewall.
 
-# Poll immediately
-lnms device:poll <device-ip>
+### Two useful alarms
 
-# Check SNMP status in UI:
-# Devices → <device> → Overview — if SNMP not responding, shows alert
+```yaml
+groups:
+  - name: snmp
+    rules:
+      - alert: DeviceNotReachable
+        expr: up{job="snmp"} == 0
+        for: 5m
+      - alert: PortDown
+        expr: ifAdminStatus == 1 and ifOperStatus == 2 and changes(ifOperStatus[1h]) > 0
+        for: 2m
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Device 192.168.1.42 already exists in database` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+The second one only reports ports that had a link within the last hour.
 
-## Trap Integration
+## Zabbix
 
-### Zabbix — SNMP Trap Receiver
+1. **Data collection > Hosts > Create host**. Add an interface of the type **SNMP** with port 161.
+2. Choose **SNMPv3** and `authPriv`. Put the passwords into **secret** macros such as `{$SNMP.AUTH}`.
+3. Add a template that fits the device. There are templates for many manufacturers, and `Network Generic Device by SNMP` for all others.
+4. Look under **Monitoring > Latest data** after some minutes.
 
-```bash
-# /etc/zabbix/zabbix_server.conf
-SNMPTrapperFile=/var/log/snmptrap/snmptrap.log
-StartSNMPTrapper=1
+For traps, Zabbix reads a file that `snmptrapd` writes. You need `StartSNMPTrapper=1` and `SNMPTrapperFile=` in `zabbix_server.conf`, and the same path in the script `zabbix_trap_receiver.pl`.
 
-# Configure snmptrapd to forward to Zabbix
-# /etc/snmp/snmptrapd.conf
-perl do "/usr/share/doc/zabbix-server-mysql/snmptrap.pl";
-```
+## What to watch
 
-### Prometheus Alertmanager Trap Receiver
-
-Use `snmp_notifier` or configure snmptrapd to write to a file that the node exporter's textfile collector reads.
-
-## Key Metrics to Poll per Device Type
-
-| Device | Key OIDs / MIBs |
+| Device | Values |
 |---|---|
-| Network switch | IF-MIB (interfaces), EtherLike-MIB (errors), ENTITY-MIB (chassis) |
-| Router | IF-MIB, IP-MIB (routing), BGP4-MIB |
-| Linux server | HOST-RESOURCES-MIB, UCD-SNMP-MIB |
-| UPS (APC) | PowerNet-MIB |
-| Storage array | Vendor MIB (Pure, NetApp, Dell) |
+| Switch | Port state, errors, load over 80%, CPU, temperature, power supplies |
+| Router | Also the BGP neighbors |
+| UPS | On battery, remaining minutes, load, "replace battery" |
+| Storage | Free space, failed disks. Better through the manufacturer's API, if there is one |
 
-## Common Issues
+## Problems
 
-| Symptom | Cause | Check |
-|---|---|---|
-| SNMP exporter returns no metrics | Target unreachable or wrong module | `curl http://localhost:9116/snmp?target=<ip>&module=if_mib` |
-| Zabbix item shows `Not supported` | OID not available on device | Verify OID with `snmpget` |
-| High poll latency | Too many targets at short intervals | Increase scrape interval; use GETBULK |
-| Trap not processed | Trap receiver not listening or community mismatch | `tcpdump -i any udp port 162` |
+| Problem | Cause |
+|---|---|
+| `Unknown auth` | The name in `auth=` isn't in `auth.yml` |
+| Works with `snmpget` on your computer, not here | The access list doesn't have the address of the monitoring system |
+| `context deadline exceeded` | The device is slow. Ask for fewer values, or raise `scrape_timeout` |
+| Zabbix shows "Not supported" | The device doesn't have this value |
+| Load over 100%, or strange peaks | 32-bit counters. Use [ifHC values](../polling/index.md#why-64-bits) |
+
+## Sources
+
+- [snmp_exporter](https://github.com/prometheus/snmp_exporter)
+- [Zabbix: SNMP agent](https://www.zabbix.com/documentation/current/en/manual/config/items/itemtypes/snmp)
+
+## See also
+
+- [Polling](../polling/index.md)
+- [Traps](../traps/index.md)

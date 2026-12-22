@@ -2,147 +2,79 @@
 title: NTP
 tags:
   - networking
-description: "Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS..."
+description: "NTP explained: a time plan for servers, Active Directory, ESXi and network devices, with the first commands and the usual mistakes."
 ---
 
 # NTP
 
 <div class="kb-summary">
-Network Time Protocol (NTP) synchronises system clocks over UDP port 123 using a hierarchical stratum model. Clock skew breaks Kerberos auth, TLS validity, and log correlation. Coverage includes chrony/ntpd/w32tm configuration, stratum selection, sync health metrics, and VMware time sync rules.
+NTP keeps all clocks the same. Kerberos sign-ins fail at a difference of 5 minutes, and logs from several systems are useless if their clocks differ by even a few seconds.
+
+*Applies to: Linux with chrony · Windows Server 2019 to 2025 · VMware ESXi 8 · network devices*
 </div>
 
-<div class="kb-grid kb-grid-5">
+```d2
+direction: down
 
-<a class="kb-card" href="sources/">
-  <strong>Sources</strong>
-  <span>Configuring NTP servers, pool.ntp.org, GPS reference clocks, and upstream stratum selection.</span>
-</a>
+ext: "External time\nGPS receiver or public servers"
+core: "Your time servers\nthree or four"
+pdc: "Domain controller with\nthe PDC emulator role"
+dcs: "Other domain controllers"
+win: "Windows servers\nand clients"
+lin: "Linux servers"
+esx: "ESXi hosts, vCenter"
+net: "Switches, storage"
 
-<a class="kb-card" href="sync-state/">
-  <strong>Sync State</strong>
-  <span>Offset, stratum, jitter, and reference source status — reading chronyc tracking and w32tm /query output.</span>
-</a>
+ext -> core
+core -> pdc
+core -> lin
+core -> esx
+core -> net
+pdc -> dcs
+dcs -> win
+```
 
-<a class="kb-card" href="drift/">
-  <strong>Drift</strong>
-  <span>Clock drift measurement, frequency error (ppm), drift file management, and hardware clock tuning.</span>
-</a>
-
-<a class="kb-card" href="firewalls/">
-  <strong>Firewalls</strong>
-  <span>Firewall rules for UDP/123, bidirectional NTP traffic, and ACL patterns for enterprise environments.</span>
-</a>
-
-<a class="kb-card" href="validation/">
-  <strong>Validation</strong>
-  <span>Validating NTP sync health, confirming stratum, and verifying time accuracy post-deployment.</span>
-</a>
-
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="sources/"><strong>Sources</strong><span>How many servers, and how to set them.</span></a>
+<a class="kb-card" href="sync-state/"><strong>Sync state</strong><span>Read the output of chrony and Windows.</span></a>
+<a class="kb-card" href="drift/"><strong>Drift</strong><span>Why clocks run wrong, above all in VMs.</span></a>
+<a class="kb-card" href="firewalls/"><strong>Firewalls</strong><span>UDP 123, and rules that block by mistake.</span></a>
+<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check one system or a hundred.</span></a>
 </div>
 
-## Quick Reference
+## Terms
 
-**Stratum levels:**
-
-| Stratum | Description |
+| Term | Meaning |
 |---|---|
-| 0 | Reference clock (GPS, atomic, radio) — not directly on network |
-| 1 | Server directly attached to stratum-0 device |
-| 2 | Server synced from stratum-1 |
-| 3–14 | Cascading sync hierarchy |
-| 15 | Unsynchronised / unreachable |
-| 16 | Clock unsynchronised (NTP sentinel value) |
+| Stratum | Steps from the reference clock. 1 is right next to it, 15 is the highest usable value, and 16 means "not synchronized" |
+| Offset | Difference between your clock and the source |
+| Slew | Correct slowly, by running a little faster or slower |
+| Step | Correct at once, with a jump |
 
-**Key time metrics:**
+## Rules
 
-| Metric | Description | Acceptable range |
+1. **All systems use the same time servers**, directly or through the domain.
+2. **Three sources or more.** With two that disagree, nobody knows which one is right.
+3. **One method for each system.** A VM takes its time from NTP or from its host, never from both.
+4. **Domain members take the time from the domain.** Don't set other servers on them.
+5. **Set UTC on servers.** The time zone is only for display and doesn't change the synchronization.
+6. **Monitor the offset.** A clock fails silently.
+
+## Everyday commands
+
+| System | State | Sources |
 |---|---|---|
-| Offset | Difference between local clock and NTP source | < 1 ms (LAN), < 50 ms (WAN) |
-| Drift | Clock frequency error (ppm) | < 100 ppm |
-| Jitter | Variation in offset over time | < 10 ms |
-| Stratum | Hops from reference clock | ≤ 3 for servers |
+| Linux with chrony | `chronyc tracking` | `chronyc sources -v` |
+| Linux with systemd-timesyncd | `timedatectl` | `timedatectl show-timesync` |
+| Windows | `w32tm /query /status` | `w32tm /query /source` |
+| ESXi | `esxcli system ntp get` | `ntpq -p` |
+| Cisco IOS XE | `show ntp status` | `show ntp associations` |
 
-**Implementation comparison:**
+!!! danger "Don't let the time jump on a running database"
+    `chronyc makestep` and `w32tm /resync` can move the clock backwards. Databases, clusters and schedulers may stop or run jobs twice. If the difference is large, stop these services first, or let the clock correct itself slowly.
 
-| Platform | NTP daemon | Config file | Status command |
-|---|---|---|---|
-| Linux (modern) | chrony | `/etc/chrony.conf` | `chronyc tracking` |
-| Linux (legacy) | ntpd | `/etc/ntp.conf` | `ntpq -p` |
-| Windows Server | Windows Time (w32tm) | Registry / GPO | `w32tm /query /status` |
-| VMware ESXi | vmtools / host time | vSphere config | `esxcli system time get` |
+## Sources
 
-**VMware time sync rules:**
-
-| Scenario | Recommendation |
-|---|---|
-| VM with VMware Tools | Disable NTP in guest; use host time sync via VMware Tools OR use external NTP — not both |
-| ESXi host | Sync to external NTP servers; disable VMware Tools time sync in guest VMs that have their own NTP |
-| Domain controllers (VM) | Use external NTP; disable VMware Tools time sync; PDC emulator syncs to external source |
-
-## Common Commands / Config
-
-```bash
-# chrony: Show current sync status (offset, stratum, reference)
-chronyc tracking
-
-# chrony: Show all configured sources and their state
-chronyc sources -v
-
-# chrony: Show source statistics (jitter, drift)
-chronyc sourcestats
-
-# chrony: Force immediate time sync
-chronyc makestep
-
-# systemd-timesyncd / timedatectl: Check sync status
-timedatectl status
-timedatectl show-timesync --all
-
-# ntpd: Show configured peers and sync status
-ntpq -p
-
-# ntpd: Force time sync (step mode)
-ntpd -gq
-
-# Windows: Check time sync status
-w32tm /query /status
-
-# Windows: Show configured NTP source
-w32tm /query /source
-
-# Windows: Resync time immediately
-w32tm /resync /force
-
-# Windows: Configure NTP server (run as admin)
-w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /reliable:yes /update
-
-# VMware: Check ESXi time sync
-esxcli system time get
-esxcli network firewall ruleset list | grep ntpClient
-```
-
-**chrony configuration example (/etc/chrony.conf):**
-```bash
-# Use regional NTP pool
-pool 2.pool.ntp.org iburst maxsources 4
-
-# Allow local subnet to use this server as NTP source
-allow 192.168.0.0/16
-
-# Serve time even when not sync'd (for local clients)
-local stratum 10
-
-# Log measurements
-logdir /var/log/chrony
-```
-
-## Troubleshooting
-
-| Symptom | Check | Action |
-|---|---|---|
-| Kerberos authentication failing | Clock skew > 5 minutes | Run `chronyc makestep` or `w32tm /resync /force`; verify NTP source is reachable |
-| `chronyc tracking` shows large offset | NTP source unreachable; firewall blocking 123/udp | Test with `ntpdate -d <ntp-server>`; open 123/udp outbound; check `chronyc sources` for unreachable peers |
-| Stratum 16 (unsynchronised) | No reachable NTP sources; all sources marked falseticker | Verify at least 3 sources configured; check network path to NTP servers; `chronyc sources -v` for per-source state |
-| Time jumps backwards in VM | VMware Tools + guest NTP both active | Disable one: either turn off VMware Tools time sync (`vmware-toolsd --cmd "vmx.set_option synctime 0"`) or remove NTP from guest |
-| w32tm shows wrong source | PDC emulator not syncing externally | On PDC: `w32tm /config /manualpeerlist:"<ntp-server>" /syncfromflags:manual`; other DCs sync from PDC |
-| NTP drift increasing over time | Large drift file; hardware clock issues | Check `/var/lib/chrony/drift`; if drift > 1000 ppm, hardware clock may be failing; consider virtual hardware clock tuning |
+- [chrony FAQ](https://chrony-project.org/faq.html)
+- [Microsoft: Windows Time service](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top)
+- [RFC 8633: NTP best practices](https://www.rfc-editor.org/rfc/rfc8633)

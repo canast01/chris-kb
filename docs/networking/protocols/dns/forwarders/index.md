@@ -1,111 +1,116 @@
 ---
 tags:
   - networking
-description: "DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more..."
+description: "DNS forwarders on Windows and BIND: global and conditional forwarders, root hints, split DNS, forwarding loops, and the mistakes that cause slow answers."
 ---
 # DNS Forwarders
 
 <div class="kb-summary">
-DNS Forwarders reference covering Overview, Configuring Global Forwarders, Conditional Forwarders, Root Hints vs Forwarders, Split-Brain DNS and 2 more sections.
+A forwarder is the server that your DNS server asks for names it doesn't know. A conditional forwarder does this for one domain only.
+
+*Applies to: Windows Server 2019 to 2025 with the DNS Server role · BIND 9*
 </div>
+
+---
+
+## Who gets asked?
 
 ```d2
 direction: down
 
-configuring_global_forwarders: "Configuring Global Forwarders" {shape: rectangle}
-conditional_forwarders: "Conditional Forwarders" {shape: rectangle}
-root_hints_vs_forwarders: "Root Hints vs Forwarders" {shape: rectangle}
-splitbrain_dns: "Split-Brain DNS" {shape: rectangle}
-loop_prevention: "Loop Prevention" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+q: "Query from a client"
+z: "Do I have the zone,\nor is it in the cache?" {shape: diamond}
+a: "Answer it"
+c: "Is there a conditional\nforwarder for the domain?" {shape: diamond}
+p: "Ask the partner's\nor cloud's DNS server"
+f: "Ask the global forwarder"
+r: "No reply: use the root hints,\nif that's allowed"
 
-configuring_global_forwarders -> conditional_forwarders: uses
-conditional_forwarders -> root_hints_vs_forwarders: uses
-root_hints_vs_forwarders -> splitbrain_dns: uses
-splitbrain_dns -> loop_prevention: uses
-loop_prevention -> known_issues: uses
+q -> z
+z -> a: "Yes"
+z -> c: "No"
+c -> p: "Yes"
+c -> f: "No"
+f -> r
 ```
 
-## Overview
+---
 
-DNS forwarders direct queries for names a server cannot resolve locally to another DNS server. Conditional forwarders send queries for a specific domain to a designated server — essential for split-brain DNS and cross-forest resolution. Root hints are the fallback when no forwarder is configured.
-
-## Configuring Global Forwarders
+## Global forwarders
 
 ```powershell
-# Set global forwarders on a Windows DNS server
-Set-DnsServerForwarder -IPAddress 8.8.8.8, 8.8.4.4 -UseRootHint $false
-
-# View current forwarders
 Get-DnsServerForwarder
 
-# Remove all forwarders (reverts to root hints)
-Remove-DnsServerForwarder -IPAddress 8.8.8.8, 8.8.4.4
+# This REPLACES the whole list. Use at least two servers
+Set-DnsServerForwarder -IPAddress 192.0.2.1, 192.0.2.2 -UseRootHint $true
+
+# Test each one before you add it
+Resolve-DnsName www.example.com -Server 192.0.2.1 -DnsOnly
 ```
 
-## Conditional Forwarders
+| Setting | Good for | Think about |
+|---|---|---|
+| Forwarders, with root hints as reserve | Most networks | The server must reach the internet on port 53 |
+| Forwarders only (`-UseRootHint $false`) | Networks where all DNS must go through a filter | If all forwarders fail, no outside names work |
+| Root hints only | A resolver that shouldn't depend on others | Same firewall rule, and slower at first |
+
+If your forwarder blocks malicious sites, root hints are a way around it. Then turn them off, and use enough forwarders.
+
+---
+
+## Conditional forwarders
 
 ```powershell
-# Add a conditional forwarder for corp.local -> internal DC
-Add-DnsServerConditionalForwarderZone `
-  -Name "corp.local" `
-  -MasterServers 10.0.0.53, 10.0.0.54 `
-  -ReplicationScope "Forest"
+# Stored on this server only
+Add-DnsServerConditionalForwarderZone -Name "partner.example.net" -MasterServers 198.51.100.53, 198.51.100.54
 
-# Add forwarder for a partner domain
-Add-DnsServerConditionalForwarderZone `
-  -Name "partner.example.com" `
-  -MasterServers 172.16.1.10 `
-  -ReplicationScope "None"
+# Stored in Active Directory, so all DNS servers in the forest get it
+Add-DnsServerConditionalForwarderZone -Name "cloud.example.net" -MasterServers 10.20.0.4 -ReplicationScope Forest
 
-# View all conditional forwarders
-Get-DnsServerZone | Where-Object { $_.ZoneType -eq "Forwarder" }
-
-# Remove a conditional forwarder
-Remove-DnsServerZone -Name "partner.example.com"
+Get-DnsServerZone | Where-Object ZoneType -eq "Forwarder"
 ```
 
-## Root Hints vs Forwarders
+For a forwarder on this server only, **leave out** `-ReplicationScope`. The value `None` doesn't exist.
 
-| Mode | Use Case | Notes |
-|------|----------|-------|
-| Root hints only | Air-gapped or root hint preferred | Slower, iterative resolution |
-| Forwarders only | Corporate with proxy DNS | Fast, but single point of failure if forwarder is down |
-| Forwarders + root hints fallback | Typical production | Forwarders tried first; root hints if forwarder fails |
-| Conditional forwarder | Split-brain or cross-domain | Specific domain sent to known server |
-
-## Split-Brain DNS
-
-Split-brain (split-horizon) uses the same domain name internally and externally with different answer sets. Internal clients resolve to RFC 1918 addresses; external clients get public IPs.
-
-```powershell
-# Internal zone for corp.example.com (AD-integrated)
-# Already exists as primary zone on internal DCs
-
-# Confirm external queries are NOT forwarded internally
-# The internal zone answers first; no conditional forwarder needed for this domain
-Get-DnsServerZone -Name "example.com"
-
-# Verify the zone is authoritative (not a forwarder)
-(Get-DnsServerZone -Name "example.com").ZoneType   # Should return "Primary"
+```text
+# BIND 9, in named.conf
+zone "partner.example.net" {
+    type forward;
+    forward only;
+    forwarders { 198.51.100.53; 198.51.100.54; };
+};
 ```
 
-## Loop Prevention
+**Azure:** `168.63.129.16` only answers from inside Azure. From your own network, forward to an Azure DNS Private Resolver or a DNS server in Azure. Forward the **public** name of the service, such as `blob.core.windows.net`, not the `privatelink` name.
 
-A forwarding loop occurs when Server A forwards to Server B and B forwards back to A.
+---
 
-```powershell
-# Check each server's forwarder list
-Get-DnsServerForwarder   # run on both servers
+## Split DNS
 
-# On Windows, DNS will detect simple loops and log event ID 4016
-# Check DNS event log
-Get-WinEvent -LogName "DNS Server" -MaxEvents 50 |
-  Where-Object { $_.Id -eq 4016 }
-```
+The same domain has other addresses inside than outside. Your internal server then owns the zone, so it **never asks the outside** for names in it.
 
-## Known Issues
+The usual problem: someone adds a new public name, and it works everywhere except in your own network. Add it to the internal zone too, or give only single names an internal zone, such as `app.example.com`.
 
-- If a conditional forwarder is configured with `ReplicationScope "Forest"` but the DNS server is not a DC, the zone will fail to replicate. Use `"None"` for standalone servers.
-- Forwarders with `UseRootHint $false` will fail all resolution if the forwarder is unreachable. Set `UseRootHint $true` as a safety net in production.
-- Avoid forwarding `.local` to external resolvers — multicast DNS clients use `.local` and leaking those queries causes delays and NXDOMAIN noise.
+---
+
+## Loops and slow answers
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `SERVFAIL` or long waits for unknown names | Server A forwards to B, and B back to A | Draw the way on paper. All must lead out in one direction |
+| First lookup slow, then fast | The first forwarder doesn't answer, so the server waits for the next | Test each one, and remove dead ones |
+| Works on one DNS server only | The conditional forwarder is stored on that server only | Store it in Active Directory, or add it everywhere |
+| Only some domains fail | DNSSEC, or a firewall that blocks TCP 53 or large UDP answers | `dig +tcp`, then `dig +cd`. If the second works, DNSSEC is the reason |
+
+---
+
+## Sources
+
+- Microsoft: [Set-DnsServerForwarder](https://learn.microsoft.com/powershell/module/dnsserver/set-dnsserverforwarder) and [Add-DnsServerConditionalForwarderZone](https://learn.microsoft.com/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone)
+- Microsoft: [private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration)
+- [BIND 9 manual](https://bind9.readthedocs.io/en/stable/)
+
+## See also
+
+- [Zones](../zones/index.md)
+- [Troubleshooting](../troubleshooting/index.md)

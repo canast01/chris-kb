@@ -1,118 +1,130 @@
 ---
 tags:
   - networking
-description: "A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port."
+description: "Check storage paths on Linux, Windows and ESXi: how many there should be, what the states mean, path policies, and a safe rescan after a change."
 ---
 # FC Paths
 
 <div class="kb-summary">
-A path is a complete end-to-end connection from an HBA port through the fabric to a storage target port.
+A path is one way from a server port through the fabric to a storage port. Count the paths before and after every change, on every server.
+
+*Applies to: Linux with multipath-tools · Windows Server with MPIO · VMware ESXi 8*
 </div>
 
-![FC Paths — Diagram](../../../../assets/networking-protocols-fibre-channel-paths-diagram.svg)
-Multipath I/O (MPIO) uses multiple paths simultaneously for redundancy and load distribution.
+---
 
-## Path Architecture
+## How many should there be?
 
-```text
-Host HBA0 (WWPN-A) → Fabric A → Array Port CT-A0 → LUN
-Host HBA1 (WWPN-B) → Fabric B → Array Port CT-B0 → LUN
+**Paths = server ports × storage ports that each one can reach.**
+
+```d2
+direction: right
+
+a: "HBA 1"
+b: "HBA 2"
+c1a: "Controller 1, port A"
+c2a: "Controller 2, port A"
+c1b: "Controller 1, port B"
+c2b: "Controller 2, port B"
+
+a -> c1a: "fabric A"
+a -> c2a: "fabric A"
+b -> c1b: "fabric B"
+b -> c2b: "fabric B"
 ```
 
-Minimum for production: 2 paths per LUN across independent fabrics.
+Here, 2 × 2 = **4 paths**, two in each fabric. That's a good number. Many more paths only make a failover slower.
 
-## Path States
+---
+
+## Check them
+
+```bash
+# Linux
+multipath -ll
+multipathd show paths format "%w %d %t %o %s"
+
+# ESXi
+esxcli storage nmp device list            # policy for each device
+esxcli storage core path list | grep -E "^ +State:" | sort | uniq -c
+```
+
+```powershell
+# Windows: all disks, then the paths of disk 0
+mpclaim -s -d
+mpclaim -s -d 0
+```
 
 | State | Meaning |
 |---|---|
-| **Active (I/O)** | Path is in use and carrying I/O |
-| **Active (no I/O)** | Path is healthy but standby |
-| **Dead / Failed** | Path is down — I/O not possible |
-| **Standby** | Path available but not preferred |
-| **Transitioning** | Path state changing — transient |
+| Active, optimized | Used for data |
+| Active, not optimized | Works, but goes through the other controller. Normal for ALUA storage, only used if needed |
+| Standby | Ready, but not used now |
+| Dead, failed, faulty | Broken |
 
-## Checking Paths
+So on many systems, only **half** of the paths carry data. That's not an error.
 
-### Linux — DM-Multipath
+---
 
-```bash
-# Show all paths and their state
-multipath -ll
+## Path policy
 
-# Show path count per device
-multipath -ll | grep -E "^[a-z]|policy|status"
+**Use what the storage vendor recommends.** It's usually set automatically.
 
-# Path details
-dmsetup ls --tree
+| System | Usual policy |
+|---|---|
+| Linux | `service-time 0`, grouped by priority. Built-in values fit most storage systems |
+| Windows | Round robin, with subset on ALUA storage |
+| ESXi | `VMW_PSP_RR` (round robin) for most systems |
 
-# Reload multipath config
-multipath -r
+---
 
-# Blacklist check
-cat /etc/multipath.conf | grep -A5 blacklist
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `device-mapper: reload ioctl failed: Device or resource busy` | **The storage may still be in use. Don't flush its maps.** Check its mounts, volumes, cluster, apps and every path. Save the logs and contact Support. |
-
-### ESXi
+## After a change: rescan
 
 ```bash
-# List all paths for all datastores
-esxcli storage core path list
+# Linux: look for new disks on all adapters, without a restart
+sudo rescan-scsi-bus.sh
 
-# Paths for a specific device
-esxcli storage core path list -d naa.<id>
-
-# Active path count
-esxcli storage core path list | grep -c "Active (I/O)"
-
-# Path claim rules
-esxcli storage core claimrule list
+# ESXi
+esxcli storage core adapter rescan --all
 ```
-
-### Windows — MPIO
 
 ```powershell
-# Show MPIO paths
-Get-MSDSMSupportedHW
-Get-MPIOAvailableHW
-
-# MPIO disk paths
-Get-Disk | Get-MpioDisk | Select-Object -ExpandProperty MpioDeviceAttributes
-```
-
-## Path Policies
-
-| Policy | Behaviour | Best for |
-|---|---|---|
-| **Round Robin** | Distributes I/O across all active paths | Active-active arrays (Pure, VPLEX) |
-| **Fixed / Most Recently Used** | Sticks to preferred path; failover on failure | Active-passive arrays |
-| **Least Queue Depth** | Sends I/O to path with fewest outstanding requests | High-latency mixed workloads |
-
-## Common Path Issues
-
-| Symptom | Cause | Check |
-|---|---|---|
-| Single path only | Dual-fabric not configured / zone missing on Fabric B | Verify zoning on both fabrics |
-| All paths dead | HBA failure, fabric outage, or storage port down | Check HBA link, `portshow`, storage port state |
-| Path flapping | SFP degraded or loose cable | `porterrshow` — look for high CRC or signal loss |
-| Paths shown but I/O failing | LUN not mapped in storage host group | Verify LUN masking on array |
-| Uneven I/O across paths | Round-robin not configured, using fixed policy | Set multipath policy to round-robin |
-
-## Re-scanning for New Paths
-
-```bash
-# Linux — rescan HBAs
-echo "- - -" > /sys/class/scsi_host/host0/scan
-echo "- - -" > /sys/class/scsi_host/host1/scan
-multipath -r
-
-# ESXi — rescan all HBAs
-esxcli storage core adapter rescan --all
-
 # Windows
-Update-StorageProviderCache -DiscoveryLevel Full
+Update-HostStorageCache
 ```
+
+`rescan-scsi-bus.sh` is in the package `sg3_utils`. Don't use its options for **removing** disks during normal work.
+
+---
+
+## Remove a disk safely
+
+1. Stop the application, unmount the file system, and remove it from the volume group or datastore.
+2. Take it away from the **server** first. On ESXi, use **Unmount** and **Detach**. On Linux, remove the multipath device and then each path, as described in the storage guide of your distribution (*Removing storage devices* at Red Hat).
+3. Only then remove it on the storage system.
+
+The other way round, the server keeps asking for a disk that's gone. ESXi hosts can become very slow then.
+
+---
+
+## Common problems
+
+| Problem | Cause |
+|---|---|
+| Half of the paths are missing | One fabric: zone, cable, or HBA port |
+| Paths come and go | Bad optic or cable. Look at the [counters](../troubleshooting/index.md#read-the-counters) |
+| All paths are dead | The storage was removed, or both fabrics were changed at once |
+| Paths fine, but no disk | The volume isn't assigned to the server |
+| Two disks instead of one | Multipathing is off, or doesn't know the storage. **Don't write to them** |
+
+---
+
+## Sources
+
+- Red Hat: [configuring device mapper multipath](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_device_mapper_multipath/index)
+- Microsoft: [MPIO troubleshooting](https://learn.microsoft.com/troubleshoot/windows-server/backup-and-storage/windows-server-mpio-troubleshooting)
+
+## See also
+
+- [Zoning](../zoning/index.md)
+- [iSCSI Multipathing](../../iscsi/multipathing/index.md)

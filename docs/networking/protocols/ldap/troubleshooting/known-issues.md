@@ -4,66 +4,72 @@ tags:
   - ldap
   - networking
   - known-issues
-description: "Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues."
+description: "Common LDAP problems with cause and solution: certificates, signing after an upgrade, locked service accounts, missing users and slow sign-ins."
 ---
-# LDAP / LDAPS — Known Issues and Error Codes
+# LDAP — Known Issues
 
 <div class="kb-summary">
-Catalog of known LDAP and LDAPS issues covering bind failures, certificate errors, and search result issues.
+Common LDAP problems, each with its cause and solution. For an unknown cause, start with [LDAP Troubleshooting](index.md).
 
-*Applies to: Microsoft Active Directory LDAP, OpenLDAP 2.6.x*
+*Applies to: Active Directory · OpenLDAP · Linux clients*
 </div>
-![LDAP / LDAPS — Known Issues and Error Codes](../../../../assets/networking-protocols-ldap-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-connectivity: "Connectivity" {shape: rectangle}
-search_issues: "Search Issues" {shape: rectangle}
-ldaps_certificate: "LDAPS Certificate" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+w: "What changed?"
+c: "Certificate renewed\nor expired"
+u: "Domain controller\nupgraded or replaced"
+p: "Password of the\nservice account"
+o: "Users or groups\nmoved to another OU"
 
-symptom -> connectivity: investigate
-symptom -> search_issues: investigate
-symptom -> ldaps_certificate: investigate
-connectivity -> resolution
-search_issues -> resolution
-ldaps_certificate -> resolution
+w -> c
+w -> u
+w -> p
+w -> o
 ```
 
 ## Before you begin
 
-- Test LDAP with: `ldapsearch -H ldap://<dc>:389 -x -D "user@domain.com" -W -b "dc=domain,dc=com" "(sAMAccountName=testuser)"`
-- LDAPS (636) requires the LDAP client to trust the DC's certificate.
-- Most LDAP failures are port (389/636), certificate trust, or bind credential issues.
+- Ask what changed. Most LDAP failures start on the day of a change.
+- Test on the application server itself, not on your own computer.
 
-## Connectivity
+---
 
-| Error Code | Description | Cause | Fix |
-|---|---|---|---|
-| `LDAP error 49` | Invalid credentials | Wrong bind DN or password | Verify bind DN format: `cn=user,dc=domain,dc=com` or `user@domain.com` |
-| `LDAP error 81: Can't contact LDAP server` | Network unreachable | TCP 389 or 636 blocked | Verify port open: `nc -zv <dc> 389` |
-| `Connect error: TLS handshake failure` | LDAPS cert not trusted | DC certificate not in client trust store | Add DC CA cert to client trust store; test: `openssl s_client -connect <dc>:636` |
+## Sign-in
 
-## Search Issues
-
-| Error / Symptom | Cause | Workaround / Fix |
+| Problem | Cause | Solution |
 |---|---|---|
-| Search returns no results despite user existing | BaseDN wrong or filter incorrect | Verify BaseDN covers user's OU; test with `(objectClass=*)` filter first |
-| `Size limit exceeded` — only 1000 results | AD default page size limit | Use paged results (`--paged-results` in ldapsearch); or request all results with VLV |
-| LDAP attribute missing in response | Attribute not in default return set | Explicitly request attribute in search: `ldapsearch ... sAMAccountName mail memberOf` |
+| Everyone is refused since today | Password of the service account changed or expired | Set the new one in **all** applications that use this account |
+| The service account is locked again and again | Another application still has the old password | Event 4740 names the computer |
+| Fails since the change to Windows Server 2025 | Signing is required there | Change the application to 636 or Kerberos |
+| Works with an empty password | The application accepts an anonymous bind | Report it to the vendor as a security problem, and block access until it's fixed |
 
-## LDAPS Certificate
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Certificate
+
+| Problem | Cause | Solution |
 |---|---|---|
-| LDAPS working then breaks after DC cert renewal | New DC cert from different CA; client trust not updated | Re-export CA cert and update client trust stores | N/A |
-| `certificate has expired` error | DC LDAPS certificate expired | Renew certificate on DC via ADCS; issue from internal CA | N/A |
+| Fails after the renewal | The new certificate comes from another CA | Import that CA on the clients |
+| Some applications still get the old certificate | Several certificates fit, or a connection is still open | Look at it with `openssl`, remove old ones, and restart the application |
+| "Hostname mismatch" | The settings contain an IP address or an alias | Use the full name, or add the alias to the certificate |
+| Fails on one domain controller only | It has no certificate | Check the enrollment on that one |
+
+---
+
+## Search
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Exactly 1,000 results | Limit for one request | [Use pages](../queries/index.md#large-results) |
+| A user isn't found any more | Moved to an OU outside the base DN | Use a higher base DN, or a second one |
+| A user has too few groups | `memberOf` doesn't show nested groups | [Other filter](../queries/index.md#groups-what-memberof-leaves-out) |
+| `(enabled=TRUE)` finds nothing | This attribute doesn't exist | [Use `userAccountControl`](../queries/index.md#filters) |
+| Sign-in takes 30 seconds or more | The first server in the list is down, or referrals are followed | Shorten the timeout, correct the list, turn referrals off |
+| Linux shows old groups | SSSD cache | `sudo sss_cache -E`, then sign in again |
 
 ## See also
 
+- [LDAP Troubleshooting](index.md)
+- [Queries](../queries/index.md)

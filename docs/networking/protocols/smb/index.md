@@ -1,119 +1,91 @@
 ---
+title: SMB
 tags:
   - networking
-description: "Server Message Block (SMB) is a network file sharing protocol running over TCP port 445, used for file shares, printer sharing, and inter-process..."
+description: "SMB explained: Windows file shares, versions, signing and encryption, share and NTFS rights, and the first commands for Windows and Linux."
 ---
+
 # SMB
 
 <div class="kb-summary">
-Server Message Block (SMB) is a network file sharing protocol running over TCP port 445, used for file shares, printer sharing, and inter-process communication in Windows environments and increasingly in mixed Linux/macOS fleets via Samba. The critical operational concerns are version enforcement (SMB1 must be disabled; SMB3 is required for encryption and signing), the interaction between share permissions and NTFS permissions (most restrictive wins), and diagnosing authentication and session failures in domain environments.
+SMB is the protocol for Windows file shares. It needs only TCP port 445. Turn version 1 off everywhere, and require signing.
+
+*Applies to: Windows Server 2019 to 2025 · Windows 10 and 11 · Linux with Samba or cifs-utils*
 </div>
 
-<div class="kb-grid kb-grid-5">
+```d2
+shape: sequence_diagram
 
-<a class="kb-card" href="shares/">
-  <strong>Shares</strong>
-  <span>Creating and managing SMB shares, UNC paths, DFS namespaces, and share-level access control.</span>
-</a>
+c: "Client"
+s: "File server (TCP 445)"
+d: "Domain controller"
 
-<a class="kb-card" href="permissions/">
-  <strong>Permissions</strong>
-  <span>Share permissions vs NTFS permissions, most-restrictive-wins rule, and effective access evaluation.</span>
-</a>
-
-<a class="kb-card" href="sessions/">
-  <strong>Sessions</strong>
-  <span>Active session inspection, disconnected sessions, SMB signing, multichannel, and session limits.</span>
-</a>
-
-<a class="kb-card" href="ntfs/">
-  <strong>NTFS</strong>
-  <span>NTFS ACL inheritance, explicit vs inherited permissions, ownership, and icacls / Get-Acl management.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Access denied errors, credential caching issues, SMB dialect negotiation failures, and event log analysis.</span>
-</a>
-
-</div>
-
-## Quick Reference
-
-| Version | Status | Key features |
-|---|---|---|
-| SMB 1.0 | Disabled — remove it | No encryption, no signing by default; EternalBlue vulnerable |
-| SMB 2.0 | Acceptable (Windows Vista+) | Pipelining, larger MTU, durable handles |
-| SMB 2.1 | Acceptable (Windows 7+) | Opportunistic locking improvements |
-| SMB 3.0 | Recommended (Windows 8+) | End-to-end encryption, SMB Multichannel |
-| SMB 3.1.1 | Preferred (Windows 10+) | Pre-auth integrity check, AES-128-GCM encryption |
-
-**Permission interaction (most restrictive wins):**
-
-| Share permission | NTFS permission | Effective access |
-|---|---|---|
-| Full Control | Read | Read |
-| Read | Full Control | Read |
-| Full Control | Full Control | Full Control |
-| Change | Modify | Modify |
-| No access (Deny) | Full Control | No access |
-
-**Key ports:**
-
-| Port | Protocol | Purpose |
-|---|---|---|
-| 445/tcp | SMB direct | Primary — all modern SMB traffic |
-| 139/tcp | NetBIOS session | Legacy only (SMB over NetBIOS) |
-| 137–138/udp | NetBIOS | Name resolution — legacy |
-
-## Common Commands / Config
-
-```bash
-# Windows: Test connectivity to SMB port (PowerShell)
-Test-NetConnection -ComputerName <server> -Port 445
-
-# Windows: Map a network drive
-net use Z: \\<server>\<share> /user:<domain>\<username>
-# Persistent:
-net use Z: \\<server>\<share> /persistent:yes
-
-# Windows: Disconnect a mapped drive
-net use Z: /delete
-
-# Windows: List all SMB shares on a server (PowerShell)
-Get-SmbShare -CimSession <server>
-
-# Windows: Create a new SMB share (PowerShell)
-New-SmbShare -Name "Data" -Path "D:\Data" `
-  -FullAccess "DOMAIN\Admins" -ReadAccess "DOMAIN\Users"
-
-# Windows: Show active SMB sessions on a server
-Get-SmbSession -CimSession <server>
-
-# Windows: Check SMB signing and encryption settings
-Get-SmbServerConfiguration | Select RequireSecuritySignature, EncryptData
-
-# Windows: Enforce SMB signing (server-side)
-Set-SmbServerConfiguration -RequireSecuritySignature $true
-
-# Windows: Check which SMB versions are enabled
-Get-SmbServerConfiguration | Select EnableSMB1Protocol, EnableSMB2Protocol
-
-# Linux (smbclient): List shares on a remote server
-smbclient -L //<server> -U <username>
-
-# Linux: Mount an SMB share
-mount -t cifs //<server>/<share> /mnt/smb \
-  -o username=<user>,password=<pass>,vers=3.0,domain=<domain>
+c -> s: "Which versions can you do?"
+s -> c: "3.1.1, signing required"
+c -> d: "Ticket for this server, please"
+d -> c: "Kerberos ticket"
+c -> s: "Sign in with the ticket"
+c -> s: "Open the share"
+s -> c: "Share rights, then NTFS rights"
 ```
 
-## Troubleshooting
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="shares/"><strong>Shares</strong><span>Create, hide, encrypt, and use DFS paths.</span></a>
+<a class="kb-card" href="permissions/"><strong>Share permissions</strong><span>The first of two checks.</span></a>
+<a class="kb-card" href="ntfs/"><strong>NTFS permissions</strong><span>The second check, inheritance and icacls.</span></a>
+<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Who is connected, open files, signing.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>No access, wrong password, slow copies.</span></a>
+</div>
 
-| Symptom | Check | Action |
+## Versions
+
+| Version | Since | Judgement |
 |---|---|---|
-| `Access Denied` accessing share | Share vs NTFS permissions; credential context | Verify share permission grants access; check NTFS ACL with `icacls`; confirm user is in correct group; test with `Get-SmbShareAccess` |
-| SMB1 negotiated instead of SMB3 | Old client or forced dialect | Disable SMB1: `Set-SmbServerConfiguration -EnableSMB1Protocol $false`; update legacy clients |
-| `The network path was not found` | Port 445 blocked; server not reachable | Test with `Test-NetConnection <server> -Port 445`; check firewall rules; verify server name resolves |
-| Credential prompt loop | Cached credentials conflict | Clear with `net use * /delete`; check Windows Credential Manager; verify domain trust |
-| Slow file copy over SMB | SMB Multichannel not active; MTU issues | Verify with `Get-SmbMultichannelConnection`; ensure NICs support RSS; check MTU consistency |
-| `The specified network name is no longer available` | Session timeout; disconnected session | Increase `AutoDisconnectTimeout`; check server event log (Event ID 3033, 3034) |
+| 1.0 | Before Vista | **Turn it off.** Unsafe, and used by ransomware |
+| 2.0.2, 2.1 | Vista, Windows 7 | Works, but without encryption |
+| 3.0, 3.0.2 | Windows 8, Server 2012 | Encryption, several network paths at once |
+| 3.1.1 | Windows 10, Server 2016 | Use this one. Protected against downgrades |
+
+Client and server agree on the newest version that both know.
+
+## What changed in Windows Server 2025 and Windows 11 24H2
+
+- Windows 11 24H2 (Pro, Enterprise, Education) requires signing in both directions. Windows Server 2025 requires it for **outgoing** connections.
+- So old storage devices without signing, and shares without a password (guest), can't be reached any more. Turn on signing on that device instead of turning it off on Windows.
+
+## Ports
+
+| Port | For |
+|---|---|
+| TCP 445 | All SMB traffic today |
+| UDP 443 | SMB over QUIC, if you've set it up |
+| TCP 139, UDP 137 and 138 | Only for very old systems. Keep them closed |
+
+!!! danger "Never open port 445 to the internet"
+    Use a VPN or SMB over QUIC. An open 445 is attacked within minutes.
+
+## First commands
+
+```powershell
+# Client
+Test-NetConnection fs01.corp.example.com -Port 445
+Get-SmbConnection | Select-Object ServerName, ShareName, UserName, Dialect, Signed, Encrypted
+
+# Server
+Get-SmbShare
+Get-SmbSession
+```
+
+```bash
+# Linux
+smbclient -L //fs01.corp.example.com -U jsmith
+sudo mount -t cifs //fs01.corp.example.com/projects /mnt/projects -o credentials=/root/.smb-projects,uid=1001,gid=1001
+```
+
+The credentials file has the lines `username=`, `password=` and `domain=`, and only root may read it (`chmod 600`). Don't put a password in the command or in `/etc/fstab`.
+
+## Sources
+
+- [Microsoft: SMB features](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-feature-descriptions)
+- [Microsoft: SMB security hardening](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security-hardening)
+- [Microsoft: Control SMB signing](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing)

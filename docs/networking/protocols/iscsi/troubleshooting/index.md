@@ -4,144 +4,135 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more..."
+description: "Find iSCSI problems step by step: network, port, discovery, login, LUN access and multipathing, with a jumbo frame test for each system."
 ---
 # iSCSI Troubleshooting
 
 <div class="kb-summary">
-iSCSI Troubleshooting reference covering Diagnostic Flow, Quick Diagnostics, Common Issues Reference, MTU Troubleshooting, Log Locations and 1 more sections.
+Start with the network and work up to the disk. If other paths still work, you have time, so change only one thing at a time.
+
+*Applies to: Linux with open-iscsi · Windows Server · VMware ESXi*
 </div>
 
-        TRIAGE: HOST CANNOT SEE iSCSI LUN
+## Before you begin
+
+- **Is data at risk?** Check whether the disk still has a working path. If yes, leave that one alone.
+- **Collect:** IQN, addresses on both sides, the exact error, and the time.
+- **Don't log out or restart** to "try something". You could lose the last path and the logs.
+
+---
+
+## Find the step
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-quick_diagnostics: "Quick Diagnostics" {shape: rectangle}
-common_issues_reference: "Common Issues Reference" {shape: rectangle}
-mtu_troubleshooting: "MTU Troubleshooting" {shape: rectangle}
-log_locations: "Log Locations" {shape: rectangle}
-kernel_messages_linux: "Kernel Messages (Linux)" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "Can you reach the storage\nfrom the right card?" {shape: diamond}
+a1: "Address, VLAN,\ncable, MTU"
+b: "Is port 3260 open?" {shape: diamond}
+b1: "Firewall, or service\non the storage"
+c: "Does the login work?" {shape: diamond}
+c1: "IQN not allowed,\nor CHAP"
+d: "Do you see the disk?" {shape: diamond}
+d1: "Volume not assigned,\nor no rescan"
+e: "Are all paths there?" {shape: diamond}
+e1: "Second login\nor multipathing"
+f: "Look at speed\nand counters"
 
-symptom -> diagnostic_flow: investigate
-symptom -> quick_diagnostics: investigate
-symptom -> common_issues_reference: investigate
-symptom -> mtu_troubleshooting: investigate
-symptom -> log_locations: investigate
-symptom -> kernel_messages_linux: investigate
-diagnostic_flow -> resolution
-quick_diagnostics -> resolution
-common_issues_reference -> resolution
-mtu_troubleshooting -> resolution
-log_locations -> resolution
-kernel_messages_linux -> resolution
+a -> a1: "No"
+a -> b: "Yes"
+b -> b1: "No"
+b -> c: "Yes"
+c -> c1: "No"
+c -> d: "Yes"
+d -> d1: "No"
+d -> e: "Yes"
+e -> e1: "No"
+e -> f: "Yes"
 ```
 
-## Before you begin
+```bash
+# Linux: use the address of the right card
+ping -I 10.10.1.21 10.10.1.10
+nc -zv -s 10.10.1.21 10.10.1.10 3260
+sudo iscsiadm -m discovery -t sendtargets -p 10.10.1.10
+sudo iscsiadm -m session -P 3
+sudo multipath -ll
 
-- **Access:** Network admin credentials; console or SSH to devices
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+# ESXi
+vmkping -I vmk1 10.10.1.10
+nc -z 10.10.1.10 3260
+```
+
+```powershell
+# Windows
+Test-NetConnection 10.10.1.10 -Port 3260
+Get-IscsiSession
+```
 
 ---
 
-## Diagnostic Flow
+## Test jumbo frames
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-## Quick Diagnostics
+If small requests work but large copies hang, this is the first thing to test. The options forbid splitting the packet.
 
 ```bash
-# Test TCP connectivity to target portal
-nc -zv <target-ip> 3260
-
-# Run discovery
-iscsiadm -m discovery -t sendtargets -p <target-ip>:3260
-
-# List active sessions
-iscsiadm -m session
-
-# Detailed session + path info
-iscsiadm -m session -P 3
-
-# Session statistics (errors, retries)
-iscsiadm -m session -s
-
-# Multipath device state
-multipath -ll
-
-# Rescan for new devices
-iscsiadm -m node --rescan
-echo "- - -" > /sys/class/scsi_host/host*/scan
-multipath -r
+ping -M do -s 8972 -I 10.10.1.21 10.10.1.10      # Linux
+vmkping -I vmk1 -d -s 8972 10.10.1.10            # ESXi
 ```
 
-## Common Issues Reference
+```cmd
+rem Windows
+ping -f -l 8972 -S 10.10.1.21 10.10.1.10
+```
 
-| Symptom | Probable cause | Resolution |
+8972 bytes plus 28 bytes of headers are 9000. If this fails but `-s 1472` works, one device on the way doesn't have jumbo frames. Correct it, or set **all** devices to 1500.
+
+---
+
+## Errors on Linux
+
+| Message | Meaning | Do this |
 |---|---|---|
-| `iscsiadm: No portals found` | Target IP wrong or portal down | Verify target IP; test with `nc -zv <ip> 3260` |
-| `Login I/O error, rx -1, errno 111` | Connection refused — service not running or wrong port | Check target service; confirm port 3260 |
-| CHAP auth failure | Username/password mismatch | Compare credentials on initiator (`iscsid.conf`) and array |
-| Session established, no disks | IQN not in host group | Add initiator IQN to array host/initiator group |
-| Disk appears but no multipath | One path only, multipath not configured | Verify second NIC has session; check multipathd |
-| Intermittent I/O errors / session drops | MTU mismatch (jumbo frames) | Verify MTU 9000 end-to-end or reduce to 1500 consistently |
-| Session drop during array maintenance | `replacement_timeout` exceeded | Extend timeout in `iscsid.conf` or coordinate maintenance window |
-| Performance poor on iSCSI | Sharing NIC with management | Dedicate NICs to iSCSI; enable flow control |
+| `No portals found` | Discovery got no answer | Address, port, service |
+| `errno 111` or `Connection refused` | Nothing listens there | Wrong address, or the service is off |
+| `errno 113` or `No route to host` | Network or firewall | Check VLAN, address and firewall |
+| `login failed due to authorization failure` | CHAP or IQN is wrong | Compare both sides |
+| `No records found` | This target isn't known yet | Run the discovery first |
+| `session recovery timed out` | The path was gone longer than the timeout | Find the network problem |
 
-## MTU Troubleshooting
+---
 
-```bash
-# Test jumbo frame path (9000 byte MTU)
-ping -M do -s 8972 <target-ip>   # 8972 + 28 byte header = 9000
+## Logs
 
-# Check NIC MTU
-ip link show <ethX>
-ethtool <ethX> | grep -i mtu
-
-# Set MTU
-ip link set <ethX> mtu 9000
-```
-
-## Log Locations
-
-| Platform | Where to look |
+| System | Where |
 |---|---|
-| Linux | `journalctl -k | grep -i iscsi` / `/var/log/messages` |
-| Windows | Event Viewer → System → iScsiPrt source |
-| ESXi | `vmkwarning.log` / `vmkernel.log` in `/var/log/` |
+| Linux | `journalctl -u iscsid -u multipathd`, `journalctl -k` |
+| Windows | System log, sources `iScsiPrt` and `mpio` |
+| ESXi | `/var/log/vmkernel.log`, `/var/log/vobd.log` |
 
-## Kernel Messages (Linux)
+---
 
-```bash
-# iSCSI kernel events
-dmesg | grep -i iscsi
+## Slow storage
 
-# Session recovery events
-journalctl -k | grep -i "session recovery"
-
-# SCSI device attach
-dmesg | grep -i "Attached scsi"
-```
+1. Compare the response time on the storage and on the server. If only the server is slow, it's the network.
+2. Look for errors and drops: `ethtool -S <card>` and the counters on the switch.
+3. Check that both paths carry data, and that no other traffic uses the network.
+4. Follow the vendor's advice for flow control. Settings that differ between card and switch cause drops.
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- [ ] Sessions exist from both cards, and all paths are active
+- [ ] The jumbo frame test works on every path, if you use them
+- [ ] The connection comes back after a restart
+- [ ] No new errors in the log for an hour
+
+---
 
 ## See also
 
-- [Initiators](../initiators/)
-- [Multipathing](../multipathing/)
-- [Sessions](../sessions/)
-- [Targets](../targets/)
-- [iSCSI — Overview](../)
+- [Known Issues](known-issues.md)
+- [Sessions](../sessions/index.md)
+- [Multipathing](../multipathing/index.md)

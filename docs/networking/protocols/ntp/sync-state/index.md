@@ -1,124 +1,123 @@
 ---
 tags:
   - networking
-description: "NTP Sync State reference covering Reading chronyc tracking (Linux), Reading timedatectl (Linux — systemd-timesyncd), Windows — w32tm, Network Devices..."
+description: "Read the NTP state correctly: chronyc tracking and sources, timedatectl, w32tm and Cisco output, and what each state means."
 ---
 # NTP Sync State
 
 <div class="kb-summary">
-NTP Sync State reference covering Reading `chronyc tracking` (Linux), Reading `timedatectl` (Linux — systemd-timesyncd), Windows — w32tm, Network Devices, States and Meanings and 1 more sections.
-</div>
+Two questions decide: is there a selected source, and how large is the offset? Everything else helps you find the reason.
 
-The sync state tells you whether a system's clock is actively tracking an NTP source and how closely. A drifting or unsynchronised clock causes authentication failures, log correlation errors, and Kerberos breakage.
+*Applies to: Linux with chrony or systemd-timesyncd · Windows · network devices*
+</div>
 
 ```d2
 direction: down
 
-reading_chronyc_tracking_linux: "Reading `chronyc tracking` (Linux)" {shape: rectangle}
-reading_timedatectl_linux_systemdtim: "Reading `timedatectl` (Linux — systemd-timesyncd)" {shape: rectangle}
-windows_w32tm: "Windows — w32tm" {shape: rectangle}
-network_devices: "Network Devices" {shape: rectangle}
-states_and_meanings: "States and Meanings" {shape: rectangle}
-force_immediate_sync: "Force Immediate Sync" {shape: rectangle}
+r: "Is there a selected\nsource?" {shape: diamond}
+n: "Do sources answer?\n(Reach above 0)" {shape: diamond}
+f: "Firewall, name\nor server down"
+u: "Sources disagree, or\naren't synchronized themselves"
+o: "Is the offset small?" {shape: diamond}
+c: "Being corrected,\nor the clock runs badly"
+ok: "Healthy"
 
-reading_chronyc_tracking_linux -> reading_timedatectl_linux_systemdtim: uses
-reading_timedatectl_linux_systemdtim -> windows_w32tm: uses
-windows_w32tm -> network_devices: uses
-network_devices -> states_and_meanings: uses
-states_and_meanings -> force_immediate_sync: uses
+r -> n: "No"
+n -> f: "No"
+n -> u: "Yes"
+r -> o: "Yes"
+o -> c: "No"
+o -> ok: "Yes"
 ```
 
-## Reading `chronyc tracking` (Linux)
+## Linux: chrony
 
 ```bash
 chronyc tracking
 ```
 
-```text
-Reference ID    : C0A80001 (ntp1.example.com)
-Stratum         : 3
-Ref time (UTC)  : Sun May 10 00:00:00 2026
-System time     : 0.000123456 seconds fast of NTP time
-Last offset     : +0.000001234 seconds
-RMS offset      : 0.000005678 seconds
-Frequency       : 12.345 ppm fast
-Residual freq   : +0.001 ppm
-Skew            : 0.123 ppm
-Root delay      : 0.001234567 seconds
-Root dispersion : 0.000567890 seconds
-Update interval : 64.4 seconds
-Leap status     : Normal
-```
-
-| Field | Healthy value | Investigate if |
+| Line | Healthy | Meaning |
 |---|---|---|
-| Reference ID | Shows server name/IP | `(0.0.0.0)` — not synced |
-| Stratum | 2–4 | > 10 or `unsynchronised` |
-| System time | < 100ms | > 1 second |
-| Last offset | < 10ms | > 500ms |
-| Leap status | `Normal` | `Not synchronised` |
-
-## Reading `timedatectl` (Linux — systemd-timesyncd)
+| `Reference ID` | Name or address of a source | `00000000` or `7F7F0101` means no source, or its own clock |
+| `Stratum` | 2 to 5 | Steps from the reference clock |
+| `System time` | Far below 0.1 seconds | The offset that's still being corrected |
+| `Leap status` | `Normal` | `Not synchronised` means no usable source |
 
 ```bash
-timedatectl status
+chronyc sources -v
 ```
 
-```text
-               Local time: Sun 2026-05-10 00:00:00 UTC
-           Universal time: Sun 2026-05-10 00:00:00 UTC
-                 RTC time: Sun 2026-05-10 00:00:00
-                Time zone: UTC (UTC, +0000)
-System clock synchronized: yes        ← key field
-              NTP service: active
-          RTC in local TZ: no
+The first character is the type (`^` is a server). The second is the state:
+
+| State | Meaning |
+|---|---|
+| `*` | Selected, the best one now |
+| `+` | Good, and used together with it |
+| `-` | Good, but not used at the moment. That's normal |
+| `?` | Not usable: no answer, not synchronized itself, or too few answers so far |
+| `x` | Its time doesn't fit the others |
+| `~` | Its time varies too much |
+
+**Reach** shows the last eight requests. `377` means that all eight were answered, and `0` means none. In the first minutes after a start, it's lower. `chronyc selectdata` explains why a source isn't selected.
+
+## Linux: systemd-timesyncd
+
+```bash
+timedatectl
+timedatectl show-timesync --property=ServerName --property=NTPMessage
 ```
 
-## Windows — w32tm
+Look for `System clock synchronized: yes`. This service only follows **one** source and doesn't compare. That's enough for a small VM, but use chrony on servers.
+
+## Windows
 
 ```powershell
-# Check sync status
-w32tm /query /status
-
-# Resync immediately
-w32tm /resync /force
-
-# Show peer list
+w32tm /query /status /verbose
+w32tm /query /source
 w32tm /query /peers
 ```
 
-## Network Devices
+| `Source` shows | Meaning |
+|---|---|
+| Name of a domain controller | Right for a domain member |
+| Name of a time server | Right for the PDC emulator |
+| `Local CMOS Clock` or `Free-running System Clock` | No source. The clock runs on its own |
+| `VM IC Time Synchronization Provider` | Time from the Hyper-V host. Wrong for the PDC emulator |
 
-```bash
-# Cisco IOS
-show ntp status
-show ntp associations
+Compare it with another server, without changing anything:
 
-# Arista EOS
-show ntp status
-show ntp associations
-
-# Expected: system clock is synced to <ntp-server>, stratum 3
+```powershell
+w32tm /stripchart /computer:dc01.corp.example.com /samples:5 /dataonly
+w32tm /monitor
 ```
 
-## States and Meanings
+`/monitor` compares all domain controllers.
 
-| State | Meaning | Action |
-|---|---|---|
-| `synchronized` | Clock is tracking NTP source | None — healthy |
-| `unsynchronised` | No usable source found | Check sources, firewall (UDP 123), server reachability |
-| `stepping` | Large offset corrected by step | Normal after first sync; investigate if recurring |
-| `Not synchronised` (w32tm) | Windows has no valid peer | Check w32tm config and network |
+## Network devices
 
-## Force Immediate Sync
+```text
+show ntp status            ! "Clock is synchronized, stratum 3"
+show ntp associations      ! * marks the selected source
+```
+
+## Correct it now
+
+Only if a jump does no harm on this system:
 
 ```bash
-# chronyd — step clock immediately
-chronyc makestep
-
-# systemd-timesyncd
-systemctl restart systemd-timesyncd
-
-# ntpd
-ntpdate -u <ntp-server>
+sudo chronyc makestep
 ```
+
+```powershell
+w32tm /resync /rediscover
+```
+
+## Sources
+
+- [chronyc(1)](https://chrony-project.org/doc/latest/chronyc.html)
+- [Microsoft: Windows Time service tools](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+
+## See also
+
+- [Sources](../sources/index.md)
+- [Validation](../validation/index.md)

@@ -1,125 +1,112 @@
 ---
 tags:
   - networking
-description: "SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share..."
+description: "SMB share permissions explained: how they work together with NTFS rights, a simple group model, and how to view and change them."
 ---
 # SMB Share Permissions
 
 <div class="kb-summary">
-SMB Share Permissions reference covering Overview, Viewing and Setting Share Permissions, Creating Shares with net share, Combining NTFS and Share Permissions, PowerShell Share Creation and 1 more sections.
+Over the network, Windows checks two lists: the share and the folder (NTFS). A user can only do what **both** allow. On the server itself, only NTFS counts.
+
+*Applies to: Windows Server 2019 to 2025*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-viewing_and_setting_share_permission: "Viewing and Setting Share Permissions" {shape: rectangle}
-creating_shares_with_net_share: "Creating Shares with net share" {shape: rectangle}
-combining_ntfs_and_share_permissions: "Combining NTFS and Share Permissions" {shape: rectangle}
-powershell_share_creation: "PowerShell Share Creation" {shape: rectangle}
-auditing_share_permission_changes: "Auditing Share Permission Changes" {shape: rectangle}
+u: "User over\nthe network"
+s: "Share rights\nallow it?" {shape: diamond}
+n: "NTFS rights\nallow it?" {shape: diamond}
+ok: "Access"
+no: "Access is denied"
 
-viewing_and_setting_share_permission -> creating_shares_with_net_share: uses
-creating_shares_with_net_share -> combining_ntfs_and_share_permissions: uses
-combining_ntfs_and_share_permissions -> powershell_share_creation: uses
-powershell_share_creation -> auditing_share_permission_changes: uses
+u -> s
+s -> n: "Yes"
+s -> no: "No"
+n -> ok: "Yes"
+n -> no: "No"
 ```
 
-## Overview
+## How the result comes about
 
-Share permissions are the first access gate for network clients connecting to an SMB share. They apply only to network access — local access bypasses them entirely. In practice, share permissions are often set to **Everyone: Full Control** and NTFS permissions handle actual access control. Effective permission for a network user is the most restrictive result of both layers combined.
+1. **In each list**, all groups of the user are added up. Read from one group and Change from another make Change.
+2. A **Deny** entry wins over an Allow in the same list.
+3. **Between the two lists**, the smaller result counts.
 
-| Share Permission | Allows |
+| Share | NTFS | Result over the network |
+|---|---|---|
+| Full Control | Read | Read |
+| Read | Modify | Read |
+| Change | Modify | Modify |
+| Change | Full Control | Modify. The user can't change rights |
+| No entry | Full Control | No access |
+
+## Levels
+
+| Level | Allows |
 |---|---|
-| Full Control | Read, write, delete, change share-level permissions |
-| Change | Read, write, delete files and subfolders |
-| Read | View file names, read data, run programs |
+| Read | View and open |
+| Change | Also create, change and delete |
+| Full | Also change rights, if NTFS allows it too |
 
-## Viewing and Setting Share Permissions
+## Recommendation
 
-```powershell
-# List all shares and their paths
-Get-SmbShare | Select-Object Name, Path, Description
+Control access with NTFS, and keep the share simple:
 
-# View share permissions for a specific share
-Get-SmbShareAccess -Name "Finance"
+- **Share:** `Authenticated Users` with **Change**, or the groups of this share. Administrators get Full.
+- **NTFS:** the exact rights, only for groups.
+- Not `Everyone` with Full Control. Then users with NTFS Full Control over their own files can change rights over the network.
+- Avoid Deny. It's hard to find later.
 
-# Grant Read access to a group
-Grant-SmbShareAccess -Name "Finance" -AccountName "DOMAIN\Finance_Users" -AccessRight Read -Force
+### Groups
 
-# Grant Full Control to admins
-Grant-SmbShareAccess -Name "Finance" -AccountName "DOMAIN\Domain Admins" -AccessRight Full -Force
+| Group | Contains | Example |
+|---|---|---|
+| Role | People | `Finance-Staff` |
+| Access | Role groups | `FS_Finance_RW` |
 
-# Revoke access for a user
-Revoke-SmbShareAccess -Name "Finance" -AccountName "DOMAIN\jsmith" -Force
-```
+The rights only name access groups. When somebody changes jobs, you only change the role group.
 
-## Creating Shares with net share
+!!! note "A new group works after the next sign-in"
+    A user's groups are written into the ticket at sign-in. After a change, the user has to sign out and in again.
 
-`net share` is the legacy but widely used command-line tool available on all Windows versions.
-
-```bash
-# Create a share with a description and permission
-net share Finance=C:\Shares\Finance /GRANT:"DOMAIN\Finance_Users,CHANGE" /REMARK:"Finance dept files"
-
-# Create a hidden share (trailing $ hides it from browse lists)
-net share Finance$=C:\Shares\Finance /GRANT:"DOMAIN\Finance_Users,FULL"
-
-# Remove a share
-net share Finance /DELETE
-
-# List all shares on the local server
-net share
-```
-
-## Combining NTFS and Share Permissions
-
-Effective access for a network user equals the intersection (most restrictive) of share and NTFS permissions.
-
-```yaml
-Effective = MIN(Share Permission, NTFS Permission)
-
-Example A:
-  Share:  Everyone = Read
-  NTFS:   DOMAIN\jsmith = Modify
-  Result: Read  (share is the bottleneck)
-
-Example B:
-  Share:  Everyone = Full Control
-  NTFS:   DOMAIN\jsmith = Read
-  Result: Read  (NTFS is the bottleneck)
-```
-
-Best practice: set share to **Everyone: Full Control**, then use NTFS permissions exclusively. This avoids confusing double-restriction calculations and simplifies troubleshooting.
-
-## PowerShell Share Creation
+## View and change
 
 ```powershell
-# Create share with granular access tiers
-New-SmbShare -Name "Finance" `
-             -Path "C:\Shares\Finance" `
-             -Description "Finance department share" `
-             -FullAccess "DOMAIN\Domain Admins" `
-             -ChangeAccess "DOMAIN\Finance_Users" `
-             -ReadAccess "DOMAIN\Finance_ReadOnly"
+Get-SmbShareAccess -Name Finance
 
-# Modify share properties after creation
-Set-SmbShare -Name "Finance" -Description "Updated Finance share" -Force
-
-# Limit concurrent connections
-Set-SmbShare -Name "Finance" -ConcurrentUserLimit 50 -Force
+Grant-SmbShareAccess  -Name Finance -AccountName "CORP\FS_Finance_RW" -AccessRight Change
+Revoke-SmbShareAccess -Name Finance -AccountName "Everyone"
+Get-SmbShareAccess -Name Finance
 ```
 
-## Auditing Share Permission Changes
+`Revoke` removes Allow entries. A Deny entry is removed with `Unblock-SmbShareAccess`.
+
+## Find shares that are too open
 
 ```powershell
-# Export all share permissions to CSV for documentation
-Get-SmbShare | ForEach-Object {
-    $share = $_
-    Get-SmbShareAccess -Name $share.Name |
-        Select-Object @{n='Share';e={$share.Name}}, AccountName, AccessControlType, AccessRight
-} | Export-Csv -Path "C:\Audit\SharePermissions_$(Get-Date -f yyyyMMdd).csv" -NoTypeInformation
-
-# Review share access events (Event ID 5140 = share accessed)
-Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5140} -MaxEvents 50 |
-    Select-Object TimeCreated, Message
+Get-SmbShare -Special $false | ForEach-Object { Get-SmbShareAccess -Name $_.Name } |
+  Where-Object { $_.AccountName -match 'Everyone|Domain Users|Authenticated Users' } |
+  Select-Object Name, AccountName, AccessRight
 ```
+
+A hit isn't an error by itself. Check the NTFS rights of that folder next.
+
+## Record access
+
+Event 5140 (share opened) and 5145 (each file check) are only written if the audit policy is on. 5145 creates huge logs on a file server, so only turn it on for a short time:
+
+```powershell
+auditpol /get /subcategory:"File Share","Detailed File Share"
+auditpol /set /subcategory:"File Share" /success:enable /failure:enable
+```
+
+## Sources
+
+- [Microsoft: Grant-SmbShareAccess](https://learn.microsoft.com/en-us/powershell/module/smbshare/grant-smbshareaccess)
+- [Microsoft: Event 5145](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145)
+
+## See also
+
+- [NTFS permissions](../ntfs/index.md)
+- [Shares](../shares/index.md)

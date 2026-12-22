@@ -1,122 +1,85 @@
 ---
 tags:
   - networking
-description: "Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health."
+description: "Fibre Channel explained: how a server reaches its storage through two separate fabrics, the most important terms, and read-only commands for Brocade and Cisco."
 ---
 # Fibre Channel
 
 <div class="kb-summary">
-Fibre Channel reference — WWPN/WWNN addressing, zoning, fabric login (FLOGI), multipathing, and SAN fabric health.
+Fibre Channel is a separate network for storage. Servers reach their disks through two independent fabrics, so one failure never cuts them off.
+
+*Applies to: Brocade Fabric OS 9 and later · Cisco MDS NX-OS 9 and later*
 </div>
 
-```xml
+```d2
+direction: right
 
-<div class="kb-grid kb-grid-1">
+h: "Server" {
+  a: "HBA port 1"
+  b: "HBA port 2"
+}
+fa: "Fabric A\nown switches, own zones"
+fb: "Fabric B\nown switches, own zones"
+s: "Storage" {
+  c1: "Controller 1"
+  c2: "Controller 2"
+}
 
-<a class="kb-card" href="fabric-login/">
-  <strong>Fabric Login</strong>
-  <span>Fabric Login notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="paths/">
-  <strong>Paths</strong>
-  <span>Paths notes, checks, commands, and references.</span>
-</a>
-
-<a class="kb-card" href="troubleshooting/">
-  <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostic steps, and resolution guides.</span>
-</a>
-
-<a class="kb-card" href="wwns/"><strong>WWNs</strong><span>World Wide Names — WWPN/WWNN addressing, assignment, and management.</span></a>
-<a class="kb-card" href="zoning/"><strong>Zoning</strong><span>FC fabric zoning — hard/soft zoning, zone sets, and best practices.</span></a>
-
-</div>
-
-## Key Concepts
-
-| Concept | Description |
-|---|---|
-| WWN (World Wide Name) | 64-bit unique identifier for HBAs and storage ports |
-| WWPN (Port Name) | WWN of a specific FC port |
-| WWNN (Node Name) | WWN of the HBA adapter |
-| FLOGI | Fabric Login — HBA registers with the switch |
-| FCNS (Name Server) | Switch database mapping WWPN to FC address |
-| Zone | Defines which initiators can see which targets |
-| VSAN | Virtual SAN — logical fabric isolation on Cisco MDS |
-| ISL | Inter-Switch Link — trunk between fabric switches |
-
-## FC Port Speeds
-
-| Speed | Standard |
-|---|---|
-| 8G | FC8 |
-| 16G | FC16 |
-| 32G | FC32 |
-| 64G | FC64 |
-
-## Health Checks — Cisco MDS
-
+h.a -> fa
+h.b -> fb
+fa -> s.c1
+fa -> s.c2
+fb -> s.c1
+fb -> s.c2
 ```
 
-```bash
-## Port status
-show interface fc brief
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="wwns/"><strong>WWNs</strong><span>The addresses of ports, and where to find them.</span></a>
+<a class="kb-card" href="zoning/"><strong>Zoning</strong><span>Who may talk to whom, with commands for both vendors.</span></a>
+<a class="kb-card" href="fabric-login/"><strong>Fabric Login</strong><span>What happens when a port connects.</span></a>
+<a class="kb-card" href="paths/"><strong>Paths</strong><span>Check multipathing on Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Link, login, zone, storage, server: in this order.</span></a>
+</div>
 
-## FLOGI database — confirmed logged-in devices
+## Terms
+
+| Term | Meaning |
+|---|---|
+| HBA | The Fibre Channel card in the server |
+| WWPN | The fixed address of one port. Zones use it |
+| FCID | The short address that the switch gives a port when it logs in |
+| Name server | The list of all ports in the fabric |
+| Zone | Ports that may talk to each other |
+| ISL | Link between two switches |
+| VSAN | A separate fabric inside a Cisco switch. Brocade has virtual fabrics |
+| BB credits | How many frames a port may send before the other side confirms |
+
+## Rules
+
+1. **Two fabrics that are never connected.** A mistake in one then can't reach the other.
+2. Change one fabric, check **all paths**, and only then change the other one.
+3. The slowest part decides the speed. A port usually works with the two older speeds as well, for example 64, 32 and 16 Gbit/s. Check the vendor's support list.
+
+## Read-only health check
+
+```text
+# Brocade
+switchshow          ports and their state
+fabricshow          switches in the fabric
+nsshow              ports that are logged in to this switch
+porterrshow         error counters
+cfgactvshow         active zones
+mapsdb --show       health summary
+
+! Cisco MDS
+show interface brief
 show flogi database
-
-## FC Name Server — host-to-storage mapping
 show fcns database
-
-## Active zones
+show interface counters brief
 show zoneset active
-
-## Interface error counters
-show interface fc1/1 counters errors
-
-## Port utilisation
-show interface fc1/1 counters brief
 ```
 
-```bash
-## Switch and port status
-switchshow
+## Sources
 
-## Port error counters
-porterrshow
-
-## FLOGI entries
-nsshow
-
-## Active zoning
-cfgshow | head -30
-cfgactvshow
-
-## Per-port stats
-portshow <port-number>
-```
-
-```bash
-conf t
-zone name <zone-name> vsan <vsan-id>
-  member pwwn <host-wwpn>
-  member pwwn <storage-wwpn>
-zoneset activate name <zoneset-name> vsan <vsan-id>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-```bash
-zoneadd "<zone-name>", "<wwpn>"
-cfgsave
-cfgenable "<zoneset-name>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Zone name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+- Broadcom: [Fabric OS documentation](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os.html)
+- Cisco: [MDS 9000 fabric configuration guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html)

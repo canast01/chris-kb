@@ -1,183 +1,116 @@
 ---
 tags:
   - networking
-description: "Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation."
+description: "Check TLS after a change: name, date, chain, versions and key with OpenSSL, compare key and certificate, revocation, and a short checklist."
 ---
 # TLS Validation
 
 <div class="kb-summary">
-Use these commands to verify TLS configuration on servers, check certificate validity, diagnose handshake failures, and confirm correct chain presentation.
+Check from a client, not on the server itself, and check the name too. OpenSSL doesn't compare the name unless you ask it to.
+
+*Applies to: OpenSSL 3 · curl · any TLS server*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-quick_validation_live_endpoint: "Quick Validation — Live Endpoint" {shape: rectangle}
-certificate_validity_checks: "Certificate Validity Checks" {shape: rectangle}
-chain_validation: "Chain Validation" {shape: rectangle}
-protocol_and_cipher_checks: "Protocol and Cipher Checks" {shape: rectangle}
-curl_validation: "curl Validation" {shape: rectangle}
-validating_a_certificate_file: "Validating a Certificate File" {shape: rectangle}
+n: "Name\nin the SAN?"
+d: "Date\nvalid?"
+c: "Chain\ncomplete?"
+v: "Only TLS\n1.2 and 1.3?"
+o: "Done"
 
-quick_validation_live_endpoint -> certificate_validity_checks: uses
-certificate_validity_checks -> chain_validation: uses
-chain_validation -> protocol_and_cipher_checks: uses
-protocol_and_cipher_checks -> curl_validation: uses
-curl_validation -> validating_a_certificate_file: uses
+n -> d -> c -> v -> o
 ```
 
-## Quick Validation — Live Endpoint
+## The quick check
 
 ```bash
-# Full TLS handshake details
-openssl s_client -connect <hostname>:443 -servername <hostname>
-
-# Key fields to check in output:
-# Verify return code: 0 (ok)     ← chain verified
-# Protocol: TLSv1.3              ← protocol version
-# Cipher: TLS_AES_256_GCM_SHA384 ← cipher negotiated
-# depth=2 CN=Root CA             ← chain depth (0=server, 1=intermediate, 2=root)
+H=www.example.com
+openssl s_client -connect "$H:443" -servername "$H" -verify_hostname "$H" -verify_return_error -brief </dev/null
 ```
 
-## Certificate Validity Checks
+`Verification: OK` means that the date, the chain and the name are right. With `-verify_return_error`, the connection stops at the first mistake.
+
+For an internal CA, add `-CAfile internal-root.crt`.
+
+`curl` checks the name by itself:
 
 ```bash
-# Expiry date
-openssl s_client -connect <hostname>:443 </dev/null 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# Subject and SANs (verify hostname coverage)
-openssl s_client -connect <hostname>:443 </dev/null 2>/dev/null \
-  | openssl x509 -noout -subject -ext subjectAltName
-
-# Issuer (confirm correct CA)
-openssl s_client -connect <hostname>:443 </dev/null 2>/dev/null \
-  | openssl x509 -noout -issuer
-
-# Full certificate text
-openssl s_client -connect <hostname>:443 </dev/null 2>/dev/null \
-  | openssl x509 -noout -text
+curl -sS -o /dev/null -w '%{http_code} verify=%{ssl_verify_result}\n' "https://$H/"
 ```
 
-## Chain Validation
+To test a new server before DNS points to it:
 
 ```bash
-# Show the full chain presented
-openssl s_client -connect <hostname>:443 -showcerts </dev/null 2>/dev/null \
-  | openssl x509 -noout -text | grep -E "Subject:|Issuer:"
-
-# Verify chain against a specific CA bundle
-openssl s_client -connect <hostname>:443 \
-  -CAfile /etc/ssl/certs/ca-certificates.crt \
-  -verify_return_error
-
-# Expected: Verify return code: 0 (ok)
+curl -sS -o /dev/null -w '%{http_code}\n' --resolve "$H:443:10.0.0.50" "https://$H/"
 ```
 
-## Protocol and Cipher Checks
+## All details
 
 ```bash
-# Force specific TLS version (test what the server accepts)
-openssl s_client -connect <hostname>:443 -tls1_2
-openssl s_client -connect <hostname>:443 -tls1_3
+# Names, issuer and dates
+openssl s_client -connect "$H:443" -servername "$H" </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 
-# Confirm TLS 1.0/1.1 is rejected (should fail)
-openssl s_client -connect <hostname>:443 -tls1_1
-# Expected: alert handshake failure
-
-# Enumerate all ciphers (nmap)
-nmap --script ssl-enum-ciphers -p 443 <hostname>
+# The whole chain
+openssl s_client -connect "$H:443" -servername "$H" -showcerts </dev/null 2>/dev/null | grep -E '^ *[0-9]+ s:|^ +i:'
 ```
 
-## curl Validation
+If you send the output to `openssl x509`, you only see the **first** certificate. Use the second command for the chain.
+
+Other protocols start without encryption and switch over: `-starttls smtp`, `-starttls ldap`, `-starttls imap` or `-starttls postgres`.
+
+## Do the key and certificate belong together?
 
 ```bash
-# Standard HTTPS request (uses system CA trust)
-curl -sv https://<hostname>/
-
-# Specify CA bundle (useful for internal CA)
-curl --cacert /path/to/internal-ca.pem https://<hostname>/
-
-# Show only TLS details
-curl -sv https://<hostname>/ 2>&1 | grep -E "SSL|TLS|certificate|expire|issuer"
-
-# Ignore certificate errors (testing only — never production)
-curl -k https://<hostname>/
+A=$(openssl x509 -in www.crt -noout -pubkey) && B=$(openssl pkey -in www.key -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" || echo "NO MATCH, or a file can't be read"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (51) Unable to communicate securely with peer: requested domain name does not match the server's certificate` | **Stop. Don't skip the certificate check, even for testing.** You may have reached the wrong server. Check the address, DNS and certificate with the server's owner and the security team. If the name or certificate is wrong, have its owner fix it. |
+This works for RSA and ECDSA. Older instructions with `-modulus` and `md5sum` only work for RSA.
 
-## Validating a Certificate File
+## Versions and ciphers
 
 ```bash
-# Check cert file is valid PEM
-openssl x509 -in cert.pem -noout -text
-
-# Check private key matches certificate
-A=$(openssl x509 -in cert.pem -noout -pubkey) && B=$(openssl pkey -in key.pem -pubout) \
-  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
-  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
-
-# Check CSR matches certificate
-A=$(openssl req -in request.csr -noout -pubkey) && B=$(openssl x509 -in cert.pem -noout -pubkey) \
-  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
-  || echo "NOT CONFIRMED: the CSR and certificate don't match, or a file can't be read" >&2
-
-# Verify cert against CA
-openssl verify -CAfile ca.crt -untrusted intermediate.crt cert.pem
+nmap --script ssl-enum-ciphers -p 443 "$H"
 ```
 
-## OCSP / Revocation Check
+For a complete report, use [testssl.sh](https://testssl.sh/), or [SSL Labs](https://www.ssllabs.com/ssltest/) for public servers. There, select "Do not show the results on the boards". Only scan servers that belong to you.
+
+## Has it been revoked?
+
+A CA can declare a certificate invalid before its date. There are two ways to find out:
+
+| Way | State |
+|---|---|
+| CRL: a list to download | The usual way now |
+| OCSP: a question to the CA | Optional for public CAs. Let's Encrypt turned it off in August 2025 |
 
 ```bash
-# Get OCSP URL from certificate
-openssl x509 -in cert.pem -noout -ocsp_uri
-
-# Query OCSP responder
-openssl ocsp -issuer intermediate.crt -cert cert.pem \
-  -url <ocsp-url> -resp_text
-
-# Expected: "cert.pem: good"
+openssl x509 -in www.crt -noout -ext crlDistributionPoints
+openssl x509 -in www.crt -noout -ocsp_uri         # empty: no OCSP
 ```
 
-## Comprehensive Scan — testssl.sh
+If the certificate has no OCSP address, remove `ssl_stapling` from nginx. It has no effect there and only writes warnings.
 
-```bash
-# Install
-git clone https://github.com/drwetter/testssl.sh
-cd testssl.sh
+## Checklist after a change
 
-# Full scan
-./testssl.sh <hostname>:443
+- [ ] The quick check says `Verification: OK`
+- [ ] All names that users enter are in the SAN
+- [ ] The new date is visible from **outside**
+- [ ] The intermediate is sent
+- [ ] Every server behind the load balancer has been checked, each with `--resolve`
+- [ ] Not only browsers: also one program without its own list, such as `curl`
+- [ ] TLS 1.0 and 1.1 are refused
+- [ ] The alarm for the date knows this server
 
-# Key output sections:
-# - Protocol support (TLS versions)
-# - Cipher categories (forward secrecy, AEAD, weak ciphers)
-# - Certificate (expiry, chain, SAN)
-# - Vulnerabilities (POODLE, BEAST, ROBOT, SWEET32, etc.)
-```
+## Sources
 
-## Validation Checklist
+- [openssl-s_client](https://docs.openssl.org/3.0/man1/openssl-s_client/)
+- [Let's Encrypt: End of OCSP](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life/)
 
-| Check | Command | Pass |
-|---|---|---|
-| Verify return code 0 | `openssl s_client` | `Verify return code: 0 (ok)` |
-| Protocol TLS 1.2+ | `openssl s_client` | `Protocol: TLSv1.2` or `TLSv1.3` |
-| Hostname in SAN | `openssl x509 -ext subjectAltName` | Hostname listed |
-| Cert not expired | `openssl x509 -dates` | `notAfter` in the future |
-| Chain complete | depth 0, 1, 2 in s_client | `depth=2` shows root |
-| Key matches cert | `md5sum` comparison | Both hashes identical |
-| TLS 1.0/1.1 rejected | `openssl s_client -tls1_1` | Connection fails |
+## See also
 
-## Common Errors
-
-| Error | Meaning | Fix |
-|---|---|---|
-| `certificate has expired` | Past `notAfter` | Renew and deploy certificate |
-| `certificate verify failed` | Chain untrusted | Install CA cert; check chain bundle |
-| `hostname mismatch` | CN/SAN doesn't match | Reissue cert with correct SAN |
-| `handshake failure` | No common cipher/protocol | Adjust cipher list or TLS version config |
-| `key values mismatch` | Key and cert don't match | Use the key that was generated with this cert's CSR |
+- [Chains](../chains/index.md)
+- [TLS Troubleshooting](../troubleshooting/index.md)

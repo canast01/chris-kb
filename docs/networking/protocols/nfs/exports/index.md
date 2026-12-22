@@ -1,96 +1,97 @@
 ---
 tags:
   - networking
-description: "NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more..."
+description: "NFS exports explained: the format of /etc/exports, the options that matter, the space that opens a share to everyone, and how to apply changes."
 ---
 # NFS Exports
 
 <div class="kb-summary">
-NFS Exports reference covering Overview, /etc/exports Syntax, Key Export Options, Applying Export Changes, Verifying Exports from Client Side and 1 more sections.
+The file `/etc/exports` says which folder is shared, with whom, and how. Apply a change with `exportfs -ra`. You don't have to restart the server.
+
+*Applies to: Linux NFS servers (RHEL 9 and 10, Ubuntu 22.04 and later)*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-etcexports_syntax: "/etc/exports Syntax" {shape: rectangle}
-key_export_options: "Key Export Options" {shape: rectangle}
-applying_export_changes: "Applying Export Changes" {shape: rectangle}
-verifying_exports_from_client_side: "Verifying Exports from Client Side" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+f: "/etc/exports\nand /etc/exports.d/*.exports"
+e: "exportfs -ra"
+k: "Active list\nin the kernel"
+v: "exportfs -v\nshows what is active"
+c: "Client request"
 
-etcexports_syntax -> key_export_options: uses
-key_export_options -> applying_export_changes: uses
-applying_export_changes -> verifying_exports_from_client_side: uses
-verifying_exports_from_client_side -> known_issues: uses
+f -> e -> k
+k -> v
+c -> k: "allowed?"
 ```
 
-## Overview
-
-NFS exports are defined in `/etc/exports` on Linux servers. Each line specifies a directory, the clients allowed to mount it, and a set of options controlling access, security, and behavior. Changes take effect with `exportfs -ra` — no service restart required.
-
-## /etc/exports Syntax
+## Format
 
 ```text
-/path/to/export  client_spec(options)
+# folder          client(options)            another client(options)
+/srv/projects     192.168.10.0/24(rw,sync)
+/srv/software     192.168.10.0/24(ro)        build01.example.com(rw)
 ```
+
+!!! danger "No space before the bracket"
+    `/srv/projects host1 (rw)` means something else: `host1` gets the default options, and **everyone** gets `rw`. The right form is `host1(rw)`. After each change, look for `<world>` in the output of `exportfs -v`.
+
+A client can be a name, an IP address, a network such as `192.168.10.0/24`, or a pattern such as `*.example.com`. If several entries fit, a single host wins over a network, and a network wins over a pattern.
+
+## Options
+
+| Option | Meaning | Default |
+|---|---|---|
+| `ro` / `rw` | Read only, or read and write | `ro` |
+| `sync` / `async` | Answer after, or before the data is on disk | `sync` |
+| `root_squash` / `no_root_squash` | root of the client becomes "nobody", or stays root | `root_squash` |
+| `all_squash` | Every user becomes "nobody" | off |
+| `anonuid=`, `anongid=` | Another number instead of "nobody" | 65534 |
+| `no_subtree_check` | No check whether a file is still below the shared folder | on |
+| `sec=krb5p` | Kerberos is required. See [Permissions](../permissions/index.md#kerberos) | `sec=sys` |
+| `fsid=<number>` | Fixed identity of the export | from the file system |
+
+!!! danger "async loses data"
+    With `async`, the server says "saved" before the data is on disk. After a crash, files can be lost or damaged, and the program doesn't notice. Never use it for data that you can't create again.
+
+!!! warning "no_root_squash"
+    It makes root on the client root on the share. That person can place a program there that gives root rights on the server. Only allow it for single, trusted hosts, such as a backup server.
+
+## Apply and check
 
 ```bash
-# Examples
-/data/shared     192.168.10.0/24(rw,sync,no_subtree_check)
-/data/readonly   *(ro,sync,no_root_squash)
-/home            10.0.0.0/8(rw,sync,root_squash,anonuid=65534,anongid=65534)
-/srv/nfs4        *(rw,sync,fsid=0,no_subtree_check)           # NFSv4 pseudo-root
-/srv/nfs4/data   *(rw,sync,bind=/data/shared,no_subtree_check) # NFSv4 bind mount
+sudo cp -p /etc/exports /etc/exports.bak
+sudo exportfs -ra          # read the files again
+sudo exportfs -v           # active list with ALL options
 ```
 
-## Key Export Options
+`exportfs -ra` prints an error for a line that it doesn't understand. Read its output, then compare with `exportfs -v`.
 
-| Option | Meaning |
-|--------|---------|
-| `rw` | Read-write access |
-| `ro` | Read-only access |
-| `sync` | Write to disk before replying (safer) |
-| `async` | Reply before write completes (faster, risk of data loss) |
-| `no_root_squash` | Root on client retains root privileges |
-| `root_squash` | Root on client mapped to anonymous UID (default) |
-| `all_squash` | All users mapped to anonymous UID |
-| `no_subtree_check` | Disable subtree checking (recommended for most cases) |
-| `fsid=0` | Marks the NFSv4 pseudo-root |
+To remove one export: delete the line, then run `exportfs -ra`. Clients that still use it get errors, so unmount there first.
 
-## Applying Export Changes
+## Share only what you mean to share
+
+- **Give each share its own file system.** If you share only a subfolder, a client can guess its way to other files of the same file system.
+- **A file system below a share** isn't included by itself. In version 4 it appears if you export it too. `crossmnt` on the parent includes all of them, wanted or not.
+- **Version 4 needs no special root export.** Older instructions with `fsid=0` and bind mounts aren't necessary any more. With `fsid=0`, the path on the client changes too, which is a common reason for "No such file or directory".
+
+## Example: everyone writes as one user
+
+Useful for a drop folder:
 
 ```bash
-# Reload exports without restarting NFS
-exportfs -ra
-
-# List currently active exports
-exportfs -v
-
-# Export a directory immediately (without editing /etc/exports)
-exportfs -o rw,sync,no_subtree_check 192.168.10.50:/data/tmp
-
-# Unexport a directory
-exportfs -u 192.168.10.50:/data/tmp
-
-# Restart NFS server (last resort)
-systemctl restart nfs-server
+sudo useradd --system --shell /sbin/nologin dropbox
+id dropbox                                  # for example uid=987, gid=984
+sudo chown dropbox:dropbox /srv/drop
+# /etc/exports
+# /srv/drop 192.168.10.0/24(rw,sync,all_squash,anonuid=987,anongid=984)
 ```
 
-## Verifying Exports from Client Side
+## Sources
 
-```bash
-# List exports available from a server
-showmount -e 192.168.10.10
+- [exports(5)](https://man7.org/linux/man-pages/man5/exports.5.html)
 
-# Check which clients have mounted each export
-showmount -a 192.168.10.10
+## See also
 
-# Verify NFS service is listening
-rpcinfo -p 192.168.10.10 | grep nfs
-```
-
-## Known Issues
-
-- `exportfs -ra` silently ignores malformed lines in `/etc/exports`. Check `journalctl -u nfs-server` or `exportfs -v` output to confirm an export actually loaded.
-- Overlapping export paths (e.g. exporting both `/data` and `/data/sub` to the same client with different options) can produce unexpected option inheritance. Test with `exportfs -v` and verify the options shown for each path.
-- `no_subtree_check` is recommended for directories that are entire filesystems; omitting it causes extra kernel overhead and occasional permission errors when files are opened by handle across export boundaries.
+- [Mounts](../mounts/index.md)
+- [Permissions](../permissions/index.md)
