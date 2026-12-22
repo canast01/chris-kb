@@ -3,233 +3,209 @@ tags:
   - nutanix
   - security
   - hardening
-  - cis
-description: "CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security..."
+description: "Harden a Nutanix cluster: passwords, SSH keys and lockdown, security profiles in AOS 7.6, certificates, network access, logging, and how to avoid locking yourself out."
 ---
 # Nutanix — Hardening
 
 <div class="kb-summary">
-CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security Configuration Guide alignment (CIS Nutanix benchmark).
+What to change after a cluster is built, in a safe order, and how to avoid locking yourself out.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-![Nutanix — Hardening](../../../assets/virtualization-nutanix-security-hardening.svg)
 
 ---
 
 ## Before you begin
 
-- **Access:** CVM SSH (nutanix), Prism Element admin
-- **Reference:** Nutanix Security Configuration Guide (available from Nutanix Portal — search "SCG") — aligns with STIG/CIS benchmarks
-- **Snapshot first:** Take a Prism snapshot of CVMs before making security config changes
+!!! danger "Don't lock yourself out"
+    - Check that you can reach the hosts' consoles through IPMI, iDRAC or iLO. That's your way back if SSH stops working.
+    - Keep one SSH session open while you change SSH settings, and test with a second one.
+    - Don't install agents or packages on the CVM or AHV, and don't edit their system files. Upgrades remove them, and Nutanix doesn't support them.
+    - **Never take or restore a VM snapshot of a CVM.** It isn't a way to undo a change, and it can damage the cluster.
 
----
+- Health checks must pass, and data resiliency must be **OK**.
+- Make one change at a time, on a test cluster first.
 
-## CVM Password Policy
+```d2
+direction: right
 
-```bash
-# Check current password policy (Prism Element → Settings → Security → Cluster Lockdown not for password policy)
-# Password policy is configured via ncli:
-ncli cluster get-password-complexity-policy
+a: "1. Passwords\nand management ports"
+b: "2. Directory\nand roles"
+c: "3. Certificates"
+d: "4. SSH keys\nand lockdown"
+e: "5. Security profile\nrestarts the hosts"
+f: "6. Network limits"
+g: "7. Logs and checks"
 
-# Enforce password complexity
-ncli cluster edit-password-complexity-policy \
-  enabled=true \
-  min-length=14 \
-  min-uppercase=1 \
-  min-lowercase=1 \
-  min-numeric=1 \
-  min-special-chars=1 \
-  history=6
-
-# Set max password age (days)
-ncli cluster edit-password-aging-policy enabled=true max-age=90
-
-# Lock account after failed logins
-ncli cluster edit-lockout-policy \
-  enabled=true \
-  failed-login-attempts=5 \
-  lockout-period=30
+a -> b -> c -> d -> e -> f -> g
 ```
 
 ---
 
-## SSH Hardening
+## What Nutanix already does
 
-### Restrict SSH Access (Cluster Lockdown)
-
-Nutanix Cluster Lockdown disables SSH root access and allows key-only login per approved IP/key list.
-
-```text
-Prism Element → Settings → Security → Cluster Lockdown
-  Enable Cluster Lockdown: Yes
-  Add SSH public keys for each admin user
-  Optionally restrict to specific source IPs
-```
-
-```bash
-# Verify lockdown is enabled via CLI
-ncli cluster get-security-config | grep -i lockdown
-```
-
-### CVM SSH Key Management
-
-```bash
-# Add an authorized key to all CVMs
-allssh "echo 'ssh-rsa AAAA... user@host' >> ~/.ssh/authorized_keys"
-
-# Remove a key (find and delete the specific line)
-allssh "sed -i '/user@host/d' ~/.ssh/authorized_keys"
-
-# List current authorized keys
-allssh "cat ~/.ssh/authorized_keys"
-```
-
-### SSH Server Config (AHV Hypervisor)
-
-Apply on each AHV host (requires root access — only via Prism Element → Hardware → host console):
-
-
-!!! danger "SSH settings and restart steps removed"
-    The old settings turned off root sign-ins on every AHV host and only allowed one account. **If the cluster uses root sign-ins to manage its hosts, they could stop working properly.** We haven't confirmed whether it does. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Nutanix and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** **Don't change another host, restart anything, or put a host into maintenance mode until Nutanix support has checked the cluster.** This is general safety guidance. It wasn't checked against a vendor guide.
-
-**Use the vendor's current guide for your exact version.** Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.
-
-1. Get the product owner and vendor support to confirm which sign-in settings you can change.
-2. List every account and system that connects, including management, backup, monitoring, cluster and support access.
-3. Back up the settings and test the recovery plan. Keep a session open and check approved console access.
-4. Test allowed keys or accounts from a **separate** session. Make sure blocked accounts can't sign in.
-5. Get approval and follow the vendor's plan for **one system at a time**. Check all services and connections before changing another.
-6. If anything fails, stop and contact support. **Don't rebuild keys, create accounts, restart services or weaken security to clear an error.**
+CVMs, AHV hosts and Prism Central come hardened. A built-in tool, SCMA, compares them with the security baseline, which includes the US government's STIG rules, and puts settings back when they drift. So a manual change to a system file doesn't last. Use the supported settings below.
 
 ---
 
-## TLS / SSL Configuration
+## 1. Passwords and management ports
 
-```bash
-# Check current cipher suite policy
-ncli cluster get-ssl-key-config
+- Change the default passwords of `admin`, `nutanix` and `root` on CVMs, hosts and Prism Central.
+- Change the password on every node's own management port (IPMI, iDRAC, iLO), and put these ports on a separate network.
+- Keep emergency passwords in a vault, and note who takes them out.
 
-# Enforce TLS 1.2+ (disable TLS 1.0/1.1)
-ncli cluster edit-ssl-key-config \
-  key-type=RSA_2048 \
-  cluster-certification-chain-key=""  # leave blank to use Nutanix self-signed
+NCC warns about default passwords. See [Authentication](../authentication/) for the steps and rules.
 
-# For custom SSL cert (recommended — avoids browser warnings):
-# Prism Element → Settings → SSL Certificate → Import Certificate
-# Upload your PEM-encoded cert, intermediate chain, and private key
-```
+## 2. Directory and roles
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Private key does not match certificate: Key mismatch detected` | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. |
+Use named accounts from your directory, with multi-factor sign-in through a SAML provider in Prism Central. See [Access Control](../access-control/).
 
----
+## 3. Certificates
 
-## Port Exposure Lockdown
+Prism comes with a self-signed certificate. Replace it with one from your own or a public authority: in Prism Element, **Settings → SSL Certificate → Replace Certificate**. Do the same in Prism Central.
 
-Nutanix uses a firewall (iptables on CVM, firewalld on AHV). The key principle is: **only ports listed in the Nutanix Port Reference should be open**.
-
-Key ports that must remain open:
-
-| Port | Protocol | Purpose |
-|---|---|---|
-| 9440 | TCP | Prism UI (HTTPS) |
-| 2009 | TCP | CVM to CVM (inter-cluster replication) |
-| 2100 | TCP | CVM to hypervisor |
-| 9443 | TCP | Prism Central HTTPS |
-| 5988, 5989 | TCP | CIM provider (vCenter) |
-| 443 | TCP | HTTPS (outbound to LCM, Insights) |
-| 80 | TCP | HTTP (redirect to 443 only) |
-
-```bash
-# Review iptables rules on a CVM
-sudo iptables -L -n
-
-# Verify AHV firewall
-allssh "sudo iptables -L -n -v | grep -E 'DROP|REJECT' | head -20"
-```
-
----
-
-## Prism Element Security Settings
-
-```text
-Prism Element → Settings → Security:
-
-1. HTTP Strict Transport Security (HSTS)
-   Enable HSTS for Prism Web Console
-
-2. Cluster Lockdown (SSH management — see above)
-
-3. Data-at-Rest Encryption
-   Enable per-container or cluster-wide (see Encryption page)
-
-4. Authentication
-   Configure LDAP/AD (see Authentication page)
-```
-
----
-
-## Network Segmentation
-
-- Place **CVM management traffic** on a dedicated management VLAN (IPMI, CVM, AHV management IPs)
-- Place **VM traffic** on separate VLANs — never mix VM and CVM management traffic
-- Restrict **Prism port 9440** to admin jump hosts only via firewall rules upstream
-- Disable **IPMI default credentials** before deploying (change BMC/IPMI password immediately after imaging)
-
----
-
-## Nutanix Security Dashboard
-
-```text
-Prism Central → Security → Security Planning
-  Shows STIG/CIS compliance status per cluster
-  Identifies deviations from the Security Configuration Guide
-  Generates compliance reports
-
-Prism Central → Alerts → Security Alerts
-  Monitors for brute force, unusual API access, failed auth, etc.
-```
-
----
-
-## Nutanix Insights (Call-Home)
-
-Nutanix Insights sends cluster health telemetry to Nutanix for proactive support. Review what data is sent before disabling:
-
-```text
-Prism Element → Settings → Pulse → Disable Pulse
-```
-
-For air-gapped clusters, disable Pulse and LCM dark site mode:
-
-```bash
-# Configure LCM dark site (local LCM repository)
-# Prism Central → LCM → Settings → Use Dark Site
-# Point to your internal LCM mirror URL
-```
-
----
-
-## Hardening Verification Checklist
-
-| Check | Command / Path |
+| Supported key | Signature |
 |---|---|
-| Cluster Lockdown enabled | Prism → Settings → Security → Cluster Lockdown = On |
-| Password complexity policy | `ncli cluster get-password-complexity-policy` |
-| Account lockout policy | `ncli cluster edit-lockout-policy` |
-| TLS 1.0/1.1 disabled | `ncli cluster get-ssl-key-config` |
-| Custom SSL cert installed | Prism → Settings → SSL Certificate |
-| Default admin password changed | `ncli user change-password username=admin` |
-| IPMI/BMC default password changed | Via each node's IPMI console |
-| NCC security checks | `ncc --health_checks run_all` → filter security category |
+| RSA 2048 or 4096 | SHA-256, SHA-384 or SHA-512 |
+| ECDSA prime256v1 | ecdsa-with-sha256 |
+
+- SHA-1 isn't supported, not even in the root certificate.
+- One certificate covers the whole cluster. Put the cluster's name, its virtual IP and all CVM addresses in it.
+- Don't combine ECDSA certificates with client authentication on a cluster that is registered to Prism Central.
+- Set a reminder before it expires.
 
 ---
+
+## 4. SSH keys and cluster lockdown
+
+With lockdown, SSH accepts only keys and no passwords, for the `nutanix` and `admin` accounts on CVMs and AHV hosts.
+
+1. Create a key pair for each administrator, protected by a passphrase: `ssh-keygen -t ecdsa -b 521`.
+2. In Prism Element, go to **Settings → Cluster Lockdown → New user SSH Key**, and add each **public** key.
+3. **Test the key** in a new window: `ssh -i <private-key-file> nutanix@<cvm-ip>`.
+4. Only then clear **Enable Remote Login with Password**.
+5. Test again: a password must fail and the key must work.
+
+If you remove all keys and turn off passwords, nobody can use SSH, including Nutanix Support. You can turn passwords back on in Prism.
+
+### More SSH limits
+
+```bash
+# See the current SSH settings
+ncli cluster get-cvm-security-config
+
+# People who sign in with a password as nutanix get the lower admin rights
+ncli cluster edit-cvm-security-params ssh-security-level=limited
+
+# Allow SSH only from your jump host. Add the address FIRST, then turn on the limit
+ncli cluster edit-cvm-security-params add-to-ssh-whitelist=<jump-host-ip>
+ncli cluster edit-cvm-security-params ip-restriction=restricted
+```
+
+| `ssh-security-level` | Effect for the `nutanix` account |
+|---|---|
+| `default` | Full rights with a password or a key |
+| `limited` | Lower rights with a password, full rights with a key |
+| `restricted` | Lower rights always |
+
+!!! danger "Two settings to be careful with"
+    - `ip-restriction=restricted` with a wrong address blocks SSH. You then need the console to fix it.
+    - `enable-lock-status=true` freezes the security settings. **Only Nutanix Support can undo it.**
+
+---
+
+## 5. Security profile
+
+In AOS 7.6, one choice sets all the hardening options of the CVMs and hosts.
+
+| Setting | Standard | Elevated | Strict |
+|---|---|---|---|
+| Baseline check (SCMA) | Weekly | Daily | Daily |
+| Shortest password | 8 | 16 | 16 |
+| Wrong passwords before a lock | 5 | 3 | 3 |
+| Lock ends after | 15 minutes | 15 minutes | **Never on its own** |
+| Extra CPU protections | Off | On | On |
+| File integrity check (AIDE) and sign-in banner | Off | Off | On |
+| Crash dumps | On | On | Off |
+| Effect on performance | Small | Higher | Highest |
+
+**Set it:**
+
+1. In Prism Central, go to **Infrastructure → Network & Security → Security Dashboard**.
+2. In the **Hardening** box, choose **Configure** under Security Profiles, then **Manage** for the cluster.
+3. Choose the profile and confirm.
+
+!!! warning "This restarts the hosts one after the other"
+    Plan it like an upgrade. VMs that can't move, such as those with GPU passthrough, need downtime. Clusters with fewer than three nodes don't restart by themselves: you restart the hosts yourself.
+
+**Which one?** Standard for most clusters. Elevated or Strict when your security rules ask for it, after a performance test. With Strict, a locked account stays locked, and missing crash dumps make support cases harder.
+
+**On AOS 7.5 and older**, set options one by one, for example:
+
+```bash
+ncli cluster edit-cvm-security-params enable-high-strength-password=true
+ncli cluster edit-cvm-security-params enable-aide=true
+ncli cluster edit-hypervisor-security-params enable-high-strength-password=true
+```
+
+In 7.6, Nutanix has deprecated these commands for everything except the SSH settings, and what they show for other settings may be wrong. Use the profile there.
+
+---
+
+## 6. Limit network access
+
+- Only administrators and management tools may reach port 9440 and SSH. Users' computers don't need them.
+- No internet access **to** the cluster, ever.
+- Keep guest VMs out of the VLAN of the hosts and CVMs.
+- Turn on the remote support tunnel only while Nutanix is working on a case.
+- Between VMs, use Flow Network Security. Start its policies in monitor mode before you enforce them.
+
+See [Ports](../../architecture/ports/) for the exact list. Don't write your own firewall rules on the CVM or host. SCMA or an upgrade removes them.
+
+---
+
+## 7. Logs and checks
+
+- Send logs to a syslog server that cluster administrators can't change. See [Integrations](../../architecture/integrations/).
+- Turn on [data-at-rest encryption](../encryption/) if disks may leave the building. Read the warnings first.
+- Look at the Security Dashboard every week for new vulnerabilities and STIG results.
+- Stay on a supported release. See [Release Notes](../../release-notes/).
+- Protect backups with separate accounts and immutable copies, so that a stolen Prism account can't delete them.
+
+---
+
+## Verify
+
+```bash
+# Nothing should fail about passwords, certificates or services
+ncc health_checks run_all
+
+# The keys and SSH settings are what you expect
+ncli cluster list-public-keys
+ncli cluster get-cvm-security-config
+
+# Who may manage the cluster
+ncli user list
+```
+
+From another computer, check that the certificate is trusted and that SSH with a password is refused:
+
+```bash
+openssl s_client -connect <prism-name>:9440 -servername <prism-name> </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
+ssh -o PubkeyAuthentication=no nutanix@<cvm-ip>
+```
+
+---
+
+## Sources
+
+- [CVM security hardening](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:sec-controller-virtual-machine-t.html)
+- [Security profiles](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-security-profiles-configure-pc-t.html) and [their settings](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:sec-security-profile-hardening-settings-mapping-pc-r.html)
+- [Cluster lockdown](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-security-cluster-lockdown-wc-t.html)
+- [Supported certificate keys](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-recommended-key-combinations-prism-r.html)
 
 ## See also
 
-- [Nutanix — Access Control](../access-control/)
 - [Nutanix — Authentication](../authentication/)
-- [Nutanix — Health Checks](../../operations/health-checks/)
+- [Nutanix — Access Control](../access-control/)
+- [Nutanix — Encryption](../encryption/)

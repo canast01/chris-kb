@@ -2,281 +2,224 @@
 tags:
   - nutanix
   - troubleshooting
-  - ncc
-  - cvm
-search:
-  boost: 1.5
-description: "Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity..."
+description: "Fix common Nutanix problems: CVM or host down, failed disk, full cluster, VM that won't start, VM without network, late replication, and Prism that doesn't open."
 ---
 # Nutanix — Common Issues
 
 <div class="kb-summary">
-Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity issues, cluster full, VM stuck power states, and replication failures.
+The problems you'll see most, what to check first, and what not to do.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-![Nutanix — Common Issues](../../../assets/virtualization-nutanix-troubleshooting-common-issues.svg)
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-cvm_down_unreachable: "CVM Down / Unreachable" {shape: rectangle}
-ncc_health_check_failures: "NCC Health Check Failures" {shape: rectangle}
-storage_degraded_or_critical: "Storage Degraded or Critical" {shape: rectangle}
-vm_stuck_powering_onoff: "VM Stuck Powering On/Off" {shape: rectangle}
-vm_cannot_connect_to_network: "VM Cannot Connect to Network" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> cvm_down_unreachable: investigate
-symptom -> ncc_health_check_failures: investigate
-symptom -> storage_degraded_or_critical: investigate
-symptom -> vm_stuck_powering_onoff: investigate
-symptom -> vm_cannot_connect_to_network: investigate
-diagnostic_flow -> resolution
-cvm_down_unreachable -> resolution
-ncc_health_check_failures -> resolution
-storage_degraded_or_critical -> resolution
-vm_stuck_powering_onoff -> resolution
-vm_cannot_connect_to_network -> resolution
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
 ## Before you begin
 
-- **Access:** CVM SSH (nutanix) and Prism Element admin; AHV host root access may be needed for deep issues
-- **Baseline:** Run `ncc --health_checks run_all` as first step for any alert — it identifies the majority of issues automatically
+!!! danger "First, don't make it worse"
+    - **Never restart or shut down a second CVM or host while one is down.** With redundancy factor 2, that can stop all VMs or lose data.
+    - Don't stop the cluster or restart services to see if it helps.
+    - Don't delete files on a CVM unless a Nutanix article tells you which ones.
+    - VMs down or data not available? [Open a priority 1 case](../escalation/) now, and continue while you wait.
 
----
-
-## CVM Down / Unreachable
-
-**Symptoms:** `allssh` times out on one CVM; NCC reports `cluster_services_status_check FAIL`; Prism shows one node missing from Hardware view.
-
-**Triage:**
-```bash
-# From another CVM — can you ping the affected CVM?
-ping <cvm-ip>
-
-# If reachable, try SSH
-ssh nutanix@<cvm-ip>
-genesis status
-
-# If not reachable — check via AHV hypervisor console
-# Log into the AHV host directly and check CVM VM state:
-virsh list --all | grep CVM
-virsh console CVM    # (AHV) connect to CVM console
-```
-
-**Common causes and fixes:**
-
-| Cause | Fix |
-|---|---|
-| CVM powered off | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
-| Network issue | Verify CVM IP config on AHV: `ip addr show` on CVM |
-| Genesis crashed | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
-| Hardware fault | Check AHV host IPMI for memory/disk errors |
-| Out of disk space | `df -h /` on CVM — free space in `/home/nutanix` |
-
-
-!!! danger "CVM restart commands removed"
-    The old block restarted the services, **then restarted the whole CVM**. The condition for the second restart was only a comment, so pasting the block could run both. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+These commands only read:
 
 ```bash
-# Show service status on this CVM (this only shows information)
-genesis status
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
----
-
-## NCC Health Check Failures
-
-**Triage:**
-```bash
-# Run NCC and capture output
-ncc --health_checks run_all 2>&1 | tee /tmp/ncc-$(date +%Y%m%d).txt
-
-# Show only failures and warnings
-grep -E "^FAIL|^WARN" /tmp/ncc-$(date +%Y%m%d).txt
-
-# Get details for a specific failed check
-ncc --health_checks <check_name> 2>&1
-```
-
-**Common NCC failures:**
-
-| NCC Check | Common cause | Fix |
-|---|---|---|
-| `ntp_synchronization_check` | NTP server unreachable | Verify NTP config: `ncli cluster edit-params ntp-server-ip-address-list=<ntp>` |
-| `dns_server_check` | DNS unreachable | `ncli cluster edit-params dns-server-ip-address-list=<dns>` |
-| `disk_usage_check` | Container over 70% | Expand cluster, delete unused VMs/snapshots |
-| `cvm_memory_check` | CVM OOM | Check CVM memory allocation; restart memory-leaking service |
-| `cluster_services_status_check` | Service down on a CVM | `genesis status` → restart failing service |
-| `cassandra_ring_check` | Node dropped from ring | **Don't restart anything to clear this error.** Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support. |
-| `data_resiliency_status_check` | Degraded objects | Wait for rebuild; check disk health |
-
----
-
-## Storage Degraded or Critical
-
-**Symptoms:** Prism alerts "Data Resiliency Status: Critical"; VMs may go read-only or pause if cluster capacity is exhausted.
-
-```bash
-# Check cluster resilience
+cluster status | grep -v UP
 ncli cluster get-domain-fault-tolerance-status type=node
-
-# Check storage usage
-ncli ctr list | grep -E "name|used|capacity"
-
-# Check for degraded objects
-ncli cluster get-domain-fault-tolerance-status type=disk
-
-# Check data rebuild progress
-curator_cli display_curator_tasks | grep -i "rebuild\|resync"
+ncli alerts list max-alerts=20
+acli host.list
 ```
 
-**Common causes:**
+---
 
-| Cause | Indicator | Fix |
+## Diagnostic Flow
+
+```d2
+direction: down
+
+a: "What do you see?" {shape: diamond}
+v: "VMs down or data\nnot available"
+n: "A CVM or host\nis down"
+f: "Storage full\nor read-only"
+o: "One VM only"
+p: "Only Prism\ndoesn't open"
+
+a -> v
+a -> n
+a -> f
+a -> o
+a -> p
+
+v2: "Priority 1 case now"
+n2: "Leave other nodes alone.\nCheck power, console, network"
+f2: "Free space, empty the\nRecycle Bin, call support"
+o2: "Check the task error,\naffinity and network"
+p2: "Try a CVM address,\ncheck cluster status"
+
+v -> v2
+n -> n2
+f -> f2
+o -> o2
+p -> p2
+```
+
+---
+
+## A CVM is down
+
+**What happens:** VMs on that host keep running. Their storage goes through another CVM, so they may be slower.
+
+1. Check that the other CVMs are up, and that only this one is down.
+2. Is someone doing maintenance or an upgrade? Look at **Tasks** in Prism.
+3. Can you reach the host? If yes, look at the CVM on the host's console. The host keeps the CVM's console messages in `/var/log/NTNX.serial.out.0`.
+4. If the CVM is off and nobody is working on it, turn it on. On the AHV host, `virsh list --all` shows its name, and `virsh start <cvm-name>` starts it. This is the only VM you may start with `virsh`.
+5. If it's on but doesn't answer, check its network, then open a case.
+
+**After it's back:** wait until every service is **UP** and Data Resiliency is **OK**.
+
+If a CVM is away for 30 minutes, the cluster takes it out of the metadata ring. After it returns, Prism may offer **Enable Metadata Store** in the details of that host. Read [the article](https://portal.nutanix.com/page/documents/kbs/details?targetId=kA00e000000CsclCAC) first.
+
+---
+
+## A host is down
+
+**What happens:** High availability starts its VMs on other hosts, when there's enough memory.
+
+1. Check power, disks and errors on the server's management page (IPMI, iDRAC, iLO).
+2. Check that the VMs have started elsewhere: `acli vm.list power_state=off`
+3. Check the network switch. A host that lost its network looks the same as a dead one.
+4. If the host starts again, wait for its CVM and for Data Resiliency **OK**.
+5. For a hardware fault, open a case with the serial number.
+
+More in [KB-10612](https://portal.nutanix.com/kb/10612).
+
+---
+
+## A disk has failed
+
+**What happens:** the cluster rebuilds the lost copies on other disks.
+
+1. Find the disk under **Hardware → Diagram**, and write down its serial number.
+2. Check that Data Resiliency goes back to **OK**.
+3. Open a case for a new disk.
+4. Follow [Replace a failed disk](../../operations/procedures/#replace-a-failed-disk).
+
+A disk can also go offline because of a cable or controller. When several disks in one node fail at the same time, don't replace them one by one. Call support. See [KB-1113](https://portal.nutanix.com/kb/1113).
+
+---
+
+## The cluster is nearly full
+
+!!! danger "At 95% of the storage pool, the cluster becomes read-only"
+    VMs then stop or show disk errors. Close to that point, open a priority 1 case and start to free space.
+
+**Free space, in this order:**
+
+1. Delete snapshots you don't need, also old ones from backup jobs and protection domains.
+2. Delete VMs, clones and images that nobody uses. Check with the owner first.
+3. Empty the **Recycle Bin**. Deleted VMs stay there for up to 24 hours. See how much it holds:
+
+    ```bash
+    recycle_bin -operation view
+    ```
+
+    Then use **Clear Recycle Bin** on the Storage page in Prism. After that, you can't get those VMs back from there.
+
+4. Wait. A background job gives the space back, so it can take hours.
+5. Move VMs to another cluster, or add nodes or disks.
+
+**Only one container is full, but the pool has space?** Look at its **Advertised Capacity**. It limits the container. See [KB-2476](https://portal.nutanix.com/kb/2476). For a cluster without space, see [KB-2018](https://portal.nutanix.com/kb/2018).
+
+---
+
+## A VM doesn't start
+
+Read the error in **Tasks** first.
+
+| Message | Cause | Fix |
 |---|---|---|
-| Disk failure | `ncli disk list` shows non-NORMAL disk | Replace failed disk; curator re-rebuilds automatically |
-| Node failure | Resilience = 0 | Restore CVM; if HW failure escalate to Nutanix support |
-| Container over-provisioned | Used > 80% | **Don't delete VMs or snapshots just to free up space.** They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners. |
-| Snapshots consuming space | Many old snapshots | **Don't delete VMs or snapshots just to free up space.** They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners. |
+| `NoHostResources`, with affinity | The VM may only run on hosts that are full, down or no longer exist. Common after a restore or a removed node | Choose new hosts, or run `acli vm.affinity_unset <vm>` |
+| `Host ... is not schedulable` | The host is in maintenance mode | Finish the maintenance, or start the VM elsewhere |
+| `No host has enough available memory` | No single host has enough free memory | Move VMs to free up one host, or shut down VMs you don't need |
+| `Could not reserve enough space to protect this VM` | High availability keeps memory free for a host failure | Free memory. Don't turn off the reservation as a routine fix |
+
+See [KB-8673](https://portal.nutanix.com/kb/8673).
 
 ---
 
-## VM Stuck Powering On/Off
+## A VM has no network
 
-**Symptoms:** VM stays in `Transitioning` state; power operation never completes.
+1. Is the network card connected? `acli vm.nic_list <vm>`
+2. Is the VLAN right? `acli net.get <network>`
+3. Do other VMs in the same VLAN **on the same host** work? And on **another host**?
+4. Move the VM to another host. If it works there, the switch ports of the first host probably miss the VLAN.
+5. Is the VLAN the **native VLAN** of the switch port? Then set the VLAN of the Nutanix network to `0`. See [the article](https://portal.nutanix.com/page/documents/kbs/details?targetId=kA032000000TVwUCAW).
+6. Check the address, gateway and firewall inside the VM, and any Flow Network Security policy.
 
+---
 
-!!! danger "Commands that forced a VM to restart or turn off removed"
-    The old block checked the VM, **force-restarted it**, then included steps to **cut its power from the host**. This can damage data, and another task may still be working on the VM. If anyone used it, **don't keep restarting the VM**. Keep the logs, and check the VM, its data and any running tasks with the app team and Nutanix support. Protect the data before any forced shutdown, and have them approve it first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+## Replication is behind
 
 ```bash
-# Show one VM (this only shows information)
-acli vm.get <vm-name>
+ncli protection-domain list-replication-status
+ncli remote-site list
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+| Check | Detail |
+|---|---|
+| Ports | **Every** CVM at one site must reach **every** CVM at the other site on TCP 2009 and 2020, in both directions, and ping must work |
+| First copy | The first one is a full copy. Later ones wait or are skipped until it's done |
+| Bandwidth | Compare the changed data per day with the link. Is there a limit set on the remote site? |
+| Schedule | If the copy takes longer than the schedule, replicate less often |
+| Space | The remote cluster needs free space |
+
+Test a port from a CVM: `nc -zv <remote-cvm-ip> 2020`
 
 ---
 
-## VM Cannot Connect to Network
+## Prism doesn't open
 
-**Symptoms:** VM boots but has no network; NIC shows no IP.
+1. Try the address of a CVM instead of the virtual IP: `https://<cvm-ip>:9440`
+2. If that works, the virtual IP is the problem. Check for a second device with the same address.
+3. If no CVM works, check port 9440 on the firewall, then `cluster status`.
+4. If you can open the page but not sign in, see [Authentication](../../security/authentication/).
+5. For Prism Central, check that its VM is on, and has enough disk space.
 
+VMs keep running without Prism.
 
-!!! danger "Commands that removed a VM's network connection removed"
-    The old block checked the network, then **removed the VM's network connection** and added a new one. This could disconnect users, or change the VM's MAC address, IP address, firewall access or licence. If anyone used it, record the current settings before you change anything else. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+---
+
+## A CVM's own disk is full
+
+NCC warns when `/home` on a CVM is above 75%. For an AOS upgrade, it must be below 70%.
 
 ```bash
-# Show one VM's network connections and the available networks
-acli vm.nic_list <vm-name>
-acli net.list
+allssh "df -h /home"
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-Inside the VM:
-
-!!! danger "Commands that reset a VM's network connection removed"
-    They turned the network connection off and on, then asked for a new IP address. This could **end your remote session, disconnect users or change the VM's IP address**. If anyone used them, check the VM's current IP address and the app. Before any change, record the network settings and make sure you can use the VM's console. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
-
-```bash
-# Run inside the VM. These only show its addresses and routes
-ip addr show
-ip route show
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+Often it's old log bundles or upgrade files. Delete only what [KB-1540](https://portal.nutanix.com/kb/1540) names. Nutanix has a cleaning script there. Don't use it on Prism Central.
 
 ---
 
-## Cluster Full — Storage Exhausted
+## NCC reports a problem
 
-**Symptoms:** VMs failing to write disk; Prism shows "Cluster storage critically full"; containers may go into read-only mode at ~95%.
-
-!!! danger "Contact Nutanix support before you delete anything"
-    The old steps deleted two kinds of snapshots and turned off VMs **before** asking Nutanix support for help. **A snapshot might hold the only copy of some data, or a backup job might be using it.** Deleting one might not free up space straight away. Don't delete snapshots or VMs, or restart anything, just to free up space. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
-
-1. **Treat this as an emergency.** Contact Nutanix support, and bring in the storage, backup and app teams and the data owners.
-2. Find out which systems are affected. Check every alert, data protection, free space, backups and running work. **Keep the logs, and don't change anything yet.**
-3. Pause new work that uses a lot of space **only if its owners agree**. Don't stop a running backup, copy or rebuild without Nutanix support's advice.
-4. Work with Nutanix support and the data owners on a safe way to add or free up space. Have them check the exact item before you move or delete it. Get approval, and use a tested backup on a **separate** system.
-5. Afterwards, check that every app can save data, and check the backups and data protection.
-
-
----
-
-## Replication Failures (Protection Domain)
-
-**Symptoms:** Replication lag growing; alerts about "Replication link broken" or "Protection domain replication delayed".
-
-```bash
-# Check PD replication status
-ncli pd get name=<pd-name>
-
-# Check remote site connectivity
-ncli remote-site ping name=<dr-site-name>
-
-# Restart replication manually
-ncli pd disable-replication name=<pd-name>
-ncli pd enable-replication name=<pd-name>
-
-# Check bandwidth to remote site
-allssh "iperf3 -c <remote-cvm-ip> -t 10"  # iperf3 must be available
-```
-
----
-
-## Prism UI Inaccessible
-
-**Symptoms:** Cannot reach `https://<cluster-vip>:9440`
-
-
-!!! danger "Commands that restarted CVM services removed"
-    The old block restarted CVM services to fix a problem with the management page. **Don't restart services, CVMs or hosts to clear this problem.** A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, **treat it as an emergency**. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
-
-```bash
-# Show cluster details and service status on this CVM
-ncli cluster info
-genesis status
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
----
+1. Read the message. It names a KB number.
+2. Open `https://portal.nutanix.com/kb/<number>` and follow the steps.
+3. Run only that check again. NCC prints its full name.
+4. Common ones are in [Alerts and KB Articles](../known-issues/).
 
 ---
 
 ## Verify
 
-- The original symptom is resolved — CVM is reachable, storage is healthy, VM has power
-- `ncc --health_checks run_all` returns no failures related to the resolved issue
-- Prism alert for the issue is cleared or acknowledged
-- If a permanent fix was applied (config change, re-registration), record it in the change ticket
+The problem is solved when:
+
+- [ ] `cluster status` shows every service **UP**
+- [ ] Data Resiliency is **OK**
+- [ ] `ncc health_checks run_all` has no new **FAIL**
+- [ ] The alert is resolved, and doesn't come back
+- [ ] Backups and replication run again
 
 ---
 
@@ -284,4 +227,4 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 
 - [Nutanix — Diagnostics](../diagnostics/)
 - [Nutanix — Escalation](../escalation/)
-- [Nutanix — Health Checks](../../operations/health-checks/)
+- [Nutanix — Procedures](../../operations/procedures/)

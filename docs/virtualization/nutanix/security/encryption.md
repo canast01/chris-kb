@@ -3,187 +3,148 @@ tags:
   - nutanix
   - security
   - encryption
-  - data-at-rest
-  - sed
-description: "Nutanix data-at-rest encryption (software and SED-based), key management (native key manager and external KMS), in-transit encryption, and encryption..."
+description: "Nutanix data-at-rest encryption: what can't be undone, choosing a key manager, turning it on, backing up keys, and encryption between nodes."
 ---
 # Nutanix — Encryption
 
 <div class="kb-summary">
-Nutanix data-at-rest encryption (software and SED-based), key management (native key manager and external KMS), in-transit encryption, and encryption lifecycle operations (enable, re-key, disable).
+Encrypt the data on a cluster's disks and the traffic between its nodes. Software encryption can't be turned off again, so read the warnings first.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x*
 </div>
-![Nutanix — Encryption](../../../assets/virtualization-nutanix-security-encryption.svg)
 
 ---
 
 ## Before you begin
 
-- **Licence:** Data-at-rest encryption requires a Nutanix Pro or Ultimate licence
-- **Hardware:** SED encryption requires Self-Encrypting Drives in each node
-- **Key manager:** Choose before enabling — you cannot switch between native and external KMS without re-encryption
-- **Impact:** Software encryption adds CPU overhead (~5–10% on non-AES-NI hardware, negligible on modern CPUs with AES-NI)
+!!! danger "Read this before you turn on encryption"
+    - **You can't turn off software encryption.** You also can't cancel it once it starts.
+    - **If you lose the keys, you lose access to the data of the whole cluster**, even when only one container is encrypted.
+    - If you start with container encryption, you can't change to whole-cluster encryption later.
+
+- **License:** NCI Pro or Ultimate from AOS 7.3. Older versions need Ultimate, or Pro with an add-on.
+- **Backups:** have a recent, tested backup on other storage.
+- **Health:** all checks must pass, and data resiliency must be OK.
+- **Key plan:** decide who keeps the key backup, and where. It must not be only on the cluster it protects.
 
 ---
 
-## Encryption Options
+## Choose the type and the key manager
 
-| Type | How it works | Requires |
+```d2
+direction: down
+
+q0: "Self-encrypting drives\nin every node?" {shape: diamond}
+q1: "Must keys be kept in\na separate key server?" {shape: diamond}
+q2: "How many nodes?" {shape: diamond}
+sed: "Drive encryption\nneeds an external key server"
+ext: "Software encryption\nwith an external key server (KMIP)"
+loc: "Software encryption\nwith the local key manager"
+rem: "Software encryption\nwith the remote key manager\n(keys in Prism Central)"
+
+q0 -> sed: "yes"
+q0 -> q1: "no"
+q1 -> ext: "yes"
+q1 -> q2: "no"
+q2 -> loc: "3 or more"
+q2 -> rem: "1 or 2"
+```
+
+| Key manager | Use it for | Note |
 |---|---|---|
-| Software encryption | AES-256 in AOS Stargate | AOS Pro/Ultimate + any disk |
-| SED (Hardware) | Self-Encrypting Drive with AOS KMS control | SED disks + Pro/Ultimate |
-| In-transit (CVM-CVM) | TLS for replication traffic | Included, configurable |
+| **Native, local** | Clusters of three or more nodes | Nothing extra to run |
+| **Native, remote** | One- and two-node sites | The cluster must be registered to Prism Central |
+| **External (KMIP)** | Rules that require separate keys, and self-encrypting drives | Port 5696. The key servers must be highly available, because nodes need them to unlock data |
 
----
+Never run the only external key server as a VM on the cluster it protects. After a full power loss, neither could start.
 
-## Key Manager Options
-
-| KMS | Use case |
+| Scope | When |
 |---|---|
-| Nutanix Native KMS | Simpler; keys stored distributed across CVMs |
-| External KMS (KMIP) | Regulatory compliance (FIPS); integrates with Thales/SafeNet, Vormetric, IBM SKLM |
+| **Entire cluster** | The normal choice. New containers are covered automatically |
+| **Storage containers** | Only some data needs it. You must turn it on for every new container yourself |
 
 ---
 
-## Enable Software Data-at-Rest Encryption
+## Turn it on
 
-!!! danger "Encryption causes background re-encryption of all existing data"
-    Once enabled on a container, AOS re-encrypts all objects on that datastore. This is a long-running background operation (hours to days on large clusters) with significant I/O overhead. **It cannot be cancelled once started.** Ensure cluster capacity is below 70%, KMS is redundant, and a maintenance window is scheduled.
+1. In Prism Element, go to **Settings → Data at Rest Encryption → Create Configuration**.
+2. Choose **Encrypt the entire cluster** or **Encrypt storage containers**, then **Save Encryption Type**.
+3. Choose the key management service and save it. For an external server, add its certificates and addresses, then use **Test all nodes**. Every node must show **Verified**.
+4. Choose **Enable Encryption**, type `ENCRYPT`, and confirm.
+5. **Back up the keys now.** See the next section.
 
-### Step 1 — Configure Native Key Manager
-
-```text
-Prism Element → Settings → Data Encryption → Key Management
-  Key Management Mode: Native
-  Passphrase: <strong passphrase — record securely>
-  Confirm passphrase
-  Save
-```
-
-The passphrase protects the master encryption key. **If lost, encrypted data cannot be recovered.** Store the passphrase in a password vault (CyberArk, HashiCorp Vault, or similar).
-
-### Step 2 — Enable Encryption on a Container
-
-```text
-Prism Element → Storage → Storage Containers → select container
-  Actions → Enable Encryption
-  Confirm: Yes, I understand this will re-encrypt existing data
-```
-
-### Monitor Re-Encryption Progress
+Existing data is encrypted in the background, which can take 24 to 36 hours or more. VMs keep running.
 
 ```bash
-# Check Curator tasks — re-encryption shows as a Curator scan
-curator_cli get_last_successful_scans | tail -20
-curator_cli display_curator_tasks | grep -i encrypt
-
-# NCC check for encryption status
-ncc --health_checks data_encryption_check
+ncli data-at-rest-encryption get-status
 ```
 
 ---
 
-## Enable SED-Based Hardware Encryption
+## Back up the keys
 
-Requires all nodes to have SED disks (verified during Foundation imaging).
-
-```text
-Prism Element → Settings → Data Encryption → Key Management
-  Key Management Mode: Native (or KMIP external)
-  Enable Hardware Encryption (SEDs): Yes
-```
-
-SED encryption is performed by the drive itself — no CPU overhead. Data on a failed/removed drive is unreadable without the encryption key, enabling secure drive disposal.
-
----
-
-## External KMS (KMIP) Integration
-
-For regulatory compliance (FIPS 140-2), use an external key manager.
-
-```text
-Prism Element → Settings → Data Encryption → Key Management
-  Key Management Mode: External (KMIP)
-  KMIP Server: <kmip-server-ip>:<port>   (default port 5696)
-  TLS Certificate: upload client cert for mTLS
-  CA Certificate: upload KMS CA cert
-  Test Connectivity: click Test
-```
-
-Supported KMIP servers:
-- Thales CipherTrust (SafeNet KeySecure)
-- IBM Security Key Lifecycle Manager (SKLM)
-- Gemalto/Thales Luna
-- HashiCorp Vault Enterprise (KMIP secrets engine)
-
----
-
-## In-Transit Encryption (CVM to CVM)
-
-AOS encrypts replication traffic between remote sites by default for Nutanix DR policies. For Protection Domain replication, enable encryption explicitly:
+With a native key manager, make a backup right after you turn on encryption, and again after every key change.
 
 ```bash
-ncli pd edit name=<pd-name> \
-  enable-replication-ssl=true
+ncli data-at-rest-encryption backup-software-encryption-keys file-path=<path-and-filename>
 ```
 
-For CVM-to-CVM within a cluster, inter-node traffic on the internal network is not encrypted by default (relies on network-level isolation). For cross-cluster or WAN replication, SSL is strongly recommended.
+Protect the file with a password (the command also has a `password=` option, but that puts the password in the shell history). Then:
+
+1. Copy the file **off the cluster**, to a place that needs separate access.
+2. Store the password somewhere else, such as your password vault.
+3. Delete the copy on the CVM.
+4. Write down the date and the cluster name.
+
+With an external key server, back up that server the way its vendor describes.
 
 ---
 
-## Key Rotation (Re-Key)
-
-Periodic key rotation is a compliance requirement (e.g., annually).
-
-```text
-Prism Element → Settings → Data Encryption → Key Management
-  Rotate Key → confirm passphrase → New Passphrase → Confirm
-```
+## Change the keys
 
 ```bash
-# Monitor re-key (same Curator task monitoring as initial encryption)
-curator_cli display_curator_tasks | grep -i encrypt
+# Software encryption: change the master key
+ncli data-at-rest-encryption rekey-software-encryption-keys
+
+# Self-encrypting drives
+ncli data-at-rest-encryption rekey-disks
 ```
 
-Re-key triggers a background re-encryption of all data with the new key. Same I/O impact as initial encryption — schedule during low-traffic windows.
+Check first that the status is healthy and every node reaches the key manager. Make a new key backup afterwards. Keep the old backup until the new one is safely stored.
+
+!!! warning "Before you remove a drive or node that uses self-encrypting drives"
+    Test the key server connection first. It must show **Verified** for every node, or the drive or node will be locked.
 
 ---
 
-## Verify Encryption Status
+## Encrypt traffic between the nodes
 
-```bash
-# Check if encryption is enabled per container
-ncli ctr list | grep -i encrypt
+This protects data while it's copied between the CVMs of one cluster. You can turn it off again.
 
-# NCC encryption health check
-ncc --health_checks data_encryption_check
+1. In Prism Central, open **Infrastructure → Hardware → Clusters**.
+2. Select the cluster, then **Actions → Enable Data-in-Transit Encryption**.
+3. Confirm with **Enable**.
 
-# Check native KMS status
-ncli cluster get-data-encryption-status
-```
-
-```text
-Prism Element → Settings → Data Encryption
-  Should show: "Encryption is enabled" for each protected container
-  Key manager: status "Connected" (for external KMS)
-```
+It uses CPU on every node, so try it on a test cluster or watch latency after the change.
 
 ---
 
-## Disable Encryption
+## If something goes wrong
 
-!!! warning "Disabling encryption triggers full re-decryption"
-    Same I/O impact as enabling. Ensure capacity headroom and a maintenance window.
-
-```text
-Prism Element → Settings → Data Encryption → select container
-  Actions → Disable Encryption → Confirm
-```
+| Symptom | What to do |
+|---|---|
+| A node fails the certificate test | Check port 5696, the node's certificate and the server's authority. Don't turn on encryption until all nodes pass |
+| Data isn't available after a restart | Check that the external key server is running and reachable. **Don't create a new configuration.** Open a priority 1 case |
+| Encryption seems stuck | It runs at low priority. Compare the progress over a day before you open a case |
 
 ---
+
+## Sources
+
+- [Configuring data-at-rest encryption](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-security-data-encryption-aos-wc-t.html)
+- [Data-in-transit encryption](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_0:mul-configure-data-in-transit-encryption-pc-t.html)
 
 ## See also
 
 - [Nutanix — Hardening](../hardening/)
-- [Nutanix — Health Checks](../../operations/health-checks/)
+- [Nutanix — Access Control](../access-control/)

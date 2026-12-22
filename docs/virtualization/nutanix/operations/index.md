@@ -1,31 +1,40 @@
+---
+tags:
+  - nutanix
+  - operations
+description: "Run a Nutanix cluster: health checks, step-by-step procedures, command reference, backup and restore, scripts and frequently asked questions."
+---
 # Nutanix — Operations
 
 <div class="kb-summary">
-Day-to-day operations for Nutanix HCI — health monitoring, administrative procedures, backup and restore, CLI reference, and automation scripts. Covers both Prism Element and CLI-based operations.
+Daily work on a Nutanix cluster. New here? Start with Health Checks.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
 
 <div class="kb-grid">
   <a class="kb-card" href="health-checks/">
     <strong>Health Checks</strong>
-    <span>Daily and weekly cluster health routine — NCC checks, resilience, storage capacity, CVM and AHV host health.</span>
+    <span>A short routine for every day, week and month, and what a good result looks like.</span>
   </a>
   <a class="kb-card" href="procedures/">
     <strong>Procedures</strong>
-    <span>Maintenance mode, LCM upgrades, adding/removing nodes, cloning VMs, snapshot management, protection domains.</span>
+    <span>Host maintenance, upgrades, nodes, disks, VMs, and shutting down a whole cluster.</span>
   </a>
   <a class="kb-card" href="cli-reference/">
     <strong>CLI Reference</strong>
-    <span>Complete ncli, acli, ncc, allssh, genesis, nodetool, and curator_cli command reference.</span>
+    <span>The cluster, ncli, acli, ncc and logbay commands for daily work.</span>
   </a>
   <a class="kb-card" href="backup-restore/">
-    <strong>Backup & Restore</strong>
-    <span>Native snapshots, Protection Domain replication, Nutanix DR policies, Veeam, and HYCU integration.</span>
+    <strong>Backup &amp; Restore</strong>
+    <span>Recovery points, protection policies, recovery plans, test failovers and Prism Central backup.</span>
   </a>
   <a class="kb-card" href="scripts/">
     <strong>Scripts</strong>
-    <span>Reusable scripts for health snapshots, NCC automation, storage reports, VM inventory, and maintenance helpers.</span>
+    <span>A health report, a wait-until-healthy check, and a VM list from the v4 API.</span>
   </a>
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+  <a class="kb-card" href="faq/">
+    <strong>FAQ</strong>
+    <span>Short answers about versions, design, upgrades and problems.</span>
+  </a>
 </div>

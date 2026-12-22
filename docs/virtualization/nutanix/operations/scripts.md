@@ -4,321 +4,177 @@ tags:
   - operations
   - scripts
   - automation
-description: "Reusable scripts for Nutanix operational tasks — cluster health snapshot, storage utilisation report, NCC automation, VM inventory export, and maintenance..."
+description: "Small Nutanix scripts: a daily health report, waiting for the cluster to become healthy after maintenance, and listing VMs through the v4 API."
 ---
 # Nutanix — Scripts
 
 <div class="kb-summary">
-Reusable scripts for Nutanix operational tasks — cluster health snapshot, storage utilisation report, NCC automation, VM inventory export, and maintenance mode helpers using ncli, acli, and the Nutanix REST API v3.
+Three small scripts that only read. None of them changes the cluster.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-![Nutanix — Scripts](../../../assets/virtualization-nutanix-operations-scripts.svg)
 
 ---
 
 ## Before you begin
 
-- **Access:** CVM SSH (nutanix user) for bash scripts; Prism Central admin for REST API scripts
-- **Dependencies:** Python 3 for REST API script; `mail` utility for alert scripts (configure SMTP relay on CVMs)
+- Run the first two on a CVM as `nutanix`. Keep the originals somewhere else, such as Git, because upgrades can clean up a CVM.
+- Don't add your own scheduled jobs to a CVM. Start scripts from a management server over SSH.
+- Don't write passwords in a script.
+- Try each script on a test cluster first.
+
+```d2
+direction: right
+
+m: "Management server"
+c: "CVM"
+p: "Prism Central"
+r: "Report"
+
+m -> c: "SSH: health scripts"
+m -> p: "9440: v4 API"
+c -> r
+p -> r
+```
 
 ---
 
-## Daily Health Snapshot
-
-Run this before and after any maintenance window to capture cluster baseline.
+## Daily health report
 
 ```bash
 #!/usr/bin/env bash
-# nutanix-health-snapshot.sh
-# Run from any CVM: ssh nutanix@<cvm-ip> 'bash -s' < nutanix-health-snapshot.sh
+# health-report.sh - read-only overview of a Nutanix cluster
+source /etc/profile
 
-DATE=$(date +%Y-%m-%d_%H%M)
-LOG="/tmp/nutanix-health-${DATE}.txt"
+echo "== $(date) =="
+ncli cluster info | grep -E "Cluster Name|Cluster Version"
 
-echo "=== Nutanix Health Snapshot ${DATE} ===" | tee "$LOG"
+echo; echo "== Services that aren't UP (only CVM lines = good) =="
+cluster status 2>/dev/null | grep -v UP
 
-echo -e "\n--- Cluster Info ---" | tee -a "$LOG"
-ncli cluster info 2>&1 | tee -a "$LOG"
+for type in node disk; do
+  echo; echo "== Failures the cluster can take: $type =="
+  ncli cluster get-domain-fault-tolerance-status type=$type |
+    grep -E "Component Type|Current Fault Tolerance"
+done
 
-echo -e "\n--- Cluster Resilience ---" | tee -a "$LOG"
-ncli cluster get-domain-fault-tolerance-status type=node 2>&1 | tee -a "$LOG"
+echo; echo "== Storage pools =="
+ncli storagepool list
 
-echo -e "\n--- Storage Usage ---" | tee -a "$LOG"
-ncli ctr list 2>&1 | tee -a "$LOG"
+echo; echo "== Open alerts =="
+ncli alerts list max-alerts=20
+```
 
-echo -e "\n--- Host Status ---" | tee -a "$LOG"
-ncli host list 2>&1 | tee -a "$LOG"
+Run it from your management server and keep the result there:
 
-echo -e "\n--- Active Alerts ---" | tee -a "$LOG"
-ncli alert list severity=critical 2>&1 | tee -a "$LOG"
-ncli alert list severity=warning 2>&1 | tee -a "$LOG"
-
-echo -e "\n--- Cassandra Ring ---" | tee -a "$LOG"
-allssh "nodetool status" 2>&1 | tee -a "$LOG"
-
-echo -e "\n--- Genesis Services ---" | tee -a "$LOG"
-allssh "genesis status 2>&1 | head -20" | tee -a "$LOG"
-
-echo -e "\nSnapshot saved to: ${LOG}"
+```bash
+ssh nutanix@<cvm-ip> 'bash -s' < health-report.sh > "nutanix-$(date +%F).txt"
 ```
 
 ---
 
-## NCC Health Check Automation
+## Wait until the cluster is healthy
+
+Use this between two nodes during maintenance. It ends when every component can take at least one node failure.
 
 ```bash
 #!/usr/bin/env bash
-# run-ncc.sh - run NCC and alert on failures
-# Exit codes: 0 = no failures found, 1 = failures found, 3 = UNKNOWN (check by hand)
+# wait-healthy.sh - wait until the cluster can lose a node again
+source /etc/profile
+tries=${1:-120}          # 120 tries x 60 seconds = 2 hours
 
-set -u
-umask 077
-ALERT_EMAIL="infra-team@corp.local"
-LOG=$(mktemp "${HOME:?}/ncc.XXXXXX") || { echo "UNKNOWN: can't create a log file"; exit 3; }
+for ((i = 1; i <= tries; i++)); do
+  out=$(ncli cluster get-domain-fault-tolerance-status type=node)
+  values=$(echo "$out" | awk -F: '/Current Fault Tolerance/ {gsub(/ /, "", $2); print $2}')
 
-ncc --health_checks run_all > "$LOG" 2>&1
-RC=$?
+  # No values means the command failed. Never treat that as healthy
+  if [[ -n $values ]] && ! grep -qvE '^[1-9][0-9]*$' <<< "$values"; then
+    echo "$(date +%T) healthy"
+    exit 0
+  fi
+  echo "$(date +%T) not healthy yet"
+  sleep 60
+done
 
-FAILURES=$(grep -c "FAIL" "$LOG" || true)
-WARNINGS=$(grep -c "WARN" "$LOG" || true)
-
-if [[ "$FAILURES" -gt 0 ]]; then
-    echo "FAILED: $FAILURES lines mention FAIL. Check ${LOG}"
-    echo "NCC FAILURES detected: see ${LOG}" | mail -s "[ALERT] Nutanix NCC FAILURES" "$ALERT_EMAIL" ||
-        echo "WARNING: the alert email wasn't sent"
-    exit 1
-fi
-
-# No "FAIL" text isn't proof of a good run: NCC may be missing, or may have stopped early
-if [[ "$RC" -ne 0 ]] || ! grep -qi "pass" "$LOG"; then
-    echo "UNKNOWN: NCC exit code $RC, or no PASS results. Check ${LOG}"
-    exit 3
-fi
-
-echo "NCC: no FAIL lines, $WARNINGS lines mention WARN. Check that the run finished: ${LOG}"
+echo "Still not healthy. Don't continue with the next node."
+exit 1
 ```
 
-```text title="Example output (test data)"
-NCC: no FAIL lines, 1 lines mention WARN. Check that the run finished: /home/nutanix/ncc.Ab12Cd
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `UNKNOWN: can't create a log file` | Check that your home folder exists, has free space and can be written to. |
+It checks one thing only. Also look at **Data Resiliency Status** and the alerts in Prism before you go on.
 
 ---
 
-## Storage Utilisation Report
+## List all VMs with the v4 API
 
-```bash
-#!/usr/bin/env bash
-# storage-report.sh — Print container fill levels with thresholds
-
-WARN_PCT=70
-CRIT_PCT=80
-
-echo "=== Nutanix Storage Report $(date) ==="
-echo ""
-
-ncli ctr list --json 2>/dev/null | python3 - << 'EOF'
-import sys, json
-
-try:
-    data = json.load(sys.stdin)
-    entities = data.get("entities", [])
-except:
-    # Fallback: parse text output
-    sys.exit(0)
-
-print(f"{'Container':<30} {'Used':>10} {'Total':>10} {'Used%':>7} {'Status'}")
-print("-" * 65)
-for e in entities:
-    name = e.get("name","?")
-    used = e.get("usageStats",{}).get("storage.usage_bytes", 0)
-    cap  = e.get("maxCapacityBytes", 1)
-    pct  = (used / cap * 100) if cap else 0
-    status = "OK" if pct < 70 else ("WARN" if pct < 80 else "CRIT")
-    print(f"{name:<30} {used//1024**3:>8}GB {cap//1024**3:>8}GB {pct:>6.1f}% {status}")
-EOF
-```
-
----
-
-## VM Inventory Export
-
-```bash
-#!/usr/bin/env bash
-# vm-inventory.sh — Export VM list with CPU, memory, and power state to CSV
-
-echo "name,vcpus,memory_gb,power_state,host,ips"
-
-acli vm.list --json 2>/dev/null | python3 - << 'EOF'
-import sys, json
-
-try:
-    data = json.load(sys.stdin)
-    vms  = data.get("entities", [])
-except:
-    sys.exit(1)
-
-for vm in vms:
-    name  = vm.get("name","")
-    vcpu  = vm.get("numVcpus", 0)
-    mem   = vm.get("memoryMb", 0) // 1024
-    state = vm.get("powerState","")
-    host  = vm.get("hypervisorHostname","")
-    ips   = ";".join(
-        n.get("ipAddress","")
-        for n in vm.get("vmNics",[])
-        if n.get("ipAddress")
-    )
-    print(f"{name},{vcpu},{mem},{state},{host},{ips}")
-EOF
-```
-
----
-
-## Maintenance Mode Helper
-
-```bash
-#!/usr/bin/env bash
-# maintenance.sh — Enter / exit maintenance mode with pre/post NCC checks
-# Usage: ./maintenance.sh enter|exit <host-name>
-
-MODE=$1
-HOST=$2
-
-if [[ -z "$MODE" || -z "$HOST" ]]; then
-    echo "Usage: $0 enter|exit <host-name>"
-    exit 1
-fi
-
-if [[ "$MODE" == "enter" ]]; then
-    echo "=== Pre-maintenance NCC check ==="
-    ncc --health_checks run_all --include_category=critical 2>&1 | grep -E "FAIL|WARN|PASS"
-
-    echo -e "\n=== Entering maintenance mode for ${HOST} ==="
-    acli host.enter_maintenance_mode "$HOST"
-
-    echo "Waiting for VM evacuation..."
-    for i in $(seq 1 60); do
-        STATE=$(acli host.get "$HOST" 2>&1 | grep -i "state" | head -1)
-        echo "  ($i/60) $STATE"
-        echo "$STATE" | grep -qi "MAINTENANCE_MODE" && break
-        sleep 10
-    done
-    echo "Host $HOST is in maintenance mode."
-
-elif [[ "$MODE" == "exit" ]]; then
-    echo "=== Exiting maintenance mode for ${HOST} ==="
-    acli host.exit_maintenance_mode "$HOST"
-
-    echo -e "\n=== Post-maintenance NCC check ==="
-    sleep 30   # wait for services to stabilise
-    ncc --health_checks run_all --include_category=critical 2>&1 | grep -E "FAIL|WARN|PASS"
-else
-    echo "Unknown mode: $MODE (use enter or exit)"
-    exit 1
-fi
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Host state did not reach MAINTENANCE_MODE after 600 seconds` | **Stop. Don't force VMs off to clear this.** Find out which VMs and tasks are holding it up. Get help from the app team and Nutanix support. |
-
----
-
-## REST API — VM Power Operations
-
-Use the Nutanix REST API v3 via Prism Central for automation at scale.
+This runs on your own computer, with Python 3 and the `requests` package. It reads all pages and writes a CSV file.
 
 ```python
 #!/usr/bin/env python3
-"""nutanix_api.py — Example REST API v3 calls for VM management."""
+"""List all AHV VMs from Prism Central as CSV. Read-only."""
+import csv
+import getpass
+import sys
 
-import requests, json, urllib3
-urllib3.disable_warnings()
+import requests
 
-PC_HOST = "prism-central.corp.local"
-PC_USER = "admin"
-PC_PASS = "<password>"
-BASE    = f"https://{PC_HOST}:9440/api/nutanix/v3"
-AUTH    = (PC_USER, PC_PASS)
-HEADERS = {"Content-Type": "application/json"}
+if len(sys.argv) != 3:
+    sys.exit("Usage: list_vms.py <prism-central-name> <user>")
+host, user = sys.argv[1:]
 
-def list_vms(limit=50):
-    """List VMs from Prism Central."""
-    payload = {"kind": "vm", "length": limit}
-    r = requests.post(f"{BASE}/vms/list", json=payload,
-                      auth=AUTH, headers=HEADERS, verify=False)
-    r.raise_for_status()
-    return r.json().get("entities", [])
+session = requests.Session()
+session.auth = (user, getpass.getpass())
+# If your own authority signed the certificate, point to its file:
+# session.verify = "/path/to/ca.pem"
 
-def get_vm(vm_uuid):
-    """Get a VM's full spec."""
-    r = requests.get(f"{BASE}/vms/{vm_uuid}",
-                     auth=AUTH, headers=HEADERS, verify=False)
-    r.raise_for_status()
-    return r.json()
+url = f"https://{host}:9440/api/vmm/v4.0/ahv/config/vms"
+out = csv.writer(sys.stdout)
+out.writerow(["name", "power", "sockets", "cores_per_socket", "memory_gib"])
 
-def power_vm(vm_uuid, action="ON"):
-    """Power a VM on or off. action: ON | OFF | POWERCYCLE"""
-    spec = get_vm(vm_uuid)
-    # Remove status field (read-only)
-    spec.pop("status", None)
-    spec["spec"]["resources"]["power_state"] = action
-    r = requests.put(f"{BASE}/vms/{vm_uuid}", json=spec,
-                     auth=AUTH, headers=HEADERS, verify=False)
-    r.raise_for_status()
-    return r.json()
-
-if __name__ == "__main__":
-    vms = list_vms()
-    print(f"Found {len(vms)} VMs")
-    for vm in vms[:5]:
-        uuid  = vm["metadata"]["uuid"]
-        name  = vm["spec"]["name"]
-        state = vm["spec"]["resources"]["power_state"]
-        print(f"  {name:<40} {state}  uuid={uuid}")
+page = 0
+while True:
+    reply = session.get(url, params={"$page": page, "$limit": 100}, timeout=60)
+    reply.raise_for_status()
+    vms = reply.json().get("data") or []
+    for vm in vms:
+        out.writerow([
+            vm.get("name"),
+            vm.get("powerState"),
+            vm.get("numSockets"),
+            vm.get("numCoresPerSocket"),
+            round((vm.get("memorySizeBytes") or 0) / 1024**3, 1),
+        ])
+    if len(vms) < 100:
+        break
+    page += 1
 ```
-
----
-
-## Cluster Resilience Watch (Continuous)
 
 ```bash
-#!/usr/bin/env bash
-# resilience-watch.sh — Alert if cluster resilience drops to 0
-
-while true; do
-    STATUS=$(ncli cluster get-domain-fault-tolerance-status type=node 2>&1 \
-             | grep "CAN_TOLERATE_FAILURE_COUNT" | awk '{print $NF}')
-    if [[ "$STATUS" == "0" ]]; then
-        echo "ALERT: Cluster resilience = 0 at $(date)" \
-          | mail -s "[CRITICAL] Nutanix cluster cannot tolerate failure" infra-team@corp.local
-        echo "CRITICAL at $(date) — resilience=0"
-    fi
-    sleep 300
-done
+python3 list_vms.py <prism-central-name> <user> > vms.csv
 ```
 
----
+An account with the **Virtual Machine Viewer** role is enough.
+
+| Error | Meaning |
+|---|---|
+| Certificate error | Your computer doesn't trust the certificate. Set `session.verify` to your authority's file. Don't turn the check off |
+| 401 | Wrong user or password |
+| 403 | The account has no role for VMs |
+| 404 | Prism Central is too old for this API version |
 
 ---
 
 ## Verify
 
-- Scripts execute without error and write output to the expected file or stdout
-- Daily health snapshot email arrives with attached JSON report
-- VM inventory CSV contains all expected VMs when opened in a spreadsheet tool
-- REST API Python script returns HTTP 200 and non-empty JSON payload
+Compare the number of lines in the CSV file, minus the header, with the number of VMs in Prism Central. If it's lower, the account can't see all VMs.
 
 ---
 
+## Sources
+
+- [Nutanix v4 API reference](https://developers.nutanix.com/)
+- [Command reference for AOS 7.3](https://portal.nutanix.com/page/documents/details?targetId=Command-Ref-AOS-v7_3)
+
 ## See also
 
-- [Nutanix — CLI Reference](../cli-reference/)
-- [Nutanix — Procedures](../procedures/)
+- [Nutanix — Health Checks](../health-checks/)
+- [Nutanix — Integrations](../../architecture/integrations/)

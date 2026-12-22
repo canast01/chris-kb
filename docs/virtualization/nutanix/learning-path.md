@@ -3,97 +3,105 @@ tags:
   - nutanix
   - learning-path
   - getting-started
-description: "Recommended reading order for engineers getting up to speed on Nutanix HCI — from first concepts through day-to-day operations to advanced topics and..."
+description: "Learn Nutanix step by step: what to read, what to practise on a test cluster, and how to check that you're ready for the next step."
 ---
 # Nutanix — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for engineers getting up to speed on Nutanix HCI — from first concepts through day-to-day operations to advanced topics and certification prep.
+Five steps from first concepts to solving hard problems. Each step has something to practise, because reading alone isn't enough.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
 
 ---
 
-## Stage 1 — Foundation (Start Here)
+```d2
+direction: right
 
-Read in order. Each page builds on the previous.
+a: "1. Understand"
+b: "2. Operate"
+c: "3. Secure"
+d: "4. Troubleshoot"
+e: "5. Design"
 
-1. **[Architecture — How It Works](../architecture/how-it-works/)** — the AOS data path, CVM role, Stargate, and why HCI is different from traditional SAN+hypervisor
-2. **[Architecture — Design Standards](../architecture/design-standards/)** — node selection, RF2 vs RF3, cluster sizing, container design
-3. **[Deploy — Cluster Deployment](../deploy/)** — Foundation imaging, cluster creation, initial configuration (read even if you won't deploy — sets up context for operations)
+a -> b -> c -> d -> e
+```
 
-**Outcome:** You understand what Nutanix is, how it stores data, and how a cluster is built.
-
----
-
-## Stage 2 — Day-to-Day Operations
-
-Work through these as a set. They describe the steady-state of a running cluster.
-
-4. **[Operations — Health Checks](../operations/health-checks/)** — the daily/weekly routine; the "Run This Routine" sequence is the single most important operational page
-5. **[Operations — CLI Reference](../operations/cli-reference/)** — ncli, acli, ncc, allssh — bookmark this for lookups
-6. **[Operations — Procedures](../operations/procedures/)** — maintenance mode, LCM upgrades, adding/removing nodes, cloning VMs
-7. **[Operations — Backup & Restore](../operations/backup-restore/)** — protection domains, Nutanix DR, Veeam/HYCU integration
-
-**Outcome:** You can run a Nutanix cluster confidently — health checks, maintenance tasks, and backups.
+**Practise safely:** use a test cluster, never production. Nutanix also offers online test drives and a free Community Edition for your own hardware.
 
 ---
 
-## Stage 3 — Security
+## Step 1: understand it
 
-8. **[Security — Authentication](../security/authentication/)** — AD/LDAP integration, role mapping
-9. **[Security — Access Control](../security/access-control/)** — RBAC, categories, projects
-10. **[Security — Hardening](../security/hardening/)** — cluster lockdown, password policy, TLS
-11. **[Security — Encryption](../security/encryption/)** — data-at-rest encryption, native KMS, KMIP
+1. [How It Works](../architecture/how-it-works/): the Controller VM, and what happens on a write and a read
+2. [Design Standards](../architecture/design-standards/): copies of data, node counts, usable space
+3. [Deploy](../deploy/): read it even if you never build one
 
-**Outcome:** You can harden and secure a cluster for production use.
+**Practise:** find the CVMs, hosts, storage pool and containers of a cluster in Prism.
 
----
-
-## Stage 4 — Troubleshooting
-
-12. **[Troubleshooting — Common Issues](../troubleshooting/common-issues/)** — the most frequent problems and how to fix them
-13. **[Troubleshooting — Diagnostics](../troubleshooting/diagnostics/)** — NCC, log locations, support bundle collection
-14. **[Troubleshooting — Escalation](../troubleshooting/escalation/)** — when and how to open a Nutanix GSS case
-
-**Outcome:** You can triage Nutanix alerts, diagnose most common problems, and escalate effectively.
+**You're ready when you can explain:** why VMs keep running when one CVM stops, and why you must not stop a second one.
 
 ---
 
-## Stage 5 — Advanced Topics
+## Step 2: operate it
 
-15. **[Internals](../internals/)** — deep dive into Stargate, Cassandra, Curator, Zeus, Medusa (needed for root-cause analysis of complex issues)
-16. **[Architecture — Integrations](../architecture/integrations/)** — Veeam, Zerto, HYCU, Prometheus, Nutanix Files, Calm
+4. [Health Checks](../operations/health-checks/): the most important page for daily work
+5. [CLI Reference](../operations/cli-reference/): try the commands marked safe
+6. [Procedures](../operations/procedures/): maintenance, upgrades, nodes and disks
+7. [Backup & Restore](../operations/backup-restore/): recovery points, policies, recovery plans
 
-**Outcome:** You understand the system deeply enough to participate in architecture reviews and lead post-mortems.
+**Practise:** create a VM, move it, clone it from a recovery point, and put a host in and out of maintenance mode.
 
----
-
-## Recommended Certifications
-
-| Cert | Level | Relevance |
-|---|---|---|
-| NCA (Nutanix Certified Associate) | Entry | Broad HCI concepts; take after Stage 1–2 |
-| NCP-MCI (Multi-Cloud Infrastructure) | Professional | Covers AOS, AHV, Prism Central; target after all stages |
-| NCP-EUC | Professional | Nutanix + Citrix/Horizon EUC platform |
-
-All Nutanix certs use the **Pearson VUE** exam delivery platform.
-
-**Study resources:**
-- Nutanix University (university.nutanix.com) — free courses covering NCA and NCP content
-- Nutanix Bible (nutanixbible.com) — unofficial deep technical reference
-- Nutanix Portal KB (portal.nutanix.com) — KB articles cross-referenced in this guide
+**You're ready when you can say:** whether a cluster can lose a node right now, and how you know.
 
 ---
 
-## Quick Reference Card
+## Step 3: secure it
 
-![Nutanix — Learning Path — Diagram](../../assets/virtualization-nutanix-learning-path-diagram.svg)
+8. [Authentication](../security/authentication/)
+9. [Access Control](../security/access-control/)
+10. [Hardening](../security/hardening/)
+11. [Encryption](../security/encryption/): read the warnings before you try it
+
+**Practise:** give a test user rights on the VMs of one category only, and check that other VMs aren't available.
+
+**You're ready when you can name:** three ways to lock yourself out, and how to get back in.
+
+---
+
+## Step 4: troubleshoot it
+
+12. [Common Issues](../troubleshooting/common-issues/)
+13. [Diagnostics](../troubleshooting/diagnostics/)
+14. [Alerts and KB Articles](../troubleshooting/known-issues/)
+15. [Escalation](../troubleshooting/escalation/)
+
+**Practise:** turn off a host of the test cluster. Follow the alerts, the restart of the VMs and the rebuild. Then collect the logs of that hour.
+
+**You're ready when you can decide:** in a few minutes, whether to open a priority 1 case.
+
+---
+
+## Step 5: design it
+
+16. [Internals](../internals/): metadata, Curator, rebuilds
+17. [Integrations](../architecture/integrations/) and [Ports](../architecture/ports/)
+18. [Release Notes](../release-notes/): support dates and upgrade planning
+
+**Practise:** size a cluster for a given number of VMs. It must still run everything after it loses a node, and have room to rebuild.
+
+---
+
+## More sources
+
+- [Nutanix Cloud Bible](https://www.nutanixbible.com/): how it all works, in depth
+- [Nutanix portal](https://portal.nutanix.com/): official guides, KB articles, compatibility lists
+- [Nutanix University](https://www.nutanix.com/university): courses
+- [Nutanix community](https://next.nutanix.com/): questions and answers
 
 ---
 
 ## See also
 
-- [Nutanix — Architecture Overview](../architecture/how-it-works/)
+- [Nutanix — How It Works](../architecture/how-it-works/)
 - [Nutanix — Health Checks](../operations/health-checks/)

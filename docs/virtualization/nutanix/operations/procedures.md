@@ -3,276 +3,289 @@ tags:
   - nutanix
   - operations
   - procedures
-description: "Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs..."
+description: "Step-by-step Nutanix procedures: host maintenance, upgrades with LCM, adding and removing nodes, replacing a disk, cloning VMs, Guest Tools, and a full cluster shutdown."
 ---
 # Nutanix — Procedures
 
 <div class="kb-summary">
-Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs, and managing protection domains.
+The common administrator tasks, with the checks to do before and after each one.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
 
 ---
 
+## Before you begin
+
+Do these checks before **every** change on this page:
+
+```bash
+# All services must be UP on every CVM
+cluster status
+
+# Can the cluster lose a node right now? No line may show 0
+ncli cluster get-domain-fault-tolerance-status type=node
+
+# Full health check
+ncc health_checks run_all
+```
+
+- In Prism Element, **Data Resiliency Status** must be **OK**.
+- Work on **one node at a time**. Wait until the status is OK again before you start the next one.
+- Make sure no upgrade, node removal or disk rebuild is running. Check **Tasks**.
+
+---
+
+## Put a host in maintenance mode
+
 ```d2
 direction: right
 
-enter_host_maintenance_mode: "Enter Host Maintenance Mode" {shape: rectangle}
-aos_ahv_upgrade_via_lcm: "AOS / AHV Upgrade via LCM" {shape: rectangle}
-add_a_node_to_an_existing_cluster: "Add a Node to an Existing Cluster" {shape: rectangle}
-remove_a_node_from_cluster: "Remove a Node from Cluster" {shape: rectangle}
-expand_storage_add_disks: "Expand Storage (Add Disks)" {shape: rectangle}
-clone_a_vm: "Clone a VM" {shape: rectangle}
+a: "Resiliency OK?"
+b: "Enter maintenance\nin Prism"
+c: "VMs move away\nCVM shuts down"
+d: "Do the work"
+e: "Exit the\nsame way"
+f: "Resiliency OK?"
 
-enter_host_maintenance_mode -> aos_ahv_upgrade_via_lcm
-aos_ahv_upgrade_via_lcm -> add_a_node_to_an_existing_cluster
-add_a_node_to_an_existing_cluster -> remove_a_node_from_cluster
-remove_a_node_from_cluster -> expand_storage_add_disks
-expand_storage_add_disks -> clone_a_vm
+a -> b: "yes"
+b -> c -> d -> e -> f
 ```
 
-## Before you begin
+!!! warning "Leave maintenance mode the same way you entered it"
+    If you entered it in Prism, leave it in Prism. If you used commands, use commands. Mixing them can leave the node half in maintenance. Never use maintenance mode on a single-node cluster.
 
-- **Access:** CVM SSH (nutanix) and Prism Element admin
-- **NCC baseline:** run `ncc --health_checks run_all` and confirm all green before any procedure
-- **Resilience:** verify `ncli cluster get-domain-fault-tolerance-status type=node` shows CAN_TOLERATE ≥ 1
+**Enter:**
+
+1. In Prism Element, go to **Hardware → Table → Host** and select the host.
+2. Choose **Enter Maintenance Mode**.
+3. Choose **View these VMs** to see which VMs can't move. These are VMs with passthrough devices, host affinity or replication factor 1. Plan downtime for them.
+4. Tick **Power-off VMs that can not migrate**, and confirm.
+5. Wait for the tasks to finish. The CVM is now shut down. The host itself is still on.
+
+**Exit:**
+
+1. If you turned the host off, turn it on and wait until it has started.
+2. Select the host and choose **Exit Maintenance Mode**.
+3. Wait until the CVM is back, and Data Resiliency Status is **OK**.
+
+??? note "With commands"
+    This moves the VMs only. The CVM stays on.
+
+    ```bash
+    # Find the host's address, then check that everything can move
+    acli host.list
+    acli host.enter_maintenance_mode_check <host-ip>
+
+    # Enter
+    acli host.enter_maintenance_mode <host-ip> wait=true
+    acli host.get <host-ip>
+
+    # Exit
+    acli host.exit_maintenance_mode <host-ip>
+    ```
+
+    In the output of `host.get`, `node_state` shows `EnteredMaintenanceMode` and `schedulable` shows `False`. After you exit, `schedulable` is `True` again.
+
+    If you also need to stop the CVM, run this **on that CVM**, and only when the cluster can lose a node: `cvm_shutdown -P now`
 
 ---
 
-## Enter Host Maintenance Mode
+## Upgrade with LCM
 
-Maintenance mode live-migrates all VMs off the host before you perform hardware or OS work.
+Life Cycle Manager (LCM) upgrades software and firmware, one node after the other.
 
-```bash
-# From Prism Element: right-click host → Enter Maintenance Mode
-# OR via CLI:
-acli host.enter_maintenance_mode <host-name>
+**Before:**
 
-# Monitor migration progress
-acli vm.list | grep -v "on$\|off$"
-# All VMs should show "on" on other hosts
+- Check the upgrade path and the compatibility list on the Nutanix portal: Prism Central, AOS, AHV, backup product, hardware.
+- Check that VMs can move. Hosts restart during AHV and firmware upgrades.
+- Read the release notes.
 
-# Verify host is in maintenance mode
-acli host.list | grep -i <host-name>
-```
+**Order:**
 
-**Expected:** Host shows `MAINTENANCE_MODE` state. No VMs running on it.
+1. **Prism Central first.** In its LCM: perform inventory, upgrade NCC, run the checks, then upgrade Prism Central.
+2. **Then each cluster.** In LCM: perform inventory, then NCC, Foundation, AOS, AHV.
+3. Perform inventory again, then upgrade firmware.
+4. Run the NCC checks again.
+5. Upgrade the services on top, such as Files or Objects.
 
-```bash
-# After work is complete, exit maintenance mode
-acli host.exit_maintenance_mode <host-name>
+**Steps in LCM:** open **LCM → Inventory → Perform Inventory**, then **Updates**. Select the updates, view the plan and start it. When the cluster has internet access, LCM puts the updates in the right order.
 
-# Verify VMs rebalance back (DRS equivalent — Nutanix doesn't auto-rebalance;
-# VMs remain on other hosts until manually migrated or until next power cycle)
-```
+!!! danger "If an upgrade stops"
+    Don't restart CVMs or hosts, and don't start it again and again. Read the message in LCM and [collect the logs](../../troubleshooting/diagnostics/). Open a support case if the cluster isn't healthy.
+
+**Check:** the new versions show in LCM, NCC passes, Data Resiliency is OK, and a test VM can move between hosts.
 
 ---
 
-## AOS / AHV Upgrade via LCM
+## Add a node
 
-Life Cycle Manager (LCM) upgrades are non-disruptive rolling upgrades.
+1. Check compatibility between the new node and the cluster: model, hypervisor, disks.
+2. Cable it, and set the address of its management port.
+3. In Prism Element, go to **Hardware → + Expand Cluster**. Choose **Expand Cluster**, or **Prepare Now and Expand Later**.
+4. Select the discovered node. If it isn't found, choose **Discover Hosts Manually**. Automatic discovery needs IPv6 multicast on the network.
+5. Enter the host name and the addresses for the host, CVM and management port.
+6. Run the checks, fix what fails, and start.
 
-```text
-1. Prism Central → LCM → Inventory → Run Inventory (discovers available updates)
-2. Review available updates: AOS, AHV, firmware
-3. Select updates to apply
-4. LCM performs rolling upgrade:
-   - One CVM at a time for AOS
-   - One host at a time for AHV (VMs live-migrate off before AHV upgrade)
-   - Firmware: node enters maintenance mode, firmware applied, node reboots
-5. Monitor progress in LCM → Tasks
-```
-
-**Pre-upgrade NCC run:**
-```bash
-ncc --health_checks run_all 2>&1 | grep -E "FAIL|WARN"
-# Must be clean before starting upgrade
-```
-
-**Estimated time:**
-- AOS upgrade: ~20–30 minutes per node
-- AHV upgrade: ~30–45 minutes per node (includes VM migration time)
-- Firmware: ~60–90 minutes per node
+**Check:** the host shows in **Hardware → Table**, NCC passes, and the capacity has grown. Data spreads over the new node in the background.
 
 ---
 
-## Add a Node to an Existing Cluster
+## Remove a node
+
+!!! danger "Check the space first"
+    The other nodes must have room for the data of this node. You can't remove a node from a three-node cluster. While the removal runs, don't shut down its CVM and don't put it in maintenance mode.
+
+1. Check that the cluster still has enough nodes for its [redundancy factor](../../architecture/design-standards/), and enough CPU, memory and storage.
+2. Go to **Hardware → Table → Host**, select the host, and choose **Remove Host**.
+3. Follow it in **Tasks**, or with a command:
 
 ```bash
-# Prerequisites:
-# - New node imaged with same AOS/AHV version as cluster (use Foundation)
-# - New CVM IP on management network, reachable from existing CVMs
-
-# SSH to any existing CVM
-ssh nutanix@<existing-cvm-ip>
-
-# Expand cluster (add new CVM to cluster)
-cluster -s <existing-cvm1>,<existing-cvm2>,<existing-cvm3>,<new-cvm-ip> expand
-
-# Monitor expansion
-ncli cluster get-domain-fault-tolerance-status type=node
-# Wait until new node appears in: ncli host list
+ncli host get-remove-status
 ```
 
-**After node is added:**
-```bash
-# Verify new disks are claimed
-ncli disk list | grep <new-host-serial>
-
-# Check data is rebalancing to new node (Curator will trigger automatically)
-curator_cli display_curator_tasks | grep rebalance
-```
+It can take hours or days, because all data on the node is copied first. Take the node out only after it's gone from the list and Data Resiliency is **OK**.
 
 ---
 
-## Remove a Node from Cluster
+## Replace a failed disk
 
-!!! warning "Removing a node moves its data"
-    All data on the leaving node's disks must evacuate to remaining nodes before removal. Ensure remaining nodes have sufficient capacity before starting.
+1. Check that Data Resiliency is **OK**. If it isn't, wait for the rebuild or call support.
+2. Go to **Hardware → Diagram** and select the failed disk. **Write down its serial number and position.**
+3. If it's still in the cluster, choose **Remove Disk** and wait for the task to finish.
+4. Turn on the disk's light from Prism, or from the server's management page. Compare the serial number.
+5. Replace it with a supported disk.
+6. After a few minutes, the new disk joins by itself. If it shows **Unmounted Disk**, choose **Repartition and Add**. This erases the new disk, so make sure you've selected the right one.
 
+**Check:** the disk shows in **Hardware → Table → Disk**, and NCC passes.
 
-!!! danger "Node removal command removed"
-    The old block checked whether the cluster could lose a node, then **started removing it without acting on the result**. An error fix also said to **lower the replication factor**. That keeps fewer copies of your data, so **never do it to pass a safety check**. If removal has started, **don't cancel it, restart any nodes or CVMs, or remove another node**. Check the removal and data protection without changing anything, and contact Nutanix support **straight away**. Before removing a node, check every alert, data copy, backup and test restore, as well as free space and running work. Have Nutanix support confirm the plan, and get it approved. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+## Add disks
 
-```bash
-# Show node fault tolerance and all hosts (these don't approve a removal)
-ncli cluster get-domain-fault-tolerance-status type=node
-ncli host list
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
----
-
-## Expand Storage (Add Disks)
-
-```bash
-# New disks are typically auto-discovered and claimed by AOS within 5 minutes
-# Verify discovery:
-ncli disk list | grep <host-name>
-
-# If disk not auto-claimed:
-# Prism Element → Hardware → select host → claim disk manually
-ncli disk create host-id=<host-id> device-bus=<bus> device-id=<id>
-
-# Monitor Curator rebalancing to new disk
-curator_cli display_curator_tasks
-```
+Insert the disks in empty slots, **one node at a time**, and wait at least two minutes before the next node. Adding disks to several nodes quickly can restart storage services on the whole cluster.
 
 ---
 
 ## Clone a VM
 
-```bash
-# Via acli
-acli vm.clone <source-vm-name> clone_vm_name=<new-vm-name>
-
-# Clone from snapshot
-acli vm.clone <source-vm-name> \
-  clone_vm_name=<new-vm-name> \
-  snapshot_name=<snap-name>
-```
-
-From Prism: right-click VM → Clone → specify name and count.
-
----
-
-## Take and Manage VM Snapshots
-
-
-!!! danger "Commands that rolled back a VM and deleted a snapshot removed"
-    The old block created a snapshot, turned the VM off, **rolled it back**, turned it on, then **deleted a snapshot**. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+In Prism, select the VM and choose **Clone**. For a VM that you'll use as a template, first remove its identity: Sysprep on Windows, or `cloud-init clean` and a new machine ID on Linux.
 
 ```bash
-# List one VM's snapshots (this only shows information)
-acli vm.snapshot_list <vm-name>
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+acli vm.clone <new-vm> clone_from_vm=<source-vm>
 ```
 
 ---
 
-## Create and Manage Protection Domains (Legacy DR)
-
-Protection Domains group VMs for coordinated snapshots and replication to a remote cluster.
+## Take and restore a snapshot
 
 ```bash
-# Create a protection domain
-ncli pd create name=<pd-name>
+acli vm.snapshot_create <vm> snapshot_name_list=<snapshot-name>
+acli vm.snapshot_list <vm>
+```
 
-# Add VMs to the protection domain
-ncli pd add-vms name=<pd-name> vm-names=<vm1>,<vm2>
+!!! danger "Restoring a snapshot replaces the VM's current data"
+    To be safe, clone the snapshot to a new VM instead, and compare: `acli vm.clone <new-vm> clone_from_snapshot=<snapshot-name>`. Start the clone without a network, because it has the same name and address as the original.
 
-# Set snapshot schedule
-# Every 3600 seconds (1 hour)
-ncli pd set-schedule name=<pd-name> \
-  app-consistent=false \
-  every-nth=3600 \
-  num-snaps-to-retain=24  # keep 24 snapshots
+Delete snapshots you don't need. A snapshot isn't a [backup](../backup-restore/). Never take a snapshot of a CVM.
 
-# Add remote site for replication
-ncli remote-site create name=<remote-name> address-list=<remote-cvm-ip>
-ncli pd set-schedule name=<pd-name> remote-site-list=<remote-name>
+---
 
-# Manual snapshot + replicate now
-ncli pd snapshot name=<pd-name>
+## Move a VM
+
+```bash
+acli vm.migrate <vm> host=<target-host-ip>
+```
+
+Leave out `host=` to let the cluster choose.
+
+---
+
+## Install Nutanix Guest Tools
+
+Guest Tools (NGT) adds application-consistent snapshots, file restore by the user, and drivers.
+
+1. The VM must be on, and its container must not have replication factor 1.
+2. In Prism Central, go to **Infrastructure → Compute → VMs**, select the VMs, then **Actions → Guest Tools → Set Up NGT**.
+3. Choose **New NGT Installation**, then the options for snapshots (VSS) and Self Service Restore.
+4. Let Prism install it with an administrator account, or install it yourself from the CD that Prism connects.
+
+For the automatic installation, the cluster needs to reach the VM: port 5986 on Windows, 22 on Linux.
+
+```bash
+ncli nutanix-guest-tools list
 ```
 
 ---
 
-## Register Nutanix Guest Tools (NGT)
+## Change a container's limits
 
-NGT installs inside VMs for application-consistent snapshots and in-guest operations.
-
-```text
-Prism Element → VM → select VM → Manage NGT → Mount NGT ISO → Install in VM
-```
-
-Inside the VM (Windows):
-```powershell
-# Mount the NGT ISO and run installer
-D:\setup.exe /quiet /norestart
-```
-
-Inside the VM (Linux):
 ```bash
-mount /dev/sr0 /mnt
-/mnt/installer/linux/install_ngt.py
+# See the settings
+ncli container list name=<container>
+
+# Most the container may use, in GiB
+ncli container edit name=<container> adv-capacity=<GiB>
 ```
+
+Changing the limit adds no space. Look at the free space of the whole storage pool first.
 
 ---
 
-## Increase Container Capacity Limit
+## Shut down the whole cluster
 
-```bash
-# View current container config
-ncli ctr get name=<container-name>
+For a power cut or a move. All VMs stop.
 
-# Raise the reserved capacity (advertised size to datastores)
-ncli ctr edit name=<container-name> advertised-capacity=<size-in-bytes>
-# e.g. 10 TB = 10995116277760
-```
+1. Run NCC and fix problems. Data Resiliency must be **OK**.
+2. **Write down** the addresses of all CVMs, hosts and management ports. You can't look them up in Prism later.
+3. Pause backups and replication.
+4. Shut down services such as Files, following their own guide.
+5. Shut down all guest VMs from inside the operating system, and Prism Central last.
+6. On one CVM, stop the cluster, and check that it's stopped:
 
----
+    ```bash
+    cluster stop
+    cluster status
+    ```
+
+7. On **each** CVM: `sudo shutdown -P now`
+8. Shut down each host from its management page with **Power Off Server - Orderly Shutdown**. From AHV 11.2, SSH to the hosts is limited by default, so use the management page or its remote console.
+
+**Start again:**
+
+1. Turn on the network, then all hosts. The CVMs start by themselves.
+2. Wait until all CVMs answer, then on one CVM run `cluster start`.
+3. Run `cluster status`. All services must be **UP**.
+4. Wait until Data Resiliency is **OK**, then start Prism Central, domain controllers and DNS, databases, and applications.
+5. Run NCC, and turn backups and replication on again.
+
+!!! warning "DNS and time"
+    If your DNS and time servers run on this cluster, start those VMs first. Better: keep one of each outside the cluster.
 
 ---
 
 ## Verify
 
-- Maintenance mode: target CVM reports `genesis status` shows CVM `UP` again after exit
-- LCM upgrade: version shown in Prism matches intended target; NCC post-upgrade run is clean
-- Node expansion: new node appears in `ncli host ls` and shows `State: NORMAL`
-- Container expansion: new capacity reflected in `ncli storage-pool ls`
+After any change:
+
+```bash
+cluster status
+ncli cluster get-domain-fault-tolerance-status type=node
+ncc health_checks run_all
+ncli alerts list
+```
 
 ---
 
+## Sources
+
+- [Enter maintenance mode](https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:wc-node-maintenance-mode-enter-wc-t.html) and [exit](https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:wc-node-maintenance-mode-exit-wc-t.html)
+- [Upgrade order](https://portal.nutanix.com/page/documents/details?targetId=Life-Cycle-Manager-Guide:top-upgrade-recommended-order-t.html)
+- [Expand a cluster](https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:wc-cluster-expand-wc-t.html) and [remove nodes](https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:wc-removing-multiple-nodes-pc-t.html)
+- [Add a disk](https://portal.nutanix.com/docs/Web-Console-Guide-Prism-v7_3:wc-adding-disk-wc-t.html) and [replace a disk](https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO000000CYYz0AO)
+- [Shut down an AHV cluster](https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide-v11_2:ahv-cluster-shut-down-t.html)
+- [Set up Guest Tools](https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-ngt-pc-installation-t.html)
+
 ## See also
 
+- [Nutanix — CLI Reference](../cli-reference/)
 - [Nutanix — Health Checks](../health-checks/)
 - [Nutanix — Common Issues](../../troubleshooting/common-issues/)
-- [Nutanix — CLI Reference](../cli-reference/)

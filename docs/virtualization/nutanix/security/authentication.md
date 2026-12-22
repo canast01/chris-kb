@@ -3,208 +3,170 @@ tags:
   - nutanix
   - security
   - authentication
-  - ldap
-  - active-directory
-description: "Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and..."
+description: "Set up Nutanix sign-in with Active Directory over LDAPS or SAML, protect local accounts, set session timeouts, and fix common sign-in problems."
 ---
 # Nutanix — Authentication
 
 <div class="kb-summary">
-Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and session timeout configuration.
+Connect Prism to Active Directory or a SAML provider, keep the local accounts safe, and find out why someone can't sign in.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-![Nutanix — Authentication](../../../assets/virtualization-nutanix-security-authentication.svg)
 
 ---
 
 ## Before you begin
 
-- **Access:** Prism Element admin or Prism Central admin
-- **Requirements for AD/LDAP:** LDAP service reachable from CVMs on port 389 (LDAP) or 636 (LDAPS); service account with read access to the directory
+- **Keep a way in.** Test the local `admin` account in a second browser window before you change sign-in settings, and leave that window open.
+- **Service account:** a normal domain user with read access. Its password change must be planned, because sign-in fails until you update it in Prism.
+- **LDAPS:** the domain controllers need valid certificates.
+- **Ports:** 636, or 3269 for several domains in one forest. See [Ports](../../architecture/ports/).
 
 ---
 
-## Local Accounts
+## How sign-in works
 
-### Manage Local Users (Prism Element)
+```d2
+direction: right
 
-```text
-Prism Element → Settings → Users → Local Users
-  Create, reset password, enable/disable, assign role
+u: "User"
+p: "Prism"
+l: "Local account"
+d: "Active Directory"
+s: "SAML provider\nEntra ID, Okta, ADFS"
+r: "Role check"
+ok: "Access"
+no: "Signed in, but\nno permission"
+
+u -> p
+p -> l
+p -> d: "LDAPS"
+p -> s: "Prism Central only"
+l -> r
+d -> r
+s -> r
+r -> ok: "role found"
+r -> no: "no role"
 ```
 
+Signing in and having access are separate steps. A user with a correct password still sees nothing until a role is assigned. See [Access Control](../access-control/).
 
-!!! danger "Commands that changed or deleted users removed"
-    The old block put **passwords in commands** and **deleted** a user. If a real password was used, tell the security team. Find out what used any changed account, and make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use Nutanix's guide for your version. This command wasn't checked against a Nutanix guide. This is general safety guidance.
-
-```bash
-# List local users
-ncli user list
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-### Default Local Accounts
-
-| Account | Default state | Notes |
+| Method | Prism Element | Prism Central |
 |---|---|---|
-| `admin` | Enabled | Change password immediately after cluster creation |
-| `nutanix` | CVM SSH only | OS-level user, not a Prism account |
+| Local accounts | Yes | Yes |
+| Active Directory, OpenLDAP | Yes | Yes |
+| SAML with multi-factor sign-in | No | Yes |
+| Smart card (CAC) | Yes | Yes |
+
+Multi-factor sign-in comes from your SAML provider, so people should work in Prism Central. Limit who can sign in to Prism Element directly.
 
 ---
 
-## Active Directory / LDAP Integration
+## Active Directory in Prism Element
 
-=== "Prism Element"
+1. Go to **Settings → Authentication**.
+2. On **Authentication Types**, select **Directory Service**.
+3. On **Directory List**, choose **New Directory** and fill in:
 
-    ```text
-    Prism Element → Settings → Authentication → Directory List → Add New Directory
-      Type: Active Directory
-      Name: corp-ad (label only)
-      Domain: corp.local
-      Directory URL: ldaps://dc1.corp.local:636
-      Username: svc-nutanix@corp.local
-      Password: <service account password>
-    ```
-
-    After saving, verify connectivity:
-    ```text
-    Test Directory → enter test user credentials → should return "User found"
-    ```
-
-=== "CLI (ncli)"
-
-    ```bash
-    ncli authconfig get-directory-services   # list configured directories
-    ncli authconfig add-directory-config \
-      directory-type=ACTIVE_DIRECTORY \
-      connection-type=LDAP \
-      directory-url=ldap://dc1.corp.local:389 \
-      domain=corp.local \
-      service-account-username=svc-nutanix \
-      service-account-password=<pass>
-    ```
-
-=== "Prism Central"
-
-    Prism Central manages authentication for multi-cluster environments. Configure once in PC to apply across all registered clusters.
-
-    ```text
-    Prism Central → Settings → Authentication
-      Click "+" → Add Directory
-      Type: Active Directory or OpenLDAP
-      Domain: corp.local
-      URL: ldaps://dc1.corp.local:636
-      Service account: svc-pc@corp.local
-    ```
-
----
-
-## Role Mapping (AD Groups → Prism Roles)
-
-After configuring the directory, map AD security groups to Prism roles:
-
-```text
-Prism Element → Settings → Role Mapping → Add Mapping
-  Directory: corp-ad
-  Role: Cluster Admin / Viewer / User Admin
-  Type: Group
-  Values: infra-nutanix-admins (AD group name)
-```
-
-```text
-Prism Central → Settings → Role Mapping → New Role Mapping
-  Directory: corp-ad
-  Role: Prism Admin / Viewer / Self Service
-  Groups: infra-pc-admins
-```
-
-### Available Roles (Prism Element)
-
-| Role | Permissions |
+| Field | Value |
 |---|---|
-| Cluster Admin | Full cluster administration |
-| User Admin | Manage users and roles only |
-| Viewer | Read-only — no changes |
+| Directory Type | Active Directory |
+| Name | Any name |
+| Domain | `corp.example.com` |
+| Directory URL | `ldaps://dc01.corp.example.com:636`, or port `3269` for a global catalog |
+| Search Type | **Non Recursive**. Choose **Recursive** only if you use groups inside groups. It can be slow |
+| Service Account | `svc-nutanix@corp.example.com` |
 
-### Available Roles (Prism Central)
+4. Save, then add a [role mapping](../access-control/).
+5. Test with a normal user in a **private browser window**.
 
-| Role | Permissions |
-|---|---|
-| Prism Admin | Full cross-cluster admin |
-| Prism Operator | Operations but no config changes |
-| Viewer | Read-only |
-| Self Service | Manage own project resources |
-| Custom Role | Fine-grained RBAC (see Access Control) |
-
----
-
-## OpenLDAP Integration
-
-```text
-Prism Element → Settings → Authentication → Add New Directory
-  Type: OpenLDAP
-  Directory URL: ldap://ldap.corp.local:389
-  Username attribute: uid
-  Group member attribute: memberUid
-  Base DN: dc=corp,dc=local
-  Service account DN: cn=svc-nutanix,ou=service,dc=corp,dc=local
-```
-
----
-
-## SAML / SSO (Prism Central)
-
-Prism Central supports SAML 2.0 for integration with identity providers (Okta, Azure AD, ADFS, PingFederate).
-
-```text
-Prism Central → Settings → Authentication → SAML Service Providers
-  Add SP → configure IdP metadata URL or upload XML
-  Map SAML attributes to Prism Central roles
-  Test SSO login before enabling for all users
-```
-
-**Okta setup outline:**
-1. Create new SAML 2.0 app in Okta Admin → Applications
-2. Set ACS URL: `https://<prism-central-ip>:9440/api/nutanix/v3/idps/saml/callback`
-3. Set Entity ID: `https://<prism-central-ip>:9440`
-4. Map Okta attribute `groups` to Prism Central role
-5. Download Okta IdP metadata XML and upload to Prism Central
-
----
-
-## Session and Timeout Settings
-
-```text
-Prism Element → Settings → Security → Session Timeout
-  Timeout: 15 minutes (recommended for high-security environments)
-  
-Prism Central → Settings → Security → Session Timeout
-  Same setting, applies to PC UI
-```
-
----
-
-## Verify Authentication
+Several forests with a trust between them aren't supported.
 
 ```bash
-# Test AD auth from CVM (requires ldapsearch)
-ldapsearch -x -H ldap://dc1.corp.local:389 \
-  -D "svc-nutanix@corp.local" -w <password> \
-  -b "dc=corp,dc=local" "(sAMAccountName=testuser)" cn mail
-
-# NCC auth check
-ncc --health_checks ldap_check
+ncli authconfig list-directory
 ```
 
-**From Prism:**
-- Settings → Authentication → Test Directory → login with an AD user
-- Confirm role mapping applies: log in with an AD group member and verify their role
+## Active Directory in Prism Central
+
+Go to **Admin Center → IAM → IdP Configuration → Add Identity Provider → Active Directory/OpenLDAP**. The fields are the same. You can also add **secondary URLs**, so sign-in keeps working when one domain controller is down.
 
 ---
+
+## SAML in Prism Central
+
+Nutanix has tested ADFS, Entra ID, Okta, PingOne, Shibboleth and Keycloak.
+
+1. Go to **Admin Center → IAM → IdP Configuration → Add Identity Provider → SAML Identity Provider**.
+2. Enter a name and the attribute names for user name, email and, if you use them, groups. They must match what your provider sends.
+3. Import the provider's metadata file.
+4. Download the Prism Central metadata and import it at your provider. In pc.7.3 the download only appears after a provider exists. See [KB-19475](https://portal.nutanix.com/kb/000019475).
+5. Create an authorization policy for the users or groups.
+
+- The provider must send the **NameID**. Prism Central uses it as the user name.
+- Sign-on uses the redirect binding only.
+- Entra ID works with SAML, not with LDAP. Nutanix describes it step by step in [KB-16526](https://portal.nutanix.com/kb/16526).
+
+---
+
+## Local accounts
+
+| Account | Where | Use |
+|---|---|---|
+| `admin` | Prism, CVM and AHV | Emergency access. Keep the password in a vault |
+| `nutanix` | CVM and AHV, over SSH | Support and maintenance. It has full rights |
+| `root` | AHV | Only when a Nutanix procedure asks for it |
+
+**Change every default password** before a cluster goes into use, including the servers' own management ports (IPMI, iDRAC, iLO).
+
+**Change passwords:**
+
+- **`admin` on Prism Central, CVMs and hosts:** Prism Central → **Infrastructure → Network & Security → System Accounts**. Don't change the AHV `admin` password over SSH.
+- **`nutanix` on the CVMs:** run `sudo passwd nutanix` on one CVM. It applies to all CVMs of that cluster.
+
+**Password rules on the CVM:** at least 8 characters, with upper case, lower case, a digit and a special character. It must differ in at least 4 characters, not match the last 5, and not repeat a character more than twice in a row. Five wrong tries within 15 minutes lock the account for 15 minutes. Stricter rules come with [security profiles](../hardening/).
+
+---
+
+## Session timeout
+
+In Prism Central, go to **Admin Center → Settings → UI Settings → Security Settings**. You can set the idle time for yourself and the default for other users. An administrator's idle time can't be longer than one hour.
+
+To end a user's sessions on a cluster at once:
+
+```bash
+ncli cluster invalidate-sessions username=<user>
+```
+
+---
+
+## When someone can't sign in
+
+| Symptom | Check |
+|---|---|
+| Nobody from the directory can sign in | The service account: password changed, expired or locked. Update it in Prism |
+| Nobody, and it started after a network change | `nc -zv <domain-controller> 636` from a CVM. Check DNS too |
+| One user only | "User must change password at next logon" is set. The user has to change it on a domain computer first |
+| Sign-in works, but the page is empty or denied | There is no role for the user or group. Compare the group name exactly, including spaces and capitals |
+| Users in nested groups fail | The search type is Non Recursive |
+| SAML: error after the provider's page | The attribute names or NameID don't match, or the metadata is out of date |
+| `admin` is locked | Wait 15 minutes. Find out which script still uses the old password |
+
+If you've lost the Prism `admin` password but still have SSH access to a CVM:
+
+```bash
+ncli user reset-password user-name=admin password='<new-password>'
+```
+
+This puts the password in the shell history. Change it again in Prism right after you sign in.
+
+---
+
+## Sources
+
+- [Active Directory in Prism Element](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-active-directory-authentication-wc-t.html) and [in Prism Central](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-security-authentication-pc-t.html)
+- [SAML providers](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_5:mul-security-authentication-saml-pc-iam-t.html)
+- [CVM password rules](https://portal.nutanix.com/page/documents/details?targetId=Advanced-Admin-AOS:app-nutanix-cvm-password-requirments-c.html)
+- [Sign-in problems, KB-3363](https://portal.nutanix.com/kb/3363)
 
 ## See also
 

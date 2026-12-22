@@ -2,198 +2,157 @@
 tags:
   - nutanix
   - security
-  - access-control
   - rbac
-  - prism-central
-description: "Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and..."
+description: "Give people the right access in Nutanix: Prism Element role mappings, Prism Central roles and authorization policies, categories, projects, and regular reviews."
 ---
 # Nutanix — Access Control
 
 <div class="kb-summary">
-Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and the Prism Central fine-grained RBAC model.
+Who may do what in Prism Element and Prism Central: the built-in roles, how to limit a role to certain VMs, and how to check who has access.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-![Nutanix — Access Control](../../../assets/virtualization-nutanix-security-access-control.svg)
 
 ---
 
 ## Before you begin
 
-- **Access:** Prism Central admin (for custom roles, categories, projects); Prism Element admin (for PE built-in role mappings)
-- **Requires:** Active Directory integration configured — see [Authentication](../authentication/) before setting up role mappings
+- Connect a directory first. See [Authentication](../authentication/).
+- Give roles to **groups**, not to people. Then you add and remove access in Active Directory.
+- Prism Element and Prism Central have **separate** roles. Access in one gives nothing in the other.
+
+```d2
+direction: right
+
+g: "Directory group"
+pol: "Authorization policy" {
+  role: "Role\nwhat they may do"
+  scope: "Scope\non which clusters,\ncategories or projects"
+}
+pc: "Prism Central"
+map: "Role mapping\n4 fixed roles"
+pe: "Prism Element\nthe whole cluster"
+
+g -> pol.role
+pol.role -> pol.scope
+pol.scope -> pc
+g -> map
+map -> pe
+```
 
 ---
 
-## Access Control Models
+## Prism Element: four roles for the whole cluster
 
-| Scope | Mechanism | Where configured |
+| Role | Can do |
+|---|---|
+| **Viewer** | Look, but not change anything |
+| **Backup Admin** | Backup tasks |
+| **Cluster Admin** | All administration, except managing user accounts |
+| **User Admin** | All administration, **and** user accounts. This is the most powerful role |
+
+These roles can't be limited to certain VMs. So keep Prism Element for the platform team, and let everyone else use Prism Central.
+
+**Add a mapping:**
+
+1. Go to **Settings → Role Mapping → New Mapping**.
+2. Choose the directory, the type (**Group**) and the role.
+3. Enter the group name exactly as it's written in Active Directory.
+4. Save, and test with a member of the group.
+
+```bash
+ncli authconfig list-role-mappings name=<directory-name>
+```
+
+---
+
+## Prism Central: roles
+
+These are the built-in roles you'll need most. The [full list](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide:ssp-ssp-built-in-roles-pc-r.html) has more than 50.
+
+| Role | For |
+|---|---|
+| **Super Admin** | Everything, including who is an administrator. Give it to very few people |
+| **Prism Admin** | Daily administration. Can't make other people administrators |
+| **Prism Viewer** | Read-only access to everything, for example for auditors |
+| **Virtual Machine Admin** | Full control of VMs |
+| **Virtual Machine Operator** | Daily VM tasks |
+| **Storage Admin** | Storage objects |
+| **Network Infra Admin** / **VPC Admin** | Physical and overlay networks |
+| **Flow Policy Author** | Firewall policies between VMs, without managing categories |
+| **Disaster Recovery Admin** | Protection policies and recovery plans |
+| **Backup Admin** | Backup operations. Use it for the backup product's account |
+| **Project Manager** / **Project Admin** | Self-service. Project Manager replaces the older Self-Service Admin role |
+
+**No role fits?** Create one under **Admin Center → IAM → Roles → Create Role → New Role**. Add the operations it needs, and accept the related operations that Prism suggests, otherwise some screens don't work. You can't change built-in roles, but you can duplicate them.
+
+---
+
+## Prism Central: give access
+
+An **authorization policy** connects three things: a role, a scope and the people.
+
+1. Go to **Admin Center → IAM → Authorization Policies → Create Authorization Policy**.
+2. Choose one role.
+3. Choose the scope:
+    - **Full Access:** everything the role covers.
+    - **Configure Access:** only certain clusters, categories or other objects.
+4. Add the groups or users, and save.
+5. Sign in as a test user. Check what they **can** do and what they **can't**.
+
+!!! warning "Some objects don't follow a cluster or category limit"
+    If you limit a policy to certain clusters or categories, objects that don't have those properties aren't included. Users may miss things they need. Nutanix has a list of these objects in the security guide.
+
+### Example: operators for production VMs only
+
+| Part | Value |
+|---|---|
+| Role | Virtual Machine Operator |
+| Scope | Configure Access → VM → category `Environment: Production` |
+| Who | Group `nutanix-prod-operators` |
+
+A new VM is only covered **after** it gets the category. Add the category when you create the VM. Be careful who may change categories: a person who can change them can also change who has access.
+
+---
+
+## Categories and projects
+
+| | Category | Project |
 |---|---|---|
-| Prism Element cluster-wide | Built-in roles (Admin/Viewer/UserAdmin) | PE → Settings → Role Mapping |
-| Prism Central multi-cluster | Custom roles + entities | PC → Administration → RBAC |
-| VM-level self-service | Projects + Calm | PC → Services → Self-Service |
-| Categories-based | Category policies | PC → Administration → Categories |
+| What it is | A label such as `Environment: Production` | A group of resources and people, with quotas |
+| Use it for | Policies: access, firewall, protection | Self-service for a team or a customer |
+
+From pc.7.6, every category belongs to one project. Categories from older versions move to the Default Project and still work everywhere. Only categories of the Default Project can be shared with other projects.
 
 ---
 
-## Prism Element Built-In Roles
+## Check access regularly
 
-Three roles — cannot be customised at the PE level:
+Every three months:
 
-| Role | Description |
-|---|---|
-| Cluster Admin | Full access: configure cluster, manage VMs, users |
-| User Admin | Add/remove users and role mappings only |
-| Viewer | Read-only access to all cluster data |
-
-Assign via directory role mapping (see [Authentication](../authentication/)) or for local users:
-
-```text
-Prism Element → Settings → Users → Local Users → edit user → assign role
-```
-
----
-
-## Prism Central Custom Roles (Fine-Grained RBAC)
-
-Prism Central lets you create custom roles with specific permissions per entity type.
-
-### Create a Custom Role
-
-```text
-Prism Central → Administration → Roles → Create Role
-  Name: VM-Operator
-  Permissions:
-    Virtual Machines: View, Power On/Off, Launch Console
-    Volume Groups: View
-    Images: View
-  (disable everything else)
-```
-
-### Assign a Custom Role to Users
-
-```text
-Prism Central → Administration → Roles → select role → Manage Assignments
-  Add Assignment:
-    Users/Groups: infra-vm-ops (AD group)
-    Scope: Project (recommended) or Cluster
-    Project: Team-A-Project (limits which VMs they can touch)
-```
-
-### Permission Categories
-
-Custom roles can grant/deny permissions across:
-- **Cluster** — cluster config, hosts, images, storage containers
-- **Virtual Machines** — create, delete, update, power, console, clone
-- **Volume Groups** — create, attach, detach
-- **Categories** — assign, remove
-- **Reports** — create, view, export
-- **Projects** — view, manage
-- **Self Service** — Calm blueprints, marketplace
-
----
-
-## Categories (Tag-Based Access Control)
-
-Categories are key-value tags applied to VMs, images, and subnets. They are the foundation of policy-based access in Prism Central.
-
-### Create Categories
-
-```text
-Prism Central → Administration → Categories → Create Category
-  Key: Team
-  Values: platform, app-dev, dba
-```
-
-### Apply Categories to VMs
-
-```text
-Prism Central → VMs → select VMs → Manage Categories
-  Team:platform    (assign to infra VMs)
-  Team:app-dev     (assign to dev team VMs)
-```
+- [ ] Compare **Super Admin** and **User Admin** with the list of people who should have them.
+- [ ] Check the members of the mapped groups in Active Directory.
+- [ ] Remove local accounts that nobody uses.
+- [ ] Look at service accounts: who owns them, and do they still need these rights?
+- [ ] Review the audit list in Prism Central for unexpected changes.
 
 ```bash
-# Apply category via API (or use Calm/PC automation)
-# This is typically done through PC UI or Calm blueprints
+# Local users on a cluster
+ncli user list
+
+# SSH keys that give access to the CVMs
+ncli cluster list-public-keys
 ```
 
-### Use Categories in Role Assignments
-
-```text
-Prism Central → Administration → Roles → select role → Manage Assignments
-  Add Assignment:
-    Group: app-dev-team
-    Scope: Category Filter → Team=app-dev
-```
-
-App-dev team members can only see and manage VMs tagged `Team=app-dev`.
+SSH keys give access without a role. When an administrator leaves, remove their key too.
 
 ---
 
-## Projects (Self-Service Workspaces)
+## Sources
 
-Projects group users, quotas, networks, and VMs into isolated workspaces. Used with Calm for self-service provisioning.
-
-### Create a Project
-
-```text
-Prism Central → Self Service → Projects → Create Project
-  Name: Team-A
-  Clusters: allowed clusters
-  Subnets: allowed VLANs
-  Users: 
-    - infra-team (Cluster Admin)
-    - app-dev-team (Developer — can deploy from blueprints)
-  Quotas:
-    vCPU: 200
-    Memory: 512 GB
-    Storage: 10 TB
-```
-
-### Project Roles
-
-| Role | What they can do within the project |
-|---|---|
-| Project Admin | Full admin within project scope |
-| Developer | Deploy Calm blueprints, manage own VMs |
-| Consumer | Use deployed apps, no provisioning |
-| Operator | Monitor and run day-2 ops on deployed apps |
-
----
-
-## Audit Logging
-
-All administrative actions in Prism are audit-logged.
-
-```text
-Prism Element → Settings → Audit Trails
-  Filter by user, time, entity type, and action
-  Export audit trail as CSV
-
-Prism Central → Activity → Audit Logs
-  Cross-cluster audit log with same filtering
-```
-
-```bash
-# NCC security audit check
-ncc --health_checks audit_log_check 2>/dev/null
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused to Prism (10.x.x.x:9440)` | Verify cluster connectivity and that Prism Central/Element is running with `curl --cacert "$CA" https://<prism-ip>:9440/api/nutanix/v3/clusters`. |
-
----
-
-## Verify Access Controls
-
-- Log in with an AD user in each role and confirm they see (and cannot modify) what their role permits
-- Confirm category-based scope: `Team:app-dev` user cannot see or power `Team:platform` VMs
-- Check project quotas: Prism Central → Projects → select project → Usage tab
-
----
+- [Role mapping in Prism Element](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-security-role-permissions-wc-t.html)
+- [Authorization policies](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-authorization-policy-iam-pc-c.html)
+- [Categories per project](https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Admin-Center-Guide:ssp-project-scoped-categories-overview-c.html)
 
 ## See also
 

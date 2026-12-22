@@ -1721,6 +1721,15 @@ if _compiled73:
             for _r in _hits:
                 warn(issues, f'{_rel}:{_n}: {_r["wrong"]} -> {_r["right"]}')
 
+# Found 2026-12-22: 67 different ncli/acli commands in the Nutanix section didn't exist or
+# had wrong arguments. Every one is now compared with the official AOS 7.3 command reference.
+from nutanix_cli_check import problems as _ntnx_problems
+for _p in all_md():
+    _t = open(_p, encoding='utf-8').read()
+    if re.search(r'\b[an]cli\s', _t):
+        for _cmd, _why in _ntnx_problems(_t):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}: Nutanix command "{_cmd}" -> {_why}')
+
 # Found 2026-11-30: an unclosed kb-summary div turned off Markdown for a whole page
 # (its headings, warnings and tables showed as plain text). A line rule can't see this.
 for _p in all_md():

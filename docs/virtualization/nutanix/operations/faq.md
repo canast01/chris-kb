@@ -2,59 +2,107 @@
 tags:
   - nutanix
   - faq
-  - operations
-description: "Common questions about Nutanix AOS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers to common Nutanix questions: which AOS version to use, RF2 or RF3, how full a cluster may get, upgrades without downtime, and slow VMs."
 ---
-# Nutanix AOS — Frequently Asked Questions
-
-*Applies to: Nutanix AOS 6.x · AHV*
+# Nutanix — FAQ
 
 <div class="kb-summary">
-Common questions about Nutanix AOS operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers, with links to the full page.
+
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-![Nutanix AOS — Frequently Asked Questions](../../../assets/virtualization-nutanix-operations-faq.svg)
+
+---
 
 ## General
 
-**Q: What AOS version is recommended for new Nutanix deployments?**
-A: AOS 6.8.x LTS is the current recommendation. Check via Prism Central → Settings → Cluster Details or `ncli cluster version` on a CVM. Always check the Nutanix compatibility matrix before upgrading.
+### Which AOS version should I use?
 
-**Q: How do I check the current Nutanix AOS version?**
-A: `ncli cluster version`
+The newest release that your hardware, Prism Central and backup product support. Check the dates in [Release Notes](../../release-notes/): every 6.x release is out of support.
 
-## Configuration
+### What's the difference between Prism Element and Prism Central?
 
-**Q: What is the default data resiliency factor and when should it change?**
-A: Replication Factor 2 (RF2) is the default — tolerates one node failure. Use RF3 for mission-critical workloads or clusters with fewer than 5 nodes where RF2 provides inadequate protection.
+Prism Element runs on every cluster and manages that cluster. Prism Central is a separate VM that manages many clusters, and has features such as categories, recovery plans and the v4 API.
 
-**Q: How do I enable Nutanix Flow microsegmentation?**
-A: Flow is enabled per cluster in Prism Central → Settings → Flow → Enable. Requires AOS 5.17+ and PC 5.17+. Create Security Policies under Policies → Security Policies. Flow uses VM categories for policy targeting.
+### Do VMs stop when Prism Central is down?
 
-## Operations
+No. VMs keep running, and you can manage each cluster in Prism Element. You can't use Prism Central's own features until it's back.
 
-**Q: How do I perform a rolling upgrade of AOS without downtime?**
-A: Use Life Cycle Manager (LCM): Prism Central → LCM → Inventory → Update. LCM upgrades one node at a time, migrating VMs before patching each node. Verify cluster health before each node upgrade.
+---
 
-**Q: What is the correct procedure to add a new node to a Nutanix cluster?**
-A: Rack and cable the node. From Prism Element → Settings → Expand Cluster → enter the node serial or IP. Nutanix Foundation handles the remaining discovery and join process. Cluster rebalances data automatically.
+## Design
 
-## Troubleshooting
+### Redundancy factor 2 or 3?
 
-**Q: Prism shows 'Cluster health critical — node is down'. What does it mean?**
-A: A node has left the cluster. If a CVM is down: SSH to another CVM and check `cluster status`. If a hypervisor is down: check iDRAC/IPMI. Nutanix automatically re-replicates data to surviving nodes for RF2 clusters.
+Factor 2 keeps two copies and is right for most clusters. Factor 3 keeps three copies, takes two failures, and needs at least five nodes for that. Consider it for clusters with more than 16 nodes. See [Design Standards](../../architecture/design-standards/).
 
-**Q: VM performance is degraded on Nutanix — where do I start?**
-A: Check Prism → Analysis → Performance for the VM. Review storage controller (CVM) CPU and memory. Check for noisy-neighbour VMs using the same storage tier. Verify SSD tier has not been fully consumed with `ncli cluster get-storage-pool`.
+### How full may a cluster get?
 
-## Backup and Recovery
+Stay below the **resilient capacity** that Prism shows. Above it, the cluster can't rebuild everything after a node failure. At 95% of the storage pool, it becomes read-only.
 
-**Q: How often should I back up Nutanix Prism configuration?**
-A: Enable automated Prism Central backup: PC → Settings → Backup. Daily backup to an external server. For Prism Element, export configuration weekly. Test restore to a lab cluster quarterly.
+### Can I give the Controller VM less memory?
 
-**Q: Can I restore a single VM from a Nutanix snapshot without restoring the whole cluster?**
-A: Yes — Prism Element → VM → Snapshots → Restore. This restores only that VM. For application-consistent recovery across multiple VMs, use Nutanix Protection Domains or a third-party backup tool (Veeam, Commvault).
+No. It runs your storage. Keep at least the size that Foundation sets.
 
-## See Also
+### Should I use jumbo frames?
 
-- [Nutanix AOS Operations](index.md)
-- [Nutanix AOS Troubleshooting](../../troubleshooting//)
+Not on the CVMs. Their MTU stays at 1500, and Nutanix doesn't support a higher value.
+
+---
+
+## Daily work
+
+### How do I find the AOS version?
+
+In Prism, choose your user name, then **About Nutanix**. Or run `ncli cluster version` on a CVM.
+
+### Can I upgrade without downtime?
+
+Yes, when the cluster has at least three nodes, Data Resiliency is OK, and all VMs can move to another host. LCM upgrades one node after the other. VMs with passthrough devices or host affinity need downtime when hosts restart. See [Procedures](../procedures/).
+
+### How do I add a node?
+
+**Hardware → + Expand Cluster** in Prism Element. See [Procedures](../procedures/).
+
+### Can I take a snapshot of a CVM before a change?
+
+No, never. It can damage the cluster.
+
+---
+
+## Problems
+
+### Prism says that a node is down. What now?
+
+VMs on a failed host start again on other hosts, if there's enough memory. If only the CVM is down, VMs keep running through another CVM. Check whether the other nodes are healthy, and don't touch a second node. See [Common Issues](../../troubleshooting/common-issues/).
+
+### A VM is slow. Where do I start?
+
+In Prism, compare the VM's latency with that of the cluster. If only this VM is slow, look at its CPU, memory and disks. If all VMs are slow, check for a failed disk or node, a rebuild, a nearly full cluster, or network errors.
+
+### When do I call Nutanix Support?
+
+At once, when VMs are down, data isn't available, or a second part fails. See [Escalation](../../troubleshooting/escalation/).
+
+---
+
+## Backup
+
+### Are Nutanix snapshots a backup?
+
+Not alone, because they're on the same cluster. See [Backup & Restore](../backup-restore/).
+
+### Can I restore one VM?
+
+Yes. Open the VM in Prism Central, go to **Recovery Points**, and choose **Clone**. That leaves the original as it is.
+
+### Do I need to back up Prism Central?
+
+Yes. Turn it on under **Settings → Prism Central Backups**. The settings of each cluster are stored on all its nodes.
+
+---
+
+## See also
+
+- [Nutanix — How It Works](../../architecture/how-it-works/)
+- [Nutanix — CLI Reference](../cli-reference/)

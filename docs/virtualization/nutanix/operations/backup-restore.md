@@ -3,281 +3,208 @@ tags:
   - nutanix
   - operations
   - backup
-  - restore
-description: "Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and..."
+  - disaster-recovery
+description: "Back up and restore Nutanix VMs: recovery points, protection policies and recovery plans, test failovers, older protection domains, backup products, and Prism Central."
 ---
 # Nutanix — Backup & Restore
 
 <div class="kb-summary">
-Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and HYCU for VM-level backup and restore.
+Protect VMs on a Nutanix cluster, copy them to a second site, restore them, and test that it works.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-![Nutanix — Backup & Restore](../../../assets/virtualization-nutanix-operations-backup-restore.svg)
 
 ---
 
 ## Before you begin
 
-- **Access:** Prism Element admin (for PD/local snapshots); Prism Central admin (for DR policies)
-- **Networking:** Remote site must be reachable on TCP port 2009 from source CVMs
-- **Licensing:** Nutanix DR (PC-managed) requires Nutanix Pro or Ultimate license
+!!! danger "A snapshot on the same cluster isn't a backup"
+    If the cluster is lost, its snapshots are lost too. Keep at least one copy on **other storage**, with separate administrator accounts, and make one copy immutable.
 
----
-
-## Backup Approaches
-
-| Approach | Granularity | RPO | Licence |
-|---|---|---|---|
-| Protection Domain (legacy) | VM group | Hourly | Included with AOS |
-| Nutanix DR (PC-managed) | Per VM or category | Minutes | Pro/Ultimate |
-| Veeam for AHV | Per VM | Minutes | Veeam licence |
-| HYCU | Per VM / app | Minutes | HYCU licence |
-| Nutanix Objects + script | Data-only | Hours | Objects licence |
-
----
-
-## Native Snapshots (Local — No Replication)
-
-Local snapshots protect against accidental deletion or corruption, not node failure.
-
-
-!!! danger "Commands that rolled back a VM and deleted a snapshot removed"
-    The old block created a snapshot, turned the VM off, **rolled it back**, turned it on, then **deleted a snapshot**. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
-
-```bash
-# List one VM's snapshots (this only shows information)
-acli vm.snapshot_list <vm-name>
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
----
-
-## Protection Domains (Replication to Remote Cluster)
-
-Protection Domains (PDs) group VMs, take coordinated snapshots, and replicate to a remote Nutanix cluster.
-
-### Setup Remote Site
-
-```bash
-# Configure the remote cluster as a remote site
-ncli remote-site create name=<dr-site-name> \
-  address-list=<remote-cvm-ip>
-  
-# Verify connectivity
-ncli remote-site ping name=<dr-site-name>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Remote site 'dr-site-prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-### Create and Configure Protection Domain
-
-```bash
-# Create PD
-ncli pd create name=<pd-name>
-
-# Add VMs
-ncli pd add-vms name=<pd-name> vm-names=vm1,vm2,vm3
-
-# Schedule snapshots with replication
-# Every 3600 seconds (1 hour); keep 24 local copies
-ncli pd set-schedule name=<pd-name> \
-  app-consistent=false \
-  every-nth=3600 \
-  num-snaps-to-retain=24 \
-  remote-site-list=<dr-site-name>
-
-# Take an immediate snapshot and replicate
-ncli pd snapshot name=<pd-name>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection Domain '<pd-name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-### Monitor Replication
-
-```bash
-ncli pd get name=<pd-name>         # PD status, last snapshot, replication state
-ncli pd ls-snapshots name=<pd-name>   # list snapshots (local + remote)
-
-# Check replication transfer progress
-ncli pd get name=<pd-name> | grep -i "replication\|bytes"
-```
-
-### Failover to Remote Site
-
-
-!!! danger "Failover commands removed"
-    They activated the VMs at the other site, then turned them on. **They never checked that the original VMs were off and couldn't restart.** If both copies run, they could save different changes and lose or damage data. **If you can't reach the original site, that doesn't prove its VMs are off.** Get the app, network and storage teams, and Nutanix support, to help before you switch sites. If both copies might be running, **treat it as an emergency**. Keep the logs, and let the incident lead and Nutanix support decide what to stop. Don't delete, restore or sync anything. These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
+| Method | Protects against | Doesn't protect against |
+|---|---|---|
+| Recovery points on the same cluster | Mistakes, a bad update | Losing the cluster |
+| Replication to a second cluster | Losing a site | A stolen administrator account that can reach both |
+| Backup product with its own storage | All of these, when set up well | Untested restores |
 
 ```d2
-direction: down
+direction: right
 
-start: "A switch between sites is needed" {shape: rectangle}
-guide: "Choose the approved guide for your\nreplication tool and exact version" {shape: rectangle}
-protect: "Protect the data at both sites\nDon't delete snapshots or resync" {shape: rectangle}
-off: "Is the copy you're leaving stopped, or fully\ncut off from users and storage?" {shape: diamond}
-data: "Is the final copy confirmed, or has the data owner\naccepted in writing what will be lost?" {shape: diamond}
-help: "Don't switch sites\nGet help from the incident lead and vendor" {shape: rectangle}
-go: "Follow the approved guide\nHave the owners check the data" {shape: rectangle}
-keep: "Don't resync until you know which data it will\nreplace, and the data owner has approved it" {shape: rectangle}
+vm: "VMs"
+rp: "Recovery points\non the cluster"
+dr: "Second Nutanix\ncluster"
+bk: "Backup storage\nother accounts"
+im: "Immutable\ncopy"
 
-start -> guide -> protect -> off
-off -> help: "No or not sure"
-off -> data: "Yes"
-data -> help: "No or not sure"
-data -> go: "Yes"
-help -> off: "Check again with their help"
-go -> keep
+vm -> rp: "minutes to hours"
+rp -> dr: "protection policy"
+vm -> bk: "backup product"
+bk -> im
 ```
+
+**Consistency:** a normal recovery point is **crash-consistent**, as if the power went off. For databases, use **application-consistent** ones, which need Nutanix Guest Tools in the VM, or the database's own backup.
 
 ---
 
-## Nutanix DR (Prism Central — Policy-Based)
+## Protect VMs with a policy
 
-Nutanix DR replaces Protection Domains for new deployments. Managed entirely from Prism Central.
+Prism Central has two parts: a **protection policy** makes and copies recovery points, and a **recovery plan** starts VMs at the other site.
 
-### Create a Recovery Plan
+| Type | Data loss at most | Needs |
+|---|---|---|
+| Asynchronous | 1 hour or more | — |
+| NearSync | 1 to 15 minutes | NCI Ultimate, or Pro with the Advanced Replication add-on |
+| Synchronous | None | The same license, and a fast link |
 
-```text
-Prism Central → Data Protection → Recovery Plans → Create Recovery Plan
-  Source cluster: <primary>
-  Target cluster: <dr-site>
-  Network mappings: map source VLANs to DR VLANs
-  Boot order: define VM startup sequence (DB before App before Web)
-```
+**Before you start:** both sites run supported, compatible versions, the [replication ports](../../architecture/ports/) are open in both directions, and the second cluster has enough space and memory.
 
-### Create a Protection Policy
+**Create the policy:**
 
-```text
-Prism Central → Data Protection → Protection Policies → Create
-  Primary location: <primary cluster>
-  Recovery location: <dr cluster>
-  RPO: 1 hour (minimum: 1 minute with async replication)
-  Retention: local 24 snapshots, remote 7 days
-  Assign categories: tag VMs with the policy category
-```
+1. In Prism Central, go to **Infrastructure → Data Protection → Protection Policies → Create Protection Policy**.
+2. Choose the primary and recovery locations and clusters. You can add up to three recovery clusters.
+3. Set the replication schedule and how many recovery points to keep at each site.
+4. Add the **categories** to protect. Every VM with that category is then protected, including new ones.
+5. Choose **Create Policy**.
 
-### Assign VMs to Policy
-
-```text
-Prism Central → VMs → select VMs → Manage Categories
-  Add category: ProtectionPolicy=<policy-name>
-```
-
-VMs with the category are automatically protected by the policy.
-
-### Test Failover (Non-Disruptive)
-
-```text
-Prism Central → Recovery Plans → select plan → Test Failover
-  Target: DR cluster
-  Power on VMs: Yes (in test network, isolated)
-  Review results, then clean up test VMs
-```
+**Check:** open a protected VM and look at its **Recovery Points** tab. A VM without the category isn't protected, and nothing warns you.
 
 ---
 
-## Veeam Backup & Replication for AHV
+## Create and test a recovery plan
 
-Veeam uses the Nutanix AHV Backup Proxy (a Veeam-provided VM on AHV) to back up VMs via the AOS snapshot API.
+1. Go to **Data Protection → Recovery Plans** and create a plan.
+2. Choose the primary and recovery locations.
+3. Add the VMs in groups, in the order they must start: domain controllers and DNS, then databases, then applications.
+4. Connect each network to one at the other site. Choose a **separate test network** that can't reach production.
+5. Run **Validate** after every change.
 
-### Architecture
+### Test it
 
-```text
-Veeam Backup Server → Nutanix AHV Backup Proxy VM → AOS API → VM Snapshots
-                    ↓
-              Veeam Backup Repository (NFS/SMB/S3/dedup appliance)
-```
+A test doesn't touch production. It makes copies of the VMs, with names that start with `Nutanix-Test-`.
 
-### Initial Setup
+1. Select the plan, then **Actions → Test**.
+2. Check that the VMs start, that applications work, and note how long it took.
+3. Choose **Actions → Clean Up test Entities**. Don't delete the copies by hand. You can't use the plan for anything else before the cleanup.
 
-```text
-1. Deploy Veeam AHV Backup Proxy OVA on the Nutanix cluster
-2. In Veeam Backup & Replication:
-   Backup Infrastructure → Managed Servers → Add Server
-   Type: Nutanix AHV
-   Address: <Prism Element IP>
-   Credentials: Nutanix admin
-
-3. Configure backup repository (target storage for backups)
-
-4. Create backup job:
-   Backup Jobs → New Job → Virtual Machine
-   Select VMs or categories
-   Backup repository: <configured repo>
-   Schedule: daily at 02:00
-   Retention: 14 days
-```
-
-### Restore Options
-
-- **Full VM restore**: Veeam → Restores → select backup → Restore entire VM
-- **Disk restore**: restore individual vDisks to a VM
-- **File-level restore**: Windows: Veeam Explorer; Linux: mount backup as NFS
+Don't delete categories while a test runs. Test at least twice a year, and after big changes.
 
 ---
 
-## HYCU for Nutanix
+## Fail over
 
-HYCU is a purpose-built backup solution for Nutanix with direct AOS API integration.
+| | Planned | Unplanned |
+|---|---|---|
+| When | Both sites work: maintenance, a move | The primary site is lost |
+| Where you start it | At the recovery site | At the recovery site |
+| Data loss | None, because the last changes are copied first | Everything after the last recovery point |
 
-```text
-1. Deploy HYCU appliance from Nutanix Marketplace or OVA
-2. Connect to Nutanix cluster: HYCU UI → Sources → Add
-3. Assign targets (S3, NFS, SMB) → Targets → Add
-4. Create backup policies and assign to VMs or categories
-5. Schedule: daily full or incremental
-```
+1. Make the decision with the application owners. **For an unplanned failover, make sure the primary site is really down.** Otherwise the same VMs can run at both sites.
+2. In Prism Central at the recovery site, select the plan, then **Actions → Failover**.
+3. Choose **Planned** or **Unplanned**. For an unplanned failover, use the latest recovery point, or an earlier one if the newest data is damaged or encrypted.
+4. Check the clusters, choose **Failover**, and type `Failover` to confirm.
+5. Follow the tasks, then test the applications and DNS.
 
-HYCU supports application-aware backup (Exchange, SQL, Oracle) without agents by leveraging NGT VSS integration.
+**Live Migrate Entities** only works for VMs with synchronous replication.
+
+**Going back:** when the primary site works again, wait until replication has caught up, then do a **planned** failover in the other direction.
 
 ---
 
-## Restore Runbook
+## Restore one VM
 
-### Restore a VM from Nutanix Snapshot
+In Prism Central, go to **Compute → VMs**, open the VM, choose **Recovery Points**, and select one.
 
+| Action | Result |
+|---|---|
+| **Clone** | A new VM next to the original. **Use this one first** |
+| **Revert** | The VM's current data is **replaced**. The VM is off afterwards |
 
-!!! danger "Commands that copied and rolled back a VM removed"
-    The old block made a separate copy, **then turned off the original and rolled it back too**. "OR" was only a comment, so pasting the block could run both. **A rollback loses everything that changed since the snapshot.** If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite the original.** Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.
+After a clone, start it without a network connection, check the data, and copy what you need. It has the same name and address inside as the original.
+
+**Only one file?** With Self Service Restore from Nutanix Guest Tools, you can connect a snapshot's disk to the VM and copy the file. Most backup products can restore files too.
+
+---
+
+## Older method: protection domains
+
+Protection domains live in Prism Element. For new setups, use policies in Prism Central.
 
 ```bash
-# List one VM's snapshots (this only shows information)
-acli vm.snapshot_list <vm-name>
+# See what's there
+ncli protection-domain list
+ncli protection-domain ls-schedules name=<domain>
+ncli protection-domain list-snapshots name=<domain>
+ncli protection-domain list-replication-status
+
+# Create one, add VMs, and take a snapshot now
+ncli protection-domain create name=<domain>
+ncli protection-domain protect name=<domain> vm-names=<vm1>,<vm2>
+ncli protection-domain add-one-time-snapshot name=<domain> remote-sites=<site> retention-time=<seconds>
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+**Restore a VM next to the original**, in another folder and with another name:
+
+```bash
+ncli protection-domain restore-snapshot name=<domain> snap-id=<id> vm-names=<vm> path-prefix=/restore vm-name-prefix=restored-
 ```
 
-### Restore a VM from Protection Domain
+!!! danger "Commands that move or replace production"
+    - `migrate` is a planned failover: it **shuts down the VMs here** and starts the domain at the other site.
+    - `activate` is for a lost site. If the first site still runs, the VMs become active **twice**.
+    - `rollback-pd` replaces all VMs of the domain with an old version.
 
+**Move to policies:** Prism Central can convert protection domains with **Protection Policies → Migrate Protection Domains**. You need AOS 7.6 and pc.7.6. A command-line tool works from AOS 7.3 and pc.7.5. **Existing snapshots don't move along**, so keep the old ones until the new policy has enough recovery points. Domains with more than one schedule, or more than two remote sites, can't be converted.
 
-!!! danger "Restore command removed"
-    It also restored the VM's **network settings**. If the original VM is still running, both could use the **same address**, and apps could use the wrong copy. First, check the exact VM and restore point, protect the current data, and get approval from the app, backup and network teams. Restore a **separate copy on an isolated network**, and make sure it can't connect to live systems. Check its data before anyone uses it. **Don't overwrite or delete the original.** These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.
+---
+
+## Backup products
+
+See [Integrations](../../architecture/integrations/) for the list and how they connect. For each one:
+
+- Check the support list before you upgrade AOS or Prism Central.
+- Use a separate account for the backup software, not `admin`.
+- Keep the backup server and its database off the cluster it protects, or protect them elsewhere.
+- Look for old snapshots that failed jobs left behind. They use space.
+
+---
+
+## Back up Prism Central
+
+Clusters and VMs keep running without Prism Central, but policies, plans, roles and categories live there.
+
+In Prism Central, go to **Settings → General → Prism Central Backups**.
+
+| Type | Goes to | Restore to |
+|---|---|---|
+| **Continuous** | Up to three registered clusters, every 30 minutes | The latest state only |
+| **Point in time** | One S3-compatible bucket, every 1 to 24 hours | Any point of the last 30 days |
+
+Use both if you can. Nutanix gives two hours as the restore time. Don't rely on a snapshot of the Prism Central VM.
+
+Also keep a list outside the cluster: IP addresses, versions, network settings, [encryption key backups](../../security/encryption/), and the support contract number.
 
 ---
 
 ## Verify
 
-- **Snapshot present:** `acli vm.snapshot_list <vm-name>` shows expected snapshots
-- **Replication healthy:** `ncli pd get name=<pd-name>` shows last successful replication timestamp within RPO window
-- **Restored VM reachable:** ping and application-level test after restore
-- **Storage not over capacity:** `ncli ctr list` shows < 70% used after snapshot creation
+- [ ] Every important VM has the right category and a recent recovery point.
+- [ ] Replication isn't behind.
+- [ ] Last test restore: less than a month ago.
+- [ ] Last test failover: less than six months ago, with the time it took.
+- [ ] Prism Central backup shows a recent time.
 
 ---
+
+## Sources
+
+- [Create a protection policy](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-create-asynchronous-protectionpolicy-pc-t.html)
+- [Test a recovery plan](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-testfailover-recoveryplan-pc-t.html) and [clean up](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-cleantestvm-pc-t.html)
+- [Planned failover](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-plannedfailover-recoveryplan-pc-t.html) and [unplanned failover](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-unplannedfailover-recoveryplan-pc-t.html)
+- [Recovery point actions](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-recoverypoints-ui-pc-r.html)
+- [Convert protection domains](https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-migrate-protectiondomaintoprotectionpolicy-ui-pc-t.html)
+- [Prism Central backup](https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-cluster-pcdr-introduction-pc-c.html)
 
 ## See also
 
 - [Nutanix — Procedures](../procedures/)
-- [Nutanix — Common Issues](../../troubleshooting/common-issues/)
-- [Nutanix — Health Checks](../health-checks/)
+- [Nutanix — Integrations](../../architecture/integrations/)

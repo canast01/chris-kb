@@ -4,230 +4,189 @@ tags:
   - architecture
   - aos
   - ahv
-description: "AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the..."
+description: "How Nutanix works: the Controller VM on every node, the AOS services, the write and read paths, AHV storage redirection, Prism, and what happens when a part fails."
 ---
 # Nutanix — How It Works
 
 <div class="kb-summary">
-AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the five core AOS services (Stargate, Curator, Cassandra, Zeus, Medusa) and how they interact.
+Every node runs a Controller VM that owns the local disks. Together the Controller VMs present one storage pool to all hosts. This page follows a write and a read through that system, and shows what happens when a disk, Controller VM or node fails.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-![Nutanix — How It Works](../../../assets/virtualization-nutanix-architecture-how-it-works.svg)
-
-
-
 
 ---
+
+## The big picture
+
+```d2
+direction: down
+
+pc: "Prism Central\nmanages many clusters" {shape: rectangle}
+
+cluster: "One Nutanix cluster" {
+  n1: "Node 1" {
+    vm: "Guest VMs"
+    cvm: "Controller VM"
+    d: "Local disks" {shape: cylinder}
+    vm -> cvm: "disk I/O"
+    cvm -> d: "owns"
+  }
+  n2: "Node 2" {
+    vm: "Guest VMs"
+    cvm: "Controller VM"
+    d: "Local disks" {shape: cylinder}
+    vm -> cvm: "disk I/O"
+    cvm -> d: "owns"
+  }
+  n3: "Node 3" {
+    vm: "Guest VMs"
+    cvm: "Controller VM"
+    d: "Local disks" {shape: cylinder}
+    vm -> cvm: "disk I/O"
+    cvm -> d: "owns"
+  }
+  n1.cvm <-> n2.cvm: "data copies"
+  n2.cvm <-> n3.cvm: "data copies"
+}
+
+pc -> cluster: "HTTPS 9440"
+```
+
+There is no separate storage array. Each node adds its own disks, CPU and memory. If you add a node, storage performance grows along with capacity, because the new node brings its own Controller VM.
+
+---
+
+## The Controller VM (CVM)
+
+The CVM is a virtual machine that runs on every node. The storage controllers are passed through to it, so the CVM talks to the disks directly and the hypervisor doesn't sit in between.
+
+- It runs all the AOS services and serves the storage I/O of the VMs on its own node.
+- It keeps copies of data on other nodes by talking to their CVMs.
+- One CVM at a time also answers on the cluster's virtual IP address and serves the Prism web console.
+
+**If one CVM stops, the guest VMs keep running.** The host sends their I/O to a healthy CVM on another node. The cluster has less protection until the CVM is back, so never stop a second one in the meantime. To stop a CVM on purpose, follow [Procedures](../../operations/procedures/).
+
+Nutanix sizes the CVM when the node is imaged. See [Design Standards](../design-standards/) for the sizes.
+
+---
+
+## The AOS services
+
+| Service | Job | You notice it when |
+|---|---|---|
+| **Stargate** | Handles every read and write | VMs have high latency, or a host is using a remote CVM |
+| **Medusa / Cassandra** | Stores the metadata: which disk holds which piece of data. Spread over all nodes | A node is detached from the metadata ring |
+| **Zeus / ZooKeeper** | Stores the cluster configuration: nodes, disks, addresses | Services can't start because they can't read the configuration |
+| **Curator** | Background work: rebalancing, moving cold data, cleaning up, rebuilding after a failure | Space isn't freed yet after a large delete |
+| **Cerebro** | Snapshots and replication to other sites | Replication falls behind |
+| **Genesis** | Starts and stops the other services on its node | `cluster status` shows a service down |
+| **Prism** | Web console and API | You can't sign in on port 9440 |
+| **Acropolis** | Manages VMs, networks and high availability on AHV | VM power or migration tasks fail |
+
+---
+
+## What happens on a write
 
 ```d2
 direction: right
 
-cluster: Nutanix HCI Cluster {
-  node1: Node 1 {
-    cvm1: CVM 1 {shape: rectangle}
-    vm1: Guest VMs {shape: rectangle}
-    disk1: Local NVMe/SSD/HDD {shape: cylinder}
-    cvm1 -> disk1: manages
-  }
-  node2: Node 2 {
-    cvm2: CVM 2 {shape: rectangle}
-    vm2: Guest VMs {shape: rectangle}
-    disk2: Local NVMe/SSD/HDD {shape: cylinder}
-    cvm2 -> disk2: manages
-  }
-  node3: Node 3 {
-    cvm3: CVM 3 {shape: rectangle}
-    vm3: Guest VMs {shape: rectangle}
-    disk3: Local NVMe/SSD/HDD {shape: cylinder}
-    cvm3 -> disk3: manages
-  }
-}
+vm: "Guest VM writes"
+sg: "Stargate\non the local CVM"
+q: "Small random burst,\nor large sequential?" {shape: diamond}
+op: "OpLog\nfast write buffer" {shape: cylinder}
+es: "Extent store\npermanent location" {shape: cylinder}
+rem: "Another node's CVM\nkeeps the second copy" {shape: cylinder}
+ack: "Write confirmed to the VM"
 
-prism: Prism Central\n(management) {shape: rectangle}
-ad: Active Directory {shape: rectangle}
-
-prism -> cluster.node1.cvm1: manage
-prism -> cluster.node2.cvm2: manage
-prism -> cluster.node3.cvm3: manage
-prism -> ad: auth
-
-cluster.node1.cvm1 -> cluster.node2.cvm2: DSF replication
-cluster.node2.cvm2 -> cluster.node3.cvm3: DSF replication
-cluster.node1.cvm1 -> cluster.node3.cvm3: DSF replication
+vm -> sg
+sg -> q
+q -> op: "random burst"
+q -> es: "sequential or sustained"
+op -> rem: "copied before confirming"
+es -> rem: "copied before confirming"
+rem -> ack
+op -> es: "drained later, in order" {style.stroke-dash: 4}
 ```
 
-## The Controller VM (CVM)
+1. Stargate on the local CVM receives the write and looks at the pattern.
+2. Bursts of random writes go to the **OpLog**, a buffer on fast disks. Sequential and sustained writes go straight to the **extent store**.
+3. Either way, AOS writes the extra copies to other nodes **before** it confirms the write to the VM. With replication factor 2, that means two copies on two nodes.
+4. Data in the OpLog is later merged and moved to the extent store.
 
-Every Nutanix node runs a **Controller VM (CVM)** — a privileged VM that owns the local storage devices and runs the AOS storage stack. The CVM:
+A confirmed write is therefore already safe against the loss of a node.
 
-- Mounts local NVMe/SSD/HDD devices and presents them to AOS
-- Handles all storage I/O from user VMs on the same node (local write path)
-- Replicates data to CVMs on other nodes for redundancy
-- Runs the five core AOS processes: Stargate, Curator, Cassandra, Zeus, and Medusa
+## What happens on a read
 
-The CVM is isolated from user VMs. It uses a dedicated bridge (`virbr0` on AHV) and communicates with other CVMs over the storage network. User VMs are configured to send iSCSI/NFS I/O to `127.0.0.1` which the hypervisor redirects to the local CVM — this keeps hot-path I/O local.
-
-**CVM specs (typical):**
-- 4–8 vCPUs (reserved from host)
-- 12–32 GB RAM (reserved from host)
-- Cannot be powered off — cluster health degrades immediately
+1. Stargate checks the **unified cache** in the CVM's memory.
+2. If the data isn't there, it reads the local disks.
+3. If the data is only on another node, it reads it over the network. When a VM keeps reading remote data, AOS moves that data to the VM's node. After a live migration, performance therefore recovers over time without any action from you.
 
 ---
 
-## AOS Core Services
+## How data is stored
 
-### Stargate
+| Term | Meaning |
+|---|---|
+| **Storage pool** | All the physical disks in the cluster. Normally there is only one |
+| **Storage container** | A slice of the pool with its own settings, such as replication factor and compression. ESXi sees it as a datastore |
+| **vDisk** | One virtual disk of a VM |
+| **Extent** | A piece of a vDisk's data |
+| **Extent group** | A 1 MB or 4 MB file on a physical disk that holds extents |
 
-Stargate is the **I/O controller** — it handles every read and write from user VMs.
-
-- Receives I/O from the hypervisor (iSCSI/NFS/SMB pass-through)
-- Applies **compression**, **deduplication**, and **erasure coding** in the data path
-- Writes to local NVMe cache tier first (write-back), then drains to capacity tier
-- Replicates data blocks to Stargate instances on other nodes per the storage policy (RF2 or RF3)
-- Handles read: checks local cache first (typically 90%+ cache hit rate for hot data)
-
-### Curator
-
-Curator is the **cluster manager** — a MapReduce-based background job runner.
-
-- Runs scans across the cluster to identify work: dedup, compression, erasure coding, rebalance
-- Schedules and distributes scan jobs across CVMs
-- Handles **disk balancing** when a new node is added or a disk fills up
-- Performs **garbage collection** on unreferenced data blocks
-- Triggers **extent group migration** during node removal or maintenance
-
-### Cassandra
-
-Cassandra is the **metadata store** — a modified version of Apache Cassandra.
-
-- Stores extent group metadata (which vDisk blocks are on which nodes/disks)
-- Distributed across all CVMs in the cluster — no single point of failure
-- Quorum-based writes (majority of CVMs must acknowledge)
-- `nodetool status` shows ring health; `nodetool ring` shows token distribution
-
-### Zeus
-
-Zeus is the **configuration store** — backed by Apache ZooKeeper.
-
-- Holds cluster configuration: node membership, disk list, storage container config, network config
-- Leader-elected among CVMs; ZooKeeper consensus for membership changes
-- All AOS services read cluster config from Zeus on startup
-- `zeus_config_printer` CLI tool prints current cluster configuration
-
-### Medusa
-
-Medusa is the **key-value metadata layer** — abstracts storage metadata access.
-
-- Provides a consistent interface for storing metadata objects (vDisk maps, extent references)
-- Used by Stargate for mapping logical vDisk offsets to physical extent groups
-- Backed by Cassandra; decouples the storage data path from the Cassandra schema
+- **Snapshots and clones** don't copy data. New writes go to a new place, and each snapshot has its own full map. Long snapshot chains don't slow down reads the way they do on some platforms.
+- **Tiering:** hot data stays on the fast disks. Cold data moves down to slower disks in the background, on clusters that have both.
+- **Erasure coding (EC-X)** replaces extra copies of cold data with parity, to save space. See [Design Standards](../design-standards/#erasure-coding-ec-x).
 
 ---
 
-## AHV Hypervisor
+## AHV
 
-AHV is Nutanix's native **KVM-based Type-1 hypervisor**, included at no additional license cost.
+AHV is Nutanix's own hypervisor, built on KVM. You manage it with Prism or the `acli` command.
 
-**Key characteristics:**
-- Based on RHEL/CentOS KVM with QEMU user-space
-- VMs defined as libvirt domain XML; managed via `virsh` (CLI) or Prism (UI)
-- **virtio** drivers for disk and NIC provide near-native performance
-- Supports live migration (equivalent to vMotion) via `acropolis_live_migrate`
-- GPU passthrough supported (NVIDIA, AMD) for VDI and AI workloads
-- SR-IOV NIC passthrough for latency-sensitive workloads
+!!! warning "Don't manage AHV VMs with virsh"
+    AOS keeps the VM configuration itself. Changes made with `virsh` or libvirt behind its back can be lost or can break the VM. Use Prism or `acli`. The one common exception is `virsh list`, which only shows what is running.
 
-**AHV networking:**
-- Open vSwitch (OVS) for VM networking
-- Bonds: active-backup or LACP (802.3ad) across two 10/25 GbE ports
-- Virtual switches map to VLANs; VMs connect to virtual NICs on the OVS bridge
-- `manage_ovs` command to inspect OVS config; `ovs-vsctl show` for bridge details
+**How a VM's disk reaches the CVM:** each host runs an iSCSI redirector. It connects the VM's disks to Stargate on the local CVM. If the local Stargate stops answering, the redirector sends the I/O to a healthy one on another node, and returns to the local one after it recovers. The VM only sees a short pause.
 
-**VM storage path on AHV:**
-1. VM writes to virtio-blk or virtio-scsi device
-2. QEMU routes the I/O to the local CVM via `127.0.0.1:3261` (iSCSI)
-3. CVM Stargate receives the I/O, deduplicates/compresses, writes to NVMe cache
-4. Stargate replicates the write to RF-1 or RF-2 additional CVMs over the storage network
-5. Stargate acknowledges the write to the VM once the required replicas are confirmed
+**Networking:** the host uses an Open vSwitch bridge called `br0` for the physical network cards. A second bridge, `virbr0`, only carries traffic between the host and its own CVM. Never remove the CVM from either one.
 
 ---
 
-## Storage Architecture
+## What happens when something fails
 
-### Distributed Object Store
-
-AOS stores all data as **extent groups** — fixed-size chunks (typically 1 MB) stored in **containers** (logical storage pools). A vDisk is a logical mapping from sequential offsets to extent groups scattered across the cluster.
-
-![Nutanix — How It Works — Diagram](../../../assets/virtualization-nutanix-architecture-how-it-works-diagram.svg)
-
-Each extent group is replicated RF times. RF2 means 2 copies; RF3 means 3 copies. Copies are placed on different nodes and, where possible, different block/rack failure domains.
-
-### Storage Tiers
-
-| Tier | Device | Role |
+| Failure | What AOS does | What you should do |
 |---|---|---|
-| Performance (hot) | NVMe / SSD | Write cache; frequently accessed reads |
-| Capacity (cold) | SSD / HDD | Persistent storage; sequential data |
+| Disk | Rebuilds the lost copies on other disks | Replace the disk after Prism says it's ready to remove |
+| CVM | Hosts use a CVM on another node | Find out why. Don't touch other nodes until it's back |
+| Node | On AHV, high availability restarts its VMs elsewhere, and AOS rebuilds the lost copies | Check that data resiliency returns to **OK** |
+| Second failure before the rebuild finishes | With replication factor 2, data may be unavailable | Open a priority 1 case. Don't restart things to "fix" it |
 
-Data is written to the performance tier first. Curator periodically moves cold data to the capacity tier (tiering) and promotes hot data back if access patterns change.
-
-### Erasure Coding (EC-X)
-
-For clusters with 4+ nodes, AOS supports **Erasure Coding** — reduces raw capacity overhead vs RF2/RF3 at the cost of rebuild time.
-
-- EC 4+2: 4 data strips + 2 parity strips — tolerates 2 simultaneous disk/node failures
-- EC 8+2, 16+2 available for larger clusters
-- Applied to cold data (eligible after configurable inactivity period)
-- Not applied to hot data (too much overhead for write-intensive workloads)
+The rebuild needs free space on the remaining nodes. That's why you should stay below the cluster's **resilient capacity**, shown in Prism.
 
 ---
 
-## Prism Management Planes
+## Prism Element and Prism Central
 
-### Prism Element
-
-Prism Element (PE) runs inside the cluster and manages a single cluster:
-
-- **Dashboard**: cluster health, storage usage, performance charts
-- **VM management**: create, configure, snapshot, migrate VMs (AHV only)
-- **Storage**: containers, storage pools, vDisks, protection domains
-- **Hardware**: node and disk status, alerts
-- **NCC**: run health checks, view results
-- **LCM**: one-click upgrades for AOS, AHV, firmware
-
-Access: `https://<cluster-virtual-ip>:9440`
-
-### Prism Central
-
-Prism Central (PC) is a separate VM (or 3-VM HA deployment) that manages multiple PE clusters:
-
-- **Global search** across all clusters
-- **Calm**: infrastructure-as-code automation; blueprints, runbooks
-- **Flow**: microsegmentation policy for AHV VMs
-- **Karbon**: managed Kubernetes clusters on Nutanix
-- **Objects**: S3-compatible object storage
-- **Files**: scale-out NFS/SMB file services
-- **Analytics**: capacity trending, workload analysis across all clusters
-
-Access: `https://<prism-central-ip>:9440`
-
----
-
-## Network Design
-
-| Network | Purpose | Typical VLAN |
+| | Prism Element | Prism Central |
 |---|---|---|
-| Management (IPMI) | Out-of-band host management | Dedicated OOB VLAN |
-| Host management | CVM + AHV management; Prism access | Management VLAN |
-| Storage (backplane) | CVM-to-CVM replication and I/O | Storage VLAN (jumbo frames 9000 MTU) |
-| VM (UVM) | User VM traffic | One or more VM VLANs |
+| Runs on | The CVMs of each cluster | Its own VM, or three VMs for availability |
+| Manages | One cluster | Many clusters |
+| Use it for | Hardware, storage, expanding the cluster | VMs, policies, roles, disaster recovery, categories |
+| If it's down | The cluster keeps running | The clusters keep running, but central policies and features can't be changed |
+| Address | `https://<cluster-ip>:9440` | `https://<prism-central-ip>:9440` |
 
-CVMs communicate over the storage network for replication. Jumbo frames (MTU 9000) strongly recommended for the storage network — enables higher throughput with less CPU overhead.
+Several products run on Prism Central: Flow (network security), Self-Service (formerly Calm), Files, Objects and Nutanix Kubernetes products (formerly Karbon).
 
 ---
+
+## Sources
+
+- [Nutanix Bible: AOS storage](https://www.nutanixbible.com/4c-book-of-aos-storage.html)
+- [Nutanix Bible: AHV architecture](https://www.nutanixbible.com/5a-book-of-ahv-architecture.html)
+- [AHV networking best practices](https://portal.nutanix.com/page/documents/solutions/details?targetId=BP-2071-AHV-Networking:bp-ahv-networking-best-practices.html)
 
 ## See also
 
 - [Nutanix — Design Standards](../design-standards/)
+- [Nutanix — Internals](../../internals/)
 - [Nutanix — Deploy](../../deploy/)
-- [Nutanix — Integrations](../integrations/)

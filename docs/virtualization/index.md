@@ -10,6 +10,6 @@ Virtualization platform knowledge base covering VMware and OpenShift. Includes a
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="vmware/"><strong>VMware Platform</strong><span>vCenter, ESXi, vSAN, NSX, VCF, VxRail, Aria Suite, Horizon, SRM, and vSphere Replication.</span></a>
-<a class="kb-card" href="nutanix/"><strong>Nutanix</strong><span>AOS, AHV, Prism Central, Files, Objects, Flow, and Calm — HCI architecture, operations, and troubleshooting.</span></a>
+<a class="kb-card" href="nutanix/"><strong>Nutanix</strong><span>AOS, AHV and Prism Central: how it works, deployment, operations, security and troubleshooting.</span></a>
 <a class="kb-card" href="openshift/"><strong>OpenShift</strong><span>Red Hat OpenShift Container Platform — IPI/UPI install, RHCOS, OVN-Kubernetes, MachineSet, OLM, SCC, and PSA.</span></a>
 </div>

@@ -3,231 +3,184 @@ tags:
   - nutanix
   - architecture
   - integrations
-description: "Prism Central multi-cluster registration, Active Directory/LDAP integration, backup product compatibility, monitoring with Prometheus and SNMP, Nutanix..."
+description: "Connect a Nutanix cluster to Prism Central, Active Directory, vCenter, backup products, mail, SNMP and syslog, and automate it with the v4 API."
 ---
 # Nutanix — Integrations
 
 <div class="kb-summary">
-Prism Central multi-cluster registration, Active Directory/LDAP integration, backup product compatibility, monitoring with Prometheus and SNMP, Nutanix Files/Objects, and VMware vCenter plugin for ESXi-based clusters.
+How to connect a cluster to Prism Central, directory services, vCenter, backup, monitoring and automation, with the limits to know before you start.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-![Nutanix — Integrations](../../../assets/virtualization-nutanix-architecture-integrations.svg)
+
+```d2
+direction: right
+
+ad: "Active Directory\nor SAML provider"
+pc: "Prism Central"
+pe: "Cluster\n(Prism Element)"
+vc: "vCenter Server\nESXi clusters only"
+bk: "Backup product"
+mon: "Mail, SNMP, syslog"
+auto: "Scripts and tools"
+
+ad -> pc: "sign-in"
+ad -> pe: "sign-in"
+pc <-> pe: "9440"
+pe <-> vc: "443"
+bk -> pe: "snapshots, changed blocks"
+pe -> mon: "alerts and logs"
+auto -> pc: "v4 API"
+```
 
 ---
 
-## Prism Central Registration
+## Prism Central
 
-Prism Central (PC) is the multi-cluster management layer. Each Prism Element (PE) cluster must be registered with PC.
+!!! warning "Choose the right Prism Central the first time"
+    A cluster can belong to only one Prism Central. Nutanix advises against unregistering, because you lose policies, roles and features. From AOS 7.3, a cluster that you unregister **can't go back** to the same Prism Central.
 
-**Register a cluster with Prism Central:**
+**Before you start:** sign in once to Prism Central as `admin` and change the password. Open port 9440 in both directions between Prism Central and all CVMs, plus the cluster's virtual IP.
 
-```bash
-# From Prism Element (PE) UI:
-# Settings → Prism Central Registration → Register
+1. In Prism Element, run **Health → Actions → Run Checks** and fix what fails.
+2. Go to **Settings → Prism Central Registration → Register or deploy new Prism Central**.
+3. Choose **Connect**, then **Next**.
+4. Enter the Prism Central address, the port and the `admin` account, and choose **Connect**.
 
-# Via ncli:
-ncli multicluster add-to-multicluster \
-  external-ip-address-or-svm-ips=<prism-central-ip> \
-  username=admin \
-  password=<pc-password>
-```
+The password is used once. Changing it later doesn't break the connection.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cluster already registered to multicluster UUID 00051234-5678-9abc-def0-123456789abc` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-**Verify registration:**
+**Check it:**
 
 ```bash
 ncli multicluster get-cluster-state
 ```
 
-**Expected output:** `Cluster State: Connected`
-
 ---
 
-## Active Directory / LDAP Integration
+## Active Directory
 
-### Prism Central AD Integration
+Set up the directory in both places, because Prism Element and Prism Central keep separate settings.
 
-```text
-Prism Central → Settings → Authentication → Directory Services → Add Directory
-  Type: Active Directory
-  Domain: corp.local
-  Directory URL: ldap://dc01.corp.local:389 (or ldaps://... port 636)
-  Domain search path: DC=corp,DC=local
-  Service account: svc-nutanix@corp.local + password
-```
-
-**Role mapping (Prism Central):**
-
-| AD Group | Prism Role |
-|---|---|
-| `nutanix-admins` | Prism Admin |
-| `nutanix-operators` | Prism Operator |
-| `nutanix-viewers` | Prism Viewer |
-
-Add role mappings: Prism Central → Settings → Role Mappings → Add Mapping
-
-**Verify AD auth:**
-
-```bash
-# From any CVM:
-ncli authconfig get-directory-services
-# Check: Status = Connected
-```
-
-### LDAP Integration (non-AD)
-
-Supported for OpenLDAP, FreeIPA, and other LDAP-compliant directories. Use `ldaps://` (TLS) for production. Configure the same way as AD but set Type = OpenLDAP and provide the user/group search base DN.
-
----
-
-## Backup Integrations
-
-Nutanix AOS provides crash-consistent and app-consistent snapshots that backup products consume via API.
-
-| Product | Integration method | Notes |
+| | Prism Element | Prism Central |
 |---|---|---|
-| Veeam Backup & Replication | AHV Backup Proxy (Nutanix plugin) | Full + incremental via changed-block tracking |
-| Commvault | Nutanix REST API (v2/v3) | Snapshot-based; IntelliSnap support |
-| Zerto | Replication appliance on AHV | Continuous replication; near-zero RPO |
-| HYCU | Native Nutanix integration | Application-aware backup for AHV VMs |
-| Veritas NetBackup | NetBackup for AHV | Standard Nutanix AHV API |
+| Add the directory | Settings → Authentication → Directory List → New Directory | Admin Center → IAM → IdP Configuration → Add Identity Provider |
+| Give access | Settings → Role Mapping | Admin Center → IAM → Authorization Policies |
 
-**Nutanix native protection (no third-party license):**
-- **Protection Domains** (legacy): define VM groups, schedule snapshots, replicate to another cluster
-- **Nutanix DR** (PC-managed): policy-based replication, linear/non-linear snapshot schedules, failover runbooks
+Use `ldaps://`. The full steps are in [Authentication](../../security/authentication/) and [Access Control](../../security/access-control/).
+
+---
+
+## vCenter Server (ESXi clusters only)
+
+1. In Prism Element, go to **Settings → vCenter Registration → vCenter Integration**.
+2. Prism finds the vCenter Server that manages the hosts. Choose **Connect**.
+3. Choose **Extension** or **SSO** as the authentication method, and sign in with a vCenter administrator account.
+
+You can then create and manage ESXi VMs from Prism. Don't change the port number that Prism fills in.
+
+---
+
+## Backup products
+
+Nutanix lists these vendors with backup support for AHV: Arcserve, Cohesity, Commvault, Druva, HYCU, Rubrik, Veeam and Veritas NetBackup. On ESXi, products that use VMware's backup API work as usual.
+
+| Product | How it reads the data |
+|---|---|
+| Veeam | Takes a snapshot through the Nutanix API, attaches the disks to a **worker** VM on the cluster, and reads them there |
+| NetBackup | Agentless. An **AHV access host** moves the data |
+| Commvault | Streaming through a proxy on the cluster, or snapshots with IntelliSnap |
+| HYCU | Agentless, runs as a VM on the cluster |
+
+- Check the vendor's compatibility list **before every AOS upgrade**. New AOS releases often need a newer backup version. For example, Veeam lists the exact plug-in version for each release.
+- For databases, use application-consistent backups. A plain VM snapshot is only crash-consistent.
+- Snapshots on the cluster aren't a backup. Keep a copy on other storage. See [Backup & Restore](../../operations/backup-restore/).
 
 ---
 
 ## Monitoring
 
-### Prometheus + Nutanix Exporter
+### Alert mail
 
-The Nutanix community Prometheus exporter exposes cluster metrics via `/metrics` endpoint.
+**Settings → SMTP Server** for the mail server, then **Settings → Alert Email Configuration** for the recipients. Send a test:
 
 ```bash
-# Run as a container or VM
-docker run -d \
-  -e NUTANIX_HOST=<prism-central-ip> \
-  -e NUTANIX_USERNAME=admin \
-  -e NUTANIX_PASSWORD=<password> \
-  -p 9408:9408 \
-  ghcr.io/nutanix/nutanix-exporter:latest
+ncli cluster get-smtp-server
+ncli cluster send-test-email recipient=<you@example.com> subject="Nutanix test"
 ```
-
-**Key metrics exposed:**
-- `nutanix_cluster_cpu_usage_ppm` — cluster CPU utilisation (ppm = parts per million)
-- `nutanix_cluster_memory_usage_bytes` — memory utilisation
-- `nutanix_storage_usage_bytes` / `nutanix_storage_capacity_bytes` — storage fill
-- `nutanix_host_cpu_usage_ppm` — per-node CPU
-- `nutanix_vm_cpu_ready_time_ppm` — VM CPU ready time (latency indicator)
 
 ### SNMP
 
-Nutanix supports SNMP v2c and v3 for alert forwarding to existing NMS platforms.
+Use SNMP v3. Version 2c can only send traps, so your monitoring tool can't query the cluster with it.
 
-```text
-Prism Element → Settings → SNMP → Enable SNMP
-  Version: v3 (recommended)
-  Traps: configure trap receiver IP and community string
-  MIB: download from Prism Settings → SNMP → Download MIB
-```
+1. **Settings → SNMP → Enable SNMP**.
+2. Download the MIB there and load it in your monitoring tool.
+3. Add a user with SHA and AES. MD5 isn't supported.
+4. Add your monitoring server as a trap receiver, with that user.
 
-### Email Alerts
-
-```text
-Prism Element → Settings → SMTP → Configure SMTP server
-Prism Element → Settings → Alert Email → Add recipient
-Alert severity: Critical / Warning / Info
-```
-
----
-
-## Nutanix Files (Scale-Out NFS/SMB)
-
-Nutanix Files runs as a cluster of File Server VMs (FSVMs) on AHV, providing NFS v4 and SMB 2/3 shares using capacity from the AOS datastore.
-
-**Deploy from Prism Central:**
-```text
-Prism Central → Files → Create File Server
-  Name: nutanix-files
-  Internal IPs: 3 IPs on storage network (one per FSVM)
-  External IPs: floating IPs on client network
-  Storage: select container; allocate initial capacity
-```
-
-**Create shares:**
-```text
-Prism Element → Files → Shares → Create
-  Type: SMB (Windows) or NFS (Linux)
-  Protocol: SMB 3 / NFSv4
-  Authentication: AD passthrough (SMB), Kerberos or AUTH_SYS (NFS)
-```
-
----
-
-## Nutanix Objects (S3-Compatible)
-
-Nutanix Objects provides S3-compatible object storage on AHV. Used for backup targets, media, analytics cold storage.
-
-**Deploy from Prism Central:**
-```text
-Prism Central → Objects → Create Object Store
-  Name: nutanix-objects
-  Worker nodes: 3+ (scales horizontally)
-  Storage: select container and initial capacity
-  Domain: corp.local (for AD-integrated access)
-```
-
-**Access:**
 ```bash
-# S3 CLI using standard AWS endpoint syntax
-aws s3 ls s3://my-bucket/ \
-  --endpoint-url https://<objects-ip>:443 \
-  --no-verify-ssl
+ncli snmp get-status
+ncli snmp list-users
+ncli snmp list-traps
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
+### Syslog
 
----
-
-## VMware vCenter Plugin (ESXi-Based Clusters)
-
-If the Nutanix cluster runs ESXi (not AHV), the Nutanix vCenter Plugin extends vCenter with Nutanix management:
-
-```text
-Install: Prism Element → Settings → vCenter Registration → Register vCenter
-  vCenter FQDN: vcenter.corp.local
-  Username: svc-nutanix@corp.local
-  Password: <password>
+```bash
+ncli rsyslog-config add-server name=<name> host=<syslog-server> port=<port> network-protocol=tcp
+ncli rsyslog-config add-module server-name=<name> module-name=AUDIT level=INFO
+ncli rsyslog-config set-status enable=true
+ncli rsyslog-config list-servers
 ```
 
-After registration:
-- vCenter Datastores panel shows Nutanix containers
-- vCenter → Hosts shows Nutanix hardware health (disk, CVM status)
-- VM snapshots route through Nutanix snapshot API (crash-consistent)
+Check in your log server that messages arrive. Don't assume it works because the commands gave no error.
+
+### Metrics
+
+Prism keeps performance history and has its own analysis pages and reports. For other tools, read the metrics through the v4 API. Nutanix Objects also has a built-in Prometheus exporter. There is no general Nutanix exporter that Nutanix supports for AOS clusters, so test community exporters carefully and give them a view-only account.
 
 ---
 
-## Calm (Infrastructure Automation)
+## Automation with the v4 API
 
-Nutanix Calm is a blueprint-based automation engine available through Prism Central.
+The v4 API runs on **Prism Central** only. It's the version to use for anything new. The older versions (v0.8, v1, v2, v3) appear for the last time in the releases planned for the second quarter of 2027.
 
-- **Blueprints**: define multi-VM application topologies (DB + web + LB) as infrastructure as code
-- **Providers**: AHV, ESXi, AWS, Azure, GCP, bare metal
-- **Runbooks**: scripted operations (day-2 tasks, remediation)
-- **Marketplace**: publish/subscribe blueprints across teams
+```bash
+# List VMs. curl asks for the password, so it doesn't end up in your shell history
+curl -sS -u <user> "https://<prism-central-name>:9440/api/vmm/v4.0/ahv/config/vms?\$limit=10" \
+  -H "Accept: application/json"
+```
+
+- Use a service account with only the rights it needs, not `admin`.
+- Keep certificate checks on. Install a certificate from your own authority on Prism Central.
+- Nutanix has SDKs for Python, Java, JavaScript and Go, plus Terraform and Ansible support. Start at [developers.nutanix.com](https://developers.nutanix.com/).
 
 ---
+
+## Services that run on Nutanix
+
+| Service | What it is | Older name |
+|---|---|---|
+| Files | SMB and NFS file shares | AFS |
+| Objects | S3-compatible object storage | Buckets |
+| Volumes | iSCSI and NVMe/TCP block storage for servers outside the cluster | ABS |
+| Flow Network Security | Firewall rules between VMs | — |
+| Self-Service | Application blueprints and automation | Calm |
+| Nutanix Kubernetes products | Kubernetes clusters | Karbon |
+
+Each has its own guide, version and support dates. Files, for example, deploys at least three file server VMs for high availability.
+
+---
+
+## Sources
+
+- [Register a cluster with Prism Central](https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism:mul-register-wc-t.html)
+- [Unregister a cluster](https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide-vpc_7_5:mul-unregister-wc-t.html)
+- [Register with vCenter](https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:wc-vcenter-server-register-t.html)
+- [Third-party backup products](https://portal.nutanix.com/page/documents/solutions/details?targetId=BP-2005-Data-Protection:third-party-backup-products.html)
+- [SNMP on Nutanix](https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0600000008bAECAY)
+- [API versions](https://www.nutanix.dev/api-reference-v4)
 
 ## See also
 
+- [Nutanix — Ports](../ports/)
 - [Nutanix — How It Works](../how-it-works/)
-- [Nutanix — Deploy](../../deploy/)

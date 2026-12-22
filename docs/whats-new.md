@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Nutanix section rewritten
+
+- All 27 [Nutanix](virtualization/nutanix/index.md) pages are new, written from Nutanix's own guides and support articles for AOS 7.x. The old pages had wrong ports, Controller VM sizes, redundancy rules and many commands that don't exist.
+- Every `ncli` and `acli` command is now checked against the official AOS 7.3 command reference each time the site changes.
+- New: a list of [common alerts with their Nutanix articles](virtualization/nutanix/troubleshooting/known-issues.md), and a full [cluster shutdown and start procedure](virtualization/nutanix/operations/procedures.md#shut-down-the-whole-cluster).
+
 ### 2026-12-22 — Invented sample output removed
 
 - About 3,700 "Expected output" blocks and 9,400 "Common errors" entries are gone. They were written by an AI model in June without running the commands, so they could have misled you. If you saved or printed any of them, don't rely on them.
