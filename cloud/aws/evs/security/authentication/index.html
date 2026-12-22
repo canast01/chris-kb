@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and...">
+        <meta name="description" content="Sign-in for Amazon EVS: connect vCenter and NSX to a directory or identity provider, use a second factor, and keep emergency accounts.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Authentication - Chris KB</title>
+        <title>Amazon EVS: Sign-In - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Authentication", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Sign-In", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign-in for Amazon EVS: connect vCenter and NSX to a directory or identity provider, use a second factor, and keep emergency accounts.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Authentication - Chris KB" />
-<meta property="og:description" content="vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and..." />
+<meta property="og:title" content="Amazon EVS: Sign-In - Chris KB" />
+<meta property="og:description" content="Sign-in for Amazon EVS: connect vCenter and NSX to a directory or identity provider, use a second factor, and keep emergency accounts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Authentication - Chris KB" />
-<meta property="twitter:description" content="vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and..." />
+<meta property="twitter:title" content="Amazon EVS: Sign-In - Chris KB" />
+<meta property="twitter:description" content="Sign-in for Amazon EVS: connect vCenter and NSX to a directory or identity provider, use a second factor, and keep emergency accounts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/authentication.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#amazon-evs-authentication" class="md-skip">
+        <a href="#amazon-evs-sign-in" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Authentication
+              Amazon EVS: Sign-In
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -2005,7 +2005,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Access Control
+    Amazon EVS: Access Control
   
 
     
@@ -2042,7 +2042,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Authentication
+    Amazon EVS: Sign-In
   
 
     
@@ -2060,7 +2060,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Authentication
+    Amazon EVS: Sign-In
   
 
     
@@ -2097,10 +2097,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-sso-domain" class="md-nav__link">
+  <a href="#aws-side" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter SSO Domain
+        AWS side
       
     </span>
   </a>
@@ -2108,10 +2108,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#adldap-integration" class="md-nav__link">
+  <a href="#vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AD/LDAP Integration
+        vCenter
       
     </span>
   </a>
@@ -2119,10 +2119,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-t-ldap-integration" class="md-nav__link">
+  <a href="#nsx-manager" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX-T LDAP Integration
+        NSX Manager
       
     </span>
   </a>
@@ -2130,10 +2130,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aws-iam-identity-center-integration" class="md-nav__link">
+  <a href="#sddc-manager-and-vcf-operations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AWS IAM Identity Center Integration
+        SDDC Manager and VCF Operations
       
     </span>
   </a>
@@ -2141,10 +2141,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#service-account-management" class="md-nav__link">
+  <a href="#emergency-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Service Account Management
+        Emergency accounts
       
     </span>
   </a>
@@ -2152,10 +2152,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aws-console-mfa-enforcement" class="md-nav__link">
+  <a href="#accounts-for-software" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AWS Console MFA Enforcement
+        Accounts for software
       
     </span>
   </a>
@@ -2163,10 +2163,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssh-key-management-esxi-hosts" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSH Key Management (ESXi Hosts)
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -2207,7 +2218,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Encryption
+    Amazon EVS: Encryption
   
 
     
@@ -2235,7 +2246,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Hardening
+    Amazon EVS: Hardening
   
 
     
@@ -8560,7 +8571,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Access Control</span>
+      <span class="kb-topnav__title">Amazon EVS: Access Control</span>
     </a>
     
 
@@ -8571,7 +8582,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Encryption</span>
+      <span class="kb-topnav__title">Amazon EVS: Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8581,6 +8592,13 @@
                   
 
   <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">authentication</span>
+      
     
       
       
@@ -8596,6 +8614,13 @@
         <span class="md-tag">security</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8603,272 +8628,128 @@
   
 
 
-<h1 id="amazon-evs-authentication">Amazon EVS — Authentication<a class="headerlink" href="#amazon-evs-authentication" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-sign-in">Amazon EVS: Sign-In<a class="headerlink" href="#amazon-evs-sign-in" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and service account management.
+People sign in twice: to AWS and to the VMware systems. Connect both to the same directory, so that a person who leaves loses both at once.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Authentication" src="../../../../../assets/cloud-aws-evs-security-authentication.svg" /></p>
+
+<p><img alt="Amazon EVS: Sign-In diagram: Your directory (Entra ID, Okta, AD), IAM Identity Center, vCenter, NSX Manager, EVS console, Emergency accounts, SAML" src="kroki-generated-80b6553a-ad48-39df-b9c2-c37ac7348d67.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Keep one working session of an administrator open while you change sign-in.</li>
+<li>Test the emergency account first.</li>
+<li>vCenter needs a way to the directory: DNS, route and network ACL.</li>
+<li>Have a backup of vCenter.</li>
 </ul>
-<hr />
-<h2 id="vcenter-sso-domain">vCenter SSO Domain<a class="headerlink" href="#vcenter-sso-domain" title="Permanent link">&para;</a></h2>
-<p>VCF bootstrap creates a <code>vsphere.local</code> SSO domain with a single administrator account (<code>administrator@vsphere.local</code>). This account has unrestricted access to all vCenter operations and cannot be deleted.</p>
-<p>Do not use <code>administrator@vsphere.local</code> for daily operations. The account has no audit trail linkage to a person, its activity cannot be attributed, and it bypasses any AD-based password policy. Reserve it for break-glass scenarios only and store the password in AWS Secrets Manager with rotation disabled and access tightly restricted.</p>
-<p>Normal operational flow:
-1. Add AD/LDAP as an identity source to vCenter SSO.
-2. Create AD security groups mapped to vCenter roles (e.g., <code>vsphere-admins</code>, <code>vsphere-operators</code>).
-3. Assign vCenter permissions to the AD groups.
-4. All daily logins use <code>username@corp.example.com</code> credentials — fully auditable via AD logs and vCenter events.</p>
-<h2 id="adldap-integration">AD/LDAP Integration<a class="headerlink" href="#adldap-integration" title="Permanent link">&para;</a></h2>
-<p>Both SDDC Manager and vCenter require separate AD identity source configuration. They share the same underlying AD but are configured independently.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Add AD as identity source in vCenter SSO</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># vCenter UI → Administration → Single Sign On → Configuration → Identity Sources → Add</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Via API (recommended for automation):</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$body</span> <span class="p">=</span> <span class="p">@{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">type </span><span class="p">=</span> <span class="s2">"ActiveDirectory"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">settings</span> <span class="p">=</span> <span class="p">@{</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">userBaseDn</span> <span class="p">=</span> <span class="s2">"OU=Users,DC=corp,DC=example,DC=com"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">groupBaseDn</span> <span class="p">=</span> <span class="s2">"OU=Groups,DC=corp,DC=example,DC=com"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">searchTimeoutSeconds</span> <span class="p">=</span> <span class="n">300</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">serverEndpoints</span> <span class="p">=</span> <span class="p">@(@{</span> <span class="n">ldapUrl</span> <span class="p">=</span> <span class="s2">"ldap://dc01.corp.example.com:389"</span> <span class="p">})</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">username</span> <span class="p">=</span> <span class="s2">"svc-vsphere@corp.example.com"</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">password</span> <span class="p">=</span> <span class="nv">$env:AD_SVC_PASSWORD</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="p">}</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  <span class="n">domainAlias</span> <span class="p">=</span> <span class="s2">"corp"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  <span class="n">name</span> <span class="p">=</span> <span class="s2">"corp.example.com"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c"># Submit via vCenter REST API: POST /api/vcenter/identity/providers</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c"># Verify AD groups appear in vCenter</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c"># vCenter → Administration → Single Sign On → Users and Groups → select corp domain</span>
-</code></pre></div>
-<p>Common errors when adding an AD identity source:</p>
+<h2 id="aws-side">AWS side<a class="headerlink" href="#aws-side" title="Permanent link">&para;</a></h2>
+<p>Use IAM Identity Center with your directory and a second factor. The <a href="../../../security/authentication/">AWS page</a> shows how. This sign-in is good for the EVS console and commands. <strong>It doesn't sign you in to vCenter.</strong></p>
+<h2 id="vcenter">vCenter<a class="headerlink" href="#vcenter" title="Permanent link">&para;</a></h2>
+<p>Two ways:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Likely Cause</th>
-<th>Fix</th>
+<th>Way</th>
+<th>Second factor</th>
+<th>Needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SSL certificate error</td>
-<td>vCenter cannot verify LDAP server cert</td>
-<td>Use <code>ldap://</code> (port 389) or import DC cert into vCenter trusted store</td>
+<td>Identity provider (Entra ID, Okta, AD FS, PingFederate)</td>
+<td>Yes</td>
+<td>vCenter 7 or 8, depending on the provider</td>
 </tr>
 <tr>
-<td>Connection timeout</td>
-<td>LDAP port blocked by Security Group</td>
-<td>Allow TCP 389 (LDAP) or TCP 636 (LDAPS) from EVS management subnet to DC</td>
-</tr>
-<tr>
-<td>Invalid credentials</td>
-<td>Service account password wrong or expired</td>
-<td>Reset svc-vsphere password; update in vCenter identity source config</td>
-</tr>
-<tr>
-<td>Groups not resolving</td>
-<td>Wrong <code>groupBaseDn</code></td>
-<td>Verify the OU path contains the security groups used for vCenter role assignment</td>
+<td>Active Directory over LDAPS</td>
+<td>No</td>
+<td>Certificate of the domain controller</td>
 </tr>
 </tbody>
 </table>
-<p>For LDAPS (port 636), the domain controller's SSL certificate must be trusted by vCenter. Export the root CA certificate and import it via vCenter → Administration → Certificate Management → Trusted Root Certificates.</p>
-<h2 id="nsx-t-ldap-integration">NSX-T LDAP Integration<a class="headerlink" href="#nsx-t-ldap-integration" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Directory sign-in commands removed</p>
-<p>The old block set up a directory connection using <strong>unencrypted LDAP</strong>, then tested it. Its sign-in password was a placeholder word. <strong>If someone left it unchanged, that public word could have been used as the real password.</strong> It also put an admin password in the command and skipped the certificate check. <strong>If someone used it, contact the security, directory and NSX teams straight away.</strong> Say which system and account were used, and when. Keep any working admin session open, and don't turn off the connection or change the password until they agree. <strong>If someone may have got in without permission, let the security team lead.</strong> <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>To set up directory sign-ins safely:</strong></p>
+<p>The first way is better. IAM Identity Center isn't on Broadcom's list of providers for vCenter, so connect vCenter directly to your own provider.</p>
+<p><strong>Active Directory over LDAPS:</strong></p>
 <ol>
-<li>Get approval for an account with the least access it needs. Keep its password in approved secure storage.</li>
-<li>Use an encrypted connection, and check the directory server's name and certificate. <strong>Don't use unencrypted LDAP or skip the check.</strong></li>
-<li>Keep another tested admin sign-in open, and test emergency access. Save the current settings and plan how to undo the change.</li>
-<li>Use NSX's menus and Broadcom's guide for your version. Test people who should have access <strong>and</strong> people who shouldn't. A connection test doesn't prove that their permissions are right.</li>
+<li>Create an account in the directory that can only read.</li>
+<li>In the vSphere Client: Administration → Single Sign On → Configuration → Identity Sources → Add.</li>
+<li>Choose "Active Directory over LDAP".</li>
+<li>Enter <code>ldaps://dc01.corp.example.com:636</code> and a second server.</li>
+<li>Upload the certificate of the CA that signed the certificates of the servers.</li>
+<li>Give a <strong>group</strong> a role: Administration → Global Permissions.</li>
+<li>Sign in with a person of this group in a new browser window.</li>
 </ol>
-<h2 id="aws-iam-identity-center-integration">AWS IAM Identity Center Integration<a class="headerlink" href="#aws-iam-identity-center-integration" title="Permanent link">&para;</a></h2>
-<p>For organizations using AWS IAM Identity Center (formerly AWS SSO), EVS console and API access is governed through IAM Identity Center permission sets. The vCenter and NSX-T UIs, however, maintain their own SSO — IAM Identity Center does not automatically provide access to these.</p>
-<p>Architecture of authentication layers:</p>
-<p><img alt="Amazon EVS — Authentication — Diagram" src="../../../../../assets/cloud-aws-evs-security-authentication-diagram.svg" /></p>
-<p>To connect IAM Identity Center to vCenter SSO using SAML federation:
-1. In vCenter → Administration → SSO → Configuration → Identity Provider, configure an external SAML identity provider.
-2. Point it at the IAM Identity Center SAML metadata URL for the application you create in IAM Identity Center.
-3. Map SAML attributes (e.g., group membership) to vCenter SSO groups.
-4. Assign vCenter roles to those SSO groups.</p>
-<p>This gives users a single login from their corporate IdP that works for both AWS console access and vCenter access.</p>
-<h2 id="service-account-management">Service Account Management<a class="headerlink" href="#service-account-management" title="Permanent link">&para;</a></h2>
-<p>EVS requires several service accounts for internal component communication. These are created during VCF bringup and managed by SDDC Manager.</p>
+<p>Don't use <code>ldap://</code> on port 389. Passwords would cross the network in plain text.</p>
 <table>
 <thead>
 <tr>
-<th>Account</th>
-<th>Used By</th>
-<th>Managed By</th>
-<th>Rotation</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>administrator@vsphere.local</code></td>
-<td>vCenter bootstrap; break-glass</td>
-<td>Manual</td>
-<td>Do not rotate without planning — VCF uses this internally</td>
+<td>Certificate error</td>
+<td>The CA is missing or the name doesn't match</td>
+<td>Upload the CA. Use the full server name</td>
 </tr>
 <tr>
-<td><code>svc-vcenter</code></td>
-<td>SDDC Manager → vCenter API</td>
-<td>SDDC Manager</td>
-<td>SDDC Manager password rotation workflow</td>
+<td>Timeout</td>
+<td>Port 636 is closed in the network ACL, or the route is missing</td>
+<td><a href="../../architecture/ports/">Ports</a>. A security group doesn't matter here</td>
 </tr>
 <tr>
-<td>NSX admin local account</td>
-<td>NSX-T management API</td>
-<td>Manual or SDDC Manager</td>
-<td>SDDC Manager password rotation</td>
+<td>Sign-in works, but vCenter is empty</td>
+<td>The group has no role</td>
+<td>Global Permissions</td>
 </tr>
 <tr>
-<td>HCX admin</td>
-<td>HCX Manager local auth</td>
-<td>Manual</td>
-<td>Separate rotation procedure</td>
-</tr>
-<tr>
-<td>SDDC Manager admin</td>
-<td>VCF API and lifecycle ops</td>
-<td>Manual</td>
-<td>Manual; store in Secrets Manager</td>
+<td>"Invalid credentials" for everybody</td>
+<td>The password of the read account has expired</td>
+<td>Change it in the identity source</td>
 </tr>
 </tbody>
 </table>
-<p>SDDC Manager can rotate all VCF component passwords (vCenter, NSX-T, ESXi) through a built-in workflow:</p>
-<div class="admonition danger">
-<p class="admonition-title">Command that asked to change a password removed</p>
-<p>The old command asked SDDC Manager to change <code>svc-vcenter</code>'s password. It didn't include an approval, backup or sign-in test. It also put a <strong>password in the command</strong> and skipped the certificate check. If a real password was used, tell the security team. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. <strong>Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.</strong> Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the <a href="../../operations/procedures/#plan-a-password-change-safely">safe password change plan</a>. This is general safety guidance. It wasn't checked against a VMware or AWS guide.</p>
-</div>
-<p>HCX credentials must be rotated separately because HCX Manager stores its own local admin password and the service mesh uses HCX-specific credentials for inter-site authentication:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/hcx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Rotate HCX Manager local admin password</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># HCX Manager UI → Administration → User Management → Edit admin user password</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># After changing HCX password, update the stored credential in AWS Secrets Manager</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>put-secret-value<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--secret-id<span class="w"> </span>evs/hcx-admin-password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--secret-string<span class="w"> </span><span class="s1">'{"username":"admin","password":"NEW_PASSWORD"}'</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Verify HCX service mesh still healthy after rotation</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NEW_HCX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$HCX_MANAGER_IP</span><span class="s2">/hybridity/api/interconnect/links"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index string with string "items"</code></td>
-<td>Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with <code>curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="aws-console-mfa-enforcement">AWS Console MFA Enforcement<a class="headerlink" href="#aws-console-mfa-enforcement" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DenyAllExceptListedIfNoMFA"</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">"NotAction"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="s2">"iam:CreateVirtualMFADevice"</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="s2">"iam:EnableMFADevice"</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="s2">"iam:GetUser"</span><span class="p">,</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="s2">"iam:ListMFADevices"</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">        </span><span class="s2">"iam:ListVirtualMFADevices"</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="s2">"iam:ResyncMFADevice"</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="s2">"sts:GetSessionToken"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">        </span><span class="nt">"BoolIfExists"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">          </span><span class="nt">"aws:MultiFactorAuthPresent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"false"</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enforce MFA for EVS operations — attach this policy to the EVS operator role/group</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>put-user-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--user-name<span class="w"> </span>evs-operator<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--policy-name<span class="w"> </span>RequireMFA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--policy-document<span class="w"> </span>file://require-mfa.json
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Verify MFA is configured for user</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-mfa-devices<span class="w"> </span>--user-name<span class="w"> </span>evs-operator
-</code></pre></div>
-<p>vCenter SSO cannot enforce MFA natively. The correct approach is to use AD as the identity source and enforce MFA at the AD layer (e.g., Microsoft Entra ID Conditional Access, or Okta MFA for AD-integrated login). When users authenticate to vCenter using their <code>username@corp.example.com</code> credentials, MFA is enforced by the IdP before the LDAP bind succeeds. This makes MFA coverage consistent across both AWS console and vSphere access without requiring vCenter-specific MFA configuration.</p>
-<h2 id="ssh-key-management-esxi-hosts">SSH Key Management (ESXi Hosts)<a class="headerlink" href="#ssh-key-management-esxi-hosts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># EVS hosts use the EC2 key pair for SSH access (DCUI is reachable only via the EC2 serial console).</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Rotate the key pair periodically:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 1. Generate new key pair</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-key-pair<span class="w"> </span>--key-name<span class="w"> </span>evs-cluster-key-new<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span>&gt;<span class="w"> </span>evs-cluster-key-new.pem
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>chmod<span class="w"> </span><span class="m">400</span><span class="w"> </span>evs-cluster-key-new.pem
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># 2. Deploy new public key to each ESXi host</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Note: requires current SSH access or DCUI session</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">for</span><span class="w"> </span>HOST<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].hostName'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Updating key on host: </span><span class="nv">$HOST</span><span class="s2">"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="c1"># Add new public key to /etc/ssh/keys-root/authorized_keys via current SSH session</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="k">done</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># 3. Update EVS host records to reference new key</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># (Next host additions will use the new key name)</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># 4. Delete old key pair after verification</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>aws<span class="w"> </span>ec2<span class="w"> </span>delete-key-pair<span class="w"> </span>--key-name<span class="w"> </span>evs-cluster-key
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key-new' already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="nsx-manager">NSX Manager<a class="headerlink" href="#nsx-manager" title="Permanent link">&para;</a></h2>
+<ol>
+<li>System → User Management → LDAP. Add the domain with LDAPS and its certificate.</li>
+<li>On User Role Assignment, give groups their roles.</li>
+<li>Test with a person who should have access and one who shouldn't.</li>
+</ol>
+<h2 id="sddc-manager-and-vcf-operations">SDDC Manager and VCF Operations<a class="headerlink" href="#sddc-manager-and-vcf-operations" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>VCF 5.2.x:</strong> SDDC Manager uses the sign-in of vCenter. Give groups their role under Administration → Users.</li>
+<li><strong>VCF 9.x:</strong> VCF Operations has a central sign-in for all parts of VCF.</li>
+</ul>
+<h2 id="emergency-accounts">Emergency accounts<a class="headerlink" href="#emergency-accounts" title="Permanent link">&para;</a></h2>
+<p><code>administrator@vsphere.local</code>, NSX <code>admin</code> and the root accounts stay as they are. Nobody uses them for daily work.</p>
+<ol>
+<li>Long, different passwords in a password safe that works <strong>without</strong> EVS and without your directory.</li>
+<li>Two people know how to open it.</li>
+<li>An alert when somebody signs in with one of them.</li>
+<li>Change the password after each use, and <a href="../../operations/procedures/#change-a-password">update the secret</a>.</li>
+<li>Test every half year that they work.</li>
+</ol>
+<h2 id="accounts-for-software">Accounts for software<a class="headerlink" href="#accounts-for-software" title="Permanent link">&para;</a></h2>
+<p>Backup, monitoring and connectors each get their own account with few rights. Don't share accounts. Otherwise you can't change a password without stopping something else.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] A person of each group can sign in and sees only what they should</li>
+<li>[ ] A person without a group can't sign in</li>
+<li>[ ] The second factor is asked for</li>
+<li>[ ] The emergency account works with the directory disconnected</li>
+<li>[ ] A blocked account in the directory can't sign in any more</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html">Manage secrets</a></li>
+<li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication.html">vCenter identity providers (Broadcom)</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Amazon EVS — Access Control</a></li>
-<li><a href="../hardening/">Amazon EVS — Hardening</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../../../../../virtualization/vmware/products/vcenter/">vCenter</a></li>
 </ul>
 
 
@@ -8892,7 +8773,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -8929,7 +8810,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Access Control</span>
+      <span class="kb-topnav__title">Amazon EVS: Access Control</span>
     </a>
     
 
@@ -8940,7 +8821,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Encryption</span>
+      <span class="kb-topnav__title">Amazon EVS: Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8949,7 +8830,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Access Control">
+    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Access Control">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8959,7 +8840,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
     </a>
 
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8987,7 +8868,7 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Access Control">
+          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Access Control">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8997,20 +8878,20 @@ vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, M
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Access Control
+                Amazon EVS: Access Control
               </div>
             </div>
           </a>
         
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Encryption">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Encryption
+                Amazon EVS: Encryption
               </div>
             </div>
             <div class="md-footer__button md-icon">

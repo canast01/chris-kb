@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening...">
+        <meta name="description" content="Secure Amazon EVS step by step: network ACLs, the NSX firewall for management and VMs, ESX hosts, logs, and a checklist.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Hardening - Chris KB</title>
+        <title>Amazon EVS: Hardening - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Hardening", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Hardening", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Secure Amazon EVS step by step: network ACLs, the NSX firewall for management and VMs, ESX hosts, logs, and a checklist.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Hardening - Chris KB" />
-<meta property="og:description" content="EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening..." />
+<meta property="og:title" content="Amazon EVS: Hardening - Chris KB" />
+<meta property="og:description" content="Secure Amazon EVS step by step: network ACLs, the NSX firewall for management and VMs, ESX hosts, logs, and a checklist." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Hardening - Chris KB" />
-<meta property="twitter:description" content="EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening..." />
+<meta property="twitter:title" content="Amazon EVS: Hardening - Chris KB" />
+<meta property="twitter:description" content="Secure Amazon EVS step by step: network ACLs, the NSX firewall for management and VMs, ESX hosts, logs, and a checklist." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/hardening.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Hardening
+              Amazon EVS: Hardening
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -2005,7 +2005,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Access Control
+    Amazon EVS: Access Control
   
 
     
@@ -2033,7 +2033,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Authentication
+    Amazon EVS: Sign-In
   
 
     
@@ -2061,7 +2061,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Encryption
+    Amazon EVS: Encryption
   
 
     
@@ -2098,7 +2098,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Hardening
+    Amazon EVS: Hardening
   
 
     
@@ -2116,7 +2116,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Hardening
+    Amazon EVS: Hardening
   
 
     
@@ -2153,10 +2153,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-t-micro-segmentation" class="md-nav__link">
+  <a href="#1-network-acls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX-T Micro-segmentation
+        1. Network ACLs
       
     </span>
   </a>
@@ -2164,10 +2164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vpc-security-group-hardening" class="md-nav__link">
+  <a href="#2-nsx-firewall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VPC Security Group Hardening
+        2. NSX firewall
       
     </span>
   </a>
@@ -2175,10 +2175,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-hardening" class="md-nav__link">
+  <a href="#3-esx-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Hardening
+        3. ESX hosts
       
     </span>
   </a>
@@ -2186,10 +2186,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sddc-manager-and-vcenter-hardening" class="md-nav__link">
+  <a href="#4-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SDDC Manager and vCenter Hardening
+        4. Logs
       
     </span>
   </a>
@@ -2197,10 +2197,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compliance-and-audit" class="md-nav__link">
+  <a href="#5-checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compliance and Audit
+        5. Checklist
       
     </span>
   </a>
@@ -2208,10 +2208,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cis-vcf-hardening-checklist" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CIS VCF Hardening Checklist
+        Sources
       
     </span>
   </a>
@@ -8549,7 +8549,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Encryption</span>
+      <span class="kb-topnav__title">Amazon EVS: Encryption</span>
     </a>
     
 
@@ -8560,7 +8560,7 @@
 
     
     <a href="../../troubleshooting/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Troubleshooting</span>
+      <span class="kb-topnav__title">Amazon EVS: Troubleshooting</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8582,7 +8582,21 @@
       
       
       
+        <span class="md-tag">hardening</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -8592,441 +8606,150 @@
   
 
 
-<h1 id="amazon-evs-hardening">Amazon EVS — Hardening<a class="headerlink" href="#amazon-evs-hardening" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-hardening">Amazon EVS: Hardening<a class="headerlink" href="#amazon-evs-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening controls for VCF.
+Do these steps in small changes and test after each one. A wrong firewall rule or lockdown setting can lock you out of the whole environment.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Hardening" src="../../../../../assets/cloud-aws-evs-security-hardening.svg" /></p>
+
+<p><img alt="Amazon EVS: Hardening diagram: 1. Network ACL, 2. NSX firewall, 3. ESX hosts, 4. Logs, 5. Check" src="kroki-generated-0cf57175-7575-388c-a371-8b90b381fd3d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Keep a second way in: another administrator, another session.</li>
+<li>Write down the old setting of everything you change.</li>
+<li>Have current backups of NSX and vCenter.</li>
+<li>One change at a time, with approval.</li>
 </ul>
-<hr />
-<h2 id="nsx-t-micro-segmentation">NSX-T Micro-segmentation<a class="headerlink" href="#nsx-t-micro-segmentation" title="Permanent link">&para;</a></h2>
-<p>NSX-T DFW rules are evaluated top-to-bottom. The first matching rule wins. The default-deny rule placed at the bottom acts as a catch-all for any traffic not explicitly permitted by rules above it. This means you must explicitly allow every required traffic flow — the burden of proof is on the allow, not the deny.</p>
-<p>Concrete three-tier DFW rule set (web → app → db pattern):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Create security groups for workload tiers using tag-based membership</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Tag VMs in vCenter with scope=tier, tag=web | app | db</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Create NSX-T security groups</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">for</span><span class="w"> </span>TIER<span class="w"> </span><span class="k">in</span><span class="w"> </span>web<span class="w"> </span>app<span class="w"> </span>db<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/ns-groups"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span>-d<span class="w"> </span><span class="s2">"{</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s2">      \"display_name\": \"sg-</span><span class="si">${</span><span class="nv">TIER</span><span class="si">}</span><span class="s2">-tier\",</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s2">      \"members\": [{</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s2">        \"resource_type\": \"NSGroupTagExpression\",</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s2">        \"scope\": \"tier\",</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s2">        \"tag\": \"</span><span class="si">${</span><span class="nv">TIER</span><span class="si">}</span><span class="s2">\",</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s2">        \"scope_op\": \"EQUALS\",</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s2">        \"tag_op\": \"EQUALS\"</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s2">      }]</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s2">    }"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(f\"Created: {d['id']}\")"</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">done</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Verify <code>$NSX_URL</code> is correct and NSX API is responding; check credentials with <code>curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Firewall allow and block commands removed</p>
-<p>One block sent a request to add allow rules, then another to <strong>block all other traffic</strong>. The allow rules still had placeholder group IDs, but Bash could send them anyway. <strong>If NSX rejected those rules but accepted the block rule, traffic could have been cut off.</strong> The block rule had no source, destination or test area, so it could have affected more than one app. We worked this out from the commands and didn't test it. The block also put a password in commands and skipped certificate checks. <strong>If someone used it, contact the network and security teams, app owners and Broadcom support straight away.</strong> If people or services have lost access, <strong>treat it as an emergency</strong>. Say what was run and when. Keep any working admin session open, and use only approved emergency access. Don't run another command, guess a rule's name or ID, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. <strong>If protection may have been removed or someone may have got in without permission, let the security team lead.</strong> Don't share or suddenly replace any exposed passwords. Keep the logs. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Before any firewall change:</strong></p>
+<h2 id="1-network-acls">1. Network ACLs<a class="headerlink" href="#1-network-acls" title="Permanent link">&para;</a></h2>
+<p>They protect the management of the hosts and appliances. Security groups don't work there.</p>
 <ol>
-<li>List all needed traffic with every owner. Include VMware on AWS management, DNS, time, sign-ins, backups, storage, monitoring, AWS connections and recovery.</li>
-<li>Check the exact groups, VMs, services, scope and order. Find every other rule that could apply first. <strong>Check the built-in default rule on your own system. Don't assume what it does.</strong></li>
-<li>Test emergency access and the plan for undoing the change. Test allowed <strong>and</strong> blocked traffic in a separate test area.</li>
-<li>Follow Broadcom's guide for your exact version, and change <strong>one small approved group at a time</strong>. Confirm that the allow rules are active and tested. <strong>Adding a block rule is a separate change that needs its own approval.</strong></li>
-<li>Test every app, plus admin access, backups and recovery. If a result is blank, unexpected or wrong, <strong>stop and get help</strong>. Keep watching traffic after the change.</li>
+<li>Create your own network ACL with the rules from <a href="../../architecture/ports/#network-acl-thats-safe-to-start-with">Ports</a>.</li>
+<li>Allow access from outside only for the administration network.</li>
+<li>Link it to <strong>one</strong> VLAN subnet. Check EVS, vCenter and vSAN.</li>
+<li>Then link it to the others.</li>
+<li>The <code>hcx</code> subnet gets its own ACL if it's public.</li>
 </ol>
-<p>Enable logging on all deny hits. Denied traffic logs are essential for identifying misconfigured applications and for security incident investigation. Store DFW logs in a syslog target (CloudWatch or SIEM) with at least 90 days retention.</p>
-<h2 id="vpc-security-group-hardening">VPC Security Group Hardening<a class="headerlink" href="#vpc-security-group-hardening" title="Permanent link">&para;</a></h2>
-<p>Security groups don't apply to traffic on the ENIs in Amazon EVS VLAN subnets (where the VMkernel adapters, vCenter, NSX, SDDC Manager and HCX appliances sit), so you lock that traffic down with <strong>network ACLs</strong> on the VLAN subnets (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>, <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html">Create a network ACL for VLAN subnet traffic</a>). Security groups still apply to the service access subnet (<code>--service-access-security-groups</code>) and the VPC Route Server endpoints (which must allow inbound TCP 179). Network ACLs are stateless: allow the return traffic for every rule. The common mistake is allowing <code>0.0.0.0/0</code> for management ports — this exposes vCenter and NSX-T management to any VPC resource.</p>
-<p>Required ports per VMkernel type and component:</p>
+<p>Things that EVS needs, for example port 22 and 443 from the service access subnet, have to stay open. Otherwise the status changes to <code>FAILED</code>.</p>
+<h2 id="2-nsx-firewall">2. NSX firewall<a class="headerlink" href="#2-nsx-firewall" title="Permanent link">&para;</a></h2>
+<p>It filters the traffic of the VMs, also between two VMs in the same network.</p>
+<p><strong>First, protect yourself from being locked out:</strong> Security → Distributed Firewall → Actions → Exclusion List. Check that vCenter is on it. NSX Manager and the Edge nodes are there by themselves. If a rule blocks vCenter, it's very hard to undo.</p>
+<p>Then, one application after the other:</p>
+<ol>
+<li>Create groups with tags, for example <code>app=shop</code>, <code>tier=web</code>. Tags stay with a VM when its address changes.</li>
+<li>Write the rules that allow what the application needs, with logging on.</li>
+<li>As the last rule for this application, allow everything else, <strong>with logging</strong>.</li>
+<li>Watch the log for two weeks, better over the end of a month. Add what's missing.</li>
+<li>Only then, change the last rule to Drop. Do it when the owner can test.</li>
+<li>Take the next application.</li>
+</ol>
+<p>Before each change, save a draft: Actions → Save. With Actions → View, you can go back.</p>
+<h2 id="3-esx-hosts">3. ESX hosts<a class="headerlink" href="#3-esx-hosts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-<th>Source</th>
+<th>Setting</th>
+<th>Recommendation</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter HTTPS, NSX-T HTTPS, SDDC Manager HTTPS; also required from Amazon EVS to the host management and management VLAN subnets</td>
-<td>Management CIDR only + EVS service access subnet</td>
+<td>SSH and ESX Shell</td>
+<td>SSH off. EVS leaves the ESX Shell on, so that the serial console works. Ask AWS before you turn it off</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>SSH from Amazon EVS to the host management and management VLAN subnets (required)</td>
-<td>EVS service access subnet</td>
+<td>Timeout of the shell</td>
+<td>15 minutes: <code>UserVars.ESXiShellInteractiveTimeOut</code> = 900</td>
 </tr>
 <tr>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>DNS from Amazon EVS to the DHCP option set DNS servers (required)</td>
-<td>—</td>
+<td>Lockdown mode</td>
+<td>Normal. <strong>Not</strong> Strict</td>
 </tr>
 <tr>
-<td>179</td>
-<td>TCP</td>
-<td>BGP between NSX Edge uplinks and VPC Route Server endpoints (required)</td>
-<td>Route Server endpoint IPs</td>
+<td>Time</td>
+<td><code>169.254.169.123</code> on every host</td>
 </tr>
 <tr>
-<td>902</td>
-<td>TCP/UDP</td>
-<td>ESXi host management (hostd)</td>
-<td>vCenter CIDR</td>
-</tr>
-<tr>
-<td>4500</td>
-<td>UDP</td>
-<td>HCX IPSEC (service mesh)</td>
-<td>HCX peer CIDR</td>
-</tr>
-<tr>
-<td>500</td>
-<td>UDP</td>
-<td>HCX IKE (IPSEC key exchange)</td>
-<td>HCX peer CIDR</td>
-</tr>
-<tr>
-<td>6081</td>
-<td>UDP</td>
-<td>NSX-T Geneve tunnel (TEP)</td>
-<td>ESXi host CIDRs only</td>
+<td>Access to the serial console</td>
+<td>Turn it on for the account only when you need it, and limit the right in IAM</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Restrict management access on the VLAN-subnet network ACL — allow HTTPS only</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># from the corporate range (via transit gateway / DX); NACLs are stateless,</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># so add the matching egress rule for return traffic as well</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-network-acl-entry<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--network-acl-id<span class="w"> </span>acl-evs-vlan<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--ingress<span class="w"> </span>--rule-number<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--protocol<span class="w"> </span>tcp<span class="w"> </span>--port-range<span class="w"> </span><span class="nv">From</span><span class="o">=</span><span class="m">443</span>,To<span class="o">=</span><span class="m">443</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--rule-action<span class="w"> </span>allow
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-network-acl-entry<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--network-acl-id<span class="w"> </span>acl-evs-vlan<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--egress<span class="w"> </span>--rule-number<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--protocol<span class="w"> </span>tcp<span class="w"> </span>--port-range<span class="w"> </span><span class="nv">From</span><span class="o">=</span><span class="m">1024</span>,To<span class="o">=</span><span class="m">65535</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--rule-action<span class="w"> </span>allow
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Enable VPC Flow Logs for EVS VPC (security audit requirement)</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-flow-logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--resource-ids<span class="w"> </span><span class="nv">$EVS_VPC_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--resource-type<span class="w"> </span>VPC<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--traffic-type<span class="w"> </span>ALL<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--log-destination-type<span class="w"> </span>s3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--log-destination<span class="w"> </span><span class="s2">"arn:aws:s3:::evs-flow-logs-bucket"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>create-network-acl-entry produces no output
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>(see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-network-acl-entry.html);
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>create-flow-logs output varies — see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-flow-logs.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (InvalidNetworkAclID.NotFound) when calling the CreateNetworkAclEntry operation</code></td>
-<td>Find the ACL associated with the VLAN subnets with <code>aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=&lt;vlan-subnet-id&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Note: EVS requires a NAT gateway (and so an internet gateway in a public subnet) for outbound internet access; restrict egress with network ACLs or AWS Network Firewall behind a Gateway Load Balancer rather than by removing the internet gateway.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Audit the network ACL rules on the EVS VLAN subnets</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-acls<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$EVS_VPC_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkAcls[*].[NetworkAclId,Associations[*].SubnetId]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Check for overly permissive allow rules (0.0.0.0/0 sources)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-acls<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$EVS_VPC_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkAcls[*].Entries[?CidrBlock==`0.0.0.0/0` &amp;&amp; RuleAction==`allow`]'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Empty result</td>
-<td>Verify <code>$EVS_VPC_ID</code> is set with <code>echo $EVS_VPC_ID</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="esxi-hardening">ESXi Hardening<a class="headerlink" href="#esxi-hardening" title="Permanent link">&para;</a></h2>
-<p>CIS benchmark items specific to EVS deployments:</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The old block turned off SSH, then turned on lockdown mode, on <strong>every host PowerCLI found</strong>. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>What Broadcom says:</strong></p>
+<p>Two facts about lockdown mode from Broadcom:</p>
 <ul>
-<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li>In <strong>Strict</strong> mode, a host that loses vCenter can't be reached any more, unless exceptions were set up before. You may have to install it again.</li>
+<li>Normal mode keeps the console. The users in <code>DCUI.Access</code> can still sign in there.</li>
 </ul>
-<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
-<p><strong>For Amazon EVS, also check AWS's current guide and ask AWS support</strong> which host settings and access it needs. We haven't confirmed these.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed every host removed</p>
-<p>The old block tried to set <code>DCUI.Access</code> to <code>root</code>, replace where logs were sent, and change a firewall rule on <strong>every host PowerCLI found</strong>. It didn't save the old settings, test emergency access or check that logs arrived. Adding a firewall address range <strong>doesn't prove that other addresses are blocked</strong>. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> Check that each approved log server is still receiving recent test events. <strong>Don't delete local logs.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>Treat <code>DCUI.Access</code>, logging and firewall rules as three separate changes.</strong> For each one:</p>
-<ol>
-<li>Save the current settings for one host, and check who and what needs them.</li>
-<li>Check the plan with Broadcom, AWS and the security team. Get approval and test a way back in.</li>
-<li>Change one host, then test the result before changing another. For logging, check that a test event reaches <strong>every</strong> approved log server. For firewall rules, test both allowed and blocked connections.</li>
-</ol>
-<h2 id="sddc-manager-and-vcenter-hardening">SDDC Manager and vCenter Hardening<a class="headerlink" href="#sddc-manager-and-vcenter-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check TLS versions accepted by vCenter (VCF 5.x defaults to TLS 1.2+ only)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="nv">$VCENTER</span>:443<span class="w"> </span>-tls1<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"handshake|Protocol"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="nv">$VCENTER</span>:443<span class="w"> </span>-tls1_1<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"handshake|Protocol"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="nv">$VCENTER</span>:443<span class="w"> </span>-tls1_2<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"handshake|Protocol"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># TLS 1.0 and 1.1 should show handshake failure; TLS 1.2 should succeed</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Reduce vCenter session timeout from default 120 min to 30 min</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$settingMgr</span> <span class="p">=</span> <span class="nb">Get-View</span> <span class="n">-Id</span> <span class="s2">"OptionManager-VpxSettings"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$option</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">OptionValue</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$option</span><span class="p">.</span><span class="n">Key</span> <span class="p">=</span> <span class="s2">"config.vpxd.sessionTimeout"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">$option</span><span class="p">.</span><span class="n">Value</span> <span class="p">=</span> <span class="s2">"30"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">$settingMgr</span><span class="p">.</span><span class="n">UpdateValues</span><span class="p">(@(</span><span class="nv">$option</span><span class="p">))</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c"># Verify current session timeout</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">$settingMgr</span><span class="p">.</span><span class="n">QueryOptions</span><span class="p">(</span><span class="s2">"config.vpxd.sessionTimeout"</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Key</span><span class="p">,</span> <span class="n">Value</span>
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Command that replaced vCenter log forwarding removed</p>
-<p>The old command sent vCenter a list with <strong>one log server, using UDP</strong>. It didn't save the current list or check that logs arrived. We haven't confirmed whether this replaces the existing list. It also skipped the server identity check (<code>-k</code>) and put a password in the command. <strong>If you used it with a real password, contact the security team.</strong> Don't include the password in messages. <strong>If a change may have started, contact the logging and security teams straight away.</strong> Check that recent test events from <strong>every affected host</strong> reach each approved log server. Don't delete local logs, restart logging again or send another list of servers. <strong>If logs may have been lost or gone to the wrong place, or an attack may be involved, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>To change vCenter log forwarding:</strong> save the current settings, and get the approved list from the logging and security teams. Use vCenter's settings page and Broadcom's guide for your version, then send a test event and check that it reaches every approved server.</p>
-<h2 id="compliance-and-audit">Compliance and Audit<a class="headerlink" href="#compliance-and-audit" title="Permanent link">&para;</a></h2>
-<p>VCF generates audit logs from multiple components. Ship all of these to a centralized location for SIEM correlation and compliance evidence.</p>
+<p>EVS itself uses SSH to the hosts. Ask AWS Support how lockdown mode affects this <strong>before</strong> you turn it on. Test one host for a few days.</p>
+<h2 id="4-logs">4. Logs<a class="headerlink" href="#4-logs" title="Permanent link">&para;</a></h2>
+<p>Send all logs to a server <strong>outside</strong> EVS. Use TCP with TLS, not UDP.</p>
 <table>
 <thead>
 <tr>
-<th>Log Source</th>
-<th>Content</th>
-<th>Ship To</th>
+<th>Source</th>
+<th>Where to set it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter events</td>
-<td>VM create/delete, permission changes, admin logins</td>
-<td>Syslog → SIEM</td>
+<td>ESX</td>
+<td>Host → Configure → Advanced: <code>Syslog.global.logHost</code></td>
 </tr>
 <tr>
-<td>NSX-T audit log</td>
-<td>DFW rule changes, gateway changes, role assignments</td>
-<td>Syslog → SIEM</td>
+<td>vCenter</td>
+<td><code>https://&lt;vcenter&gt;:5480</code> → Syslog</td>
 </tr>
 <tr>
-<td>SDDC Manager audit log</td>
-<td>Host commissioning, cluster operations, password rotation</td>
-<td>Syslog → SIEM</td>
+<td>NSX</td>
+<td>System → Fabric → Profiles → Node Profiles</td>
 </tr>
 <tr>
-<td>ESXi auth.log</td>
-<td>SSH logins, DCUI access, lockdown mode changes</td>
-<td>Syslog → SIEM</td>
+<td>SDDC Manager</td>
+<td>See Broadcom's guide for your version</td>
 </tr>
 <tr>
-<td>AWS CloudTrail</td>
-<td>All evs:<em>, ec2:</em>, iam:* API calls</td>
-<td>CloudWatch Logs → SIEM</td>
+<td>EVS and EC2</td>
+<td>CloudTrail, in a separate account</td>
 </tr>
 <tr>
-<td>VPC Flow Logs</td>
-<td>Accept/reject decisions on all EVS ENI traffic</td>
-<td>S3 or CloudWatch Logs</td>
+<td>Network</td>
+<td>VPC flow logs</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Configure NSX-T audit log shipping to syslog</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/node/services/syslog/exporters"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="s1">    "server": "syslog.internal.example.com",</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="s1">    "port": 514,</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="s1">    "protocol": "UDP",</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="s1">    "level": "INFO",</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="s1">    "exporter_name": "central-syslog"</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Verify NSX-T syslog exporter</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/node/services/syslog/exporters"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<p>Check with a test message that logs from <strong>every</strong> system arrive. Good alerts to start with:</p>
+<ul>
+<li>Sign-in with <code>administrator@vsphere.local</code> or <code>root</code></li>
+<li>A new administrator in vCenter or NSX</li>
+<li>SSH turned on</li>
+<li><code>DeleteEnvironmentHost</code>, <code>DeleteEnvironment</code>, <code>TerminateInstances</code></li>
+<li>Reading of an EVS secret</li>
+</ul>
+<h2 id="5-checklist">5. Checklist<a class="headerlink" href="#5-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] Management can't be reached from the internet. Test it from outside</li>
+<li>[ ] Nobody can stop the hosts in EC2: <a href="../access-control/#protect-the-hosts-in-ec2">Protect the hosts</a></li>
+<li>[ ] Passwords from the installation are changed</li>
+<li>[ ] People sign in with their own account and a second factor</li>
+<li>[ ] SSH is off on all hosts</li>
+<li>[ ] Logs arrive outside EVS</li>
+<li>[ ] Backups are locked in another account</li>
+<li>[ ] ESX, vCenter and NSX have the last security patches</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Hosts with SSH turned on, and the lockdown mode</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostService</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="o">-eq</span> <span class="s1">'TSM-SSH'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Running</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Running</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Lockdown'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">LockdownMode</span><span class="p">}}</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Set up CloudWatch Logs subscription for EVS-related CloudTrail events</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Create CloudWatch Logs metric filter for EVS destructive actions</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>aws<span class="w"> </span>logs<span class="w"> </span>put-metric-filter<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--log-group-name<span class="w"> </span>CloudTrail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--filter-name<span class="w"> </span>EVSDestructiveActions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--filter-pattern<span class="w"> </span><span class="s1">'{ $.eventSource = "evs.amazonaws.com" &amp;&amp; ($.eventName = "DeleteEnvironment*" || $.eventName = "DeleteEnvironmentHost*") }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span>--metric-transformations<span class="w"> </span><span class="nv">metricName</span><span class="o">=</span>EVSDestructiveActions,metricNamespace<span class="o">=</span>SecurityAlerts,metricValue<span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Create alarm on that metric</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-alarm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>--alarm-name<span class="w"> </span>EVS-Destructive-Action-Alert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--metric-name<span class="w"> </span>EVSDestructiveActions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--namespace<span class="w"> </span>SecurityAlerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistic<span class="w"> </span>Sum<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span>--threshold<span class="w"> </span><span class="m">1</span><span class="w"> </span>--comparison-operator<span class="w"> </span>GreaterThanOrEqualToThreshold<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span>--alarm-actions<span class="w"> </span>arn:aws:sns:us-east-1:123456789012:security-alerts
-</code></pre></div>
-<h2 id="cis-vcf-hardening-checklist">CIS VCF Hardening Checklist<a class="headerlink" href="#cis-vcf-hardening-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Disable ESXi SSH after setup</td>
-<td>Set TSM-SSH service to off; use vCenter for management</td>
-</tr>
-<tr>
-<td>Enable ESXi Lockdown Mode</td>
-<td>Normal lockdown: vCenter-managed access only</td>
-</tr>
-<tr>
-<td>Enforce NTP sync</td>
-<td>All hosts synchronized; etcd requires &lt; 500ms drift</td>
-</tr>
-<tr>
-<td>Remove default admin account aliases</td>
-<td>Rename or disable default accounts after initial setup</td>
-</tr>
-<tr>
-<td>Enable vCenter SSO password policy</td>
-<td>Minimum 12 chars, complexity, 90-day rotation</td>
-</tr>
-<tr>
-<td>Enable vSAN encryption at rest</td>
-<td>Encrypt data at rest using NKP or external KMS</td>
-</tr>
-<tr>
-<td>Enable VPC Flow Logs</td>
-<td>Capture all traffic for audit trail</td>
-</tr>
-<tr>
-<td>NSX-T default deny DFW</td>
-<td>Explicit-allow model; log all deny hits</td>
-</tr>
-<tr>
-<td>MFA for AWS console</td>
-<td>Enforce MFA policy for all IAM users</td>
-</tr>
-<tr>
-<td>Rotate Secrets Manager credentials</td>
-<td>Rotate SDDC Manager + vCenter passwords quarterly</td>
-</tr>
-<tr>
-<td>Reduce vCenter session timeout</td>
-<td>Set to 30 minutes; default 120 is too long</td>
-</tr>
-<tr>
-<td><code>DCUI.Access</code> reviewed</td>
-<td>Check every user with the security team. <strong>Don't remove emergency access until another way in has been tested</strong></td>
-</tr>
-<tr>
-<td>Ship all audit logs to SIEM</td>
-<td>vCenter, NSX-T, SDDC Manager, ESXi auth.log</td>
-</tr>
-<tr>
-<td>CloudWatch alarm on EVS deletions</td>
-<td>Alert on any evs:Delete* CloudTrail event</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html">Create a network ACL for VLAN subnet traffic</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html">Troubleshoot hosts</a></li>
+<li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Lockdown mode (Broadcom)</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Amazon EVS — Access Control</a></li>
-<li><a href="../authentication/">Amazon EVS — Authentication</a></li>
-<li><a href="../../operations/health-checks/">Amazon EVS — Health Checks</a></li>
+<li><a href="../../../../../virtualization/vmware/products/nsx/">NSX</a></li>
+<li><a href="../../../security/hardening/">AWS hardening</a></li>
 </ul>
 
 
@@ -9050,7 +8773,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -9087,7 +8810,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Encryption</span>
+      <span class="kb-topnav__title">Amazon EVS: Encryption</span>
     </a>
     
 
@@ -9098,7 +8821,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
 
     
     <a href="../../troubleshooting/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Troubleshooting</span>
+      <span class="kb-topnav__title">Amazon EVS: Troubleshooting</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9107,7 +8830,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9117,7 +8840,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
     </a>
 
     
-    <a href="../../troubleshooting/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Troubleshooting">
+    <a href="../../troubleshooting/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Troubleshooting">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9145,7 +8868,7 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Encryption">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9155,20 +8878,20 @@ EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS V
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Encryption
+                Amazon EVS: Encryption
               </div>
             </div>
           </a>
         
         
           
-          <a href="../../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Troubleshooting">
+          <a href="../../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Troubleshooting">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Troubleshooting
+                Amazon EVS: Troubleshooting
               </div>
             </div>
             <div class="md-footer__button md-icon">

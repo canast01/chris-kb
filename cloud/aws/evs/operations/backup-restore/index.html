@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native)...">
+        <meta name="description" content="What to back up in Amazon EVS and how: SDDC Manager, vCenter, NSX and VMs, where to store it, and how to restore safely.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Backup & Restore - Chris KB</title>
+        <title>Amazon EVS: Backup and Restore - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native)...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Backup and Restore", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to back up in Amazon EVS and how: SDDC Manager, vCenter, NSX and VMs, where to store it, and how to restore safely.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native)..." />
+<meta property="og:title" content="Amazon EVS: Backup and Restore - Chris KB" />
+<meta property="og:description" content="What to back up in Amazon EVS and how: SDDC Manager, vCenter, NSX and VMs, where to store it, and how to restore safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native)..." />
+<meta property="twitter:title" content="Amazon EVS: Backup and Restore - Chris KB" />
+<meta property="twitter:description" content="What to back up in Amazon EVS and how: SDDC Manager, vCenter, NSX and VMs, where to store it, and how to restore safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/operations/backup-restore.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#amazon-evs-backup-restore" class="md-skip">
+        <a href="#amazon-evs-backup-and-restore" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Backup &amp; Restore
+              Amazon EVS: Backup and Restore
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -1946,7 +1946,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Backup &amp; Restore
+    Amazon EVS: Backup and Restore
   
 
     
@@ -1964,7 +1964,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Backup &amp; Restore
+    Amazon EVS: Backup and Restore
   
 
     
@@ -2001,10 +2001,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-architecture" class="md-nav__link">
+  <a href="#what-to-back-up" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Architecture
+        What to back up
       
     </span>
   </a>
@@ -2012,10 +2012,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sddc-manager-configuration-backup" class="md-nav__link">
+  <a href="#set-up-the-backup-of-the-appliances" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SDDC Manager Configuration Backup
+        Set up the backup of the appliances
       
     </span>
   </a>
@@ -2023,10 +2023,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-db-backup" class="md-nav__link">
+  <a href="#back-up-the-vms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter DB Backup
+        Back up the VMs
       
     </span>
   </a>
@@ -2034,10 +2034,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-t-config-backup" class="md-nav__link">
+  <a href="#restore-a-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX-T Config Backup
+        Restore a VM
       
     </span>
   </a>
@@ -2045,10 +2045,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-workload-backup" class="md-nav__link">
+  <a href="#restore-vcenter-nsx-or-sddc-manager" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Workload Backup
+        Restore vCenter, NSX or SDDC Manager
       
     </span>
   </a>
@@ -2056,10 +2056,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-procedures" class="md-nav__link">
+  <a href="#if-the-zone-is-lost" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore Procedures
+        If the zone is lost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -2071,17 +2093,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
       
     </span>
   </a>
@@ -2111,7 +2122,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — CLI Reference
+    Amazon EVS: Commands
   
 
     
@@ -2139,7 +2150,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Elastic VMware Service (EVS) — Frequently Asked Questions
+    Amazon EVS: Questions
   
 
     
@@ -2167,7 +2178,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Health Checks
+    Amazon EVS: Health Checks
   
 
     
@@ -2195,7 +2206,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Lifecycle &amp; Upgrades
+    Amazon EVS: Updates and Upgrades
   
 
     
@@ -2223,7 +2234,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Procedures
+    Amazon EVS: Procedures
   
 
     
@@ -2251,7 +2262,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Scripts
+    Amazon EVS: Scripts
   
 
     
@@ -8644,7 +8655,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Operations</span>
+      <span class="kb-topnav__title">Amazon EVS: Operations</span>
     </a>
     
 
@@ -8655,7 +8666,7 @@
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — CLI Reference</span>
+      <span class="kb-topnav__title">Amazon EVS: Commands</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8677,7 +8688,21 @@
       
       
       
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">operations</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -8687,321 +8712,186 @@
   
 
 
-<h1 id="amazon-evs-backup-restore">Amazon EVS — Backup &amp; Restore<a class="headerlink" href="#amazon-evs-backup-restore" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-backup-and-restore">Amazon EVS: Backup and Restore<a class="headerlink" href="#amazon-evs-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native), and restoration procedures. AWS maintains the EC2 bare-metal hosts; you manage host replacement and the VMware data layer.
+AWS doesn't back up anything inside EVS. vSAN copies protect you from a failed host, but not from deletion, ransomware or the loss of the zone.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Backup &amp; Restore" src="../../../../../assets/cloud-aws-evs-operations-backup-restore.svg" /></p>
+
+<p><img alt="Amazon EVS: Backup and Restore diagram: EVS (zone A), vCenter, NSX, SDDC Manager, VMs, SFTP server outside EVS, Backup server, S3 with Object Lock" src="kroki-generated-d21927c3-beb7-362b-b6ea-b24c0a296be7.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>An SFTP server <strong>outside</strong> EVS that VCF can reach, with enough space</li>
+<li>The passphrase for the backup of SDDC Manager and NSX, kept in a vault outside EVS</li>
+<li>Backup software that supports your vSphere version</li>
 </ul>
-<hr />
-<h2 id="backup-architecture">Backup Architecture<a class="headerlink" href="#backup-architecture" title="Permanent link">&para;</a></h2>
-<p>EVS is a shared-responsibility model for backup. AWS and VMware each own different layers.</p>
-<p><strong>What AWS manages (you do not back up):</strong></p>
-<ul>
-<li>Bare-metal host hardware and firmware: AWS performs scheduled maintenance on the EC2 instances; you replace a failed or retiring host through EVS (a host with local storage loses its vSAN data if EC2 reboots, stops or retires it — <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html">Host maintenance and retirement events</a>)</li>
-<li>ESX image on new hosts: EVS installs the ESX version you choose (or the default) when you create a host</li>
-<li>EVS environment metadata: stored in AWS and recoverable via the EVS API</li>
-</ul>
-<p><strong>What you must back up:</strong></p>
+<h2 id="what-to-back-up">What to back up<a class="headerlink" href="#what-to-back-up" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Tool</th>
-<th>Backup Target</th>
-<th>Frequency</th>
+<th>What</th>
+<th>How</th>
+<th>How often</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SDDC Manager configuration</td>
-<td>SDDC Manager built-in backup</td>
-<td>SFTP (Transfer Family → S3 or on-prem SFTP)</td>
+<td>SDDC Manager</td>
+<td>Built-in backup to SFTP</td>
 <td>Daily</td>
 </tr>
 <tr>
-<td>vCenter database and config</td>
-<td>vCenter VAMI file-based backup</td>
-<td>SFTP/SCP target</td>
+<td>NSX Manager</td>
+<td>Built-in backup to SFTP</td>
+<td>Daily, better every hour</td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td>Appliance page, port 5480 → Backup</td>
 <td>Daily</td>
 </tr>
 <tr>
-<td>NSX-T configuration</td>
-<td>NSX Manager built-in backup</td>
-<td>SFTP target</td>
-<td>Daily or after changes</td>
+<td>Distributed switch</td>
+<td>Export in the vSphere Client</td>
+<td>After changes</td>
 </tr>
 <tr>
-<td>VM workloads</td>
-<td>Veeam or AWS Backup</td>
-<td>S3 / EBS / on-prem repo</td>
-<td>Daily (full weekly, incremental daily)</td>
+<td>HCX Manager</td>
+<td>Appliance page → Backup</td>
+<td>Daily during a migration</td>
 </tr>
 <tr>
-<td>HCX configuration</td>
-<td>HCX Manager export</td>
-<td>SFTP / local backup</td>
+<td>VMs</td>
+<td>Backup software</td>
+<td>Daily, important ones more often</td>
+</tr>
+<tr>
+<td>Passphrases, licence keys, DNS list</td>
+<td>Password safe <strong>outside</strong> EVS</td>
 <td>After changes</td>
 </tr>
 </tbody>
 </table>
-<p>The most critical recovery order is: SDDC Manager → vCenter → NSX-T → VM workloads. If SDDC Manager is lost without a backup, VCF domain management is unrecoverable without VMware Support engagement.</p>
-<h2 id="sddc-manager-configuration-backup">SDDC Manager Configuration Backup<a class="headerlink" href="#sddc-manager-configuration-backup" title="Permanent link">&para;</a></h2>
-<p>SDDC Manager backs up its configuration database (VCF domains, hosts, VLANs, network topology) to an SFTP server. This backup is required for SDDC Manager restore if the appliance is lost.</p>
-<p><strong>Configure SFTP backup target:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed where backups are saved removed</p>
-<p>The old block put passwords in commands, skipped the certificate check, then <strong>changed where SDDC Manager saves its backups</strong>. The wrong settings could stop backups, or send private data to the wrong place. If anyone used it, check the backup location, who can access it, and whether recent backups finished. Test a restore in a <strong>safe, separate place</strong>. If a real password was used, tell the security team. <strong>Don't change the settings again or delete old backups</strong> until the backup team and Broadcom or AWS support have checked. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Use the guide for your exact version, get approval, and make sure you have another tested backup before any change. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>Trigger an immediate on-demand backup:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that started a backup and exposed a token removed</p>
-<p>The old block started a backup. Its status check could <strong>show the sign-in token on screen or to other users on that computer</strong>. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Follow the guide for your exact version, and get approval. Check the backup in SDDC Manager. <strong>"Completed" doesn't prove that it can be restored</strong>, so test a restore in a safe, separate place. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>List available backups:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sddc-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="si">${</span><span class="nv">TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SDDC_URL</span><span class="si">}</span><span class="s2">/v1/backups"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s2">for b in d.get('elements', []):</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s2">    print(b.get('timestamp',''), b.get('vcfVersion',''), b.get('fileName',''))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s2">"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1</code></td>
-<td>Verify the API endpoint returns valid JSON by testing <code>curl -s --cacert "$CA" -H "Authorization: Bearer ${TOKEN}" "${SDDC_URL}/v1/backups"</code> directly without piping to Python.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>SFTP target options for EVS:</strong></p>
-<ul>
-<li>AWS Transfer Family SFTP with S3 backend: recommended for EVS environments; SFTP endpoint backed by S3; requires IAM user with SSH key pair</li>
-<li>On-premises SFTP server via Direct Connect: alternative when on-prem backup infrastructure already exists</li>
-</ul>
-<div class="admonition danger">
-<p class="admonition-title">SDDC Manager restore steps removed</p>
-<p>The old steps didn't protect the old copy and newer data, check for address conflicts or stop for approval. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p>Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. <strong>Don't connect two systems with the same address, or turn off the old copy just to free up its address.</strong> Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.</p>
-<h2 id="vcenter-db-backup">vCenter DB Backup<a class="headerlink" href="#vcenter-db-backup" title="Permanent link">&para;</a></h2>
-<p>vCenter backup via VAMI captures the vCenter database, inventory, and configuration. It does not include VM disk data (VMDK files) — that is covered by the VM workload backup.</p>
-<p><strong>Configure backup schedule via VAMI UI:</strong></p>
+<p>The SFTP server must not run inside the same EVS environment. If the environment is lost, the backup would be lost too. AWS Transfer Family with S3 is one way. An EC2 server in another zone is another.</p>
+<h2 id="set-up-the-backup-of-the-appliances">Set up the backup of the appliances<a class="headerlink" href="#set-up-the-backup-of-the-appliances" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Browse to <code>https://vcenter.vcf.internal:5480</code></li>
-<li>Recovery → Backup → Configure backup schedule</li>
-<li>Set protocol to SFTP, enter the Transfer Family endpoint and credentials</li>
-<li>Use the approved number of backups to keep. <strong>Don't lower it until the backup team has checked recovery needs and legal holds.</strong></li>
-<li>Enable encryption and store the encryption password in AWS Secrets Manager</li>
+<li>Create the SFTP target outside EVS, with its own account.</li>
+<li><strong>SDDC Manager 5.2.x:</strong> Administration → Backup. Enter server, fingerprint, folder and passphrase, then the schedule. It takes care of NSX Manager too.</li>
+<li><strong>vCenter:</strong> <code>https://&lt;vcenter&gt;:5480</code> → Backup → Configure. Turn on encryption.</li>
+<li><strong>VCF 9.x:</strong> set up the backups in VCF Operations.</li>
+<li>Start one backup of each by hand, and look at the files on the server.</li>
+<li>Save the passphrases outside EVS. <strong>Without the passphrase, the backup is worthless.</strong></li>
 </ol>
-<p><strong>Configure backup schedule via VAMI API:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">vCenter backup command removed</p>
-<p>The old command could change the vCenter backup schedule, location, passphrase and number of backups kept. Its backup passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>To set up backups safely:</strong></p>
-<ol>
-<li>Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. <strong>Lowering the number kept could remove older backups.</strong></li>
-<li>Use a unique passphrase, and keep it in approved secure storage with <strong>every older passphrase you still need</strong>. Never put one in a command, file, ticket or chat.</li>
-<li>Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.</li>
-<li>Get approval, and use the product's menus and Broadcom's guide for your exact version. <strong>Saving may replace the current settings.</strong></li>
-<li>Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team <strong>test a restore in a safe, separate place</strong>. A backup that finishes can still fail to restore.</li>
-</ol>
-<p><strong>Trigger an immediate vCenter backup:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Command that started a vCenter backup removed</p>
-<p>The old command started a backup. Its passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Before starting a backup:</strong> check whether one is already running, and that its location, space and passphrase are right. Get approval and use the product's menus. Afterwards, check the result and have the backup team test a restore in a safe, separate place.</p>
-<div class="admonition danger">
-<p class="admonition-title">vCenter restore steps removed</p>
-<p>The old steps didn't protect the old copy and newer data, check for address conflicts or stop for approval. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p>Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. <strong>Don't connect two systems with the same address, or turn off the old copy just to free up its address.</strong> Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.</p>
-<h2 id="nsx-t-config-backup">NSX-T Config Backup<a class="headerlink" href="#nsx-t-config-backup" title="Permanent link">&para;</a></h2>
-<p>NSX-T backup captures all NSX-T configuration: logical segments, gateways, Distributed Firewall rules, transport zones, profiles, and cluster state. NSX-T does not back up data plane state — it backs up policy configuration.</p>
-<p><strong>Configure SFTP backup via NSX Manager UI:</strong></p>
-<p>NSX Manager → System → Backup &amp; Restore → Configure → Provide SFTP target and credentials → Enable scheduling</p>
-<p><strong>Configure via API:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">NSX backup command removed</p>
-<p>The old command could replace the NSX backup location, schedule and passphrase. Its passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>To set up backups safely:</strong></p>
-<ol>
-<li>Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. <strong>Lowering the number kept could remove older backups.</strong></li>
-<li>Use a unique passphrase, and keep it in approved secure storage with <strong>every older passphrase you still need</strong>. Never put one in a command, file, ticket or chat.</li>
-<li>Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.</li>
-<li>Get approval, and use the product's menus and Broadcom's guide for your exact version. <strong>Saving may replace the current settings.</strong></li>
-<li>Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team <strong>test a restore in a safe, separate place</strong>. A backup that finishes can still fail to restore.</li>
-</ol>
-<p><strong>Trigger an immediate NSX-T on-demand backup:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_URL</span><span class="si">}</span><span class="s2">/api/v1/cluster/backups?action=request_backup"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(d.get('backup_id',''))"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Take the backups of the three systems at about the same time. They refer to each other.</p>
+<h2 id="back-up-the-vms">Back up the VMs<a class="headerlink" href="#back-up-the-vms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>List NSX-T backups:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="si">${</span><span class="nv">NSX_PASS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_URL</span><span class="si">}</span><span class="s2">/api/v1/cluster/backups/history"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s2">for b in d.get('results', []):</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s2">    print(b.get('timestamp',''), b.get('backup_id',''), b.get('status',''))</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s2">"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>NSX-T backup includes all policies, segments, firewall rules, and gateway configuration. It does not include fabric-level state (transport nodes are re-associated after restore). After NSX-T restore, you must re-push host transport node configuration.</p>
-<h2 id="vm-workload-backup">VM Workload Backup<a class="headerlink" href="#vm-workload-backup" title="Permanent link">&para;</a></h2>
-<p>VM workloads on EVS require an independent backup solution. Three approaches are commonly used:</p>
-<table>
-<thead>
-<tr>
-<th>Approach</th>
 <th>Tool</th>
-<th>Where backup runs</th>
-<th>Where data lands</th>
-<th>Best for</th>
+<th>Note</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VADP (agentless)</td>
-<td>Veeam Backup &amp; Replication</td>
-<td>VM on EVS or on-prem</td>
-<td>S3, EBS, or on-prem repo</td>
-<td>Full VM backup with instant recovery</td>
+<td>Veeam and similar products</td>
+<td>AWS names them for EVS. Check that your version supports your VCF version</td>
 </tr>
 <tr>
 <td>AWS Backup</td>
-<td>AWS native service</td>
-<td>AWS-managed</td>
-<td>S3 / EBS</td>
-<td>Simple compliance-driven backup without dedicated Veeam</td>
+<td>Supports vCenter 7.0 to 9.1 through a gateway VM. The pages of AWS don't name EVS, so ask AWS Support first</td>
 </tr>
 <tr>
-<td>Cloud-native</td>
-<td>App-level (e.g. RDS snapshots, S3 versioning)</td>
-<td>App/service level</td>
-<td>S3 or app-native</td>
-<td>Stateless apps or apps with native backup capability</td>
+<td>Backup in the application</td>
+<td>For databases, additional to the VM backup</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Veeam Backup for EVS (VADP):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Veeam B&amp;R server (VM on EVS or on-prem)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  → connects to vCenter via VADP API
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  → creates VM snapshot
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  → Veeam proxy reads changed blocks (CBT)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  → compresses and deduplicates
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  → writes to backup repository (S3 or EBS via Veeam scale-out repo)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Recovery options:
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  Instant VM Recovery: mount VM directly from backup and power on in EVS
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  Full restore: restore VMDK to vSAN datastore
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  Disk-level restore: restore individual VMDK to a running VM
-</code></pre></div>
-<p>Veeam on S3 repository configuration (Veeam UI):</p>
+<p>Good settings:</p>
+<ul>
+<li>Store in S3 with <strong>Object Lock</strong>, best in a separate AWS account.</li>
+<li>Reach S3 through an <a href="../../architecture/integrations/#amazon-s3">interface endpoint</a>, so that the traffic doesn't cost NAT fees.</li>
+<li>Keep one copy in another Region, if the business needs it.</li>
+<li>Allow access to the backup server only from the administration network, with its own accounts. Not the ones from the domain.</li>
+</ul>
+<h2 id="restore-a-vm">Restore a VM<a class="headerlink" href="#restore-a-vm" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Backup Infrastructure → Add Repository → Object Storage → Amazon S3</li>
-<li>Create an S3 bucket in the same region as EVS (reduces data transfer cost)</li>
-<li>Set immutability (S3 Object Lock) on the backup bucket for ransomware protection</li>
-<li>Configure capacity tier for archival to S3 Glacier Instant Retrieval after 30 days</li>
+<li>Ask the owner: which VM, which date, and is anything newer still needed?</li>
+<li>Restore to a <strong>new name</strong>, without a network connection.</li>
+<li>Start it, and check it with the owner.</li>
+<li>Turn off the old VM. Then connect the restored one to the network.</li>
+<li>Delete the old VM only after some days.</li>
 </ol>
-<p><strong>AWS Backup for EVS VMs:</strong></p>
-<p>AWS Backup can protect EVS VMs using the VMware integration. This requires the AWS Backup gateway deployed as a VM in the EVS cluster.</p>
-<ol>
-<li>AWS Console → AWS Backup → Backup vaults → Create vault</li>
-<li>AWS Backup → Gateways → Create gateway → deploy OVA in EVS vCenter</li>
-<li>Associate gateway with the EVS vCenter</li>
-<li>Create a backup plan targeting the EVS VM resource group</li>
-<li>AWS Backup manages snapshots and retention; restores to the same or alternate EVS cluster</li>
-</ol>
-<h2 id="restore-procedures">Restore Procedures<a class="headerlink" href="#restore-procedures" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Restore steps removed</p>
-<p>The old steps covered SDDC Manager, vCenter and NSX. They didn't protect old copies and newer data, check for address conflicts, or stop for approval between restores. After the NSX restore, they also <strong>sent settings to the hosts without first checking the restored managers</strong>. <strong>If a restore may be running, don't stop it or start another.</strong> Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>Don't send any settings to the hosts until Broadcom support confirms that NSX is right.</strong> This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Restore only one system at a time.</strong> Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. <strong>Don't connect two systems with the same address, or turn off the old copy just to free up its address.</strong> Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.</p>
-<p><strong>Never send NSX settings to every host as part of a restore.</strong> Get Broadcom support to check the restored managers first. Changing hosts needs its own approval and testing, one small group at a time.</p>
-<p><strong>Before restoring a VM:</strong> check the exact VM, restore date, target and network with its owner <strong>and a second person</strong>. Protect newer data. <strong>Never overwrite the original VM, or run two copies on the same network, unless the plan is approved and tested.</strong> Test the restore in a separate place first.</p>
-<p><strong>Restore a VM from Veeam:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Veeam → Home → Restore → VMware VMs → Restore from backup
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  → Entire VM restore: select backup date and restore point
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  → Instant VM Recovery: mount and power on from backup without full restore
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  → Disk-level restore: attach individual VMDK to running VM
-</code></pre></div>
-<hr />
+<p>If you suspect ransomware, call the security team first. Don't connect a restored VM before it's clean.</p>
+<h2 id="restore-vcenter-nsx-or-sddc-manager">Restore vCenter, NSX or SDDC Manager<a class="headerlink" href="#restore-vcenter-nsx-or-sddc-manager" title="Permanent link">&para;</a></h2>
+<p>This is rare, and a mistake makes it worse. Open a case with <a href="../../troubleshooting/escalation/">support</a> <strong>before</strong> you start.</p>
+<ul>
+<li>Restore <strong>one</strong> system at a time, into the same version as the backup.</li>
+<li>The old one has to be off. Two systems with the same address damage each other.</li>
+<li>Everything that changed after the backup is missing: new hosts, segments, firewall rules. Make a list.</li>
+<li>For SDDC Manager in 5.2.x, use Broadcom's guide "Backup and Restore of VMware Cloud Foundation".</li>
+</ul>
+<h2 id="if-the-zone-is-lost">If the zone is lost<a class="headerlink" href="#if-the-zone-is-lost" title="Permanent link">&para;</a></h2>
+<p>EVS runs in one zone. If it fails, you need a second environment. This takes time: hosts, installation, routes. So decide before:</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Back in</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restore backups into a new environment</td>
+<td>Days</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Small second environment with vSphere Replication, more hosts when needed</td>
+<td>Hours</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Restore the most important VMs as EC2 servers</td>
+<td>Hours to a day</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<p>For the first plan, ask yourself: will AWS have free servers of this type when a whole zone is down? Only a reservation makes sure.</p>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>How often</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly</td>
+<td>Restore one file</td>
+</tr>
+<tr>
+<td>Every quarter</td>
+<td>Restore one VM and start it without a network</td>
+</tr>
+<tr>
+<td>Yearly</td>
+<td>Restore an important application, with its owner, and measure the time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html">Plan for resilience and recovery</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-onprem-vmware.html">VMware backups with AWS Backup</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Amazon EVS — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Amazon EVS — Common Issues</a></li>
-<li><a href="../health-checks/">Amazon EVS — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="../../../backup/aws-backup/">AWS Backup</a></li>
+<li><a href="../procedures/">Procedures</a></li>
 </ul>
 
 
@@ -9025,7 +8915,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -9062,7 +8952,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Operations</span>
+      <span class="kb-topnav__title">Amazon EVS: Operations</span>
     </a>
     
 
@@ -9073,7 +8963,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — CLI Reference</span>
+      <span class="kb-topnav__title">Amazon EVS: Commands</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9082,7 +8972,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Operations">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Operations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9092,7 +8982,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
     </a>
 
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Commands">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9120,7 +9010,7 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Operations">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Operations">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9130,20 +9020,20 @@ EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Operations
+                Amazon EVS: Operations
               </div>
             </div>
           </a>
         
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Commands">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — CLI Reference
+                Amazon EVS: Commands
               </div>
             </div>
             <div class="md-footer__button md-icon">

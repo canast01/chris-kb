@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments.">
+        <meta name="description" content="Design rules for Amazon EVS: address plan, number of hosts, vSAN ESA policies, usable space, high availability and limits.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Design Standards - Chris KB</title>
+        <title>Amazon EVS: Design - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Design Standards", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Design", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design rules for Amazon EVS: address plan, number of hosts, vSAN ESA policies, usable space, high availability and limits.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Design Standards - Chris KB" />
-<meta property="og:description" content="EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments." />
+<meta property="og:title" content="Amazon EVS: Design - Chris KB" />
+<meta property="og:description" content="Design rules for Amazon EVS: address plan, number of hosts, vSAN ESA policies, usable space, high availability and limits." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Design Standards - Chris KB" />
-<meta property="twitter:description" content="EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments." />
+<meta property="twitter:title" content="Amazon EVS: Design - Chris KB" />
+<meta property="twitter:description" content="Design rules for Amazon EVS: address plan, number of hosts, vSAN ESA policies, usable space, high availability and limits." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/architecture/design-standards.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#amazon-evs-design-standards" class="md-skip">
+        <a href="#amazon-evs-design" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Design Standards
+              Amazon EVS: Design
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -1752,7 +1752,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Design Standards
+    Amazon EVS: Design
   
 
     
@@ -1770,7 +1770,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Design Standards
+    Amazon EVS: Design
   
 
     
@@ -1796,10 +1796,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#host-type-selection" class="md-nav__link">
+  <a href="#address-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Host Type Selection
+        Address plan
       
     </span>
   </a>
@@ -1807,10 +1807,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cluster-sizing" class="md-nav__link">
+  <a href="#number-of-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster Sizing
+        Number of hosts
       
     </span>
   </a>
@@ -1818,10 +1818,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-policy-selection" class="md-nav__link">
+  <a href="#vsan-policies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Policy Selection
+        vSAN policies
       
     </span>
   </a>
@@ -1829,10 +1829,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stretched-cluster-design" class="md-nav__link">
+  <a href="#how-much-space-is-left" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stretched Cluster Design
+        How much space is left
       
     </span>
   </a>
@@ -1840,10 +1840,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vpc-and-cidr-design" class="md-nav__link">
+  <a href="#high-availability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VPC and CIDR Design
+        High availability
       
     </span>
   </a>
@@ -1851,10 +1851,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#high-availability-design" class="md-nav__link">
+  <a href="#licences" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Availability Design
+        Licences
       
     </span>
   </a>
@@ -1862,10 +1862,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#direct-connect-bandwidth" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Direct Connect Bandwidth
+        Checklist
       
     </span>
   </a>
@@ -1873,10 +1873,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#operational-design-rules" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Operational Design Rules
+        Sources
       
     </span>
   </a>
@@ -1917,7 +1917,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — How It Works
+    Amazon EVS: How It Works
   
 
     
@@ -1945,7 +1945,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Integrations
+    Amazon EVS: Integrations
   
 
     
@@ -1973,7 +1973,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Elastic VMware Service (EVS) — Ports and Network Requirements
+    Amazon EVS: Ports
   
 
     
@@ -8560,7 +8560,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Architecture</span>
+      <span class="kb-topnav__title">Amazon EVS: Architecture</span>
     </a>
     
 
@@ -8571,7 +8571,7 @@
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — How It Works</span>
+      <span class="kb-topnav__title">Amazon EVS: How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8596,6 +8596,13 @@
         <span class="md-tag">aws</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8603,221 +8610,215 @@
   
 
 
-<h1 id="amazon-evs-design-standards">Amazon EVS — Design Standards<a class="headerlink" href="#amazon-evs-design-standards" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-design">Amazon EVS: Design<a class="headerlink" href="#amazon-evs-design" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments.
+The address plan, the zone and the VPC can't be changed later. Decide them first and carefully. Host count and policies can still change.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Design Standards" src="../../../../../assets/cloud-aws-evs-architecture-design-standards.svg" /></p>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h2 id="host-type-selection">Host Type Selection<a class="headerlink" href="#host-type-selection" title="Permanent link">&para;</a></h2>
+
+<p><img alt="Amazon EVS: Design diagram: Can&#x27;t be changed later, Zone, VPC, Ranges of the 10 VLAN subnets, HCX public or private, Can change, Number of hosts, vSAN policies" src="kroki-generated-2b5b7c9e-012b-3e85-b37c-d61ffe2f25e2.svg" /></p>
+<h2 id="address-plan">Address plan<a class="headerlink" href="#address-plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Instance</th>
-<th>vCPU</th>
-<th>RAM</th>
-<th>Raw Storage</th>
-<th>Use Case</th>
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPC</td>
+<td>IPv4, /22 or larger, only for this one environment</td>
+</tr>
+<tr>
+<td>Service access subnet</td>
+<td>/24 recommended</td>
+</tr>
+<tr>
+<td>10 VLAN subnets</td>
+<td>/28 to /24 each. <code>vmkManagement</code>, <code>vMotion</code>, <code>vSan</code> and <code>vTep</code> have to be the same size</td>
+</tr>
+<tr>
+<td>VM networks in NSX</td>
+<td>Outside the VPC range</td>
+</tr>
+<tr>
+<td>All of them</td>
+<td>No overlap with your data center and your other VPCs</td>
+</tr>
+</tbody>
+</table>
+<p>If every subnet is a /24, you need 11 of them. A /22 has only 4, so take a <strong>/20</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Don't save addresses here</p>
+<p>A /28 has 16 addresses, and AWS keeps 5 of them. That leaves room for only 11 hosts, and you can't make the subnet larger later.</p>
+</div>
+<h2 id="number-of-hosts">Number of hosts<a class="headerlink" href="#number-of-hosts" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>VCF 5.2.x:</strong> starts with 4 hosts.</li>
+<li><strong>VCF 9.x:</strong> follow Broadcom's minimum for your type of installation.</li>
+<li>Up to 32 hosts per environment. The default quota is <strong>5</strong>, so ask for more early.</li>
+<li>Plan the quota for <strong>one extra host</strong>. When you replace a host, the new one comes before the old one leaves.</li>
+</ul>
+<h2 id="vsan-policies">vSAN policies<a class="headerlink" href="#vsan-policies" title="Permanent link">&para;</a></h2>
+<p>These numbers are for vSAN <strong>ESA</strong>. Tables for the older OSA show other values.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Failures it survives</th>
+<th>Hosts at least</th>
+<th>Raw space for 1 TB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAID-1, FTT 1</td>
+<td>1</td>
+<td>3</td>
+<td>2 TB</td>
+</tr>
+<tr>
+<td>RAID-5, 2+1</td>
+<td>1</td>
+<td>3</td>
+<td>1.5 TB</td>
+</tr>
+<tr>
+<td>RAID-5, 4+1</td>
+<td>1</td>
+<td>6</td>
+<td>1.25 TB</td>
+</tr>
+<tr>
+<td>RAID-6, 4+2</td>
+<td>2</td>
+<td>6</td>
+<td>1.5 TB</td>
+</tr>
+<tr>
+<td>RAID-1, FTT 2</td>
+<td>2</td>
+<td>5</td>
+<td>3 TB</td>
+</tr>
+</tbody>
+</table>
+<p>vSAN ESA chooses between the two RAID-5 types by the number of hosts. <strong>FTT 0 isn't allowed on EVS.</strong></p>
+<ul>
+<li><strong>4 or 5 hosts:</strong> RAID-5.</li>
+<li><strong>6 hosts or more:</strong> RAID-6. It survives a second failure while you replace a host.</li>
+</ul>
+<p>With the minimum number of hosts, vSAN can't rebuild the data after a failure, because there's no free host to rebuild on. One host more solves this.</p>
+<h2 id="how-much-space-is-left">How much space is left<a class="headerlink" href="#how-much-space-is-left" title="Permanent link">&para;</a></h2>
+<p>Example with 4 × i4i.metal and RAID-5 (2+1):</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw: 4 × 30 TB</td>
+<td>120 TB</td>
+</tr>
+<tr>
+<td>Keep 30% free for rebuilds and work space</td>
+<td>84 TB</td>
+</tr>
+<tr>
+<td>Divided by 1.5 for RAID-5</td>
+<td><strong>about 56 TB for VMs</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Compression can make it more, but don't plan with it. AWS Health warns you when a cluster is <strong>70%</strong> full.</p>
+<h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One host fails</td>
+<td>vSphere HA restarts the VMs. Reserve the power of one host (25% with 4 hosts)</td>
+</tr>
+<tr>
+<td>Hosts fail together</td>
+<td>Partition placement group. You choose it <strong>when you add the first host</strong></td>
+</tr>
+<tr>
+<td>Edge node fails</td>
+<td>The second Edge node, on another host</td>
+</tr>
+<tr>
+<td>No spare server in the zone</td>
+<td>Capacity Reservation, or a spare host in the cluster</td>
+</tr>
+<tr>
+<td>The zone fails</td>
+<td>A second environment elsewhere, and copies of the VMs there</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A stretched cluster over two zones isn't possible.</strong> vSphere Fault Tolerance isn't supported either.</p>
+<h2 id="licences">Licences<a class="headerlink" href="#licences" title="Permanent link">&para;</a></h2>
+<p>You bring a VCF subscription from Broadcom. For 4 hosts you need at least:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Cores</th>
+<th>vSAN</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>i4i.metal</td>
-<td>128</td>
-<td>1,024 GiB</td>
-<td>30 TB NVMe (8×3,750 GB)</td>
-<td>vSAN ESA; VCF 5.2.x and 9.x</td>
+<td>256</td>
+<td>110 TiB</td>
 </tr>
 <tr>
 <td>i7i.metal-24xl</td>
-<td>96</td>
-<td>768 GiB</td>
-<td>22.5 TB NVMe (6×3,750 GB)</td>
-<td>vSAN ESA; VCF 5.2.x and 9.x</td>
+<td>192</td>
+<td>82 TiB</td>
 </tr>
 <tr>
 <td>i7i.metal-48xl</td>
-<td>192</td>
-<td>1,536 GiB</td>
-<td>45 TB NVMe (12×3,750 GB)</td>
-<td>vSAN ESA; VCF 5.2.2 and 9.x</td>
-</tr>
-<tr>
-<td>r7i.metal-24xl</td>
-<td>96</td>
-<td>768 GiB</td>
-<td>None (diskless)</td>
-<td>External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only</td>
-</tr>
-<tr>
-<td>r7i.metal-48xl</td>
-<td>192</td>
-<td>1,536 GiB</td>
-<td>None (diskless)</td>
-<td>External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only</td>
+<td>384</td>
+<td>164 TiB</td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html">Supported VCF versions and instance types</a>; storage from the <a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html">EC2 specifications</a>. EVS never offered i3en.metal or r6i.metal.</p>
+<p>One key works in only one environment. Every new host needs more cores, so check the keys before you add one.</p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ul>
-<li>i4i/i7i hosts run vSAN ESA on local NVMe (vSAN OSA is not supported on EVS)</li>
-<li>All hosts in a VCF cluster must use the same instance type</li>
+<li>[ ] Range is free in the data center and in all VPCs</li>
+<li>[ ] Subnets are large enough for the hosts of the next years</li>
+<li>[ ] Quotas raised: hosts, vCPUs, plus one spare host</li>
+<li>[ ] Transit gateway planned, with static routes for the VM networks</li>
+<li>[ ] HCX private or over the internet: decided</li>
+<li>[ ] Placement group: decided</li>
+<li>[ ] Backup and recovery in another zone: planned</li>
 </ul>
-<h2 id="cluster-sizing">Cluster Sizing<a class="headerlink" href="#cluster-sizing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Minimum (EVS-deployed, VCF 5.2.x):
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  4 hosts (EVS creates four at environment creation)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  vSAN policy: RAID-1 FTT=1
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Usable capacity: ~50% raw (metadata + slack)
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  (Self-deployed VCF 9.x: no EVS minimum; follow
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   the VCF topology's Broadcom minimum)
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Production baseline:
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  4 hosts — FTT=1 can survive 1 host failure
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  Hosts: i4i.metal
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>Production recommended:
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  6 hosts — allows FTT=2 (2 concurrent host failures tolerated)
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  Or: FTT=1 with capacity headroom for host replacement without evacuation
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>Maximum:
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  Host count per EVS environment quota
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  (default 5, adjustable; EVS supports up to 32)
-</code></pre></div>
-<h2 id="vsan-policy-selection">vSAN Policy Selection<a class="headerlink" href="#vsan-policy-selection" title="Permanent link">&para;</a></h2>
-<p>Storage Policy Based Management (SPBM) governs how vSAN protects data. Choose the policy based on the number of hosts in the cluster and the tolerance requirements for each workload.</p>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>Protection Method</th>
-<th>Min Hosts Required</th>
-<th>Failure Tolerance</th>
-<th>Overhead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAID-1 FTT=1</td>
-<td>Mirroring — 2 data copies</td>
-<td>3</td>
-<td>1 host failure</td>
-<td>2× raw space</td>
-</tr>
-<tr>
-<td>RAID-5 FTT=1</td>
-<td>Erasure coding (4+1P)</td>
-<td>4</td>
-<td>1 host failure</td>
-<td>1.33× raw space</td>
-</tr>
-<tr>
-<td>RAID-6 FTT=2</td>
-<td>Erasure coding (4+2P)</td>
-<td>6</td>
-<td>2 host failures</td>
-<td>1.5× raw space</td>
-</tr>
-<tr>
-<td>RAID-1 FTT=2</td>
-<td>Mirroring — 3 data copies</td>
-<td>5</td>
-<td>2 host failures</td>
-<td>3× raw space</td>
-</tr>
-</tbody>
-</table>
-<p><strong>When to use each policy:</strong></p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>RAID-1 FTT=1</strong> — dev/test and 3-node clusters where erasure coding is not available; also appropriate for latency-sensitive workloads where EC parity overhead is undesirable.</li>
-<li><strong>RAID-5 FTT=1</strong> — the most space-efficient option for single-failure tolerance; use for general production workloads on 4-node or larger clusters.</li>
-<li><strong>RAID-6 FTT=2</strong> — recommended for production workloads on 6-node clusters; protects against two simultaneous host failures; best balance of protection and space efficiency at scale.</li>
-<li><strong>RAID-1 FTT=2</strong> — maximum protection for tier-1 databases or boot VMs; use when RAID-6 latency overhead is unacceptable and raw capacity is available.</li>
-</ul>
-<p>All policies can coexist in the same cluster. Assign policies per VM via vCenter storage policy assignment. Changing a policy on a running VM triggers a background vSAN rebalance.</p>
-<h2 id="stretched-cluster-design">Stretched Cluster Design<a class="headerlink" href="#stretched-cluster-design" title="Permanent link">&para;</a></h2>
-<p>Not supported on Amazon EVS. An EVS environment runs in one Availability Zone: all of its VPC subnets, its hosts and any external storage must be in the same Availability Zone, so a vSAN stretched cluster across AZs (with a witness in a third AZ) cannot be built. Plan recovery from an AZ or environment failure with a second environment in another AZ or Region and a DR tool. See <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html">Plan for resilience and recovery</a> and <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>.</p>
-<h2 id="vpc-and-cidr-design">VPC and CIDR Design<a class="headerlink" href="#vpc-and-cidr-design" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Address plan per EVS environment (one VPC per environment):
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  VPC CIDR: IPv4 /22 or larger (/20+ if every subnet is /24)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Service access subnet: /24 recommended
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  10 VLAN subnets created by EVS (--initial-vlans), each /28 to /24:
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    vmkManagement, vmManagement, vMotion, vSan, vTep,
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    edgeVTep, nsxUplink, hcx, expansionVlan1, expansionVlan2
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  Workload VM segments: NSX overlay, routed via T0
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Rules:
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  - No overlap with on-premises CIDR ranges
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  - All subnets in one Availability Zone; IPv4 only
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  - Security groups do not apply to VLAN-subnet ENIs; use network ACLs
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  - VLAN subnets cannot be added or resized after creation
-</code></pre></div>
-<p>Sizing rules are in <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-sizing.html">Plan your VPC and VLAN subnets</a>: the VPC CIDR must be /22 or larger, and with a /24 for the service access subnet and each of the 10 VLAN subnets you need 11 /24 blocks, so choose a /20 or larger.</p>
-<p>Each EVS environment needs its own VPC; a VPC cannot be used by more than one deployed EVS environment. Use CIDR blocks that are unique across your environments.</p>
-<p>Amazon EVS supports IPv4 only (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>).</p>
-<h2 id="high-availability-design">High Availability Design<a class="headerlink" href="#high-availability-design" title="Permanent link">&para;</a></h2>
-<p>vSphere HA protects workload VMs against host failures. Configure admission control using the percentage-based reservation model rather than the slot-based model — percentage-based correctly accounts for the variable RAM footprint of VCF management VMs.</p>
-<p>Recommended admission control settings:
-- Reserve CPU and memory equivalent to 1 host (for 4-node clusters: ~25%; for 6-node: ~17%)
-- Set host isolation response to "Power off and restart VMs" for production clusters
-- Enable datastore heartbeating using the vSAN datastore</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>HA Mechanism</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSphere HA</td>
-<td>Admission control, percentage-based</td>
-<td>Restarts VMs on surviving hosts after host failure</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>3-node active-active cluster</td>
-<td>Automatic failover; N+1 resilience; no manual action</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td>vSphere HA restart</td>
-<td>Single VM; HA restarts it on another host automatically</td>
-</tr>
-<tr>
-<td>vCenter VCHA</td>
-<td>Active-passive pair + witness</td>
-<td>Optional but recommended for production; zero-downtime failover</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>Policy-driven redundancy</td>
-<td>Automatic rebuild after host failure; requires ≥30% free capacity</td>
-</tr>
-</tbody>
-</table>
-<p>vCenter VCHA (vCenter High Availability) deploys a passive clone of vCenter Server and a witness node. If the active vCenter fails, the passive node promotes automatically within 30-60 seconds. This is optional for EVS but recommended for clusters managing more than 50 VMs.</p>
-<h2 id="direct-connect-bandwidth">Direct Connect Bandwidth<a class="headerlink" href="#direct-connect-bandwidth" title="Permanent link">&para;</a></h2>
-<p><img alt="Amazon EVS — Design Standards — Diagram" src="../../../../../assets/cloud-aws-evs-architecture-design-standards-diagram.svg" />`</p>
-<p>Use Direct Connect dedicated connection (1 Gbps or 10 Gbps) for production. VPN is acceptable for small test clusters.</p>
-<h2 id="operational-design-rules">Operational Design Rules<a class="headerlink" href="#operational-design-rules" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Maintenance windows</strong>: host upgrades are one host at a time via vSAN evacuation; plan for 30-60 min per host</li>
-<li><strong>Replacement nodes</strong>: you replace a failed host through the EVS console or API (add a host, then delete the failed one); vSAN rebuilds data automatically; time depends on data volume</li>
-<li><strong>vSAN slack</strong>: keep ≥ 30% free capacity to allow host replacement without policy downgrade</li>
-<li><strong>NSX Edge sizing</strong>: for high-throughput workloads use dedicated Edge cluster (separate hosts); don't co-locate Edge VMs on compute hosts</li>
-<li><strong>DNS</strong>: create Route 53 private hosted zone or use on-premises DNS reachable via Direct Connect for VCF component names</li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-sizing.html">Plan your VPC and VLAN subnets</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-sizing.html">Size your environment</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html">Plan for resilience and recovery</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/vcf-license-mgmt.html">VCF licensing</a></li>
+<li><a href="https://blogs.vmware.com/cloud-foundation/2022/09/02/raid-5-6-with-the-performance-of-raid-1-using-the-vsan-express-storage-architecture/">RAID-5 and RAID-6 with vSAN ESA (VMware blog)</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Amazon EVS — How It Works</a></li>
-<li><a href="../../deploy/">Amazon EVS — Deploy</a></li>
+<li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
 </ul>
 
 
@@ -8841,7 +8842,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -8878,7 +8879,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Architecture</span>
+      <span class="kb-topnav__title">Amazon EVS: Architecture</span>
     </a>
     
 
@@ -8889,7 +8890,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — How It Works</span>
+      <span class="kb-topnav__title">Amazon EVS: How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8898,7 +8899,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Architecture">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Architecture">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8908,7 +8909,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
     </a>
 
     
-    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — How It Works">
+    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: How It Works">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8936,7 +8937,7 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Architecture">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Architecture">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8946,20 +8947,20 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Architecture
+                Amazon EVS: Architecture
               </div>
             </div>
           </a>
         
         
           
-          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — How It Works">
+          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: How It Works">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — How It Works
+                Amazon EVS: How It Works
               </div>
             </div>
             <div class="md-footer__button md-icon">

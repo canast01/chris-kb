@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles.">
+        <meta name="description" content="Rights for Amazon EVS: IAM policies for reading and managing, protection of the hosts in EC2, secrets, and roles in vCenter, NSX and SDDC Manager.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Access Control - Chris KB</title>
+        <title>Amazon EVS: Access Control - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Access Control", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Access Control", "url": "https://chrisanastasiadis.com/cloud/aws/evs/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rights for Amazon EVS: IAM policies for reading and managing, protection of the hosts in EC2, secrets, and roles in vCenter, NSX and SDDC Manager.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Access Control - Chris KB" />
-<meta property="og:description" content="AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles." />
+<meta property="og:title" content="Amazon EVS: Access Control - Chris KB" />
+<meta property="og:description" content="Rights for Amazon EVS: IAM policies for reading and managing, protection of the hosts in EC2, secrets, and roles in vCenter, NSX and SDDC Manager." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Access Control - Chris KB" />
-<meta property="twitter:description" content="AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles." />
+<meta property="twitter:title" content="Amazon EVS: Access Control - Chris KB" />
+<meta property="twitter:description" content="Rights for Amazon EVS: IAM policies for reading and managing, protection of the hosts in EC2, secrets, and roles in vCenter, NSX and SDDC Manager." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/security/access-control.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Access Control
+              Amazon EVS: Access Control
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -2014,7 +2014,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Access Control
+    Amazon EVS: Access Control
   
 
     
@@ -2032,7 +2032,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Access Control
+    Amazon EVS: Access Control
   
 
     
@@ -2069,10 +2069,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aws-iam-for-evs" class="md-nav__link">
+  <a href="#read-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AWS IAM for EVS
+        Read only
       
     </span>
   </a>
@@ -2080,60 +2080,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#iam-policy-design" class="md-nav__link">
+  <a href="#create-and-manage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        IAM Policy Design
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="IAM Policy Design">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#minimal-cluster-management-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Minimal Cluster Management Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#auditor-read-only-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auditor Read-Only Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#production-guardrail-deny-delete-scp" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Production Guardrail: Deny-Delete SCP
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsphere-rbac-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSphere RBAC Roles
+        Create and manage
       
     </span>
   </a>
@@ -2141,10 +2091,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sddc-manager-roles" class="md-nav__link">
+  <a href="#protect-the-hosts-in-ec2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SDDC Manager Roles
+        Protect the hosts in EC2
       
     </span>
   </a>
@@ -2152,10 +2102,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#principle-of-least-privilege" class="md-nav__link">
+  <a href="#the-role-of-evs-itself" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Principle of Least Privilege
+        The role of EVS itself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roles-in-vmware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roles in VMware
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -2196,7 +2190,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Authentication
+    Amazon EVS: Sign-In
   
 
     
@@ -2224,7 +2218,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Encryption
+    Amazon EVS: Encryption
   
 
     
@@ -2252,7 +2246,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Hardening
+    Amazon EVS: Hardening
   
 
     
@@ -8577,7 +8571,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Security</span>
+      <span class="kb-topnav__title">Amazon EVS: Security</span>
     </a>
     
 
@@ -8588,7 +8582,7 @@
 
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Authentication</span>
+      <span class="kb-topnav__title">Amazon EVS: Sign-In</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8610,7 +8604,21 @@
       
       
       
+        <span class="md-tag">iam</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">security</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -8620,413 +8628,156 @@
   
 
 
-<h1 id="amazon-evs-access-control">Amazon EVS — Access Control<a class="headerlink" href="#amazon-evs-access-control" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-access-control">Amazon EVS: Access Control<a class="headerlink" href="#amazon-evs-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles.
+IAM decides who can create and delete hosts. VMware decides who can use what runs on them. IAM rights don't give rights in vCenter.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Access Control" src="../../../../../assets/cloud-aws-evs-security-access-control.svg" /></p>
+
+<p><img alt="Amazon EVS: Access Control diagram: Reader, VMware operator, EVS administrator, EVS and EC2, vCenter, NSX, Secrets, read, work" src="kroki-generated-211d1afe-708b-3b6e-92b5-09c5ad28fcf2.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Use roles with IAM Identity Center, not IAM users.</li>
+<li>AWS has <strong>no</strong> ready-made policy for EVS users. You write your own.</li>
+<li>Test a new policy with the IAM policy simulator, and then with a test role.</li>
 </ul>
-<hr />
-<h2 id="aws-iam-for-evs">AWS IAM for EVS<a class="headerlink" href="#aws-iam-for-evs" title="Permanent link">&para;</a></h2>
+<h2 id="read-only">Read only<a class="headerlink" href="#read-only" title="Permanent link">&para;</a></h2>
+<p>Enough for monitoring and for most VMware administrators:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EVSReadOnly"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="s2">"evs:ListEnvironments"</span><span class="p">,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="s2">"evs:GetEnvironment"</span><span class="p">,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">        </span><span class="s2">"evs:ListEnvironmentHosts"</span><span class="p">,</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="s2">"evs:ListEnvironmentVlans"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="s2">"evs:Get*"</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="s2">"evs:List*"</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="s2">"ec2:DescribeInstances"</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">        </span><span class="s2">"ec2:DescribeInstanceStatus"</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="s2">"ec2:DescribeRouteTables"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="s2">"ec2:DescribeRouteServer*"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="s2">"ec2:DescribeNetworkAcls"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">        </span><span class="s2">"ec2:DescribeSubnets"</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="p">],</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evs:GetDepotUrl"</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">}</span>
 </code></pre></div>
+<p>The deny is there because the address of the depot has an access token in it.</p>
+<h2 id="create-and-manage">Create and manage<a class="headerlink" href="#create-and-manage" title="Permanent link">&para;</a></h2>
+<p>Creating an environment needs many EC2 rights, because EVS makes servers, subnets and network cards with <strong>your</strong> rights. AWS publishes the complete policy: <a href="https://docs.aws.amazon.com/evs/latest/userguide/security-iam-id-based-policy-examples.html">Create and manage an Amazon EVS environment</a>. Copy that one and set your Region.</p>
+<p>Don't use <code>ec2:*</code> instead. It lets the role change every server and network in the account.</p>
+<h2 id="protect-the-hosts-in-ec2">Protect the hosts in EC2<a class="headerlink" href="#protect-the-hosts-in-ec2" title="Permanent link">&para;</a></h2>
+<p>A person with normal EC2 rights can stop an EVS host. That destroys its vSAN data. Two ways to prevent it:</p>
+<p><strong>1. A separate AWS account for EVS.</strong> This is the best way. EC2 administrators of other teams have no access.</p>
+<p><strong>2. A deny for everybody.</strong> Give your hosts a tag, for example <code>Protect</code> = <code>evs</code>, and add a service control policy:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EVSAdminScoped"</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DontTouchEvsHosts"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="s2">"evs:CreateEnvironmentHost"</span><span class="p">,</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironmentHost"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:evs:us-east-1:123456789:environment/env-xxx"</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="s2">"ec2:StopInstances"</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="s2">"ec2:RebootInstances"</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="s2">"ec2:TerminateInstances"</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="p">],</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:ec2:*:*:instance/*"</span><span class="p">,</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">        </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"ec2:ResourceTag/Protect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evs"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="nt">"ArnNotLike"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"aws:PrincipalArn"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::*:role/evs-admin"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check IAM role used for EVS operations</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify access to EVS</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environments
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Create IAM role for EVS read-only access (for monitoring/ops team)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-role<span class="w"> </span>--role-name<span class="w"> </span>EVS-ReadOnly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--assume-role-policy-document<span class="w"> </span><span class="s1">'{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::123456789012:root"},"Action":"sts:AssumeRole"}]}'</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># EVS has no AWS managed read-only policy (its only managed policy is the</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># service-linked AmazonEVSServiceRolePolicy); attach the EVSReadOnly JSON above inline</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>aws<span class="w"> </span>iam<span class="w"> </span>put-role-policy<span class="w"> </span>--role-name<span class="w"> </span>EVS-ReadOnly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--policy-name<span class="w"> </span>EVSReadOnly<span class="w"> </span>--policy-document<span class="w"> </span>file://evs-readonly.json
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html">list-environments</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Replace <code>evs-admin</code> with your own role. Service control policies don't limit service-linked roles, so EVS can still work. People who can remove the tag can get around it, so limit <code>ec2:DeleteTags</code> as well. Test it on a normal server with the same tag first.</p>
+<p>Also limit <code>evs:DeleteEnvironment</code> and <code>evs:DeleteEnvironmentHost</code> to one role that needs a second person's approval.</p>
+<h2 id="the-role-of-evs-itself">The role of EVS itself<a class="headerlink" href="#the-role-of-evs-itself" title="Permanent link">&para;</a></h2>
+<p>EVS works with the service-linked role <code>AWSServiceRoleForAmazonEVS</code>. AWS creates it with the first environment and keeps its rights up to date. You can't change its rights, and you shouldn't delete it.</p>
+<h2 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h2>
+<p>The secrets of EVS hold the root passwords of the hosts, and with VCF 5.2.x also the passwords of the appliances. With them, a person gets around all roles in vCenter.</p>
+<ul>
+<li>Allow reading only for the EVS administrators.</li>
+<li>Use your own KMS key. Then you can also control access with the key.</li>
+<li>CloudTrail records every read. Set an alert for reads outside a change.</li>
+<li>Only secrets for connectors get the tag <code>EvsAccess</code>.</li>
+</ul>
+<h2 id="roles-in-vmware">Roles in VMware<a class="headerlink" href="#roles-in-vmware" title="Permanent link">&para;</a></h2>
+<p>Give rights to <strong>groups</strong> from your directory, not to single people.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Group</th>
+<th>vCenter</th>
+<th>NSX</th>
+<th>SDDC Manager (5.2.x)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>AccessDeniedException</code> from ListEnvironments</td>
-<td>Grant <code>evs:ListEnvironments</code> (for example with the EVSReadOnly policy above); AWS publishes no <code>AmazonEVSFullAccess</code>/<code>AmazonEVSReadOnlyAccess</code> managed policy (<a href="https://docs.aws.amazon.com/evs/latest/userguide/security-iam-awsmanpol.html">AWS managed policies for Amazon EVS</a>).</td>
-</tr>
-<tr>
-<td><code>An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="iam-policy-design">IAM Policy Design<a class="headerlink" href="#iam-policy-design" title="Permanent link">&para;</a></h2>
-<h3 id="minimal-cluster-management-policy">Minimal Cluster Management Policy<a class="headerlink" href="#minimal-cluster-management-policy" title="Permanent link">&para;</a></h3>
-<p>Scope IAM permissions to a specific environment ARN using a condition key. This prevents a compromised role from acting on other EVS environments in the account.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EVSClusterManagement"</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">        </span><span class="s2">"evs:GetEnvironment"</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">        </span><span class="s2">"evs:CreateEnvironmentHost"</span><span class="p">,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironmentHost"</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">        </span><span class="s2">"evs:ListEnvironmentHosts"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:evs:us-east-1:123456789012:environment/env-0a1b2c3d4e5f"</span><span class="p">,</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">        </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">          </span><span class="nt">"aws:ResourceTag/Environment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EVSListForDiscovery"</span><span class="p">,</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">        </span><span class="s2">"evs:ListEnvironments"</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="auditor-read-only-policy">Auditor Read-Only Policy<a class="headerlink" href="#auditor-read-only-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EVSAuditReadOnly"</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">        </span><span class="s2">"evs:ListEnvironments"</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">        </span><span class="s2">"evs:GetEnvironment"</span><span class="p">,</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span><span class="s2">"evs:ListEnvironmentHosts"</span><span class="p">,</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">        </span><span class="s2">"evs:ListEnvironmentVlans"</span><span class="p">,</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">        </span><span class="s2">"evs:ListTagsForResource"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="production-guardrail-deny-delete-scp">Production Guardrail: Deny-Delete SCP<a class="headerlink" href="#production-guardrail-deny-delete-scp" title="Permanent link">&para;</a></h3>
-<p>Apply this as a Service Control Policy in AWS Organizations to prevent accidental EVS cluster deletion in tagged production accounts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DenyEVSDeleteInProd"</span><span class="p">,</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironmentHost"</span><span class="p">,</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironment"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">        </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">          </span><span class="nt">"aws:ResourceTag/Environment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="p">}</span>
-</code></pre></div>
-<p>Attach this SCP to the production OU in AWS Organizations. Even account administrators cannot delete EVS resources tagged <code>Environment=production</code> without first removing the tag — which itself can be denied by a separate SCP.</p>
-<h2 id="vsphere-rbac-roles">vSphere RBAC Roles<a class="headerlink" href="#vsphere-rbac-roles" title="Permanent link">&para;</a></h2>
-<p>Standard vSphere roles used in EVS deployments and their intended scope:</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Privileges</th>
-<th>Scope</th>
-<th>Typical Assignment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
+<td>VMware administrators</td>
 <td>Administrator</td>
-<td>All vCenter privileges</td>
-<td>Global</td>
-<td>Platform team only; avoid daily use</td>
-</tr>
-<tr>
-<td>Read-Only</td>
-<td>View all inventory; no changes</td>
-<td>Global</td>
-<td>Monitoring systems, audit accounts</td>
-</tr>
-<tr>
-<td>No cryptographer</td>
-<td>Admin minus crypto operations</td>
-<td>Cluster</td>
-<td>Admins who should not manage encryption keys</td>
-</tr>
-<tr>
-<td>VM-Operator (custom)</td>
-<td>Power on/off, console, snapshot</td>
-<td>VM folder</td>
-<td>Application support teams</td>
-</tr>
-<tr>
-<td>VM-Provisioner (custom)</td>
-<td>Deploy from template, clone</td>
-<td>Datacenter</td>
-<td>DevOps CI/CD service accounts</td>
-</tr>
-</tbody>
-</table>
-<p>The <code>No cryptographer</code> role is important for EVS environments using vSAN encryption: it prevents operators from accidentally rotating KEKs or disabling encryption while still giving full cluster management access.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Connect to vCenter</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="nv">$VCENTER</span> <span class="n">-User</span> <span class="n">administrator</span><span class="nv">@vsphere</span><span class="p">.</span><span class="n">local</span> <span class="n">-Password</span> <span class="nv">$PASS</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># List existing roles</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-VIRole</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Description</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># Create a scoped operator role (VM power operations only)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"VM-Operator"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="s2">"VirtualMachine.Interact.PowerOn"</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  <span class="s2">"VirtualMachine.Interact.PowerOff"</span><span class="p">,</span> <span class="s2">"VirtualMachine.Interact.Suspend"</span><span class="p">,</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  <span class="s2">"VirtualMachine.State.CreateSnapshot"</span><span class="p">,</span> <span class="s2">"VirtualMachine.State.RemoveSnapshot"</span><span class="p">,</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  <span class="s2">"System.View"</span><span class="p">,</span> <span class="s2">"System.Anonymous"</span><span class="p">,</span> <span class="s2">"System.Read"</span><span class="p">)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># Assign role to AD group on a specific folder (scoped, not global)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nv">$folder</span> <span class="p">=</span> <span class="nb">Get-Folder</span> <span class="n">-Name</span> <span class="s2">"Production"</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nv">$principal</span> <span class="p">=</span> <span class="s2">"DOMAIN\vsphere-operators"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="nv">$folder</span> <span class="n">-Principal</span> <span class="nv">$principal</span> <span class="n">-Role</span> <span class="s2">"VM-Operator"</span> <span class="n">-Propagate</span> <span class="nv">$true</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c"># List current permissions on cluster</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="nb">Get-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Cluster</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Principal</span><span class="p">,</span> <span class="n">Role</span><span class="p">,</span> <span class="n">Propagate</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Create VM-Provisioner role for CI/CD pipelines</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"VM-Provisioner"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="p">`</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="s2">"VirtualMachine.Inventory.Create"</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  <span class="s2">"VirtualMachine.Inventory.CreateFromExisting"</span><span class="p">,</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  <span class="s2">"VirtualMachine.Config.AddNewDisk"</span><span class="p">,</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  <span class="s2">"VirtualMachine.Config.Resource"</span><span class="p">,</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  <span class="s2">"VirtualMachine.Interact.PowerOn"</span><span class="p">,</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  <span class="s2">"Datastore.AllocateSpace"</span><span class="p">,</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  <span class="s2">"Network.Assign"</span><span class="p">,</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  <span class="s2">"System.View"</span><span class="p">,</span> <span class="s2">"System.Anonymous"</span><span class="p">,</span> <span class="s2">"System.Read"</span><span class="p">)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c"># Assign to CI/CD service account — scope to specific datacenter</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Datacenter</span> <span class="n">-Name</span> <span class="s2">"EVS-DC"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  <span class="n">-Principal</span> <span class="s2">"DOMAIN\svc-cicd"</span> <span class="n">-Role</span> <span class="s2">"VM-Provisioner"</span> <span class="n">-Propagate</span> <span class="nv">$true</span>
-</code></pre></div>
-<h2 id="sddc-manager-roles">SDDC Manager Roles<a class="headerlink" href="#sddc-manager-roles" title="Permanent link">&para;</a></h2>
-<p>SDDC Manager has its own role system separate from vCenter RBAC. These roles control access to VCF lifecycle operations: cluster expansion, host commissioning, workload domain management, and firmware updates.</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Access Level</th>
-<th>Typical User</th>
-</tr>
-</thead>
-<tbody>
-<tr>
+<td>Enterprise Admin</td>
 <td>ADMIN</td>
-<td>Full SDDC Manager access; cluster management</td>
-<td>Platform team lead</td>
 </tr>
 <tr>
-<td>OPERATOR</td>
-<td>Read + workflow execution; no destructive operations</td>
-<td>Platform engineer</td>
-</tr>
-<tr>
+<td>Operators</td>
+<td>Own role: start, stop, console, snapshots</td>
+<td>Auditor</td>
 <td>VIEWER</td>
-<td>Read-only; dashboard and inventory</td>
-<td>Monitoring, security</td>
 </tr>
 <tr>
-<td>AUDITOR</td>
-<td>Read-only + audit log access</td>
-<td>Compliance team</td>
-</tr>
-</tbody>
-</table>
-<p>Role mapping to job functions:</p>
-<table>
-<thead>
-<tr>
-<th>Job Function</th>
-<th>SDDC Manager Role</th>
-<th>vCenter Role</th>
-<th>AWS IAM</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform team lead</td>
-<td>ADMIN</td>
-<td>Administrator</td>
-<td>EVS full access (scoped)</td>
-</tr>
-<tr>
-<td>Platform engineer</td>
-<td>OPERATOR</td>
-<td>No cryptographer</td>
-<td>EVS full access (scoped)</td>
-</tr>
-<tr>
-<td>App support</td>
+<td>Network team</td>
+<td>Read-only</td>
+<td>Network Admin</td>
 <td>VIEWER</td>
-<td>VM-Operator (folder-scoped)</td>
-<td>EVS read-only</td>
 </tr>
 <tr>
-<td>Security/audit</td>
-<td>AUDITOR</td>
-<td>Read-Only</td>
-<td>EVS read-only</td>
+<td>Security team</td>
+<td>Read-only</td>
+<td>Security Admin</td>
+<td>VIEWER</td>
 </tr>
 <tr>
-<td>CI/CD pipeline</td>
-<td>—</td>
-<td>VM-Provisioner (DC-scoped)</td>
-<td>No EVS access</td>
+<td>Backup software</td>
+<td>Own role from the manufacturer's list</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td>EVS connector</td>
+<td>Read-only</td>
+<td>None</td>
+<td>VIEWER</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sddc-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Add user to SDDC Manager role via API</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SDDC_USER</span><span class="s2">:</span><span class="nv">$SDDC_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://sddc-manager.vcf.internal/v1/users"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name": "ops-user@domain.com", "role": {"name": "OPERATOR"}, "type": "USER"}'</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># List current SDDC Manager users and roles</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SDDC_USER</span><span class="s2">:</span><span class="nv">$SDDC_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="s2">"https://sddc-manager.vcf.internal/v1/users"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(f\"{u['name']}: {u['role']['name']}\") for u in json.load(sys.stdin)['elements']]"</span>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Who can delete hosts? Run it for each important role</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span>--policy-source-arn<span class="w"> </span>&lt;role-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--action-names<span class="w"> </span>evs:DeleteEnvironmentHost<span class="w"> </span>ec2:TerminateInstances<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[].[EvalActionName,EvalDecision]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid role name OPERATOR"}</code></td>
-<td>Verify the role name matches your VCF version (try ADMIN, OPERATOR, or BACKUP_ADMIN) by listing available roles with <code>curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" "https://sddc-manager.vcf.internal/v1/roles"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="principle-of-least-privilege">Principle of Least Privilege<a class="headerlink" href="#principle-of-least-privilege" title="Permanent link">&para;</a></h2>
-<p>Separate IAM identities by function. Do not use a single IAM role for both EVS cluster management and vSphere VM management — these are independent planes of control.</p>
-<table>
-<thead>
-<tr>
-<th>Identity</th>
-<th>Manages</th>
-<th>Does Not Have</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>role/evs-cluster-admin</code></td>
-<td>EVS host add/remove; cluster state</td>
-<td>vSphere VM operations; NSX config</td>
-</tr>
-<tr>
-<td><code>role/evs-readonly</code></td>
-<td>EVS describe/list</td>
-<td>Any mutating evs:* action</td>
-</tr>
-<tr>
-<td><code>role/vcenter-svc-account</code></td>
-<td>vCenter API for automation</td>
-<td>EVS host lifecycle</td>
-</tr>
-<tr>
-<td>AD group <code>vsphere-operators</code></td>
-<td>VM power/console in vCenter</td>
-<td>vCenter config; ESXi direct access</td>
-</tr>
-</tbody>
-</table>
-<p>Apply SCPs in AWS Organizations to enforce the separation at the account boundary:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PreventEVSDeletionInProd"</span><span class="p">,</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironment"</span><span class="p">,</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">        </span><span class="s2">"evs:DeleteEnvironmentHost"</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">        </span><span class="nt">"ArnNotLike"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">          </span><span class="nt">"aws:PrincipalArn"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::*:role/evs-break-glass"</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="p">}</span>
-</code></pre></div>
-<p>This SCP blocks all EVS deletion except from a designated <code>evs-break-glass</code> role that requires MFA to assume and is audited through CloudTrail.</p>
+<p>The simulation without more details doesn't take the tag of a server into account. Test the tag rule with a real test server.</p>
+<p>Every quarter: go through the groups with their owners, and remove people who have left the team.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/security-iam-id-based-policy-examples.html">Identity-based policy examples</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html">Service-linked roles</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html">Manage secrets</a></li>
+<li><a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">Effects of service control policies</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Amazon EVS — Authentication</a></li>
-<li><a href="../hardening/">Amazon EVS — Hardening</a></li>
+<li><a href="../../../security/access-control/">AWS access control</a></li>
+<li><a href="../authentication/">Sign-in</a></li>
 </ul>
 
 
@@ -9050,7 +8801,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -9087,7 +8838,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Security</span>
+      <span class="kb-topnav__title">Amazon EVS: Security</span>
     </a>
     
 
@@ -9098,7 +8849,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
 
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Authentication</span>
+      <span class="kb-topnav__title">Amazon EVS: Sign-In</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9107,7 +8858,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Security">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9117,7 +8868,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
     </a>
 
     
-    <a href="../authentication/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Authentication">
+    <a href="../authentication/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Sign-In">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9145,7 +8896,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Security">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Security">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9155,20 +8906,20 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Security
+                Amazon EVS: Security
               </div>
             </div>
           </a>
         
         
           
-          <a href="../authentication/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Authentication">
+          <a href="../authentication/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Sign-In">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Authentication
+                Amazon EVS: Sign-In
               </div>
             </div>
             <div class="md-footer__button md-icon">

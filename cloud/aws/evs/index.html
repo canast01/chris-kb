@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2...">
+        <meta name="description" content="Amazon EVS: VMware Cloud Foundation on bare-metal EC2 hosts in your own VPC. What it is, who does what, and where to start.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS", "url": "https://chrisanastasiadis.com/cloud/aws/evs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS", "url": "https://chrisanastasiadis.com/cloud/aws/evs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon EVS: VMware Cloud Foundation on bare-metal EC2 hosts in your own VPC. What it is, who does what, and where to start.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Amazon EVS - Chris KB" />
-<meta property="og:description" content="Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2..." />
+<meta property="og:description" content="Amazon EVS: VMware Cloud Foundation on bare-metal EC2 hosts in your own VPC. What it is, who does what, and where to start." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Amazon EVS - Chris KB" />
-<meta property="twitter:description" content="Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2..." />
+<meta property="twitter:description" content="Amazon EVS: VMware Cloud Foundation on bare-metal EC2 hosts in your own VPC. What it is, who does what, and where to start." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/index.png" />
 </head>
   
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -8276,7 +8276,7 @@
 
     
     <a href="release-notes/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS EVS — Release Notes</span>
+      <span class="kb-topnav__title">Amazon EVS: Release Notes</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8294,6 +8294,13 @@
         <span class="md-tag">aws</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8302,37 +8309,74 @@
 
 
 <h1 id="amazon-evs">Amazon EVS<a class="headerlink" href="#amazon-evs" title="Permanent link">&para;</a></h1>
-<!-- diagram:evs -->
-
 <div class="kb-summary">
-Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2 bare-metal instances in your VPC.
+Amazon Elastic VMware Service (EVS) runs VMware Cloud Foundation (VCF) on bare-metal servers in your own AWS network. You keep vCenter, vSAN and NSX, and you still do the VMware upgrades yourself.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
-<p><img alt="Amazon EVS — Diagram" src="../../../assets/cloud-aws-evs-diagram.svg" /></p>
+<p><img alt="Amazon EVS diagram: Your data center, Transit gateway, Your VPC (one zone), VPC Route Server, ESX hosts (EC2 bare metal), vCenter, NSX, SDDC Manager, Your VMs" src="kroki-generated-7a6ebe17-ff9e-3004-b33b-56223573864a.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who installs VCF?</td>
+<td>EVS does it for VCF 5.2.x. For VCF 9.x you do it, or a tool from AWS does</td>
+</tr>
+<tr>
+<td>Who upgrades it?</td>
+<td>You</td>
+</tr>
+<tr>
+<td>Who replaces a broken host?</td>
+<td>You. AWS warns you, but doesn't swap the host</td>
+</tr>
+<tr>
+<td>Who sells the licence?</td>
+<td>Broadcom. You bring your own VCF subscription</td>
+</tr>
+<tr>
+<td>Can it span two zones?</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
 <div class="kb-grid">
   <a class="kb-card" href="architecture/">
     <span class="kb-card-title">Architecture</span>
-    <span class="kb-card-desc">EVS cluster design, vSAN ESA, NSX-T overlay, VPC integration</span>
+    <span class="kb-card-desc">Hosts, networks, storage, limits and ports</span>
   </a>
   <a class="kb-card" href="deploy/">
     <span class="kb-card-title">Deploy</span>
-    <span class="kb-card-desc">Cluster deployment, HCX migration, VPC prerequisites, day-0 checklist</span>
+    <span class="kb-card-desc">Preparation, creating the environment, first checks</span>
   </a>
   <a class="kb-card" href="operations/">
     <span class="kb-card-title">Operations</span>
-    <span class="kb-card-desc">Health checks, capacity, vSAN operations, lifecycle management</span>
+    <span class="kb-card-desc">Health checks, hosts, passwords, upgrades, backup</span>
   </a>
   <a class="kb-card" href="security/">
     <span class="kb-card-title">Security</span>
-    <span class="kb-card-desc">IAM integration, vSphere RBAC, NSX-T micro-segmentation, encryption</span>
+    <span class="kb-card-desc">Rights, sign-in, encryption, network rules</span>
   </a>
   <a class="kb-card" href="troubleshooting/">
     <span class="kb-card-title">Troubleshooting</span>
-    <span class="kb-card-desc">Common failures, host replacement, HCX connectivity, AWS support</span>
+    <span class="kb-card-desc">Failed checks, hosts, routes, and who to call</span>
+  </a>
+  <a class="kb-card" href="learning-path/">
+    <span class="kb-card-title">Learning path</span>
+    <span class="kb-card-desc">What to read first</span>
   </a>
 </div>
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/what-is-evs.html">What is Amazon EVS?</a></li>
+</ul>
 
 
 
@@ -8355,7 +8399,7 @@ Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal �
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -8403,7 +8447,7 @@ Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal �
 
     
     <a href="release-notes/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS EVS — Release Notes</span>
+      <span class="kb-topnav__title">Amazon EVS: Release Notes</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8422,7 +8466,7 @@ Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal �
     </a>
 
     
-    <a href="release-notes/" class="kb-mobile-nav__btn" title="Next: AWS EVS — Release Notes">
+    <a href="release-notes/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Release Notes">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8467,13 +8511,13 @@ Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal �
         
         
           
-          <a href="release-notes/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS EVS — Release Notes">
+          <a href="release-notes/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Release Notes">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS EVS — Release Notes
+                Amazon EVS: Release Notes
               </div>
             </div>
             <div class="md-footer__button md-icon">

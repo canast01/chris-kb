@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and...">
+        <meta name="description" content="A daily check routine for Amazon EVS with commands and expected results, plus alerts for failed hosts and planned maintenance.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Health Checks - Chris KB</title>
+        <title>Amazon EVS: Health Checks - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Health Checks", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Health Checks", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A daily check routine for Amazon EVS with commands and expected results, plus alerts for failed hosts and planned maintenance.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Health Checks - Chris KB" />
-<meta property="og:description" content="EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and..." />
+<meta property="og:title" content="Amazon EVS: Health Checks - Chris KB" />
+<meta property="og:description" content="A daily check routine for Amazon EVS with commands and expected results, plus alerts for failed hosts and planned maintenance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Health Checks - Chris KB" />
-<meta property="twitter:description" content="EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and..." />
+<meta property="twitter:title" content="Amazon EVS: Health Checks - Chris KB" />
+<meta property="twitter:description" content="A daily check routine for Amazon EVS with commands and expected results, plus alerts for failed hosts and planned maintenance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/operations/health-checks.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Health Checks
+              Amazon EVS: Health Checks
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -1937,7 +1937,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Backup &amp; Restore
+    Amazon EVS: Backup and Restore
   
 
     
@@ -1965,7 +1965,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — CLI Reference
+    Amazon EVS: Commands
   
 
     
@@ -1993,7 +1993,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Elastic VMware Service (EVS) — Frequently Asked Questions
+    Amazon EVS: Questions
   
 
     
@@ -2030,7 +2030,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Health Checks
+    Amazon EVS: Health Checks
   
 
     
@@ -2048,7 +2048,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Health Checks
+    Amazon EVS: Health Checks
   
 
     
@@ -2096,10 +2096,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#manual-checks" class="md-nav__link">
+  <a href="#what-to-do-with-a-bad-result" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Manual Checks
+        What to do with a bad result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alert-planned-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alert: planned maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alert-a-server-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alert: a server fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -2111,17 +2144,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
       
     </span>
   </a>
@@ -2151,7 +2173,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Lifecycle &amp; Upgrades
+    Amazon EVS: Updates and Upgrades
   
 
     
@@ -2179,7 +2201,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Procedures
+    Amazon EVS: Procedures
   
 
     
@@ -2207,7 +2229,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Scripts
+    Amazon EVS: Scripts
   
 
     
@@ -8600,7 +8622,7 @@
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Elastic VMware Service (EVS) — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Amazon EVS: Questions</span>
     </a>
     
 
@@ -8611,7 +8633,7 @@
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Lifecycle &amp; Upgrades</span>
+      <span class="kb-topnav__title">Amazon EVS: Updates and Upgrades</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8633,7 +8655,21 @@
       
       
       
+        <span class="md-tag">health-check</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">operations</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -8643,140 +8679,139 @@
   
 
 
-<h1 id="amazon-evs-health-checks">Amazon EVS — Health Checks<a class="headerlink" href="#amazon-evs-health-checks" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-health-checks">Amazon EVS: Health Checks<a class="headerlink" href="#amazon-evs-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and capacity review.
+EVS checks only a few things by itself: the connection, the number of hosts and the licence. You check vSAN, NSX, routes and backups.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
+<p><img alt="Amazon EVS: Health Checks diagram: AWS side, EVS status, Server checks and events, BGP, VMware side, vSAN, NSX, Alarms" src="kroki-generated-f7fd9f93-4bc1-316f-9a01-ec4ede2b2ed8.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>AWS CLI, signed in to the right account and Region: <code>aws sts get-caller-identity</code></li>
+<li>Read access to vCenter and NSX</li>
+<li>The date of the last good backup, from your backup software</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/hcx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">#!/bin/bash</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># EVS Daily Health Check</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">ENV_ID</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">EVS_ENV_ID</span><span class="p">:?Set EVS_ENV_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">VCENTER</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">VCENTER_HOST</span><span class="p">:?Set VCENTER_HOST</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">VCENTER_USER</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">VCENTER_USER</span><span class="k">:-</span><span class="nv">administrator</span><span class="p">@vsphere.local</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [1] AWS EVS Cluster State ==="</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="s2">"</span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[environment.environmentState, environment.environmentStatus, environment.environmentName]'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [2] Host States ==="</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="s2">"</span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,instanceType,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [3] vCenter Host Health (PowerCLI) ==="</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>pwsh<span class="w"> </span>-Command<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s2">  Connect-VIServer -Server </span><span class="nv">$VCENTER</span><span class="s2"> -User </span><span class="nv">$VCENTER_USER</span><span class="s2"> -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s2">  Get-VMHost | Select-Object Name, ConnectionState, PowerState | Format-Table -AutoSize</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s2">  Disconnect-VIServer -Confirm:\$false | Out-Null</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s2">"</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [4] vSAN Health Summary ==="</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>pwsh<span class="w"> </span>-Command<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s2">  Connect-VIServer -Server </span><span class="nv">$VCENTER</span><span class="s2"> -User </span><span class="nv">$VCENTER_USER</span><span class="s2"> -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="s2">  \$cluster = Get-Cluster | Select-Object -First 1</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="s2">  \$hs = Get-VsanView -Id 'VsanVcClusterHealthSystem-vsan-cluster-health-system'</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="s2">  \$summary = \$hs.QueryVsanClusterHealthSummary(\$cluster.Id, \$null, \$null, \$true, \$null, \$null, 'defaultView')</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="s2">  \$summary.Groups | ForEach-Object { Write-Host \"\$(\$_.GroupName): \$(\$_.GroupHealth)\" }</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="s2">  Disconnect-VIServer -Confirm:\$false | Out-Null</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="s2">"</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [5] NSX-T Manager Health ==="</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="nv">NSX_URL</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">NSX_MANAGER_URL</span><span class="p">:?Set NSX_MANAGER_URL</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="si">${</span><span class="nv">NSX_PASSWORD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/cluster/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(f\"Control cluster: {d['control_cluster_status']['status']}\")"</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [6] HCX Service Mesh Status ==="</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="c1"># Check HCX UI: Interconnect → Service Mesh → all appliances should show Running</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="c1"># Or via HCX API:</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="si">${</span><span class="nv">HCX_PASSWORD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="w">  </span><span class="s2">"https://</span><span class="si">${</span><span class="nv">HCX_MANAGER_IP</span><span class="si">}</span><span class="s2">/hybridity/api/interconnect/links"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== [7] vSAN Capacity ==="</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>pwsh<span class="w"> </span>-Command<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="s2">  Connect-VIServer -Server </span><span class="nv">$VCENTER</span><span class="s2"> -User </span><span class="nv">$VCENTER_USER</span><span class="s2"> -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="s2">  Get-Datastore -Name *vsan* | Select-Object Name, CapacityGB, FreeSpaceGB,</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="s2">    @{N='UsedPct';E={[math]::Round((1-\$_.FreeSpaceGB/\$_.CapacityGB)*100,1)}} | Format-Table -AutoSize</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="s2">  Disconnect-VIServer -Confirm:\$false | Out-Null</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="s2">"</span>
+<p>It takes about 10 minutes. Set the ID first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ENV_ID</span><span class="o">=</span>&lt;env-id&gt;
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html">evs-env-status-check</a>, <a href="https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html">list-environment-hosts</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>1. What does EVS say?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.[environmentState,environmentStatus,checks[?result!=`PASSED`]]'</span>
+</code></pre></div>
+<p>Good: <code>CREATED</code>, <code>PASSED</code> and an empty list. A VCF 9.x environment <strong>without a connector</strong> shows <code>UNKNOWN</code>. That means: nobody is checking. <a href="../procedures/#create-a-connector">Create the connector</a>.</p>
+<p><strong>2. Are all hosts there?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].[hostName,hostState,instanceType,ec2InstanceId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Good: every host is <code>CREATED</code>.</p>
+<p><strong>3. Is the hardware fine, and is maintenance planned?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">IDS</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].ec2InstanceId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span>--include-all-instances<span class="w"> </span>--instance-ids<span class="w"> </span><span class="si">${</span><span class="p">=IDS</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceStatuses[].[InstanceId,SystemStatus.Status,InstanceStatus.Status,Events[0].Code,Events[0].NotBefore]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><code>${=IDS}</code> is for zsh. In bash, write <code>$IDS</code>. Good: <code>ok</code>, <code>ok</code> and no event. With an event, <a href="../procedures/#replace-a-host">replace the host</a> before that date.</p>
+<p><strong>4. Are the routes there?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-server-peers<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'RouteServerPeers[].[PeerAddress,State,BgpStatus.Status]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Good: all peers are <code>up</code>.</p>
+<p><strong>5. In the vSphere Client</strong></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Look at</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused</code></td>
-<td>Confirm NSX Manager is running and accessible; check firewall rules and verify NSX_MANAGER_URL is correct: <code>curl -s --cacert "$CA" https://$NSX_MANAGER_URL/api/v1/cluster/status</code>.</td>
+<td>Cluster → Monitor → vSAN → Skyline Health</td>
+<td>Green, or only the <a href="../../troubleshooting/known-issues/">known harmless ones</a></td>
+</tr>
+<tr>
+<td>Cluster → Monitor → vSAN → Capacity</td>
+<td>Less than 70% used</td>
+</tr>
+<tr>
+<td>Cluster → Monitor → vSAN → Resyncing Objects</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td>Triggered alarms</td>
+<td>None new</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="manual-checks">Manual Checks<a class="headerlink" href="#manual-checks" title="Permanent link">&para;</a></h2>
-<p><img alt="Manual Checks" src="../../../../../assets/cloud-aws-evs-hc-manual-checks.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-url-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Check for vSAN resync activity (should be 0 outside of maintenance)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># PowerCLI:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Check NSX Manager cluster nodes</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$NSX_MANAGER_URL</span><span class="s2">/api/v1/cluster/nodes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(f\"{n['display_name']}: {n['manager_role']['mgmt_cluster_listen_addr']['ip_address']}\") for n in json.load(sys.stdin)['results']]"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Check NSX Edge nodes</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$NSX_MANAGER_URL</span><span class="s2">/api/v1/transport-nodes?node_types=EdgeNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(f\"{n['display_name']}: {n.get('node_deployment_state',{}).get('state','unknown')}\") for n in json.load(sys.stdin)['results']]"</span>
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html">plan-nsx-design</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>6. In NSX Manager</strong></p>
+<p>System → Fabric → Hosts and Edge nodes: all <code>Success</code>. Networking → Tier-0: both BGP neighbors are established.</p>
+<p><strong>7. Backups</strong></p>
+<p>Did the backups of vCenter, NSX, SDDC Manager and the VMs finish last night?</p>
+<h2 id="what-to-do-with-a-bad-result">What to do with a bad result<a class="headerlink" href="#what-to-do-with-a-bad-result" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>A check is <code>FAILED</code></td>
+<td><a href="../../troubleshooting/common-issues/#an-evs-status-check-failed">Failed status checks</a></td>
+</tr>
+<tr>
+<td>Host <code>impaired</code> or with an event</td>
+<td><a href="../procedures/#replace-a-host">Replace a host</a></td>
+</tr>
+<tr>
+<td>vSAN over 70%</td>
+<td><a href="../../troubleshooting/common-issues/#vsan-is-getting-full">vSAN is getting full</a></td>
+</tr>
+<tr>
+<td>BGP <code>down</code></td>
+<td><a href="../../troubleshooting/common-issues/#vms-cant-be-reached-from-outside">Routes</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
+<h2 id="alert-planned-maintenance">Alert: planned maintenance<a class="headerlink" href="#alert-planned-maintenance" title="Permanent link">&para;</a></h2>
+<p>AWS sends an email to the address of the account. Often nobody reads it. Send the event to your team:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"aws.health"</span><span class="p">],</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"detail-type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"AWS Health Event"</span><span class="p">],</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"EC2"</span><span class="p">],</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nt">"eventTypeCategory"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"scheduledChange"</span><span class="p">]</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>aws<span class="w"> </span>events<span class="w"> </span>put-rule<span class="w"> </span>--name<span class="w"> </span>evs-host-events<span class="w"> </span>--event-pattern<span class="w"> </span>file://evs-host-events.json
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>events<span class="w"> </span>put-targets<span class="w"> </span>--rule<span class="w"> </span>evs-host-events<span class="w"> </span>--targets<span class="w"> </span><span class="s1">'Id=1,Arn=&lt;sns-topic-arn&gt;'</span>
+</code></pre></div>
+<p>The topic needs a policy that allows EventBridge to send. The rule reports <strong>all</strong> EC2 servers in the account, not only EVS hosts.</p>
+<p>Make a second rule for EVS itself, for example for the vSAN warning. Use the same pattern with <code>"service": ["EVS"]</code> and without <code>eventTypeCategory</code>, and check it with a sample event in the EventBridge console.</p>
+<h2 id="alert-a-server-fails">Alert: a server fails<a class="headerlink" href="#alert-a-server-fails" title="Permanent link">&para;</a></h2>
+<p>One alarm for each host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-alarm<span class="w"> </span>--alarm-name<span class="w"> </span>evs-esx01-status<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/EC2<span class="w"> </span>--metric-name<span class="w"> </span>StatusCheckFailed<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>InstanceId,Value<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--statistic<span class="w"> </span>Maximum<span class="w"> </span>--period<span class="w"> </span><span class="m">60</span><span class="w"> </span>--evaluation-periods<span class="w"> </span><span class="m">3</span><span class="w"> </span>--threshold<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--comparison-operator<span class="w"> </span>GreaterThanOrEqualToThreshold<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--alarm-actions<span class="w"> </span>&lt;sns-topic-arn&gt;
+</code></pre></div>
+<p><strong>Don't add a recover, reboot or stop action.</strong> It would delete the vSAN data of the host. After you replace a host, the alarm needs the new instance ID.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html">Monitor environment status</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/monitor-notifications.html">Get notified about host events</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html">Host maintenance and retirement events</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../troubleshooting/common-issues/">Amazon EVS — Common Issues</a></li>
-<li><a href="../procedures/">Amazon EVS — Procedures</a></li>
-<li><a href="../cli-reference/">Amazon EVS — CLI Reference</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -8800,7 +8835,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -8837,7 +8872,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
     
     <a href="../faq/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Elastic VMware Service (EVS) — Frequently Asked Questions</span>
+      <span class="kb-topnav__title">Amazon EVS: Questions</span>
     </a>
     
 
@@ -8848,7 +8883,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
 
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Lifecycle &amp; Upgrades</span>
+      <span class="kb-topnav__title">Amazon EVS: Updates and Upgrades</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8857,7 +8892,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: AWS Elastic VMware Service (EVS) — Frequently Asked Questions">
+    <a href="../faq/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Questions">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8867,7 +8902,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
     </a>
 
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Lifecycle &amp; Upgrades">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Updates and Upgrades">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8895,7 +8930,7 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Elastic VMware Service (EVS) — Frequently Asked Questions">
+          <a href="../faq/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Questions">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8905,20 +8940,20 @@ EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter 
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS Elastic VMware Service (EVS) — Frequently Asked Questions
+                Amazon EVS: Questions
               </div>
             </div>
           </a>
         
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Lifecycle &amp;amp; Upgrades">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Updates and Upgrades">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Lifecycle &amp; Upgrades
+                Amazon EVS: Updates and Upgrades
               </div>
             </div>
             <div class="md-footer__button md-icon">

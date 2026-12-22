@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with...">
+        <meta name="description" content="How Amazon EVS works: bare-metal hosts, the two deployment modes, VLAN subnets, NSX routing with VPC Route Server, and storage.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — How It Works - Chris KB</title>
+        <title>Amazon EVS: How It Works - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — How It Works", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with...", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: How It Works", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Amazon EVS works: bare-metal hosts, the two deployment modes, VLAN subnets, NSX routing with VPC Route Server, and storage.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — How It Works - Chris KB" />
-<meta property="og:description" content="Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with..." />
+<meta property="og:title" content="Amazon EVS: How It Works - Chris KB" />
+<meta property="og:description" content="How Amazon EVS works: bare-metal hosts, the two deployment modes, VLAN subnets, NSX routing with VPC Route Server, and storage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — How It Works - Chris KB" />
-<meta property="twitter:description" content="Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with..." />
+<meta property="twitter:title" content="Amazon EVS: How It Works - Chris KB" />
+<meta property="twitter:description" content="How Amazon EVS works: bare-metal hosts, the two deployment modes, VLAN subnets, NSX routing with VPC Route Server, and storage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/architecture/how-it-works.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — How It Works
+              Amazon EVS: How It Works
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -1743,7 +1743,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Design Standards
+    Amazon EVS: Design
   
 
     
@@ -1780,7 +1780,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — How It Works
+    Amazon EVS: How It Works
   
 
     
@@ -1798,7 +1798,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — How It Works
+    Amazon EVS: How It Works
   
 
     
@@ -1824,10 +1824,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#bare-metal-host-model" class="md-nav__link">
+  <a href="#two-ways-to-get-vcf" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bare-Metal Host Model
+        Two ways to get VCF
       
     </span>
   </a>
@@ -1835,10 +1835,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vpc-integration" class="md-nav__link">
+  <a href="#hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VPC Integration
+        Hosts
       
     </span>
   </a>
@@ -1846,10 +1846,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-architecture" class="md-nav__link">
+  <a href="#storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Architecture
+        Storage
       
     </span>
   </a>
@@ -1857,10 +1857,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-t-overlay-network" class="md-nav__link">
+  <a href="#networks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX-T Overlay Network
+        Networks
       
     </span>
   </a>
@@ -1868,10 +1868,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcf-management-stack" class="md-nav__link">
+  <a href="#routing-with-vpc-route-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VCF Management Stack
+        Routing with VPC Route Server
       
     </span>
   </a>
@@ -1879,10 +1879,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcf-component-versions" class="md-nav__link">
+  <a href="#who-does-what" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VCF Component Versions
+        Who does what
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -1923,7 +1934,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Integrations
+    Amazon EVS: Integrations
   
 
     
@@ -1951,7 +1962,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Elastic VMware Service (EVS) — Ports and Network Requirements
+    Amazon EVS: Ports
   
 
     
@@ -8538,7 +8549,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Design Standards</span>
+      <span class="kb-topnav__title">Amazon EVS: Design</span>
     </a>
     
 
@@ -8549,7 +8560,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Integrations</span>
+      <span class="kb-topnav__title">Amazon EVS: Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8574,6 +8585,13 @@
         <span class="md-tag">aws</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8581,28 +8599,67 @@
   
 
 
-<h1 id="amazon-evs-how-it-works">Amazon EVS — How It Works<a class="headerlink" href="#amazon-evs-how-it-works" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-how-it-works">Amazon EVS: How It Works<a class="headerlink" href="#amazon-evs-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with other tenants; VMware components run natively, not in VMs.
+EVS gives you ESX on whole EC2 servers inside your own VPC. VMware software runs on top as it does in your data center, but the network below belongs to AWS and follows AWS rules.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — How It Works" src="../../../../../assets/cloud-aws-evs-architecture-how-it-works.svg" /></p>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<p><img alt="Amazon EVS — How It Works diagram: Admin, AWS Console / CLI, EVS Control Plane, VPC (customer), ESXi Hosts (on Nitro), vCenter Server" src="kroki-generated-abecca1b-4c98-357f-98ba-62941f20c49d.svg" /></p>
-<h2 id="bare-metal-host-model">Bare-Metal Host Model<a class="headerlink" href="#bare-metal-host-model" title="Permanent link">&para;</a></h2>
-<p>EVS runs ESX on EC2 bare-metal instances in your VPC. The supported instance types are listed in <a href="https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html">Supported VCF versions and instance types</a> (instance-store sizes from the <a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html">EC2 storage-optimized specifications</a>). EVS never offered i3en.metal, and vSAN OSA is not supported on EVS.</p>
+
+<p><img alt="Amazon EVS: How It Works diagram: NSX segment (your VMs), Tier-1 gateway, Tier-0 gateway on two Edge nodes, VPC Route Server (two endpoints), VPC route tables" src="kroki-generated-61192866-5de6-3668-aec0-045e7e85286f.svg" /></p>
+<h2 id="two-ways-to-get-vcf">Two ways to get VCF<a class="headerlink" href="#two-ways-to-get-vcf" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Instance</th>
+<th></th>
+<th>EVS-deployed</th>
+<th>Self-deployed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCF version</td>
+<td>5.2.1, 5.2.2</td>
+<td>9.0, 9.1</td>
+</tr>
+<tr>
+<td>Who installs VCF</td>
+<td>EVS</td>
+<td>You with the VCF Installer, or the tool EDO</td>
+</tr>
+<tr>
+<td>Hosts at the start</td>
+<td>Exactly 4</td>
+<td>You add them after the environment exists</td>
+</tr>
+<tr>
+<td>Licence keys at the start</td>
+<td>Needed</td>
+<td>Not needed. VCF 9 starts in evaluation mode</td>
+</tr>
+<tr>
+<td>NSX Edges and BGP</td>
+<td>EVS sets them up</td>
+<td>You set them up</td>
+</tr>
+<tr>
+<td>Connection for status checks</td>
+<td>SDDC Manager, made for you</td>
+<td>VCF Operations. You create the connector</td>
+</tr>
+</tbody>
+</table>
+<p>After that, both modes are the same in one point: <strong>you</strong> patch and upgrade VCF.</p>
+<h2 id="hosts">Hosts<a class="headerlink" href="#hosts" title="Permanent link">&para;</a></h2>
+<p>A host is a whole EC2 server. Nobody else runs on it.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
 <th>vCPU</th>
-<th>RAM</th>
-<th>NVMe Storage</th>
-<th>vSAN Mode</th>
+<th>Memory</th>
+<th>Local disks</th>
+<th>VCF</th>
 </tr>
 </thead>
 <tbody>
@@ -8610,202 +8667,174 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
 <td>i4i.metal</td>
 <td>128</td>
 <td>1,024 GiB</td>
-<td>30 TB (8 × 3,750 GB)</td>
-<td>ESA (VCF 5.2.x and 9.x)</td>
+<td>30 TB</td>
+<td>5.2.x, 9.x</td>
 </tr>
 <tr>
 <td>i7i.metal-24xl</td>
 <td>96</td>
 <td>768 GiB</td>
-<td>22.5 TB (6 × 3,750 GB)</td>
-<td>ESA (VCF 5.2.x and 9.x)</td>
+<td>22.5 TB</td>
+<td>5.2.x, 9.x</td>
 </tr>
 <tr>
 <td>i7i.metal-48xl</td>
 <td>192</td>
 <td>1,536 GiB</td>
-<td>45 TB (12 × 3,750 GB)</td>
-<td>ESA (VCF 5.2.2 and 9.x)</td>
+<td>45 TB</td>
+<td>5.2.2, 9.x</td>
+</tr>
+<tr>
+<td>i7ie.metal-24xl</td>
+<td>96</td>
+<td>768 GiB</td>
+<td>60 TB</td>
+<td>9.x</td>
 </tr>
 <tr>
 <td>r7i.metal-24xl</td>
 <td>96</td>
 <td>768 GiB</td>
-<td>None (diskless)</td>
-<td>No vSAN; external principal storage, VCF 9.x only</td>
+<td>None</td>
+<td>9.x</td>
 </tr>
 <tr>
 <td>r7i.metal-48xl</td>
 <td>192</td>
 <td>1,536 GiB</td>
-<td>None (diskless)</td>
-<td>No vSAN; external principal storage, VCF 9.x only</td>
+<td>None</td>
+<td>9.x</td>
 </tr>
 </tbody>
 </table>
-<p>In EVS-deployed mode (VCF 5.2.x), when you create an environment, AWS provisions ESXi on each bare-metal instance automatically. In Self-deployed mode (VCF 9.x) you add hosts and install VCF yourself. You never interact with a bare-metal console or install an OS. By the time the cluster reaches the CREATED state, you have a fully-formed vCenter cluster visible in vSphere Client — hosts joined, vSAN configured, and NSX-T Manager reachable. Each host:</p>
+<p>All hosts in one cluster have to be the same type. The disk sizes are raw. What you can use is <a href="../design-standards/#how-much-space-is-left">much less</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Never use the EC2 console for these hosts</p>
+<p>The hosts are listed in EC2 like normal servers. If you stop, start or terminate one there, <strong>the vSAN data on its local disks is lost</strong>. Use the EVS console, the EVS commands, or the vSphere Client.</p>
+</div>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Runs ESXi directly on hardware (no hypervisor underneath)</li>
-<li>Has two identically configured ENIs in the VMkernel management VLAN subnet (one active, one standby)</li>
-<li>Contributes local NVMe disks to a vSAN ESA cluster (diskless r7i hosts use external storage instead)</li>
-<li>Is billed as an EC2 instance; EVS-deployed mode creates four hosts, Self-deployed mode sets no EVS minimum</li>
+<li><strong>Hosts with local disks</strong> use vSAN ESA. The older vSAN type, OSA, isn't supported.</li>
+<li><strong>Hosts without disks (r7i)</strong> use external storage, such as Amazon FSx for NetApp ONTAP or FSx for OpenZFS.</li>
+<li>ESX itself starts from a small EBS volume.</li>
 </ul>
-<h2 id="vpc-integration">VPC Integration<a class="headerlink" href="#vpc-integration" title="Permanent link">&para;</a></h2>
-<p>Amazon EVS creates one VLAN subnet per VCF traffic type in your VPC (<code>--initial-vlans</code>: vmkManagement, vmManagement, vMotion, vSan, vTep, edgeVTep, nsxUplink, hcx and two expansion VLANs). Each VLAN subnet is /28 to /24 and cannot be changed after the environment is created. Each host gets two identically configured ENIs in the VMkernel management VLAN subnet, one active and one standby (<a href="https://docs.aws.amazon.com/cli/latest/reference/evs/create-environment.html">create-environment</a>, <a href="https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html">list-environment-hosts</a>).</p>
+<p>Local disks live only as long as the server. That's why a host has to be replaced <strong>before</strong> AWS takes its hardware out of service.</p>
+<h2 id="networks">Networks<a class="headerlink" href="#networks" title="Permanent link">&para;</a></h2>
+<p>EVS creates <strong>10 VLAN subnets</strong> in your VPC. You choose the address ranges once. They can't be changed or added later.</p>
 <table>
 <thead>
 <tr>
-<th>VMkernel</th>
-<th>Purpose</th>
-<th>Subnet</th>
+<th>VLAN subnet</th>
+<th>What it carries</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Management</td>
-<td>ESXi host management, DCUI access, vCenter communication</td>
-<td>vmkManagement VLAN (/28 to /24)</td>
+<td><code>vmkManagement</code></td>
+<td>Management of the ESX hosts</td>
 </tr>
 <tr>
-<td>vMotion</td>
-<td>Live VM migration traffic between hosts</td>
-<td>vMotion VLAN (/28 to /24)</td>
+<td><code>vmManagement</code></td>
+<td>vCenter, SDDC Manager, NSX Manager</td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>vSAN storage traffic between hosts</td>
-<td>vSan VLAN (/28 to /24)</td>
+<td><code>vMotion</code></td>
+<td>Moving running VMs</td>
 </tr>
 <tr>
-<td>VTEP</td>
-<td>NSX-T Geneve tunnel endpoints for overlay traffic</td>
-<td>vTep VLAN (/28 to /24)</td>
+<td><code>vSan</code></td>
+<td>Storage traffic between hosts</td>
+</tr>
+<tr>
+<td><code>vTep</code>, <code>edgeVTep</code></td>
+<td>NSX tunnels of hosts and Edge nodes</td>
+</tr>
+<tr>
+<td><code>nsxUplink</code></td>
+<td>Tier-0 to VPC Route Server</td>
+</tr>
+<tr>
+<td><code>hcx</code></td>
+<td>HCX</td>
+</tr>
+<tr>
+<td><code>expansionVlan1</code>, <code>expansionVlan2</code></td>
+<td>Spare, for example for NSX Federation</td>
 </tr>
 </tbody>
 </table>
-<p>The VPC route table is the underlay. It controls how bare-metal ENIs reach other subnets, Direct Connect, or Transit Gateway. NSX-T is a pure overlay that tunnels workload traffic inside Geneve frames on top of the VPC underlay — you never configure VPC routes for individual workload VM IPs; you only route the T0 uplink ENI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>VPC → Subnet per VMkernel type:
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Management subnet: vCenter, SDDC Manager, ESXi DCUI, vSAN management VMkernel
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  VTEP subnet:       NSX-T Geneve tunnel traffic between hosts
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  VM network:        T1 router downlinks; workload VM traffic exits via T0 → ENI → VPC routing
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Transit Gateway:   Connect EVS VPC to other VPCs or on-premises via Direct Connect
-</code></pre></div>
-<h2 id="vsan-architecture">vSAN Architecture<a class="headerlink" href="#vsan-architecture" title="Permanent link">&para;</a></h2>
-<p>EVS clusters use vSAN ESA; vSAN OSA is not supported (<a href="https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html">VCF feature support</a>). Diskless r7i hosts (VCF 9.x) have no vSAN and use external principal storage such as Amazon FSx for NetApp ONTAP.</p>
-<p><strong>ESA (Express Storage Architecture)</strong> — used on all EVS hosts with local NVMe. All NVMe drives form a single storage pool; there is no separate cache tier. Compression and deduplication are built into the I/O path and run inline. ESA delivers lower latency and higher throughput than OSA for the same raw capacity, and is the recommended choice for new EVS deployments.</p>
-<p>vSAN protection is governed by Storage Policy Based Management (SPBM) policies:</p>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>Method</th>
-<th>Min Hosts</th>
-<th>Failure Tolerance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAID-1 FTT=1</td>
-<td>Mirroring (2 copies)</td>
-<td>3</td>
-<td>1 host failure</td>
-</tr>
-<tr>
-<td>RAID-5 FTT=1</td>
-<td>Erasure coding (4+1P)</td>
-<td>4</td>
-<td>1 host failure, less capacity used</td>
-</tr>
-<tr>
-<td>RAID-6 FTT=2</td>
-<td>Erasure coding (4+2P)</td>
-<td>6</td>
-<td>2 host failures</td>
-</tr>
-<tr>
-<td>RAID-1 FTT=2</td>
-<td>Mirroring (3 copies)</td>
-<td>5</td>
-<td>2 host failures</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># EVS uses vSAN ESA only (OSA is not supported)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Hosts with local NVMe (i4i, i7i) run vSAN ESA; set FTT &gt;= 1 at VCF bringup</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># EVS-deployed mode starts with 4 hosts; Broadcom recommends 4+ for production</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Storage policy example for EVS workloads</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># SPBM policy: RAID-1 FTT=1 (2 copies; 1 host failure tolerated)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># An EVS environment runs in one Availability Zone (no multi-AZ stretched cluster)</span>
-</code></pre></div>
-<h2 id="nsx-t-overlay-network">NSX-T Overlay Network<a class="headerlink" href="#nsx-t-overlay-network" title="Permanent link">&para;</a></h2>
-<p>NSX-T on EVS uses the Geneve tunneling protocol. Each ESXi host has a dedicated VTEP ENI attached in the VTEP subnet. Geneve frames encapsulate workload VM traffic and are forwarded between hosts through VPC routing — the VPC treats the frames as ordinary IP packets.</p>
-<p>The logical router topology follows a two-tier model:</p>
+<p>Your own VMs <strong>don't</strong> go into these subnets. They go onto NSX segments.</p>
+<p>Three things surprise VMware people:</p>
+<ol>
+<li><strong>Security groups don't work here.</strong> Only network ACLs filter traffic in the VLAN subnets.</li>
+<li><strong>Route tables matter.</strong> After creation you have to link the VLAN subnets to a route table yourself. Without that, NSX has no connection.</li>
+<li><strong>The transit gateway doesn't learn NSX routes.</strong> You add each VM network by hand.</li>
+</ol>
+<h2 id="routing-with-vpc-route-server">Routing with VPC Route Server<a class="headerlink" href="#routing-with-vpc-route-server" title="Permanent link">&para;</a></h2>
+<p>VPC Route Server speaks BGP with the Tier-0 gateway. It writes the VM networks into the VPC route tables. If the active Edge node fails, the other one takes over and the routes change.</p>
 <ul>
-<li><strong>T0 Gateway (Tier-0)</strong>: the north-south perimeter router. Its uplinks sit on the NSX uplink VLAN subnet, where the NSX Edges peer over BGP with two Amazon VPC Route Server endpoints (<code>--connectivity-info</code> takes the two route server peer IDs). Route Server learns the workload segment CIDRs the T0 advertises and propagates them into the associated VPC route tables. This is how on-premises hosts or other VPC resources reach EVS workload VMs.</li>
-<li><strong>T1 Gateways (Tier-1)</strong>: one per tenant, application, or network zone. T1 routers connect to logical segments on the south side and peer with the T0 on the north side. Distributed routing happens at the hypervisor level; inter-segment traffic never leaves the host for east-west flows.</li>
+<li>One Tier-0 gateway per environment, on two Edge nodes in Active/Standby mode.</li>
+<li>Two Route Server endpoints, both in the service access subnet.</li>
+<li>No BFD, only the normal BGP keepalive. A failover isn't instant, so test how your applications react.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>NSX-T on EVS uses Geneve tunnels over dedicated ENIs:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  On-premises DC → Direct Connect → Transit Gateway → VPC (T0 uplink)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>                                           T0 Router (BGP to VPC Route Server)
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                                           T1 Routers (per tenant/segment)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>                                           Logical Segments (VM networks)
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>                                           Distributed Firewall (micro-segmentation)
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Key difference from on-prem: No physical switches managed by you.
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>AWS VPC routing tables = underlay network. NSX-T is pure overlay on top.
-</code></pre></div>
-<h2 id="vcf-management-stack">VCF Management Stack<a class="headerlink" href="#vcf-management-stack" title="Permanent link">&para;</a></h2>
-<p>All VCF management components run as VMs on the EVS cluster itself — they consume vSAN storage (or external principal storage on diskless hosts) and ESXi compute from the same cluster they manage. In EVS-deployed mode (VCF 5.2.x) AWS provisions these VMs as part of environment creation; in Self-deployed mode (VCF 9.x) you deploy them with the VCF Installer.</p>
+<h2 id="who-does-what">Who does what<a class="headerlink" href="#who-does-what" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
-<th>HA Model</th>
+<th>Task</th>
+<th>AWS</th>
+<th>You</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SDDC Manager</td>
-<td>Host lifecycle, patching, upgrades, VCF domain management</td>
-<td>Single VM; protected by vSphere HA</td>
+<td>Server hardware and firmware</td>
+<td>Yes</td>
+<td></td>
 </tr>
 <tr>
-<td>vCenter Server</td>
-<td>VM inventory, DRS, vSphere HA, vSAN cluster management</td>
-<td>Single VM; VCHA optional for active-passive HA</td>
+<td>Tell you about planned maintenance</td>
+<td>Yes</td>
+<td>Replace the host in time</td>
 </tr>
 <tr>
-<td>NSX Manager (3-node)</td>
-<td>SDN control plane, policy API, distributed firewall enforcement</td>
-<td>3-node active-active cluster; N+1 resilience</td>
+<td>First VCF installation</td>
+<td>Only 5.2.x</td>
+<td>9.x</td>
 </tr>
 <tr>
-<td>NSX Edge nodes</td>
-<td>T0/T1 data plane for north-south traffic, BGP peering</td>
-<td>One Edge cluster of two Edge nodes, Active/Standby (one Tier-0 per environment)</td>
+<td>Patches and upgrades of VCF</td>
+<td></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Watch the hosts, vSAN and NSX</td>
+<td></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Routes, network ACLs, DNS</td>
+<td></td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>SDDC Manager controls the entire VCF domain lifecycle: host commissioning, decommissioning, VCF bundle downloads, and coordinated upgrades across vCenter, NSX, and ESXi. Because SDDC Manager runs inside the cluster, you access it through the management subnet — the same ENI used for vCenter access.</p>
-<h2 id="vcf-component-versions">VCF Component Versions<a class="headerlink" href="#vcf-component-versions" title="Permanent link">&para;</a></h2>
-<p>EVS supports VCF 5.2.1/5.2.2 (EVS-deployed) and, since 2026-07-06, VCF 9.0 and 9.1 (Self-deployed) — see <a href="https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html">Supported VCF versions</a>. Per <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html">Update and upgrade</a>, AWS manages:
-- The EC2 bare-metal hosts and their firmware (scheduled maintenance)
-- The initial VCF installation in EVS-deployed mode only</p>
-<p>You manage:
-- AWS networking after deployment (route tables, security groups, NACLs, Route Server)
-- ESX host health monitoring and remediation (replace a failed host through the EVS console or API)
-- VCF lifecycle (patches, updates and upgrades)
-- VM workloads
-- NSX-T policies
-- vSAN storage policies</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html">Supported VCF versions and instance types</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html">NSX Edge and Route Server design</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html">VCF feature support</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Amazon EVS — Design Standards</a></li>
-<li><a href="../../deploy/">Amazon EVS — Deploy</a></li>
-<li><a href="../integrations/">Amazon EVS — Integrations</a></li>
+<li><a href="../design-standards/">Design</a></li>
+<li><a href="../ports/">Ports</a></li>
 </ul>
 
 
@@ -8829,7 +8858,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -8866,7 +8895,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Design Standards</span>
+      <span class="kb-topnav__title">Amazon EVS: Design</span>
     </a>
     
 
@@ -8877,7 +8906,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Integrations</span>
+      <span class="kb-topnav__title">Amazon EVS: Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8886,7 +8915,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Design Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Design">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8896,7 +8925,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
     </a>
 
     
-    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Integrations">
+    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8924,7 +8953,7 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Design Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Design">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8934,20 +8963,20 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Design Standards
+                Amazon EVS: Design
               </div>
             </div>
           </a>
         
         
           
-          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Integrations">
+          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Integrations">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Integrations
+                Amazon EVS: Integrations
               </div>
             </div>
             <div class="md-footer__button md-icon">

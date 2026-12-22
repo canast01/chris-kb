@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for API errors, query VPC Flow Logs for dropped traffic, verify VMware platform...">
+        <meta name="description" content="Diagnose Amazon EVS: follow a packet from VM to data center, use the EC2 serial console, read CloudTrail and collect log bundles.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Amazon EVS — Diagnostics - Chris KB</title>
+        <title>Amazon EVS: Diagnostics - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Diagnostics", "url": "https://chrisanastasiadis.com/cloud/aws/evs/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for API errors, query VPC Flow Logs for dropped traffic, verify VMware platform...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS: Diagnostics", "url": "https://chrisanastasiadis.com/cloud/aws/evs/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnose Amazon EVS: follow a packet from VM to data center, use the EC2 serial console, read CloudTrail and collect log bundles.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Amazon EVS — Diagnostics - Chris KB" />
-<meta property="og:description" content="EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for API errors, query VPC Flow Logs for dropped traffic, verify VMware platform..." />
+<meta property="og:title" content="Amazon EVS: Diagnostics - Chris KB" />
+<meta property="og:description" content="Diagnose Amazon EVS: follow a packet from VM to data center, use the EC2 serial console, read CloudTrail and collect log bundles." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/evs/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Amazon EVS — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for API errors, query VPC Flow Logs for dropped traffic, verify VMware platform..." />
+<meta property="twitter:title" content="Amazon EVS: Diagnostics - Chris KB" />
+<meta property="twitter:description" content="Diagnose Amazon EVS: follow a packet from VM to data center, use the EC2 serial console, read CloudTrail and collect log bundles." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/evs/troubleshooting/diagnostics.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Amazon EVS — Diagnostics
+              Amazon EVS: Diagnostics
             
           </span>
         </div>
@@ -1636,7 +1636,7 @@
   <span class="md-ellipsis">
     
   
-    AWS EVS — Release Notes
+    Amazon EVS: Release Notes
   
 
     
@@ -2073,7 +2073,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Common Issues
+    Amazon EVS: Common Issues
   
 
     
@@ -2110,7 +2110,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Diagnostics
+    Amazon EVS: Diagnostics
   
 
     
@@ -2128,7 +2128,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Diagnostics
+    Amazon EVS: Diagnostics
   
 
     
@@ -2165,10 +2165,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-aws-host-and-infrastructure-state" class="md-nav__link">
+  <a href="#follow-a-packet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check AWS host and infrastructure state
+        Follow a packet
       
     </span>
   </a>
@@ -2176,10 +2176,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-cloudtrail-for-evs-api-errors" class="md-nav__link">
+  <a href="#the-network-between-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check CloudTrail for EVS API errors
+        The network between hosts
       
     </span>
   </a>
@@ -2187,10 +2187,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-inspect-vpc-flow-logs-for-network-drops" class="md-nav__link">
+  <a href="#a-host-without-a-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Inspect VPC Flow Logs for network drops
+        A host without a network
       
     </span>
   </a>
@@ -2198,10 +2198,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-vmware-platform-health" class="md-nav__link">
+  <a href="#who-changed-something" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check VMware platform health
+        Who changed something?
       
     </span>
   </a>
@@ -2209,10 +2209,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-check-nsx-t-health-in-evs" class="md-nav__link">
+  <a href="#collect-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Check NSX-T health in EVS
+        Collect logs
       
     </span>
   </a>
@@ -2220,32 +2220,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-collect-vsphere-nsx-t-and-sddc-manager-bundles" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6 — Collect vSphere, NSX-T, and SDDC Manager bundles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-diagnose-hcx-and-collect-escalation-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — Diagnose HCX and collect escalation data
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
+        Sources
       
     </span>
   </a>
@@ -2257,17 +2235,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -2297,7 +2264,7 @@
   <span class="md-ellipsis">
     
   
-    Amazon EVS — Escalation
+    Amazon EVS: Escalation
   
 
     
@@ -2325,7 +2292,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Elastic VMware Service (EVS) — Known Issues and Error Codes
+    Amazon EVS: Known Issues
   
 
     
@@ -8582,7 +8549,7 @@
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Common Issues</span>
+      <span class="kb-topnav__title">Amazon EVS: Common Issues</span>
     </a>
     
 
@@ -8593,7 +8560,7 @@
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Amazon EVS — Escalation</span>
+      <span class="kb-topnav__title">Amazon EVS: Escalation</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8615,7 +8582,7 @@
       
       
       
-        <span class="md-tag">evs</span>
+        <span class="md-tag">diagnostics</span>
       
     
       
@@ -8625,6 +8592,13 @@
         <span class="md-tag">troubleshooting</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8632,367 +8606,149 @@
   
 
 
-<h1 id="amazon-evs-diagnostics">Amazon EVS — Diagnostics<a class="headerlink" href="#amazon-evs-diagnostics" title="Permanent link">&para;</a></h1>
+<h1 id="amazon-evs-diagnostics">Amazon EVS: Diagnostics<a class="headerlink" href="#amazon-evs-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for API errors, query VPC Flow Logs for dropped traffic, verify VMware platform health (vCenter, vSAN, NSX-T), collect the vSphere and NSX-T support bundles, and diagnose HCX migration failures.
+How to follow a problem through the layers and collect proof. Everything on this page only reads, except where it says so.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-<p><img alt="Amazon EVS — Diagnostics" src="../../../../../assets/cloud-aws-evs-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="Amazon EVS — Diagnostics diagram: Step 1 — Check AWS host and infrastructure state, Step 2 — Check CloudTrail for EVS API errors" src="kroki-generated-68856558-8dcc-3eb5-b2d7-b04773f567d7.svg" /></p>
+
+<p><img alt="Amazon EVS: Diagnostics diagram: Tier-1, Tier-0, VPC route table, Transit gateway, Data center, traceflow, BGP, routes, flow logs" src="kroki-generated-3d3b6012-2abc-3854-b604-9f4da34da660.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> AWS CLI configured with EVS permissions; vCenter admin credentials; NSX-T admin credentials; HCX admin credentials</li>
-<li><strong>Gather first:</strong> the specific symptom (host unreachable, VM I/O error, BGP down, migration failed), the affected EVS environment ID, and when the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue is at the AWS infrastructure layer, the VMware platform layer, the NSX-T networking layer, or the application layer</li>
+<li>Write down: from where, to where, which port, since when.</li>
+<li>Try with <strong>one</strong> VM and one target. Many at once confuse the result.</li>
+<li>All times in UTC. ESX and AWS logs use it too.</li>
 </ul>
-<hr />
-<h2 id="step-1-check-aws-host-and-infrastructure-state">Step 1 — Check AWS host and infrastructure state<a class="headerlink" href="#step-1-check-aws-host-and-infrastructure-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all EVS hosts and their state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState,ec2InstanceId]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Expected: all hosts hostState = CREATED</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># EC2 instance status for EVS hosts (bare-metal instances)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-state-name,Values<span class="o">=</span>running<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceStatuses[?SystemStatus.Status!=`ok` || InstanceStatus.Status!=`ok`]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Problem: any instance with SystemStatus or InstanceStatus != ok</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># VPC route tables — missing routes cause NSX-T BGP and TEP failures</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$EVS_VPC_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'RouteTables[*].Routes[*].[DestinationCidrBlock,State,GatewayId,NetworkInterfaceId]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Problem: any route in blackhole state</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># ENI attachment status for EVS hosts</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-interfaces<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>subnet-id,Values<span class="o">=</span><span class="nv">$EVS_MGMT_SUBNET_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInterfaces[*].[NetworkInterfaceId,Status,Attachment.Status,Description]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># Expected: all Status = in-use, Attachment.Status = attached</span>
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html">list-environment-hosts</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="follow-a-packet">Follow a packet<a class="headerlink" href="#follow-a-packet" title="Permanent link">&para;</a></h2>
+<p><strong>1. Inside NSX: Traceflow</strong></p>
+<p>Plan &amp; Troubleshoot → Traffic Analysis → Traceflow. Choose the VM and the target address.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ValidationException</code> or <code>ResourceNotFoundException</code> from ListEnvironmentHosts</td>
-<td>Verify the $ENV_ID variable is set correctly with <code>echo $ENV_ID</code> and matches an existing EVS environment.</td>
+<td>Delivered</td>
+<td>NSX is fine. Look at AWS</td>
+</tr>
+<tr>
+<td>Dropped by a firewall rule</td>
+<td>It shows the ID of the rule</td>
+</tr>
+<tr>
+<td>Dropped by routing</td>
+<td>No route on Tier-1 or Tier-0</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-2-check-cloudtrail-for-evs-api-errors">Step 2 — Check CloudTrail for EVS API errors<a class="headerlink" href="#step-2-check-cloudtrail-for-evs-api-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># All EVS API calls in the last 24 hours</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>EventSource,AttributeValue<span class="o">=</span>evs.amazonaws.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-24H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[*].[EventTime,EventName,Username,ErrorCode]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Filter for failed EVS API calls (errorCode present)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>EventSource,AttributeValue<span class="o">=</span>evs.amazonaws.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-24H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s2">events = json.load(sys.stdin).get('Events', [])</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s2">for e in events:</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s2">    ct = json.loads(e.get('CloudTrailEvent','{}'))</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s2">    if ct.get('errorCode'):</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="s2">        print(f\"{e['EventTime']} {e['EventName']}: {ct['errorCode']} - {ct.get('errorMessage','')}\")</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="s2">"</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># EVS publishes no host-state metric namespace; check host health with the EC2</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># status checks (Step 1) and the environment status checks:</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.checks[*].[type,result,impairedSince]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<p><strong>2. At the edge: BGP</strong></p>
+<p>On the active Edge node, signed in as <code>admin</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>get gateways
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vrf &lt;number of the Tier-0 service router&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get bgp neighbor summary
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get route bgp
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/logging-using-cloudtrail.html
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>and https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>(EVS event names are API actions such as CreateEnvironment, CreateEnvironmentHost,
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a> DeleteEnvironmentHost, ListEnvironments; check results are PASSED, FAILED or UNKNOWN)
+<p>The state has to be <code>Estab</code>. Sign out again. Don't change anything on the Edge nodes that EVS made.</p>
+<p><strong>3. In the VPC: flow logs</strong></p>
+<p>Turn them on for the subnet if they aren't. This costs a little and changes nothing in the traffic.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-flow-logs<span class="w"> </span>--filter<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>resource-id,Values<span class="o">=</span>&lt;vpc-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'FlowLogs[].[FlowLogId,FlowLogStatus,LogGroupName]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>In CloudWatch Logs Insights:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>filter dstAddr = "10.20.1.15" and action = "REJECT"
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>| stats count(*) by srcAddr, dstPort, interfaceId
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>| sort by count(*) desc
+</code></pre></div>
+<p><code>REJECT</code> in a VLAN subnet means the <strong>network ACL</strong>. Traffic inside NSX tunnels appears only as port 6081 between the hosts. The addresses of the VMs aren't visible there.</p>
+<p><strong>4. Transit gateway</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>search-transit-gateway-routes<span class="w"> </span>--transit-gateway-route-table-id<span class="w"> </span>&lt;table-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>route-search.longest-prefix-match,Values<span class="o">=</span>&lt;vm-ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Routes[].[DestinationCidrBlock,Type,State,TransitGatewayAttachments[0].ResourceId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>The result has to show the EVS VPC.</p>
+<h2 id="the-network-between-hosts">The network between hosts<a class="headerlink" href="#the-network-between-hosts" title="Permanent link">&para;</a></h2>
+<p>On an ESX host, with SSH turned on for this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk-of-vsan&gt;<span class="w"> </span>&lt;vsan-address-of-the-other-host&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>vmkping<span class="w"> </span>++netstack<span class="o">=</span>vxlan<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8472</span><span class="w"> </span>&lt;tep-address-of-the-other-host&gt;
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+</code></pre></div>
+<p>If the small packet works and the large one doesn't, it's the MTU. If <code>Sub-Cluster Member Count</code> is lower than the number of hosts, the vSAN network is split. Then <strong>don't change anything</strong>, and call support.</p>
+<h2 id="a-host-without-a-network">A host without a network<a class="headerlink" href="#a-host-without-a-network" title="Permanent link">&para;</a></h2>
+<p>The EC2 serial console is the only way to the screen of an EVS host.</p>
+<ol>
+<li>
+<p>The right for it is off by default in the account. Turn it on (this is a change):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>get-serial-console-access-status
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>enable-serial-console-access
+</code></pre></div>
+</li>
+<li>
+<p>In the EC2 console: choose the instance → Connect → EC2 serial console. <strong>Only</strong> connect. Don't use the menu "Instance state".</p>
+</li>
+<li>Press Enter. Sign in as <code>root</code>. The password is in Secrets Manager.</li>
+<li>
+<p>Read first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>-E<span class="w"> </span><span class="s1">'ena|amz'</span>
+</code></pre></div>
+</li>
+<li>
+<p>If the network driver is missing, the last update was probably made without the <a href="../../operations/install-upgrade/#the-evs-add-on">EVS add-on</a>. Replacing the host is usually faster than a repair.</p>
+</li>
+<li>Turn the serial console off again: <code>aws ec2 disable-serial-console-access</code>.</li>
+</ol>
+<h2 id="who-changed-something">Who changed something?<a class="headerlink" href="#who-changed-something" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>EventSource,AttributeValue<span class="o">=</span>evs.amazonaws.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-12-20T00:00:00Z<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[].[EventTime,EventName,Username]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>For routes and network ACLs, use <code>ec2.amazonaws.com</code> and look for <code>ReplaceRoute</code>, <code>DeleteRoute</code>, <code>CreateNetworkAclEntry</code> and <code>StopInstances</code>. In vCenter: Monitor → Events. In NSX: System → Audit Logs.</p>
+<h2 id="collect-logs">Collect logs<a class="headerlink" href="#collect-logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>System</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>jq: command not found</code> or Python JSON parsing errors</td>
-<td>Ensure <code>python3</code> is installed and the CloudTrail event JSON structure matches your AWS region's API version by testing with <code>aws cloudtrail lookup-events --max-items 1</code> first.</td>
+<td>ESX and vCenter</td>
+<td>vCenter → Actions → Export System Logs. Choose only the hosts you need</td>
+</tr>
+<tr>
+<td>NSX</td>
+<td>System → Support Bundle</td>
+</tr>
+<tr>
+<td>SDDC Manager 5.2.x</td>
+<td>On the appliance: <code>sudo /opt/vmware/sddc-support/sos --help</code> shows the options</td>
+</tr>
+<tr>
+<td>HCX</td>
+<td>Administration → Troubleshooting → Technical Support Logs</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-3-inspect-vpc-flow-logs-for-network-drops">Step 3 — Inspect VPC Flow Logs for network drops<a class="headerlink" href="#step-3-inspect-vpc-flow-logs-for-network-drops" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Query VPC Flow Logs via CloudWatch Logs Insights</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Go to: CloudWatch → Logs Insights → select evs-flow-logs log group</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Via CLI: start a query for REJECT entries in the last 5 minutes</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>aws<span class="w"> </span>logs<span class="w"> </span>start-query<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--log-group-name<span class="w"> </span>evs-flow-logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(($(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">300</span><span class="k">))</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--query-string<span class="w"> </span><span class="s1">'fields @timestamp, srcAddr, dstAddr, dstPort, action | filter action = "REJECT" | sort @timestamp desc | limit 50'</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Poll for query results</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>aws<span class="w"> </span>logs<span class="w"> </span>get-query-results<span class="w"> </span>--query-id<span class="w"> </span>&lt;query-id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s2">results = json.load(sys.stdin).get('results', [])</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s2">for row in results:</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="s2">    fields = {f['field']: f['value'] for f in row}</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="s2">    print(f\"{fields.get('@timestamp','')} {fields.get('srcAddr','')} -&gt; {fields.get('dstAddr','')}:{fields.get('dstPort','')} ACTION={fields.get('action','')}\")</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="s2">"</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c1"># REJECT entries show which flows are blocked by security group or NACL</span>
-</code></pre></div>
-<hr />
-<h2 id="step-4-check-vmware-platform-health">Step 4 — Check VMware platform health<a class="headerlink" href="#step-4-check-vmware-platform-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># vCenter service health (SSH to VCSA)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>root@&lt;vcenter-ip&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>vmon-cli<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>STARTED
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Expected: all services STARTED</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Problem: any service STOPPED</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Key vCenter log</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vpxd/vpxd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|exception"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># vSAN health via PowerCLI</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Connect-VIServer<span class="w"> </span>-Server<span class="w"> </span><span class="nv">$VCENTER</span><span class="w"> </span>-User<span class="w"> </span>administrator@vsphere.local<span class="w"> </span>-Password<span class="w"> </span><span class="nv">$PASS</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nv">$vsanHealth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VsanView<span class="w"> </span>-Id<span class="w"> </span><span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nv">$summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$vsanHealth</span>.QueryVsanClusterHealthSummary<span class="o">(</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="o">(</span>Get-Cluster<span class="o">)</span>.Id,<span class="w"> </span><span class="nv">$null</span>,<span class="w"> </span><span class="nv">$null</span>,<span class="w"> </span><span class="nv">$true</span>,<span class="w"> </span><span class="nv">$null</span>,<span class="w"> </span><span class="nv">$null</span>,<span class="w"> </span><span class="s2">"defaultView"</span><span class="o">)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nv">$summary</span>.OverallHealth
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="nv">$summary</span>.Groups<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.GroupHealth<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"green"</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>GroupName,<span class="w"> </span>GroupHealth
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># ESXi host connectivity</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>ConnectionState,<span class="w"> </span>PowerState<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.ConnectionState<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"Connected"</span><span class="o">}</span>
-</code></pre></div>
-<hr />
-<h2 id="step-5-check-nsx-t-health-in-evs">Step 5 — Check NSX-T health in EVS<a class="headerlink" href="#step-5-check-nsx-t-health-in-evs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># NSX-T Manager cluster health</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/cluster/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(f\"Cluster: {d['mgmt_cluster_status']['status']}\")"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># NSX-T transport node state (ESXi hosts)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/transport-nodes/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s2">import sys,json</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s2">for tn in json.load(sys.stdin).get('results',[]):</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="s2">    state = tn.get('state','?')</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="s2">    name  = tn.get('display_name','?')</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="s2">    if state != 'success':</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="s2">        print(f'PROBLEM: {name} state={state}')</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="s2">"</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># T0 BGP neighbor state (BGP peers are the VPC Route Server endpoints)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/policy/api/v1/infra/tier-0s/&lt;t0-id&gt;/locale-services/&lt;svc-id&gt;/bgp/neighbors/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="s2">import sys,json</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="s2">for n in json.load(sys.stdin).get('results',[]):</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="s2">    print(f\"{n['neighbor_address']}: {n['connection_state']}\")</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="s2">"</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="c1"># Expected: all peers ESTABLISHED</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Verify <code>$NSX_URL</code> is set correctly (e.g. <code>https://nsx-manager.local</code>) and the NSX-T API endpoint is reachable with <code>curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-6-collect-vsphere-nsx-t-and-sddc-manager-bundles">Step 6 — Collect vSphere, NSX-T, and SDDC Manager bundles<a class="headerlink" href="#step-6-collect-vsphere-nsx-t-and-sddc-manager-bundles" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vcenter-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># vCenter support bundle (SSH to VCSA)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ssh<span class="w"> </span>root@&lt;vcenter-ip&gt;
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>vc-support<span class="w"> </span>-l<span class="w">   </span><span class="c1"># saved in /storage/log</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Or: VAMI → https://&lt;vcenter&gt;:5480 → Actions → Create Support Bundle</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># NSX-T support bundle (REST API)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">TASK_ID</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/support-bundles?action=collect"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"log_age": 1440}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin)['id'])"</span><span class="k">)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Monitor NSX-T bundle progress</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/tasks/</span><span class="nv">$TASK_ID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(d['status'])"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># SDDC Manager logs (SSH to SDDC Manager)</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>ssh<span class="w"> </span>vcf@&lt;sddc-manager-ip&gt;
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vcf/lcm/lcm.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vcf/domainmanager/domainmanager.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># ESXi vm-support bundle (from each host)</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>ssh<span class="w"> </span>root@&lt;esxi-host-ip&gt;
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/tmp
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="c1"># Output: /tmp/esx-&lt;hostname&gt;-&lt;timestamp&gt;.tgz</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="c1"># HCX log bundle (if HCX-related issue)</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="c1"># HCX Manager UI → Support → Download Log Bundle</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-7-diagnose-hcx-and-collect-escalation-data">Step 7 — Diagnose HCX and collect escalation data<a class="headerlink" href="#step-7-diagnose-hcx-and-collect-escalation-data" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># HCX Interconnect tunnel status (from HCX Manager UI)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># HCX Manager → Interconnect → Service Mesh → verify tunnel state</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># HCX Manager SSH</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ssh<span class="w"> </span>admin@&lt;hcx-manager-ip&gt;
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>tail<span class="w"> </span>-100<span class="w"> </span>/opt/vmware/log/edge/edge-main.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|warn"</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># AWS-specific: account and environment IDs for the support case</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environments<span class="w"> </span>--query<span class="w"> </span><span class="s1">'environmentSummaries[*].[environmentName,environmentId,environmentState]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Provide in AWS support case:</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># - Account ID and Environment ID</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># - EVS host names and EC2 instance IDs from list-environment-hosts</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># - CloudTrail event IDs for failed API calls</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># - VPC ID, subnet IDs, and route table IDs</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c1"># - CloudWatch log group name for Flow Logs</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="c1"># Provide in VMware support case:</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="c1"># - vCenter support bundle + NSX-T support bundle</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c1"># - SDDC Manager log excerpts</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c1"># - VCF version (EVS vcfVersion) + vSphere and NSX-T versions</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c1"># - HCX log bundle (for HCX-related issues)</span>
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html">list-environments</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ValidationException</code> from ListEnvironments, or an empty/garbled table</td>
-<td>Check the <code>--state</code> filter values and the <code>--query</code> field names (<code>environmentName</code>, <code>environmentState</code>); use <code>aws evs list-environments --output table</code> without filtering if query fails.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Source</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>AWS EVS API</td>
-<td><code>aws cloudtrail lookup-events EventSource=evs.amazonaws.com</code></td>
-<td>errorCode on any EVS call</td>
-</tr>
-<tr>
-<td>VPC network</td>
-<td>VPC Flow Logs in CloudWatch Logs or S3</td>
-<td>REJECT entries for EVS subnets</td>
-</tr>
-<tr>
-<td>vCenter</td>
-<td><code>/var/log/vmware/vpxd/vpxd.log</code></td>
-<td>Task failures, auth errors</td>
-</tr>
-<tr>
-<td>NSX-T Manager</td>
-<td><code>/var/log/vmware/nsx-manager/manager.log</code></td>
-<td>Control plane errors</td>
-</tr>
-<tr>
-<td>SDDC Manager</td>
-<td><code>/var/log/vmware/vcf/lcm/lcm.log</code></td>
-<td>Lifecycle and upgrade errors</td>
-</tr>
-<tr>
-<td>ESXi host</td>
-<td><code>vmkernel.log</code>, <code>hostd.log</code></td>
-<td>NIC, storage, NSX VIB errors</td>
-</tr>
-<tr>
-<td>HCX Manager</td>
-<td><code>/opt/vmware/log/</code></td>
-<td>Migration and tunnel errors</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>Do it <strong>soon</strong>. The logs overwrite themselves, on a busy host within hours. They can have names, addresses and more in them, so send them only through the upload of the support case.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html">Troubleshoot hosts</a></li>
+<li><a href="https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-networking.html">Troubleshoot networking</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html">EC2 serial console</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Amazon EVS — Common Issues</a></li>
-<li><a href="../escalation/">Amazon EVS — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>aws evs list-environment-hosts</code> shows all hosts in <code>CREATED</code> hostState</li>
-<li><code>aws ec2 describe-instance-status</code> shows no hosts with SystemStatus or InstanceStatus failures</li>
-<li><code>GET /api/v1/cluster/status</code> shows NSX-T cluster STABLE with BGP peers ESTABLISHED</li>
-<li>VPC Flow Logs query shows no new REJECT entries for the affected source/destination pair</li>
-<li>VM connectivity test succeeds: ping from affected VM to target IP returns 0% loss</li>
-<li><code>vc-support -l</code> completes without errors — no new Error events in vpxd.log</li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -9016,7 +8772,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 18:20:39 UTC"><span class="timeago" datetime="2026-12-22T18:20:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 18:20:39 UTC">2026-12-22</span>
   </span>
 
     
@@ -9053,7 +8809,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Amazon EVS — Common Issues</span>
+      <span class="kb-topnav__title">Amazon EVS: Common Issues</span>
     </a>
     
 
@@ -9064,7 +8820,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Amazon EVS — Escalation</span>
+      <span class="kb-topnav__title">Amazon EVS: Escalation</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9073,7 +8829,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS — Common Issues">
+    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: Amazon EVS: Common Issues">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9083,7 +8839,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
     </a>
 
     
-    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: Amazon EVS — Escalation">
+    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: Amazon EVS: Escalation">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9111,7 +8867,7 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS — Common Issues">
+          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Amazon EVS: Common Issues">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9121,20 +8877,20 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
                 Previous
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Common Issues
+                Amazon EVS: Common Issues
               </div>
             </div>
           </a>
         
         
           
-          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS — Escalation">
+          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: Amazon EVS: Escalation">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Amazon EVS — Escalation
+                Amazon EVS: Escalation
               </div>
             </div>
             <div class="md-footer__button md-icon">
