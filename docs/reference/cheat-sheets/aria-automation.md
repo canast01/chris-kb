@@ -26,34 +26,6 @@ vra-cli get cloud-account                      # cloud accounts (vCenter, AWS, e
 vra-cli get project                            # projects and members
 ```
 
-
-```text title="Expected output"
-Successfully authenticated to vra.lab.local
-Deployment ID: deploy-a4f2c8e9-1b3d-4e7f-9c2a-5d6e7f8g9h0i | Name: webapp-prod | Status: ACTIVE | Owner: configadmin
-Deployment ID: deploy-b5g3d9f0-2c4e-5f8g-0d3b-6e7f8g9h0i1j | Name: database-cluster | Status: ACTIVE | Owner: sysadmin
-Deployment ID: deploy-c6h4e0g1-3d5f-6g9h-1e4c-7f8g9h0i1j2k | Name: cache-layer | Status: PROVISIONING | Owner: configadmin
-...
-Deployment: myapp | Status: ACTIVE | Created: 2024-01-15T09:32:15Z | Last Modified: 2024-01-18T14:22:08Z | Resources: 12
-Catalog Item: CentOS-8-Template | Type: Machine | Status: PUBLISHED | Project: IT-Operations
-Catalog Item: Windows-Server-2022 | Type: Machine | Status: PUBLISHED | Project: IT-Operations
-Catalog Item: Ubuntu-22.04-LTS | Type: Machine | Status: PUBLISHED | Project: IT-Operations
-...
-Cloud Account: vCenter-Primary | Type: vSphere | Region: us-west-1 | Status: CONNECTED
-Cloud Account: AWS-Production | Type: AWS | Region: us-east-1 | Status: CONNECTED
-Cloud Account: Azure-Dev | Type: Azure | Region: eastus | Status: DISCONNECTED
-...
-Project: IT-Operations | Members: 8 | Owner: configadmin | Status: ACTIVE
-Project: Development | Members: 5 | Owner: devlead | Status: ACTIVE
-Project: Finance-Systems | Members: 3 | Owner: financeadmin | Status: ACTIVE
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to vra.lab.local:443 - connection refused` | Verify the vRA server hostname/IP is correct and the service is running with `systemctl status vra-server`. |
-    | `Error: Authentication failed - Invalid credentials` | Confirm the username and password are correct; check if the account is locked or expired in vRA's identity provider. |
-    | `Error: No deployments found - insufficient permissions` | Ensure the configadmin user has the appropriate project membership or global admin role assigned in vRA. |
 ## REST API
 
 

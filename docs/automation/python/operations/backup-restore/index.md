@@ -17,23 +17,6 @@ git tag -a v1.4.2 -m "Pre-maintenance snapshot $(date -I)"
 git push origin v1.4.2
 ```
 
-
-```text title="Expected output"
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-
-Total 0 (delta 0), reused 0 (delta 0), pack-reused 0
-To github.com:ops-team/backup-restore.git
- * [new tag]         v1.4.2 -> v1.4.2
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: No names found, cannot describe anything.` | Ensure you have at least one commit in the repository before creating tags. |
-    | `fatal: 'origin' does not appear to be a 'git' repository` | Verify the remote is configured with `git remote -v` and add it with `git remote add origin <url>` if missing. |
 ```bash
 # Download all packages for offline use
 pip download -r requirements.txt -d /opt/pip-cache/
@@ -46,12 +29,6 @@ pip install --no-index --find-links /opt/pip-cache/ -r requirements.txt
 Output depends on the requirements file and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_download/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement <package> (from -r requirements.txt (line X))` | Verify the package name and version in requirements.txt match PyPI, or add `--pre` flag if pre-release versions are needed. |
-    | `ERROR: Could not install packages due to missing dependencies` | Run `pip download` with `--no-deps` flag removed to ensure all transitive dependencies are cached, or manually add missing packages to requirements.txt. |
-    | `error: Microsoft Visual C++ 14.0 or greater is required` | On Windows systems, install the Microsoft C++ Build Tools or use pre-built wheels by upgrading pip and setuptools before running the download command. |
 ```bash
 # Write a secret
 vault kv put secret/automation/widget-api \
@@ -167,12 +144,6 @@ python -m widget_automation --check        # Application health check
 Output depends on the repository and host (on success `pip check` prints `No broken requirements found.`); see https://github.com/pyenv/pyenv#readme and https://pip.pypa.io/en/stable/cli/pip_check/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pip install -r requirements.txt: ERROR: Could not find a version that satisfies the requirement` | Update requirements.txt to compatible versions or run `pip install --upgrade pip setuptools wheel` before installing. |
-    | `./scripts/restore-secrets.sh: Permission denied` | Run `chmod +x ./scripts/restore-secrets.sh` to make the script executable. |
-    | `sudo systemctl enable --now widget-sync.timer: Unit widget-sync.timer not found.` | Verify the systemd timer file exists at `deploy/systemd/widget-sync.timer` and was copied to `/etc/systemd/system/` before enabling. |
 ```bash
 # 1. Identify what ran and what failed
 journalctl -u widget-sync.service --since "1 hour ago"

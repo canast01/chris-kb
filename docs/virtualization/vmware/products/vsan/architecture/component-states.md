@@ -50,6 +50,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
     |---|---|
     | `grep: (standard input): No such file or directory` | Verify the ESXi host is vSAN-enabled with `esxcli vsan cluster get`; restart any stopped vSAN daemon per [Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410). |
     | `Error: Unknown command or namespace vsan debug` | Ensure you are running the command on a vSAN cluster member; this command is not available on non-vSAN hosts. |
+
 **Risk during ABSENT:** The object is running with reduced redundancy but is fully accessible. One more failure of a different component means data loss (for FTT=1 objects). For FTT=2, one absent + one degraded still leaves the object accessible.
 
 ---
@@ -79,29 +80,11 @@ esxcli vsan debug resync summary get
 esxcli vsan storage list | grep -E "Used Capacity|Free Capacity"
 ```
 
-
-```text title="Expected output"
-Object UUID                          Health State      Policy
-52a4c8f1-7d2e-4a9c-b1e3-9f2c6d8a1b3c Degraded         raid1
-7c9e3f2a-1b4d-8c6e-9a2f-5d3c1e8b4a7f Degraded         raid5
-a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6 Degraded         raid1
-
-Resync Queue Summary:
-  Total objects to resync: 3
-  Objects currently resyncing: 1
-  Estimated time remaining: 45 minutes
-  Resync rate: 125 MB/s
-
-Used Capacity: 2.8 TB
-Free Capacity: 1.2 TB
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `grep: (standard input): No such file or directory` | Ensure vSAN is enabled on the cluster and the ESXi host is part of a vSAN cluster; run `esxcli vsan cluster get` to verify. |
-    | `Error: Unknown command or namespace` | Update ESXi to a supported version that includes the vsan debug command set, or verify vSAN license is active. |
     | `Resync Queue Summary: (empty)` | This is normal if no objects are degraded; check actual object health with `esxcli vsan debug object list` to confirm cluster state. |
+
 **Risk during DEGRADED:** The object has zero redundancy for FTT=1. Any further failure of the remaining component causes data loss and the object becomes INACCESSIBLE. Treat all DEGRADED objects as P1 until rebuild completes.
 
 ---
@@ -127,15 +110,6 @@ esxcli vsan debug resync list | grep -i stale
 watch -n 30 "esxcli vsan debug resync summary get"
 ```
 
-
-```text title="Expected output"
-STALE components appear in resync list
-Object UUID: 52e4f1a8-7c3a-4d92-b1e2-9f8c6d2a1b4e, Component UUID: a3b2c1d0-e5f4-4a3b-9c8d-7e6f5a4b3c2d, Status: STALE
-Object UUID: 7f6e5d4c-3b2a-1a0f-9e8d-7c6b5a4f3e2d, Component UUID: b4c3d2e1-f6a5-5b4c-0d9e-8f7a6b5c4d3e, Status: STALE
-Object UUID: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d, Component UUID: c5d4e3f2-a7b6-6c5d-1e0f-9a8b7c6d5e4f, Status: STALE
-
-Every 30.0s: esxcli vsan debug resync summary get
-```
 **Risk during STALE:** The object remains accessible — reads go to the up-to-date copies while the STALE component syncs. Protection is temporarily reduced (similar to DEGRADED) but recovery is faster because data already exists on the disk.
 
 ---
@@ -162,29 +136,6 @@ esxcli vsan debug resync summary get
 esxcli vsan debug resync list
 ```
 
-
-```text title="Expected output"
-Active Resyncing Components: 12
-Bytes Remaining: 847.3 GB
-Estimated Time Remaining: 2h 14m
-Resync Rate: 104.5 MB/s
-Objects Being Resynced: 8
-Cluster UUID: 52d4a8f0-7c2a-4d91-b3e2-1a9c8f7e6d5b
-
-Object UUID                              Object Name          Bytes Remaining  Progress
-52d4a8f0-7c2a-4d91-b3e2-1a9c8f7e6d5b    vm-prod-01.vmdk      156.2 GB         45%
-7f3e1b9c-8d2a-4f91-c3e2-2b0d9g8f7e6c    vm-prod-02.vmdk      203.5 GB         32%
-8g4f2c0d-9e3b-5g02-d4f3-3c1e0h9g8f7d    vm-backup-01.vmdk    187.8 GB         28%
-9h5g3d1e-0f4c-6h13-e5g4-4d2f1i0h9g8e    vm-test-01.vmdk      124.6 GB         61%
-0i6h4e2f-1g5d-7i24-f6h5-5e3g2j1i0h9f    vm-dev-01.vmdk       175.2 GB         38%
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vsan cluster is not healthy` | Verify all hosts are online and network connectivity is stable with `esxcli vsan cluster get`. |
-    | `Permission denied` | Run the command with root privileges or ensure your vSphere user has the required VSAN administrator role. |
 **Throttle rebuild during business hours:**
 
 ```bash
@@ -204,7 +155,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
     | Error | Fix |
     |---|---|
     | `Error: Unknown command or namespace vsan resync` | Verify vSAN is licensed and enabled on the cluster; this command requires vSAN to be active on the host. |
-    | `Error: The object or item could not be found` | Ensure the ESXi host is part of a vSAN cluster; standalone hosts do not support vSAN resync throttling commands. |
+
 **Risk during REBUILDING:** Same as DEGRADED — the object still has only one copy until the rebuild completes. Do not perform any maintenance on other hosts during a rebuild unless it is unavoidable.
 
 ---
@@ -275,18 +226,6 @@ esxcli vsan cluster get | grep -i repair
 # Cluster → Configure → vSAN → Advanced Options → clomRepairDelay
 ```
 
-
-```text title="Expected output"
-Repair Delay (seconds): 60
-Repair Timer: enabled
-Automatic Repair: true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace vsan` | Ensure vSAN is licensed and enabled on the cluster, and run the command on an ESXi host that is part of the vSAN cluster. |
-    | `Error: Could not connect to the vSAN cluster` | Verify the host has network connectivity to other cluster members and that vSAN clustering is properly initialized with `esxcli vsan cluster list`. |
 ---
 
 ## When Objects Become INACCESSIBLE
@@ -317,9 +256,4 @@ esxcli vsan debug object list -u <object-uuid>
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): No such file or directory` | Verify the VSAN cluster is healthy and the ESXi host has VSAN enabled by running `esxcli vsan cluster get`. |
-    | `Unknown command or namespace` | Ensure you are running this command on a VSAN-enabled ESXi host with VSAN service running; check with `esxcli vsan cluster get`. |
 Escalate immediately to VMware GSS for any inaccessible object state — see Troubleshooting → Escalation.

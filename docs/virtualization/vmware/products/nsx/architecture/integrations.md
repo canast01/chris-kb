@@ -66,33 +66,12 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/default/bgp/neighbors/tor-switch-01"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "BgpNeighborConfig",
-  "id": "tor-switch-01",
-  "display_name": "ToR-Switch-01",
-  "neighbor_address": "10.0.0.1",
-  "remote_as_num": "65000",
-  "source_addresses": [
-    "10.0.0.254"
-  ],
-  "bfd_config": {
-    "enabled": false
-  },
-  "_create_time": 1699564823456,
-  "_last_modified_time": 1699564823456,
-  "_system_owned": false,
-  "path": "/infra/tier-0s/T0-PROD-01/locale-services/default/bgp/neighbors/tor-switch-01"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Verify NSX manager credentials and ensure the admin user has API access permissions. |
     | `{"error_code":404,"error_message":"The Tier-0 gateway <t0-id> was not found"}` | Confirm the Tier-0 gateway ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s` to list available gateways. |
+
 Verify BGP state from Edge CLI:
 
 ```bash
@@ -105,34 +84,11 @@ get bgp neighbor 10.0.0.1 routes
 get bgp neighbor 10.0.0.1 advertised-routes
 ```
 
-
-```text title="Expected output"
-edge-node-01> vrf 0
-edge-node-01(vrf-0)> get bgp neighbor summary
-Peer            V    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down State|PfxRcd
-10.0.0.1        4 65001    1247    1253        0    0    0 00:18:32 Established
-10.0.0.2        4 65002     892     901        0    0    0 00:12:15 Established
-10.0.0.3        4 65003    2104    2108        0    0    0 01:34:22 Established
-10.0.0.4        4 65001    1156    1162        0    0    0 00:09:47 Established
-
-edge-node-01(vrf-0)> get bgp neighbor 10.0.0.1 routes
-Status  Network            NextHop      Metric LocPrf Weight Path
-*>      172.16.0.0/16      10.0.0.1          0    100      0 65001
-*>      172.17.0.0/16      10.0.0.1          0    100      0 65001
-*>      192.168.1.0/24     10.0.0.1          0    100      0 65001
-
-edge-node-01(vrf-0)> get bgp neighbor 10.0.0.1 advertised-routes
-Status  Network            NextHop      Metric LocPrf Weight Path
-*>      10.10.0.0/16       0.0.0.0            0    100  32768
-*>      10.20.0.0/16       0.0.0.0            0    100  32768
-*>      10.30.0.0/24       0.0.0.0            0    100  32768
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `% Unknown command` | Verify the correct vrf ID with `get logical-routers` and ensure you are using the exact command syntax for your NSX-T version. |
-    | `Peer 10.0.0.1 not found` | Confirm the BGP neighbor IP is configured and the peer relationship is established by checking `get bgp neighbor summary` first. |
+
 ---
 
 ## Active Directory / LDAP Integration
@@ -184,8 +140,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify the admin username and password are correct and the user has API access permissions in NSX Manager. |
-    | `{"error_code": 400, "error_message": "LDAP search failed: Invalid search query"}` | Ensure the search_query parameter matches your LDAP directory schema (e.g., use `sAMAccountName=nsxadmin` for Active Directory or `uid=nsxadmin` for OpenLDAP). |
+
 ### Assign Roles to AD Groups
 
 **System → Users and Roles → Role Assignments → Add**
@@ -233,36 +188,6 @@ esxcli network ip interface list | grep vmk
 esxcli network ip interface ipv4 get
 ```
 
-
-```text title="Expected output"
-Name                           Num Ports  Used Ports  Configured Ports  MTU     CDP Status
-vds-prod-01                    256        48          256               1500    Listen
-vds-mgmt-01                    128        12          128               1500    Listen
-
-Name                           Num Ports  Used Ports  Configured Ports  MTU     CDP Status
-vds-prod-01                    256        48          256               1500    Listen
-Uplinks: vmnic0, vmnic1, vmnic2, vmnic3
-vds-mgmt-01                    128        12          128               1500    Listen
-Uplinks: vmnic4, vmnic5
-
-vmk0                           true       true        true              1500    DHCP
-vmk1                           true       true        true              1500    DHCP
-vmk2                           true       true        true              1500    DHCP
-vmk3                           true       true        true              1500    DHCP
-
-Interface  IPv4 Address      Netmask         Broadcast       Address Type
-vmk0       192.168.1.45      255.255.255.0   192.168.1.255   DHCP
-vmk1       10.100.50.12      255.255.255.0   10.100.50.255   DHCP
-vmk2       172.16.10.88      255.255.255.0   172.16.10.255   DHCP
-vmk3       10.200.1.5        255.255.255.0   10.200.1.255    DHCP
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace vswitch.dvs.vmware` | Verify the ESXi version supports DVS commands; older versions may require `esxcli network vswitch standard list` instead. |
-    | `Error: Unable to find a matching vmkernel adapter` | Ensure the TEP vmkernel interface is created and bound to the correct vDS before running the grep filter. |
-    | `Error: No IPv4 configuration found for interface vmkX` | Confirm the vmkernel adapter is properly configured with a static IP or DHCP is enabled on the management network. |
 ---
 
 ## Log Forwarding to SIEM
@@ -289,7 +214,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | Error | Fix |
     |---|---|
     | Duplicate logging server entry | Check existing entries with `get logging-servers` and remove the old entry (same host, port, proto and level) before re-adding. |
-    | `Error: Connection refused to 10.0.0.100:6514` | Verify the syslog server is running and listening on the specified port, and that network connectivity exists from NSX Manager/Edge to the syslog server. |
+
 Key log sources to forward:
 
 | Source | Path / Method | Content |

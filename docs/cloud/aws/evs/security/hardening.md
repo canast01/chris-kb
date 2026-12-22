@@ -51,19 +51,11 @@ for TIER in web app db; do
 done
 ```
 
-
-```text title="Expected output"
-Created: 9f8c4e2a-1b3d-47e9-8f2c-5a9d1e6b3c2f
-Created: 7d2f5a8c-3e1b-49f6-9c4a-2b8e5f1d7a3c
-Created: 4a6f2c9e-5b3d-41e8-7f1a-8c2e9b5d3f6a
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is correct and NSX API is responding; check credentials with `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20`. |
-    | `error: 'NoneType' object is not subscriptable` | Ensure the API response contains an `id` field; the security group creation may have failed due to invalid tag scope/tag values or duplicate display names. |
 
 !!! danger "Firewall allow and block commands removed"
     One block sent a request to add allow rules, then another to **block all other traffic**. The allow rules still had placeholder group IDs, but Bash could send them anyway. **If NSX rejected those rules but accepted the block rule, traffic could have been cut off.** The block rule had no source, destination or test area, so it could have affected more than one app. We worked this out from the commands and didn't test it. The block also put a password in commands and skipped certificate checks. **If someone used it, contact the network and security teams, app owners and Broadcom support straight away.** If people or services have lost access, **treat it as an emergency**. Say what was run and when. Keep any working admin session open, and use only approved emergency access. Don't run another command, guess a rule's name or ID, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. **If protection may have been removed or someone may have got in without permission, let the security team lead.** Don't share or suddenly replace any exposed passwords. Keep the logs. This is general safety guidance. It wasn't checked against a Broadcom guide.
@@ -130,7 +122,6 @@ create-flow-logs output varies — see https://docs.aws.amazon.com/cli/latest/re
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidNetworkAclID.NotFound) when calling the CreateNetworkAclEntry operation` | Find the ACL associated with the VLAN subnets with `aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<vlan-subnet-id>`. |
-    | `An error occurred (InvalidParameterValue) when calling the CreateFlowLogs operation: Invalid S3 bucket ARN format` | Use the correct S3 bucket ARN format `arn:aws:s3:::bucket-name` and ensure the bucket exists and has proper IAM permissions for VPC Flow Logs. |
 
 Note: EVS requires a NAT gateway (and so an internet gateway in a public subnet) for outbound internet access; restrict egress with network ACLs or AWS Network Firewall behind a Gateway Load Balancer rather than by removing the internet gateway.
 
@@ -257,41 +248,11 @@ curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/node/services/syslog/exporters" | python3 -m json.tool
 ```
 
-
-```text title="Expected output"
-{
-  "exporter_name": "central-syslog",
-  "server": "syslog.internal.example.com",
-  "port": 514,
-  "protocol": "UDP",
-  "level": "INFO",
-  "resource_type": "SyslogExporter",
-  "_self": {
-    "href": "/api/v1/node/services/syslog/exporters/central-syslog",
-    "action": "POST"
-  }
-}
-{
-  "result_count": 1,
-  "results": [
-    {
-      "exporter_name": "central-syslog",
-      "server": "syslog.internal.example.com",
-      "port": 514,
-      "protocol": "UDP",
-      "level": "INFO",
-      "resource_type": "SyslogExporter"
-    }
-  ]
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 400, "error_message": "Invalid server address"}` | Verify that `syslog.internal.example.com` is resolvable from the NSX-T manager node and update the server hostname if DNS is misconfigured. |
-    | `curl: (7) Failed to connect to $NSX_URL port 443: Connection refused` | Ensure the `$NSX_URL` environment variable is set correctly (e.g., `https://nsx-manager.example.com:443`) and the NSX-T API is accessible. |
+
 ```bash
 # Set up CloudWatch Logs subscription for EVS-related CloudTrail events
 # Create CloudWatch Logs metric filter for EVS destructive actions
@@ -311,17 +272,6 @@ aws cloudwatch put-metric-alarm \
   --alarm-actions arn:aws:sns:us-east-1:123456789012:security-alerts
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the PutMetricFilter operation: The specified log group does not exist.` | Create the CloudTrail log group first with `aws logs create-log-group --log-group-name CloudTrail`. |
-    | `An error occurred (InvalidParameterValue) when calling the PutMetricAlarm operation: Invalid SNS topic ARN` | Verify the SNS topic exists in us-east-1 and replace the ARN with a valid topic ARN from your account. |
 ## CIS VCF Hardening Checklist
 
 | Control | Action |

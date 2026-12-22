@@ -133,35 +133,6 @@ snmpconfig --show snmpv3
 sudo systemctl restart sannav-event-engine
 ```
 
-
-```text title="Expected output"
-udp    UNCONN 0      0      0.0.0.0:162    0.0.0.0:*    users:(("snmptrapd",pid=2847,fd=9))
-udp6   UNCONN 0      0      [::]:162       [::]:*       users:(("snmptrapd",pid=2847,fd=10))
-
-tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
-listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
-14:32:15.487291 IP 192.168.1.45.54821 > 10.50.20.18.162: SNMP, length 156
-14:32:18.521847 IP 192.168.1.45.54822 > 10.50.20.18.162: SNMP, length 156
-14:32:21.634012 IP 192.168.1.45.54823 > 10.50.20.18.162: SNMP, length 156
-14:32:24.712556 IP 192.168.1.45.54824 > 10.50.20.18.162: SNMP, length 156
-14:32:27.889234 IP 192.168.1.45.54825 > 10.50.20.18.162: SNMP, length 156
-20 packets captured
-20 packets received by filter
-0 packets dropped by kernel
-
-snmpv3 trap recipients:
-  192.168.1.200 (SANnav-Primary)
-  192.168.1.201 (SANnav-Secondary)
-
-sannav-event-engine.service restarted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ss: command not found` | Install net-tools or use `netstat -tulnp | grep 162` instead on older systems. |
-    | `tcpdump: Permission denied` | Run the tcpdump command with `sudo` or ensure the user is in the pcap group. |
-    | `Unit sannav-event-engine.service not found` | Verify the service name with `sudo systemctl list-units | grep sannav` and use the correct service name. |
 ---
 
 ## Step 5 — Check SANnav host system performance
@@ -187,40 +158,6 @@ ip -s link show eth0
 curl -sS -o /dev/null -w "%{http_code} %{time_total}s\n" https://<sannav-ip>/
 ```
 
-
-```text title="Expected output"
-USER       PID %CPU %MEM    VSZ   RSS TTY STAT START   TIME COMMAND
-root      2847 18.3  12.5 2847392 412016 ?  Sl   09:22  45:23 /usr/java/default/bin/java -server -Xmx2048m -Xms1024m -Dcom.brocade.sannav.home=/opt/brocade/sannav
-postgres  1923 8.7   9.2 1256480 301504 ?  Sl   09:15  22:11 /usr/pgsql-12/bin/postgres -D /var/lib/pgsql/12/data
-root      2891 3.2   4.1  856320 134208 ?  Sl   09:23   8:45 /opt/brocade/sannav/bin/collector
-root      1847 1.1   2.3  512000  75392 ?  Ss   09:10   2:33 /usr/sbin/sshd -D
-root      2945 0.8   1.9  384000  62144 ?  Sl   09:25   1:52 /opt/brocade/sannav/bin/alertmanager
-
-              total        used        free      shared  buff/cache   available
-Mem:           15Gi       8.2Gi       2.1Gi       512Mi       4.7Gi       6.1Gi
-Swap:          4.0Gi       1.2Gi       2.8Gi
-
-Linux 5.10.0-8-amd64 (sannav-prod-01) 	01/15/2025 	_x86_64_	(8 CPU)
-
-avg-cpu:  %user   %nice %system %iowait  %steal   %idle
-          42.15    0.00   18.33    8.42    0.00   31.10
-
-Device            r/s     w/s     rMB/s     wMB/s   %util rrqm/s wrqm/s r_await w_await svctm
-sda              145.2   287.5    18.4      22.1   68.3   12.1   45.3   4.2     6.8    1.9
-sdb               8.3    12.1     0.6       0.9   12.1    1.2    3.4   3.1     4.2    0.8
-
-RX: bytes  packets  errors  dropped missed  mcast
-    8847392 12453    0       0       0       0
-TX: bytes  packets  errors  dropped carrier collsns
-    5234891 9821     0       0       0       0
-
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   284  100   284    0     284   1847    1847 --:--:-- --:--:-- --:--:-- --:--:--
-{"sessionID":"a7f2c8e9-1b4d-4a2f-9e3c-5d8f2a1b9c4e","userName":"admin"}
-
-real
-```
 ---
 
 ## Step 6 — Collect support bundle for Broadcom TAC
@@ -250,11 +187,6 @@ supportsave
 Output varies. See: https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey)` | Verify SSH key is configured for the admin user on the SANnav VM, or use password authentication with `scp -o PubkeyAuthentication=no`. |
-    | `supportsave: command not found` | SSH directly to the Brocade switch (not the SANnav VM) and run supportsave with admin or root privileges. |
 ---
 
 ## Log locations

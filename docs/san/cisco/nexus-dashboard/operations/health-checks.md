@@ -77,17 +77,9 @@ print(f'Expires in {(exp - datetime.utcnow()).days} days ({exp.date()})')
 # Alert if < 60 days remaining
 ```
 
-```text title="Expected output"
-notBefore=Aug 15 09:22:14 2023 GMT
-notAfter=Aug 14 09:22:14 2025 GMT
-Expires in 47 days (2025-08-14)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `unable to get local issuer certificate` | Add the Nexus Dashboard root CA certificate to your system's trusted store or use `openssl s_client -connect nd-dc1.corp.example.com:443 -CAfile /path/to/ca-bundle.crt` to bypass validation. |
-    | `Name or service not known` | Verify DNS resolution with `nslookup nd-dc1.corp.example.com` and ensure the hostname matches your ND deployment's FQDN. |
     | `Connection refused` | Confirm the Nexus Dashboard UI is running and accessible on port 443 with `nc -zv nd-dc1.corp.example.com 443` before checking the certificate. |
 
 Log in to a node as `rescue-user`, then run:

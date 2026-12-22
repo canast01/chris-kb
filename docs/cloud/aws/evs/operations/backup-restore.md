@@ -74,21 +74,12 @@ for b in d.get('elements', []):
 "
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:42:31.000Z 5.1.2 backup-sddc-prod-20240115-094231.tar.gz
-2024-01-14T22:18:47.000Z 5.1.2 backup-sddc-prod-20240114-221847.tar.gz
-2024-01-13T14:05:12.000Z 5.1.1 backup-sddc-prod-20240113-140512.tar.gz
-2024-01-12T03:33:55.000Z 5.1.1 backup-sddc-prod-20240112-033355.tar.gz
-2024-01-11T18:47:22.000Z 5.0.3 backup-sddc-prod-20240111-184722.tar.gz
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (401) Unauthorized` | Ensure `${TOKEN}` is set and valid by running `echo $TOKEN` and regenerating the API token if expired. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint returns valid JSON by testing `curl -s --cacert "$CA" -H "Authorization: Bearer ${TOKEN}" "${SDDC_URL}/v1/backups"` directly without piping to Python. |
+
 **SFTP target options for EVS:**
 
 - AWS Transfer Family SFTP with S3 backend: recommended for EVS environments; SFTP endpoint backed by S3; requires IAM user with SSH key pair
@@ -169,17 +160,11 @@ curl -s --cacert "$CA" -X POST -u "admin:${NSX_PASS}" \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('backup_id',''))"
 ```
 
-
-```text title="Expected output"
-backup-20240315-143827-a7f9c2e1-9d4a-4b2c-8f3a-6e1d2c9b5a4f
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (6) Could not resolve host` | Verify the NSX_URL environment variable is set correctly and the NSX Manager hostname is resolvable. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `KeyError: 'backup_id'` | Confirm the NSX Manager API response includes a `backup_id` field; check NSX version compatibility and that the backup request was accepted (HTTP 200/202). |
+
 **List NSX-T backups:**
 
 ```bash
@@ -194,22 +179,11 @@ for b in d.get('results', []):
 "
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:42:33.521Z backup-20240115-094233 SUCCEEDED
-2024-01-14T14:18:47.892Z backup-20240114-141847 SUCCEEDED
-2024-01-13T09:15:12.445Z backup-20240113-091512 SUCCEEDED
-2024-01-12T22:33:05.178Z backup-20240112-223305 FAILED
-2024-01-11T09:42:18.634Z backup-20240111-094218 SUCCEEDED
-2024-01-10T14:27:51.209Z backup-20240110-142751 SUCCEEDED
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to host:port: Connection refused` | Verify NSX_URL environment variable is set correctly and the NSX manager is reachable on the network. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm NSX_PASS credentials are correct; an authentication failure returns HTML error instead of JSON. |
+
 NSX-T backup includes all policies, segments, firewall rules, and gateway configuration. It does not include fabric-level state (transport nodes are re-associated after restore). After NSX-T restore, you must re-push host transport node configuration.
 
 ## VM Workload Backup

@@ -71,22 +71,6 @@ ETCDCTL_API=3 etcdctl \
 # Expected: one LEADER, two followers for a 3-node cluster
 ```
 
-```text title="Expected output"
-https://127.0.0.1:2379 is healthy: successfully committed proposal: took = 12.456ms
-
-+------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
-|       ENDPOINT         |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
-+------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
-| https://127.0.0.1:2379 | 8e4a7c2d9f1b5a3e |   3.5.9 | 45 MB   | true      | false      |    18     |   2847391  |      2847391       |        |
-+------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: context deadline exceeded` | Increase the timeout with `--command-timeout=10s` or verify etcd service is running with `systemctl status etcd`. |
-    | `Error: x509: certificate signed by unknown authority` | Verify certificate paths are correct and CA certificate matches the etcd server's signing CA with `openssl verify -CAfile /etc/kubernetes/pki/etcd/ca.crt /etc/kubernetes/pki/etcd/server.crt`. |
-
 From another computer on the management network, check that the port is open:
 
 ```bash

@@ -76,6 +76,7 @@ start_transfer group=<cg_name> copy=<copy_name>
     |---|---|
     | `Permission denied` | Log in to the CLI as `admin` or your own CLI user. The `boxmgmt` user opens the Installation Manager menu, not the CLI. |
     | No images listed for the copy | Check the copy's protection window and that the group has finished its first initialization. |
+
 ---
 
 ## RPAPI REST
@@ -97,16 +98,11 @@ printf 'user = "admin:%s"\ncacert = "%s"\n' "$PW" "$CA" > "$CFG"; unset PW
 AUTH="-K $CFG"   # the commands below use curl -s $AUTH
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to recoverpoint.example.com port 443: Connection refused` | Verify the RecoverPoint appliance is running and accessible at the specified hostname/IP, and confirm port 443 is not blocked by firewall rules. |
+
 ### Cluster Information
 
 ```bash
@@ -123,41 +119,6 @@ name={cluster.get('name','?')}\")
 "
 ```
 
-
-```text title="Expected output"
-{
-  "clustersDetails": [
-    {
-      "clusterUID": {
-        "id": "5e8c3a2b-1f4d-47e9-9c2a-7d6e4f1b8a3c"
-      },
-      "name": "prod-rp-cluster-01",
-      "ipAddress": "192.168.10.45",
-      "siteID": "site-us-east-1",
-      "clusterState": "HEALTHY",
-      "buildNumber": "5.2.1.1234"
-    },
-    {
-      "clusterUID": {
-        "id": "a1b2c3d4-e5f6-47g8-9h0i-j1k2l3m4n5o6"
-      },
-      "name": "dr-rp-cluster-02",
-      "ipAddress": "10.50.20.88",
-      "siteID": "site-us-west-2",
-      "clusterState": "HEALTHY",
-      "buildNumber": "5.2.1.1234"
-    }
-  ]
-}
-Cluster: 5e8c3a2b-1f4d-47e9-9c2a-7d6e4f1b8a3c  name=prod-rp-cluster-01
-Cluster: a1b2c3d4-e5f6-47g8-9h0i-j1k2l3m4n5o6  name=dr-rp-cluster-02
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to 192.168.10.45 port 443: Connection refused` | Verify the RecoverPoint appliance is reachable and the REST API service is running; check firewall rules and network connectivity to the management IP. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm the `$AUTH` variable is set correctly with valid credentials and the `$RP` endpoint URL is accurate. |
 ### Consistency Groups
 
 ```bash
@@ -180,78 +141,11 @@ CG_UID="1"
 curl -s $AUTH "$RP/group/${CG_UID}/all_details" | python3 -m json.tool
 ```
 
-
-```text title="Expected output"
-{
-  "innerSet": [
-    {
-      "name": "prod-db-cg-01",
-      "uid": "1",
-      "enabled": true,
-      "groupCopies": {
-        "innerSet": [
-          {
-            "name": "prod-primary",
-            "copyUID": "1",
-            "replicationState": "ACTIVE"
-          },
-          {
-            "name": "prod-secondary-dr",
-            "copyUID": "2",
-            "replicationState": "ACTIVE"
-          }
-        ]
-      }
-    },
-    {
-      "name": "app-tier-cg-02",
-      "uid": "2",
-      "enabled": false,
-      "groupCopies": {
-        "innerSet": [
-          {
-            "name": "app-copy-local",
-            "copyUID": "1",
-            "replicationState": "PAUSED"
-          }
-        ]
-      }
-    }
-  ]
-}
-CG=prod-db-cg-01                 enabled=True   copies=['prod-primary', 'prod-secondary-dr']
-CG=app-tier-cg-02               enabled=False  copies=['app-copy-local']
-
-{
-  "name": "prod-db-cg-01",
-  "uid": "1",
-  "enabled": true,
-  "consistencyGroupState": "ACTIVE",
-  "groupCopies": {
-    "innerSet": [
-      {
-        "name": "prod-primary",
-        "copyUID": "1",
-        "replicationState": "ACTIVE",
-        "bytesProtected": 2199023255552
-      },
-      {
-        "name": "prod-secondary-dr",
-        "copyUID": "2",
-        "replicationState": "ACTIVE",
-        "bytesProtected": 2199023255552
-      }
-    ]
-  }
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Verify the RecoverPoint appliance IP in `$RP` variable and confirm the management interface is reachable and the API service is running. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Ensure `$AUTH` points to the curl config file from the setup block (`echo $AUTH`, then check the file exists) and the API endpoint is correct; test with `curl -v` to inspect the response. |
-    | `KeyError: 'innerSet'` | Confirm the RecoverPoint API version matches your script; older versions may use different JSON structure keys—check API documentation for your RP version. |
+
 ### CG Operations via REST
 
 ```bash
@@ -277,51 +171,11 @@ curl -s -X PUT $AUTH "$RP/group/${CG_UID}/copy/${COPY_UID}/disable_image_access"
 curl -s -X PUT $AUTH "$RP/group/${CG_UID}/test_consistency" | python3 -m json.tool
 ```
 
-
-```text title="Expected output"
-{
-  "groupUid": "7f8c3a2b-1e9d-4f6a-9c2e-5d3b8a1f4e7c",
-  "name": "production-db-cg",
-  "status": "SUSPENDED",
-  "suspendTime": "2024-01-15T14:32:18Z",
-  "lastConsistencyCheckTime": "2024-01-15T14:28:45Z"
-}
-{
-  "groupUid": "7f8c3a2b-1e9d-4f6a-9c2e-5d3b8a1f4e7c",
-  "name": "production-db-cg",
-  "status": "ACTIVE",
-  "resumeTime": "2024-01-15T14:33:22Z",
-  "replicationHealth": "HEALTHY"
-}
-{
-  "copyUid": "a4f2e8d1-7b3c-4e9a-2f5d-8c1a6b3e9f2d",
-  "imageAccessMode": "VIRTUAL_ACCESS",
-  "scenario": "DR",
-  "accessStartTime": "2024-01-15T14:34:01Z",
-  "accessState": "ENABLED"
-}
-{
-  "copyUid": "a4f2e8d1-7b3c-4e9a-2f5d-8c1a6b3e9f2d",
-  "imageAccessMode": "NONE",
-  "accessState": "DISABLED",
-  "replicationResumed": true,
-  "resumeTime": "2024-01-15T14:35:15Z"
-}
-{
-  "groupUid": "7f8c3a2b-1e9d-4f6a-9c2e-5d3b8a1f4e7c",
-  "consistencyStatus": "CONSISTENT",
-  "consistencyCheckTime": "2024-01-15T14:36:42Z",
-  "rpoBookmarksVerified": 12,
-  "oldestBookmarkAge": "PT2H15M"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.45 port 443: Connection refused` | Verify the RecoverPoint appliance IP in the `$RP` variable and confirm the management interface is reachable and the API service is running. |
-    | `"error": "Invalid group UID format"` | Ensure `$CG_UID` is a valid UUID (e.g., `7f8c3a2b-1e9d-4f6a-9c2e-5d3b8a1f4e7c`) and the consistency group exists on the appliance. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ### RPA Health
 
 ```bash
@@ -345,23 +199,6 @@ for c in data.get('clustersDetails', []):
 "
 ```
 
-
-```text title="Expected output"
-RPA ID=RPA-001-ABC123  state=ACTIVE
-RPA ID=RPA-002-DEF456  state=ACTIVE
-RPA ID=RPA-003-GHI789  state=STANDBY
-RPA ID=RPA-004-JKL012  state=ACTIVE
-Cluster: prod-cluster-01      Quorum: 3/5
-Cluster: dr-cluster-west      Quorum: 5/5
-Cluster: backup-cluster-02    Quorum: 2/5
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <host>: Connection refused` | Verify the RecoverPoint API endpoint is reachable and the service is running with `systemctl status recoverpoint-api`. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm `$AUTH` and `$RP` variables are set correctly with `echo $RP $AUTH` and check API authentication credentials. |
-    | `KeyError: 'innerSet'` | The API response structure may differ by RecoverPoint version; add error handling with `.get('innerSet', [])` or verify API documentation for your version. |
 ### Journal Usage
 
 ```bash
@@ -377,23 +214,11 @@ journal_vols={len(journal.get('innerSet',[]))}\")
 "
 ```
 
-
-```text title="Expected output"
-CG=prod-db-cg                 copy=local                  journal_vols=2
-CG=prod-db-cg                 copy=remote-dr              journal_vols=2
-CG=prod-app-cg                copy=local                  journal_vols=1
-CG=prod-app-cg                copy=remote-dr              journal_vols=1
-CG=test-cg                    copy=local                  journal_vols=3
-CG=backup-cg                  copy=local                  journal_vols=4
-CG=backup-cg                  copy=remote-vault           journal_vols=4
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to <ip>: Connection refused` | Verify the RecoverPoint appliance IP in `$RP` is reachable and the REST API service is running. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm `$AUTH` contains valid credentials (e.g., `-u admin`) and the endpoint `/group/all_groups_details` exists on this RP version. |
-    | `KeyError: 'innerSet'` | The API response structure differs from expected; check RecoverPoint firmware version compatibility and validate the JSON schema with `curl -s $AUTH "$RP/group/all_groups_details" | python3 -m json.tool`. |
+
 ---
 
 ## Key Operational Scenarios
@@ -416,48 +241,6 @@ curl -s -X PUT $AUTH "$RP/group/${CG_UID}/copy/${COPY_UID}/disable_image_access"
   python3 -m json.tool
 ```
 
-
-```text title="Expected output"
-{
-  "groups": [
-    {
-      "groupUID": "urn:emc:recoverypoint:group:7f8a9c2e-1b4d-4a6f-9e3d-5c2b1a8f7d9e",
-      "groupName": "Production-DB-CG",
-      "groupState": "HEALTHY",
-      "replicationHealth": "HEALTHY",
-      "copies": [
-        {
-          "copyUID": "urn:emc:recoverypoint:copy:a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-          "copyName": "DR-Copy-SanFrancisco",
-          "copyState": "ACTIVE",
-          "imageAccessMode": "DISABLED"
-        }
-      ]
-    }
-  ]
-}
-{
-  "copyUID": "urn:emc:recoverypoint:copy:a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-  "imageAccessMode": "VIRTUAL_ACCESS",
-  "scenario": "DR",
-  "status": "ENABLED",
-  "timestamp": "2024-01-15T14:32:18Z"
-}
-{
-  "copyUID": "urn:emc:recoverypoint:copy:a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-  "imageAccessMode": "DISABLED",
-  "status": "DISABLED",
-  "replicationResumed": true,
-  "timestamp": "2024-01-15T14:47:52Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to 10.50.12.45 port 443: Connection refused` | Verify RecoverPoint appliance is running and accessible; check firewall rules and $RP variable is set correctly. |
-    | `{"error":"Invalid copy UID","errorCode":40001}` | Confirm $COPY_UID matches an actual copy in the consistency group; list all copies with the first curl command to verify the UID. |
-    | `{"error":"Image access already enabled on copy","errorCode":40015}` | Disable image access first before re-enabling; check current copy state with the all_groups_details query. |
 ---
 
 ## Verify

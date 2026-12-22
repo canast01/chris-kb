@@ -25,17 +25,11 @@ for r in d.get('results', []):
 # Expected: action=DROP
 ```
 
-
-```text title="Expected output"
-Rule 65535: action=DROP
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Use `python3 -c` with json module as shown, or install `jq` package; the example already uses Python which is more portable. |
-    | `No JSON object could be decoded` | Verify NSX Manager is responding with valid JSON by testing the curl command alone without piping to Python, and confirm authentication credentials are correct. |
+
 ```bash
 # SSH to Edge node — list services and their state
 get services
@@ -81,8 +75,8 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `BGP neighbor 10.50.1.1 state: Connect` | Wait 30–45 seconds for graceful restart to complete; if persists, verify BGP timers match upstream router configuration. |
     | `vrf <tier0-vrf>: VRF not found` | Replace `<tier0-vrf>` with the actual VRF ID (list them with `get logical-routers`). |
+
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
@@ -98,36 +92,17 @@ for n in d.get('results', []):
 "
 ```
 
-```text title="Expected output"
-bgp-peer-us-east  192.0.2.45  password=YES
-bgp-peer-us-west  198.51.100.22  password=YES
-bgp-peer-backup  203.0.113.8  password=NO
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `python3: command not found` | Install Python 3 (`apt-get install python3` on Ubuntu/Debian or `yum install python3` on RHEL) and verify the NSX Manager hostname/IP is resolvable. |
-    | `"error":"Unauthorized"` | Verify the admin credentials are correct and the user has API access permissions in NSX Manager's role-based access control settings. |
+
 ```bash
 # On ESXi host
 esxcli software vib list | grep -i nsx | awk '{print $1, $4}'
 # The acceptance level column should show VMwareCertified or VMwareAccepted
 ```
 
-```text title="Expected output"
-NSX-2.5.0.0-12345678                VMwareCertified
-esx-vsan-2.5.0.0-12345679           VMwareCertified
-nsx-vib-package-2.5.0.0-12345680    VMwareAccepted
-NSX-DVFilter-2.5.0.0-12345681       VMwareCertified
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input) No such file or directory` | Verify the ESXi host is accessible and esxcli is properly configured by running `esxcli system version get` first. |
-    | `awk: syntax error in pattern near line 1` | Correct the awk field separator if output format differs; use `esxcli software vib list --format=csv` and adjust the column numbers accordingly. |
 ```bash
 # On each ESXi host — confirm DFW filters exist
 summarize-dvfilter | grep -c "vmware-sfw"
@@ -135,16 +110,6 @@ summarize-dvfilter | grep -c "vmware-sfw"
 # A count of 0 means DFW is not applying to VMs — escalate immediately
 ```
 
-
-```text title="Expected output"
-42
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `summarize-dvfilter: command not found` | Ensure you are running this command directly on an ESXi host (SSH access), not from vCenter; the tool is ESXi-local only. |
-    | `grep: (standard input) is empty` | Verify DFW is enabled in NSX Manager under Security > Distributed Firewall and that at least one rule is published to this cluster. |
 ## Before you begin
 
 - **Access:** vCenter Administrator role

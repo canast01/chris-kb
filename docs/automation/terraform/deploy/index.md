@@ -73,11 +73,6 @@ brew install hashicorp/tap/terraform
 Output varies; see https://developer.hashicorp.com/terraform/install
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: hashicorp/tap/terraform: no bottle found for the requested macOS version` | Upgrade Homebrew with `brew update` and try again, or install from the official HashiCorp releases page. |
-    | `Error: Failed to download resource "terraform_resource"` | Check your internet connection and verify HashiCorp's download servers are accessible; try `brew install terraform` from the core tap instead. |
 **Linux (apt):**
 
 ```bash
@@ -91,11 +86,6 @@ sudo apt update && sudo apt install terraform
 Output varies; see https://developer.hashicorp.com/terraform/install
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gpg: can't connect to the agent: IPC connect call failed` | Run `gpg-connect-agent /bye` to reset the GPG agent, then retry the command. |
-    | `E: Could not get lock /var/lib/apt/lists/lock - open (11: Resource temporarily unavailable)` | Wait for any running `apt` or `apt-get` processes to complete, or run `sudo lsof /var/lib/apt/lists/lock` to identify blocking processes. |
 **Linux (binary download):**
 
 ```bash
@@ -112,25 +102,13 @@ Output varies; see https://developer.hashicorp.com/terraform/install
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
-    | `unzip: command not found` | Install unzip with `sudo apt-get install unzip` (Debian/Ubuntu) or `sudo yum install unzip` (RHEL/CentOS). |
-    | `sudo: no password is available` | Run the commands without `sudo` if your user has write permissions to `/usr/local/bin/`, or configure passwordless sudo for this command. |
+
 Verify installation:
 
 ```bash
 terraform version
 ```
 
-
-```text title="Expected output"
-Terraform v1.17.2
-on linux_amd64
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: terraform` | Install Terraform or add its binary directory to your PATH environment variable. |
-    | `Error: Failed to query available provider packages` | Ensure you have internet connectivity and that your firewall allows access to registry.terraform.io. |
 Expected output: `Terraform v1.17.2` (or the version you installed) and the platform, per https://developer.hashicorp.com/terraform/cli/commands/version. An "out of date" notice appears if a newer release exists.
 
 Install `tfenv` if you need to manage multiple Terraform versions across projects:
@@ -149,9 +127,8 @@ Output varies; see https://github.com/tfutils/tfenv
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `tfenv: command not found` | Add `/opt/homebrew/bin` to your `$PATH` or restart your shell after installation. |
     | `Error: terraform v1.17.2 not found in remote` | Verify the version exists on releases.hashicorp.com or use `tfenv list-remote` to see available versions. |
-    | `permission denied: /Users/admin/.tfenv/versions` | Run `mkdir -p ~/.tfenv/versions` and ensure your user owns the directory with `chmod 755`. |
+
 ---
 
 ## Configure Backend (Remote State)
@@ -179,33 +156,11 @@ aws dynamodb create-table \
     --billing-mode PAY_PER_REQUEST
 ```
 
-
-```text title="Expected output"
-{
-    "Location": "http://tf-state-prod-123456789012.s3.amazonaws.com/"
-}
-(no output — command completes silently)
-{
-    "TableDescription": {
-        "TableName": "tf-state-lock",
-        "TableStatus": "CREATING",
-        "TableArn": "arn:aws:dynamodb:us-east-1:123456789012:table/tf-state-lock",
-        "TableSizeBytes": 0,
-        "ItemCount": 0,
-        "BillingModeSummary": {
-            "BillingMode": "PAY_PER_REQUEST"
-        },
-        "CreationDateTime": "2024-01-15T14:32:47.123000+00:00"
-    }
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (BucketAlreadyExists) when calling the CreateBucket operation: The requested bucket name is not available. The bucket namespace is shared by all AWS accounts.` | Choose a globally unique bucket name by appending a timestamp or random suffix (e.g., `tf-state-prod-<account-id>-$(date +%s)`). |
-    | `An error occurred (AccessDenied) when calling the CreateBucket operation: User: arn:aws:iam::123456789012:user/terraform is not authorized to perform: s3:CreateBucket` | Attach the `AmazonS3FullAccess` policy (or a custom S3 policy) to the IAM user/role running these commands. |
     | `An error occurred (ResourceInUseException) when calling the CreateTable operation: Requested resource already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+
 In `main.tf`:
 
 ```hcl
@@ -234,66 +189,6 @@ az storage container create \
     --account-name tfstateprod<suffix>
 ```
 
-
-```text title="Expected output"
-{
-  "accessTier": "Hot",
-  "allowBlobPublicAccess": true,
-  "azureFilesIdentityBasedAuthentication": null,
-  "creationTime": "2024-01-15T09:42:17.123456+00:00",
-  "customDomain": null,
-  "enableHttpsTrafficOnly": true,
-  "encryption": {
-    "keySource": "Microsoft.Storage",
-    "keyVaultProperties": null,
-    "services": {
-      "blob": {
-        "enabled": true,
-        "lastEnabledTime": "2024-01-15T09:42:17.123456+00:00"
-      },
-      "file": {
-        "enabled": true,
-        "lastEnabledTime": "2024-01-15T09:42:17.123456+00:00"
-      }
-    }
-  },
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-platform-terraform/providers/Microsoft.Storage/storageAccounts/tfstateprod2847",
-  "identity": null,
-  "kind": "StorageV2",
-  "location": "eastus",
-  "name": "tfstateprod2847",
-  "primaryEndpoints": {
-    "blob": "https://tfstateprod2847.blob.core.windows.net/",
-    "dfs": "https://tfstateprod2847.dfs.core.windows.net/",
-    "file": "https://tfstateprod2847.file.core.windows.net/",
-    "queue": "https://tfstateprod2847.queue.core.windows.net/",
-    "table": "https://tfstateprod2847.table.core.windows.net/",
-    "web": "https://tfstateprod2847.web.core.windows.net/"
-  },
-  "primaryLocation": "eastus",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "rg-platform-terraform",
-  "sku": {
-    "name": "Standard_LRS",
-    "tier": "Standard"
-  },
-  "statusOfPrimary": "available",
-  "tags": null,
-  "type": "Microsoft.Storage/storageAccounts"
-}
-{
-  "created": true,
-  "metadata": {},
-  "name": "tfstate",
-  "publicAccess": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound: Resource group 'rg-platform-terraform' could not be found.` | Create the resource group first with `az group create --name rg-platform-terraform --location eastus`. |
-    | `StorageAccountAlreadyTaken: The storage account named 'tfstateprod<suffix>' is already taken.` | Replace `<suffix>` with a unique numeric or alphanumeric string (storage account names must be globally unique). |
 In `main.tf`:
 
 ```hcl
@@ -313,25 +208,6 @@ Initialise the backend:
 terraform init
 ```
 
-
-```text title="Expected output"
-Initializing the backend...
-
-Initializing provider plugins...
-- Finding latest version of hashicorp/aws...
-- Installing hashicorp/aws v5.42.0...
-- Installed hashicorp/aws v5.42.0 (signed by HashiCorp)
-
-Terraform has been successfully initialized!
-
-You may now begin working with Terraform. Try running "terraform plan" next.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error reading the backend configuration: unsupported argument "region"` | Remove or correct the invalid argument in your backend block in the Terraform configuration. |
-    | `Error: Failed to download module: error downloading "git::https://github.com/org/repo.git": git not found in PATH` | Install git on your system or add it to your PATH environment variable. |
 On success, init prints `Successfully configured the backend "s3"!` (or `"azurerm"`) and `Terraform has been successfully initialized!` (https://developer.hashicorp.com/terraform/cli/commands/init).
 
 ---
@@ -352,24 +228,6 @@ export AWS_SECRET_ACCESS_KEY="..."
 export AWS_DEFAULT_REGION="us-east-1"
 ```
 
-
-```text title="Expected output"
-AWS Access Key ID [None]: AKIAIOSFODNN7EXAMPLE
-AWS Secret Access Key [None]: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-Default region name [None]: us-east-1
-Default output format [None]: json
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unable to locate credentials` | Ensure AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment variables are exported before running Terraform, or run `aws configure` to store credentials in `~/.aws/credentials`. |
-    | `The security token included in the request is invalid` | Verify the AWS_SECRET_ACCESS_KEY value is correct and not truncated; regenerate credentials in the AWS IAM console if needed. |
-    | `InvalidParameterValue: Invalid region` | Set AWS_DEFAULT_REGION to a valid AWS region name such as `us-east-1`, `eu-west-1`, or `ap-southeast-1`. |
 In `providers.tf`:
 
 ```hcl
@@ -391,33 +249,6 @@ export ARM_TENANT_ID="..."
 export ARM_SUBSCRIPTION_ID="..."
 ```
 
-
-```text title="Expected output"
-To sign in, use a web browser to open the page https://microsoft.com/devicelogin and enter the code ABC123DEF456 to authenticate.
-
-[
-  {
-    "cloudName": "AzureCloud",
-    "homeTenantId": "12345678-1234-1234-1234-123456789012",
-    "id": "87654321-4321-4321-4321-210987654321",
-    "isDefault": true,
-    "name": "Production",
-    "state": "Enabled",
-    "tenantId": "12345678-1234-1234-1234-123456789012",
-    "user": {
-      "name": "admin@contoso.com",
-      "type": "user"
-    }
-  }
-]
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: AADSTS700016: Application with identifier 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' was not found in the directory` | Verify the ARM_CLIENT_ID is correct and the service principal exists in the target Azure AD tenant. |
-    | `ERROR: AADSTS7000215: Invalid client secret is provided` | Regenerate the service principal secret in Azure Portal and update ARM_CLIENT_SECRET with the new value. |
 In `providers.tf`:
 
 ```hcl
@@ -434,16 +265,6 @@ export VSPHERE_PASSWORD="..."
 export VSPHERE_SERVER="vcenter.corp.local"
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: export: `administrator@vsphere.local': not a valid identifier | Remove or escape the `@` symbol in the username, or use quotes: `export VSPHERE_USER="administrator@vsphere.local"` (ensure the entire string is quoted). |
-    | `bash: VSPHERE_PASSWORD: command not found` | Ensure the password value is not left empty or contains unquoted special characters; use `export VSPHERE_PASSWORD="your_actual_password"` with proper quoting. |
 In `providers.tf`:
 
 ```hcl
@@ -458,31 +279,6 @@ Verify provider configuration:
 terraform providers
 ```
 
-
-```text title="Expected output"
-Providers required by the current configuration:
-
-.
-├── provider[registry.terraform.io/hashicorp/aws]
-│   └── ~> 5.0
-├── provider[registry.terraform.io/hashicorp/azurerm]
-│   └── ~> 3.85
-└── provider[registry.terraform.io/hashicorp/kubernetes]
-    └── ~> 2.23
-
-Providers required by the state:
-
-.
-├── provider[registry.terraform.io/hashicorp/aws] 5.12.0
-├── provider[registry.terraform.io/hashicorp/azurerm] 3.87.0
-└── provider[registry.terraform.io/hashicorp/kubernetes] 2.23.1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No configuration files` | Run `terraform init` first to initialize the working directory and create the `.terraform` folder. |
-    | `Error: Incompatible provider version` | Update your provider constraints in the configuration or run `terraform init -upgrade` to fetch compatible versions. |
 All required providers should be listed with their versions.
 
 ---
@@ -495,16 +291,6 @@ Structure a root module before writing resources.
 mkdir infra && cd infra
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `mkdir: cannot create directory 'infra': File exists` | Remove or rename the existing `infra` directory with `rm -rf infra` before running the command again. |
-    | `mkdir: cannot create directory 'infra': Permission denied` | Ensure you have write permissions in the current directory by checking with `ls -ld .` and requesting access from your administrator if needed. |
 Create the standard file layout:
 
 ![Terraform — Environment Setup — Diagram](../../../assets/automation-terraform-deploy-diagram.svg)
@@ -541,12 +327,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/provid
 A valid configuration prints "Success! The configuration is valid."
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Terraform Core does not support this state file format` | Delete the `.terraform` directory and re-run `terraform init` to reinitialize with the current Terraform version. |
-    | `Error: Failed to query available provider packages` | Verify internet connectivity and check that your Terraform provider registry is accessible (or configure a private registry in `.terraformrc`). |
-    | `Error: Error reading schema from remote state` | Run `terraform state pull > backup.tfstate` to backup state, then `terraform state rm` to clear problematic resources before re-initializing. |
 `terraform validate` should return `Success! The configuration is valid.`
 
 ---
@@ -571,25 +351,13 @@ Each command prints: Created and switched to workspace "<name>"!
     | Error | Fix |
     |---|---|
     | `Error: Workspace "dev" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+
 List workspaces:
 
 ```bash
 terraform workspace list
 ```
 
-
-```text title="Expected output"
-  default
-  dev
-* prod
-  staging
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Not a valid terraform directory` | Run `terraform init` in the directory containing your Terraform configuration files first. |
-    | `Error: workspace not found` | Ensure you are in the correct Terraform working directory where `.terraform/` exists. |
 Switch to an environment:
 
 ```bash
@@ -602,11 +370,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/worksp
 Switched to workspace "prod".
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: workspace "prod" does not exist` | Run `terraform workspace new prod` to create the workspace before selecting it. |
-    | `Error: No default backend configured` | Initialize the Terraform working directory with `terraform init` first to configure the backend. |
 Reference the workspace name in resource names to avoid collisions:
 
 ```hcl
@@ -622,51 +385,11 @@ terraform plan -var-file="envs/prod.tfvars"
 terraform apply -var-file="envs/prod.tfvars"
 ```
 
-
-```text title="Expected output"
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  + create
-  ~ update in-place
-  - destroy
-
-Terraform will perform the following actions:
-
-  # aws_instance.web_server will be created
-  + resource "aws_instance" "web_server" {
-      + ami           = "ami-0c55b159cbfafe1f0"
-      + instance_type = "t3.medium"
-      + tags          = {
-          + "Environment" = "prod"
-          + "Name"        = "web-server-01"
-        }
-    }
-
-Plan: 3 to add, 1 to change, 0 to destroy.
-
-Do you want to perform these actions?
-  Terraform will perform the actions described above.
-  Only 'yes' will be accepted to approve.
-
-  Enter a value: yes
-
-aws_instance.web_server: Creating...
-aws_instance.web_server: Still creating... [10s elapsed]
-aws_instance.web_server: Creation complete after 15s [id=i-0a7f3c8d9e2b1f4a6]
-
-Apply complete! Resources: 3 added, 1 changed, 0 destroyed.
-
-Outputs:
-
-instance_id = "i-0a7f3c8d9e2b1f4a6"
-instance_ip = "10.42.8.15"
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: error reading envs/prod.tfvars: open envs/prod.tfvars: no such file or directory` | Verify the tfvars file path is correct and the file exists in the working directory. |
-    | `Error: Insufficient IAM permissions to perform: ec2:RunInstances` | Ensure the AWS credentials in use have the required IAM policies attached for the resources being created. |
     | `Error: resource already exists in state` | The object already exists: bring it under management with an `import` block or `terraform import` instead of creating it (https://developer.hashicorp.com/terraform/language/import). To sync state with real infrastructure use `terraform apply -refresh-only` (`terraform refresh` is deprecated). |
+
 ---
 
 ## Set Up CI/CD Integration

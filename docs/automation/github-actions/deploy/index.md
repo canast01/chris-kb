@@ -67,16 +67,6 @@ mkdir -p .github/workflows
 touch .github/workflows/ci.yml
 ```
 
-
-```text title="Expected output"
-(no output — commands complete silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `mkdir: cannot create directory '.github/workflows': Permission denied` | Run the command from a directory where you have write permissions, or use `sudo mkdir -p` if modifying a system directory. |
-    | `touch: cannot touch '.github/workflows/ci.yml': No such file or directory` | Ensure the `.github/workflows` directory exists first by running `mkdir -p .github/workflows` before creating the file. |
 Commit and push the directory. GitHub will begin scanning it for valid YAML files on
 every push once at least one workflow file is present.
 
@@ -189,12 +179,6 @@ tar xzf ./actions-runner-linux-x64-2.x.x.tar.gz
 Output varies (interactive prompts for runner group, name, labels and work folder); see https://github.com/actions/runner/releases for the current version and the exact download commands
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to github.com port 443: Connection refused` | Verify network connectivity and that the GitHub API endpoint is reachable from this host. |
-    | `./config.sh: line 42: ./bin/Runner.Listener: cannot execute binary file: Exec format error` | Ensure you downloaded the correct runner architecture (x64, arm64, etc.) matching your system with `uname -m`. |
-    | `Error: Authentication failed. Invalid token or insufficient permissions.` | Regenerate a new PAT or runner registration token in GitHub with appropriate scopes and pass it to the `--token` parameter. |
 4. Return to the **Runners** page and confirm the runner shows status **Idle**.
 
 To run the runner as a service so it survives reboots:
@@ -212,9 +196,8 @@ Output varies; the unit is named actions.runner.<org>-<repo>.<runnerName>.servic
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sudo: ./svc.sh: command not found` | Ensure you are in the correct directory where svc.sh is located and run `ls -la svc.sh` to verify the file exists. |
-    | `Permission denied` | Make the script executable by running `chmod +x svc.sh` before executing it with sudo. |
     | `Unit actions.runner.<org>-<repo>.<runnerName>.service could not be found` | Read the exact unit name with `cat .service` in the runner directory, then check it with `sudo ./svc.sh status` (https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot). |
+
 Label runners (e.g. `self-hosted`, `linux`, `gpu`) and reference them in workflows
 with `runs-on: [self-hosted, linux]`.
 

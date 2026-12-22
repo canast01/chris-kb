@@ -71,34 +71,6 @@ multipathd reconfigure
 multipath -ll
 ```
 
-
-```text title="Expected output"
-# Rescan all SCSI hosts
-# (no output — command completes silently)
-
-# Or target specific HBA
-# (no output — command completes silently)
-
-# Refresh multipath and confirm new size
-reconfigure: reconfigured
-mpatha (360014056b1e3e8e2b5d4c9a2f8e1b3c4) dm-0 NETAPP,LUN C-Mode
-size=2.0T features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| `- 4:0:0:0 sda 8:0  active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  `- 5:0:0:0 sdb 8:16 active ready running
-mpathb (360014056c2f4f9f3c6e5d0b1a9f2c3d5) dm-1 NETAPP,LUN C-Mode
-size=1.5T features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-`-+- policy='service-time 0' prio=50 status=active
-  `- 6:0:0:0 sdc 8:32 active ready running
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /sys/class/scsi_host/host*/: No such file or directory` | Verify the system has SCSI HBAs present with `ls /sys/class/scsi_host/` before running the rescan loop. |
-    | `multipathd: command not found` | Install the device-mapper-multipath package with `apt-get install multipath-tools` or `yum install device-mapper-multipath`. |
-    | `multipath: command not found` | Ensure the multipath-tools package is installed and the multipathd daemon is running with `systemctl start multipathd`. |
 **Windows:**
 ```powershell
 Update-HostStorageCache
@@ -119,28 +91,11 @@ parted /dev/<device> resizepart <part_number> 100%
 partprobe /dev/<device>
 ```
 
-
-```text title="Expected output"
-NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-sda      8:0    0  500G  0 disk
-├─sda1   8:1    0    1M  0 part
-├─sda2   8:2    0   99G  0 part /
-└─sda3   8:3    0  400G  0 part /var/data
-nvme0n1  259:0  0    2T  0 disk
-└─nvme0n1p1 259:1  0    2T  0 part /mnt/storage
-
-(parted) resizepart 3 100%
-(parted) quit
-
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Could not stat device /dev/<device> - No such file or block device.` | Replace `<device>` with the actual device name (e.g., `sda`, `nvme0n1`) shown in lsblk output. |
     | `Error: Partition /dev/<device><part_number> is mounted.` | **Stop.** Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Make sure you have a tested backup. Check that the file system and tools support resizing **while it's mounted**. If not, get approved downtime before you unmount anything. Don't use `resize2fs` on XFS. |
-    | `Error: Could not refresh the device entry /dev/<device>: Device or resource busy` | Ensure no processes are accessing the device and try `partprobe` again, or reboot the system if the device is the root filesystem. |
+
 **Windows:**
 ```powershell
 $disk = Get-Disk -Number <n>
@@ -164,40 +119,12 @@ resize2fs /dev/<vg>/<lv>       # ext4
 xfs_growfs /mount/point         # xfs (use mountpoint, not device)
 ```
 
-
-```text title="Expected output"
-Physical volume "/dev/mapper/mpatha" changed: 1 physical extent(s) resized / 0 physical extent(s) unused
-  Size of logical volume vg_storage/lv_data changed from 500.00 GiB (128000 extents) to 750.00 GiB (192000 extents).
-  Logical volume vg_storage/lv_data successfully resized
-resize2fs 1.46.2 (28-Feb-2021)
-Filesystem at /dev/mapper/vg_storage-lv_data is mounted on /data; on-line resizing required
-old_desc_blocks = 64, new_desc_blocks = 96
-Performing an on-line resize of /dev/mapper/vg_storage-lv_data to 196608000 (4k) blocks.
-The filesystem on /dev/mapper/vg_storage-lv_data is now 196608000 (4k) blocks long.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `resize2fs: Device or resource busy` | Ensure the filesystem is mounted before running resize2fs, or use the device path instead of attempting offline resize. |
-    | `xfs_growfs: /dev/mapper/vg_storage-lv_data is not a mount point` | Use the mount point path (e.g., `/data`) instead of the device path for xfs_growfs. |
-    | `Physical volume /dev/mapper/mpathX not found` | Verify the multipath device name with `multipath -ll` and confirm the device exists before running pvresize. |
 **Linux — no LVM:**
 ```bash
 resize2fs /dev/<device><part>   # ext4
 xfs_growfs /mount/point          # xfs
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `resize2fs: Bad magic number in superblock` | Ensure the device is unmounted or use `resize2fs -f` only after confirming the filesystem is ext4 with `blkid`. |
-    | `xfs_growfs: /mount/point is not a mounted XFS filesystem` | Verify the mount point exists and the filesystem is mounted with `mount | grep xfs`. |
 ## Step 4 — Validate
 
 ```bash
@@ -206,57 +133,11 @@ lsblk                    # confirm partition layout
 multipath -ll            # confirm all paths still healthy
 ```
 
-
-```text title="Expected output"
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/mapper/vg0-lv_root   500G  245G  255G  49% /
-/dev/mapper/vg0-lv_data   2.0T  1.2T  800G  60% /data
-/dev/sda1       1014M  187M  827M  19% /boot
-tmpfs           7.8G     0  7.8G   0% /dev/shm
-
-NAME                    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-sda                       8:0    0  500G  0 disk
-├─sda1                    8:1    0    1G  0 part /boot
-└─sda2                    8:2    0  499G  0 part
-  └─vg0-lv_root         253:0    0  500G  0 lvm  /
-sdb                       8:16   0    2T  0 disk
-└─sdb1                    8:17   0    2T  0 part
-  └─vg0-lv_data         253:1    0    2.0T  0 lvm  /data
-sdc                       8:32   0    2T  0 disk
-└─sdc1                    8:33   0    2T  0 part
-  └─vg0-lv_data         253:1    0    2.0T  0 lvm  /data
-
-mpatha (36001405a1b2c3d4e5f6g7h8i9j0k1l2m) dm-0 NETAPP,LUN
-size=2.0T features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| `- 4:0:0:0 sdb 8:16 active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  `- 5:0:0:0 sdc 8:32 active ready running
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `lsblk: command not found` | Install util-linux package with `apt-get install util-linux` or `yum install util-linux`. |
-    | `multipath: command not found` | Install device-mapper-multipath with `apt-get install multipath-tools` or `yum install device-mapper-multipath`. |
 Write a test file to confirm the new space is accessible:
 ```bash
 dd if=/dev/zero of=/mount/point/test.tmp bs=1M count=1024 oflag=direct && rm /mount/point/test.tmp
 ```
 
-
-```text title="Expected output"
-1024+0 records in
-1024+0 records out
-1073741824 bytes (1.1 GB, 1.0 GiB) copied, 2.847 s, 379 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dd: failed to open '/mount/point/test.tmp' for writing: No such file or directory` | Verify the mount point exists and is mounted with `mount | grep /mount/point` before running the command. |
-    | `dd: error writing '/mount/point/test.tmp': No space left on device` | Reduce the count parameter (e.g., `count=512`) or free up space on the volume before retrying. |
-    | `dd: opening '/dev/zero': Permission denied` | Run the command with `sudo` or as root to access `/dev/zero`. |
 ## Rollback
 
 Online expansion of a LUN/partition/filesystem is **not reversible** without a rebuild. If something goes wrong:

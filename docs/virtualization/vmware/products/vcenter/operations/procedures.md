@@ -74,17 +74,6 @@ esxcli system maintenanceMode set --enable true
 esxcli system maintenanceMode get
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-Enabled
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Could not connect to the local host. Error: Connection refused` | Ensure the ESXi host SSH service is running and you have network connectivity to the management interface. |
-    | `Unknown command or namespace maintenanceMode` | Verify you are running this command on ESXi 5.0 or later; older versions use different maintenance mode syntax. |
 Exit maintenance mode:
 ```powershell
 Set-VMHost -VMHost (Get-VMHost "esxi-01.example.local") -State Connected
@@ -198,27 +187,6 @@ grep "<esxi-hostname>" /var/log/vmware/vpxd/vpxd.log | tail -50
 /etc/init.d/vpxa status
 ```
 
-
-```text title="Expected output"
-Stopping vpxa...
-Waiting for vpxa to stop...
-Starting vpxa...
-Waiting for vpxa to start...
-vpxa started successfully.
-Stopping hostd...
-Waiting for hostd to stop...
-Starting hostd...
-Waiting for hostd to start...
-hostd started successfully.
-Running /etc/init.d/vpxa status
-vpxa is running.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vpxa is not running.` | Check `/var/log/vpxa.log` for startup errors and verify network connectivity to vCenter Server. |
-    | `Unable to connect to the local hostd agent` | Wait 30-60 seconds for hostd to fully initialize after restart before checking vpxa status. |
 If the host certificate has drifted from vCenter's expected thumbprint, reconnect via UI and accept the new thumbprint, or re-add the host to vCenter after removing it.
 
 ---
@@ -325,12 +293,6 @@ for i in $(/usr/lib/vmware-vmafd/bin/vecs-cli store list); do echo STORE $i; /us
 Output varies by environment and build; see https://knowledge.broadcom.com/external/article/318946/using-vsphere-certificate-manager-to-rep.html (the menu shows 8 options; required inputs per option are listed there).
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Certificate file not found or invalid format` | Verify the certificate file path and ensure it is in PEM format (.crt or .cer). |
-    | `Error: Private key does not match certificate` | Regenerate the certificate signing request and ensure the private key corresponds to the signed certificate. |
-    | `Error: Root CA certificate validation failed` | Confirm the root CA certificate is valid and in the correct chain order for your custom CA. |
 Post-replacement validation:
 
 ```bash
@@ -346,28 +308,12 @@ vmon-cli -s vpxd            # RunState should be STARTED, HealthState HEALTHY
 # Verify ESXi hosts still show Connected
 ```
 
-
-```text title="Expected output"
-notBefore=Jan 15 10:23:45 2024 GMT
-notAfter=Jan 15 10:23:45 2025 GMT
-subject=C = US, ST = California, L = San Francisco, O = Acme Corp, CN = vcenter.acme.local
-root@vcsa01 [ ~ ]# vmon-cli -s vpxd
-Name: vpxd
-Starttype: AUTOMATIC
-RunState: STARTED
-RunAsUser: vpxd
-CurrentRunStateDuration(ms): 511
-HealthState: HEALTHY
-FailStop: N/A
-MainProcessId: 6142
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `connect: Connection refused` | Verify vCenter is running and port 443 is accessible; check firewall rules and `vmon-cli -s <service>` output (KB 415673). |
     | `RunState` not `STARTED` | Start the service with `service-control --start <servicename>` (KB 344633), then re-check with `vmon-cli -s <service>`. |
-    | `unable to load certificate` | Confirm the certificate file path is correct and readable; verify the certificate was properly imported using `certificate-manager` utility. |
+
 ## vCenter File-Based Backup
 
 vCenter file-based backups (VAMI on port 5480 or the Appliance Recovery Backup API) can target FTP, FTPS, HTTP, HTTPS, SFTP, NFS or SMB locations (SCP on 6.5/6.7 only) — see [KB 322371](https://knowledge.broadcom.com/external/article/322371/common-ports-for-protocols-used-in-vami.html) for ports and the backup API `LocationType` enumeration.
@@ -463,38 +409,12 @@ curl -s --cacert "$CA" -X GET "https://<vcenter-fqdn>/api/vcenter/identity/provi
   -H "vmware-api-session-id: <session-id>"
 ```
 
-
-```text title="Expected output"
-[
-  {
-    "name": "vsphere.local",
-    "type": "LOCAL_OS",
-    "friendly_name": "Local OS",
-    "domain_name": "vsphere.local"
-  },
-  {
-    "name": "corp.example.com",
-    "type": "LDAP",
-    "friendly_name": "Corporate Active Directory",
-    "domain_name": "corp.example.com",
-    "base_dn": "dc=corp,dc=example,dc=com"
-  },
-  {
-    "name": "lab.internal",
-    "type": "LDAP",
-    "friendly_name": "Lab Domain",
-    "domain_name": "lab.internal",
-    "base_dn": "dc=lab,dc=internal"
-  }
-]
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","messages":["Invalid session."]}` | Obtain a valid session ID by running `curl -s --cacert "$CA" -X POST "https://<vcenter-fqdn>/api/session" -u administrator@vsphere.local` first. |
-    | `curl: (7) Failed to connect to <vcenter-fqdn> port 443: Connection refused` | Verify vCenter is running and accessible on the network; check firewall rules and confirm the FQDN resolves correctly with `nslookup <vcenter-fqdn>`. |
+
 ---
 
 ## Configure a vSphere Alarm
@@ -607,8 +527,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `ssh: Could not resolve hostname <new-vcenter-fqdn>: Name or service not known` | Replace `<new-vcenter-fqdn>` with the actual FQDN or IP address of your vCenter appliance. |
-    | `Authentication failed for user 'administrator@vsphere.local'` | Verify the password is correct and the user account exists; check vCenter's authentication source if using external identity provider. |
+
 ---
 
 ## Deploy a VM from OVA/OVF Template
@@ -626,16 +545,6 @@ shasum -a 256 vendor-appliance.ova
 # Compare output against the published checksum on the vendor download page
 ```
 
-
-```text title="Expected output"
-d4e8f3a9c2b1e7f6a5d9c3b8e1f4a7d2c9e5b8a1f3d6c9e2b5a8f1d4e7a0c3  vendor-appliance.ova
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `shasum: vendor-appliance.ova: No such file or directory` | Verify the OVA file exists in the current directory with `ls -lh vendor-appliance.ova` and correct the filename or path. |
-    | `shasum: command not found` | Install the sha utilities package with `apt-get install coreutils` (Debian/Ubuntu) or `yum install coreutils` (RHEL/CentOS), or use `sha256sum` instead. |
 ### Step 2 — Deploy via vCenter UI
 
 ![Step 2 — Deploy via vCenter UI](../../../../../assets/vcenter-proc-step-2-deploy-via-vcenter-ui.svg)
@@ -762,8 +671,8 @@ Output varies by environment; see https://knowledge.broadcom.com/external/articl
     | Error | Fix |
     |---|---|
     | `Error: Cannot connect to localhost:389 (Connection refused)` | Verify the VMware Directory Service is running with `service-control --status vmdird` (KB 344633) and start it if needed. |
-    | `Error: Authentication failed for user 'administrator' (Invalid credentials)` | Confirm the SSO administrator password is correct and hasn't expired by testing login in the vSphere Client. |
     | `Error: vdcrepadmin: command not found` | Ensure you are running this command directly on a vCenter Server appliance (not a remote host) and use the full path `/usr/lib/vmware-vmdir/bin/vdcrepadmin`. |
+
 ### Step 3 — Configure Cross-vCenter Permissions (Optional)
 
 ![Step 3 — Configure Cross-vCenter Permissions (Optional)](../../../../../assets/vcenter-proc-step-3-configure-cross-vcenter-permissions-optional.svg)

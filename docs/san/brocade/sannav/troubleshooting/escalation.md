@@ -125,40 +125,6 @@ for i in {1..5}; do
 done > /tmp/sannav-perf-$(date +%Y%m%d).txt
 ```
 
-
-```text title="Expected output"
-admin@sannav-prod-01's password: 
-(no output — command completes silently)
-(no output — command completes silently)
-=== Wed Jan 15 14:32:18 UTC 2025 ===
-              total        used      available
-Mem:           15Gi       12Gi         2.1Gi
-Swap:          4.0Gi      1.2Gi        2.8Gi
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda3      500G  387G  113G  78% /opt/brocade/sannav
- 14:32:18 up 127 days, 14:22,  2 users,  load average: 2.14, 1.98, 1.87
-=== Wed Jan 15 14:32:48 UTC 2025 ===
-              total        used      available
-Mem:           15Gi       12Gi         2.0Gi
-Swap:          4.0Gi      1.2Gi        2.8Gi
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda3      500G  387G  113G  78% /opt/brocade/sannav
- 14:32:48 up 127 days, 14:23,  2 users,  load average: 2.09, 2.01, 1.89
-=== Wed Jan 15 14:33:18 UTC 2025 ===
-              total        used      available
-Mem:           15Gi       12Gi         2.1Gi
-Swap:          4.0Gi      1.2Gi        2.8Gi
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda3      500G  387G  113G  78% /opt/brocade/sannav
- 14:33:18 up 127 days, 14:23,  2 users,  load average: 1.94, 1.99, 1.88
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: journalctl: command not found` | Verify the SANnav appliance is running a systemd-based OS; if using an older version, use `tail -f /var/log/sannav.log` instead. |
-    | `Permission denied (publickey,password)` | Confirm the admin account credentials and that SSH key-based or password authentication is enabled on the SANnav appliance. |
-    | `No such file or directory: /opt/brocade/sannav` | Verify the SANnav installation path matches your deployment; check with `df -h` to locate the actual mount point. |
 ### 4. Run supportsave on affected switches
 
 ```bash
@@ -177,51 +143,6 @@ nsshow
 fabricshow
 ```
 
-
-```text title="Expected output"
-admin@switch-ip's password: 
-Brocade Switch Admin CLI
-
-switch:admin> supportsave
-Generating support bundle...
-Creating tar file /var/log/support/brocade_support_20240115_143022.tar.gz
-Support bundle created successfully.
-File size: 245 MB
-Location: /var/log/support/brocade_support_20240115_143022.tar.gz
-
-switch:admin> firmwareshow
-Firmware Version: v8.2.1b
-Build: 8.2.1.0.0.0.0
-Serial Number: 0621A2B00C4E
-Model: Brocade 6510
-
-switch:admin> cfgshow
-Defined configurations:
- 0: PROD_ZONE_CFG (current)
- 1: TEST_ZONE_CFG
- 2: BACKUP_CFG
-
-switch:admin> nsshow
- N Port wwn is 50:00:14:40:1b:2c:3d:4e
- Fabric Port Name: switch1
- Fabric Port wwn: 50:00:14:40:1b:2c:3d:4e
- State: Online
- Speed: 16Gb
-
-switch:admin> fabricshow
-Switch ID   Worldwide Name      Fabric Name         FC Address
-------------------------------------------------------------------
-   1        50:00:14:40:1b:2c:3d:4e  PROD_FABRIC_01      100.0000
-   2        50:00:14:40:1b:2c:3d:4f  PROD_FABRIC_02      100.0001
-   3        50:00:14:40:1b:2c:3d:50  PROD_FABRIC_03      100.0002
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify SSH credentials and that the admin account is not locked; check `/etc/passwd` on the switch or contact your Brocade support team. |
-    | `supportsave: command not found` | Ensure you are logged in as admin user and not in restricted shell mode; use `role show` to verify admin privileges. |
-    | `Fabric is offline or not responding` | Check physical cable connections, port status with `portshow`, and verify switch is not in maintenance mode with `switchstatusshow`. |
 Repeat `supportsave` on every switch in the affected fabric. TAC needs the switch-level data alongside the SANnav data.
 
 ### 5. Export the SANnav audit log

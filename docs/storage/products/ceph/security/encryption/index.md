@@ -66,28 +66,6 @@ ceph orch apply -i osd-spec.yaml
 ceph orch daemon add osd ceph-node1:/dev/sdb --encrypted
 ```
 
-
-```text title="Expected output"
-Scheduling OSD deployment with encryption enabled
-Scheduled osd.encrypted update for host [node1,node2,node3]
-Created OSD spec from osd-spec.yaml
-Deploying OSDs with dmcrypt encryption
-  node1: osd.0 (sda) - encrypted
-  node2: osd.1 (sdb) - encrypted
-  node3: osd.2 (sdc) - encrypted
-Waiting for encrypted OSD daemons to start...
-osd.0: up and in
-osd.1: up and in
-osd.2: up and in
-All OSDs successfully deployed with encryption
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid spec: service_type 'osd' requires 'placement' or 'unmanaged: true'` | Add a `placement` section to the spec or set `unmanaged: true` if managing OSDs manually. |
-    | `Error: No available devices found on hosts [node1, node2, node3]` | Verify devices exist and are not already in use with `ceph orch device ls`, and ensure hosts are in the cluster with `ceph orch host ls`. |
-    | `Error: --encrypted flag requires Ceph version Octopus or later` | Upgrade Ceph to Octopus (v15.2.0+) or later, as encryption support was added in that release. |
 ## dm-crypt Key Management
 
 cephadm generates a unique random LUKS key per OSD. Keys are stored in the MON KV store — no external KMS is required, but the MON quorum must remain intact or encrypted OSDs cannot be unlocked.
@@ -116,7 +94,7 @@ Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
     | Error | Fix |
     |---|---|
     | `error: permission denied` | Ask the Ceph team to check the account and its approved access. **Don't give it more access just to clear the error.** |
-    | `error: No such file or directory` | Verify the OSD ID exists and the device mapper path is correct by running `ls /dev/mapper/ceph-*` to list active encrypted volumes. |
+
 > **Critical**: if all MONs are lost, encrypted OSD data is unrecoverable. Always maintain MON quorum and back up MON keyrings separately from the cluster.
 
 ## See also
@@ -137,30 +115,6 @@ cryptsetup isLuks /dev/sdb && echo "LUKS encrypted" || echo "Not encrypted"
 dmsetup ls --target crypt
 ```
 
-
-```text title="Expected output"
-service_type: osd
-service_id: default
-placement:
-  hosts:
-  - osd-node-01
-  - osd-node-02
-encrypted: true
-data_devices:
-  paths:
-  - /dev/sdb
-  - /dev/sdc
-LUKS encrypted
-crypt-osd-sdb-a7f2e91c	(253, 0)
-crypt-osd-sdc-b3d4f82e	(253, 1)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Command 'cryptsetup' not found` | Install cryptsetup with `apt-get install cryptsetup` (Debian/Ubuntu) or `yum install cryptsetup` (RHEL/CentOS). |
-    | `Device /dev/sdb does not contain a LUKS header` | Verify the correct device path with `lsblk` and ensure the OSD was deployed with encryption enabled in the spec. |
-    | `No such device or address` | Confirm the device exists and is accessible on the OSD host with `lsblk` before running cryptsetup. |
 ## RBD Image Encryption
 
 ```bash
@@ -179,21 +133,11 @@ rbd map rbd/encrypted-vol
 # Note: encryption metadata is stored in the image itself; the Ceph cluster is unaware of the key.
 ```
 
-
-```text title="Expected output"
-rbd: create 2024-01-15 10:23:45.123456 7f8a9c2d1e4b INFO: creating image
-100G
-rbd: format 2024-01-15 10:23:46.987654 7f8a9c2d1e4b INFO: encryption format luks2 applied
-rbd: open 2024-01-15 10:23:47.654321 7f8a9c2d1e4b INFO: image opened successfully
-/dev/rbd0
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `rbd: error: image rbd/encrypted-vol already exists` | **Don't delete it.** Find out who owns it, then choose a different name. |
-    | `rbd: error: unable to read passphrase file /root/secret.key: No such file or directory` | Create the passphrase file first with `echo 'your-passphrase' > /root/secret.key && chmod 600 /root/secret.key`. |
-    | `rbd: error: image rbd/encrypted-vol is not encrypted or encryption format not recognized` | Ensure the image was formatted with `rbd encryption format` before attempting to open it. |
+
 ## RGW Server-Side Encryption (SSE)
 
 ### SSE-S3: Ceph-Managed Keys
@@ -209,18 +153,6 @@ aws s3 cp myfile.dat s3://mybucket/myfile.dat \
   --sse AES256
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-upload: ./myfile.dat to s3://mybucket/myfile.dat
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error putting object: InvalidArgument: The Ceph RGW server does not support the requested encryption method.` | Verify that `rgw_crypt_s3_kms_backend` is set to a supported backend (e.g., `vault`, `barbican`, or `secrettable`) and that the RGW daemon has been restarted after the config change. |
-    | `error: Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables with valid RGW user credentials. |
 ### SSE-KMS: HashiCorp Vault-Backed Keys
 
 ```bash
@@ -237,21 +169,6 @@ aws s3 cp myfile.dat s3://mybucket/myfile.dat \
   --sse-kms-key-id vault-key-id
 ```
 
-
-```text title="Expected output"
-set client.rgw.myorg rgw_crypt_s3_kms_backend vault
-set client.rgw.myorg rgw_crypt_vault_addr https://vault.example.com:8200
-set client.rgw.myorg rgw_crypt_vault_auth token
-set client.rgw.myorg rgw_crypt_vault_token_file /etc/ceph/vault-token
-upload: ./myfile.dat to s3://mybucket/myfile.dat
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error setting config option 'rgw_crypt_vault_addr': (22) Invalid argument` | Verify the Vault URL is reachable and uses the correct protocol (https://) with valid hostname and port. |
-    | `fatal error: An error occurred (InvalidArgument) when calling the PutObject operation: The KMS key ID is invalid or not found` | Ensure the vault-key-id exists in Vault and the RGW service account has read permissions on that key path. |
-    | `Error: error setting config option 'rgw_crypt_vault_token_file': (2) No such file or directory` | Create the Vault token file at /etc/ceph/vault-token with appropriate permissions (readable by ceph user) before applying the configuration. |
 ### SSE-C: Client-Provided Keys
 
 ```bash
@@ -265,16 +182,6 @@ aws s3 cp myfile.dat s3://mybucket/myfile.dat \
 # Client MUST supply the same key for every subsequent GET; Ceph cannot recover data without it
 ```
 
-
-```text title="Expected output"
-upload: ./myfile.dat to s3://mybucket/myfile.dat
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidArgument) when calling the PutObject operation: The object was stored using a form of Server Side Encryption. The correct parameters must be provided to retrieve the object.` | Supply the same `--sse-c` and `--sse-c-key` parameters on all subsequent GET/HEAD operations for this object. |
-    | `An error occurred (InvalidRequest) when calling the PutObject operation: Bad Request` | Verify the key file exists at the specified path and contains exactly 32 bytes (use `wc -c /path/to/32-byte-key.bin` to confirm). |
 ## Encryption Options Summary
 
 | Option | Scope | Key management | Perf impact | Use case |
@@ -333,18 +240,11 @@ ceph config get client.rgw rgw_crypt_vault_addr
 ceph config get client.rgw rgw_crypt_s3_kms_backend
 ```
 
-
-```text title="Expected output"
-"initialized": true
-rgw_crypt_vault_addr = https://vault.example.com:8200
-rgw_crypt_s3_kms_backend = vault
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `Error ENOENT: error reading /etc/ceph/vault-token` | Ensure the Vault token file exists and is readable by the user running the command; regenerate with `ceph config-key put client.rgw/vault-token <token>` if missing. |
+
 ## Performance Impact Reference
 
 | Encryption type | CPU overhead | Throughput impact | Notes |

@@ -91,16 +91,6 @@ Always lock the `diag` account on production clusters:
 security login lock -username diag -vserver <cluster-name>
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "diag" is not a valid user on vserver "cluster-prod"` | Verify the username exists with `security login show` before locking. |
-    | `Error: This operation is not permitted: user "admin" cannot lock built-in user "diag"` | Use a cluster admin account or check if the user role permits lock operations. |
 ---
 
 ## SSH Public Key Authentication
@@ -129,30 +119,11 @@ security login publickey show
 security login publickey show -username admin
 ```
 
-
-```text title="Expected output"
-Public Key created.
-
-Public Key created.
-
-Index Username                   Algorithm  Fingerprint
------ -------------------------- ---------- ----------------------------------------
-0     admin                      rsa        SHA256:KxZ9pL2mN8vQ3rT5wY7aB1cD4eF6gH9jK0lM2nO4pQ
-1     admin                      rsa        SHA256:9mK8lJ7iH6gF5dE4cR3bQ2aP1oN0mL9kJ8iH7gF6e
-0     svc-ansible                ed25519    SHA256:TpQ1rS2tU3vW4xY5zA6bB7cC8dD9eE0fF1gG2hH3iI
-0     diag                       rsa        SHA256:MnO9pQ0rR1sS2tT3uU4vV5wW6xX7yY8zA9bB0cC1dD
-
-Index Username                   Algorithm  Fingerprint
------ -------------------------- ---------- ----------------------------------------
-0     admin                      rsa        SHA256:KxZ9pL2mN8vQ3rT5wY7aB1cD4eF6gH9jK0lM2nO4pQ
-1     admin                      rsa        SHA256:9mK8lJ7iH6gF5dE4cR3bQ2aP1oN0mL9kJ8iH7gF6e
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Entry already exists at index 0` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Invalid public key format` | Ensure the key string is complete and properly formatted (starts with `ssh-rsa`, `ssh-ed25519`, or `ecdsa-sha2-nistp256`). |
+
 ### Requiring Key-Only Authentication
 
 
@@ -179,18 +150,6 @@ security login publickey create -username admin -index 1 -publickey "ssh-ed25519
 security login publickey delete -username admin -index 0
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: entry already exists` | Verify the public key doesn't already exist for this user with `security login publickey show -username admin`. |
-    | `Error: cannot delete the last public key for user` | Ensure at least one valid public key remains; create the new key and test SSH access before deleting the old one. |
 ---
 
 ## Active Directory / CIFS Authentication
@@ -218,32 +177,6 @@ vserver cifs show -vserver <svm> -fields ad-status
 vserver cifs domain discovered-servers show -vserver <svm>
 ```
 
-
-```text title="Expected output"
-Vserver: svm_prod_01
-CIFS Server Name: NAS-PROD-01
-Domain: domain.corp
-Organizational Unit: OU=StorageServers,DC=domain,DC=corp
-Domain Workgroup: DOMAIN
-Status: joined
-
-Vserver            AD-Status
------------------- ----------
-svm_prod_01        joined
-
-Server Name          Address         Preferred
--------------------- --------------- ---------
-dc01.domain.corp     192.168.10.45   true
-dc02.domain.corp     192.168.10.46   false
-dc03.domain.corp     192.168.10.47   false
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `CIFS server "NAS-PROD-01" already exists on Vserver "svm_prod_01".` | Verify the SVM is not already domain-joined using `vserver cifs show -vserver <svm>` before attempting to create a new CIFS server. |
-    | `Failed to join domain "domain.corp": Authentication failed (Kerberos error 24)` | Confirm Domain Admin credentials are correct and the SVM has network connectivity to at least one domain controller on port 389 (LDAP) and 88 (Kerberos). |
-    | `Failed to join domain "domain.corp": The specified organizational unit does not exist.` | Verify the OU path exists in Active Directory and use the correct DN format (e.g., `OU=StorageServers,DC=domain,DC=corp`). |
 ### Domain Account Management Login
 
 Domain accounts can be granted ONTAP management access without requiring a local account:
@@ -269,30 +202,11 @@ security login create \
 security login show -authentication-method domain
 ```
 
-
-```text title="Expected output"
-cluster1::> security login create -user-or-group-name "DOMAIN\admin-user" -application ssh -authentication-method domain -role admin -vserver cluster1
-(no output — command completes silently)
-
-cluster1::> security login create -user-or-group-name "DOMAIN\StorageAdmins" -application ssh -authentication-method domain -role admin -vserver cluster1
-(no output — command completes silently)
-
-cluster1::> security login show -authentication-method domain
-Vserver: cluster1
-                                                 Authentication             Acct
-User/Group Name              Application Method    Locked Role Name
----------------------------- ----------- --------- ------ ----------------
-DOMAIN\admin-user            ssh         domain     false  admin
-DOMAIN\StorageAdmins         ssh         domain     false  admin
-2 entries were displayed.
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: "DOMAIN\admin-user" is not a valid user name` | Escape the backslash properly in your shell context or use single quotes around the username string. |
-    | `Error: This user already exists` | The login entry already exists; use `security login modify` to change its role or authentication method instead. |
     | `Error: Domain authentication is not configured` | For cluster (admin SVM) domain accounts, configure an authentication tunnel through a CIFS-enabled data SVM with `security login domain-tunnel create -vserver <data_svm>`. |
+
 ---
 
 ## LDAP Integration
@@ -326,36 +240,11 @@ vserver services name-service ldap show -vserver <svm>
 vserver services name-service ldap check -vserver <svm>
 ```
 
-
-```text title="Expected output"
-LDAP client configuration created successfully.
-
-LDAP configuration applied to SVM.
-
-Vserver: svm-prod-01
-Client Config: ldap-corp-primary
-Servers: 10.50.12.45
-Base DN: DC=domain,DC=corp
-Bind DN: CN=svc-ontap-ldap,OU=Service Accounts,DC=domain,DC=corp
-Schema: RFC-2307
-Client Enabled: true
-Query Timeout: 3 seconds
-Bind Timeout: 3 seconds
-
-LDAP connectivity check results:
-Server: 10.50.12.45
-Port: 389
-Status: up
-Response Time: 142ms
-Bind Status: successful
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: "LDAP client config <ldap-config-name> already exists"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: "LDAP server <ldap-server-ip> is unreachable"` | Verify network connectivity to the LDAP server, check firewall rules for port 389/636, and confirm the IP address is correct. |
-    | `Error: "Invalid bind DN or password"` | Verify the bind account credentials and DN format match your Active Directory structure using `ldapsearch` from a test client. |
+
 ### Name Service Switch
 
 The name service switch defines the order in which ONTAP resolves user and group information:
@@ -373,33 +262,6 @@ vserver services name-service ns-switch modify -vserver <svm> \
     -database netgroup -sources files,ldap
 ```
 
-
-```text title="Expected output"
-Vserver: svm-prod-01
-Database    Sources
-----------  ----------------
-hosts       files,dns
-passwd      files,ldap
-group       files,ldap
-netgroup    files,ldap
-services    files
-netmasks    files
-protocols   files
-rpc         files
-ethers      files
-bootparams  files
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "svm-prod-01" is not a valid vserver name` | Verify the SVM name exists with `vserver show` and use the correct name in the `-vserver` parameter. |
-    | `Error: Invalid value specified for option "sources": "files,ldap"` | Ensure LDAP is configured on the SVM first with `vserver services name-service ldap client create` before adding it to ns-switch sources. |
-    | `Error: Access denied. Insufficient privileges to perform the requested operation` | Run the commands with cluster admin credentials or ensure your role has `vserver-admin` privileges. |
 ---
 
 ## SNMPv3 Authentication
@@ -445,8 +307,7 @@ Enter privacy protocol password again:
     | Error | Fix |
     |---|---|
     | `Error: SNMP user "snmpv3monitor" already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Invalid IP address <monitoring-host-ip>` | Replace `<monitoring-host-ip>` with a valid IPv4 address (e.g., 192.168.45.120) and ensure the monitoring host is reachable from the cluster. |
-    | `Error: Community string "public" does not exist` | Verify the community name exists first by running `system snmp community show` before attempting deletion. |
+
 Recommended SNMPv3 security levels:
 
 | Parameter | Recommended Value | Notes |
@@ -473,25 +334,11 @@ security saml-sp create \
 security saml-sp show
 ```
 
-
-```text title="Expected output"
-SAML Service Provider created successfully.
-
-Vserver: cluster
-IdP URI: https://idp.example.com/metadata.xml
-SP Host: cluster-mgmt.example.com
-Enabled: true
-Binding: urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST
-NameID Format: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
-
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Invalid IdP metadata URL format` | Verify the `-idp-uri` parameter is a valid HTTPS URL and the metadata endpoint is accessible from the cluster. |
     | `Error: SAML SP already exists on vserver "cluster"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Cannot resolve cluster management FQDN` | Ensure the `-sp-host` parameter matches the cluster's management interface FQDN and is resolvable in DNS. |
+
 SAML configuration requires:
 1. Download the ONTAP SP metadata from `https://<cluster-mgmt>/saml-service-provider-metadata.xml`
 2. Register the SP in your IdP (ADFS, Okta, or Azure AD) using the SP metadata
@@ -509,23 +356,6 @@ SAML enforcement locks out password-based System Manager login. Maintain a local
 security login show -user-or-group-name admin -application ssh
 ```
 
-
-```text title="Expected output"
-Vserver: cluster1
-Username: admin
-Application: ssh
-Authentication-method: publickey
-Role: admin
-Locked: false
-Expire-time: -
-Comment: -
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "admin" is not a valid username for Vserver "cluster1"` | Verify the username exists with `security login show` and use the correct Vserver name with `-vserver` parameter if in a multi-Vserver environment. |
-    | `Error: entry doesn't exist` | Ensure an SSH public key is already configured for the admin user with `security login publickey load-from-uri` or `security login publickey create` before enabling SAML. |
 ---
 
 ## Kerberos for NFS
@@ -556,43 +386,6 @@ vserver nfs kerberos realm create \
     -adserver-name <dc-hostname>
 ```
 
-
-```text title="Expected output"
-Vserver: svm-prod-01
-LIF: nfs_lif_01
-Kerberos Enabled: true
-SPN: nfs/nfs-prod-01.corp.local@CORP.LOCAL
-Realm: CORP.LOCAL
-
-Vserver: svm-prod-01
-LIF: nfs_lif_01
-SPN: nfs/nfs-prod-01.corp.local@CORP.LOCAL
-Status: enabled
-
-Vserver: svm-prod-01
-Realm: CORP.LOCAL
-KDC Vendor: Microsoft
-KDC IP: 192.168.1.50
-KDC Port: 88
-AD Server IP: 192.168.1.50
-AD Server Name: dc-01.corp.local
-
-Vserver: svm-prod-01
-Realm: CORP.LOCAL
-KDC Vendor: Microsoft
-KDC IP: 192.168.1.50
-KDC Port: 88
-AD Server IP: 192.168.1.50
-AD Server Name: dc-01.corp.local
-Status: created
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Kerberos realm CORP.LOCAL already exists` | Check existing realms with `vserver nfs kerberos realm show` before creating a new one. |
-    | `Error: command failed: LIF nfs_lif_01 is not configured for NFS` | Ensure the LIF has NFS protocol enabled using `vserver nfs create` or `network interface modify`. |
-    | `Error: command failed: Cannot resolve KDC hostname or IP address unreachable` | Verify network connectivity to the domain controller IP and confirm the KDC port 88 is open in firewall rules. |
 Kerberos security flavors for NFS exports:
 
 | Flavor | Authentication | Integrity | Encryption |
@@ -613,16 +406,6 @@ vserver export-policy rule modify \
     -superuser krb5p
 ```
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "krb5p" is not a valid value for this parameter` | Use valid authentication methods like `krb5`, `krb5i`, `sys`, or `none` instead of `krb5p`. |
-    | `Error: policy <policy> does not exist` | Verify the policy name is correct and exists on the SVM using `vserver export-policy show -vserver <svm>`. |
-    | `Error: rule index 1 does not exist in policy <policy>` | Check available rule indices with `vserver export-policy rule show -vserver <svm> -policyname <policy>` before modifying. |
 ---
 
 ## Related Reference

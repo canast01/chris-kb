@@ -78,49 +78,13 @@ pwsh -Command "
 "
 ```
 
-
-```text title="Expected output"
-=== [1] AWS EVS Cluster State ===
-(output varies: environmentState should be CREATED and environmentStatus PASSED;
- see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html)
-
-=== [2] Host States ===
-(output varies: one row per host, bare-metal instanceType such as i4i.metal,
- hostState CREATED; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
-
-=== [3] vCenter Host Health (PowerCLI) ===
-Name                ConnectionState PowerState
-────                ───────────────  ──────────
-esx-prod-01.lab     Connected        PoweredOn
-esx-prod-02.lab     Connected        PoweredOn
-esx-prod-03.lab     Connected        PoweredOn
-
-=== [4] vSAN Health Summary ===
-Physical Disk Health: green
-Memory Health: green
-Network Health: green
-vSAN Cluster Health: green
-
-=== [5] NSX-T Manager Health ===
-Control cluster: STABLE
-
-=== [6] HCX Service Mesh Status ===
-HCX-IX-01: RUNNING
-HCX-IX-02: RUNNING
-HCX-WAN-01: RUNNING
-
-=== [7] vSAN Capacity ===
-Name                CapacityGB  FreeSpaceGB  UsedPct
-────                ──────────  ───────────  ───────
-vsanDatastore       10240       7168         30.0
-```
+Vendor reference for this output: [evs-env-status-check](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html), [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bash: EVS_ENV_ID: parameter null or not set` | Export the required environment variable before running the script: `export EVS_ENV_ID=env-xxxxx`. |
-    | `Connect-VIServer : Cannot find a vCenter Server system at 'vcenter.example.com'. Verify the server name and that the system is running.` | Verify the VCENTER_HOST variable is set correctly and the vCenter server is reachable: `ping $VCENTER_HOST`. |
     | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Confirm NSX Manager is running and accessible; check firewall rules and verify NSX_MANAGER_URL is correct: `curl -s --cacert "$CA" https://$NSX_MANAGER_URL/api/v1/cluster/status`. |
+
 ## Manual Checks
 
 ![Manual Checks](../../../../assets/cloud-aws-evs-hc-manual-checks.svg)
@@ -142,21 +106,13 @@ curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
   python3 -c "import sys,json; [print(f\"{n['display_name']}: {n.get('node_deployment_state',{}).get('state','unknown')}\") for n in json.load(sys.stdin)['results']]"
 ```
 
-
-```text title="Expected output"
-nsx-manager-01: 192.168.1.10
-nsx-manager-02: 192.168.1.11
-nsx-manager-03: 192.168.1.12
-(Edge node output varies; an EVS environment has exactly two NSX Edge nodes in one
- Active/Standby Edge cluster — see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html)
-```
+Vendor reference for this output: [plan-nsx-design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `python3: command not found` | Install the missing dependency with `apt-get install python3` or `yum install python3` on the management host. |
-    | `401 Unauthorized` | Verify `$NSX_PASSWORD` environment variable is set correctly and the admin account has API permissions with `echo $NSX_PASSWORD` and check NSX Manager audit logs. |
+
 ---
 
 ## See also

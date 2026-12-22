@@ -165,9 +165,8 @@ nc -zv reports whether each TCP connection succeeded or was refused.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connection to <ip> port <port> (tcp) failed: Connection refused` | Verify the target service is running and listening on that port using `netstat -tlnp | grep <port>` on the remote host. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `nc: getaddrinfo: Name or service not known` | Ensure the hostname or IP address is correct and resolvable; test with `ping <commserve-ip>` first to confirm network connectivity. |
+
 ---
 
 ## See also

@@ -91,44 +91,6 @@ az role assignment create \
   --scope /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name>
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-security-rg/providers/Microsoft.KeyVault/vaults/prod-vault-001",
-  "location": "eastus",
-  "name": "prod-vault-001",
-  "properties": {
-    "accessPolicies": [],
-    "enablePurgeProtection": true,
-    "enableRbacAuthorization": true,
-    "enableSoftDelete": true,
-    "softDeleteRetentionInDays": 90,
-    "tenantId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "sku": {
-      "family": "A",
-      "name": "standard"
-    }
-  },
-  "resourceGroup": "prod-security-rg",
-  "type": "Microsoft.KeyVault/vaults"
-}
-{
-  "canDelegate": false,
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-security-rg/providers/Microsoft.KeyVault/vaults/prod-vault-001/providers/Microsoft.Authorization/roleAssignments/a9f8e7d6-c5b4-a321-9876-543210fedcba",
-  "principalId": "f1e2d3c4-b5a6-7890-1234-567890abcdef",
-  "principalType": "User",
-  "roleDefinitionId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86300d1",
-  "scope": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-security-rg/providers/Microsoft.KeyVault/vaults/prod-vault-001",
-  "type": "Microsoft.Authorization/roleAssignments"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound` | Verify the resource group exists with `az group list` and use the correct `--resource-group` name. |
-    | `InvalidObjectId` | Retrieve your object ID with `az ad signed-in-user show --query id -o tsv` and pass it to `--assignee`. |
-    | `PrincipalNotFound` | Wait 15–30 seconds for Azure AD replication to complete before assigning the role, or verify the user exists in your tenant. |
 ## Managing Secrets
 
 
@@ -160,17 +122,6 @@ az keyvault show --name <vault-name> --query properties.enableSoftDelete
 az keyvault show --name <vault-name> --query properties.enablePurgeProtection
 ```
 
-
-```text title="Expected output"
-true
-true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The specified vault does not exist in the specified subscription and resource group.` | Verify the vault name is correct and you are authenticated to the correct Azure subscription with `az account show`. |
-    | `Authorization failed for template deployment. The client with object id does not have permission to perform action 'Microsoft.KeyVault/vaults/read' on scope.` | Ensure your Azure user or service principal has at least Reader role on the Key Vault resource. |
 ## Networking — Private Endpoint
 
 Restrict Key Vault access to a private network:
@@ -212,28 +163,6 @@ az monitor diagnostic-settings create \
   --logs '[{"category":"AuditEvent","enabled":true}]'
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-rg/providers/microsoft.insights/diagnosticsettings/keyvault-audit",
-  "identity": null,
-  "kind": null,
-  "location": null,
-  "name": "keyvault-audit",
-  "resourceGroup": "prod-rg",
-  "storageAccountId": null,
-  "tags": null,
-  "type": "Microsoft.Insights/diagnosticSettings",
-  "workspaceId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-rg/providers/microsoft.operationalinsights/workspaces/prod-logs"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The resource '/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name>' could not be found.` | Verify the subscription ID, resource group name, and Key Vault name are correct and exist in your Azure account. |
-    | `InvalidResourceId: The provided resource ID is invalid or malformed.` | Ensure the resource ID follows the exact format with correct casing for Microsoft.KeyVault and no trailing slashes. |
-    | `AuthorizationFailed: The client '<user-id>' with object id '<object-id>' does not have authorization to perform action 'microsoft.insights/diagnosticSettings/write' on resource '<vault-id>'.` | Grant the user or service principal the "Monitoring Contributor" role on the Key Vault resource. |
 Query audit logs in Log Analytics:
 
 ```kusto

@@ -168,17 +168,11 @@ openssl pkcs12 -export \
   -name "server.corp.example.com"
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `unable to load private key` | Verify the private key file path is correct and the file has read permissions (`chmod 600 server.key`). |
-    | `Error outputting keys and certificates` | Ensure the certificate file (server.crt) and CA chain file (ca-chain.pem) are in PEM format and not corrupted; validate with `openssl x509 -in server.crt -text -noout`. |
     | `MAC verification failure` | Make the PFX again, and let `openssl` ask for the password. Keep a strong password. |
+
 ### OpenSSL — Import a PKCS#12 Bundle
 
 ```bash
@@ -192,19 +186,11 @@ openssl pkcs12 -in server.pfx -clcerts -nokeys -out server.crt
 openssl pkcs12 -in server.pfx -cacerts -nokeys -out ca-chain.pem
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error opening input file server.pfx` | Verify the PFX file exists in the current directory with `ls -la server.pfx` and correct the path if needed. |
     | `Mac verify failure` | Check the password. Let `openssl` ask for it instead of putting it in the command. |
-    | `unable to load private key` | If extracting the key fails silently, the PFX may be corrupted or the `-nodes` flag was omitted; re-export the PFX from the certificate authority or use `-nodes` to skip encryption on the output key. |
+
 ---
 
 ## OpenSSL Private CA — Backup

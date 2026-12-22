@@ -67,15 +67,6 @@ spec:
 EOF
 ```
 
-```text title="Expected output"
-networkpolicy.networking.k8s.io/awx-ingress-restrict created
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to recognize "STDIN": no matches for kind "NetworkPolicy" in version "networking.k8s.io/v1"` | Verify the Kubernetes cluster version supports networking.k8s.io/v1 (1.16+); use `kubectl api-resources | grep networkpolicies` to confirm availability. |
-    | `Error from server (Forbidden): networkpolicies.networking.k8s.io is forbidden: User "system:serviceaccount:default:deployer" cannot create resource "networkpolicies"` | Grant the service account cluster-admin or network-admin RBAC role with `kubectl create clusterrolebinding awx-netpol-admin --clusterrole=admin --serviceaccount=awx:default`. |
 ```bash
 # Force TLS 1.2+ on AWX web service
 # /etc/tower/conf.d/tls.py
@@ -135,16 +126,6 @@ ansible ALL=(root) NOPASSWD: \
 Defaults:ansible !requiretty
 ```
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudoers:1: syntax error near line 1` | Remove the comment line; sudoers files cannot contain comments before the first rule, place comments after the first valid entry or use a separate documentation file. |
-    | `sudo: parse error in /etc/sudoers.d/ansible near line 3` | Use `visudo -f /etc/sudoers.d/ansible` to validate syntax; the wildcard `*` in dnf install requires quoting as `/usr/bin/dnf install -y \*` or replace with specific package names. |
-    | `ansible: sorry, you must have a tty to run sudo` | Ensure the `Defaults:ansible !requiretty` line is present and the file is validated with `visudo -f /etc/sudoers.d/ansible` before deployment. |
 ```bash
 # Restrict by source IP using authorized_keys options
 # /home/ansible/.ssh/authorized_keys

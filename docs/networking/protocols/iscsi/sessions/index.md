@@ -99,57 +99,6 @@ iscsiadm -m session -P 3 | grep -E "Target|State|Recovery|Queue"
 iscsiadm -m session -s
 ```
 
-```text title="Expected output"
-tcp: [1] 192.168.1.50:3260,1 iqn.2020-04.com.example:storage.target1 (non-flash)
-tcp: [2] 192.168.1.51:3260,1 iqn.2020-04.com.example:storage.target2 (non-flash)
-
-Current Portal: 192.168.1.50:3260
-PersistentPortal: 192.168.1.50:3260
-	Iface Name: default
-	Initiator Name: iqn.1993-08.org.debian:01.a1b2c3d4e5f6
-	Initiator Alias: debian-host-01
-	Target Name: iqn.2020-04.com.example:storage.target1
-	Target Alias: LUN-PROD-01
-	Session State: logged_in
-	Physical Link State: up
-	Conn State: logged_in
-	Kfree_obj_state: free
-	Hostno: 2
-	SID: 1
-	iSCSI Connection State: logged_in
-	iSCSI Session State: logged_in
-	Recovery Timeout: 120
-	Queue Depth: 32
-	...
-
-Target: iqn.2020-04.com.example:storage.target1
-	State: logged_in
-	Recovery Timeout: 120
-	Queue Depth: 32
-Target: iqn.2020-04.com.example:storage.target2
-	State: logged_in
-	Recovery Timeout: 120
-	Queue Depth: 64
-
-iSCSI Statistics for session [sid: 1, target: iqn.2020-04.com.example:storage.target1, portal: 192.168.1.50,3260]
-	Rx/Tx PDU Count: 4521/3847
-	Rx/Tx iSCSI bytes: 1847362048/524288000
-	iSCSI Login/Logout PDUs: 1/0
-	iSCSI Errors: 0
-	Transport Errors: 0
-	iSCSI Timeouts: 0
-	SCSI Commands: 2156
-	SCSI Task Management PDUs: 0
-	SCSI Device Resets: 0
-	SCSI Session Resets: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iscsiadm: No active sessions.` | Verify iSCSI initiator service is running with `systemctl status iscsid` and sessions are logged in with `iscsiadm -m discovery -t st -p <target_ip>` followed by login. |
-    | `iscsiadm: Cannot find record for sid 1` | Ensure the session exists before querying; use `iscsiadm -m session` first to list valid session IDs. |
-    | `iscsiadm: command requires root privileges` | Run the command with `sudo` or as the root user. |
 ```bash
 ## Login to all discovered targets (persistent)
 iscsiadm -m node --login
@@ -165,12 +114,6 @@ iscsiadm -m node -T <IQN> -p <ip>:3260 -o update -n node.startup -v automatic
 Example only. Output varies by host and target. Read the full results, including errors.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iscsiadm: No records found` | Run `iscsiadm -m discovery -t st -p <target_ip>:3260` to discover targets before attempting login. |
-    | `iscsiadm: cannot login to target` | Verify the target IP is reachable with `ping`, the iSCSI daemon is running with `systemctl status iscsid`, and credentials are correct if CHAP is enabled. |
-    | `iscsiadm: No active session found` | Confirm the target is currently logged in using `iscsiadm -m session` before attempting logout. |
 ```bash
 ## /etc/iscsi/iscsid.conf
 node.session.nr_sessions = 2
@@ -178,16 +121,6 @@ node.session.nr_sessions = 2
 ## Or per-node override
 iscsiadm -m node -T <IQN> -p <ip> -o update -n node.session.nr_sessions -v 2
 ```
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iscsiadm: No records found` | Ensure the target IQN and portal IP are already discovered; run `iscsiadm -m discovery -t st -p <ip>` first to populate the node database. |
-    | `iscsiadm: cannot open /etc/iscsi/iscsid.conf: Permission denied` | Run the command with `sudo` or as root, since iSCSI configuration requires elevated privileges. |
 
 !!! danger "Logging out can disconnect storage that's in use"
     **Don't log out to fix or reconnect a session.** Logging out of every session can
@@ -204,10 +137,3 @@ iscsiadm -m session -P 3 | grep -i state
 ```text title="Expected output"
 Example only. Output varies by host and target. Read the full results, including errors.
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iscsiadm: No records found` | Verify the target IQN and portal IP are correct and exist in the node database with `iscsiadm -m node -o show`. |
-    | `iscsiadm: cannot connect to iSCSI daemon` | Ensure the iscsid service is running with `systemctl start iscsid` and `systemctl start iscsi`. |
-    | `Login to [iface: default, target: iqn.1991-05.com.example:storage.disk1, portal: 192.168.1.50,3260] failed` | Check network connectivity to the target portal and verify the target is accepting connections with `iscsiadm -m discovery -t st -p <ip>:3260`. |

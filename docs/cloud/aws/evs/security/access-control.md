@@ -76,34 +76,14 @@ aws iam put-role-policy --role-name EVS-ReadOnly \
   --policy-name EVSReadOnly --policy-document file://evs-readonly.json
 ```
 
-
-```text title="Expected output"
-{
-    "UserId": "AIDACKCEVSXMPL12345",
-    "Account": "123456789012",
-    "Arn": "arn:aws:iam::123456789012:user/evs-admin"
-}
-(list-environments output varies: an "environmentSummaries" list —
- see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html)
-{
-    "Role": {
-        "Path": "/",
-        "RoleName": "EVS-ReadOnly",
-        "RoleId": "AIDAQ7XMPLEXAMPLE9",
-        "Arn": "arn:aws:iam::123456789012:role/EVS-ReadOnly",
-        "CreateDate": "2024-01-20T11:33:47+00:00",
-        "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22AWS%22%3A%22arn%3Aaws%3Aiam%3A%3A123456789012%3Aroot%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D"
-    }
-}
-(put-role-policy: no output)
-```
+Vendor reference for this output: [list-environments](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `AccessDeniedException` from ListEnvironments | Grant `evs:ListEnvironments` (for example with the EVSReadOnly policy above); AWS publishes no `AmazonEVSFullAccess`/`AmazonEVSReadOnlyAccess` managed policy ([AWS managed policies for Amazon EVS](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-awsmanpol.html)). |
     | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-    | `An error occurred (MalformedPolicyDocument) when calling the CreateRole operation: Invalid principal in AssumeRolePolicyDocument` | Replace the hardcoded account ID `123456789012` with your actual AWS account ID from `aws sts get-caller-identity`. |
+
 ## IAM Policy Design
 
 ### Minimal Cluster Management Policy
@@ -280,30 +260,12 @@ curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" \
   python3 -c "import sys,json; [print(f\"{u['name']}: {u['role']['name']}\") for u in json.load(sys.stdin)['elements']]"
 ```
 
-
-```text title="Expected output"
-{
-  "id": "usr-4a7c9e2f-b1d4-47e9-8f3a-2c5d8e1b9a6f",
-  "name": "ops-user@domain.com",
-  "role": {
-    "name": "OPERATOR",
-    "id": "role-op-001"
-  },
-  "type": "USER",
-  "creationTimestamp": "2024-01-15T14:32:18.456Z"
-}
-admin@domain.com: ADMIN
-ops-user@domain.com: OPERATOR
-sre-team@domain.com: OPERATOR
-backup-svc@domain.com: BACKUP_ADMIN
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Use the provided Python one-liner instead, or install jq with `apt-get install jq` and pipe to `jq '.elements[] | "\(.name): \(.role.name)"'`. |
     | `{"error":"Invalid role name OPERATOR"}` | Verify the role name matches your VCF version (try ADMIN, OPERATOR, or BACKUP_ADMIN) by listing available roles with `curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" "https://sddc-manager.vcf.internal/v1/roles"`. |
+
 ## Principle of Least Privilege
 
 Separate IAM identities by function. Do not use a single IAM role for both EVS cluster management and vSphere VM management — these are independent planes of control.

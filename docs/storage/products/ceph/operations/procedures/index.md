@@ -170,11 +170,6 @@ ceph osd pool set <pool> nodeep-scrub 1
 Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid pool name '<pool>'` | Replace `<pool>` with an actual pool name like `rbd` or `cephfs_data`, or list pools with `ceph osd pool ls`. |
-    | `Error ENOENT: pool does not exist` | Verify the pool exists and is not being deleted; check with `ceph osd pool ls`. |
 ## Repair an Inconsistent PG
 
 !!! danger "Find out what's wrong before you repair it"
@@ -221,51 +216,6 @@ watch -n 10 ceph -s   # wait for HEALTH_OK
 ceph osd tree
 ```
 
-
-```text title="Expected output"
-/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/etc/ceph/ceph.pub"
-/usr/bin/ssh-copy-id: INFO: attempting to log in with the following key(s):
-/usr/bin/ssh-copy-id: INFO: 1 key sent to root@new-node, trying passwd authentication.
-Number of key(s) added: 1
-
-Added host 'new-node' with addr '10.0.1.30'
-
-Scheduling osd.4 (device /dev/sdb) on host 'new-node'
-Scheduling osd.5 (device /dev/sdc) on host 'new-node'
-
-Every 10.0s: ceph -s                                                    Mon Jan 15 14:32:45 2025
-
-  cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_WARN
-    
-  services:
-    mon: 3 daemons, quorum ceph-mon01,ceph-mon02,ceph-mon03 (age 2h)
-    mgr: ceph-mgr01(active, since 1h), ceph-mgr02(standby, since 1h)
-    osd: 6 osds: 6 up, 6 in; 145 GiB data, 892 GiB total, 747 GiB avail
-    
-  data:
-    pools:   3 pools, 96 pg
-    objects: 45.2k objects, 142 GiB
-    usage:   145 GiB used, 747 GiB / 894 GiB avail
-    pgs:     96 active+clean
-
-ID  CLASS  WEIGHT   TYPE NAME          STATUS REWEIGHT PRI-AFF
--1         0.87500  root default
--3         0.87500      host ceph-node01
- 0    ssd  0.43750          osd.0        up  1.00000 1.00000
- 1    ssd  0.43750          osd.1        up  1.00000 1.00000
--5         0.87500      host new-node
- 4    ssd  0.43750          osd.4        up  1.00000 1.00000
- 5    ssd  0.43750          osd.5        up  1.00000 1.00000
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh-copy-id: ERROR: failed to open ID file '/etc/ceph/ceph.pub': No such file or directory` | Generate the SSH key pair on the admin node with `ssh-keygen -t rsa -f /etc/ceph/ceph -N ''` before copying. |
-    | `Error EINVAL: osd.X: device /dev/sdb does not exist or is not usable` | Verify the device exists on the target node with `ssh root@new-node lsblk` and ensure it is not already partitioned or in use. |
-    | `Error: host 'new-node' not found in CRUSH map` | Confirm the host was successfully added with `ceph orch host ls` and check network connectivity to the new node. |
 ## Maintenance Mode
 
 ```bash
@@ -288,31 +238,6 @@ ceph osd unset noout
 # norebalance= suspend rebalancing
 ```
 
-
-```text title="Expected output"
-set noout
-    osdmap e847: 24 osds: 24 up, 24 in
-        flags noout
-    pools:   8
-    objects: 2.34M
-    usage:   847 GiB / 960 GiB avail
-    pgs:     672 active+clean
-
-unset noout
-    osdmap e851: 24 osds: 24 up, 24 in
-        flags 
-    pools:   8
-    objects: 2.34M
-    usage:   849 GiB / 960 GiB avail
-    pgs:     672 active+clean
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EACCES: access denied` | Ensure you have admin-level ceph credentials (typically run with `sudo` or as the `ceph` user with proper keyring permissions). |
-    | `Error EINVAL: invalid command` | Verify the cluster is healthy and reachable; check that `ceph.conf` is present and `MON_HOST` is correctly configured. |
-    | `Error: no monitors available` | Confirm at least one monitor is running and network connectivity exists to the monitor nodes (check firewall rules and DNS resolution). |
 ---
 
 ## See also

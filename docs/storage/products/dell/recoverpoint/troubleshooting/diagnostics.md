@@ -75,12 +75,6 @@ get_rpa_states
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused — check that the RecoverPoint management appliance is powered on and SSH is enabled on port 22.` | Verify network connectivity and appliance status with `ping <rpa-management-ip>` first. |
-    | `Authentication failed for user admin` | Confirm credentials with your RecoverPoint administrator or reset the admin password via the appliance console. |
-    | `RPA-02 STATUS: Unreachable — communication error` | Check network connectivity between management appliance and RPA-02, and verify no firewall rules are blocking the replication network. |
 **If output shows:**
 - The system status shows an error → check `get_events_log` for the specific fault
 - One RPA offline → check ESXi host where the RPA VM runs; verify power state and datastore access
@@ -110,12 +104,6 @@ get_group_state group=<cg-name>
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Journal utilization > 80%` | Increase journal size on the RPA or reduce write rate to the protected volume by identifying and throttling heavy workloads. |
-    | `Splitter connectivity lost` | Verify the hypervisor/array splitter is running and has network connectivity to the RPA by checking splitter logs and restarting the splitter service if needed. |
-    | `Link communication error` | Check network connectivity between sites using `ping` and `traceroute` to the DR site IP, and verify firewall rules allow RPA replication ports (typically 7105-7110). |
 **Decision flow:**
 - `Active` with high lag → proceed to journal and link diagnostics (Steps 3–4)
 - `Paused` → identify who paused it; check for maintenance windows; resume only after confirming data is consistent
@@ -140,11 +128,6 @@ get_group_statistics group=<cg-name>
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Journal statistics unavailable - replication not initialized` | Initialize replication for the CG or wait for the initial snapshot to complete before querying journal stats. |
-    | `Connection timeout: unable to reach RecoverPoint management interface` | Confirm network connectivity to the RecoverPoint appliance IP and verify credentials with `connect <rp-ip>`. |
 **If journal utilization is high (> 60%):**
 1. Check if host I/O to the production LUNs is abnormally elevated
 2. Check WAN link bandwidth in Step 4 — journal drains to DR over the replication link
@@ -171,12 +154,6 @@ get_cluster_traffic_statistics
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to retrieve network status — connection timeout` | Verify network connectivity to the RPA management interface and confirm firewall rules allow port 9443 between clusters. |
-    | `Packet Loss: 2.3% detected on replication link` | Check for congested network interfaces, duplex mismatches, or faulty cables; consider reducing replication load or increasing link bandwidth. |
-    | `RPA Node prod-rpa-02-node2 → prod-rpa-01-node1: UNREACHABLE` | Verify the unreachable node is online, check routing tables, and confirm no network ACLs are blocking inter-cluster traffic on port 9898. |
 **If connectivity is degraded:**
 - Contact the network team to check the WAN link quality between sites
 - Verify QoS policy is applying the correct priority to RecoverPoint replication traffic
@@ -201,12 +178,14 @@ get_splitter_states
     | Error | Fix |
     |---|---|
     | `Permission denied` | Log in to the CLI as `admin` or your own CLI user. The `boxmgmt` user opens the Installation Manager menu, not the CLI. |
+
 **If a vSphere splitter shows "Disconnected":**
 1. Check network from RPA to ESXi management interface (TCP 7225)
 2. On the ESXi host, verify the splitter VIB is installed:
    - vCenter → Hosts → `<host>` → Configure → Software → Installed VIBs → search for `rp`
 
 **For array-based splitters:** check the splitter state with `get_splitter_states` and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so `symrdf` doesn't check them.
+
 ---
 
 ## Step 6 — Collect support bundle
@@ -226,12 +205,6 @@ ssh admin@<rpa-management-ip>
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password)` | Verify SSH credentials and ensure the admin user exists on the RPA management interface with correct network connectivity. |
-    | `No such file or directory` | Confirm the RPA management IP address is correct and the support bundle collection completed successfully before attempting SCP download. |
-    | `Disk quota exceeded` | Ensure `/tmp/` has at least 500 MB free space or specify an alternate download destination with sufficient capacity. |
 ---
 
 ## Log locations
@@ -265,9 +238,8 @@ get_splitter_states
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ssh: Could not resolve hostname <rpa-mgmt-ip>` | Replace `<rpa-mgmt-ip>` with the actual RecoverPoint management IP address (e.g., 192.168.10.45). |
     | `Permission denied (publickey,password)` | Check the user name and password. Log in with `ssh <address> -l admin` (or your own CLI user), not as `boxmgmt`, which opens the Installation Manager menu. |
-    | `get: command not found` | Ensure you are connecting to a RecoverPoint Appliance management interface; these commands only work on the RPA CLI, not standard Linux shells. |
+
 ---
 
 ## See also

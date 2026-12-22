@@ -29,16 +29,6 @@ PROJ-456: Fix null pointer in search controller
 PROJ-123 #done: Implement user authentication
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: not a git repository (or any of the parent directories): .git` | Initialize a git repository with `git init` or clone an existing repository before committing. |
-    | `error: pathspec '<issue-key>' did not match any files` | Replace `<issue-key>` with an actual Jira issue key (e.g., `PROJ-123`) in your commit message. |
 Supported smart commit commands (requires **Smart Commits** enabled in DVCS):
 
 | Command | Effect |
@@ -264,23 +254,11 @@ curl -u admin -X POST \
   "https://jira.example.com/rest/api/2/user/bulk/migration/start"
 ```
 
-
-```text title="Expected output"
-{
-  "taskId": "a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-  "status": "STARTED",
-  "startTime": "2024-01-15T09:42:33.521Z",
-  "progress": 0,
-  "description": "User bulk migration initiated"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"errorMessages":["User admin does not have permission to perform this operation"],"errors":{}}` | Ensure the admin user has the global "Administer Jira" permission or use a service account with migration privileges. |
-    | `curl: (7) Failed to connect to jira.example.com port 443: Connection refused` | Verify the Jira instance is running and accessible at the specified hostname and port. |
+
 ---
 
 ## SAML / SSO Integration
@@ -358,21 +336,6 @@ curl -u svc-jira -X POST \
   }'
 ```
 
-
-```text title="Expected output"
-{
-  "id": "10847",
-  "key": "OPS-4521",
-  "self": "https://jira.example.com/rest/api/2/issue/10847"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `401 Unauthorized` | Verify the svc-jira credentials are correct and the API token hasn't expired; regenerate the token in Jira if needed. |
-    | `400 Bad Request: 'project' is required` | Ensure the project key "OPS" exists in your Jira instance and the service account has permission to create issues in it. |
-    | `403 Forbidden: User does not have permission to create issues` | Grant the svc-jira service account the "Create Issues" permission in the OPS project's permission scheme. |
 ---
 
 ## See also

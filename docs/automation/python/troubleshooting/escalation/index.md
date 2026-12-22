@@ -106,12 +106,6 @@ openssl version
 Output depends on the host (the redirected lines go to the files, not the terminal); see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `which: python3: not found` | Ensure Python 3 is installed and in PATH, or use the full path to the interpreter (e.g., `/usr/bin/python3`). |
-    | `$VIRTUAL_ENV: command not found` | The virtual environment is not activated; run `source /path/to/venv/bin/activate` before executing the script. |
-    | `ModuleNotFoundError: No module named 'ssl'` | Reinstall Python with OpenSSL support using your package manager (e.g., `apt-get install python3-dev libssl-dev && python3 -m pip install --upgrade pip`). |
 ### 2. Capture the full traceback
 
 ```python
@@ -142,12 +136,6 @@ python3 -u /path/to/script.py 2>&1 | tee /tmp/script-output-$(date +%F-%H%M%S).l
 Output depends on the script; see https://docs.python.org/3/using/cmdline.html#cmdoption-u
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `python3: command not found` | Install Python 3 or verify it's in your PATH with `which python3`. |
-    | `/path/to/script.py: No such file or directory` | Replace `/path/to/script.py` with the actual script path and verify it exists with `ls -la`. |
-    | `Permission denied` | Make the script executable with `chmod +x /path/to/script.py` or run with `python3` directly. |
 ### 3. Identify the failing dependency
 
 ```bash
@@ -178,7 +166,7 @@ Output depends on the package; see https://pip.pypa.io/en/stable/cli/pip_show/ a
     | Error | Fix |
     |---|---|
     | `ERROR: No matching distribution found for <package-name>` | Verify the package name spelling and ensure PyPI is accessible; search https://pypi.org/search/ in a browser (`pip search` no longer works against PyPI). |
-    | `ModuleNotFoundError: No module named '<package>'` | Install the package with `pip install <package>` or check that the import name matches the distribution name (they sometimes differ, e.g., `pip install pillow` but `import PIL`). |
+
 ### 4. For API errors — capture request/response detail
 
 ```python
@@ -283,12 +271,6 @@ pip-audit -r /tmp/requirements-current.txt --format markdown
 Output depends on the host, packages and current advisory data; see https://github.com/pypa/pip-audit#readme
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named 'requests'` | Run `pip install requests` in the active Python environment before executing the script. |
-    | `requests.exceptions.SSLError: HTTPSConnectionPool(host='api.example.com', port=443): Max retries exceeded` | Verify SSL certificates are valid with `python3 -c "import certifi; print(certifi.where())"` and check firewall/proxy rules blocking HTTPS. |
-    | `venv: error: command not found` | Install the venv module with `apt install python3-venv` (Debian/Ubuntu) or `yum install python3-venv` (RHEL/CentOS). |
 ---
 
 ## See also

@@ -123,46 +123,8 @@ aws ec2 describe-subnets \
 # Include: last successful operation timestamp, first error observed, any DX/VPN changes
 ```
 
+Vendor reference for this output: [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
 
-```text title="Expected output"
-(environment and host output varies: environmentState CREATED, environmentStatus PASSED/FAILED;
- one row per host with a bare-metal instanceType such as i4i.metal or r7i.metal-24xl —
- see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
-
-{
-  "Events": [
-    {
-      "EventId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "EventName": "CreateEnvironment",
-      "EventSource": "evs.amazonaws.com",
-      "EventTime": "2024-01-15T14:32:18Z",
-      "Username": "arn:aws:iam::123456789012:user/devops-admin"
-    },
-    {
-      "EventId": "b2c3d4e5-f6g7-8901-bcde-f12345678901",
-      "EventName": "UpdateEnvironmentHosts",
-      "EventSource": "evs.amazonaws.com",
-      "EventTime": "2024-01-15T18:47:52Z",
-      "Username": "arn:aws:iam::123456789012:role/EVSAutomation"
-    }
-  ],
-  "ResponseMetadata": {
-    "RequestId": "req-9f8e7d6c5b4a3210",
-    "HTTPStatusCode": 200
-  }
-}
-
-(output written to ec2-instance-status.json)
-
-(output written to vpc-subnets.json)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the ListEnvironmentHosts operation: Invalid environment ID format` | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches the format `env-xxxxxxxxxxxxxxxx`. |
-    | `An error occurred (UnauthorizedOperation) when calling the DescribeInstanceStatus operation: You are not authorized to perform: ec2:DescribeInstanceStatus` | Add `ec2:DescribeInstanceStatus` permission to your IAM user/role policy. |
-    | `date: illegal time format` | Use `date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ` on Linux systems instead of the BSD `-v` flag. |
 For networking issues (HCX tunnel down, BGP failure), also include:
 
 ```bash
@@ -181,59 +143,6 @@ aws directconnect describe-connections \
   --output table
 ```
 
-
-```text title="Expected output"
-{
-    "RouteTables": [
-        {
-            "RouteTableId": "rtb-0a7f2c8e9d1b4f6a2",
-            "VpcId": "vpc-047e3f9c2d8b1a5e6",
-            "Routes": [
-                {
-                    "DestinationCidrBlock": "10.0.0.0/16",
-                    "GatewayId": "local",
-                    "State": "active"
-                },
-                {
-                    "DestinationCidrBlock": "0.0.0.0/0",
-                    "GatewayId": "igw-0c2f8a1d9e7b3f4a5",
-                    "State": "active"
-                }
-            ]
-        }
-    ]
-}
-{
-    "NetworkInterfaces": [
-        {
-            "NetworkInterfaceId": "eni-0f3a8c2d1b9e7f4a6",
-            "SubnetId": "subnet-0d7e2f1a9c8b3e5f4",
-            "Status": "in-use",
-            "PrivateIpAddress": "10.0.12.47",
-            "Association": {
-                "PublicIp": "203.0.113.42"
-            }
-        },
-        {
-            "NetworkInterfaceId": "eni-0a1b2c3d4e5f6g7h8",
-            "SubnetId": "subnet-0d7e2f1a9c8b3e5f4",
-            "Status": "available",
-            "PrivateIpAddress": "10.0.12.89"
-        }
-    ]
-}
-|  connectionId          | connectionName      | connectionState | bandwidth   |
-|------------------------|---------------------|-----------------|-------------|
-|  dxcon-0f8a2c1d9e7b3f4 |  EVS-Primary-DX     |  available      |  10Gbps     |
-|  dxcon-0a1b2c3d4e5f6g7 |  EVS-Backup-DX      |  down           |  10Gbps     |
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the DescribeRouteTables operation: The filter 'vpc-id' is invalid` | Verify the filter name is correct; use `Name=vpc-id` (not `vpcId`) and ensure `$EVS_VPC_ID` variable is set with `echo $EVS_VPC_ID`. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables. |
-    | `An error occurred (InvalidSubnetID.NotFound) when calling the DescribeNetworkInterfaces operation: The subnet ID 'subnet-xxx' does not exist` | Confirm the subnet ID in `$EVS_MGMT_SUBNET_ID` exists in the correct region with `aws ec2 describe-subnets --region <region>`. |
 ## VMware Support Case Requirements
 
 
@@ -301,8 +210,8 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/support/crea
     | Error | Fix |
     |---|---|
     | Invalid severity code | The `critical` severity requires an Enterprise-tier plan; use `urgent` on Business Support. List valid codes with `aws support describe-severity-levels`. |
-    | `An error occurred (AccessDeniedException) when calling the CreateCase operation: User is not authorized to perform: support:CreateCase` | Attach the `AWSSupportAccess` IAM policy to the user or role executing this command. |
     | Invalid service code | Look up the Amazon EVS service code with `aws support describe-services` and use the returned `code` value (do not use the VMware Cloud on AWS code — that is a different service). |
+
 Expected response times by support tier:
 
 | Plan | Critical | High | Medium |

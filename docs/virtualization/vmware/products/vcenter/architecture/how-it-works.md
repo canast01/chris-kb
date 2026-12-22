@@ -110,7 +110,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | Error | Fix |
     |---|---|
     | `vmware-vpxd` does not start | Check `service-control --status vmware-stsd` and `service-control --status vmware-vpostgres`, then retry `service-control --start vmware-vpxd` (KB 344633). |
-    | `Error: vmware-vpostgres failed to start: database directory not accessible` | Check disk space and permissions on `/storage/db` with `df -h` and `ls -la /storage/db`. |
+
 ---
 
 ## Sizing
@@ -246,52 +246,6 @@ ss -tlnp
 cat /etc/photon-release
 ```
 
-
-```text title="Expected output"
-SERVICE CONTROL STATUS:
-Service                                    Running  Startup
-applmgmt                                   true     Automatic
-certificatemanagement                      true     Automatic
-eam                                        true     Automatic
-envoy                                      true     Automatic
-imagebuilder                               true     Automatic
-...
-
-DISK USAGE:
-Filesystem                Size  Used Avail Use% Mounted on
-/dev/sda1                 100G   47G   53G  47% /
-/dev/sda2                  50G   12G   38G  24% /storage
-tmpfs                      32G  512M   32G   2% /dev/shm
-
-VECS CERTIFICATE STORE:
-Alias: __MACHINE_CERT
-Not After: 2026-03-15T18:42:33Z
-
-Alias: __MACHINE_CERT_CA
-Not After: 2033-03-15T18:42:33Z
-
-SSO DOMAIN INFO:
-vsphere.local
-
-SYSTEM RESOURCE USAGE:
-top - 14:32:18 up 127 days, 3:45, 1 user, load average: 2.14, 1.98, 1.87
-Tasks: 287 total, 2 running, 285 sleeping, 0 stopped, 0 zombie
-%Cpu(s): 18.2 us, 4.1 sy, 0.0 ni, 77.1 id, 0.6 wa, 0.0 hi, 0.0 si, 0.0 st
-
-procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
- r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
- 2  0      0 18432M 2048M 8192M    0    0    12    45  892 1247 18  4 77  1  0
- 1  0      0 18401M 2048M 8195M    0    0     8    32  856 1198 16  3 80  1  0
- 0  0      0 18375M 2048M 8198M    0    0     4    18  734 1056 14  2 83  1  0
- 1  0      0 18350M 2048M 8201M    0    0     6    24  798 1134 17  3 79  1  0
- 0  0      0 18328M 2048M 8204M    0    0     3    12  712  998 13  2 84  1  0
-
-NETWORK LISTENING PORTS:
-State  Recv-Q Send-Q Local Address:Port        Peer Address:Port Process
-LISTEN 0      128    0.0.0.0:22               0.0.0.0:*        users:(("sshd",pid=1247,fd=3))
-LISTEN 0      128    0.0.0.0:443              0.0.0.0:*        users:(("envoy",pid=8934,fd=21))
-LISTEN 0      128    0.0.0.0:80               0.0.0.0:*        users:(("envoy",pid=8934,fd=19))
-```
 ---
 
 ## Database Operations
@@ -307,45 +261,6 @@ SELECT COUNT(*) FROM vc_event;               # verify DB is intact
 \q
 ```
 
-
-```text title="Expected output"
-psql (12.7)
-Type "help" for help.
-
-VCDB=# \dt
-                           List of relations
- Schema |                Name                 | Type  |  Owner   
---------+-------------------------------------+-------+----------
- public | vc_event                            | table | postgres
- public | vc_task                             | table | postgres
- public | vc_host                             | table | postgres
- public | vc_vm                               | table | postgres
- public | vc_cluster                          | table | postgres
- public | vc_datastore                        | table | postgres
- public | vc_network                          | table | postgres
-(7 rows)
-
-VCDB=# SELECT pg_size_pretty(pg_database_size('VCDB'));
- pg_size_pretty 
-----------------
- 8547 MB
-(1 row)
-
-VCDB=# SELECT COUNT(*) FROM vc_event;
-  count  
----------
- 2847561
-(1 row)
-
-VCDB=# \q
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: error: could not connect to server: No such file or directory` | Ensure the vPostgres service is running with `systemctl status vpostgres` and verify `/opt/vmware/vpostgres/current/bin/psql` exists. |
-    | `FATAL: role "postgres" does not exist` | The embedded PostgreSQL instance may be corrupted; restart vCenter services with `service-control --stop --all` followed by `service-control --start --all`. |
-    | `ERROR: relation "vc_event" does not exist` | The VCDB schema is incomplete; restore from backup or reinitialize the vCenter database using the vCenter installer. |
 Do not modify the vCenter database directly unless directed by VMware Support.
 
 ---
@@ -386,8 +301,7 @@ Output varies by environment and build; see https://developer.broadcom.com/xapis
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Verify credentials are correct and TOKEN variable is populated; re-run authentication command and check for shell quoting issues with special characters in password. |
-    | `curl: (7) Failed to connect to vcenter.example.local port 443: Name or service not known` | Confirm vCenter FQDN is resolvable and accessible from your network; check DNS or use IP address instead. |
+
 Swagger UI: `https://<vcenter>/apiexplorer`
 
 ---

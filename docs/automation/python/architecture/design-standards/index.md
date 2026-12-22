@@ -243,12 +243,6 @@ pytest -k "test_fetch"
 Output depends on your test suite; see https://docs.pytest.org/en/stable/how-to/usage.html and https://pytest-cov.readthedocs.io/en/latest/reporting.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: file not found: tests/test_api.py` | Verify the test file path matches your project structure and run from the repository root directory. |
-    | `ModuleNotFoundError: No module named 'pytest'` | Install pytest with `pip install pytest pytest-cov` before running tests. |
-    | `FAILED tests/test_api.py::test_fetch - AssertionError: assert None == 'expected_value'` | Review the failing test assertion and ensure the code under test returns the expected value. |
 ---
 
 ```d2

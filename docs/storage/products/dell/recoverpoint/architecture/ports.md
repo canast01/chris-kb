@@ -80,18 +80,11 @@ nc -zv <site-b-rpa-ip> 11111
 nc -zv <site-b-rpa-ip> 7218
 ```
 
-
-```text title="Expected output"
-200
-Connection to 192.168.100.45 port 11111 [tcp/*] succeeded!
-Connection to 192.168.100.45 port 7218 [tcp/*] succeeded!
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `nc: connect to 192.168.100.45 port 11111 (tcp) failed: Connection refused` | Verify the Site B RPA is running, the WAN replication service is enabled, and firewall rules permit traffic on port 11111 between sites. |
+
 ## See also
 
 - [Dell RecoverPoint — Architecture](../how-it-works/)

@@ -85,12 +85,6 @@ gh run view <run-id> --log | grep -i "error\|failed\|exit code"
 Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: authentication required` | Run `gh auth login` to authenticate with GitHub CLI before running workflow commands. |
-    | `Error: HTTP 404: Not Found` | Verify the repository owner/name is correct and you have access; check with `gh repo view <owner>/<repo>`. |
-    | `Error: run not found` | Confirm the run ID exists by listing recent runs with `gh run list --repo <owner>/<repo>` first. |
 ---
 
 ## Step 2 — Enable debug logging
@@ -158,33 +152,6 @@ permissions:
 #   aud:  sts.amazonaws.com (AWS) or api://AzureADTokenExchange (Azure)
 ```
 
-
-```text title="Expected output"
-{
-    "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-    "Account": "123456789012",
-    "Arn": "arn:aws:sts::123456789012:assumed-role/github-actions-role/github-actions-session"
-}
-{
-    "cloudName": "AzureCloud",
-    "homeTenantId": "12345678-1234-1234-1234-123456789012",
-    "id": "87654321-4321-4321-4321-210987654321",
-    "isDefault": true,
-    "name": "Production-Subscription",
-    "state": "Enabled",
-    "tenantId": "12345678-1234-1234-1234-123456789012",
-    "user": {
-        "name": "github-actions@example.onmicrosoft.com",
-        "type": "servicePrincipal"
-    }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: The subscription of account 'example@contoso.com' has been disabled.` | Verify the Azure subscription is active and the service principal has the correct role assignment in that subscription. |
-    | `InvalidParameterValue: Invalid OIDC request provided to STS AssumeRoleWithWebIdentity` | Ensure the OIDC trust policy's `Subject` claim matches the exact GitHub token `sub` value (e.g., `repo:owner/repo:ref:refs/heads/main`), including branch or environment name. |
 **If OIDC fails with "AccessDenied" or "InvalidIdentityToken":**
 1. Verify the workflow has `permissions: id-token: write`
 2. Check the cloud trust policy `Condition` block — the `sub` claim must match the exact branch or environment
@@ -214,12 +181,6 @@ gh secret list columns: NAME, UPDATED (org adds VISIBILITY); gh secret set print
 See https://cli.github.com/manual/gh_secret_list and https://cli.github.com/manual/gh_secret_set
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: HTTP 404: Not Found (https://api.github.com/repos/owner/repo/actions/secrets)` | Verify the repository name is correct and you have push access to the repository. |
-    | `Error: authentication required` | Ensure you are authenticated with `gh auth login` and have the appropriate token scopes (repo or org). |
-    | `Error: HTTP 422: Validation Failed` | Check that the secret name contains only alphanumeric characters and underscores, and does not start with a number. |
 **Secret scope troubleshooting:**
 - If a secret is set at org level, confirm the org secret's repository access policy includes this repository; if the same name exists at several levels, the environment secret overrides the repository secret, which overrides the organization secret (https://docs.github.com/en/actions/reference/security/secrets)
 - If the secret is `***` in the log but the step still fails auth, the secret value itself may be wrong — re-set it
@@ -266,12 +227,6 @@ nslookup github.com                   # DNS must resolve
 Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: systemctl: command not found` | Verify the runner is on a systemd-based Linux system; on older systems or non-Linux hosts, use the appropriate service manager (e.g., `launchctl` on macOS, `Get-Service` on Windows). |
-    | `curl: (7) Failed to connect to github.com port 443: Connection refused` | Check that outbound HTTPS traffic is allowed on port 443 and no firewall/proxy is blocking access to GitHub's IP ranges. |
-    | `ls: cannot access '_diag/': No such file or directory` | Ensure you are in the correct runner installation directory (`/path/to/actions-runner`) where the `_diag` folder is created after the runner starts. |
 **Common self-hosted runner problems:**
 - `Runner is offline` → runner service crashed or host rebooted without auto-start; check systemd service
 - `No runners matching labels` → job `runs-on` label doesn't match any registered runner; check label assignments

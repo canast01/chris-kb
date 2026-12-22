@@ -42,55 +42,6 @@ az backup vault show \
   --name <vault-name>
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-backup-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault-001",
-  "location": "eastus",
-  "name": "prod-vault-001",
-  "properties": {
-    "provisioningState": "Succeeded",
-    "publicNetworkAccess": "Enabled"
-  },
-  "resourceGroup": "prod-backup-rg",
-  "tags": {
-    "env": "prod",
-    "owner": "platform-team"
-  },
-  "type": "Microsoft.RecoveryServices/vaults"
-}
-
-ResourceGroup           Name                Location    Type
-----------------------  ------------------  ----------  --------------------------------
-prod-backup-rg         prod-vault-001      eastus      Microsoft.RecoveryServices/vaults
-dr-backup-rg           dr-vault-west       westus2     Microsoft.RecoveryServices/vaults
-dev-backup-rg          dev-vault-002       eastus      Microsoft.RecoveryServices/vaults
-
-{
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/prod-backup-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault-001",
-  "location": "eastus",
-  "name": "prod-vault-001",
-  "properties": {
-    "provisioningState": "Succeeded",
-    "publicNetworkAccess": "Enabled",
-    "redundancySettings": {
-      "standardTierStorageRedundancy": "GeoRedundant"
-    }
-  },
-  "resourceGroup": "prod-backup-rg",
-  "tags": {
-    "env": "prod",
-    "owner": "platform-team"
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound` | Verify the resource group exists in the target subscription with `az group list` and use the correct `--resource-group` name. |
-    | `VaultAlreadyExists` | Choose a unique vault name within the resource group, as Recovery Services Vault names must be globally unique. |
-    | `InvalidLocation` | Ensure the `--location` value is a valid Azure region (e.g., eastus, westus2, northeurope) by running `az account list-locations`. |
 ---
 
 ## Storage Redundancy Settings
@@ -117,19 +68,11 @@ az backup vault backup-properties set \
   --backup-storage-redundancy ZoneRedundant
 ```
 
-
-```text title="Expected output"
-GeoRedundant
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>' under resource group '<rg>' was not found.` | Verify the vault name and resource group name are correct and exist in your subscription. |
-    | `InvalidApiVersionParameter : The api-version '2021-07-01' is not supported by this operation. Please use api version '2023-01-01' or newer.` | Update your Azure CLI to the latest version with `az upgrade`. |
     | `BadRequest : Storage model type cannot be changed after vault creation.` | **Don't delete the vault to change this.** Ask the backup team and Microsoft support for a safe plan that keeps every recovery point you need. |
+
 | Redundancy | RTO / RPO | Cross-Region Restore | Cost |
 |---|---|---|---|
 | LocallyRedundant (LRS) | Lowest | No | Lowest |
@@ -191,34 +134,6 @@ az backup recoverypoint list \
   --output table
 ```
 
-
-```text title="Expected output"
-{
-  "properties": {
-    "crossRegionRestoreFlag": true
-  }
-}
-Name                           ResourceGroup      Location       Type
------------------------------  -----------------  -------------  ----------------
-prod-vm-01                     backup-rg-primary  eastus2        AzureIaasVM
-prod-vm-02                     backup-rg-primary  eastus2        AzureIaasVM
-prod-db-server-01              backup-rg-primary  eastus2        AzureIaasVM
-...
-
-RecoveryPointTime          RecoveryPointType    RecoveryPointId
--------------------------  -------------------  ------------------------------------
-2024-01-15T14:32:00Z       CrashConsistent      rp-20240115-143200-abc123def456
-2024-01-14T22:15:00Z       AppConsistent        rp-20240114-221500-xyz789uvw012
-2024-01-13T10:45:00Z       CrashConsistent      rp-20240113-104500-mno345pqr678
-2024-01-12T06:20:00Z       CrashConsistent      rp-20240112-062000-stu901vwx234
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The resource 'Microsoft.RecoveryServices/vaults/<vault-name>' could not be found.` | Verify the vault name and resource group name are correct and the vault exists in the specified region. |
-    | `BadRequest : Cross-region restore is not supported for this vault type or replication setting.` | Ensure the vault is configured with Geo-Redundant Storage (GRS) replication, not Locally Redundant Storage (LRS). |
-    | `InvalidParameter : The container name '<container-name>' does not exist in the secondary region.` | Confirm the backup item has completed at least one backup cycle and recovery points are available in the secondary region before querying. |
 ---
 
 ## Access Control
@@ -242,32 +157,6 @@ az role assignment create \
   --scope <vault-resource-id>
 ```
 
-
-```text title="Expected output"
-RoleDefinitionName          PrincipalName                             PrincipalType    Scope
---------------------------  ----------------------------------------  ---------------  -------------------------------------------------------
-Owner                       admin@contoso.onmicrosoft.com             User             /subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault
-Backup Operator             backup-automation@contoso.onmicrosoft.com ServicePrincipal /subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault
-Backup Reader               audit-service@contoso.onmicrosoft.com     ServicePrincipal /subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault
-
-{
-  "canDelegate": false,
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault/providers/Microsoft.Authorization/roleAssignments/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "name": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "principalId": "98765432-1098-7654-3210-fedcba987654",
-  "principalType": "ServicePrincipal",
-  "roleDefinitionId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/providers/Microsoft.Authorization/roleDefinitions/a6093b01-ce74-4aeb-9dc0-eb67947c9108",
-  "scope": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault"
-}
-
-{
-  "canDelegate": false,
-  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/resourceGroups/prod-rg/providers/Microsoft.RecoveryServices/vaults/prod-vault/providers/Microsoft.Authorization/roleAssignments/b2c3d4e5-f6a7-8901-bcde-f12345678901",
-  "name": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-  "principalId": "87654321-0987-6543-2109-edcba9876543",
-  "principalType": "ServicePrincipal",
-  "roleDefinitionId": "/subscriptions/12a34b56-c789-0d12-e345-f67890ab1234/providers/Microsoft.Authorization/roleDefinitions/a795c7a0-d4a2-40c1
-```
 | Built-in Role | Permissions |
 |---|---|
 | Backup Contributor | Full backup management, no vault delete |
@@ -313,43 +202,7 @@ az monitor diagnostic-settings list \
   --output table
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-backup-rg/providers/microsoft.recoveryservices/vaults/prod-vault-01/providers/microsoft.insights/diagnosticsettings/vault-diagnostics",
-  "location": null,
-  "name": "vault-diagnostics",
-  "resourceGroup": "prod-backup-rg",
-  "storageAccountId": null,
-  "workspaceId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-backup-rg/providers/microsoft.operationalinsights/workspaces/prod-logs-ws",
-  "logs": [
-    {
-      "category": "AzureBackupReport",
-      "enabled": true,
-      "retentionPolicy": {
-        "days": 0,
-        "enabled": false
-      }
-    },
-    {
-      "category": "CoreAzureBackup",
-      "enabled": true,
-      "retentionPolicy": {
-        "days": 0,
-        "enabled": false
-      }
-    }
-  ]
-}
-
-Name                    ResourceGroup      WorkspaceId
-----------------------  -----------------  -----------------------------------------------
-vault-diagnostics       prod-backup-rg     /subscriptions/.../workspaces/prod-logs-ws
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The resource '<vault-resource-id>' does not have type 'Microsoft.RecoveryServices/vaults'` | Replace `<vault-resource-id>` with the full resource ID of your Recovery Services vault (format: `/subscriptions/{subId}/resourceGroups/{rgName}/providers/Microsoft.RecoveryServices/vaults/{vaultName}`). |
-    | `The workspace '<workspace-id>' does not exist or you do not have permission to access it` | Verify the Log Analytics workspace ID is correct and your user has Contributor role on both the vault and workspace resources. |
     | `BadRequest: The diagnostic setting name 'vault-diagnostics' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |

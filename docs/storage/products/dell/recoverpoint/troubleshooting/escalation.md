@@ -103,11 +103,6 @@ get_clusters_topology
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused` | Verify the RPA IP address is correct and the management interface is reachable with `ping <rpa-site-a-ip>`. |
-    | `Authentication failed for user 'admin'` | Confirm the admin password is correct and the account has not been locked after failed login attempts. |
 Collect from every RPA at both Site A and Site B. The version and serial must match (or a version mismatch may itself be the issue).
 
 ### 2. Capture consistency group state and lag
@@ -132,10 +127,6 @@ get_groups
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: RPA connection failed — unable to reach management interface` | Verify RPA management IP is reachable and SSH/CLI service is running with `ping <rpa-mgmt-ip>` and check firewall rules. |
 ### 3. Check journal fill level and link state
 
 ```bash
@@ -157,11 +148,6 @@ get_rpa_states
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to RPA at <ip_address>. Connection refused.` | Verify RPA IP address is correct and SSH connectivity exists; check firewall rules and RPA service status with `systemctl status recoverpoint`. |
-    | `Error: Authentication failed for user 'admin'. Permission denied.` | Confirm SSH credentials are correct and the user account has CLI access privileges; reset password via RPA web UI if needed. |
 ### 4. Collect system information (logs)
 
 Dell's Administrator's Guide collects logs in Unisphere for RecoverPoint:
@@ -276,12 +262,6 @@ get_rpa_states
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: get` | Verify you are connected to the RPA CLI console via SSH and have proper shell access; use `ssh admin@<rpa-ip>` if needed. |
-    | `journal_2: 89% full (WARNING)` | Initiate an immediate journal consistency check and consider expanding journal capacity or reducing RPO to prevent journal overflow. |
-    | `rpa_node_3: DEGRADED (disk_usage: 94%)` | Check `/var/log` and `/var/cache` for oversized files and purge old logs, or add storage capacity to the affected node. |
 ---
 
 ## Support SLA Reference

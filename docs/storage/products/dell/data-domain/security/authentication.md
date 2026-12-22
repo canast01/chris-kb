@@ -79,28 +79,11 @@ ntp status
 ntp add timeserver <domain-controller-ip>
 ```
 
-
-```text title="Expected output"
-NTP Status:
-  Synchronized: Yes
-  Current Time: 2024-01-15 14:32:47 UTC
-  Stratum: 2
-  Reference Clock: 10.45.12.8 (dc01.corp.local)
-  Offset: 0.002 ms
-  Jitter: 0.001 ms
-
-NTP Timeserver Added:
-  IP Address: 10.45.12.8
-  Hostname: dc01.corp.local
-  Status: Active
-  Last Sync: 2024-01-15 14:32:45 UTC
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `NTP Status: Synchronized: No` | Run `ntp sync` to force synchronization, or verify network connectivity to existing timeservers with `ntp show timeservers`. |
     | `Error: Timeserver 10.45.12.8 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+
 ---
 
 ## Disable Local Admin When LDAP/AD Is Operational
@@ -118,16 +101,6 @@ adminaccess set admin-auth-method ldap
 adminaccess show | grep auth-method
 ```
 
-
-```text title="Expected output"
-auth-method: ldap
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `adminaccess: command not found` | Ensure you are logged into the Data Domain management interface (SSH to the DD appliance IP) rather than a local workstation shell. |
-    | `Error: LDAP server not configured` | Configure LDAP/AD connectivity first using `adminaccess set ldap-server <server-ip>` and verify network connectivity to your directory server. |
 **Break-glass procedure:** if LDAP/AD is unavailable and the sysadmin account is needed, use the local console (iDRAC / physical serial) to authenticate with the local sysadmin credentials. Do not store sysadmin credentials on shared workstations.
 
 ---
@@ -197,35 +170,6 @@ user password-policy set lockout-duration 30
 user password-policy show
 ```
 
-
-```text title="Expected output"
-Password Policy Configuration
-==============================
-Minimum length:           8 characters
-Maximum age:              180 days
-Minimum age:              0 days
-Password history:         5
-Maximum failed attempts:  3
-Lockout duration:         15 minutes
-Account lockout enabled:  Yes
-
-Password Policy Configuration
-==============================
-Minimum length:           12 characters
-Maximum age:              90 days
-Minimum age:              1 days
-Password history:         10
-Maximum failed attempts:  5
-Lockout duration:         30 minutes
-Account lockout enabled:  Yes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot set min-length to 12. Maximum allowed value is 10.` | Reduce min-length to a value ≤10 or contact Dell support to verify system limits. |
-    | `Error: max-age must be greater than or equal to min-age.` | Ensure max-age (90) is not less than min-age (1), or adjust min-age first. |
-    | `Error: User does not have permission to modify password policy.` | Verify you are logged in with administrative or root privileges using `whoami` or `id`. |
 **Recommended policy settings:**
 
 | Setting | Recommended Value |
@@ -257,36 +201,6 @@ user ssh-keys add <username> key "ssh-rsa AAAA... comment"
 user ssh-keys del <username> key <key-id>
 ```
 
-
-```text title="Expected output"
-# Show authorised SSH keys for a user
-Key ID: 1
-Type: ssh-ed25519
-Fingerprint: SHA256:abcDEF1234567890ghijKLMNOPQRSTUVWXYZ5678
-Comment: admin@workstation-01
-Created: 2024-01-15 09:23:47 UTC
-
-Key ID: 2
-Type: ssh-rsa
-Fingerprint: SHA256:xyzABC9876543210defGHIJKLMNOPQRSTUVWXYZ1234
-Comment: backup-automation
-Created: 2024-02-03 14:51:22 UTC
-
-# Add an SSH public key for a user
-SSH key added successfully.
-Key ID: 3
-Fingerprint: SHA256:newKEY1234567890abcDEFGHIJKLMNOPQRSTUVWXYZ9999
-
-# Remove a specific SSH key by ID
-SSH key 2 removed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid key format` | Ensure the full public key string is pasted exactly as generated (starting with `ssh-ed25519` or `ssh-rsa`) with no line breaks or extra whitespace. |
-    | `Error: User not found` | Verify the username exists on the Data Domain system using `user show <username>` before adding or removing keys. |
-    | `Error: Key ID does not exist for this user` | Confirm the key ID is correct by running `user ssh-keys show <username>` to list all valid key IDs for that user. |
 **Key type guidance:**
 
 | Key Type | Recommended? | Notes |
@@ -307,28 +221,6 @@ ssh-keygen -t ed25519 -C "admin@dd01-mgmt" -f ~/.ssh/dd01_ed25519
 cat ~/.ssh/dd01_ed25519.pub
 ```
 
-
-```text title="Expected output"
-Generating public/private ed25519 key pair.
-Enter passphrase (empty for no passphrase): 
-Enter same passphrase again: 
-Your identification has been saved in /home/jsmith/.ssh/dd01_ed25519
-Your public key has been saved in /home/jsmith/.ssh/dd01_ed25519.pub
-The key fingerprint is:
-SHA256:kR9mL2pQxVwN8jK3hB5cD7eF1gA4sT6uY9zX2wV3bC admin@dd01-mgmt
-The key's randomart image is:
-+--[ED25519 256]--+
-|        .o.      |
-|       o.o .     |
-|      . + o .    |
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8k9vL2pQxVwN8jK3hB5cD7eF1gA4sT6uY9zX2wV3bC admin@dd01-mgmt
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permissions 0644 for '/home/jsmith/.ssh/dd01_ed25519' are too open.` | Run `chmod 600 ~/.ssh/dd01_ed25519` to restrict key file permissions. |
-    | `No such file or directory` | Create the `.ssh` directory first with `mkdir -p ~/.ssh` if it does not exist. |
 ---
 
 ## Session Management
@@ -340,20 +232,6 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8k9vL2pQxVwN8jK3hB5cD7eF1gA4sT6uY9zX2wV3b
 user login show
 ```
 
-
-```text title="Expected output"
-User Name          IP Address      Login Time          Session ID
-admin              192.168.1.45    2024-01-15 09:23:14 sess-8f4a2b1c
-backup_user        10.20.30.105    2024-01-15 08:47:22 sess-d3e9f7a2
-monitor            192.168.1.89    2024-01-15 09:15:08 sess-5c1b6e4f
-sysadmin           192.168.1.45    2024-01-15 06:32:51 sess-a7f2c9d1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Access denied - insufficient privileges` | Run the command with admin credentials or ensure your user account has the required security permissions. |
-    | `Error: Command not found` | Verify you are connected to the Data Domain system via SSH/CLI and not a standard Linux shell; use the correct DD management interface. |
 ### Terminate a Session
 
 ```bash
@@ -361,19 +239,6 @@ sysadmin           192.168.1.45    2024-01-15 06:32:51 sess-a7f2c9d1
 user login terminate <session-id>
 ```
 
-
-```text title="Expected output"
-Session 1234567890 terminated successfully.
-User: admin
-Termination Time: 2024-01-15 14:32:18 UTC
-Session Duration: 2h 14m 32s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Session ID 1234567890 not found or already terminated` | Verify the session ID is correct and active by running `user login show` first. |
-    | `Error: Permission denied - insufficient privileges to terminate session` | Ensure your user account has administrative or session management privileges on the Data Domain system. |
 ### Idle Session Timeout
 
 ```bash
@@ -384,17 +249,6 @@ adminaccess set idle-timeout 15
 adminaccess show | grep idle-timeout
 ```
 
-
-```text title="Expected output"
-Idle timeout set to 15 minutes.
-idle-timeout: 15
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `adminaccess: command not found` | Ensure you are logged into the Data Domain management console (SSH to the DD system directly, not a jump host). |
-    | `Error: Permission denied` | Verify your user account has administrative privileges by running `adminaccess show` without arguments to check your current role. |
 ---
 
 ## DD Boost Authentication
@@ -442,37 +296,11 @@ log host add <syslog-server-ip>
 log host show
 ```
 
-
-```text title="Expected output"
-Timestamp: 2024-01-15 14:32:18 UTC | Event: User admin logged in from 192.168.1.50 | Status: Success
-Timestamp: 2024-01-15 14:28:45 UTC | Event: User backup_user authentication failed | Status: Denied
-Timestamp: 2024-01-15 14:25:12 UTC | Event: User monitor invalid password attempt | Status: Failed
-Timestamp: 2024-01-15 14:22:33 UTC | Event: User sysadmin logged in from 10.0.2.15 | Status: Success
-Timestamp: 2024-01-15 14:18:09 UTC | Event: User guest denied access - account locked | Status: Denied
-Timestamp: 2024-01-15 14:15:47 UTC | Event: User admin logged in from 192.168.1.50 | Status: Success
-
-Timestamp: 2024-01-15 14:28:45 UTC | Event: User backup_user authentication failed | Status: Denied
-Timestamp: 2024-01-15 14:25:12 UTC | Event: User monitor invalid password attempt | Status: Failed
-Timestamp: 2024-01-15 14:18:09 UTC | Event: User guest denied access - account locked | Status: Denied
-
-Timestamp: 2024-01-15 14:32:18 UTC | Event: User admin logged in from 192.168.1.50 | Status: Success
-Timestamp: 2024-01-15 14:22:33 UTC | Event: User sysadmin logged in from 10.0.2.15 | Status: Success
-Timestamp: 2024-01-15 14:15:47 UTC | Event: User admin logged in from 192.168.1.50 | Status: Success
-
-Syslog host added: 10.50.100.25:514
-Syslog host added: 10.50.100.26:514
-
-Configured Syslog Hosts:
-  Host: 10.50.100.25 | Port: 514 | Protocol: UDP | Status: Active
-  Host: 10.50.100.26 | Port: 514 | Protocol: UDP | Status: Active
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Invalid syslog server IP address` | Verify the IP address format is valid (e.g., 192.168.1.100) and the server is reachable on port 514. |
     | `Error: Syslog host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-    | `Error: Cannot connect to syslog server` | Confirm network connectivity to the syslog server and that it is listening on UDP port 514. |
+
 Forward the audit log to a SIEM with at minimum 12 months of retention. Authentication log analysis should include:
 - Failed login patterns (potential brute force)
 - Login from unexpected source IPs

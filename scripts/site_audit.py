@@ -8,6 +8,7 @@ Usage:
     python3 scripts/site_audit.py --check-links # also validate external URLs (slow)
 """
 
+import hashlib
 import os, re, sys
 import defusedxml.ElementTree as ET
 from pathlib import Path
@@ -1227,44 +1228,36 @@ for _md in all_md():
             break
 
 
-# ── Check 55: Bash blocks missing example output ─────────────────────────────
-# Every non-silent bash block should be followed by a non-bash code fence.
-# Silent = comment-only or reboot/shutdown/poweroff/halt commands (no output).
-issues = check(55, 'Bash blocks missing example output')
-_BASH_OPEN55   = re.compile(r'^```bash\b', re.MULTILINE)
-_FENCE_CLOSE55 = re.compile(r'^```\s*$', re.MULTILINE)
-_SILENT_PFX55  = ('reboot', 'shutdown', 'poweroff', 'halt')
+# ── Check 55: Invented sample output or error advice ─────────────────────────
+# In June 2026 a script had an AI model write "Expected output" and "Common
+# errors" under almost every command, without running any of them. They were
+# removed on 2026-12-22. This check stops that text from coming back (for
+# example from an old branch or copy). A command with no output block is fine:
+# sample output belongs here only if it was really captured or a vendor documents it.
+issues = check(55, 'Invented sample output or error advice')
+_FP55 = {l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'invented_output_fingerprints.txt')) if l.strip() and not l.startswith('#')}
+if len(_FP55) < 10000:
+    warn(issues, 'scripts/invented_output_fingerprints.txt is missing entries, so this check cannot run')
 
-def _is_silent55(block):
-    lines = [l.strip() for l in block.splitlines() if l.strip() and not l.startswith('```')]
-    code = [l for l in lines if l and not l.startswith('#')]
-    if not code:
-        return True
-    return all(any(l.startswith(p) for p in _SILENT_PFX55) for l in code)
+def _find_invented55(txt):
+    """Yield (line number, kind) for text that matches the June 2026 script."""
+    def _h(s):
+        return hashlib.sha256(s.encode()).hexdigest()[:12]
+    def _k(s):
+        return re.sub(r'\s+', ' ', s).strip()
+    if 'title="Expected output"' in txt:
+        for m in re.finditer(r'```text title="Expected output"\n(.*?)```', txt, re.S):
+            if _h('O' + _k(m[1])) in _FP55:
+                yield txt.count('\n', 0, m.start()) + 1, 'output'
+    if '"Common errors"' in txt:
+        for m in re.finditer(r'^[ \t]{4,}\|\s*(.+?)\s*(?<!\\)\|\s*(.+?)\s*\|[ \t]*$', txt, re.M):
+            e = re.sub(r'[`*\\|]+', '', _k(m[1])).strip().lower()
+            if _h('E' + e + '|' + _k(m[2])) in _FP55:
+                yield txt.count('\n', 0, m.start()) + 1, 'error advice'
 
-_missing55 = 0
-_total55   = 0
 for _md in all_md():
-    _txt = open(_md, errors='replace').read()
-    if '```bash' not in _txt:
-        continue
-    _pos = 0
-    while True:
-        _mo = _BASH_OPEN55.search(_txt, _pos)
-        if not _mo:
-            break
-        _mc = _FENCE_CLOSE55.search(_txt, _mo.end())
-        if not _mc:
-            break
-        _block55 = _txt[_mo.start():_mc.end()]
-        if not _is_silent55(_block55):
-            _total55 += 1
-            _after = _txt[_mc.end():_mc.end()+300].lstrip('\n ')
-            if not (_after.startswith('```') and not _after.startswith('```bash')):
-                _missing55 += 1
-        _pos = _mc.end()
-if _missing55:
-    warn(issues, f'{_missing55}/{_total55} bash blocks site-wide are missing example output (run add_command_output.py)')
+    for _ln, _kind in _find_invented55(open(_md, errors='replace').read()):
+        warn(issues, f'{os.path.relpath(_md, DOCS)}:{_ln}: invented {_kind}; remove it or replace it with real, sourced output')
 
 
 # ── Check 56: Directory-style relative links to nonexistent pages ────────────

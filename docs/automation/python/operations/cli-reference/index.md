@@ -72,12 +72,6 @@ pip install requests paramiko boto3 pyVmomi netapp-ontap py-pure-client \
 Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement netapp-ontap` | Verify the package name is correct (it may be `netapp-lib` or require a private PyPI index) and check your pip index configuration. |
-    | `error: Microsoft Visual C++ 14.0 or greater is required` | Install the Microsoft C++ Build Tools or use a pre-built wheel; on Linux/macOS this typically indicates a missing development headers package like `python3-dev`. |
-    | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed` | This is a warning about conflicting transitive dependencies; verify the installation succeeded and test imports to confirm functionality. |
 ---
 
 ## Environment Variables
@@ -110,8 +104,8 @@ api_key = os.environ.get("API_KEY")
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `KeyError: 'API_KEY'` | Use `os.environ.get("API_KEY", "default")` instead of `os.environ["API_KEY"]` to provide a fallback value. |
     | Variables read as `None` although a `.env` file exists | `load_dotenv()` does not raise when it finds no file — it searches upward from the calling script's directory (not the shell's working directory) and silently loads nothing. Pass the path explicitly, `load_dotenv("/path/to/.env")`, or use `load_dotenv(verbose=True)` to log a missing file ([python-dotenv](https://github.com/theskumar/python-dotenv)). |
+
 ---
 
 ## Running Scripts
@@ -141,12 +135,6 @@ curl -s https://api.example.com/status | python3 -m json.tool
 Output depends on your scripts and data (`python3 -m json.tool` indents with 4 spaces by default); see https://docs.python.org/3/library/json.html#module-json.tool
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `python3: No such file or directory` | Use `python` instead if Python 3 is the default, or verify Python 3 is installed with `which python3`. |
-    | `ModuleNotFoundError: No module named 'mypackage'` | Ensure the package is in PYTHONPATH or install it with `pip install -e .` from the package directory. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint is returning valid JSON and check the curl response with `curl -s https://api.example.com/status | head -c 200`. |
 ---
 
 ## Debugging
@@ -183,12 +171,6 @@ python3 -c "import netapp_ontap; print(netapp_ontap.__file__)"
 Output depends on the script being debugged; see https://docs.python.org/3/library/pdb.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named 'netapp_ontap'` | Install the missing module with `pip3 install netapp-ontap` or verify the correct package name. |
-    | `(Pdb) command not found` | Ensure you are inside the pdb interactive session; type `help` to see available commands or `c` to continue execution. |
-    | `SyntaxError: invalid syntax` | Check that `breakpoint()` is only used in Python 3.7+; for earlier versions, use `import pdb; pdb.set_trace()` instead. |
 ### Logging vs print
 
 ```python
@@ -297,7 +279,7 @@ rm -rf venv-test
     | Error | Fix |
     |---|---|
     | `ERROR: Could not find a version that satisfies the requirement netapp-ontap==<version>` | Verify the package name and version exist on PyPI, or use a version available in your organization's private repository. |
-    | `ModuleNotFoundError: No module named 'requests'` | Ensure pip install completed successfully and the virtual environment is activated before running the import test. |
+
 ---
 
 ## Verify

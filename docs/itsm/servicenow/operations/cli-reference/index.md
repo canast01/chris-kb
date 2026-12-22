@@ -11,16 +11,6 @@ export USER="api_user"
 export PASS="your-password"
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: export: `your-password': not a valid identifier | Wrap the password in quotes if it contains special characters: `export PASS="your-password"` or use single quotes for literal strings. |
-    | `bash: mycompany.service-now.com: command not found` | Remove the protocol from the INSTANCE variable or wrap the full URL in quotes: `export INSTANCE="https://mycompany.service-now.com"`. |
 ```bash
 # Create an incident
 curl -s -u "$USER:$PASS" \
@@ -38,19 +28,6 @@ curl -s -u "$USER:$PASS" \
   }' | jq '.result | {sys_id, number}'
 ```
 
-```text title="Expected output"
-{
-  "sys_id": "d4c1a2f3b5e8c9d2a1f4e7b3c6d9a2f5",
-  "number": "INC0010847"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to servicenow-instance.service-now.com port 443: Connection refused` | Verify the `$INSTANCE` variable is set correctly and the ServiceNow instance is accessible (e.g., `echo $INSTANCE`). |
-    | `{"error":{"message":"Invalid field value","detail":"Invalid value for field 'impact': must be between 1 and 5"},"status":"failure"}` | Ensure all field values conform to ServiceNow's constraints; check the incident table schema for valid impact/urgency ranges. |
-    | `jq: parse error: Cannot index number with string "sys_id"` | Verify the API response contains a `result` object by testing without the jq filter first (`curl ... | jq '.'`) to inspect the full response structure. |
 ```bash
 # Assign an incident to a user and update state to In Progress
 curl -s -u "$USER:$PASS" \
@@ -65,16 +42,6 @@ curl -s -u "$USER:$PASS" \
   }' | jq '.result.number'
 ```
 
-```text title="Expected output"
-INC0012847
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection timed out` | Verify the $INSTANCE variable is set correctly and the ServiceNow instance is accessible from your network. |
-    | `{"error":{"message":"Invalid table API id","status":"failure"}}` | Confirm the incident sys_id (abc123def456abc123def456abc12345) exists and is valid by querying the incident table first. |
-    | `jq: parse error: Cannot index string with string "result"` | Remove the `| jq '.result.number'` pipe if the API response is not JSON-formatted, or check that the PATCH request succeeded with a 200 status code. |
 ```bash
 # Delete a record (use with caution; prefer closing/cancelling)
 curl -s -u "$USER:$PASS" \
@@ -84,16 +51,6 @@ curl -s -u "$USER:$PASS" \
 # Expected: 204
 ```
 
-```text title="Expected output"
-204
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection timed out` | Verify the `$INSTANCE` variable is set correctly and the ServiceNow instance is accessible from your network. |
-    | `{"error":{"message":"Invalid table API DELETE not allowed","status":"failure"}}` | Check that the table allows DELETE operations in its ACL configuration; some tables restrict deletion for compliance reasons. |
-    | `401 Unauthorized` | Ensure `$USER` and `$PASS` credentials are valid and the user has the `rest_api_explorer` or appropriate delete role assigned in ServiceNow. |
 ```bash
 # Count open incidents by priority
 curl -s -u "$USER:$PASS" \
@@ -101,37 +58,6 @@ curl -s -u "$USER:$PASS" \
   -H "Accept: application/json" | jq '.result.stats'
 ```
 
-```text title="Expected output"
-[
-  {
-    "priority": "1",
-    "count": "23"
-  },
-  {
-    "priority": "2",
-    "count": "87"
-  },
-  {
-    "priority": "3",
-    "count": "156"
-  },
-  {
-    "priority": "4",
-    "count": "312"
-  },
-  {
-    "priority": "5",
-    "count": "428"
-  }
-]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection timed out` | Verify the `$INSTANCE` variable is set correctly and the ServiceNow instance is accessible from your network. |
-    | `jq: parse error: Invalid JSON text at line 1` | Remove the `-H "Accept: application/json"` header or ensure the API endpoint returns valid JSON; some ServiceNow versions require `Content-Type` instead. |
-    | `401 Unauthorized` | Verify that `$USER` and `$PASS` credentials are correct and the user account has API access permissions in ServiceNow. |
 ```bash
 # Average resolution time for P1 incidents closed this month
 curl -s -u "$USER:$PASS" \
@@ -139,31 +65,6 @@ curl -s -u "$USER:$PASS" \
   -H "Accept: application/json" | jq .
 ```
 
-```text title="Expected output"
-{
-  "result": {
-    "stats": [
-      {
-        "count": "12",
-        "sum": "432000",
-        "average": "36000",
-        "minimum": "1800",
-        "maximum": "86400",
-        "table": "incident"
-      }
-    ],
-    "query": "priority=1^resolved_atONThis month@javascript:gs.beginningOfThisMonth()@javascript:gs.endOfThisMonth()",
-    "offset": "0"
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection refused` | Verify the `$INSTANCE` variable is set correctly (e.g., `export INSTANCE="https://dev12345.service-now.com"`) and the instance is accessible. |
-    | `{"error":{"message":"Invalid table API. (Hint: allowed tables are ...)","status":"failure"}}` | Confirm the `/api/now/stats/` endpoint is available in your ServiceNow version; use `/api/now/table/incident` with aggregation parameters as an alternative. |
-    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Remove the `-s` flag or check that the API response is valid JSON; add `-v` to curl to debug the raw response. |
 ```bash
 # Push a CI record to the import set staging table
 curl -s -u "$USER:$PASS" \
@@ -279,50 +180,6 @@ curl -s -u "$USER:$PASS" \
   "$INSTANCE/api/mycompany/operations/mid_health" \
   -H "Accept: application/json" | jq .
 ```
-
-```text title="Expected output"
-{
-  "mid_servers": [
-    {
-      "name": "mid-prod-01",
-      "status": "operational",
-      "cpu_usage": 42.3,
-      "memory_usage": 68.5,
-      "last_heartbeat": "2024-01-15T14:32:18Z",
-      "version": "v2.1.4"
-    },
-    {
-      "name": "mid-prod-02",
-      "status": "operational",
-      "cpu_usage": 38.1,
-      "memory_usage": 71.2,
-      "last_heartbeat": "2024-01-15T14:32:22Z",
-      "version": "v2.1.4"
-    },
-    {
-      "name": "mid-dr-01",
-      "status": "degraded",
-      "cpu_usage": 89.7,
-      "memory_usage": 92.1,
-      "last_heartbeat": "2024-01-15T14:28:45Z",
-      "version": "v2.1.3"
-    }
-  ],
-  "summary": {
-    "total_servers": 3,
-    "operational": 2,
-    "degraded": 1,
-    "offline": 0
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection refused` | Verify the $INSTANCE variable is set correctly and the ServiceNow instance is accessible from your network. |
-    | `jq: parse error: Invalid JSON text at line 1` | Remove the `-s` flag temporarily to see the actual response; the API may be returning an error page or HTML instead of JSON. |
-    | `curl: (401) Unauthorized` | Ensure $USER and $PASS credentials are correct and the API user has the `mycompany_operations_read` role in ServiceNow. |
 
 Request the CLI from the [ServiceNow Store](https://store.servicenow.com/), then follow the install steps for your operating system. See [ServiceNow CLI](https://www.servicenow.com/docs/r/application-development/servicenow-cli/servicenow-cli.html).
 

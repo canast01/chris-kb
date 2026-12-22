@@ -57,11 +57,6 @@ sudo dnf install python3 python3-pip
 Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: This command has to be run with superuser privileges (see sudo).` | Ensure you have sudo access or run the command as root; verify with `sudo -l`. |
-    | `Error: Failed to synchronize cache for repo 'fedora'` | Check network connectivity and verify your DNF repository configuration with `sudo dnf repolist`. |
 **Linux (Debian/Ubuntu)**
 
 ```bash
@@ -73,11 +68,6 @@ sudo apt install python3 python3-pip
 Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)` | Run the command with `sudo` or ensure your user has appropriate sudo privileges. |
-    | `E: Unable to locate package python3-pip` | Update your package lists with `sudo apt update` before attempting installation. |
 **macOS**
 
 ```bash
@@ -89,11 +79,6 @@ brew install python
 Output depends on the current Homebrew formula version; see https://docs.brew.sh/Homebrew-and-Python
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: python: already installed` | Run `brew upgrade python` to update to the latest version, or `brew uninstall python` first if you need a clean reinstall. |
-    | `Error: The following directories are not writable by your user: /usr/local/Cellar` | Run `sudo chown -R $(whoami) /usr/local/Cellar` to fix Homebrew permissions. |
 **Windows**
 
 ```powershell
@@ -107,17 +92,6 @@ python3 --version
 pip3 --version
 ```
 
-
-```text title="Expected output"
-Python 3.11.7
-pip 23.2.1 from /usr/lib/python3.11/site-packages/pip (python 3.11)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: python3` | Install Python 3 using your package manager (e.g., `apt install python3` on Ubuntu or `brew install python3` on macOS). |
-    | `command not found: pip3` | Install pip3 by running `apt install python3-pip` on Ubuntu or `brew install python3` on macOS, or upgrade Python to include pip. |
 On Linux/macOS always use `python3`/`pip3` to avoid invoking a system Python 2
 interpreter.
 
@@ -132,16 +106,6 @@ other projects. Always create one before installing packages.
 python3 -m venv .venv
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Command 'python3' not found` | Install Python 3 using your package manager (e.g., `apt install python3` on Ubuntu or `brew install python3` on macOS). |
-    | `Error: [Errno 13] Permission denied: '.venv'` | Ensure the current directory is writable and you have sufficient permissions; try running from a different location or use `sudo` if necessary. |
 **Activate** — Linux/macOS: `source .venv/bin/activate` —
 Windows PowerShell: `.venv\Scripts\Activate.ps1`
 
@@ -156,11 +120,6 @@ pip install --upgrade pip
 Output depends on the installed and latest pip versions; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not install packages due to an OSError: [Errno 13] Permission denied` | Run the command with `sudo` or use `pip install --user --upgrade pip` to install in user directory. |
-    | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed` | This is a warning; upgrade pip again or use `pip install --upgrade --force-reinstall pip` to resolve dependency conflicts. |
 Add `.venv/` to `.gitignore` so the directory is not committed to version control.
 
 ---
@@ -180,12 +139,6 @@ pip install requests boto3 azure-identity paramiko pyyaml
 Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement requests` | Verify your pip index is accessible and the package name is spelled correctly. |
-    | `ERROR: Could not open requirements.txt` | Ensure the requirements.txt file exists in the current directory and you have read permissions. |
-    | `error: Microsoft Visual C++ 14.0 or greater is required` | Install the Microsoft C++ Build Tools or use a pre-built wheel for your Python version. |
 | Package | Purpose |
 |---|---|
 | `requests` | HTTP client for REST API calls |
@@ -201,16 +154,6 @@ Freeze dependencies after installing:
 pip freeze > requirements.txt
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pip: command not found` | Ensure Python and pip are installed, or use `python3 -m pip freeze > requirements.txt` if pip is not in PATH. |
-    | `Permission denied` | Run the command in a directory where you have write permissions, or use `sudo pip freeze > requirements.txt` if necessary. |
 ---
 
 ## Configure Environment Variables
@@ -246,16 +189,6 @@ Add `.env` to `.gitignore` immediately:
 echo ".env" >> .gitignore
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: .gitignore: Permission denied` | Ensure the file has write permissions with `chmod 644 .gitignore` or run the command from a directory where you have write access. |
-    | `bash: .gitignore: No such file or directory` | Create the `.gitignore` file first with `touch .gitignore` before appending to it. |
 In production, inject secrets from a secrets manager (HashiCorp Vault, AWS Secrets
 Manager, GitHub Actions secrets) rather than shipping a `.env` file.
 
@@ -337,29 +270,11 @@ python3 -c "from dotenv import load_dotenv; import os; load_dotenv(); print(os.g
 python3 scripts/hello.py
 ```
 
-
-```text title="Expected output"
-Python 3.11.7
-Package            Version
------------------- ---------
-certifi            2024.2.2
-charset-normalizer 3.3.2
-idna               3.6
-python-dotenv      1.0.0
-requests           2.31.0
-urllib3            2.1.0
-...
-2.31.0
-vcenter.corp.local
-Hello from deployment script
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ModuleNotFoundError: No module named 'requests'` | Run `pip install requests` to install the missing dependency. |
-    | `FileNotFoundError: [Errno 2] No such file or directory: 'scripts/hello.py'` | Verify the script path is correct and run the command from the project root directory. |
     | `None` printed instead of the VCENTER_HOST value | `os.getenv()` returns `None` for a missing variable. Ensure `.env` contains `VCENTER_HOST` and is in the current directory (for `python3 -c`) or in the script's directory or a parent (for scripts). |
+
 | Check | Expected |
 |---|---|
 | `python3 --version` | A supported release — 3.11 or later as of 2026-11-26 ([status](https://devguide.python.org/versions/)) |

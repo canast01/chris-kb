@@ -219,6 +219,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | `service-control: command not found` | Run it on the VCSA as root from the Bash shell (KB 344633). |
     | `tail: cannot open '/var/log/vmware/vpxd/vpxd.log' for reading: No such file or directory` | Ensure vpxd is running with `service-control --start vmware-vpxd` and the log directory exists. |
     | `Error: Cannot connect to server localhost` | Verify vmdird and vmafdd services are running with `service-control --status vmdird` / `service-control --status vmafdd` and check network connectivity to localhost. |
+
 ---
 
 ## See also

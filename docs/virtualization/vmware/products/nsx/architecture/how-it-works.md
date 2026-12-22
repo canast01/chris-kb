@@ -63,24 +63,6 @@ get service dataplane   # Confirm dataplane is running
 get service router      # Confirm routing engine is running
 ```
 
-
-```text title="Expected output"
-Interface    IP Address      Status    MTU
-eth0         192.168.1.45    up        1500
-eth1         10.0.0.12       up        1500
-eth2         169.254.1.1     up        1500
-lo           127.0.0.1       up        65536
-
-Service dataplane is running (PID: 2847, uptime: 18d 4h 22m)
-Service router is running (PID: 2851, uptime: 18d 4h 21m)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Command 'get interfaces' not found` | Ensure you are logged into the NSX Edge node CLI (not the host shell); use `ssh admin@<edge-ip>` and verify the prompt shows the Edge device name. |
-    | `Service dataplane is stopped` | Restart the dataplane service with `restart service dataplane` and verify routing connectivity is restored. |
-    | `Service router is stopped` | Restart the router service with `restart service router` and check for configuration errors in the routing table with `get route`. |
 ---
 
 ## Geneve Encapsulation
@@ -108,6 +90,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | Error | Fix |
     |---|---|
     | Remote TEP missing from `get bfd-sessions` | Confirm the remote TEP exists (`get vteps` on that node) and check TEP VLAN, MTU and routing between TEPs. |
+
 ---
 
 ## Transport Zones
@@ -173,11 +156,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
 5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
 
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: edge-cluster-01 not found in inventory` | Verify the edge cluster name matches your NSX deployment with `list edge-clusters`. |
 ### Routing Flow — VM to External
 
 ```text
@@ -234,36 +212,6 @@ vsipioctl getstats -f nic-12345-eth0-vmware-sfw.2
 vsipioctl getaddrsets -f nic-12345-eth0-vmware-sfw.2
 ```
 
-
-```text title="Expected output"
-DFW Filter Summary:
-  Filter: nic-12345-eth0-vmware-sfw.2 (VM: prod-web-01, vNIC: eth0)
-  Filter: nic-12346-eth1-vmware-sfw.2 (VM: prod-web-02, vNIC: eth1)
-  Filter: nic-12347-eth0-vmware-sfw.2 (VM: prod-db-01, vNIC: eth0)
-  Total filters: 3
-
-Rules for nic-12345-eth0-vmware-sfw.2:
-  Rule 1: ALLOW TCP 10.0.0.0/8 -> 0.0.0.0/0 port 443
-  Rule 2: ALLOW TCP 10.0.0.0/8 -> 0.0.0.0/0 port 80
-  Rule 3: DROP IP 0.0.0.0/0 -> 0.0.0.0/0
-
-Statistics for nic-12345-eth0-vmware-sfw.2:
-  Rule 1: 2847392 hits
-  Rule 2: 1923847 hits
-  Rule 3: 156 hits
-
-Address Sets for nic-12345-eth0-vmware-sfw.2:
-  SG-WEB-TIER: 10.20.1.0/24, 10.20.2.0/24
-  SG-APP-TIER: 10.30.0.0/24
-  SG-MGMT: 192.168.1.0/25
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vsipioctl: command not found` | Ensure you are running this command on an NSX Manager or ESXi host with NSX Agent installed, not a standard Linux VM. |
-    | `Error: filter nic-12345-eth0-vmware-sfw.2 not found` | Verify the vNIC filter name matches exactly using `summarize-dvfilter` first, as filter names are case-sensitive and include the full suffix. |
-    | `Permission denied` | Run the commands with `sudo` or as root, as DFW filter inspection requires elevated privileges. |
 ---
 
 ## Segments
@@ -281,24 +229,11 @@ nsxcli
 get logical-switch <segment-id> | grep VNI
 ```
 
-
-```text title="Expected output"
-NSX CLI (build 20230915.1.0.21213456)
-Connected to: nsx-manager-01.lab.local (192.168.1.50)
-
-segment-id: segment-web-prod
-  VNI: 5000
-  name: web-production
-  transport-zone: tz-overlay-01
-  admin-state: UP
-  replication-mode: mtep
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `segment <segment-id> not found` | Verify the segment ID exists with `get logical-switches` and use the correct identifier from the output. |
-    | `error: not authenticated` | Ensure you have logged into NSX Manager with valid credentials before running nsxcli commands. |
+
 ---
 
 ## IPAM and DHCP
@@ -325,8 +260,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the user has API access permissions in NSX Manager. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager is running and reachable at the specified hostname/IP on port 443. |
+
 ---
 
 ## VPN Services
@@ -349,8 +283,8 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: vpn command not found` | Verify you are connected to the NSX Edge CLI with proper administrative credentials and that VPN services are enabled on the edge device. |
     | `error: session list unavailable - vpn service not running` | Check the IPSec VPN service state with `get ipsecvpn service` and the session state with `get ipsecvpn session status`, and check edge connectivity and licensing. |
+
 | IKE Setting | Recommended Value |
 |---|---|
 | IKE Version | IKEv2 |
@@ -402,10 +336,6 @@ get log-file <file-name> follow # live tail of one file from the list
 Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: log file not found or insufficient permissions` | Verify the user has admin/root privileges and the log file path exists with `ls -la /var/log/syslog`. |
 ## See also
 
 - [NSX — Design Standards](../design-standards/)

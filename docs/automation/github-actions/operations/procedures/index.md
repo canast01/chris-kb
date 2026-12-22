@@ -55,11 +55,6 @@ jobs:
       deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Workflow file is invalid` | Ensure the reusable workflow path `./.github/workflows/reusable-deploy.yml` exists and the calling workflow is in `.github/workflows/` directory. |
-    | `Error: Secret 'STAGING_DEPLOY_KEY' is not available` | Add the `STAGING_DEPLOY_KEY` secret to the repository settings under Settings > Secrets and variables > Actions. |
 ### Concurrency Control
 
 Prevent duplicate workflow runs for the same branch or PR.
@@ -122,12 +117,6 @@ gh workflow run deploy.yml \
 (the created run URL is printed when available); see https://cli.github.com/manual/gh_workflow_run
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: the specified workflow file was not found in the repository` | Verify the workflow file exists at `.github/workflows/deploy.yml` and the path is correct. |
-    | `Error: input 'version' is not defined for this workflow` | Check that the workflow file has `on: workflow_dispatch:` with matching input names defined in the `inputs:` section. |
-    | `fatal: not a git repository` | Run the command from within a cloned Git repository directory where the `.github/workflows/` folder exists. |
 ### Workflow Feature Reference
 
 | Feature | Syntax | Purpose |
@@ -485,11 +474,6 @@ docker run --rm -v "$(pwd):/repo" --workdir /repo \
 Output varies; see https://github.com/rhysd/actionlint/blob/main/docs/usage.md
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `actionlint: command not found` | Run `brew install actionlint` on macOS or download the binary from the GitHub releases page for your OS. |
-    | `Unable to find image 'rhysd/actionlint:latest' locally` | Ensure Docker is running and you have internet connectivity to pull the image, or pre-pull it with `docker pull rhysd/actionlint:latest`. |
 ### Schema Validation
 
 VS Code and JetBrains IDEs provide schema-based validation when the schema URL is declared.
@@ -519,12 +503,6 @@ ajv validate -s github-workflow.json -d .github/workflows/ci.yml
 Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ajv: command not found` | Ensure npm install completed successfully and /usr/local/lib/node_modules/.bin is in your $PATH, or use `npx ajv` instead. |
-    | `Error: ENOENT: no such file or directory, open '.github/workflows/ci.yml'` | Verify the workflow file exists at the correct path relative to your current working directory. |
-    | `Error: Failed to compile schema` | Check that the schema URL is accessible and valid; try downloading it manually with `curl` to confirm network connectivity. |
 ### Required Status Checks
 
 Configure branch protection to require workflow jobs to pass before merging.
@@ -547,34 +525,6 @@ gh api --method PUT /repos/OWNER/REPO/branches/main/protection \
 EOF
 ```
 
-
-```text title="Expected output"
-{
-  "url": "https://api.github.com/repos/OWNER/REPO/branches/main/protection",
-  "required_status_checks": {
-    "url": "https://api.github.com/repos/OWNER/REPO/branches/main/protection/required_status_checks",
-    "strict": true,
-    "contexts": [
-      "build",
-      "test (3.11)",
-      "test (3.12)"
-    ]
-  },
-  "enforce_admins": true,
-  "required_pull_request_reviews": {
-    "url": "https://api.github.com/repos/OWNER/REPO/branches/main/protection/required_pull_request_reviews",
-    "required_approving_review_count": 1
-  },
-  "restrictions": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` | Verify the repository exists and OWNER/REPO values are correct. |
-    | `HTTP 403: Forbidden` | Ensure your GitHub token has `admin:repo_hook` and `repo` scopes, or use a PAT with full repo access. |
-    | `HTTP 422: Unprocessable Entity` | Confirm all status check contexts in the `contexts` array match exactly the names configured in your CI/CD workflows. |
 ### Validating Workflows in CI
 
 Run actionlint automatically as part of the CI pipeline.
@@ -666,12 +616,6 @@ sudo ./svc.sh start
 Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `./config.sh: line 1: ./bin/Runner.Listener: cannot execute binary file` | Verify the downloaded runner matches your system architecture (x64 vs arm64) and OS (linux vs macos vs win). |
-    | `Error: Not Found` | Confirm the registration token is valid and hasn't expired; generate a fresh token from Settings → Actions → Runners → New runner. |
-    | `sudo: ./svc.sh: command not found` | Ensure you are in the actions-runner directory and have run `tar xzf` to extract all files before attempting service installation. |
 | Step | Command / Location |
 |---|---|
 | Get registration token | Settings → Actions → Runners → New self-hosted runner |
@@ -843,11 +787,6 @@ gh workflow list columns: NAME, STATE, ID; gh run list columns: STATUS, TITLE, W
 See https://cli.github.com/manual/gh_workflow_list and https://cli.github.com/manual/gh_run_list
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: workflow not found` | Verify the workflow file exists in `.github/workflows/` and use the exact filename with `.yml` extension. |
-    | `Error: authentication failed` | Ensure you are authenticated with `gh auth login` and have `workflow` scope permissions on your GitHub token. |
 | Cron field order | `minute hour day-of-month month day-of-week` |
 |---|---|
 | `0 6 * * 1` | Every Monday at 06:00 UTC |

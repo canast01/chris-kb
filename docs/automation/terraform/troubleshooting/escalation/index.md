@@ -104,11 +104,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/versio
 terraform version prints "Terraform v<version>", the platform and "+ provider <address> v<version>" lines; an out-of-date notice points to https://developer.hashicorp.com/terraform/install.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Failed to query available provider packages` | Run `terraform init` to download and cache the required providers before running diagnostics. |
-    | `Error reading .terraform.lock.hcl: no such file or directory` | Execute `terraform init` in the working directory to generate the lock file and download providers. |
 ### 2. Collect debug-level logs
 
 ```bash
@@ -128,10 +123,6 @@ unset TF_LOG TF_LOG_PATH
 Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: open /tmp/terraform-trace-*.log: permission denied` | Verify `/tmp` is writable with `ls -ld /tmp` and check your user permissions. |
 ### 3. Collect state file safely
 
 ```bash
@@ -151,27 +142,6 @@ for res in state.get('values',{}).get('root_module',{}).get('resources',[]):
 " > /tmp/state-structure.txt
 ```
 
-
-```text title="Expected output"
-state-backup-2024-01-15-143022.tfstate
-aws_instance.web_server
-aws_instance.db_replica
-aws_rds_cluster.primary
-aws_security_group.app_tier
-aws_vpc.main
-aws_subnet.private_a
-aws_subnet.private_b
-aws_iam_role.lambda_exec
-aws_lambda_function.processor
-aws_s3_bucket.artifacts
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jq: command not found` | Install `jq` or use the Python JSON parser as shown; if using Python, ensure `python3` is in PATH. |
-    | `Error reading state file: stat /tmp/state-backup-*.tfstate: no such file or directory` | Verify `/tmp` directory exists and has write permissions; check disk space with `df -h /tmp`. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Ensure `terraform show -json` runs successfully before piping to Python; run `terraform show -json` standalone to verify state is valid. |
 ### 4. Collect plan output in JSON format
 
 ```bash
@@ -199,11 +169,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/plan a
 The Python summary prints a dict of first actions, for example {'create': 1, 'update': 1, 'delete': 1}.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error reading plan file: stat /tmp/tfplan: no such file or directory` | Ensure `terraform plan -out=/tmp/tfplan` completes successfully before running `terraform show`; check disk space and write permissions on /tmp. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the plan file is valid by running `terraform show -json /tmp/tfplan` manually; the plan may be corrupted or the file path incorrect. |
 ### 5. Write the timeline
 
 ```text
@@ -361,12 +326,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init, 
 A DynamoDB lock item contains LockID = "<bucket>/<key>" and an Info attribute holding the lock details as JSON (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Error acquiring the state lock` | Run `terraform force-unlock <LOCK_ID>` after verifying no other apply operations are running, then retry the command. |
-    | `Error: error reading S3 Bucket in region <region>: AccessDenied: Access Denied` | Verify IAM permissions include `s3:GetObject` and `s3:ListBucket` on the state bucket, and check the AWS credentials being used. |
-    | `fatal: your current branch 'main' does not have any commits yet` | Initialize the git repository with at least one commit before running git log commands. |
 ---
 
 ## See also

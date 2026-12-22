@@ -70,25 +70,10 @@ get logical-switch <vni-or-uuid>
 Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: logical-switch not found` | Verify the logical switch ID exists with `get logical-switches` and copy the exact UUID. |
-    | `error: connection refused to nsx-manager` | Ensure NSX Manager is reachable and nsxcli is authenticated with valid credentials. |
 ```bash
 get logical-switch <id> | grep VNI
 ```
 
-
-```text title="Expected output"
-VNI                 : 5001
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unknown command 'get'` | Ensure you are in the NSX Manager CLI context; if using a shell script, prefix with `nsxcli` or connect to NSX Manager first via SSH. |
-    | `error: logical-switch not found` | Verify the logical switch ID exists by running `list logical-switches` first to confirm the correct ID. |
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -106,8 +91,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"error_code":60013,"module_name":"api_common","error_message":"The credentials were invalid"}` | Verify the NSX Manager admin username and password are correct and the account has not been locked after failed login attempts. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct, the system is reachable on port 443, and the NSX Manager service is running. |
+
 ---
 
 ## Configure a T1 Gateway
@@ -147,8 +131,8 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Verify NSX Manager credentials and ensure the admin user has API access permissions. |
     | `{"error_code":404,"error_message":"The Tier-1 <t1-id> was not found"}` | Confirm the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/tier-1s"` to list available gateways. |
+
 ---
 
 ## Configure a T0 Gateway (BGP Peering)
@@ -185,68 +169,23 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/default/bgp/neighbors/tor-02"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "BgpNeighborConfig",
-  "id": "tor-02",
-  "display_name": "ToR-02",
-  "neighbor_address": "10.0.0.5",
-  "remote_as_num": "65000",
-  "bfd_config": {
-    "enabled": true,
-    "interval": 500,
-    "multiple": 3
-  },
-  "password": "<bgp-md5-key>"
-  "_create_time": 1672531200000,
-  "_last_modified_time": 1672617600000,
-  "_system_owned": false,
-  "path": "/infra/tier-0s/t0-1a2b3c4d/locale-services/default/bgp/neighbors/tor-02"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"error_code":403,"error_message":"User does not have permission to modify BGP configuration"}` | Ensure the admin user has the NSX-T Policy Admin or equivalent role assigned. |
     | `{"error_code":404,"error_message":"Tier-0 <t0-id> not found"}` | Replace `<t0-id>` with the actual Tier-0 gateway ID (verify with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s`). |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ```bash
 vrf <tier0-vrf>
 get bgp neighbor summary | grep 10.0.0.5
 # State should be Established
 ```
 
-
-```text title="Expected output"
-BGP neighbor is 10.0.0.5, remote AS 65001
-  BGP version 4, remote router ID 10.0.0.5
-  BGP state = Established, up for 2d14h22m
-  Last read 00:00:03, hold time is 180, keepalive interval is 60 seconds
-  Neighbor capabilities:
-    Route refresh: advertised and received(new)
-    Address family IPv4 Unicast: advertised and received
-    Address family IPv6 Unicast: advertised and received
-  Message statistics:
-    Inq depth is 0
-    Outq depth is 0
-    Sent   Rcvd
-    Opens:  1      1
-    Notifications: 0      0
-    Updates:       847    1203
-    Keepalives:    8934   8921
-    Route Refresh: 0      0
-    Total:         9782   10125
-  Default minimum time between advertisement runs is 0 seconds
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Verify the syntax: `get bgp neighbor summary` (all peers) or `get bgp neighbor <neighbor-ip>` (one peer). |
-    | `BGP neighbor 10.0.0.5 not found` | Confirm the neighbor IP address is correct and the BGP session has been configured on this Tier-0 VRF. |
-    | `% Incomplete command` | Ensure you are in the correct VRF context by running `show vrf` first to list available Tier-0 VRFs. |
+
 ---
 
 ## Trigger Edge Node Failover
@@ -299,34 +238,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "SecurityPolicy",
-  "id": "policy-web-tier",
-  "display_name": "policy-web-tier",
-  "path": "/infra/domains/default/security-policies/policy-web-tier",
-  "relative_path": "policy-web-tier",
-  "parent_path": "/infra/domains/default/security-policies",
-  "marked_for_delete": false,
-  "overridden": false,
-  "category": "Application",
-  "stateful": true,
-  "sequence_number": 10,
-  "rules": [],
-  "_create_time": 1698765432145,
-  "_last_modified_time": 1698765445821,
-  "_system_owned": false,
-  "_revision": 2
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Verify NSX Manager credentials in the `-u` parameter match an admin account with API access. |
-    | `{"error_code":404,"error_message":"The requested resource could not be found"}` | Confirm the security policy `policy-web-tier` exists and the NSX Manager hostname in the URL is correct and reachable. |
+
 ---
 
 ## Add a Rule to a Security Policy
@@ -358,38 +274,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier/rules/allow-web-to-app-443"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "SecurityPolicyRule",
-  "id": "allow-web-to-app-443",
-  "display_name": "allow-web-to-app-443",
-  "description": "",
-  "sequence_number": 10,
-  "source_groups": [
-    "/infra/domains/default/groups/sg-web-tier"
-  ],
-  "destination_groups": [
-    "/infra/domains/default/groups/sg-app-tier"
-  ],
-  "services": [
-    "/infra/services/HTTPS"
-  ],
-  "action": "ALLOW",
-  "logged": true,
-  "_create_time": 1704067200000,
-  "_last_modified_time": 1704067245000,
-  "_system_owned": false,
-  "path": "/infra/domains/default/security-policies/policy-web-tier/rules/allow-web-to-app-443"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify admin username and password are correct and the user has API access permissions in NSX Manager. |
-    | `{"error_code":404,"error_message":"Policy not found"}` | Confirm the security policy `policy-web-tier` exists and the source/destination group paths are correct using `GET /infra/domains/default/security-policies`. |
+
 After adding rules, publish the policy:
 
 ```bash
@@ -401,37 +290,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier?action=revise"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "SecurityPolicy",
-  "id": "policy-web-tier",
-  "display_name": "policy-web-tier",
-  "description": "Web tier security policy",
-  "domain_id": "default",
-  "rules": [
-    {
-      "id": "rule-001",
-      "display_name": "Allow HTTP",
-      "action": "ALLOW",
-      "services": ["HTTP"],
-      "source_groups": ["/infra/domains/default/groups/web-clients"]
-    }
-  ],
-  "path": "/infra/domains/default/security-policies/policy-web-tier",
-  "relative_path": "policy-web-tier",
-  "_revision": 2,
-  "_create_time": 1672531200000,
-  "_last_modified_time": 1672617600000
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the user has API access permissions. |
-    | `{"error_code":404,"error_message":"Policy not found"}` | Confirm the security policy `policy-web-tier` exists in the `default` domain using a GET request first. |
+
 ---
 
 ## Delete a DFW Rule via API
@@ -454,8 +317,7 @@ Removes a specific firewall rule from a security policy. Run when a rule is no l
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":403,"error_message":"User admin does not have permission to perform DELETE on /policy/api/v1/infra/domains/default/security-policies/<policy-id>/rules/<rule-id>"}` | Verify the admin user has the "Security Administrator" or equivalent role assigned in NSX Manager's role-based access control settings. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable on port 443, and that the NSX Manager service is running. |
+
 To see which rules remain, **then test access separately**:
 
 ```bash
@@ -467,23 +329,12 @@ curl -s --cacert "$CA" -u admin \
   python3 -c "import sys,json; [print(r['id'], r['display_name']) for r in json.load(sys.stdin)['results']]"
 ```
 
-
-```text title="Expected output"
-allow-web-traffic Allow Web Traffic
-deny-ssh-inbound Deny SSH Inbound
-allow-dns-outbound Allow DNS Outbound
-quarantine-infected Quarantine Infected Hosts
-allow-ntp-sync Allow NTP Sync
-default-drop Default Drop Rule
-...
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and reachable on port 443 using `ping` or `nc -zv`. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the policy ID exists by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | head -20`. |
+
 ---
 
 ## Create a Security Group (Tag-Based)
@@ -515,40 +366,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-web-tier"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "Group",
-  "id": "sg-web-tier",
-  "display_name": "sg-web-tier",
-  "path": "/infra/domains/default/groups/sg-web-tier",
-  "relative_path": "sg-web-tier",
-  "parent_path": "/infra/domains/default",
-  "marked_for_delete": false,
-  "expression": [
-    {
-      "resource_type": "Condition",
-      "member_type": "VirtualMachine",
-      "key": "Tag",
-      "operator": "EQUALS",
-      "value": "web-tier"
-    }
-  ],
-  "extended_expression": [],
-  "_create_time": 1704067234567,
-  "_last_modified_time": 1704067234567,
-  "_system_owned": false,
-  "_protection": "NOT_PROTECTED",
-  "_revision": 0
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify NSX Manager admin credentials and ensure the user has API access permissions. |
-    | `{"error_code":404,"error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the policy API endpoint is accessible on the target NSX version. |
+
 Verify membership after tagging VMs:
 
 ```bash
@@ -559,51 +381,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-web-tier/members/virtual-machines"
 ```
 
-
-```text title="Expected output"
-{
-  "results": [
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-web-01",
-      "display_name": "web-server-prod-01",
-      "external_id": "vm-564a8c2d-91e3-4b7f-a2c1-8f9e3d2c1b5a",
-      "tags": [
-        {
-          "scope": "environment",
-          "tag": "production"
-        }
-      ]
-    },
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-web-02",
-      "display_name": "web-server-prod-02",
-      "external_id": "vm-7f2e1c9d-a4b3-4e6f-9c2a-1d8e5f3a2b7c",
-      "tags": [
-        {
-          "scope": "environment",
-          "tag": "production"
-        }
-      ]
-    },
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-web-03",
-      "display_name": "web-server-prod-03",
-      "external_id": "vm-2b9f4a1e-c5d8-4a7e-b1f3-6c2d9e4a5f1b"
-    }
-  ],
-  "result_count": 3
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the account has not been locked after failed login attempts. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Name or service not known` | Ensure the NSX Manager hostname or IP address is correct and resolvable from your network, and that port 443 is accessible. |
+
 ---
 
 ## Apply NSX Tags to a VM (PowerCLI and API)
@@ -636,31 +418,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/fabric/virtual-machines?action=update_tags"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "VirtualMachine",
-  "id": "vm-42",
-  "external_id": "vm-2847",
-  "display_name": "web-app-prod-01",
-  "tags": [
-    {
-      "scope": "tier",
-      "tag": "app"
-    }
-  ],
-  "owner_id": "admin",
-  "create_time": 1704067200000,
-  "last_modified_time": 1704153600000
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"api.framework","error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the user has API access permissions in NSX Manager. |
-    | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api.framework","error_message":"Virtual machine not found"}` | Confirm the `external_id` (VM moref) is valid and the VM is registered in vCenter and synced to NSX Manager. |
+
 After tagging, verify the VM appears in the target group:
 
 ```bash
@@ -671,43 +433,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-app-tier/members/virtual-machines"
 ```
 
-
-```text title="Expected output"
-{
-  "results": [
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-app-01",
-      "display_name": "app-server-prod-01",
-      "external_id": "vm-5a8c2f1e-9b3d-4c7a-b2e1-f9d8c3a4b5e6",
-      "path": "/infra/domains/default/groups/sg-app-tier/members/vm-app-01"
-    },
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-app-02",
-      "display_name": "app-server-prod-02",
-      "external_id": "vm-7d9e4f2a-1c5b-4d8e-a3f2-e8c9d4b5a6f7",
-      "path": "/infra/domains/default/groups/sg-app-tier/members/vm-app-02"
-    },
-    {
-      "resource_type": "VirtualMachine",
-      "id": "vm-app-03",
-      "display_name": "app-server-prod-03",
-      "external_id": "vm-9f1a6g3b-2d6c-5e9f-b4g3-f9d0e5c6b7a8",
-      "path": "/infra/domains/default/groups/sg-app-tier/members/vm-app-03"
-    }
-  ],
-  "result_count": 3,
-  "sort_by": "display_name"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the account has API access permissions. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable on port 443 from your network location. |
+
 ---
 
 ## Test DFW Rules with Traceflow
@@ -726,36 +456,11 @@ curl -v https://<dest-vm-ip>/
 # Or: telnet <dest-vm-ip> 443
 ```
 
-
-```text title="Expected output"
-* Trying 192.168.100.45...
-* TCP_NODELAY set
-* Connected to 192.168.100.45 (192.168.100.45) port 443 (#0)
-* ALPN, offering h2
-* ALPN, offering http/1.1
-* successfully set certificate verify locations
-* TLSv1.2 (OUT), TLS handshake, Client Hello (1):
-* TLSv1.2 (IN), TLS handshake, Server Hello (2):
-* TLSv1.2 (IN), TLS Handshake, Certificate (11):
-* TLSv1.2 (IN), TLS Handshake, Server finished (14):
-* TLSv1.2 (OUT), TLS handshake, Finished (20):
-* SSL connection using TLSv1.2 / ECDHE-RSA-AES256-GCM-SHA384
-> GET / HTTP/1.1
-> Host: 192.168.100.45
-> User-Agent: curl/7.68.0
-> Accept: */*
->
-< HTTP/1.1 200 OK
-< Content-Type: text/html; charset=UTF-8
-< Content-Length: 4521
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.100.45 port 443: Connection refused` | Verify the destination VM is running and the service is listening on port 443 using `netstat -tlnp | grep 443` on the target. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (6) Could not resolve host name` | Verify the IP address is correct and that DNS resolution or network connectivity to the destination VM is working. |
+
 For automated traceflow via API:
 
 ```bash
@@ -791,7 +496,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | Invalid source port | Verify the source segment port exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports` and use its path. |
-    | `{"httpStatus":401,"error_code":65507,"module_name":"common","error_message":"Invalid credentials"}` | Confirm NSX Manager admin credentials are correct and the user has API access permissions. |
+
 ---
 
 ## Configure SNAT / DNAT
@@ -818,39 +523,12 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules/snat-app-tier-outbound"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "PolicyNatRule",
-  "id": "snat-app-tier-outbound",
-  "display_name": "snat-app-tier-outbound",
-  "description": "",
-  "tags": [],
-  "action": "SNAT",
-  "enabled": true,
-  "logging": false,
-  "source_network": "10.0.2.0/24",
-  "translated_network": "203.0.113.10",
-  "sequence_number": 10,
-  "firewall_match": "MATCH_INTERNAL_ADDRESS",
-  "path": "/infra/tier-1s/tier1-prod-01/nat/USER/nat-rules/snat-app-tier-outbound",
-  "relative_path": "snat-app-tier-outbound",
-  "parent_path": "/infra/tier-1s/tier1-prod-01/nat/USER",
-  "marked_for_delete": false,
-  "_create_time": 1704067200000,
-  "_last_modified_time": 1704153600000,
-  "_system_owned": false,
-  "_protection": "NOT_PROTECTED",
-  "_revision": 2
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"error_code":403,"error_message":"User admin does not have permission to modify NAT rules"}` | Ensure the admin user has the NSX Policy Admin or equivalent role assigned in NSX Manager. |
     | `{"error_code":404,"error_message":"Tier-1 <t1-id> not found"}` | Verify the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-1s` and confirm the correct ID. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 **DNAT — redirect inbound traffic from a public IP to a private VM:**
 
 ```bash
@@ -871,33 +549,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules/dnat-public-web-01"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "NatRule",
-  "id": "dnat-public-web-01",
-  "display_name": "dnat-public-web-01",
-  "description": "",
-  "action": "DNAT",
-  "enabled": true,
-  "logging": false,
-  "destination_network": "203.0.113.11",
-  "translated_network": "10.0.2.50",
-  "sequence_number": 20,
-  "firewall_match": "MATCH_INTERNAL_ADDRESS",
-  "_create_time": 1698765432145,
-  "_last_modified_time": 1698765445892,
-  "_system_owned": false,
-  "path": "/infra/tier-1s/tier1-prod-01/nat/USER/nat-rules/dnat-public-web-01"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"error_code":403,"error_message":"User admin does not have permission to modify NAT rules"}` | Ensure the admin user has the NSX-T Policy Admin or equivalent role assigned in the NSX Manager. |
-    | `{"error_code":404,"error_message":"Tier-1 <t1-id> not found"}` | Replace `<t1-id>` with the actual Tier-1 gateway ID (e.g., `tier1-prod-01`) and verify it exists via `GET /policy/api/v1/infra/tier-1s`. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 Verify NAT rules are active:
 
 ```bash
@@ -908,41 +564,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules"
 ```
 
-
-```text title="Expected output"
-{
-  "results": [
-    {
-      "resource_type": "PolicyNatRule",
-      "id": "rule-001",
-      "display_name": "Outbound-SNAT",
-      "action": "SNAT",
-      "enabled": true,
-      "source_network": "192.168.1.0/24",
-      "translated_network": "203.0.113.50/32",
-      "sequence_number": 10
-    },
-    {
-      "resource_type": "PolicyNatRule",
-      "id": "rule-002",
-      "display_name": "Inbound-DNAT",
-      "action": "DNAT",
-      "enabled": true,
-      "destination_network": "203.0.113.50/32",
-      "translated_network": "192.168.1.100/32",
-      "sequence_number": 20
-    }
-  ],
-  "result_count": 2
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Verify admin credentials are correct and the user has API access permissions in NSX Manager. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable on port 443 from your network. |
+
 ---
 
 ## Renew NSX Manager Certificate (API)
@@ -981,36 +607,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/csrs"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "CertificateSigningRequest",
-  "id": "csr-1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
-  "pem": "-----BEGIN CERTIFICATE REQUEST-----\nMIIDXTCCAkWgAwIBAgIUe7f8K9mN2pQ4rS5tU6vW7xY8z9A=\n...\n-----END CERTIFICATE REQUEST-----",
-  "key_size": "RSA_2048",
-  "subject": {
-    "attributes": [
-      {"key": "CN", "value": "nsx-manager.example.com"},
-      {"key": "O", "value": "Example Corp"},
-      {"key": "C", "value": "AU"}
-    ]
-  },
-  "extensions": {
-    "subject_alt_names": {
-      "dns_names": ["nsx-manager.example.com"],
-      "ip_addresses": ["192.168.1.10"]
-    }
-  },
-  "created_time": 1704067200000
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":400,"error_message":"Invalid subject attributes"}` | Ensure all required subject attributes (CN, O, C) are present and use valid ISO country codes. |
-    | `{"error_code":401,"error_message":"Unauthorized"}` | Verify the admin credentials are correct and the user has certificate management permissions in NSX Manager. |
+
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1030,31 +631,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates?action=import"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "Certificate",
-  "id": "a7f3c2e1-9b4d-47e8-b1f2-6d8c9e3a5f2b",
-  "display_name": "nsx-mgr-cert-2026",
-  "pem_encoded": "-----BEGIN CERTIFICATE-----\nMIIDXTCCAkWgAwIBAgIJAKp7vZ8c9F2kMA0GCSqGSIb3DQEBCwUAMEUxCzAJBgNV\n...",
-  "certificate_details": {
-    "issuer": "CN=NSX-CA,O=VMware,C=US",
-    "subject": "CN=nsx-manager.lab.local,O=VMware,C=US",
-    "valid_from": "2024-01-15T10:30:00Z",
-    "valid_until": "2026-01-15T10:30:00Z",
-    "fingerprint": "A1:B2:C3:D4:E5:F6:7A:8B:9C:0D:1E:2F:3A:4B:5C:6D"
-  },
-  "self_signed": false,
-  "used_by_services": ["api", "ui"]
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON at line 1` | Ensure the certificate and key PEM files contain valid content without line breaks; use `cat -A` to check for hidden characters and re-export if needed. |
-    | `{"error_code": 400, "error_message": "Invalid certificate format"}` | Verify the PEM file starts with `-----BEGIN CERTIFICATE-----` and ends with `-----END CERTIFICATE-----` with no extra whitespace or encoding issues. |
+
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1066,51 +647,21 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/node/services/http?action=apply_certificate&certificate_id=<cert-id>"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "NodeService",
-  "id": "http",
-  "service_name": "http",
-  "listen_port": 80,
-  "enabled": true,
-  "certificate_id": "8f4a2c91-7e3d-4b6a-9d1f-2e5c8a3b7f9d",
-  "ssl_protocol_versions": [
-    "TLSv1.2",
-    "TLSv1.3"
-  ],
-  "cipher_suites": [
-    "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
-    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
-  ],
-  "status": "success"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"errorCode":401,"message":"Invalid credentials"}` | Verify the admin username and password are correct and the account has not been locked after failed login attempts. |
-    | `{"httpStatus":404,"errorCode":404,"message":"Certificate not found"}` | Confirm the certificate_id value matches exactly from the import response and the certificate exists in NSX Manager's certificate store. |
+
 ```bash
 # Step 4 — Verify the new certificate is live
 echo | openssl s_client -connect <nsx-manager>:443 2>/dev/null | openssl x509 -noout -dates -subject
-```
-
-
-```text title="Expected output"
-notBefore=Jan 15 10:22:33 2024 GMT
-notAfter=Jan 15 10:22:33 2025 GMT
-subject=CN = nsx-manager.corp.local, O = Acme Corp, C = US
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `unable to load certificate` | Ensure the NSX Manager API is responding on port 443 by running `curl --cacert "$CA" https://<nsx-manager>:443/api/v1/cluster` first. |
-    | `connect: Connection refused` | Verify NSX Manager hostname resolves and is reachable; check firewall rules and confirm the management interface IP with `show interface management0`. |
-    | `certificate verify failed` | This is expected behavior with self-signed certificates; the command uses `-noout` to display dates without validation, so re-run the exact command above. |
+
 ---
 
 ## Configure NSX Backup
@@ -1147,36 +698,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/backups/config"
 ```
 
-
-```text title="Expected output"
-{
-  "server": {
-    "host": "backup.example.com",
-    "port": 22,
-    "protocol": "sftp",
-    "directory_path": "/nsx-backups"
-  },
-  "authentication": {
-    "username": "nsx-backup",
-    "authentication_scheme": "PASSWORD"
-  },
-  "inventory_summary_interval": 300,
-  "resource_type": "BackupConfig",
-  "_self": {
-    "href": "/api/v1/cluster/backups/config",
-    "rel": "self"
-  },
-  "system_owned": false,
-  "display_name": "Backup Configuration"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"error_code":401,"module_name":"api_client","error_message":"Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the account has backup configuration privileges. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and reachable, and that the API service is running with `nsxcli -c "get service api"`. |
+
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1194,33 +720,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/backups/config"
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "IntervalBackupSchedule",
-  "interval": 86400,
-  "enabled": true,
-  "last_backup_time": 1704067200000,
-  "next_backup_time": 1704153600000,
-  "_self": {
-    "href": "/api/v1/cluster/backups/config",
-    "rel": "self"
-  },
-  "_links": [
-    {
-      "href": "/api/v1/cluster/backups/config",
-      "rel": "self"
-    }
-  ]
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"common-services","error_message":"Invalid credentials"}` | Verify the admin username and password are correct and the user has backup configuration privileges. |
-    | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api-common","error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the cluster backups API endpoint is available on this NSX version. |
+
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1239,8 +743,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"errorCode":"UNAUTHORIZED","message":"Invalid credentials"}` | Verify the admin username and password are correct and URL-encoded if they contain special characters. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct, reachable from your network, and the management service is running. |
+
 ```bash
 CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -1250,41 +753,11 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/restore/backuptimestamps"
 ```
 
-
-```text title="Expected output"
-{
-  "backup_timestamps": [
-    {
-      "timestamp": 1703088420,
-      "backup_size": 2147483648,
-      "backup_id": "nsx-backup-20231220-143020"
-    },
-    {
-      "timestamp": 1702916640,
-      "backup_size": 2089345024,
-      "backup_id": "nsx-backup-20231218-091040"
-    },
-    {
-      "timestamp": 1702657200,
-      "backup_size": 2156374016,
-      "backup_id": "nsx-backup-20231215-150200"
-    },
-    {
-      "timestamp": 1702398960,
-      "backup_size": 2134567890,
-      "backup_id": "nsx-backup-20231212-093600"
-    }
-  ],
-  "total_backups": 4
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the management plane is reachable on port 443 using `ping` or `nc -zv`. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Confirm the admin username and password are correct; check NSX Manager audit logs for failed authentication attempts. |
+
 ---
 
 !!! danger "Wipes current NSX configuration — use only after catastrophic failure"
@@ -1340,8 +813,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify the NSX Manager admin username and password are correct and the account has not been locked. |
-    | `curl: (7) Failed to connect to <nsx-manager>: Name or service not known` | Replace `<nsx-manager>` with the actual NSX Manager hostname or IP address (e.g., `nsx-mgr.example.com` or `192.168.1.100`). |
+
 ---
 
 ## Change Control Record — Pre and Post Verification
@@ -1374,36 +846,11 @@ curl -s --cacert "$CA" -u admin \
   python3 -c "import sys,json; [print(p['id'], p.get('rule_count','?')) for p in json.load(sys.stdin)['results']]"
 ```
 
-
-```text title="Expected output"
-vrf <tier0-vrf>
-BGP neighbor is 192.168.1.1, remote AS 65001
-  Description: ISP-Primary
-  BGP state = Established, up for 45d12h
-  Last read 00:00:03, hold time is 180, keepalive interval is 60 seconds
-BGP neighbor is 192.168.1.2, remote AS 65001
-  Description: ISP-Secondary
-  BGP state = Established, up for 45d12h
-  Last read 00:00:01, hold time is 180, keepalive interval is 60 seconds
-
-tn-esx-01.corp.local DEPLOYED
-tn-esx-02.corp.local DEPLOYED
-tn-esx-03.corp.local DEPLOYED
-tn-edge-01.corp.local DEPLOYED
-tn-edge-02.corp.local DEPLOYED
-
-default-web-policy 24
-default-db-policy 18
-default-app-policy 31
-quarantine-policy 8
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Install python3-json or use the provided `python3 -c` JSON parser instead of jq. |
-    | `HTTP 401 Unauthorized` | Verify admin credentials are correct and the user has API access permissions in NSX Manager. |
+
 **After the change:**
 
 1. Re-run the same traceflow tests and confirm DELIVERED status.
@@ -1428,51 +875,12 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status"
 ```
 
-
-```text title="Expected output"
-BGP neighbor summary:
-  Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd
-  10.50.1.1       4 65001    1247    1251        8    0    0 00:45:22 Established
-  10.50.1.5       4 65001    1248    1250        8    0    0 00:45:18 Established
-  10.60.2.1       4 65002     892     895        8    0    0 00:32:14 Established
-
-{
-  "results": [
-    {
-      "id": "alarm-1847",
-      "severity": "CRITICAL",
-      "title": "Transport node connectivity lost",
-      "timestamp": 1704067200000
-    }
-  ],
-  "result_count": 1
-}
-
-{
-  "results": [
-    {
-      "transport_node_id": "tn-4a8c9e2f",
-      "status": "UP",
-      "host_switch_status": "UP",
-      "tunnel_status": "UP"
-    },
-    {
-      "transport_node_id": "tn-7b2d1f5c",
-      "status": "DEGRADED",
-      "host_switch_status": "UP",
-      "tunnel_status": "DOWN"
-    }
-  ],
-  "result_count": 2
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `401 Unauthorized` | Verify NSX Manager credentials in the `-u admin` parameter match current admin account and are URL-encoded if they contain special characters. |
-    | `vrf: command not found` | Execute this command from the NSX Edge CLI (SSH to edge node IP), not from the NSX Manager appliance shell. |
+
 Connectivity test from a workload VM:
 
 ```bash
@@ -1480,36 +888,11 @@ curl -v https://<dest-vm-ip>/
 # Or: telnet <dest-vm-ip> 443
 ```
 
-
-```text title="Expected output"
-*   Trying 192.168.100.45...
-* TCP_NODELAY set
-* Connected to 192.168.100.45 (192.168.100.45) port 443 (#0)
-* ALPN, offering h2
-* ALPN, offering http/1.1
-* successfully set certificate verify locations
-* TLSv1.2 (OUT), TLSv1 handshake, Client hello (1):
-* TLSv1.2 (IN), TLSv1 handshake, Server hello (2):
-* TLSv1.2 (IN), TLSv1 handshake, Certificate (11):
-* TLSv1.2 (IN), TLSv1 handshake, Server finished (14):
-* TLSv1.2 (OUT), TLSv1 handshake, Client finished (20):
-* SSL connection using TLSv1.2 / ECDHE-RSA-AES256-GCM-SHA384
-> GET / HTTP/1.1
-> Host: 192.168.100.45
-> User-Agent: curl/7.68.0
-> Accept: */*
->
-< HTTP/1.1 200 OK
-< Content-Type: text/html; charset=UTF-8
-< Content-Length: 4521
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.100.45 port 443: Connection refused` | Verify the destination VM is powered on and the service listening on port 443 is running; check NSX firewall rules allow traffic from your source IP. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to 192.168.100.45 port 443: No route to host` | Confirm network connectivity and NSX logical routing/switching is configured correctly; verify the destination VM's network segment is reachable from your management network. |
+
 ## Configure a Load Balancer
 
 NSX load balancer supports L4 (TCP/UDP) and L7 (HTTP/HTTPS) with virtual servers, server pools, and health monitors. The Manager API load balancer paths (`loadbalancer/...`) are not in the NSX 9.1 API; use the Policy API (PATCH creates or updates an object with the ID in the URL).
@@ -1567,9 +950,9 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify NSX Manager hostname, username, and password are correct in the curl command. |
     | Virtual server rejected because a path does not exist | Create the pool and LB service first, and use their policy paths (`/infra/lb-pools/<id>`, `/infra/lb-services/<id>`). |
     | VIP address conflict | Choose a VIP address that is not already assigned to another virtual server or resource. |
+
 Health monitor for HTTPS:
 
 ```bash
@@ -1601,7 +984,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"error_code":401,"module_name":"common","error_message":"Unauthorized"}` | Verify admin credentials are correct and the user has API access permissions in NSX Manager. |
+
 ## Configure IPsec VPN
 
 Policy-based IPsec VPN between NSX T0 and a remote peer (on-prem firewall or cloud gateway). The Manager API IPsec paths (`vpn/ipsec/...`) are not in the NSX 9.1 API; use the Policy API.
@@ -1717,9 +1100,8 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"httpStatus":401,"error_code":6001,"module_name":"api_service","error_message":"Invalid credentials"}` | Verify the NSX Manager hostname is correct and admin credentials are accurate in the curl command. |
-    | `{"httpStatus":400,"error_code":6002,"error_message":"host_switch_name 'nsxHostSwitch' does not exist"}` | Ensure the host switch has been created on transport nodes before creating transport zones, or use the correct existing host switch name. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 After adding a transport zone, add it to the host switch profile of the transport node profile, then re-apply to affected clusters.
 
 ## Put an Edge Node into Maintenance Mode
@@ -1801,28 +1183,12 @@ curl -s --cacert "$CA" -u admin \
   jq '.results[] | {name: .fqdn, version: .version}'
 ```
 
-
-```text title="Expected output"
-{
-  "name": "nsx-manager-01.corp.local",
-  "version": "3.2.1.0.0.20230415"
-}
-{
-  "name": "nsx-manager-02.corp.local",
-  "version": "3.2.1.0.0.20230415"
-}
-{
-  "name": "nsx-manager-03.corp.local",
-  "version": "3.2.1.0.0.20230415"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "fqdn"` | Verify the API response structure matches your NSX version by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/nodes"` without jq to inspect raw JSON. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager is running and accessible by testing basic connectivity with `ping` or `nc -zv <nsx-manager> 443`. |
+
 ### Step 3 — Upgrade Edge Nodes
 
 ![Step 3 — Upgrade Edge Nodes](../../../../../assets/nsx-proc-step-3-upgrade-edge-nodes.svg)
@@ -1850,7 +1216,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "display_name"` | Verify the API response structure matches your NSX version; use `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | jq '.'` to inspect raw output first. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the management API service is running with `ssh admin@<nsx-manager>` and checking service status. |
+
 ### Step 4 — Upgrade ESXi Transport Nodes
 
 ![Step 4 — Upgrade ESXi Transport Nodes](../../../../../assets/nsx-proc-step-4-upgrade-esxi-transport-nodes.svg)
@@ -1869,36 +1235,12 @@ curl -s --cacert "$CA" -u admin \
   jq '.results[] | {node: .display_name, status: .status}'
 ```
 
-
-```text title="Expected output"
-{
-  "node": "nsx-manager-1.lab.local",
-  "status": "COMPLETED"
-}
-{
-  "node": "nsx-manager-2.lab.local",
-  "status": "IN_PROGRESS"
-}
-{
-  "node": "nsx-manager-3.lab.local",
-  "status": "COMPLETED"
-}
-{
-  "node": "edge-node-01.lab.local",
-  "status": "PENDING"
-}
-{
-  "node": "edge-node-02.lab.local",
-  "status": "COMPLETED"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "display_name"` | Verify the upgrade_run_id is valid and the API response contains a `results` array; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>"` first. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the management service is running with `ssh admin@<nsx-manager> "get service"` |
+
 ### Step 5 — Post-Upgrade Validation
 
 ![Step 5 — Post-Upgrade Validation](../../../../../assets/nsx-proc-step-5-post-upgrade-validation.svg)
@@ -1915,7 +1257,7 @@ curl -s --cacert "$CA" -u admin \
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON` | Verify NSX Manager is responding with valid JSON by testing `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes"` without piping to jq first. |
-    | `401 Unauthorized` | Confirm the admin credentials are correct and the user account has API access permissions in NSX Manager. |
+
 - [ ] All NSX Manager nodes on target version
 - [ ] All Edge nodes on target version
 - [ ] All ESXi transport nodes on target version
@@ -1941,30 +1283,6 @@ ping <nsx-manager-ip>
 esxcli software vib list | grep nsx
 ```
 
-
-```text title="Expected output"
-Proto Recv-Q Send-Q Local Address           Foreign Address         State       User       Inode
-tcp        0      0 10.20.30.45:52847      10.20.30.100:1234       ESTABLISHED root       245678
-tcp        0      0 10.20.30.45:52848      10.20.30.101:1234       ESTABLISHED root       245679
-
-PING 10.20.30.100 (10.20.30.100) 56(84) bytes of data.
-64 bytes from 10.20.30.100: icmp_seq=1 ttl=64 time=2.34 ms
-64 bytes from 10.20.30.100: icmp_seq=2 ttl=64 time=2.41 ms
-64 bytes from 10.20.30.100: icmp_seq=3 ttl=64 time=2.38 ms
---- 10.20.30.100 statistics ---
-3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-rtt min/avg/max/stddev = 2.34/2.38/2.41/0.04 ms
-
-Name                                 Version                 Vendor   Acceptance Level
-nsx-vib-package                      3.2.1.0-21589456        VMware   PartnerSupported
-nsx-esx-dataplane                    3.2.1.0-21589456        VMware   PartnerSupported
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `PING: sendto: No route to host` | Verify the NSX Manager IP is correct and the ESXi host has a route to the management network via `esxcli network ip route ipv4 list`. |
-    **`Name                                 Version                 Vendor   Acceptance Level`** (no VIBs listed) — This is expected output showing no leftover NSX VIBs; if VIBs from a previous version are present, remove them with `esxcli software vib remove -n <vib-name>` before installing the new version.
 The host must be in the target vSphere cluster and visible in vCenter before proceeding.
 
 ### Step 2 — Add as a Transport Node via NSX Manager UI
@@ -1995,25 +1313,12 @@ curl -s --cacert "$CA" -u admin \
 # state: "success" = preparation complete
 ```
 
-
-```text title="Expected output"
-{
-  "state": "success",
-  "details": {
-    "host_id": "host-42",
-    "preparation_time_ms": 45230,
-    "modules_loaded": 12,
-    "last_update": "2024-01-15T14:32:18Z"
-  }
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the NSX Manager API endpoint is correct and the transport node ID exists; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/transport-nodes" | jq '.results[] | .id'` to list valid node IDs. |
-    | `curl: (401) Unauthorized` | Confirm NSX Manager credentials are correct and the admin user has API access permissions in NSX Manager's role-based access control settings. |
+
 Or monitor in UI: **System → Fabric → Hosts** — host status changes from "In Progress" to "Success".
 
 ### Step 4 — Validate Transport Node
@@ -2038,28 +1343,11 @@ esxcli network ip interface list
 esxcli network ip connection list | grep 6081   # GENEVE port
 ```
 
-
-```text title="Expected output"
-"tz-1"
-"tz-2"
-
-Name    Portset      IP Address      Netmask         Broadcast       MAC Address        MTU     TSO MSS   Enabled
-------  -----------  ---------------  ---------------  ---------------  -----------------  ------  --------  -------
-vmk10   vxlan        192.168.100.45   255.255.255.0    192.168.100.255  00:50:56:c0:00:0a  1500    65535     true
-
-Proto  Recv Q  Send Q  Local Address          Foreign Address        State       Command
------  ------  ------  ---------------------  ---------------------  ----------  -------
-tcp    0       0       192.168.100.45:6081    192.168.100.50:6081    ESTABLISHED esxd
-tcp    0       0       192.168.100.45:6081    192.168.100.51:6081    ESTABLISHED esxd
-tcp    0       0       192.168.100.45:6081    192.168.100.52:6081    ESTABLISHED esxd
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `vmk10: No such file or directory` | Verify the host is registered in NSX and transport node profile has been applied; check `esxcli network ip interface list` to confirm vmk10 exists. |
-    | `jq: command not found` | Install jq on the ESXi host or pipe the curl output to a different parser like `grep` or `python`. |
+
 - [ ] Host shows **Success** in NSX Manager → System → Fabric → Hosts
 - [ ] TEP vmkernel (vmk10) IP assigned and pingable from another transport node
 - [ ] VMs on this host can reach VMs on other transport nodes via overlay segments

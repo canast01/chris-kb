@@ -93,12 +93,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 **Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The Resource 'Microsoft.KeyVault/vaults/<vault-name>' under resource group '<rg>' was not found.` | Verify the vault name and resource group name are correct and the vault exists in the specified subscription. |
-    | `(InvalidResourceId) The provided resource ID is invalid or the resource does not exist.` | Ensure the subscription ID, resource group name, and vault name in the private-connection-resource-id parameter match exactly with the actual resource. |
-    | `(BadRequest) The subnet '<subnet-name>' does not have the 'Microsoft.Network/virtualNetworks/subnets/join/action' permission.` | Verify the subnet exists in the specified vnet and that the service principal has network permissions to create private endpoints. |
 ## DNS Configuration
 
 ### Private DNS Zone setup
@@ -167,38 +161,6 @@ az network private-endpoint dns-zone-group create \
   --zone-name "privatelink.vaultcore.azure.net"
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateEndpoints/myvault-pe/privateDnsZoneGroups/default",
-  "name": "default",
-  "privateDnsZoneConfigs": [
-    {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateEndpoints/myvault-pe/privateDnsZoneGroups/default/privateDnsZoneConfigs/privatelink.vaultcore.azure.net",
-      "name": "privatelink.vaultcore.azure.net",
-      "privateDnsZoneId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myResourceGroup/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
-      "recordSets": [
-        {
-          "fqdn": "myvault.privatelink.vaultcore.azure.net",
-          "ipAddresses": [
-            "10.0.1.5"
-          ],
-          "recordType": "A"
-        }
-      ]
-    }
-  ],
-  "resourceGroup": "myResourceGroup",
-  "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The Resource 'Microsoft.Network/privateEndpoints/vault-name-pe' under resource group 'myResourceGroup' was not found.` | Verify the private endpoint name matches exactly and exists in the specified resource group with `az network private-endpoint list -g <rg>`. |
-    | `(InvalidResourceId) The provided resource ID is invalid.` | Ensure the private DNS zone resource ID path is correct and the zone exists by running `az network private-dns zone list -g <rg>`. |
-    | `(BadRequest) The private endpoint 'vault-name-pe' does not have a network interface attached.` | Wait a few moments for the private endpoint to fully provision before attaching the DNS zone group. |
 ## Private DNS Zones by Service
 
 | Service | Private DNS Zone |
@@ -227,31 +189,11 @@ nc -zv <vault-name>.vault.azure.net 443
 nslookup <vault-name>.vault.azure.net <dns-server-in-vnet>
 ```
 
-
-```text title="Expected output"
-Server:  168.63.129.16
-Address:  168.63.129.16#53
-
-Non-authoritative answer:
-Name:	contoso-vault.vault.azure.net
-Address: 10.42.3.15
-
-Connection to contoso-vault.vault.azure.net 443 port [tcp/https] succeeded!
-
-Server:  10.42.1.4
-Address:  10.42.1.4#53
-
-Non-authoritative answer:
-Name:	contoso-vault.vault.azure.net
-Address: 10.42.3.15
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nslookup: can't resolve '(null)': Name or service not known` | Replace `<vault-name>` and `<dns-server-in-vnet>` with actual values; do not run the template literally. |
-    | `Connection to contoso-vault.vault.azure.net 443 port [tcp/https] timed out.` | Verify the private endpoint exists in the VNet, the Network Security Group allows outbound 443, and the VM has network connectivity to the subnet hosting the private endpoint. |
     | `Address: 52.231.x.x` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
+
 ## On-Premises Access via ExpressRoute / VPN
 
 For on-premises hosts to reach private endpoints, they must:

@@ -56,21 +56,12 @@ security login role create -role monitor-role -cmddirname "snapmirror show" -acc
 security login create -user-or-group-name svc-monitor -application ssh -authentication-method publickey -role monitor-role
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: "monitor-role" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Command directory "snapmirror show" not found.` | Verify the exact command directory name using `security login role show -role admin` and use the correct command path (e.g., `snapmirror` instead of `snapmirror show`). |
     | `Error: User "svc-monitor" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+
 ## User Login Management
 
 
@@ -96,29 +87,11 @@ security audit log show
 security audit log show -username admin
 ```
 
-
-```text title="Expected output"
-Vserver     User      Ip Address      Event                           Result
------------ --------- --------------- ------------------------------- -------
-cluster1    admin     192.168.1.50    login                           success
-cluster1    admin     192.168.1.50    set advanced-privilege          success
-cluster1    admin     192.168.1.50    storage aggregate show           success
-cluster1    admin     192.168.1.50    volume create                    success
-cluster1    admin     192.168.1.50    security audit log show          success
-cluster1    admin     192.168.1.50    logout                           success
-
-Vserver     User      Ip Address      Event                           Result Time
------------ --------- --------------- ------------------------------- ------- -------------------------
-cluster1    admin     192.168.1.50    login                           success 2024-01-15 14:32:18 -05:00
-cluster1    admin     192.168.1.50    volume snapshot create          success 2024-01-15 13:47:22 -05:00
-cluster1    admin     192.168.1.50    security ssl modify              success 2024-01-15 12:15:09 -05:00
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command not found: security audit log show` | Verify you are connected to a NetApp ONTAP cluster (not a different storage system) using `system node show`. |
     | `Error: Access denied. Insufficient privileges to view audit logs` | Ensure your user account has admin or audit-admin role by running `security login show -user-or-group-name <username>`. |
+
 **File access auditing via ONTAP Audit Framework**: Captures NFS and SMB file access events to an EVTX audit log on a designated NAS volume:
 
 ```bash
@@ -127,18 +100,11 @@ vserver audit create -vserver <svm> -destination /audit_logs -events file-ops,ci
 vserver audit enable -vserver <svm>
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: "audit" is not a recognized command.` | `security audit` (management-command auditing) and `vserver audit` (NAS file-access auditing) are separate command directories; use the one that matches the audit you need. |
-    | `Error: destination "/audit_logs" does not exist` | Create the audit log destination directory first using `volume create -vserver <svm> -volume audit_logs -aggregate <aggr> -size 10GB` or specify an existing path. |
-    | `Error: vserver <svm> does not exist or access is denied` | Verify the SVM name is correct and you have cluster administrator or SVM administrator credentials with audit permissions. |
+
 **FPolicy for file access control and monitoring**: FPolicy intercepts file operations and can send them to an external FPolicy server (DLP, ransomware detection, archiving):
 
 ```bash
@@ -148,34 +114,6 @@ fpolicy policy show
 fpolicy policy scope show
 ```
 
-
-```text title="Expected output"
-Vserver         Policy Name                    Event
------------     -------------------------------- --------
-svm-prod        ransomware-protection          file-create
-svm-prod        ransomware-protection          file-write
-svm-prod        data-audit                     file-access
-svm-dev         basic-monitoring               file-create
-svm-dev         basic-monitoring               file-delete
-
-Vserver         Policy Name          Status    Scope Name
------------     -------------------- --------- --------------------
-svm-prod        ransomware-protection enabled  prod-shares
-svm-prod        data-audit           enabled   audit-scope
-svm-dev         basic-monitoring     disabled  dev-scope
-
-Vserver         Policy Name          Scope Name       Volumes
------------     -------------------- --------------- ----------------
-svm-prod        ransomware-protection prod-shares     vol_data_01, vol_data_02
-svm-prod        data-audit           audit-scope     vol_audit
-svm-dev         basic-monitoring     dev-scope       vol_dev_01
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: fpolicy` | Ensure you are connected to a NetApp ONTAP cluster with admin privileges and run the command from the ONTAP CLI, not the local shell. |
-    | `Error: This operation is not permitted: insufficient privileges` | Verify your user account has the "security" or "admin" role assigned in ONTAP. |
 ---
 
 ## See also

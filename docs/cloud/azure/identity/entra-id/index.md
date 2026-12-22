@@ -50,31 +50,6 @@ az rest \
   --query "value[0].{TenantID:id, DisplayName:displayName, Domain:verifiedDomains[0].name}"
 ```
 
-
-```text title="Expected output"
-{
-  "TenantID": "a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f",
-  "SubscriptionID": "12345678-1234-1234-1234-123456789012",
-  "Name": "Production"
-}
-
-TenantId                             DisplayName           CountryCode
-------------------------------------  --------------------  -----------
-a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f  Contoso Inc           US
-b9d4g9f3-2c5e-5d0b-9g3f-4e6d8c0b2f5g  Partner Org           CA
-
-{
-  "TenantID": "a7c3f8e2-1b4d-4c9a-8f2e-3d5c7b9a1e4f",
-  "DisplayName": "Contoso Inc",
-  "Domain": "contoso.onmicrosoft.com"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: The command failed with an unexpected status code "401 Unauthorized".` | Run `az login` to authenticate and ensure your account has permissions to read tenant information. |
-    | `ERROR: No subscriptions found in account.` | Verify the account is assigned at least one subscription in the Azure portal or contact your subscription administrator. |
 ## User Management
 
 
@@ -140,19 +115,6 @@ az rest \
   --query "value[0].{LastSync:onPremisesLastSyncDateTime, SyncEnabled:onPremisesSyncEnabled}"
 ```
 
-
-```text title="Expected output"
-{
-  "LastSync": "2024-01-15T14:32:47Z",
-  "SyncEnabled": true
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authorization_RequestDenied` | Ensure your service principal or user account has `Organization.Read.All` permission in Entra ID. |
-    | `Invalid resource identifier` | Verify you are authenticated to Azure with `az login` and have access to the correct tenant using `az account set --subscription <tenant-id>`. |
 ## Domain Management
 
 ```bash
@@ -164,22 +126,6 @@ az rest \
   --output table
 ```
 
-
-```text title="Expected output"
-Domain                          IsDefault    IsVerified
-------------------------------  -----------  -----------
-contoso.com                     False        True
-contoso.onmicrosoft.com         True         True
-partner.contoso.com             False        True
-staging.contoso.com             False        False
-dev.contoso.com                 False        True
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authorization_RequestDenied` | Ensure your Azure CLI account has at least Directory Reader role or higher in the tenant. |
-    | `InvalidAuthenticationToken` | Run `az login` to refresh your authentication token, as it may have expired. |
 ## Entra ID Licence Tiers
 
 | Feature | Free | P1 | P2 |

@@ -75,20 +75,11 @@ nc -zv <peer-confluence-node> 5701
 nc -zv <peer-confluence-node> 25500
 ```
 
-
-```text title="Expected output"
-200
-Connection to confluence-db-01.internal 5432 port [tcp/postgresql] succeeded!
-Connection to confluence-node-02.internal 5701 port [hazelcast] succeeded!
-Connection to confluence-node-02.internal 25500 port [tcp/*] succeeded!
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `nc: connect to <postgres-host> port 5432 (tcp) failed: Connection refused` | Verify PostgreSQL is running on the target host with `systemctl status postgresql` and check that the port is not blocked by firewall rules. |
-    | `nc: connect to <peer-confluence-node> port 5701 (tcp) failed: No route to host` | Confirm network connectivity between nodes and verify Hazelcast is bound to `0.0.0.0` (not `localhost`) in `confluence.cfg.xml`. |
+
 ## See also
 
 - [Confluence — Architecture](../how-it-works/)

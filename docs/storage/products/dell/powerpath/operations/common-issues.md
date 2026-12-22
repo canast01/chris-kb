@@ -88,12 +88,6 @@ powermt save
 Output varies by version. A blank result isn't a pass.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify EMC PowerPath is installed with `rpm -qa | grep PowerPath` and install from Dell support portal if missing. |
-    | `systool: command not found` | Install sysfsutils package with `yum install sysfsutils` or `apt-get install sysfsutils` depending on your distribution. |
-    | `switchshow: command not found` | Run this command directly on the Brocade switch via SSH or console, not from the host; alternatively verify Brocade CLI tools are installed locally with `rpm -qa | grep brocade`. |
 **Prevention:** Don't run `powermt restore` automatically at startup. If a script already does this, **don't restart the host**. Get help from the storage team and Dell support to turn it off safely. If paths are often missing after a restart, find the cause with them.
 
 ---
@@ -164,12 +158,6 @@ powermt save
 (The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /usr/bin/rescan-scsi-bus.sh: No such file or directory` | Install sg3-utils package with `yum install sg3-utils` or remove the line if using newer kernel auto-discovery. |
-    | `powermt: command not found` | Verify EMC PowerPath is installed with `rpm -qa | grep PowerPath` and source the environment with `source /etc/profile.d/emc_powerpaths.sh`. |
-    | `Permission denied` | Run the entire script with `sudo` or as root user since `/sys/class/scsi_host` writes require elevated privileges. |
 If the device still does not appear after the above, verify at the array that:
 - The LUN is fully created and not in a provisioning or error state
 - The host initiator (HBA WWN or iSCSI IQN) is correctly registered in the host group
@@ -214,12 +202,6 @@ powermt save
 (The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Ensure PowerPath is installed and `/opt/powerpath/bin` is in your PATH, or use the full path `/opt/powerpath/bin/powermt`. |
-    | `Registration key invalid or expired` | Verify the registration key format matches Dell's requirements and obtain a fresh key from the Dell support portal if it has expired. |
-    | `powermt: insufficient privileges` | Run the command with `sudo` or as root, as PowerPath operations require administrative access. |
 **Note:** Paths in `unlic` state are not managed by PowerPath — I/O may still flow over them via native OS multipath if DM-Multipath is active, but PowerPath provides no failover or load balancing for these paths.
 
 ---
@@ -260,9 +242,8 @@ powermt save
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `powermt: command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and add `/opt/emc/powerpath/bin` to PATH if needed. |
     | `Error: Cannot set policy — devices in use` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Configuration not saved — permission denied` | Run `powermt save` with root privileges using `sudo` or switch to root user. |
+
 **Impact of wrong policy:** `RoundRobin` sends I/O over all paths regardless of ALUA state. On active/passive arrays, this causes I/O to be sent over non-optimised paths (the standby storage processor), which the array then re-routes internally — causing latency and additional array-side CPU overhead.
 
 ---
@@ -298,45 +279,6 @@ cat /sys/class/fc_host/host0/statistics/link_failure_count
 cat /sys/class/fc_host/host0/statistics/loss_of_signal_count
 ```
 
-
-```text title="Expected output"
-Dec 15 10:23:47 host-prod-01 kernel: emcp: (Class:2 Code:051801): Host: host-prod-01 - ALUA state change detected on device emc0
-Dec 15 10:24:12 host-prod-01 kernel: emcp: (Class:2 Code:051801): Path restored to emc0 via HBA port 2
-Dec 15 10:25:33 host-prod-01 kernel: emcp: (Class:2 Code:051801): Path dead to emc0 via HBA port 2
-Dec 15 10:26:01 host-prod-01 kernel: emcp: (Class:2 Code:051801): Path restored to emc0 via HBA port 2
-Dec 15 10:27:15 host-prod-01 kernel: emcp: (Class:2 Code:051801): Path dead to emc0 via HBA port 2
-
-Pseudo-name  State   Paths  Enabled  Optimization  Current-Optimizer
-emc0         ALIVE   4      4        SymmOpt       host-prod-01
-emc1         ALIVE   4      4        SymmOpt       host-prod-01
-emc2         ALIVE   4      4        SymmOpt       host-prod-01
-
-HBA Port ID: host0:0:0:0  Target Port: 50:00:14:40:5d:b2:c1:a0  Status: DEAD
-HBA Port ID: host1:0:0:0  Target Port: 50:00:14:40:5d:b2:c1:a1  Status: ALIVE
-
-portshow 12
-portName:        12
-portType:        F-Port
-portState:       Online
-LIP:             127
-Loss of Signal:  8
-Loss of Sync:    3
-CRC errors:      0
-
-cat /sys/class/fc_host/host0/statistics/error_frames
-42
-cat /sys/class/fc_host/host0/statistics/link_failure_count
-15
-cat /sys/class/fc_host/host0/statistics/loss_of_signal_count
-8
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/messages: No such file or directory` | Check the correct syslog location with `ls /var/log/syslog /var/log/messages /var/log/audit/audit.log` and adjust the path accordingly. |
-    | `powermt: command not found` | Verify PowerPath is installed with `rpm -qa | grep powerpath` and ensure `/opt/emc/powerpath/bin` is in your PATH. |
-    | `portshow: command not found` | SSH to the Brocade switch directly or use the switch's web interface; this command runs on the switch, not the host. |
 **Resolution:** Replace the suspect SFP or cable. Clean dirty connectors. If the switch port is oversubscribed or showing persistent CRC errors, relocate the connection to a clean port. After physical repair, run `powermt restore` and monitor for 30 minutes to confirm the path has stabilised.
 
 ---
@@ -383,42 +325,6 @@ systemctl disable --now multipathd
 powermt display dev=all
 ```
 
-
-```text title="Expected output"
-● multipathd.service - Device-Mapper Multipath Daemon
-     Loaded: loaded (/usr/lib/systemd/system/multipathd.service; enabled; vendor preset: enabled)
-     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 2h 14min ago
-       Main PID: 2847 (multipathd)
-        Tasks: 7 (limit: 4915)
-       Memory: 12.3M
-       CGroup: /system.slice/multipathd.service
-               └─2847 /sbin/multipathd -d -s
-
-360060e8005a4200002a4200000a1b2c DGC,VRAID
-size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| |- 2:0:0:1 sdb 8:16 active ready running
-| `- 3:0:0:1 sdc 8:32 active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  |- 4:0:0:1 sdd 8:48 active ready running
-  `- 5:0:0:1 sde 8:64 active ready running
-
-(no output — command completes silently)
-
-(no output — command completes silently)
-
-Removed /etc/systemd/system/multi-user.target.wants/multipathd.service.
-
-Symmetrix ID: 000296701234
-Logical device name(s): dev_000, dev_001, dev_002
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `multipathd.service is not running.` | Run `systemctl start multipathd` to start the service before attempting to reload configuration. |
-    | `Cannot open /etc/multipath.conf: Permission denied` | Edit the multipath.conf file with elevated privileges using `sudo nano /etc/multipath.conf` or ensure your user has write permissions. |
-    | `powermt: command not found` | Install the PowerPath package using `apt-get install powerpath` or `yum install powerpath` depending on your distribution. |
 ---
 
 ## PowerPath Service Not Starting After Reboot

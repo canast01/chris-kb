@@ -138,43 +138,6 @@ volume snapshot show -vserver <svm> -volume <vol> -fields size,create-time | sor
 storage aggregate show -fields aggr-name,available,percent-used
 ```
 
-
-```text title="Expected output"
-Volume       Vserver      Used%  Size       Available  Autosize-Mode
------------  -----------  -----  ---------  ---------  ---------------
-vol_data_01  svm_prod     87%    500GB      65GB       grow
-vol_logs_02  svm_prod     94%    200GB      12GB       off
-vol_backup   svm_dr       45%    1TB        550GB      grow
-vol_temp_03  svm_dev      72%    100GB      28GB       off
-
-Autosize-Mode  Max-Autosize  Grow-Threshold-Percent
---------------  -----------  ----------------------
-grow            600GB        80%
-
-Snapshot-Percent  Snapshot-Count
------------------  ---------------
-18%                247
-
-Volume Snapshot                    Size       Create-Time
-------  ---------------------------  ---------  -------------------------
-vol_data_01  hourly.2024-01-15_0600  8.2GB      Jan 15 06:00:15 +0000
-vol_data_01  hourly.2024-01-15_0500  7.9GB      Jan 15 05:00:22 +0000
-vol_data_01  daily.2024-01-14        12.1GB     Jan 14 00:00:08 +0000
-vol_data_01  weekly.2024-01-08       15.3GB     Jan 08 00:00:03 +0000
-
-Aggregate      Available  Percent-Used
------------    ---------  -----------
-aggr_ssd_01    120GB      78%
-aggr_ssd_02    340GB      62%
-aggr_sas_01    85GB       81%
-aggr_sas_02    450GB      55%
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: No such vserver <svm>` | Verify the SVM name with `vserver show` and use the exact name from the Vserver column. |
-    | `Error: command failed: No such volume <vol>` | Confirm the volume exists on the target SVM using `volume show -vserver <svm>` before running field-specific queries. |
 ### Resolution
 
 !!! danger "Don't use the old block: it ran five different fixes at once"
@@ -228,42 +191,6 @@ volume show -aggregate <aggr_name> -fields volume,snapshot-percent,percent-used
 volume show -aggregate <aggr_name> -fields volume,size,used,available | sort -k4
 ```
 
-
-```text title="Expected output"
-Aggregate                Node            Available         Size Percent Used State
-aggr0                   node-01         45.2GB            500GB       90%      online
-aggr1                   node-02         120.5GB           2TB         94%      online
-aggr2                   node-01         8.3GB             1TB         99%      online
-aggr3                   node-02         250.1GB           4TB         94%      online
-
-Physical Used       Physical Reserved  Physical Total      Snapshot Reserve
-450.2GB             50GB                500GB               5%
-
-Volume              Vserver           Size      Used      Percent Used
-vol_prod_01         vs_prod           500GB     485GB     97%
-vol_prod_02         vs_prod           300GB     156GB     52%
-vol_backup_01       vs_backup         1TB       920GB     92%
-vol_test_01         vs_test           200GB     45GB      22%
-
-Volume              Snapshot Percent  Percent Used
-vol_prod_01         8%                97%
-vol_prod_02         2%                52%
-vol_backup_01       12%               92%
-vol_test_01         15%               22%
-
-Volume              Size      Used      Available
-vol_test_01         200GB     45GB      155GB
-vol_prod_02         300GB     156GB     144GB
-vol_prod_01         500GB     485GB     15GB
-vol_backup_01       1TB       920GB     104GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: storage aggregate show` | Ensure you are connected to the ONTAP cluster via SSH or the ONTAP CLI, not a Linux shell. |
-    | `Error: There is no entry in the Compat database for command "storage aggregate show-space"` | Verify your ONTAP version supports this command (available in ONTAP 9.1+); use `version` to check cluster version. |
-    | `Error: invalid fieldname "percent-used"` | Use the correct field name `percent_used` (underscore instead of hyphen) in the -fields parameter. |
 ### Resolution
 
 !!! danger "Don't use the old block: it ran four different fixes at once"
@@ -314,45 +241,13 @@ cluster peer show
 network ping -lif <ic_lif> -vserver <cluster_admin_svm> -destination <remote_ic_lif_ip>
 ```
 
-
-```text title="Expected output"
-Source Path                Destination Path           Lag Time State    Healthy Last Transfer Size
-------------------------   ------------------------   -------- -------- ------- ------------------
-svm1:vol_data              svm2:vol_data_mirror       00:15:32 snapmirrored true   2.4GB
-svm1:vol_logs              svm2:vol_logs_mirror       00:08:47 snapmirrored true   856MB
-svm3:vol_archive           svm4:vol_archive_mirror    02:34:19 snapmirrored false  0B
-
-Source Path                Destination Path           State
-------------------------   ------------------------   --------
-svm3:vol_archive           svm4:vol_archive_mirror    broken-off
-
-snapmirror show-history / snapmirror show -fields current-throttle: output varies; see
-https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html
-https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-
-Interface Name       IP Address          Role         Status
--------------------  ------------------  -----------  ------
-cluster1_ic_lif1     192.168.100.45      intercluster up
-cluster1_ic_lif2     192.168.100.46      intercluster up
-cluster2_ic_lif1     192.168.101.50      intercluster up
-cluster2_ic_lif2     192.168.101.51      intercluster down
-
-Peer Cluster         Peer Address        Status
--------------------  ------------------  --------
-cluster2             192.168.101.50      available
-
-PING 192.168.101.50 (192.168.101.50): 56 data bytes
-64 bytes from 192.168.101.50: icmp_seq=0 ttl=64 time=2.341 ms
-64 bytes from 192.168.101.50: icmp_seq=1 ttl=64 time=2.287 ms
-64 bytes from 192.168.101.50: icmp_seq=2 ttl=64 time=2.415 ms
-```
+Vendor reference for this output: [snapmirror-show-history](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html), [snapmirror-show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: No snapmirror relationships found` | Verify the source and destination paths exist and the snapmirror relationship has been initialized with `snapmirror initialize -source-path <src> -destination-path <dst>`. |
-    | `Error: network ping: failed to resolve destination address` | Confirm the remote intercluster LIF IP address is correct and reachable by checking `cluster peer show` and verifying firewall rules allow ICMP traffic on port 10000-10001. |
     | `Error: command failed: Intercluster LIF is not configured` | Create an intercluster LIF on both clusters using `network interface create -vserver <admin_svm> -lif <lif_name> -service-policy default-intercluster -home-node <node> -home-port <port> -address <ip> -netmask <mask>`. |
+
 ### Resolution
 
 !!! danger "Don't use the old commands: pasting them together could replace the DR copy"
@@ -389,39 +284,8 @@ vserver nfs connected-clients show -vserver <svm>
 vserver export-policy show -vserver <svm>
 ```
 
+Vendor reference for this output: [vserver-nfs-show](https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-show.html), [vserver-nfs-connected-clients-show](https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html).
 
-```text title="Expected output"
-cluster1::> network interface show -vserver nfs_svm -fields lif,address,curr-node,curr-port,status-oper
-Vserver     LIF            Address         Curr-Node       Curr-Port Status-Oper
------------ -------------- --------------- --------------- --------- -----------
-nfs_svm     nfs_lif_01     192.168.1.45    node-01         e0d       up
-nfs_svm     nfs_lif_02     192.168.1.46    node-02         e0d       up
-
-cluster1::> network interface show -vserver nfs_svm -fields lif,home-node,home-port,curr-node,curr-port
-Vserver     LIF            Home-Node       Home-Port Curr-Node       Curr-Port
------------ -------------- --------------- --------- --------------- ---------
-nfs_svm     nfs_lif_01     node-01         e0d       node-02         e0c
-nfs_svm     nfs_lif_02     node-02         e0d       node-02         e0d
-
-cluster1::> vserver nfs show -vserver nfs_svm -fields v4-grace-seconds
-cluster1::> vserver nfs connected-clients show -vserver nfs_svm
-(output varies; see https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-show.html and
-https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html)
-
-cluster1::> vserver export-policy show -vserver nfs_svm
-Vserver         Policy Name
---------------- ----------------
-nfs_svm         default
-nfs_svm         prod_exports
-nfs_svm         backup_exports
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Invalid field "status-oper" for "network interface show"` | Use `status-admin` and `status-oper` as separate queries, or check ONTAP version compatibility for field names. |
-    | `Error: There is no data to display` | Verify the SVM name is correct with `vserver show` and confirm NFS is licensed and enabled on the SVM. |
-    | `Error: command failed: Invalid vserver name "nfs_svm"` | Confirm the SVM exists and you are connected to the correct cluster with `vserver show`. |
 ### Resolution
 
 On the storage side:
@@ -434,25 +298,6 @@ network interface revert -vserver <svm> -lif <lif_name>
 network ping -lif <lif_name> -vserver <svm> -destination <client_ip>
 ```
 
-
-```text title="Expected output"
-Reverting LIF "data_lif01" on Vserver "prod_svm" to home port...
-LIF data_lif01 successfully reverted to home port e0a on node cluster-01.
-
-PING data_lif01 (192.168.1.45) from 192.168.1.45: 56 data bytes
-64 bytes from 192.168.1.45: icmp_seq=0 ttl=64 time=0.891 ms
-64 bytes from 192.168.1.45: icmp_seq=1 ttl=64 time=0.756 ms
-64 bytes from 192.168.1.45: icmp_seq=2 ttl=64 time=0.823 ms
-64 bytes from 192.168.1.45: icmp_seq=3 ttl=64 time=0.712 ms
-4 packets transmitted, 4 packets received, 0% packet loss
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "data_lif01" does not exist` | Verify the LIF name is correct and exists on the specified Vserver using `network interface show -vserver <svm>`. |
-    | `Error: LIF data_lif01 is administratively down` | Bring the LIF online with `network interface modify -vserver <svm> -lif <lif_name> -status-admin up` before reverting. |
-    | `PING: sendto: No route to host` | Ensure the client IP is reachable and on the same network segment as the LIF, or check firewall rules blocking ICMP traffic. |
 On the NFS client side:
 ```bash
 # Force unmount a hung NFS mount (lazy unmount)
@@ -465,20 +310,6 @@ mount -t nfs <lif_ip>:/vol/data /mnt/data
 systemctl restart autofs
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-Stopping automount service... done.
-Starting automount service... done.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `umount: /mnt/data: target is busy` | Use `lsof /mnt/data` to identify processes holding the mount, kill them, then retry the lazy unmount. |
-    | `mount.nfs: Connection timed out` | Verify the LIF IP is reachable with `ping <lif_ip>` and confirm the NFS export exists on the NetApp array with `ssh admin@<netapp_ip> volume show`. |
-    | `Failed to restart autofs.service: Unit autofs.service not found` | Install autofs with `apt-get install autofs` (Debian/Ubuntu) or `yum install autofs` (RHEL/CentOS), then retry the systemctl restart. |
 If NFSv4 state is stale, the NFS server grace period (default 45 seconds) must expire before new locks are granted. Do not reboot NFS clients during the grace period — this resets their lock reclaim timer.
 
 ---
@@ -510,40 +341,11 @@ lun mapping show -vserver <svm>
 lun igroup show -vserver <svm>
 ```
 
-
-```text title="Expected output"
-Vserver    Session ID  Initiator Name                          Target Name                             TSIH
----------- ----------- --------------------------------------- --------------------------------------- ------
-svm-prod   1           iqn.1991-05.com.example:host01.local    iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6 65535
-svm-prod   2           iqn.1991-05.com.example:host02.local    iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6 65534
-
-Vserver    Initiator Name                          Tpgroup
----------- --------------------------------------- -------
-svm-prod   iqn.1991-05.com.example:host01.local    default
-svm-prod   iqn.1991-05.com.example:host02.local    default
-
-Vserver    Lif                 Status      Data Protocol
----------- ------------------- ----------- ---------------
-svm-prod   iscsi_lif_01        up          iscsi
-svm-prod   iscsi_lif_02        up          iscsi
-
-Vserver    Path                                    State    Mapped
----------- --------------------------------------- -------- ------
-svm-prod   /vol/lun_vol_01/lun_01                 online   yes
-svm-prod   /vol/lun_vol_02/lun_02                 online   yes
-
-Vserver    Igroup Name         Protocol  OS Type   Initiators
----------- ------------------- --------- --------- -----------------------------------------------
-svm-prod   igroup_linux_01     iscsi     linux     iqn.1991-05.com.example:host01.local
-svm-prod   igroup_linux_02     iscsi     linux     iqn.1991-05.com.example:host02.local
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: "No iSCSI sessions found for Vserver <svm>"` | Verify the initiator is connected and the target portal group is reachable using `vserver iscsi connection show`. |
-    | `Error: "LUN is offline"` | Check the volume status with `volume show -vserver <svm>` and verify the aggregate is online. |
-    | `Error: "Initiator IQN not found in igroup"` | Add the missing initiator IQN to the igroup using `lun igroup add -vserver <svm> -igroup <igroup_name> -initiator <iqn>`. |
+
 ### Resolution
 
 ```bash
@@ -555,29 +357,8 @@ vserver iscsi show -vserver <svm>
 vserver iscsi modify -vserver <svm> -status-admin up
 ```
 
+Vendor reference for this output: [lun-modify](https://docs.netapp.com/us-en/ontap-cli/lun-modify.html).
 
-```text title="Expected output"
-lun modify -state online: see https://docs.netapp.com/us-en/ontap-cli/lun-modify.html
-
-Vserver: svm_prod_01
-Admin Enabled: true
-Status: running
-Node: cluster-01-01
-Target Alias: svm_prod_01.iscsi.local
-Allowed Initiators: ALL
-Authentication Type: CHAP
-CHAP Inbound Username: initiator_user
-...
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: LUN /vol/data_vol/lun_prod_01 is not found` | Verify the volume and LUN names exist with `lun show -vserver <svm>` and correct the path syntax. |
-    | `Error: command failed: Vserver <svm> does not exist` | Confirm the SVM name is correct by running `vserver show` to list all available SVMs. |
-    | `Error: command failed: LUN /vol/data_vol/lun_prod_01 is already online` | This is informational; the LUN is already in the desired state and no action is needed. |
 On the Linux host:
 ```bash
 # Rescan iSCSI targets
@@ -591,35 +372,6 @@ rescan-scsi-bus.sh
 multipath -r     # reload multipath maps
 ```
 
-
-```text title="Expected output"
-Scanning for new I/O devices...
-iSCSI Connection: [1] 10.48.12.45:3260,1 iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6 (non-flash)
-iSCSI Connection: [2] 10.48.12.46:3260,1 iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6 (non-flash)
-Rescanning existing sessions
-Session [sid=1, target=iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6, portal=10.48.12.45,3260]
-	Rescanning session [1]
-Logging in to [iface: default, target: iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6, portal: 10.48.12.46,3260]
-Login to [iface: default, target: iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6, portal: 10.48.12.46,3260] successful.
-Scanning for new I/O devices...
-Scanning host 3 for new devices
-Scanning host 4 for new devices
-Scanning host 5 for new devices
-Found new device(s) on host 3: sdc (36001405a1b2c3d4e5f6g7h8i9j0k1l2)
-Found new device(s) on host 4: sdd (36001405a1b2c3d4e5f6g7h8i9j0k1l3)
-Reconfiguring multipath devices
-mpatha (36001405a1b2c3d4e5f6g7h8i9j0k1l2) dm-0 NETAPP,LUN
-size=500G features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-mpathb (36001405a1b2c3d4e5f6g7h8i9j0k1l3) dm-1 NETAPP,LUN
-size=250G features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `iscsiadm: No records found` | Verify the target IQN and portal IP are correct, and that the iSCSI daemon is running with `systemctl status iscsid`. |
-    | `rescan-scsi-bus.sh: command not found` | Install the sg3-utils package with `apt-get install sg3-utils` or `yum install sg3-utils`. |
-    | `multipathd: error in blacklist section` | Check `/etc/multipath.conf` for syntax errors and reload the daemon with `systemctl restart multipathd`. |
 ---
 
 ## Storage Failover (HA) Not Triggering
@@ -648,40 +400,6 @@ network port show -node <node_name> -fields port,health-status,link-status
 storage failover show -fields node,enabled,mode
 ```
 
-
-```text title="Expected output"
-Node           Partner        State      HA-Configured
--------------- -------------- ---------- ---------------
-node-01        node-02        Connected  true
-node-02        node-01        Connected  true
-
-Cluster Ping to node-02 (10.0.1.45):
-  Sent 5, Received 5, Lost 0%
-  Min/Avg/Max/Stddev = 0.842/1.156/2.104/0.487 ms
-
-Cluster Ping to node-01 (10.0.1.44):
-  Sent 5, Received 5, Lost 0%
-  Min/Avg/Max/Stddev = 0.756/0.998/1.892/0.401 ms
-
-Node  Port      Health-Status Link-Status
------ --------- ------------- -----------
-node-01 e0a    healthy       up
-node-01 e0b    healthy       up
-node-02 e0a    healthy       up
-node-02 e0b    healthy       up
-
-Node           Enabled Mode
--------------- ------- ----
-node-01        true    HA
-node-02        true    HA
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: storage failover show` | Verify you are connected to the cluster management interface and have cluster admin privileges. |
-    | `Cluster Ping to <node> (<ip>): Sent 5, Received 0, Lost 100%` | Check network connectivity and HA interconnect cables; verify the target node is online with `cluster show`. |
-    **`Node           Enabled Mode`** `node-01        false   HA` — Re-enable failover with `storage failover modify -node <node_name> -enabled true` if failover was manually disabled.
 ### Resolution
 
 ```bash
@@ -698,26 +416,6 @@ storage failover giveback -ofnode <node_name>
 storage failover giveback -ofnode <node_name> -require-partner-waiting false
 ```
 
-
-```text title="Expected output"
-Node: node-01
-Takeover of node node-02 will commence in 10 seconds...
-Waiting for node node-02 to halt...
-Takeover complete. Node node-02 is now halted.
-node-01> storage failover modify -node node-02 -enabled true
-(no output — command completes silently)
-node-01> storage failover giveback -ofnode node-02
-Waiting for node node-02 to boot...
-Giveback of aggregates from node-01 to node-02 complete.
-node-01>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: node node-02 is not in a halted state` | Ensure the node has fully shut down before attempting giveback, or use `system node halt -node <node_name>` to force shutdown. |
-    | `Error: storage failover is not enabled for node node-01` | Run `storage failover modify -node <node_name> -enabled true` on both nodes to enable failover before takeover. |
-    | `Error: giveback cannot proceed, aggregates are offline` | Wait for aggregates to come online using `storage aggregate show` to verify state, or manually bring them online with `storage aggregate online -aggregate <name>`. |
 ---
 
 ## SMB/CIFS Share Inaccessible
@@ -748,43 +446,6 @@ network interface show -vserver <svm> -data-protocol cifs
 vserver show -vserver <svm> -fields state
 ```
 
-
-```text title="Expected output"
-Vserver       CIFS Server    Domain/Workgroup Comment
-------------- -------------- --------------- ---------
-svm-prod-01   CIFS-SVM-01    corp.example.com Configured
-
-Vserver       Domain              Trusted Domains
-------------- ------------------- ----------------
-svm-prod-01   corp.example.com    child.corp.example.com
-
-CIFS server check for vserver "svm-prod-01":
-  DNS: OK
-  LDAP: OK
-  Kerberos: OK
-  Active Directory: OK
-
-Vserver       Node            Session ID  Client IP      User Name              Connected Time
-------------- --------------- ----------- -------------- ---------------------- ----------------
-svm-prod-01   node-01         1           192.168.10.45  CORP\jsmith            2h 15m 32s
-svm-prod-01   node-01         2           192.168.10.67  CORP\mchen             1h 8m 19s
-
-Vserver       Interface       IP Address      Status  MTU
-------------- --------------- --------------- ------- -----
-svm-prod-01   cifs_lif_01     10.50.20.15     up      1500
-svm-prod-01   cifs_lif_02     10.50.20.16     up      1500
-
-Vserver       State
-------------- -------
-svm-prod-01   running
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `CIFS server check for vserver "svm-prod-01": Active Directory: FAILED` | Verify DNS resolution is working with `dns check -vserver <svm>` and confirm the CIFS server account password is synchronized with Active Directory. |
-    | `vserver cifs show: There is no data to display` | Create a CIFS server configuration on the SVM using `vserver cifs create -vserver <svm> -cifs-server <server-name> -domain <domain-name>`. |
-    | `network interface show: There is no data to display` | Create a CIFS data LIF on the SVM with `network interface create -vserver <svm> -lif <lif-name> -role data -data-protocol cifs -home-node <node> -home-port <port> -address <ip> -netmask <mask>`. |
 ### Resolution
 
 !!! danger "CIFS repair commands removed: they could lock out Windows users"
@@ -829,51 +490,6 @@ storage aggregate show -fields aggr-name,state,raid-status
 storage disk show -fields disk,serial-number,bay,shelf,node,rpm,size
 ```
 
-
-```text title="Expected output"
-Disk            Container Type  Bay  Shelf  Node
---------------- --------------- ---- ------ --------
-1.0.0           aggregate       0    0      node-01
-1.0.1           aggregate       1    0      node-01
-1.0.5           broken          5    0      node-01
-1.0.8           broken          8    0      node-02
-2.0.3           broken          3    1      node-02
-
-                                    Aggregate Status
-Name                State           RAID Status
-------------------- --------------- ----------------
-aggr1               online          raid_deg
-aggr2               online          raid_ok
-aggr3               degraded        raid_rebuilding
-
-Disk            Container Type
---------------- ---------------
-1.1.0           spare
-1.1.1           spare
-2.1.2           spare
-
-Aggregate Name  State           RAID Status
---------------- --------------- ----------------
-aggr1           online          raid_rebuilding
-aggr2           online          raid_ok
-aggr3           degraded        raid_rebuilding
-
-Disk     Serial Number        Bay  Shelf  Node      RPM   Size
--------- -------------------- ---- ------ -------- ----- --------
-1.0.0    SN0A1B2C3D4E5F6G7    0    0      node-01  7200  1.75TB
-1.0.1    SN0F5E4D3C2B1A0G9    1    0      node-01  7200  1.75TB
-1.0.5    SN0X9Y8Z7W6V5U4T3    5    0      node-01  7200  1.75TB
-1.0.8    SN0M2L3K4J5I6H7G8    8    0      node-02  7200  1.75TB
-2.0.3    SN0P9O8N7M6L5K4J3    3    1      node-02  7200  1.75TB
-2.1.2    SN0A1B2C3D4E5F6G7    2    1      node-02  7200  1.75TB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: storage` | Ensure you are logged into the ONTAP cluster CLI (not the host shell) and have cluster admin privileges. |
-    | `Error: There is no entry in the Compat database for the specified aggregate <aggr_name>` | Verify the aggregate name is correct by running `storage aggregate show` without the `-aggregate` parameter. |
-    | `Error: Access denied. You do not have permission to run this command` | Confirm your user role includes "admin" or equivalent cluster-wide permissions using `security login show`. |
 ### Resolution
 
 ONTAP will automatically initiate RAID reconstruction when a spare disk is available. No manual intervention is needed for reconstruction to start.
@@ -892,23 +508,6 @@ storage disk unfail -disk <disk_id>
 storage disk assign -disk <spare_disk_id> -owner <node_name>
 ```
 
-
-```text title="Expected output"
-Disk     Aggregate  Container  RA    FSID State    Rebuild%
------    ---------  ---------  --    ---- -----    --------
-1.0.0    aggr0      shared     4K    N/A  reconstructing  12
-1.0.1    aggr0      shared     4K    N/A  reconstructing  12
-1.0.2    aggr1      shared     4K    N/A  reconstructing   8
-1.0.3    -          -          4K    N/A  failed    0
-
-Disk assignment successful. Disk 1.0.4 assigned to node-01.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: disk <disk_id> is not in a failed state` | Use `storage disk show` to verify the disk state before attempting to unfail it. |
-    | `Error: No spare disks available for assignment` | Confirm spare disks exist with `storage disk show -container-type spare` and check node ownership constraints. |
 If no spare disks are available, RAID reconstruction cannot proceed. Escalate immediately — a second disk failure in the same RAID group will cause aggregate loss.
 
 ---

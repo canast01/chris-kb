@@ -35,12 +35,6 @@ gh auth login
 Output varies by package manager; gh --version prints the installed release (v2.106.0 is the latest as of 2026-11-25, https://github.com/cli/cli/releases); see https://github.com/cli/cli/blob/trunk/docs/install_linux.md
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to cli.github.com port 443: Connection refused` | Verify network connectivity and check if the GitHub CLI repository is accessible from your environment. |
-    | `E: Unable to locate package gh` | Run `apt update` before `apt install gh` to refresh the package cache. |
-    | `error: failed to authenticate git credential` | Complete `gh auth login` with valid GitHub credentials before attempting to use authenticated git operations. |
 ```bash
 # List environments
 gh api repos/OWNER/REPO/environments | jq '.environments[].name'
@@ -56,36 +50,6 @@ gh api --method PUT repos/OWNER/REPO/environments/production \
 gh api repos/OWNER/REPO/environments/production | jq .
 ```
 
-```text title="Expected output"
-"development"
-"staging"
-"testing"
-(each PUT prints the created/updated environment object, same shape as below)
-{
-  "id": 398432891,
-  "node_id": "MDExOkVudmlyb25tZW50Mzk4NDMyODkx",
-  "name": "production",
-  "url": "https://api.github.com/repos/acme-corp/deploy-service/environments/production",
-  "state": "available",
-  "created_at": "2024-01-15T09:22:14Z",
-  "updated_at": "2024-01-15T09:22:14Z",
-  "protection_rules": [
-    {
-      "id": 5891234,
-      "type": "wait_timer",
-      "wait_timer": 5
-    }
-  ],
-  "deployment_branch_policy": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` | Verify OWNER and REPO values match your GitHub repository path exactly (case-sensitive). |
-    | `HTTP 403: Forbidden` | Ensure your GitHub token has `repo` scope and admin access to the target repository. |
-    | `parse error: Cannot index number with string "environments"` | The API response is not an array; check that the endpoint returns an object with an `environments` key, or remove the array indexing from the jq filter. |
 ```bash
 # List runners
 gh api repos/OWNER/REPO/actions/runners | jq '.runners[] | {id, name, status, labels}'
@@ -107,57 +71,6 @@ RUNNER_ID=123
 gh api --method DELETE repos/OWNER/REPO/actions/runners/$RUNNER_ID
 ```
 
-```text title="Expected output"
-{
-  "id": 456,
-  "name": "ubuntu-runner-01",
-  "status": "online",
-  "labels": [
-    {
-      "id": 1,
-      "name": "self-hosted",
-      "type": "read-only"
-    },
-    {
-      "id": 2,
-      "name": "linux",
-      "type": "read-only"
-    }
-  ]
-}
-{
-  "id": 789,
-  "name": "macos-runner-02",
-  "status": "offline",
-  "labels": [...]
-}
-...
-
-LLBF3JGZDX3P5PMEXLND6TS6FCWO6
-
-(remove token: same format)
-
-{
-  "id": 1,
-  "name": "Default",
-  "visibility": "all",
-  "allows_public_repositories": true
-}
-{
-  "id": 2,
-  "name": "Private-Only",
-  "visibility": "private",
-  "allows_public_repositories": false
-}
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 401: Unauthorized` | Ensure your GitHub CLI token has `admin:org` or `repo` scope by running `gh auth status` and re-authenticating with `gh auth login`. |
-    | `jq: error (at <stdin>:0): Cannot index null with string "runners"` | Verify OWNER/REPO/ORG values are correct and the runner exists before querying. |
 ```bash
 # List artifacts for a run
 gh api repos/OWNER/REPO/actions/runs/RUN_ID/artifacts | jq '.artifacts[]'
@@ -177,36 +90,6 @@ gh api repos/OWNER/REPO/actions/artifacts | \
   done
 ```
 
-```text title="Expected output"
-{
-  "id": 1847293847,
-  "node_id": "MDg6QXJ0aWZhY3QxODQ3MjkzODQ3",
-  "name": "build-output",
-  "size_in_bytes": 2457600,
-  "url": "https://api.github.com/repos/acme-corp/deploy-service/actions/artifacts/1847293847",
-  "archive_download_url": "https://api.github.com/repos/acme-corp/deploy-service/actions/artifacts/1847293847/zip",
-  "expired": false,
-  "created_at": "2024-01-15T09:42:31Z",
-  "updated_at": "2024-01-15T09:42:31Z",
-  "expires_at": "2024-04-14T09:42:31Z"
-}
-{
-  "id": 1847293848,
-  "name": "test-reports",
-  "size_in_bytes": 512000,
-  "expired": true,
-  "created_at": "2023-12-01T14:22:15Z",
-  "expires_at": "2024-01-14T14:22:15Z"
-}
-Deleted artifact 1847293848
-Deleted artifact 1847293849
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` | Verify OWNER, REPO, and RUN_ID are correct and the run exists in your repository. |
-    | `gh: could not authenticate` | Ensure you are logged in with `gh auth login` and have `repo` scope permissions. |
 ```bash
 # List caches
 gh cache list
@@ -236,7 +119,7 @@ gh cache delete --all prints the number of caches deleted (https://cli.github.co
     | Error | Fix |
     |---|---|
     | `gh: resource not found` | Verify the cache exists by running `gh cache list` and use the exact ID or key from the output. |
-    | `gh: authentication required` | Ensure you are authenticated with `gh auth login` and have `repo` scope permissions. |
+
 ```bash
 # Actions usage for the org (enhanced billing platform usage report)
 gh api organizations/ORG/settings/billing/usage \
@@ -273,7 +156,7 @@ gh api repos/OWNER/REPO/actions/cache/usage | jq .
     | Error | Fix |
     |---|---|
     | `HTTP 404: Not Found` on the billing usage endpoint | Replace `ORG` with your organization name and check the endpoint requirements at https://docs.github.com/en/rest/billing/usage. |
-    | `HTTP 403: Resource not accessible by integration` | Ensure your GitHub token has `admin:org_hook` and `read:org` scopes, or use `gh auth login` to re-authenticate with proper permissions. |
+
 ```bash
 # Find all failed runs in the last 7 days
 gh run list --status failure --json databaseId,name,createdAt \

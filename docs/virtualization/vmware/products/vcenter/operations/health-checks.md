@@ -77,7 +77,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `/var/log/vmware/vpxd/vpxd.log: No such file or directory` | Verify vpxd service is running with `service-control --status vmware-vpxd` and check log location with `find /var/log -name vpxd.log`. |
+
 Key partitions to monitor:
 - `/storage/log` — fills quickly during issues
 - `/storage/db` — vCenter database
@@ -101,8 +101,8 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `service-control: command not found` | Ensure you are running this command on the vCenter Server appliance (VCSA) with root privileges, as `service-control` is only available in the vCenter environment. |
     | `vmware-stsd` reported as stopped | Start the Security Token Service with `service-control --start vmware-stsd` (KB 344633). |
+
 ## DNS and NTP Validation
 
 ![DNS and NTP Validation](../../../../../assets/virtualization-vmware-vcenter-hc-dns-and-ntp-validation.svg)
@@ -116,42 +116,6 @@ dig <vcenter-fqdn>
 timedatectl
 ```
 
-
-```text title="Expected output"
-Server:		10.0.0.1
-Address:	10.0.0.1#53
-
-Name:	vcenter.example.com
-Address: 192.168.1.50
-
-; <<>> DiG 9.11.4-P8-RedHat-9.11.4-26.P2-el7 <<>> vcenter.example.com
-;; global options: +cmd
-;; Got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54321
-;; QUESTION SECTION:
-;vcenter.example.com.		IN	A
-
-;; ANSWER SECTION:
-vcenter.example.com.	300	IN	A	192.168.1.50
-
-;; Query time: 2 msec
-;; SERVER: 10.0.0.1#53(10.0.0.1)
-
-               Local time: Wed 2024-01-10 14:32:45 UTC
-           Universal time: Wed 2024-01-10 14:32:45 UTC
-                 RTC time: Wed 2024-01-10 14:32:44
-                Time zone: UTC (UTC, +0000)
-System clock synchronized: yes
-              NTP service: active
-       RTC in local TZ: no
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `nslookup: command not found` | Install bind-utils package with `yum install bind-utils` or use `dig` instead. |
-    | `connection timed out; no servers could be reached` | Verify DNS server IP is correct in `/etc/resolv.conf` and network connectivity to the DNS server exists. |
-    | `System clock synchronized: no` | Restart the NTP service with `systemctl restart ntp` or `systemctl restart chrony` depending on your time daemon. |
 ## PowerCLI Health Checks
 
 ![PowerCLI Health Checks](../../../../../assets/virtualization-vmware-vcenter-hc-powercli-health-checks.svg)

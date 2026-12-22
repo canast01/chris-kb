@@ -77,27 +77,6 @@ vcert enroll --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --zon
 vcert enroll --platform vaas --apiKey <key>   --zone "<application>\<issuing_template>"   --cn <common_name>   --cert-file cert.pem --key-file key.pem
 ```
 
-
-```text title="Expected output"
-Successfully enrolled certificate.
-Certificate: cert.pem
-Private Key: key.pem
-Chain: chain.pem
-Request ID: 550e8400-e29b-41d4-a716-446655440000
-Status: ISSUED
-Common Name: example.com
-Subject Alternative Names: www.example.com, api.example.com
-Key Algorithm: RSA
-Key Size: 2048
-Thumbprint: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: failed to authenticate to TPP server: invalid token` | Verify the token is valid and has not expired by checking TPP token management settings. |
-    | `Error: certificate request failed: policy path not found` | Confirm the zone path exists in TPP and matches the exact folder structure with correct escaping (e.g., `\\VED\\Policy\\Certificates\\<policy_folder>`). |
-    | `Error: failed to write certificate file: permission denied` | Ensure the user running vcert has write permissions to the target directory where cert.pem, key.pem, and chain.pem will be created. |
 ---
 
 ## Certificate Renewal
@@ -110,26 +89,6 @@ vcert renew --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --thum
 vcert renew --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --id "\VED\Policy\Certificates\<policy_folder>\<cn>"   --cert-file renewed.pem
 ```
 
-
-```text title="Expected output"
-Renewing certificate...
-Successfully renewed certificate
-Certificate saved to: renewed.pem
-Private key saved to: renewed-key.pem
-Renewal completed at: 2024-01-15T14:32:18Z
-Certificate details:
-  Subject: CN=app.example.com,O=Acme Corp,C=US
-  Issuer: CN=Venafi Test CA,O=Venafi,C=US
-  Valid from: 2024-01-15 to 2025-01-15
-  Thumbprint: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: invalid thumbprint format` | Ensure the thumbprint is a valid SHA-1 hash (40 hexadecimal characters) without spaces or special characters. |
-    | `Error: authentication failed: invalid token` | Verify the token is current and has not expired by checking TPP token validity or regenerating a new authentication token. |
-    | `Error: certificate not found at specified DN path` | Confirm the DN path exists in TPP by navigating to the policy folder in the Venafi console and verifying the exact certificate path. |
 ---
 
 ## Certificate Retrieval
@@ -164,34 +123,6 @@ openssl verify -CAfile chain.pem cert.pem
 openssl s_client -connect <host>:443 -servername <host>
 ```
 
-
-```text title="Expected output"
-Subject: CN = example.acme.com, O = ACME Corporation, C = US
-Issuer: CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
-Not After : Dec 15 10:30:45 2025 GMT
-MATCH
-cert.pem: OK
-depth=0 self signed certificate
-verify return:1
----
-Certificate chain
- 0 s:CN = example.acme.com, O = ACME Corporation, C = US
-   i:CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
------BEGIN CERTIFICATE-----
-MIIFWTCCBEGgAwIBAgIQD8CSqAc+TEwrlXuwMlqWDDANBgkqhkiG9w0BAQsFADB
-...
------END CERTIFICATE-----
-subject=CN = example.acme.com, O = ACME Corporation, C = US
-issuer=CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
----
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load certificate` | Verify the certificate file path is correct and the file contains valid PEM-formatted data. |
-    | `unable to load Private Key` | Ensure the private key file exists, is readable, and matches the certificate's key pair. |
-    | `error 20 at 0 depth lookup: unable to get local issuer certificate` | Add the complete certificate chain (intermediate and root CA) to the chain.pem file in the correct order. |
 ---
 
 ## Verify

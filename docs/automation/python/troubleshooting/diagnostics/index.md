@@ -116,12 +116,6 @@ pip show requests
 Output depends on the host and installed packages; see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `which: python3: not found` | Activate your virtual environment with `source /path/to/venv/bin/activate` before running which. |
-    | `WARNING: pip is being invoked by an old script wrapper` | Upgrade pip with `python3 -m pip install --upgrade pip` to use the modern invocation method. |
-    | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed` | Run `pip install --upgrade pip setuptools` to resolve resolver conflicts with older tool versions. |
 ---
 
 ## Step 3 — Trace import failures
@@ -233,11 +227,6 @@ python3 -W error script.py
 Output depends on the script; see https://docs.python.org/3/using/cmdline.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/debug.log'>` | Add explicit `close()` calls or use context managers (`with open()`) in your Python script to properly release file handles. |
-    | `DeprecationWarning: ... is deprecated and will be removed in Python 3.13` | Update the deprecated function call to its recommended replacement before the next Python version release, or suppress the warning with `-W ignore::DeprecationWarning` if the dependency hasn't updated yet. |
 ---
 
 ## Step 6 — Profile CPU and memory
@@ -268,9 +257,8 @@ Output depends on the profiled program; see https://github.com/benfred/py-spy
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Permission denied: py-spy requires elevated privileges to attach to process <pid>` | Run `py-spy top --pid <pid>` with `sudo` or ensure the user owns the target process. |
     | `ModuleNotFoundError: No module named 'memory_profiler'` | Install it with `pip install memory_profiler` in the same environment that runs the script. |
-    | `py-spy: could not attach to process <pid>: No such process` | Verify the PID is correct with `ps aux | grep python` before running py-spy. |
+
 ---
 
 ## Step 7 — Collect diagnostics for escalation
@@ -298,12 +286,6 @@ Output depends on the profiled program; see https://github.com/benfred/py-spy
 (little or no terminal output: stdout of every command, and stderr of the script run, is redirected into /tmp/python-diag-<date>.txt)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named '<package>'` | Activate the virtual environment with `source /path/to/venv/bin/activate` and run `pip install <package>`. |
-    | `VIRTUAL_ENV=` (empty output) | Activate the virtual environment before running diagnostics, or the wrong Python interpreter is being used. |
-    | `pip: command not found` | Install pip with `python3 -m ensurepip --upgrade` or use `python3 -m pip` instead of `pip`. |
 ---
 
 ## Log locations

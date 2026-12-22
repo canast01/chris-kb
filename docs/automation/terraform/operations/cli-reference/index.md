@@ -62,12 +62,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/valida
 terraform validate prints "Success! The configuration is valid."; terraform fmt lists the files it rewrote; terraform graph prints DOT (digraph) text.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid or unsupported characters in filename` | Remove special characters from .tf file names; Terraform only accepts alphanumeric, hyphens, and underscores. |
-    | `Error: Module not found` | Verify the module source path in your configuration and run `terraform get` to download missing modules before validating. |
-    | `Error: dot: command not found` | Install graphviz with `apt-get install graphviz` (Ubuntu/Debian) or `brew install graphviz` (macOS) before piping terraform graph output to dot. |
 ---
 
 ## State & Output
@@ -119,9 +113,8 @@ terraform force-unlock asks "Do you really want to force-unlock?" unless -force 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: resource resource_type.name not found in state` | Verify the resource exists in state with `terraform state list` and use the exact name including module paths. |
-    | `Error: Error acquiring the state lock: ConflictException: Resource of type 'LockID' with identifier '<lock_id>' does not exist` | Confirm the lock ID is correct by checking the error message in your logs or cloud provider console before attempting force-unlock. |
     | `Error: resource_type.name: resource already exists in state` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+
 ---
 
 ## Workspaces
@@ -143,25 +136,11 @@ terraform workspace show
 terraform workspace delete <name>
 ```
 
-
-```text title="Expected output"
-* default
-  staging
-  production
-
-Created and switched to workspace "<name>"!
-Switched to workspace "<name>".
-
-staging
-
-Deleted workspace "<name>".
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: workspace "production" does not exist` | Verify the workspace name with `terraform workspace list` before selecting. |
     | `Workspace "<name>" is your active workspace.` / `You cannot delete the currently active workspace.` | Switch to a different workspace with `terraform workspace select <other-name>` before deleting. |
+
 ---
 
 ## Console, Debug & Patterns
@@ -202,12 +181,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/consol
 TF_LOG writes timestamped log lines to stderr (or to TF_LOG_PATH); TF_LOG_PATH has no effect unless TF_LOG is also set.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No configuration files` | Run `terraform init` first to initialize the working directory and download provider plugins. |
-    | `Error: Failed to read state file: stat .terraform/terraform.tfstate: no such file or directory` | Ensure the backend is properly configured and initialized with `terraform init`, or check that the state file path is correct. |
-    | `Error: resource_type.name: resource not found` | Verify the resource address syntax matches your configuration (e.g., `aws_instance.example`) and that the resource exists in your Terraform code before importing. |
 ---
 
 ## Verify

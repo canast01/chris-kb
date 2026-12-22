@@ -58,40 +58,6 @@ show interface fc brief           # Cisco MDS
 switchshow                        # Brocade
 ```
 
-
-```text title="Expected output"
-ONTAP Health Status:
-Status: ok
-
-Broken Disks:
-(no broken disks)
-
-Pure FlashArray Status:
-Name                          Revision  Serial                Mode
-flasharray-prod-01            6.4.2     5b8c3e2f-a1b2-4c5d   optimal
-
-Pure Drive List (non-healthy):
-(no unhealthy drives detected)
-
-Cisco MDS FC Interface Status:
-Interface            Status       Speed      State
-fc1/1                up           16 Gbps    trunking
-fc1/2                up           16 Gbps    trunking
-fc1/3                down         unknown    notConnected
-fc1/4                up           16 Gbps    trunking
-
-Brocade Switch Status:
-Switch Index: [0]
-Switch State: Online
-Fabric State: Stable
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `system health status show: command not found` | Verify you are connected to the ONTAP cluster management IP and have appropriate SSH credentials configured. |
-    | `purecli: command not found` | Install the Pure Storage CLI package or ensure the FlashArray management network is reachable and purecli is in your PATH. |
-    | `show interface fc brief: command not found` | Confirm you are in the correct CLI context (Cisco MDS switch) and not in a different device shell. |
 ## Failback Steps
 
 Stop **all** access to the DR copy before the final update, and keep it stopped. Wait for the update to **succeed**, then follow the rest of the steps for your tool in order:

@@ -44,10 +44,6 @@ auth -> or_via_api: grants
 or_via_api -> resources: access
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
 ## Before you begin
 
 - **Access:** Admin credentials on all affected systems
@@ -107,16 +103,12 @@ curl -u admin -X PUT \
   -H "Content-Type: application/json"
 ```
 
-```text title="Expected output"
-{"status":"SYNC_IN_PROGRESS","directory_id":1,"sync_started_at":"2024-01-15T09:42:33.521Z","estimated_completion":"2024-01-15T09:47:33.521Z","users_processed":0,"groups_processed":0}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorMessages":["User is not authenticated"],"statusCode":401}` | Verify admin credentials are correct; use `curl -u admin` with actual credentials or `-u admin`. |
-    | `{"errorMessages":["Directory with id 1 not found"],"statusCode":404}` | Check the correct directory ID by querying `GET /rest/api/user-directory` first to list all configured directories. |
+
 ```bash
 # curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## List System Administrators
@@ -130,24 +122,11 @@ curl -u admin \
   | python3 -m json.tool | grep "username"
 ```
 
-```text title="Expected output"
-"username": "admin",
-"username": "jsmith",
-"username": "kchen",
-"username": "mrodriguez",
-"username": "admin",
-"username": "jsmith",
-"username": "kchen",
-"username": "agarcia",
-"username": "bwilson",
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) and pipe to `jq '.members[].username'` instead of using `python3 -m json.tool | grep`. |
-    | `401 Unauthorized` | Verify the admin credentials are correct and the user has API access enabled in Confluence user permissions. |
+
 ```bash
 # curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
 ## Confluence audit log records permission changes, space creation, and admin actions
@@ -163,49 +142,11 @@ grep -i "403\|permission denied\|access denied" \
   /var/atlassian/application-data/confluence/logs/atlassian-confluence.log | tail -20
 ```
 
-
-```text title="Expected output"
-{
-  "results": [
-    {
-      "timestamp": 1699564821000,
-      "summary": "User permission changed",
-      "category": "Permissions",
-      "affectedObject": {
-        "name": "Engineering Docs",
-        "objectType": "Space"
-      },
-      "changedValues": {
-        "permission": "View",
-        "user": "jsmith@example.com",
-        "granted": true
-      }
-    },
-    {
-      "timestamp": 1699551403000,
-      "summary": "Space created",
-      "category": "Permissions",
-      "author": "admin",
-      "affectedObject": {
-        "name": "Q4-Planning",
-        "objectType": "Space"
-      }
-    }
-  ],
-  "limit": 100,
-  "start": 0
-}
-2024-11-10 14:32:15,423 ERROR [http-nio-8090-exec-12] [confluence.security.PermissionManager] 403 Permission denied: User 'dchen' lacks VIEW permission on space 'RESTRICTED'
-2024-11-10 14:28:42,891 WARN [http-nio-8090-exec-8] [confluence.auth.AccessDenied] Access denied for user 'guest' attempting to edit page 'Security-Policy'
-2024-11-10 14:15:09,556 ERROR [http-nio-8090-exec-3] [confluence.security.SpacePermission] 403 Permission denied: Anonymous access blocked for space 'INTERNAL'
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify the Confluence REST API endpoint is accessible and the credentials are correct; check that `python3 -m json.tool` receives valid JSON from curl. |
-    | `grep: /var/atlassian/application-data/confluence/logs/atlassian-confluence.log: No such file or directory` | Confirm the Confluence logs directory path matches your installation (may be `/opt/atlassian/confluence/logs/` or check `$CONFLUENCE_HOME`). |
+
 ---
 
 ## See also

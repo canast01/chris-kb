@@ -28,22 +28,12 @@ for r in d.get('results', []):
 "
 ```
 
-
-```text title="Expected output"
-admin                                              type=USER           roles=enterprise_admin     source=LOCAL
-  nsx-auditor                                        type=USER           roles=auditor               source=LOCAL
-  security-team                                      type=GROUP          roles=security_admin       source=LDAP
-  network-ops                                        type=GROUP          roles=network_admin        source=LDAP
-  readonly-users                                     type=GROUP          roles=read_only_admin      source=LDAP
-  svc-automation                                     type=USER           roles=enterprise_admin     source=LOCAL
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify NSX Manager is reachable and responding with valid JSON; check credentials and API endpoint with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/aaa/role-bindings -v`. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager hostname/IP is correct and the management interface is accessible from your client; verify with `ping <nsx-manager>` and `nc -zv <nsx-manager> 443`. |
+
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
@@ -58,34 +48,12 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/orgs/default/projects/project-tenant-a"
 ```
 
-```text title="Expected output"
-{
-  "resource_type": "Project",
-  "id": "project-tenant-a",
-  "display_name": "project-tenant-a",
-  "short_id": "tenant-a",
-  "path": "/orgs/default/projects/project-tenant-a",
-  "relative_path": "project-tenant-a",
-  "parent_path": "/orgs/default",
-  "marked_for_delete": false,
-  "overridden": false,
-  "tier_0_gateway_paths": [
-    "/infra/tier-0s/t0-prod"
-  ],
-  "_create_time": 1698756432145,
-  "_last_modified_time": 1698756432145,
-  "_system_owned": false,
-  "_protection": "NOT_PROTECTED",
-  "_revision": 0
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":403,"error_message":"User admin does not have permission to create/modify projects"}` | Ensure the admin user has Enterprise Admin or Project Admin role assigned in NSX Manager. |
     | `{"error_code":404,"error_message":"Tier-0 gateway /infra/tier-0s/t0-prod not found"}` | Verify the Tier-0 gateway path exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s` and confirm the gateway name matches exactly. |
+
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
@@ -106,32 +74,10 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/aaa/role-bindings"
 ```
 
-```text title="Expected output"
-{
-  "id": "role-binding-12847",
-  "name": "CN=TenantA-Admins,OU=Groups,DC=corp,DC=local",
-  "type": "remote_group",
-  "identity_source_type": "LDAP",
-  "roles": [
-    {
-      "role": "project_admin",
-      "role_type": "ORG_ROLE",
-      "org_id": "default",
-      "project_ids": ["project-tenant-a"]
-    }
-  ],
-  "resource_type": "RoleBinding",
-  "_create_time": 1699564823456,
-  "_last_modified_time": 1699564823456,
-  "_revision": 0
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus": 401, "error_code": 5003, "module_name": "Common", "error_message": "Authentication failed"}` | Verify the admin credentials are correct and the user has API access permissions enabled in NSX Manager. |
     | `{"httpStatus": 400, "error_code": 5000, "error_message": "Invalid project_id: project-tenant-a"}` | Confirm the project ID exists in NSX Manager by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/orgs/default/projects` and use a valid project ID from the response. |
 
 The NSX CLI has no command for creating source-IP access rules on the NSX Manager itself, so restrict API (443) and SSH (22) access to the management interface with network controls in front of the managers. Command reference: [NSX 9.1 CLI Guide](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).

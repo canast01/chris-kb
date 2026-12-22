@@ -63,6 +63,7 @@ CommVault supports CyberArk Central Credential Provider (CCP) for runtime passwo
 3. Configure: CCP URL, app ID, safe name, object name
 
 Service account passwords never stored in CommVault config — retrieved from CyberArk at job runtime.
+
 ---
 
 ## Related Reference

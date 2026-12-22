@@ -461,26 +461,6 @@ cd C:\Users\YourName\Desktop
 .\mds-port-report.ps1 -MdsHost 192.168.1.20 -SshUser admin -PlinkPath "C:\Program Files\PuTTY\plink.exe"
 ```
 
-```text title="Expected output"
-Connecting to MDS switch 192.168.1.20...
-SSH connection established as admin
-Retrieving port statistics...
-Port    Status    Speed      WWN                    Alias
-fc1/1   online    16Gbps     50:00:09:73:48:2a:b1:01 ESXi-Host-01
-fc1/2   online    16Gbps     50:00:09:73:48:2a:b1:02 ESXi-Host-02
-fc1/3   online    16Gbps     50:00:09:73:48:2a:b1:03 Storage-Array-01
-fc1/4   offline   unknown    50:00:09:73:48:2a:b1:04 (not connected)
-fc1/5   online    8Gbps      50:00:09:73:48:2a:b1:05 Legacy-SAN-Device
-...
-Report generated: C:\Users\YourName\Desktop\mds-port-report-20240115-143022.csv
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `plink.exe: unable to open connection to '192.168.1.20' port 22: Network error: Connection refused` | Verify the MDS switch is reachable and SSH is enabled on port 22 using `ping 192.168.1.20` and check the switch's SSH configuration. |
-    | `Permission denied (publickey,password)` | Confirm the SSH credentials are correct and the admin user has SSH access enabled on the MDS switch. |
-    | `The file 'C:\Program Files\PuTTY\plink.exe' cannot be found` | Install PuTTY or correct the `-PlinkPath` parameter to point to the actual plink.exe location. |
 ```bash
 #!/bin/bash
 # mds_daily_check.sh — run the health check and save the result

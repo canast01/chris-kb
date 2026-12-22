@@ -82,72 +82,11 @@ curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/change"   -H "Autho
 curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/verify"   -H "Authorization: <token>"
 ```
 
-
-```text title="Expected output"
-{
-  "accounts": [
-    {
-      "id": "42_10",
-      "name": "root@db-prod-01",
-      "address": "192.168.45.12",
-      "username": "root",
-      "platformId": "Unix",
-      "safeName": "Prod-Database"
-    },
-    {
-      "id": "43_11",
-      "name": "svc_oracle@db-prod-02",
-      "address": "192.168.45.13",
-      "username": "svc_oracle",
-      "platformId": "Oracle",
-      "safeName": "Prod-Database"
-    },
-    {
-      "id": "44_12",
-      "name": "admin@app-server-01",
-      "address": "10.50.20.8",
-      "username": "admin",
-      "platformId": "Windows",
-      "safeName": "Prod-Apps"
-    }
-  ],
-  "count": 87
-}
-
-{
-  "accounts": [
-    {
-      "id": "43_11",
-      "name": "svc_oracle@db-prod-02",
-      "address": "192.168.45.13",
-      "username": "svc_oracle",
-      "platformId": "Oracle"
-    }
-  ]
-}
-
-{
-  "password": "K9#mP2$xL7vQw4nR8tY"
-}
-
-{
-  "success": true,
-  "taskId": "TASK-2024-0847-5f3a",
-  "message": "Password change initiated"
-}
-
-{
-  "isSuccessful": true,
-  "verificationTime": "2024-01-15T14:32:18Z"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `"ErrorCode":"PASWS002E","ErrorMessage":"Invalid token or token expired"` | Regenerate the authentication token using the login endpoint and update the Authorization header. |
-    | `"ErrorCode":"PASWS040E","ErrorMessage":"User does not have permission to retrieve password"` | Verify the user has the "Retrieve Password" permission in the Safe policy for the target account. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ---
 
 ## REST API — Safes
@@ -163,66 +102,6 @@ curl -X GET "https://<pvwa>/PasswordVault/api/safes/<safe_name>"   -H "Authoriza
 curl -X GET "https://<pvwa>/PasswordVault/api/safes/<safe_name>/members"   -H "Authorization: <token>"
 ```
 
-
-```text title="Expected output"
-[
-  {
-    "SafeUrlId": "safe_prod_db",
-    "SafeName": "PROD-DB-Credentials",
-    "Description": "Production database credentials",
-    "Location": "\\Safes\\Production",
-    "CreationTime": 1672531200
-  },
-  {
-    "SafeUrlId": "safe_app_keys",
-    "SafeName": "APP-API-Keys",
-    "Description": "Application API keys and secrets",
-    "Location": "\\Safes\\Applications",
-    "CreationTime": 1670025600
-  },
-  {
-    "SafeUrlId": "safe_infra",
-    "SafeName": "Infrastructure-Creds",
-    "Description": "Infrastructure access credentials",
-    "Location": "\\Safes\\Infrastructure",
-    "CreationTime": 1668433200
-  }
-]
-
-{
-  "SafeUrlId": "safe_prod_db",
-  "SafeName": "PROD-DB-Credentials",
-  "Description": "Production database credentials",
-  "Location": "\\Safes\\Production",
-  "CreationTime": 1672531200,
-  "LastModificationTime": 1704067200,
-  "OLACEnabled": true,
-  "NumberOfVersionsRetention": 5,
-  "NumberOfDaysRetention": 90
-}
-
-[
-  {
-    "MemberID": 45,
-    "MemberName": "vault_admin",
-    "MemberType": "User",
-    "Permissions": ["UseAccounts", "RetrieveAccounts", "ListAccounts"]
-  },
-  {
-    "MemberID": 67,
-    "MemberName": "dba_team",
-    "MemberType": "Group",
-    "Permissions": ["UseAccounts", "RetrieveAccounts"]
-  }
-]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"ErrorCode":"ITATS542E","ErrorMessage":"Invalid token or token expired"}` | Regenerate the authentication token using the login endpoint and update the Authorization header. |
-    | `{"ErrorCode":"ITATS300E","ErrorMessage":"The Safe does not exist"}` | Verify the safe name matches exactly (case-sensitive) using the list safes endpoint and correct the `<safe_name>` parameter. |
-    | `curl: (7) Failed to connect to <pvwa>: Name or service not known` | Confirm the PVWA hostname or IP address is correct and reachable from your network. |
 ---
 
 ## psPAS PowerShell Module

@@ -83,34 +83,13 @@ aws ec2 describe-network-interfaces \
 # Expected: all Status = in-use, Attachment.Status = attached
 ```
 
-
-```text title="Expected output"
-(EVS host table varies: one row per host with hostState CREATED —
- see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
-
-InstanceId          SystemStatus    InstanceStatus
-i-0f7a2b9c4d1e5a3f  ok              ok
-i-1g8b3c0d5e2f6b4g  ok              ok
-i-2h9c4d1e6f3g7c5h  ok              ok
-
-DestinationCidrBlock    State    GatewayId        NetworkInterfaceId
-10.0.0.0/16             active   local             None
-10.1.0.0/24             active   igw-0a1b2c3d     None
-10.2.0.0/24             active   eni-0f7a2b9c4d   None
-0.0.0.0/0               active   igw-0a1b2c3d     None
-
-NetworkInterfaceId      Status    AttachmentStatus    Description
-eni-0f7a2b9c4d1e5a3f   in-use    attached            EVS-Host-eth0
-eni-1g8b3c0d5e2f6b4g   in-use    attached            EVS-Host-eth1
-eni-2h9c4d1e6f3g7c5h   in-use    attached            EVS-Host-eth2
-```
+Vendor reference for this output: [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ValidationException` or `ResourceNotFoundException` from ListEnvironmentHosts | Verify the $ENV_ID variable is set correctly with `echo $ENV_ID` and matches an existing EVS environment. |
-    **`An error occurred (InvalidParameterValue) when calling the DescribeRouteTables operation: Invalid id: "vpc-"` — Ensure $EVS_VPC_ID is populated with a valid VPC ID using `aws ec2 describe-vpcs --query 'Vpcs[*].VpcId'`.
-    **`An error occurred (InvalidParameterValue) when calling the DescribeNetworkInterfaces operation: Invalid id: "subnet-"` — Confirm $EVS_MGMT_SUBNET_ID is set to a valid subnet ID with `aws ec2 describe-subnets --query 'Subnets[*].SubnetId'`.
+
 ---
 
 ## Step 2 — Check CloudTrail for EVS API errors
@@ -153,8 +132,8 @@ and https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `date: illegal time format` | Use `date -u -d "24 hours ago" +%Y-%m-%dT%H:%M:%SZ` on Linux instead of the BSD `-v` flag. |
     | `jq: command not found` or Python JSON parsing errors | Ensure `python3` is installed and the CloudTrail event JSON structure matches your AWS region's API version by testing with `aws cloudtrail lookup-events --max-items 1` first. |
+
 ---
 
 ## Step 3 — Inspect VPC Flow Logs for network drops
@@ -182,26 +161,6 @@ for row in results:
 # REJECT entries show which flows are blocked by security group or NACL
 ```
 
-
-```text title="Expected output"
-{
-    "queryId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "logGroupName": "evs-flow-logs",
-    "status": "Running"
-}
-2024-01-15T14:32:18Z 10.0.1.45 -> 10.0.2.18:443 ACTION=REJECT
-2024-01-15T14:31:52Z 10.0.1.89 -> 172.31.0.5:3306 ACTION=REJECT
-2024-01-15T14:31:28Z 192.168.1.22 -> 10.0.2.18:22 ACTION=REJECT
-2024-01-15T14:30:15Z 10.0.1.45 -> 10.0.2.18:443 ACTION=REJECT
-2024-01-15T14:29:44Z 10.0.1.200 -> 8.8.8.8:53 ACTION=REJECT
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundException: The specified log group does not exist.` | Verify the log group name matches your VPC Flow Logs configuration with `aws logs describe-log-groups --log-group-name-prefix evs-flow-logs`. |
-    | `InvalidParameterException: Query string is invalid` | Ensure the CloudWatch Logs Insights query syntax is correct; test the query string in the CloudWatch console first before running via CLI. |
-    | `An error occurred (AccessDenied) when calling the GetQueryResults operation` | Add `logs:GetQueryResults` and `logs:StartQuery` permissions to your IAM user or role policy. |
 ---
 
 ## Step 4 — Check VMware platform health
@@ -228,39 +187,6 @@ $summary.Groups | Where-Object {$_.GroupHealth -ne "green"} | Select GroupName, 
 Get-VMHost | Select Name, ConnectionState, PowerState | Where-Object {$_.ConnectionState -ne "Connected"}
 ```
 
-
-```text title="Expected output"
-root@vcsa-prod-01 [ ~ ]# vmon-cli -l | grep -v STARTED
-root@vcsa-prod-01 [ ~ ]# tail -100 /var/log/vmware/vpxd/vpxd.log | grep -i "error\|fail\|exception"
-2024-01-15T09:42:33.847Z [7F2A1C5D9E00 verbose 'vpxd:00FB:00000B24'] [VpxdVmomi] Exception caught in function 'QueryVsanClusterHealthSummary': Connection timeout to host esx-node-03.prod.local
-2024-01-15T09:41:12.521Z [7F2A1C5D9E00 warning 'vpxd:00FB:00000B1F'] Failed to retrieve cluster inventory from esx-node-02.prod.local: RPC timeout
-root@vcsa-prod-01 [ ~ ]# 
-
-PowerCLI C:\> Connect-VIServer -Server vcenter.prod.local -User administrator@vsphere.local -Password $PASS
-
-Name                           Port  User
-----                           ----  ----
-vcenter.prod.local             443   VSPHERE.LOCAL\Administrator
-
-PowerCLI C:\> $summary.OverallHealth
-green
-
-PowerCLI C:\> $summary.Groups | Where-Object {$_.GroupHealth -ne "green"} | Select GroupName, GroupHealth
-
-PowerCLI C:\> Get-VMHost | Select Name, ConnectionState, PowerState | Where-Object {$_.ConnectionState -ne "Connected"}
-
-Name                ConnectionState PowerState
-----                --------------- ----------
-esx-node-03.prod    NotResponding   On
-esx-node-07.prod    Disconnected    On
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Exception caught in function 'QueryVsanClusterHealthSummary': Connection timeout to host esx-node-03.prod.local` | Verify network connectivity to the ESXi host, check firewall rules blocking port 443, and restart the vpxd service if the host remains unreachable. |
-    | `Failed to retrieve cluster inventory from esx-node-02.prod.local: RPC timeout` | Increase the RPC timeout value in vpxd.cfg or restart the affected ESXi host's management agents using `services.sh restart`. |
-    | `Get-VMHost returns hosts with ConnectionState -ne "Connected"` | Reconnect the disconnected host in vCenter, verify vSAN network connectivity, and check for certificate or authentication issues in the vpxd.log. |
 ---
 
 ## Step 5 — Check NSX-T health in EVS
@@ -293,23 +219,12 @@ for n in json.load(sys.stdin).get('results',[]):
 # Expected: all peers ESTABLISHED
 ```
 
-
-```text title="Expected output"
-Cluster: STABLE
-PROBLEM: esxi-host-02.lab.local state=DEGRADED
-PROBLEM: esxi-host-04.lab.local state=UNKNOWN
-172.31.0.1: ESTABLISHED
-172.31.0.2: ESTABLISHED
-172.31.1.1: ESTABLISHED
-172.31.1.2: IDLE
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is set correctly (e.g. `https://nsx-manager.local`) and the NSX-T API endpoint is reachable with `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/cluster/status"`. |
-    | `KeyError: 'results'` | Check that the API endpoint path is correct for your NSX-T version; some versions use `result` (singular) instead of `results` (plural) in the JSON response. |
+
 ---
 
 ## Step 6 — Collect vSphere, NSX-T, and SDDC Manager bundles
@@ -345,29 +260,11 @@ vm-support -w /tmp
 # HCX Manager UI → Support → Download Log Bundle
 ```
 
-
-```text title="Expected output"
-RUNNING
-SUCCEEDED
-
-vcf@sddc-mgr-01:~$ tail -100 /var/log/vmware/vcf/lcm/lcm.log | grep -i "error\|fail"
-2024-01-15 14:22:18 ERROR [lcm-worker-12] Failed to apply patch to cluster-1: Connection timeout
-2024-01-15 14:18:45 WARN [lcm-worker-08] Retry attempt 2/3 for host esx-06.lab.local
-
-2024-01-15 14:15:22 ERROR [domainmanager] Domain configuration failed: Invalid vSAN witness configuration
-
-root@esx-prod-04:~# vm-support -w /tmp
-Gathering support information...
-Creating tar archive...
-/tmp/esx-prod-04-2024-01-15-14-45-22.tgz
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `bash: python3: command not found` | Install python3 on the VCSA/NSX-T appliance or use `python` instead if Python 2 is available. |
-    | `Permission denied (publickey,password)` | Verify SSH credentials and ensure the target user (root for VCSA/ESXi, vcf for SDDC Manager) has SSH access enabled. |
+
 ---
 
 ## Step 7 — Diagnose HCX and collect escalation data
@@ -398,32 +295,13 @@ aws evs list-environments --query 'environmentSummaries[*].[environmentName,envi
 # - HCX log bundle (for HCX-related issues)
 ```
 
-
-```text title="Expected output"
-admin@hcx-manager-01:~$ tail -100 /opt/vmware/log/edge/edge-main.log | grep -i "error\|fail\|warn"
-2024-01-15T09:47:23.456Z WARN  [EdgeService] Tunnel state transition: ACTIVE → DEGRADED
-2024-01-15T09:48:12.789Z ERROR [IPSecHandler] Failed to establish Phase 1 negotiation with 203.0.113.42:500
-2024-01-15T09:49:05.123Z WARN  [BGPSession] Route flapping detected on peer 10.0.1.254
-2024-01-15T09:50:31.567Z ERROR [TunnelMonitor] Health check timeout after 30s, marking tunnel unhealthy
-
-admin@hcx-manager-01:~$ aws sts get-caller-identity
-{
-    "UserId": "AIDAI7EXAMPLE9ABCDEF",
-    "Account": "123456789012",
-    "Arn": "arn:aws:iam::123456789012:user/hcx-automation"
-}
-
-admin@hcx-manager-01:~$ aws evs list-environments --query 'environmentSummaries[*].[environmentName,environmentId,environmentState]' --output table
-(environment table varies: environmentId is env- plus 10 characters; environmentState is
- CREATING, CREATED, DELETING, DELETED or CREATE_FAILED —
- see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html)
-```
+Vendor reference for this output: [list-environments](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Unable to locate credentials` | Configure AWS credentials via `aws configure` or set `AWS_PROFILE` environment variable. |
     | `ValidationException` from ListEnvironments, or an empty/garbled table | Check the `--state` filter values and the `--query` field names (`environmentName`, `environmentState`); use `aws evs list-environments --output table` without filtering if query fails. |
+
 ---
 
 ## Log locations

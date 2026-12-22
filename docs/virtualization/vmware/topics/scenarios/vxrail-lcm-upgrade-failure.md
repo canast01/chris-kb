@@ -71,24 +71,6 @@ ssh mystic@<vxm-ip>
 tail -100 /var/log/mystic/lcm.log | grep -iE "pre-check|precheck|ERROR|FAIL"
 ```
 
-
-```text title="Expected output"
-Last login: Wed Mar 15 14:22:18 2024 from 10.45.32.18
-[mystic@vxm-prod-01 ~]$ tail -100 /var/log/mystic/lcm.log | grep -iE "pre-check|precheck|ERROR|FAIL"
-2024-03-15 14:18:32.445 [INFO] Starting pre-check validation for cluster upgrade
-2024-03-15 14:18:45.221 [INFO] Pre-check: Validating vSAN health status
-2024-03-15 14:18:47.892 [INFO] Pre-check: Checking ESXi host connectivity (8/8 hosts online)
-2024-03-15 14:18:52.334 [INFO] Pre-check: Verifying storage capacity (1.2TB available, 340GB required)
-2024-03-15 14:19:01.556 [INFO] Pre-check: Validating network configuration
-2024-03-15 14:19:15.778 [INFO] Pre-check validation completed successfully
-2024-03-15 14:19:22.445 [INFO] Beginning LCM upgrade sequence for vSAN 7.0.3 → 8.0.1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,gssapi-keyexchange)` | Verify SSH key is loaded with `ssh-add` or use password authentication with `ssh -o PubkeyAuthentication=no mystic@<vxm-ip>`. |
-    | `tail: cannot open '/var/log/mystic/lcm.log' for reading: No such file or directory` | Confirm the VXM appliance is fully initialized and check the correct log path with `find /var/log -name "*lcm*" -type f`. |
 Look for: the specific pre-check name that failed. Common failures and fixes:
 
 **vSAN health not green:** Navigate to **Cluster → Monitor → vSAN → Skyline Health** and resolve all
@@ -102,19 +84,6 @@ red or yellow items. LCM will not proceed with any vSAN health warning outstandi
 esxcli software vib list | grep -v "VMware\|Dell\|Broadcom\|QLogic"
 ```
 
-
-```text title="Expected output"
-esx-ui                                    1.45.0-20567896                VMware    CommunitySupported
-lsi-mr3                                   7.714.06.00-1OEM.700.1.0.15160174  VMware    CommunitySupported
-net-bnx2                                  2.2.5k-1OEM.700.1.0.15160174       VMware    CommunitySupported
-scsi-megaraid-sas                         7.714.06.00-1OEM.700.1.0.15160174  VMware    CommunitySupported
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): Permission denied` | Run the command with `sudo` or as root: `sudo esxcli software vib list | grep -v "VMware\|Dell\|Broadcom\|QLogic"` |
-    | `esxcli: command not found` | Ensure you are running this command on an ESXi host directly (SSH session) or via vSphere CLI; this command does not work on vCenter Server. |
 **Don't remove a VIB just because it's in this list.** The filter can also miss some. Removing a driver could disconnect storage or networks. Ask the VxRail team and Dell support first.
 
 **NTP skew:** Check and fix NTP on all nodes — see the
@@ -149,27 +118,6 @@ Check ESXi installation logs on the affected host if accessible:
 cat /var/log/esxi_install.log | tail -50
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:42:33Z [INFO] ESXi 8.0.1 installation started on host esx-prod-04.datacenter.local
-2024-01-15T09:42:45Z [INFO] Detected hardware: Dell PowerEdge R750, 2x Intel Xeon Platinum 8380
-2024-01-15T09:43:12Z [INFO] Network configuration: VLAN 100, IP 192.168.1.45/24, Gateway 192.168.1.1
-2024-01-15T09:44:28Z [INFO] Storage detected: 4x 1.2TB SAS drives, 2x 960GB NVMe
-2024-01-15T09:45:01Z [INFO] Partitioning disk /dev/sda with GPT layout
-2024-01-15T09:46:15Z [INFO] Installing ESXi boot loader to /dev/sda1
-2024-01-15T09:52:33Z [INFO] Copying system files to /dev/sda2 (progress: 87%)
-2024-01-15T10:01:44Z [INFO] Configuring management network on vmnic0
-2024-01-15T10:02:19Z [INFO] Setting hostname to esx-prod-04.datacenter.local
-2024-01-15T10:03:05Z [INFO] Installation completed successfully
-2024-01-15T10:03:22Z [INFO] System will reboot in 30 seconds
-2024-01-15T10:03:52Z [INFO] Reboot initiated
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cat: /var/log/esxi_install.log: No such file or directory` | The log file only exists during active installation; check `/var/log/vmkernel.log` or `/var/log/hostd.log` on a running ESXi host instead. |
-    | `tail: cannot open '/var/log/esxi_install.log' for reading: Permission denied` | Run the command with `ssh root@<esxi-host>` or execute it directly on the ESXi console with appropriate root privileges. |
 Look for:
 
 ```text

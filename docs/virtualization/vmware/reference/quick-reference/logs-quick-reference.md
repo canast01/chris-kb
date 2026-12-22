@@ -37,10 +37,6 @@ collecting_an_esxi_support_bundle -> using_aria_operations_for_logs: uses
 /var/log/auth.log        # Authentication events
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
 ## vCenter Appliance Log Locations
 
 ```bash
@@ -50,10 +46,6 @@ collecting_an_esxi_support_bundle -> using_aria_operations_for_logs: uses
 /var/log/vmware/applmgmt/      # Appliance management logs
 ```
 
-
-```text title="Expected output"
-(no output — these are directory path references only)
-```
 ## Collecting a vCenter Support Bundle
 
 - **vSphere Client:** right-click the vCenter and choose **Export System Logs**.

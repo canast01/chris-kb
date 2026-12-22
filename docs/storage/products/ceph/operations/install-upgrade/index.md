@@ -119,11 +119,6 @@ ceph mgr module ls | grep -E "enabled_modules|disabled_modules"
 Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HEALTH_WARN` | Address the warning with `ceph health detail` and resolve underlying issues (e.g., slow requests, misplaced objects) before proceeding. |
-    | `error: (2) No such file or directory` | Verify the Ceph cluster is initialized and the monitor is running with `ceph -s`; check `/etc/ceph/ceph.conf` exists and `CEPH_ARGS` environment variable is not overriding the cluster name. |
 ## Upgrade with cephadm
 
 ### Step 1 — Update cephadm itself
@@ -154,12 +149,6 @@ ceph orch upgrade start --ceph-version <version>   # read its release notes firs
 Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: invalid ceph version '18.2.4'` | Use the full semantic version format (e.g., `18.2.4`) or verify the version exists on quay.io/ceph/ceph. |
-    | `Error: unable to pull image quay.io/ceph/ceph:v18.2.4: connection timeout` | Ensure the Ceph cluster nodes have outbound HTTPS access to quay.io or use a private registry mirror. |
-    | `Error: upgrade already in progress` | Wait for the current upgrade to complete or use `ceph orch upgrade pause` then `ceph orch upgrade resume` to restart. |
 ### Step 3 — Monitor upgrade progress
 
 ```bash
@@ -184,53 +173,6 @@ ceph versions
 # Typical duration: 30–120 min depending on OSD count and rebalancing speed
 ```
 
-
-```text title="Expected output"
-Every 10.0s: ceph orch upgrade status                                                                                                                    Mon Jan 13 14:32:47 2025
-
-TARGET IMAGE: quay.io/ceph/ceph:v18.2.4
-PROGRESS: 45%
-UPGRADING: osd
-
-Every 5.0s: ceph -s | head -20                                                                                                                          Mon Jan 13 14:32:52 2025
-
-  cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_WARN
-            Degraded data redundancy: 156/468 objects degraded (33.3%), 52 pgs degraded
-    
-  services:
-    mon: 3 daemons, quorum ceph-mon-01,ceph-mon-02,ceph-mon-03 (age 2h)
-    mgr: 2 daemons, standbys: ceph-mgr-02
-    osd: 12 osds: 9 up, 12 in; 45 degraded
-    
-  data:
-    pools:   3 pools, 96 pgs
-    objects: 468 objects, 1.2 TiB
-
-{
-  "mon": {
-    "ceph version 18.2.2": 3
-  },
-  "mgr": {
-    "ceph version 18.2.2": 1,
-    "ceph version 18.2.4": 1
-  },
-  "osd": {
-    "ceph version 18.2.2": 9,
-    "ceph version 18.2.4": 3
-  },
-  "rgw": {
-    "ceph version 18.2.4": 2
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No orchestrator backend found` | Ensure Cephadm is deployed with `ceph orch status` and that the mgr orchestrator module is enabled. |
-    | `Error: upgrade already in progress` | Wait for the current upgrade to complete or check `ceph orch upgrade pause` to pause and resume safely. |
 ### Step 4 — Pause and resume if needed
 
 ```bash
@@ -248,33 +190,6 @@ ceph orch upgrade resume
 ceph orch upgrade stop
 ```
 
-
-```text title="Expected output"
-Upgrade paused
-HEALTH_WARN [WRN] OSD_DOWN: 1 osd(s) down
-    osd.3 is down (since 2m)
-[WRN] PG_DEGRADED: Degraded data, 128 pg(s) degraded
-    128 active+degraded
-[WRN] SLOW_OPS: 12 slow ops, oldest one blocked for 45 sec
-
-cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_WARN
-    mon: 3 daemons, quorum mon.0,mon.1,mon.2 (age 3h)
-    mgr: mgr.host1(active, since 2h), mgr.host2(standby, since 2h)
-    osd: 12 osds: 11 up, 1 down; 10 in, 1 out
-    data: 2.4 TiB used, 9.6 TiB / 12 TiB avail
-    pgs: 256 active+clean; 128 active+degraded
-
-Upgrade resumed
-Upgrade stopped
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: no upgrade in progress` | Ensure an upgrade was actually initiated with `ceph orch upgrade start` before attempting to pause or resume. |
-    | `Error EINVAL: cannot pause: upgrade is already paused` | Check current upgrade state with `ceph orch upgrade status` before issuing pause/resume commands. |
 ## Rolling Upgrade Behaviour
 
 - cephadm pulls the new container image on each host before restarting the daemon.
@@ -328,53 +243,6 @@ ceph osd features
 ceph mgr services | grep dashboard
 ```
 
-
-```text title="Expected output"
-{
-  "mon": {
-    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 3
-  },
-  "mgr": {
-    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 2
-  },
-  "osd": {
-    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 12
-  },
-  "mds": {
-    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 2
-  }
-}
-cluster 8f7a3c2b-1d4e-4a9f-b8c1-5e6d7f9a2c3b
- health HEALTH_OK
- monmap e5: 3 mons at {mon01=10.0.1.10:6789/0,mon02=10.0.1.11:6789/0,mon03=10.0.1.12:6789/0}
- osdmap e847: 12 osds: 12 up, 12 in
- pgmap v2156: 256 pgs: 256 active+clean; 847 GiB data, 2.1 TiB used, 8.9 TiB / 11 TiB avail
- mdsmap e42: 2/2 up {0,1}, 2 up:active
-Created image 'upgrade-test' in pool 'rbd'
-  sec  Cur ops   ops/sec   ops/sec   bytes/sec   bytes/sec
-    1       16    4096.0    4096.0    16.4 MiB   16.4 MiB
-    2       16    4088.0    4092.0    16.4 MiB   16.4 MiB
-  ...
-  128       16    4102.0    4099.2    16.4 MiB   16.4 MiB
-Total time run:       128.456 sec
-Total ops:            524288
-Total bytes:          512 MiB
-Bandwidth (MiB/sec):  3.98
-Stddev Bandwidth:     0.12
-Max bandwidth (MiB/sec): 4.21
-Min bandwidth (MiB/sec): 3.76
-  sec  Cur ops   ops/sec   ops/sec   bytes/sec   bytes/sec
-    1       16    4156.0    4156.0    16.6 MiB   16.6 MiB
-  ...
-  128       16    4089.0    4098.5    16.4 MiB   16.4 MiB
-Total time run:       125.123 sec
-Total ops:            524288
-Total bytes:          512 MiB
-Bandwidth (MiB/sec):  4.09
-Stddev Bandwidth:     0.08
-Max bandwidth (MiB/sec): 4.31
-Min bandwidth (MiB/sec):
-```
 ## Rollback Considerations
 
 Ceph does **not** support automatic rollback. Key points:

@@ -146,22 +146,6 @@ esxcli vsan cluster get
 #   vSAN Build: 21427...
 ```
 
-
-```text title="Expected output"
-Cluster information:
-  UUID: 5222a447-8f3c-4d2e-a1b9-7c9e2f5d8a3b
-  Node UUID: 5222b891-2c1a-4e7f-9d3c-1a5b8e2c9f4d
-  Member count: 4
-  vSAN Build: 21427.1.0.18760396-release
-  vSAN Enabled: true
-  vSAN Mode: Enabled
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Could not connect to the vSAN cluster` | Verify the host is part of an active vSAN cluster and network connectivity exists between cluster nodes. |
-    | `Error: Permission denied` | Ensure you are logged in as root or a user with vSAN administrator privileges. |
 Note the cluster UUID and build number — include both in the case description.
 
 ### 2. Capture cmmds-tool output (component placement)
@@ -181,34 +165,6 @@ cmmds-tool find -t LSOM_OBJECT -f text | head -200
 # scp root@<esxi-ip>:/tmp/cmmds-*.txt /tmp/
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:42:33Z cmmds-tool find: Dumping all CMMDS objects to JSON format...
-2024-01-15T09:42:35Z cmmds-tool find: JSON output written to /tmp/cmmds-esx-prod-01-202401150942.json (2847 objects, 18.3 MB)
-2024-01-15T09:42:36Z cmmds-tool find: Text output written to /tmp/cmmds-esx-prod-01-202401150942.txt (2847 objects)
-
-DOM_OBJECT Health Summary:
-  UUID: 52e81234-5678-90ab-cdef-1234567890ab | Health: HEALTHY | State: ACTIVE
-  UUID: 62f92345-6789-01bc-def0-2345678901bc | Health: DEGRADED | State: ACTIVE | Components: 2/3
-  UUID: 73g03456-789a-12cd-ef01-3456789012cd | Health: HEALTHY | State: ACTIVE
-  UUID: 84h14567-89ab-23de-f012-456789abc123 | Health: UNHEALTHY | State: INACTIVE | Missing: 1 component
-
-LSOM_OBJECT Component Summary:
-  Object: 52e81234-5678-90ab-cdef-1234567890ab | Type: vSAN_OBJECT | Size: 4.2 GB | Replicas: 3 | Status: OK
-  Object: 62f92345-6789-01bc-def0-2345678901bc | Type: vSAN_OBJECT | Size: 8.5 GB | Replicas: 3 | Status: DEGRADED
-  Object: 73g03456-789a-12cd-ef01-3456789012cd | Type: vSAN_OBJECT | Size: 2.1 GB | Replicas: 2 | Status: OK
-  Object: 84h14567-89ab-23de-f012-456789abc123 | Type: vSAN_OBJECT | Size: 16.0 GB | Replicas: 3 | Status: UNHEALTHY
-  Object: 95i25678-9abc-34ef-0123-56789abcdef0 | Type: vSAN_OBJECT | Size: 1.8 GB | Replicas: 1 | Status: OK
-  ...
-  (195 more objects)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cmmds-tool: command not found` | Ensure you are running this command directly on an ESXi host (SSH as root), not from vCenter or a management workstation. |
-    | `Permission denied: /tmp/cmmds-*.txt` | Run the command with `sudo` or as root user; standard user accounts cannot write to /tmp on ESXi hosts. |
-    | `scp: command not found on ESXi host` | Run the scp command from your management workstation (not the ESXi host) using the syntax `scp root@<esxi-ip>:/tmp/cmmds-*.txt /tmp/`. |
 This is the most critical data for GSS. Run it on every host, not just the one where the issue first appeared.
 
 ### 3. Run vm-support on all hosts
@@ -251,12 +207,6 @@ esxcli vsan debug object list | grep -i "inaccessible\|degraded\|absent"
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Could not connect to the vSAN cluster` | Verify vSAN is enabled on the cluster and the ESXi host is a vSAN participant using `esxcli vsan cluster get`. |
-    | `Permission denied` | Run the command with root privileges or ensure your user account has vSAN administrator role assigned. |
-    | `Unknown command or namespace` | Confirm the ESXi host version supports vSAN and the vSAN feature is properly installed using `esxcli software vib list | grep vsan`. |
 ### 5. Write the timeline
 
 ```text
@@ -390,9 +340,8 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: vSAN cluster is not enabled on this host` | Run `esxcli vsan cluster new` to initialize the cluster or verify the host is part of an existing vSAN cluster. |
     | `Error: CMMDS server is not running` | Restart the CMMDS daemon with `/etc/init.d/cmmdsd restart` ([Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410)); open a case if it keeps failing. |
-    | `Error: Network partition detected - Quorum: QUORUM_ABSENT` | Check physical network connectivity between hosts and verify vSAN VMkernel ports are on the correct VLAN with no packet loss. |
+
 ---
 
 ## Support SLA Reference

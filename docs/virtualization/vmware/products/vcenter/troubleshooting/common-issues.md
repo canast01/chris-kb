@@ -72,8 +72,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | Error | Fix |
     |---|---|
     | `vmware-vpxd` fails to start | Check database service state with `service-control --status vmware-vpostgres` and review `/var/log/vmware/vpxd/vpxd.log`. |
-    | `find: '/var/log/vmware': Permission denied` | Run the commands with `sudo` or as root user since `/var/log/vmware` requires elevated privileges. |
-    | `service-control: command not found` | Ensure you are running this on a vCenter Server appliance (VCSA) and not a Windows vCenter installation; use `systemctl` instead on Linux-based systems if service-control is unavailable. |
+
 **Log location:** `/var/log/vmware/vpxd/vpxd.log`
 
 ---
@@ -115,24 +114,11 @@ echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2
   | grep -E "Alias|Not After"
 ```
 
-
-```text title="Expected output"
-notBefore=Jan 15 10:23:45 2023 GMT
-notAfter=Jan 15 10:23:45 2025 GMT
-
-Alias: __MACHINE_CERT
-Not After: 2025-01-15T10:23:45.000Z
-
-Alias: __MACHINE_CERT_ALT
-Not After: 2025-01-15T10:23:45.000Z
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `connect: Connection refused` | Verify the vCenter FQDN is correct and port 443 is accessible from your client (check firewall rules and network connectivity). |
     | `error in x509 lookup routine:X509_LIB` | The openssl s_client connection succeeded but returned invalid certificate data; restart the vSphere Client service on the VCSA with `service-control --stop vsphere-ui && service-control --start vsphere-ui` (KB 344633). |
-    | `Error: Could not connect to localhost:2012` | Run the vecs-cli command directly on the VCSA via SSH, not from a remote client; VECS is a local service only. |
+
 ### Resolution — Renew Machine SSL (VMCA-signed)
 
 ```bash
@@ -143,30 +129,6 @@ Not After: 2025-01-15T10:23:45.000Z
 # OR option 6: Replace Machine SSL certificate with VMCA Certificate
 ```
 
-
-```text title="Expected output"
-vSphere Certificate Manager for vCenter Server Appliance
-
-1. Generate Certificate Signing Request (CSR)
-2. Create a Self-Signed Certificate
-3. Replace Machine SSL certificate with Custom Certificate
-4. Regenerate a New VMCA Root Certificate and replace all certificates
-5. Replace VMCA Root Certificate with Custom Signing Certificate
-6. Replace Machine SSL certificate with VMCA Certificate
-7. Regenerate a New Machine SSL Certificate
-8. Replace Smart Card certificates
-9. Refresh all certificates
-10. Reset all Certificates to default
-
-Select an option [1-10]:
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /usr/lib/vmware-vmca/bin/certificate-manager: No such file or directory` | Verify the VCSA version and confirm the certificate-manager binary exists; try `/usr/lib/vmware-vmca/bin/certificate-manager.py` on newer versions. |
-    | `Permission denied` | Run the command with `sudo` or ensure you are logged in as root on the VCSA appliance. |
-    | `Error: Unable to connect to the local Platform Services Controller` | Restart the vCenter services using `service-control --start --all` before running certificate-manager. |
 After renewal, restart services and verify:
 
 ```bash
@@ -178,22 +140,6 @@ echo | openssl s_client -connect <vcenter-fqdn>:443 2>/dev/null \
   | openssl x509 -noout -dates
 ```
 
-
-```text title="Expected output"
-Stopping all services...
-All services stopped successfully.
-Starting all services...
-All services started successfully.
-notBefore=Jan 15 10:22:33 2023 GMT
-notAfter=Jan 15 10:22:33 2025 GMT
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `service-control: command not found` | Ensure you are running this command on the vCenter Server appliance itself, not a remote client; service-control is only available on VCSA. |
-    | `unable to load certificate` | The certificate chain is incomplete or the vCenter service failed to start; wait 30-60 seconds after service restart and retry the openssl command. |
-    | `Connection refused` | Port 443 is not listening yet after service restart; allow 2-3 minutes for all vCenter services to fully initialize before retrying. |
 **Log location:** `/var/log/vmware/vmcad/certificate-manager.log`
 
 ---
@@ -222,36 +168,6 @@ grep "esxi-hostname" /var/log/vmware/vpxd/vpxd.log | tail -50
 /etc/init.d/vpxa status
 ```
 
-
-```text title="Expected output"
-Name                ConnectionState PowerState
-----                --------------- ----------
-esxi-prod-02.lab    Disconnected    On
-esxi-prod-04.lab    Disconnected    On
-esxi-dev-01.lab     NotResponding   On
-
-CreatedTime           FullFormattedMessage
------------           --------------------
-2024-01-15 14:32:18   Host esxi-hostname disconnected
-2024-01-15 14:31:45   Lost connectivity to host esxi-hostname
-2024-01-15 14:30:12   Network connectivity lost to management interface
-2024-01-15 14:29:33   Host agent heartbeat timeout
-
-2024-01-15 14:32:18.921Z [7F2A1B4C] [Hostd] Lost network connectivity to esxi-hostname (192.168.1.42)
-2024-01-15 14:31:45.634Z [7F2A1B4D] [vpxd] Host connection state changed: esxi-hostname -> Disconnected
-2024-01-15 14:30:12.445Z [7F2A1B4E] [Hostd] Management network unreachable on esxi-hostname
-
-hostd is running
-
-vpxa is running
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VMHost : The term 'Get-VMHost' is not recognized` | Load the VMware.VimAutomation.Core PowerCLI module with `Import-Module VMware.VimAutomation.Core` before running cmdlets. |
-    | `grep: /var/log/vmware/vpxd/vpxd.log: No such file or directory` | SSH into the vCenter Server Appliance (VCSA) directly rather than the ESXi host; the vpxd log only exists on vCenter. |
-    | `hostd is stopped` | Restart the hostd service on the ESXi host with `/etc/init.d/hostd restart` and verify network connectivity to vCenter. |
 ### Resolution
 
 ```bash
@@ -263,22 +179,6 @@ vpxa is running
 /etc/init.d/hostd restart
 ```
 
-
-```text title="Expected output"
-Reconnecting to host esxi-hostname...
-Host reconnection initiated successfully.
-Shutting down vpxa: [  OK  ]
-Starting vpxa: [  OK  ]
-Shutting down hostd: [  OK  ]
-Starting hostd: [  OK  ]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : The specified item could not be found.` | Verify the ESXi hostname matches exactly in vCenter inventory and that you are connected to vCenter with Get-VIServer before running the reconnect command. |
-    | `/etc/init.d/vpxa: not found` | SSH directly to the ESXi host using root credentials and confirm you are in the correct shell; use `sh /etc/init.d/vpxa restart` if the direct path fails. |
-    | `Cannot contact the vCenter Server system.` | Wait 30–60 seconds after restarting hostd and vpxa for the ESXi host to re-register with vCenter before attempting further operations. |
 **Log locations:**
 - VCSA: `/var/log/vmware/vpxd/vpxd.log`
 - ESXi: `/var/log/vmware/vpxa.log`, `/var/log/vmware/hostd.log`
@@ -312,13 +212,6 @@ ldapsearch -x -H ldap://<dc-fqdn> -b "dc=domain,dc=com" "(objectClass=*)" -D "bi
 Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html (SSO log files).
 ```
 
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ldapsearch: error code 49 "80090308: LdapErr: DSID-0C090446, comment: AcceptSecurityContext error, data 52e, v3839 WILL_NOT_PERFORM"` | Verify the bind user credentials are correct and the account is not locked; reset the password in Active Directory and re-run the ldapsearch command. |
-    | `nslookup: can't resolve '<ad-domain>': No address associated with hostname` | Confirm the DNS server IP is reachable from VCSA and that the AD domain name is correctly spelled; check `/etc/resolv.conf` on VCSA to ensure the correct DNS server is configured. |
-    | `ldapsearch: error code 1 "000004DC: LdapErr: DSID-0C090A4C, comment: In order to perform this operation a successful bind must be completed on the connection, data 0, v3839"` | Ensure the LDAP bind user has proper permissions in Active Directory and that the domain controller firewall allows LDAP (port 389) traffic from the VCSA IP address. |
 ### Resolution
 
 ```bash
@@ -341,8 +234,8 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `service-control: command not found` | Ensure you are running this command on the vCenter Server appliance (VCSA) as root, not on a Windows vCenter installation. |
     | `Error: Unable to connect to directory service on localhost:389` | Verify the directory and authentication services with `service-control --status vmdird` and `service-control --status vmafdd` (KB 344633) and start them if needed. |
+
 **Log location:** `/var/log/vmware/sso/vmware-identity-sts.log`, `/var/log/vmware/sso/ssoAdminServer.log` ([KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html))
 
 ---
@@ -368,34 +261,6 @@ ss -tlnp | grep 5480
 tail -50 /var/log/vmware/applmgmt/applmgmt.log
 ```
 
-
-```text title="Expected output"
-● applmgmt.service - VMware Appliance Management Service
-     Loaded: loaded (/etc/systemd/system/applmgmt.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 2 days ago
-   Main PID: 2847 (java)
-      Tasks: 45 (limit: 4915)
-     Memory: 287.3M
-        CPU: 2h 14m 32s
-     CGroup: /system.slice/applmgmt.service
-
-LISTEN     0      128                    [::]:5480                [::]:*                users:(("java",pid=2847,fd=45))
-
-2024-01-15T09:23:52.341Z INFO  [applmgmt] Starting VMware Appliance Management Service v7.0.3
-2024-01-15T09:24:01.892Z INFO  [applmgmt] Initializing database connection pool
-2024-01-15T09:24:15.447Z INFO  [applmgmt] Listening on port 5480
-2024-01-15T09:24:18.556Z INFO  [applmgmt] Service startup completed successfully
-2024-01-15T10:45:22.103Z DEBUG [applmgmt] Health check passed - memory usage 287MB
-2024-01-15T14:32:11.778Z DEBUG [applmgmt] Configuration reload triggered
-2024-01-15T14:32:12.445Z INFO  [applmgmt] Service is operational
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unit applmgmt.service could not be found.` | Ensure you are running on a vCenter Server Appliance (VCSA) and not a standalone ESXi host; this service only exists on VCSA. |
-    | `ss: No such file or directory` | Install the iproute2 package with `apt-get install iproute2` or use `netstat -tlnp | grep 5480` as an alternative. |
-    | `tail: cannot open '/var/log/vmware/applmgmt/applmgmt.log' for reading: No such file or directory` | Check that the applmgmt service has actually started and created log files; verify the correct log path with `find /var/log/vmware -name '*applmgmt*'`. |
 ### Resolution
 
 ```bash
@@ -406,22 +271,6 @@ service-control --start applmgmt
 ss -tlnp | grep 5480
 ```
 
-
-```text title="Expected output"
-Operation being performed: Start applmgmt
-Waiting for applmgmt to start.
-Started applmgmt successfully.
-
-LISTEN    0      128          0.0.0.0:5480       0.0.0.0:*    users:(("java",pid=2847,fd=45))
-LISTEN    0      128             [::]:5480          [::]:*    users:(("java",pid=2847,fd=46))
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Operation being performed: Start applmgmt` | Wait 30-60 seconds for the service to fully initialize before checking port status, as applmgmt requires time to bind to the port. |
-    | `ss: No such file or directory` | Use `netstat -tlnp | grep 5480` instead if `ss` is not available on your vCenter version. |
-    | `(No such process)` | Verify the applmgmt service started successfully by running `service-control --status applmgmt` before checking the port. |
 If SSH itself is inaccessible, use the VCSA VM console in ESXi direct UI to log in as root.
 
 ---
@@ -445,35 +294,6 @@ Get-Datastore | Where-Object {$_.State -ne "Available"} | Select Name, State
 # SSH to ESXi: esxcli storage nfs list
 ```
 
-
-```text title="Expected output"
-Name                          CapacityGB FreeSpaceGB UsedPct
-----                          ---------- ----------- -------
-ds-prod-tier1-ssd-01          2048.5     256.3       87.5
-ds-prod-tier2-sas-04          4096.0     614.2       85.0
-ds-dev-nvme-cluster           1024.0     184.7       82.0
-ds-backup-archive-nfs         8192.0     1638.4      80.0
-ds-prod-tier2-sas-03          4096.0     1126.8      72.5
-ds-replication-target         2048.0     819.2       60.0
-
-Name                          State
-----                          -----
-ds-legacy-iscsi-02            Unavailable
-ds-maintenance-pool-01        Inaccessible
-
-NFS Export                    Accessible  Mounted On
-----------                    ----------  ----------
-nfs-san-01.corp.local:/vol1   true        esx-prod-01, esx-prod-02, esx-prod-03
-nfs-san-02.corp.local:/vol2   true        esx-prod-04, esx-prod-05
-nfs-san-03.corp.local:/vol3   false       esx-dev-01, esx-dev-02
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-Datastore : The term 'Get-Datastore' is not recognized` | Load the VMware.VimAutomation.Core module with `Import-Module VMware.VimAutomation.Core` before running PowerCLI cmdlets. |
-    | `You are not currently connected to any servers. Please connect to at least one server before running this command.` | Connect to vCenter first using `Connect-VIServer -Server vcenter.corp.local -Credential (Get-Credential)`. |
-    | `Cannot index into a null array` | Ensure datastores exist and are visible to vCenter; verify vCenter has proper permissions and network connectivity to storage. |
 ---
 
 ## DRS / HA Configuration Warnings
@@ -492,29 +312,6 @@ Get-Cluster | Select Name, DrsEnabled, DrsAutomationLevel, HAEnabled, HAAdmissio
 Get-Cluster "cluster-name" | Get-VIEvent -MaxSamples 50 | Where-Object {$_.FullFormattedMessage -match "HA|DRS"} | Select CreatedTime, FullFormattedMessage
 ```
 
-
-```text title="Expected output"
-Name                           DrsEnabled DrsAutomationLevel HAEnabled HAAdmissionControlEnabled
-----                           ---------- ------------------ --------- -------------------------
-prod-cluster-01                      True           FullyAutomated     True                      True
-prod-cluster-02                      True          PartiallyAutomated     True                      True
-dev-cluster-01                      False                    Disabled    False                     False
-dr-cluster-01                        True           FullyAutomated     True                      True
-
-CreatedTime           FullFormattedMessage
------------           --------------------
-2024-01-15 14:32:18   DRS: Moved virtual machine 'web-app-03' from host 'esx-prod-12.corp.local' to 'esx-prod-08.corp.local'
-2024-01-15 13:47:02   HA: Restarted virtual machine 'db-backup-01' on host 'esx-prod-15.corp.local' after ESXi host failure
-2024-01-15 12:15:44   DRS: Recommendation generated for virtual machine 'app-server-02' (Priority: 3)
-2024-01-15 11:03:19   HA: Admission control check failed for cluster 'prod-cluster-01' — insufficient resources
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-Cluster : The term 'Get-Cluster' is not recognized as the name of a cmdlet` | Import the VMware.VimAutomation.Core module with `Import-Module VMware.VimAutomation.Core` before running PowerCLI commands. |
-    | `You are not currently connected to any servers. Please connect to at least one server before running this command.` | Connect to vCenter using `Connect-VIServer -Server vcenter.corp.local -Credential (Get-Credential)` first. |
-    | `Get-VIEvent : Cannot find cluster with name "cluster-name"` | Replace `"cluster-name"` with the actual cluster name from the first command's output, such as `"prod-cluster-01"`. |
 ### Resolution
 
 Most HA config warnings are resolved by:
@@ -540,26 +337,6 @@ tail -200 /var/log/vmware/applmgmt/applmgmt.log | grep -i "error\|fail\|precheck
 df -h
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:42:33.456Z [INFO] Precheck validation started for upgrade to 8.0.1
-2024-01-15T09:43:12.789Z [WARN] CPU count is 4, recommended minimum is 8
-2024-01-15T09:44:05.123Z [ERROR] Precheck failed: insufficient disk space on /storage/db
-2024-01-15T09:44:06.234Z [ERROR] Required: 50GB free, Available: 12GB
-2024-01-15T09:44:07.456Z [INFO] Precheck validation completed with failures
-
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        50G   42G  5.2G  90% /
-/dev/sdb1       200G  185G  8.1G  94% /storage/db
-/dev/sdc1       100G   45G   51G  47% /var/log
-tmpfs           8.0G     0  8.0G   0% /dev/shm
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Precheck failed: insufficient disk space on /storage/db` | Expand the /storage/db partition or delete old logs/snapshots to free at least 50GB before retrying the upgrade. |
-    | `tail: cannot open '/var/log/vmware/applmgmt/applmgmt.log' for reading: Permission denied` | Run the command with `sudo` or as root user to access VCSA system logs. |
 ### Resolution
 
 1. If precheck failed (before stage 2 installs): the system is unchanged. Free disk space, then retry.

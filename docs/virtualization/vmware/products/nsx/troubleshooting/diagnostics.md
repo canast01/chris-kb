@@ -88,9 +88,9 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connection refused` | Verify NSX Manager IP is correct and SSH service is running; check firewall rules allowing port 22 to the management interface. |
     | `Cluster Status: UNSTABLE` | Check node connectivity and disk space on all three managers using `get cpu-stats`, `get memory-stats` and `get filesystem-stats`; restart the manager service if a node is stuck. |
     | `Corfu-cluster status: QUORUM_LOST` | Ensure all three NSX Manager nodes are running and network connectivity between them is healthy; check group status with `get cluster status verbose`. |
+
 ---
 
 ## Step 2 — Check alarms and transport node status
@@ -138,8 +138,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` or `python3: command not found` | Install the missing tool (e.g., `apt-get install python3-minimal` on Ubuntu or `yum install python3` on RHEL) or use the native `grep` and `awk` alternatives instead of JSON parsing. |
-    | `401 Unauthorized` | Verify the admin credentials are correct and the user has API access permissions; check NSX Manager audit logs for authentication failures. |
+
 ---
 
 ## Step 3 — Diagnose TEP connectivity on ESXi hosts
@@ -168,43 +167,6 @@ vmkping -I vmk2 -d -s 1572 <remote-tep-ip>
 # Problem: packet loss = MTU mismatch on the physical underlay
 ```
 
-
-```text title="Expected output"
-nsx-vib-6.4.10-19045146.x86_64
-nsx-vib-6.4.10-19045146.x86_64 (other module)
-
-Name  IPv4 Address      Netmask         Broadcast       Enabled Type
-----  ----------------  ---------------  ---------------  ------- ----
-vmk0  192.168.1.50      255.255.255.0    192.168.1.255    true    DHCP
-vmk2  172.16.1.25       255.255.255.0    172.16.1.255     true    STATIC
-vmk10 10.0.0.0          255.255.255.0    10.0.0.255       false   STATIC
-
-Destination     Netmask         Gateway         Interface
------------     ---------------  ---------------  ---------
-172.16.1.0      255.255.255.0    Local            vmk2
-0.0.0.0         0.0.0.0          192.168.1.1      vmk0
-
-PING 172.16.1.30 (172.16.1.30): 56 data bytes
-64 bytes from 172.16.1.30: icmp_seq=0 time=2.341 ms
-64 bytes from 172.16.1.30: icmp_seq=1 time=2.156 ms
-64 bytes from 172.16.1.30: icmp_seq=2 time=2.289 ms
---- 172.16.1.30 statistics ---
-3 packets transmitted, 3 packets received, 0% packet loss
-
-PING 172.16.1.30 (172.16.1.30): 1572 data bytes
-1600 bytes from 172.16.1.30: icmp_seq=0 time=3.012 ms
-1600 bytes from 172.16.1.30: icmp_seq=1 time=2.987 ms
-1600 bytes from 172.16.1.30: icmp_seq=2 time=3.045 ms
---- 172.16.1.30 statistics ---
-3 packets transmitted, 3 packets received, 0% packet loss
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): No such file or directory` | Verify NSX VIBs are actually installed by running `esxcli software vib list` without piping first to confirm the command executes. |
-    | `PING 172.16.1.30 (172.16.1.30): 1572 data bytes`** followed by **`100% packet loss` | Check physical switch and NIC MTU settings; ensure all underlay network interfaces are configured for at least 1600 bytes MTU with `esxcli network nic get -n vmnicX | grep MTU`. |
-    | `Network is unreachable` | Verify the TEP subnet route exists and the vmk2 interface is up by running `esxcli network ip interface list` and confirming the TEP interface is enabled and has a valid IP address. |
 ---
 
 ## Step 4 — Inspect DFW filters on ESXi
@@ -236,50 +198,6 @@ vsipioctl getservices -f <filter-name>
 net-vdl2 -M all -s 0
 ```
 
-
-```text title="Expected output"
-[root@esx-prod-01:~] summarize-dvfilter
-DVFilter: nic-123456-eth0-vmware-sfw.2
-DVFilter: nic-123457-eth1-vmware-sfw.2
-DVFilter: nic-123458-eth2-vmware-sfw.2
-...
-
-[root@esx-prod-01:~] summarize-dvfilter | grep web-app-vm
-DVFilter: nic-123456-eth0-vmware-sfw.2
-
-[root@esx-prod-01:~] vsipioctl getrules -f nic-123456-eth0-vmware-sfw.2
-Rule ID 1001: action=pass src=10.0.1.0/24 dst=10.0.2.0/24 proto=tcp dport=443 dir=in
-Rule ID 1002: action=drop src=192.168.0.0/16 dst=any proto=any dir=in
-Rule ID 1003: action=pass src=any dst=10.0.2.5 proto=tcp dport=22 dir=in
-Rule ID 1004: action=drop src=any dst=any proto=any dir=in
-
-[root@esx-prod-01:~] vsipioctl getstats -f nic-123456-eth0-vmware-sfw.2
-Rule ID 1001: packets=4521847 bytes=2847392104 hits=4521847
-Rule ID 1002: packets=0 bytes=0 hits=0
-Rule ID 1003: packets=156 bytes=18432 hits=156
-Rule ID 1004: packets=8934 bytes=524288 hits=8934
-
-[root@esx-prod-01:~] vsipioctl getaddrsets -f nic-123456-eth0-vmware-sfw.2
-AddressSet: SG-Web-Tier (10.0.1.5, 10.0.1.6, 10.0.1.7)
-AddressSet: SG-DB-Tier (10.0.2.10, 10.0.2.11)
-
-[root@esx-prod-01:~] vsipioctl getservices -f nic-123456-eth0-vmware-sfw.2
-Service: HTTPS (tcp/443)
-Service: SSH (tcp/22)
-Service: DNS (udp/53)
-
-[root@esx-prod-01:~] net-vdl2 -M all -s 0
-VNI 5000 -> VLAN 100 (vxlan)
-VNI 5001 -> VLAN 101 (vxlan)
-VNI 5002 -> VLAN 102 (vxlan)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vsipioctl: filter nic-123456-eth0-vmware-sfw.2 not found` | Verify the exact filter name from `summarize-dvfilter` output and ensure the VM is powered on. |
-    | `command not found: vsipioctl` | Confirm you are logged into the ESXi host directly (not vCenter) and that NSX is installed on this cluster. |
-    **`net-vdl2: command not found`** —
 ---
 
 ## Step 5 — Diagnose Edge node routing and BGP
@@ -386,8 +304,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin password is correct and the user account has API access permissions. |
-    | `{"error_code":404,"error_message":"Traceflow not found"}` | Ensure the traceflow ID is correct and wait a few seconds for the traceflow to complete processing before polling results. |
+
 ---
 
 ## Step 7 — Packet capture and collect support bundle
@@ -434,9 +351,8 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Packet capture failed: interface fp-eth0 not found` | Verify the correct uplink interface name with `show interface` on the Edge node. |
-    | `Permission denied (publickey,password)` | Ensure SSH credentials are correct and the admin account is enabled on the NSX Edge node. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ---
 
 ## Log locations

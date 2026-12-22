@@ -98,6 +98,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `bpgetconfig: command not found` | Use the full path `/usr/openv/netbackup/bin/admincmd/bpgetconfig`. |
+
 ### 2. Collect failing job details
 
 ```bash
@@ -121,6 +122,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     |---|---|
     | `bpdbjobs: command not found` | Run it on a NetBackup server with the full path `/usr/openv/netbackup/bin/admincmd/bpdbjobs`. |
     | `bppllist: policy <policy-name> does not exist` | Verify the policy name is correct by running `bppllist` to list all available policies, then use the exact policy name from the output. |
+
 ### 3. Run the nbsu support utility
 
 ```bash
@@ -140,9 +142,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `/usr/openv/netbackup/bin/support/nbsu: Permission denied` | Run the command with sudo or as root user. |
     | nbsu cannot write its output | Free space in the nbsu directory, or write the bundle elsewhere with `nbsu -altdir <path>`. |
     | NetBackup services not running | Start the NetBackup services and confirm them with `bpps -x` before running nbsu. |
+
 ### 4. Collect key log files manually (if nbsu fails)
 
 ```bash
@@ -165,6 +167,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2.
     | `ls: cannot access '/usr/openv/netbackup/logs/bpbrm/'` | The legacy log directory does not exist; create it (`mklogdir` or `mkdir`) and reproduce the problem. |
     | `bpdbm: command not found` | Run it on the primary server with the full path `/usr/openv/netbackup/bin/bpdbm`. |
     | `vmquery: command not found` | Use the full path `/usr/openv/volmgr/bin/vmquery`. |
+
 ### 5. Write the timeline
 
 ```text
@@ -264,9 +267,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpps: command not found` | Verify NetBackup is installed and /usr/openv/netbackup/bin is in PATH, or use full path /usr/openv/netbackup/bin/bpps. |
     | `bpdbjobs: Database connection failed` | Check that bpdbm is up with `bpdbm -alive` and that the catalog file system has free space. |
-    | `nbdevquery: No devices found matching filter` | Confirm MSDP pool name is correct and PureDisk devices are configured in NetBackup Admin Console under Storage > Disk Pools. |
+
 ---
 
 ## See also

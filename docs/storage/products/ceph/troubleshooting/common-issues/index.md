@@ -103,32 +103,6 @@ dmesg | grep -i oom | tail -20
 ceph config set osd osd_memory_target 6G  # adjust per available RAM
 ```
 
-
-```text title="Expected output"
-HEALTH_WARN 1 osds down
-osd.5                down weight 1.0
-   host ceph-node-02
-        osd.5            down weight 1.0
-Dec 15 14:32:18 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:32:18.456+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(audit) log [WRN] : slow request 30.245s
-Dec 15 14:32:45 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:32:45.123+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(default) log [ERR] : EIO: error reading /var/lib/ceph/osd/ceph-5/current
-Dec 15 14:33:02 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:33:02.789+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(default) log [ERR] : mark_down_peers: osd.5 down
-SMART Health Status: PASSED
-Reallocated_Sector_Ct   0x0033   100   100   036    Pre-fail  Never       0
-Pending_Sector_Ct       0x0022   100   100   030    Old_age   Never       0
-Offline_Uncorrectable   0x0010   100   100   097    Offline   Never       0
-Restarting daemon osd.5 on host ceph-node-02
-osd.5: commit_latency_ms 45.2 apply_latency_ms 127.8
-osd.6: commit_latency_ms 12.1 apply_latency_ms 34.5
-[  245.123] Out of memory: Kill process 8924 (ceph-osd) score 612 or sacrifice child
-[  245.456] Killed process 8924 (ceph-osd) total-vm:8192456kB, anon-rss:7856320kB, file-rss:0kB, shmem-rss:0kB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to get daemon logs: No such container for osd.5` | Verify the OSD exists with `ceph osd ls` and use correct daemon name format `osd.N`. |
-    | `Error: DEVICE FAILED [90%] Reallocated_Sector_Ct` | Replace the disk immediately following the OSD replacement procedure, as sector reallocation indicates imminent disk failure. |
-    | `command not found: smartctl` | Install smartmontools package with `apt install smartmontools` (Debian/Ubuntu) or `yum install smartmontools` (RHEL/CentOS). |
 ## HEALTH_ERR: OSD Full
 
 When the cluster hits the `full ratio` (default 95%), all writes are blocked including replication and recovery.
@@ -183,51 +157,6 @@ ceph daemon osd.5 dump_ops_in_flight
 ceph daemon osd.5 dump_historic_ops
 ```
 
-
-```text title="Expected output"
-SLOW_OPS 12 slow ops, oldest one blocked for 157 sec, osd.5 has slow ops
-     osd.5       3.45 GiB / 1.82 TiB   0.19  [SLOW_OPS]
-     osd.3       2.91 GiB / 1.82 TiB   0.16  
-     osd.7       2.12 GiB / 1.82 TiB   0.14  
-     osd.1       1.89 GiB / 1.82 TiB   0.11  
-     osd.2       1.56 GiB / 1.82 TiB   0.09  
-...
-
-Device:         rrqm/s   wrqm/s     r/s     w/s    rMB/s    wMB/s avgrq-sz avgqu-sz   await  svctm  %util
-sda              0.00    12.40   156.20  89.50   312.45   178.90   128.5     8.42   67.3   3.2   78.5
-sdb              0.00     8.10   142.10  76.30   284.20   152.10   125.2     7.15   62.1   2.9   71.2
-sdc              0.00     5.20    98.50  45.20   196.80   90.40    120.1     4.23   45.8   2.1   48.3
-
-Connecting to host ceph-node2, port 5201
-[  5]   0.00-10.00  sec  12.8 GBytes  11.0 Gbps                  sender
-[  5]   0.00-10.00  sec  12.7 GBytes  10.9 Gbps                  receiver
-
-{
-  "bluestore_wal_total_bytes": 2147483648,
-  "bluestore_wal_used_bytes": 1678901248,
-  "bluestore_db_total_bytes": 10737418240,
-  "bluestore_db_used_bytes": 8589934592,
-  "commit_latency_ms": 245
-}
-
-noscrub,nodeep-scrub set
-set osd_max_backfills to 1
-set osd_recovery_max_active_hdd to 2
-
-{
-  "ops": [
-    {
-      "description": "osd_op(client.12345.0:1 rbd_data.1a2b3c4d5e6f7g8h9i0j_0000000000000001 [write 0~4194304] 0x1, snapid=0, op_flags=0, mtime=2024-01-15T10:23:45.123456+0000)",
-      "initiated_at": "2024-01-15T10:23:42.987654+0000",
-      "age": 2.135802,
-      "duration": 2.135802
-    }
-  ]
-}
-
-Historic ops (last 20):
-  osd_op(client.12346.0:2 rbd_data.1a2b3c4d5e6f7
-```
 ## PG Degraded / Undersized / Stuck
 
 ```bash
@@ -261,11 +190,6 @@ ceph osd tree | grep -E "down|out"
 Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: pg 1.5a not found` | Verify the PG ID exists with `ceph pg stat` and use the correct hexadecimal format (e.g., `1.5a` not `1.90`). |
-    | `Error EPERM: you do not have permission to perform this operation` | Run the command with appropriate Ceph admin privileges or use `sudo` if the client is not in the ceph group. |
 ## Clock Skew
 
 ```bash
@@ -292,59 +216,6 @@ done
 ceph health detail | grep -E "CLOCK|TIME"
 ```
 
-
-```text title="Expected output"
-HEALTH_WARN Monitors are allowing insecure connections
-    CLOCK_SKEW clock skew detected on mon.ceph-mon-02
-      mon.ceph-mon-01 addr 10.0.1.45:6789/0 clock skew 0.012s
-      mon.ceph-mon-02 addr 10.0.1.46:6789/0 clock skew 0.847s
-      mon.ceph-mon-03 addr 10.0.1.47:6789/0 clock skew 0.003s
-
-ceph-mon-01: 14:32:18
-ceph-mon-02: 14:32:19
-ceph-mon-03: 14:32:18
-
-Reference ID    : 91.1234.5678 (ntp.ubuntu.com)
-Stratum         : 2
-Ref time (UTC)  : Fri Jan 17 14:32:18 2025
-System time     : 0.000847123 seconds fast of NTP time
-Frequency       : -12.456 ppm
-Residual freq   : +1.234 ppm
-Residual skew   : 0.847 ppm
-Root delay      : 0.045123 seconds
-Root dispersion : 0.062456 seconds
-Update interval : 64.2 seconds
-Leap status     : Normal
-
-Active   : Yes
-Leap      : Normal
-Stratum   : 2
-Address          : 91.190.216.51         Leap  Status     Spike  Raw offset
-===============================================================================
-^+ ntp.ubuntu.com                          0  Leap  Normal      -    -0.847ms
-^- time.cloudflare.com                     3  Leap  Normal      -    +1.234ms
-^- 91.189.89.198                           2  Leap  Normal      -    -0.456ms
-
-● chronyd.service - chrony, an NTP client/server
-     Loaded: loaded (/lib/systemd/system/chronyd.service; enabled; vendor preset: enabled)
-     Active: active (running) since Fri 2025-01-17 14:25:33 UTC; 6min ago
-     Process: 2847 ExecStartPost=/usr/libexec/chrony-helper update-daemon (code=exited, status=0/SUCCESS)
-   Main PID: 2841 (chronyd)
-      Tasks: 1 (limit: 4915)
-     Memory: 2.1M
-        CPU: 145ms
-     CGroup: /system.slice/chronyd.service
-             └─2841 /usr/sbin/chronyd -F -1
-
-HEALTH_OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `CLOCK_SKEW clock skew detected on mon.ceph-mon-02` | Restart chronyd on the affected MON node and verify NTP synchronization with `chronyc tracking` shows skew under 50ms. |
-    | `Connection refused when running ssh $host date` | Ensure passwordless SSH is configured between MON nodes or use explicit credentials; verify SSH keys are in place with `ssh-keyscan`. |
-    | `chronyd.service is not running` | Enable and start the service with `systemctl enable chronyd && systemctl start chronyd`, then verify with `systemctl status chronyd`. |
 ## MON Quorum Lost
 
 A MON quorum loss blocks all writes and most reads. Minimum 2 of 3 MONs (or 3 of 5) must be up.

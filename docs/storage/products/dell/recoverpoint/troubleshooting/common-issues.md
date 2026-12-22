@@ -22,10 +22,6 @@ get_system_status
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused on port 22` | Verify the RPA hostname/IP is reachable and SSH service is running with `ping` and check firewall rules. |
 ```bash
 ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
 get_group_state group=<CG-name>
@@ -36,11 +32,6 @@ get_group_statistics group=<CG-name>
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: CG '<CG-name>' not found or inaccessible` | Replace `<CG-name>` with the actual consistency group name and verify you have sufficient permissions to query it. |
-    | `Connection refused: Unable to reach appliance at <IP>` | Verify the RecoverPoint appliance is running and network connectivity exists from your management host to the appliance management interface. |
 To test a copy or recover production, use Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs). The
 image-access commands that were here aren't in Dell's guides.
 

@@ -43,17 +43,6 @@ echo "Audit written to $OUTPUT"
 wc -l "$OUTPUT"
 ```
 
-```text title="Expected output"
-Audit written to secret-audit-2025-01-15.csv
-201 secret-audit-2025-01-15.csv
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: command not found` | Install the GitHub CLI with `brew install gh` (macOS) or `apt-get install gh` (Linux), then authenticate with `gh auth login`. |
-    | `HTTP 403: Resource not accessible by integration` | Ensure your GitHub token has `admin:org_hook` and `repo` scopes by running `gh auth refresh -s admin:org_hook,repo`. |
-    | `jq: parse error: Cannot index number with string "name"` | The API response is malformed; add error handling with `| jq -r '.secrets[]? // empty | ...'` to skip empty or non-object responses. |
 ```bash
 #!/bin/bash
 # notify-failures.sh — Check for recent failures and post to Slack
@@ -91,12 +80,6 @@ fi
 Output varies: the script prints only the Slack API JSON response ("ok": true/false, channel, ts, message); see https://docs.slack.dev/reference/methods/chat.postMessage
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: command not found` | Install the GitHub CLI with `brew install gh` (macOS) or `apt-get install gh` (Linux), then authenticate with `gh auth login`. |
-    | `"error": "invalid_auth", "ok": false` | Verify the `SLACK_BOT_TOKEN` environment variable is set to a valid token and has `chat:write` scope in Slack workspace settings. |
-    | `jq: parse error: Invalid numeric literal at line 1 column 7` | Ensure the GitHub API response is valid JSON by checking that `gh auth status` shows you are authenticated and the repo name is correct. |
 ```bash
 #!/bin/bash
 # register-runner.sh — Register a new self-hosted runner

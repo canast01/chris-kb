@@ -69,12 +69,6 @@ crontab -l | grep python
 Output depends on the host; see https://pip.pypa.io/en/stable/cli/pip_check/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pip3: command not found` | Install Python 3 and pip3 using your system package manager (apt install python3-pip on Ubuntu/Debian). |
-    | `WARNING: pip is being invoked by an old script wrapper` | Upgrade pip with `python3 -m pip install --upgrade pip`. |
-    | `error: externally-managed-environment` | Use a virtual environment or add `--break-system-packages` flag to pip install commands. |
 **Check pyenv version (if using pyenv)**
 
 ```bash
@@ -82,17 +76,6 @@ pyenv version
 cat .python-version
 ```
 
-
-```text title="Expected output"
-3.11.7 (set by /home/devops/project/.python-version)
-3.11.7
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pyenv: version `3.11.7' is not installed | Run `pyenv install 3.11.7` to install the required Python version. |
-    | `cat: .python-version: No such file or directory` | Create a `.python-version` file in the project root with `echo "3.11.7" > .python-version`. |
 The `.python-version` file records the required Python version for the project. `pyenv` activates it automatically when entering the directory.
 
 **Verify virtual environment is active**
@@ -102,49 +85,18 @@ echo $VIRTUAL_ENV
 python3 -c "import sys; print(sys.prefix)"
 ```
 
-
-```text title="Expected output"
-/opt/venv/myapp
-/opt/venv/myapp
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `No such file or directory` | Activate the virtual environment first with `source /path/to/venv/bin/activate`. |
-    | `ModuleNotFoundError: No module named 'sys'` | This is extremely rare; reinstall Python with `python3 -m venv /path/to/venv` and reactivate. |
 If `VIRTUAL_ENV` is empty, activate the venv before running scripts:
 
 ```bash
 source /opt/automation/venv/bin/activate
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /opt/automation/venv/bin/activate: No such file or directory` | Create the virtual environment with `python3 -m venv /opt/automation/venv` or verify the correct path. |
-    | `bash: source: command not found` | Use `. /opt/automation/venv/bin/activate` instead, or ensure you're running bash (not sh). |
 **Check for environment variable completeness**
 
 ```bash
 python3 -c "import os; print([k for k in ['API_URL','API_TOKEN','LOG_DIR'] if k not in os.environ])"
 ```
 
-
-```text title="Expected output"
-['API_TOKEN', 'LOG_DIR']
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named 'os'` | This is extremely rare; reinstall Python 3 if it occurs, as `os` is a built-in module. |
-    | `SyntaxError: invalid syntax` | Ensure the bash block is copied exactly without line breaks; paste the entire command as a single line or properly escape newlines with backslashes. |
 Replace the list with the environment variables your scripts require.
 
 **Key health indicators**
@@ -174,27 +126,12 @@ pip3 list --outdated
 Output depends on installed and latest package versions; see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `WARNING: pip is being invoked by an old script wrapper.` | Upgrade pip with `python3 -m pip install --upgrade pip` to use the current wrapper. |
-    | `ERROR: Could not find a version that satisfies the requirement` | Ensure the package name is spelled correctly and the PyPI repository is accessible. |
 **Check for dependency conflicts**
 
 ```bash
 pip3 check
 ```
 
-
-```text title="Expected output"
-No broken requirements found.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed with your project in order to compare their dependency versions.` | Run `pip3 install --upgrade pip` to update pip to the latest version that fully resolves dependencies. |
-    | `WARNING: Ignoring invalid distribution -ip` | Remove corrupted package metadata by running `pip3 install --force-reinstall <package_name>` or clear pip cache with `rm -rf ~/.cache/pip`. |
 Any output other than `No broken requirements found.` indicates a broken dependency graph that must be resolved ([pip check](https://pip.pypa.io/en/stable/cli/pip_check/)).
 
 **Audit for known CVEs**
@@ -212,24 +149,14 @@ Output depends on the installed packages and current advisory data; see https://
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `pip3: command not found` | Install Python 3 and pip3 using your system package manager (apt-get install python3-pip on Debian/Ubuntu). |
     | `pip-audit: command not found` | Ensure the pip3 installation completed and the venv's `bin/` directory is on your PATH, or run `python3 -m pip_audit`. |
+
 **Export current dependencies (freeze)**
 
 ```bash
 pip3 freeze > requirements-$(date +%Y%m%d).txt
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pip3: command not found` | Install Python 3 and pip3 with `apt-get install python3-pip` (Debian/Ubuntu) or `brew install python3` (macOS). |
-    | `Permission denied` | Run the command from a directory where you have write permissions, or use `sudo` if necessary (though this is not recommended for pip operations). |
 **Install from pinned requirements**
 
 ```bash
@@ -241,12 +168,6 @@ pip3 install -r requirements.txt
 Output depends on the requirements file and package versions; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'` | Verify you are in the correct directory where requirements.txt is located, or provide the full path to the file. |
-    | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed with setuptools==X.X.X` | This is typically a warning and safe to ignore; if installation fails, upgrade pip with `pip3 install --upgrade pip`. |
-    | `error: Microsoft Visual C++ 14.0 or greater is required` | Install the Microsoft C++ Build Tools or ensure a compatible C++ compiler is available on your system. |
 **Verify a specific critical library is importable**
 
 ```bash
@@ -255,19 +176,6 @@ python3 -c "import boto3; print(boto3.__version__)"
 python3 -c "import paramiko; print(paramiko.__version__)"
 ```
 
-
-```text title="Expected output"
-2.31.0
-1.26.137
-3.3.1
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named 'requests'` | Install the missing package with `pip3 install requests`. |
-    | `ModuleNotFoundError: No module named 'boto3'` | Install AWS SDK with `pip3 install boto3`. |
-    | `ModuleNotFoundError: No module named 'paramiko'` | Install SSH library with `pip3 install paramiko`. |
 **Key health indicators**
 
 | Indicator | Healthy | Action Required |
@@ -289,18 +197,6 @@ Python automation scripts commonly run on a schedule via cron or systemd timers.
 crontab -l | grep python
 ```
 
-
-```text title="Expected output"
-0 2 * * * /usr/bin/python3 /opt/health-checks/system_monitor.py >> /var/log/health-checks.log 2>&1
-*/15 * * * * /usr/bin/python3 /opt/health-checks/disk_usage.py --threshold 85
-0 */6 * * * /usr/bin/python3 /opt/health-checks/service_status.py --notify admin@company.com
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `no crontab for root` | Run `sudo crontab -e` to create a crontab entry for the current user or specify the user with `sudo crontab -u username -l`. |
-    | `command not found: crontab` | Install cron service with `sudo apt-get install cron` (Debian/Ubuntu) or `sudo yum install cronie` (RHEL/CentOS). |
 **Check system-wide cron for Python jobs**
 
 ```bash
@@ -312,11 +208,6 @@ grep -r "python" /etc/cron.d/ /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekl
 Output depends on the cron files on the host (only lines containing "python" are shown); see https://manpages.debian.org/cron
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /etc/cron.hourly/: No such file or directory` | Create the missing directory with `mkdir -p /etc/cron.hourly/` or remove it from the grep search path if it's not needed. |
-    | `Permission denied` | Run the command with `sudo` to access protected cron directories: `sudo grep -r "python" /etc/cron.d/ /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekly/ 2>/dev/null` |
 **Check cron daemon is running**
 
 ```bash
@@ -325,26 +216,6 @@ systemctl status cron
 systemctl status crond
 ```
 
-
-```text title="Expected output"
-● crond.service - Command Scheduler
-     Loaded: loaded (/usr/lib/systemd/system/crond.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 3 days ago
-   Main PID: 1247 (crond)
-      Tasks: 1 (limit: 2048)
-     Memory: 2.1M
-        CPU: 15ms
-     CGroup: /system.slice/crond.service
-             └─1247 /usr/sbin/crond -n
-
-Jan 15 09:23:47 prod-scheduler-01 systemd[1]: Started Command Scheduler.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unit cron.service could not be found.` | Use `systemctl status crond` on RHEL/CentOS systems instead of `cron`. |
-    | `System has not been booted with systemd as init system (PID 1). Can't operate.` | Use `service crond status` or `ps aux | grep crond` on systems without systemd. |
 **Review recent cron execution log**
 
 ```bash
@@ -358,11 +229,6 @@ grep CRON /var/log/cron | tail -50
 Output depends on the host; see https://manpages.debian.org/cron
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/syslog: No such file or directory` | Use the RHEL/CentOS path `/var/log/cron` instead, or check your distro's actual syslog location with `ls /var/log/`. |
-    | `Permission denied` | Run the command with `sudo` since cron logs typically require root privileges to read. |
 **Check systemd timer units (alternative to cron)**
 
 ```bash
@@ -374,11 +240,6 @@ systemctl list-timers --all | grep python
 Output depends on the host (grep removes the header and the "N timers listed." footer); see https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Failed to get properties: Unit python-health-check.timer not found.` | Verify the timer unit exists with `systemctl list-unit-files | grep python` and enable it if needed with `systemctl enable python-health-check.timer`. |
-    | `Failed to list timers: Access denied` | Run the command with `sudo` or ensure your user is in the `systemd-journal` group. |
 **Verify script output log (if scripts redirect output)**
 
 ```bash
@@ -386,27 +247,6 @@ Output depends on the host (grep removes the header and the "N timers listed." f
 tail -20 /var/log/automation/<script-name>.log
 ```
 
-
-```text title="Expected output"
-2024-01-15 14:32:18 [INFO] Health check started for database-sync
-2024-01-15 14:32:22 [INFO] Connected to primary database (host: db-primary-01.internal)
-2024-01-15 14:32:25 [INFO] Verified 1,247 records synced successfully
-2024-01-15 14:32:26 [INFO] Replication lag: 0.3ms
-2024-01-15 14:32:27 [INFO] Health check completed successfully
-2024-01-15 14:32:27 [INFO] Exit status: 0
-2024-01-15 15:02:18 [INFO] Health check started for database-sync
-2024-01-15 15:02:23 [INFO] Connected to primary database (host: db-primary-01.internal)
-2024-01-15 15:02:26 [INFO] Verified 1,248 records synced successfully
-2024-01-15 15:02:27 [INFO] Replication lag: 0.2ms
-2024-01-15 15:02:28 [INFO] Health check completed successfully
-2024-01-15 15:02:28 [INFO] Exit status: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `tail: cannot open '/var/log/automation/<script-name>.log' for reading: No such file or directory` | Replace `<script-name>` with the actual script name and verify the log directory exists. |
-    | `tail: cannot open '/var/log/automation/database-sync.log' for reading: Permission denied` | Run the command with `sudo` or ensure your user has read permissions on the log file. |
 **Key health indicators**
 
 | Indicator | Healthy | Action Required |

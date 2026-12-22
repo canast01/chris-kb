@@ -78,32 +78,6 @@ esxcli system account list
 (Get-VMHost "esxi-01.example.local").ExtensionData.Config.LocalAccountManager.QueryUserList()
 ```
 
-
-```text title="Expected output"
-UserID  UserName                 Description
-------  --------                 -----------
-    0   root                     Administrator
-  100   ntp                      NTP Daemon Account
-  101   vpxuser                  vCenter Server Account
-  102   dcui                     DCUI User
-  103   vsan                     vSAN Daemon Account
-  104   vsanmgmt                 vSAN Management Account
-
-Id     Name                     Description
---     ----                     -----------
-0      root                     Administrator
-100    ntp                      NTP Daemon Account
-101    vpxuser                  vCenter Server Account
-102    dcui                     DCUI User
-103    vsan                     vSAN Daemon Account
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect to localhost:443 failed: Connection refused` | Ensure SSH is enabled on the ESXi host and the firewall rule for SSH is active in the ESXi security profile. |
-    | `The term 'Get-VMHost' is not recognized` | Install VMware PowerCLI module using `Install-Module -Name VMware.PowerCLI -Force` and import it with `Import-Module VMware.PowerCLI`. |
-    | `Permission denied` | Verify you are logged in as root or a user with administrative privileges; use `whoami` to confirm your current user. |
 ### Add a Local Account
 
 ```bash
@@ -116,18 +90,11 @@ esxcli system account add \
 esxcli system permission set -i "breakglass" -r Admin
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: The account already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Password does not meet complexity requirements` | Use a password with at least 8 characters including uppercase, lowercase, numbers, and special characters. |
-    | `Error: Unknown role name Admin` | Replace `Admin` with the correct role identifier `admin` (lowercase). |
+
 ### Check Local Accounts
 
 
@@ -237,17 +204,6 @@ esxcli system settings advanced set -o /UserVars/ESXiShellTimeOut -i 600
 esxcli system settings advanced set -o /UserVars/ESXiShellInteractiveTimeOut -i 300
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or setting '/UserVars/ESXiShellTimeOut'` | Verify the parameter name is correct; use `esxcli system settings advanced list | grep -i timeout` to confirm available timeout settings. |
-    | `Error: Permission denied` | Run the commands as root or with appropriate ESXi administrative privileges; non-root users cannot modify system settings. |
 ### Restrict SSH Access by IP
 
 Use the ESXi built-in firewall to limit SSH access to specific source IPs:
@@ -260,19 +216,11 @@ esxcli network firewall ruleset allowedip add --ruleset-id sshServer --ip-addres
 esxcli network firewall ruleset allowedip list --ruleset-id sshServer
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-Ruleset: sshServer
-   Allowed IP Addresses: 10.0.1.0/24
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Unknown option or flag` | The documented flag is `--ruleset-id` (short form `-r`), e.g. `esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false`. |
-    | `Error: The IP address 10.0.1.0/24 is invalid` | Verify the CIDR notation is correct and the network address matches the subnet (e.g., use `10.0.1.0/24` not `10.0.1.5/24`). |
+
 ---
 
 ## Firewall Ruleset Management
@@ -297,11 +245,6 @@ Output varies by host (one row per ruleset / rule / allowed IP). See the ESXCLI 
 https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or malformed command` | Verify the exact ruleset name with `esxcli network firewall ruleset list` and use the correct spelling (case-sensitive). |
-    | `Error: Unable to connect to the host` | Ensure you are connected to the ESXi host via SSH or have proper credentials configured in your vSphere client. |
 ### Minimum Required Rulesets (Production)
 
 | Ruleset | Port | Required For |
@@ -320,16 +263,11 @@ All other rulesets (FTP, telnet, etc.) should be disabled:
 esxcli network firewall ruleset set --enabled false --ruleset-id ftpClient
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Unknown option or flag '--ruleset-id'.` | The documented flag is `--ruleset-id` (short form `-r`); check spelling and placement after the subcommand. |
-    | `Error: Ruleset 'ftpClient' not found.` | Verify the exact ruleset name with `esxcli network firewall ruleset list` before disabling, as ruleset IDs are case-sensitive. |
+
 ### Host Profile Enforcement
 
 Firewall ruleset configuration is captured in Host Profiles. Changes on individual hosts that drift from the profile are flagged as non-compliant. Use **Check Compliance** after any firewall change to confirm the host profile still matches.
@@ -358,23 +296,6 @@ grep -i "exec\|cmd" /var/log/shell.log | tail -20
 grep -i "dcui\|login" /var/log/vobd.log | tail -20
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:23:47Z sshd[2847]: Accepted publickey for root from 192.168.1.105 port 54321 ssh2: RSA SHA256:aBcD1234efGH5678ijKL9012mnOP3456qrST7890uv
-2024-01-15T09:15:22Z sshd[2801]: Failed password for invalid user admin from 10.50.12.44 port 49876 ssh2
-2024-01-15T09:12:11Z sshd[2756]: Invalid user testuser from 172.16.0.88 port 38291
-2024-01-15T09:08:45Z sshd[2698]: Accepted publickey for vmware from 192.168.1.110 port 52134 ssh2: ECDSA SHA256:xYz9876aBcD5432efGH1234ijKL5678mnOP9012qr
-2024-01-15T08:54:33Z sshd[2512]: Failed password for root from 203.0.113.5 port 41203 ssh2
-2024-01-15T08:42:19Z sshd[2401]: Accepted publickey for root from 192.168.1.105 port 51847 ssh2: RSA SHA256:pQrS1234tUvW5678xyZA9012bcDE3456fgHI7890jk
-2024-01-15T08:31:05Z sshd[2287]: Invalid user oracle from 198.51.100.22 port 37654
-2024-01-15T08:19:47Z sshd[2156]: Failed password for root from 192.168.1.200 port 45123 ssh2
-2024-01-15T08:07:22Z sshd[2045]: Accepted publickey for root from 192.168.1.105 port 50912 ssh2: RSA SHA256:lMnO5678pQrS9012tUvW3456xyZA7890bcDE1234fg
-2024-01-15T07:55:11Z sshd[1934]: Failed password for root from 10.20.30.40 port 33456 ssh2
-2024-01-15T07:43:08Z sshd[1823]: Accepted publickey for root from 192.168.1.105 port 49765 ssh2: RSA SHA256:iJkL1234mNoP5678qRsT9012uvWX3456yzAB7890cd
-2024-01-15T07:31:44Z sshd[1712]: Invalid user guest from 203.0.113.15 port 42891
-2024-01-15T07:19:33Z sshd[1601]: Failed password for root from 192.168.1.50 port 38765 ssh2
-2024-01-15T07:08:19Z sshd[1490]: Accepted publickey for root from 192.168.1.105 port 48901 ssh2: RSA SHA256:eFgH5678ijKL9012mnOP3456qRsT7890uvWX
-```
 ### Syslog Forwarding
 
 All access events must be forwarded to a central SIEM. Logs stored only in ESXi ramdisk are lost on reboot.
@@ -388,19 +309,6 @@ esxcli system syslog reload
 esxcli system syslog config get | grep loghost
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-loghost = tcp://syslog.example.local:514
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect to syslog.example.local failed` | Verify the syslog server hostname/IP is reachable and listening on port 514 with `ping syslog.example.local` and `nc -zv syslog.example.local 514`. |
-    | `Unknown option loghost` | Ensure you're running this command on ESXi 6.0 or later; older versions use different syslog configuration syntax. |
-    | `Permission denied` | Run the command as root or with appropriate ESXi administrative privileges via SSH or vSphere Client. |
 Configure via Host Profile to enforce consistently across all cluster hosts.
 
 ## See also

@@ -65,12 +65,6 @@ echo "=== Done ==="
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command: line 1: esxcli: command not found` | Run this script directly on an ESXi host via SSH or vSphere CLI, not from a remote management station. |
-    | `VSAN health cluster get: Unknown command or namespace` | Verify vSAN is licensed and enabled on the cluster; run `esxcli vsan cluster get` first to confirm vSAN is active. |
-    | `vmkping: Unknown host <host2-vsan-ip>` | Replace `<host2-vsan-ip>` and `<host3-vsan-ip>` with actual vSAN VMkernel IP addresses (e.g., 192.168.10.52). |
 **What to look for:**
 
 | Section | Green | Investigate |
@@ -106,39 +100,6 @@ grep -i "lsom\|diskgroup" /var/log/vmkernel.log | grep -i "err\|fail" | tail -20
 esxcli vsan debug disk list | grep -i "congestion\|Disk Group"
 ```
 
-
-```text title="Expected output"
-Is SSD: true
-Disk Group UUID: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-Display Name: naa.5001405a1b2c3d4e
-Tier: Cache
-Health: Healthy
-Is SSD: false
-Disk Group UUID: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-Display Name: naa.6006048b1a2b3c4d
-Tier: Capacity
-Health: Healthy
-
-SMART Information for Device naa.5001405a1b2c3d4e:
-   Reallocated Sectors: 0
-   Pending Sectors: 0
-   Uncorrectable Errors: 0
-   Power On Hours: 12847
-   Temperature: 38C
-
-2024-01-15T09:23:14.567Z cpu2:2048)LSOM: [lsom-diskgroup-uuid:564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d] Disk naa.6006048b1a2b3c4d recovered from transient error
-2024-01-15T10:45:22.891Z cpu5:4096)LSOM: Diskgroup health check passed
-
-Disk Group: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-   Congestion: 0
-   Disk Group Status: Healthy
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace vsan storage list` | Verify vSAN is licensed and enabled on the cluster, then run `esxcli vsan cluster get` to confirm vSAN status. |
-    | `SMART Information for Device naa.xxxxxxxxxxxxxxxx: Device not found` | Replace the placeholder naa ID with an actual device from the first command's output (e.g., `naa.5001405a1b2c3d4e`). |
 **Disk states to know:**
 
 | State | Meaning | Action |
@@ -176,12 +137,6 @@ esxcli vsan debug resync list
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unknown command or namespace vsan debug object` | Ensure VSAN is enabled on the cluster and you are running this command on a VSAN-enabled ESXi host with proper permissions. |
-    | `Object UUID not found: <object-uuid>` | Verify the UUID is correct and copied completely without whitespace; use the grep output directly or wrap the UUID in quotes. |
-    | `Permission denied` | Run the command with root privileges or ensure your account has the Administrator role in vCenter for the VSAN cluster. |
 **Object states:**
 
 | State | Meaning | Action |
@@ -254,33 +209,6 @@ vmkping -I vmk2 -d -s 8972 <host2-vsan-ip>
 vmkping -I vmk2 -d -s 8972 <host3-vsan-ip>
 ```
 
-
-```text title="Expected output"
-PING 192.168.100.52 (192.168.100.52): 8972 data bytes
-8980 bytes from 192.168.100.52: icmp_seq=0 ttl=64 time=1.234 ms
-8980 bytes from 192.168.100.52: icmp_seq=1 ttl=64 time=1.156 ms
-8980 bytes from 192.168.100.52: icmp_seq=2 ttl=64 time=1.289 ms
-8980 bytes from 192.168.100.52: icmp_seq=3 ttl=64 time=1.198 ms
---- 192.168.100.52 statistics ---
-4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.156/1.219/1.289 ms
-
-PING 192.168.100.53 (192.168.100.53): 8972 data bytes
-8980 bytes from 192.168.100.53: icmp_seq=0 ttl=64 time=2.412 ms
-8980 bytes from 192.168.100.53: icmp_seq=1 ttl=64 time=2.367 ms
-8980 bytes from 192.168.100.53: icmp_seq=2 ttl=64 time=2.445 ms
-8980 bytes from 192.168.100.53: icmp_seq=3 ttl=64 time=2.389 ms
---- 192.168.100.53 statistics ---
-4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.367/2.403/2.445 ms
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `PING <host2-vsan-ip> (<host2-vsan-ip>): sendto: No route to host` | Verify vmk2 is configured on the vSAN network and the target IP is reachable; check routing table with `esxcli network ip route ipv4 list`. |
-    | `PING <host2-vsan-ip> (<host2-vsan-ip>): 0 packets transmitted, 0 packets received, 100% packet loss` | Confirm vmk2 interface is up with `esxcli network ip interface list` and verify vSAN network VLAN is correctly tagged on the switch port. |
-    | `vmkping: Unknown interface vmk2` | Create or enable vmk2 on the vSAN network using vSphere Client or `esxcli network ip interface add -i vmk2 -p <vsan-portgroup>`. |
 ---
 
 ## Stretched Cluster Checks

@@ -23,12 +23,6 @@ Output varies; see https://developer.hashicorp.com/terraform/install
 terraform version then prints "Terraform v<version>" and "on linux_amd64" (https://developer.hashicorp.com/terraform/cli/commands/version); the current release is 1.17.2.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `E: Could not resolve 'apt.releases.hashicorp.com'` | Verify internet connectivity and DNS resolution with `nslookup apt.releases.hashicorp.com`. |
-    | `gpg: can't connect to the GPG agent: IPC connect call failed` | Run `gpg-connect-agent reloadagent /bye` or restart the gpg-agent service. |
-    | `E: Unable to locate package terraform` | Ensure the HashiCorp repository was added correctly by running `grep hashicorp /etc/apt/sources.list.d/*.list` and verify the GPG key import succeeded. |
 ```bash
 # Check current version
 terraform version
@@ -48,11 +42,6 @@ Output varies; see https://developer.hashicorp.com/terraform/install and https:/
 terraform version shows an "out of date" notice pointing to https://developer.hashicorp.com/terraform/install when a newer release exists.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Failed to query available provider packages` | Ensure your network connectivity is stable and check that your Terraform registry credentials are valid if using a private registry. |
-    | `Error: Incompatible provider version` | Run `terraform init -upgrade` to fetch compatible provider versions matching your configuration. |
 ```bash
 # Upgrade all providers to latest allowed by version constraints
 terraform init -upgrade

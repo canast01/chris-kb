@@ -124,8 +124,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `tar: <NetBackup_server_package>.tar.gz: No such file or directory` | Verify the tarball exists in the current directory with `ls -la` and check the exact filename matches. |
-    | `./install: Permission denied` | Run `chmod +x install` to make the installer executable before running it. |
-    At the interactive prompts:
+
+At the interactive prompts:
 
 - Select **1** → NetBackup Primary Server
 - Confirm the FQDN when prompted for the master server name
@@ -163,8 +163,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpps: command not found` | Add `/usr/openv/netbackup/bin` to PATH or use the full path `/usr/openv/netbackup/bin/bpps -a`. |
     | `No matching processes found` | Verify NetBackup is installed in `/usr/openv/netbackup` and start the NetBackup services. |
+
 ### Step 5 — Access the Web UI
 
 Browse to `https://<primary-server-fqdn>/webui` and log in as the local admin
@@ -195,7 +195,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
         | `Validating connection to nbmaster.corp.example.com... FAILED` | Verify the Primary Server FQDN is correct, reachable on the network, and that PBX port 1556 is open between the two hosts. |
-    On Windows, choose **NetBackup Media Server** in the setup wizard and enter
+
+On Windows, choose **NetBackup Media Server** in the setup wizard and enter
 the Primary Server hostname.
 
 ### Step 2 — Authorize the Media Server on the Primary
@@ -225,7 +226,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `nbemmcmd: host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-    | `nbemmcmd: cannot connect to master server` | Verify the Primary Server is running NetBackup services with `bpps -a` and confirm network connectivity to the master server hostname. |
+
 ### Step 3 — Verify Connectivity
 
 ```bash
@@ -241,9 +242,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bptestbpcd: Cannot connect to host <media-server-fqdn>` | Verify the Media Server hostname/FQDN is correct and the host is reachable via `ping` or `nslookup`. |
     | `bptestbpcd: bpcd is not running on host <media-server-fqdn>` | Start the NetBackup services on the Media Server and confirm them with `bpps -x`. |
     | Non-zero exit status | Check firewall rules allow PBX port 1556 (and vnetd 13724 if Resilient Network is used) between Primary and Media Server, and verify NetBackup is properly installed on the Media Server. |
+
 ---
 
 ## Configure Storage Units
@@ -298,9 +299,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nbdevconfig: command not found` | Ensure the NetBackup bin directory is in your PATH or use the full path `/usr/openv/netbackup/bin/admincmd/nbdevconfig`. |
     | `Error: Storage server already exists` | Verify the media server FQDN is correct and not already registered; use `nbdevquery -liststs -U` to check existing storage servers. |
     | `Error: Cannot connect to media server <media-server-fqdn>` | Confirm the media server hostname resolves correctly and NetBackup services are running on it with `nslookup <media-server-fqdn>` and `bpps -x` on the media server. |
+
 Or via web UI: **Storage** → **Storage Servers** → **+ Add** →
 select **Media Server Deduplication Pool**.
 
@@ -327,8 +328,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Storage server media-server-prod-01.corp.local is not reachable` | Verify the media server hostname is correct and the NetBackup daemons are running with `bpps -a` on the media server. |
         | `Error: Disk pool MSDP-Pool-01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+
 The `/mnt/msdp` path should be a dedicated high-throughput volume. Do not share
 this volume with other data.
 
@@ -387,12 +388,6 @@ If the Primary Server cannot reach the client directly:
 Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Validating server connectivity... FAILED` | Verify the Primary Server FQDN is correct and reachable from the client (test with `ping` or `nslookup`). |
-    | `Permission denied` | Run the installer with `sudo ./install` or as the root user. |
-    | `./install: No such file or directory` | Ensure you are in the correct directory where the NetBackup package was extracted and the install script exists. |
 After install, verify the client is visible under **Hosts** in the web UI.
 
 ---
@@ -491,12 +486,7 @@ the catalog backup policy exists and ran successfully:
 Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bpbackupdb: command not found` | Verify NetBackup is installed and /usr/openv/netbackup/bin/admincmd is in your PATH, or use the full path with correct permissions. |
-    | `Permission denied` | Run the command as root or a user with sudo privileges, as database backup operations require elevated permissions. |
-    A failed catalog backup is a critical risk; the catalog is required for all restores.
+A failed catalog backup is a critical risk; the catalog is required for all restores.
 
 ### Step 5 — Document the Deployment
 

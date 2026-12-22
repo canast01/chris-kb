@@ -44,23 +44,6 @@ scp /var/backup/dcnm/dcnm-config-$(date +%Y%m%d).tar.gz \
     bkp@backup-server.corp.example.com:/backups/dcnm/config/
 ```
 
-```text title="Expected output"
-tar: removing leading `/' from member names
-/usr/local/cisco/dcm/dcnm/conf/
-/etc/ssl/dcnm/
-/var/dcnm/
-dcnm-config-20240115.tar.gz
-
-bkp@backup-server.corp.example.com's password: 
-dcnm-config-20240115.tar.gz                    100%  245MB   18.2MB/s   00:13
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `tar: /usr/local/cisco/dcm/dcnm/conf/: Cannot open: No such file or directory` | Verify the DCNM installation path matches your environment with `ls -d /usr/local/cisco/dcm/dcnm/conf/` before running the backup. |
-    | `scp: /backups/dcnm/config/: No such file or directory` | Create the destination directory on the backup server with `ssh bkp@backup-server.corp.example.com mkdir -p /backups/dcnm/config/` first. |
-    | `Permission denied (publickey,password).` | Ensure SSH key-based authentication is configured for the `bkp` user or provide the correct password when prompted. |
 **Zoning:** save this from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:
 
 ```text

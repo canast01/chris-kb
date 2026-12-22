@@ -33,33 +33,11 @@ chmod +x /usr/local/bin/github-repo-mirror.sh
 echo "0 2 * * * /usr/local/bin/github-repo-mirror.sh" | crontab -
 ```
 
-
-```text title="Expected output"
-Enumerating objects: 1247, done.
-Counting objects: 100% (1247/1247), done.
-Delta compression using up to 8 threads: 100%
-Compressing objects: 100% (892/892), done.
-Writing objects: 100% (1247/1247), 156.3 MiB | 8.2 MiB/s, done.
-Total 1247 (delta 445), reused 1247 (delta 445), pack-reused 0
-Cloning into bare repository '/backups/github/infra.git'...
-remote: Enumerating objects: 3892, done.
-remote: Counting objects: 100% (3892/3892), done.
-remote: Compressing objects: 100% (2156/2156), done.
-Receiving objects: 100% (3892/3892), 287.4 MiB | 12.1 MiB/s, done.
-Resolving deltas: 100% (1456/1456), done.
-Fetching all remotes for /backups/github/app.git
-From github.com:org/app
- * [new branch]      develop    -> origin/develop
- * [new branch]      main       -> origin/main
-crontab: installing new crontab
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.` | Verify SSH key is loaded with `ssh-add -l` and has access to both GitHub and backup-gitlab.example.com. |
     | `fatal: destination path '/backups/github/infra.git' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `crontab: no changes made to crontab` | Append to the existing crontab using `(crontab -l; echo "0 2 * * * /usr/local/bin/github-repo-mirror.sh") | crontab -` instead of piping directly. |
+
 ```bash
 # Recreate secrets from source systems
 # SSH deploy keys — from control node
@@ -81,12 +59,6 @@ gh secret set SLACK_BOT_TOKEN --body "$SLACK_BOT_TOKEN"
 See https://cli.github.com/manual/gh_secret_set
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: authentication required` | Run `gh auth login` and authenticate with a GitHub token that has `admin:repo_hook` permissions. |
-    | `Error: Could not authenticate with Vault` | Ensure `VAULT_ADDR` and `VAULT_TOKEN` environment variables are set and the Vault instance is reachable. |
-    | `Error: variable is empty or unset` | Export the environment variable (e.g., `export AWS_ACCESS_KEY_ID=...`) before running the script, or use `--body` with a literal value instead of variable expansion. |
 ```bash
 # Create environment
 gh api --method PUT repos/ORG/REPO/environments/production \
@@ -106,12 +78,6 @@ Each PUT prints the environment object (JSON); gh secret set prints: ✓ Set Act
 See https://docs.github.com/en/rest/deployments/environments and https://cli.github.com/manual/gh_secret_set
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found (repository)` | Verify the organization and repository names are correct and you have access; use `gh repo view ORG/REPO` to confirm. |
-    | `authentication required` | Ensure you are authenticated with `gh auth login` and have `repo` and `admin:org_hook` scopes enabled. |
-    | `invalid value for 'id': not an integer` | Replace the reviewer ID with a valid GitHub user ID (e.g., `12345` instead of a username); use `gh api users/USERNAME --jq .id` to look it up. |
 ```bash
 # Get registration token
 REG_TOKEN=$(gh api --method POST repos/ORG/REPO/actions/runners/registration-token | jq -r .token)
@@ -138,8 +104,8 @@ Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/sel
     | Error | Fix |
     |---|---|
     | `HTTP 404: Not Found` | Verify the organization and repository names; creating a registration token requires admin access to the repository (https://docs.github.com/en/rest/actions/self-hosted-runners). |
-    | `sudo: ./svc.sh: command not found` | Ensure you are in the `/home/github-runner/actions-runner` directory before running the service commands, or use the full path `sudo /home/github-runner/actions-runner/svc.sh`. |
     | `Error: Runner already exists with name 'prod-runner-01'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+
 ```bash
 # Export org-level secrets (names only)
 gh secret list --org ORG > org-secret-names.txt

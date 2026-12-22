@@ -82,50 +82,6 @@ watch -n5 "ceph -s | grep -E 'health|pgs|recover'"
 ceph log last 20 | grep -iE "error|warn|failed"
 ```
 
-
-```text title="Expected output"
-cluster:
-    id:     a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
-    health: HEALTH_OK
-    
-mon: 3 mons at {mon01=10.0.1.10:6789/0,mon02=10.0.1.11:6789/0,mon03=10.0.1.12:6789/0}
-        election epoch 156, quorum 0,1,2 [mon01,mon02,mon03], out of quorum: none
-    mgr: mgr01(active, since 8d), standbys: mgr02, mgr03
-    mds: cephfs:1 {0=mds01=up:active} 2 up:standby
-    osd: 12 osds: 12 up (since 3d), 12 in (since 3d); flags sortbitwise,require_jewel_osds,require_kraken_osds
-
-  pools:   4 pools, 256 pgs
-  objects: 2.34M objects, 4.56 TiB
-  usage:   6.78 TiB used, 18.22 TiB / 25 TiB avail
-  pgs:     256 active+clean
-
- +++ HEALTH DETAIL +++
-HEALTH_OK
-
- +++ OSD STAT +++
-12 osds: 12 up, 12 in
-
- +++ PG STAT +++
-256 pgs: 256 active+clean; 0 B data, 6.78 TiB used, 18.22 TiB / 25 TiB avail
-
- +++ MON STAT +++
-e3: 3 mons at {mon01=10.0.1.10:6789/0,mon02=10.0.1.11:6789/0,mon03=10.0.1.12:6789/0}, election epoch 156, quorum 0,1,2 [mon01,mon02,mon03], out of quorum: none
-
- +++ CAPACITY (ceph df) +++
-CLASS     SIZE       AVAIL      USED       RAW USED   %RAW USED
-all       25 TiB     18.22 TiB  6.78 TiB   6.78 TiB       27.12
-ssd       25 TiB     18.22 TiB  6.78 TiB   6.78 TiB       27.12
-
---- Per-Pool Usage ---
-POOL                 ID     USED      %USED     MAX AVAIL     OBJECTS
-rbd-pool             1      2.34 TiB   9.36     18.22 TiB     1.2M
-cephfs_data          2      1.89 TiB   7.56     18.22 TiB     890K
-cephfs_metadata      3      45 GiB    0.18     18.22 TiB     234K
-rgw.buckets.data     4      2.10 TiB   8.40     18.22 TiB     567K
-
---- Top 10 OSDs by Usage ---
-ID  CLASS
-```
 ## HEALTH_WARN Triage
 
 | Warning Code | Cause | Remediation |
@@ -170,9 +126,8 @@ Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-chec
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error ENOENT: osd.<id> does not exist` | Verify the OSD ID exists with `ceph osd tree` before running daemon commands. |
-    | `Error: unable to get device health metrics: (22) Invalid argument` | Ensure smartmontools is installed on the OSD host and the device ID matches output from `ceph device ls`. |
     | `Error EBUSY: osd.<id> is still in use` | **Don't force it.** Find out why Ceph still needs the OSD. See [Procedures](../procedures/). |
+
 ## Recovery Monitoring
 
 ```bash
@@ -199,12 +154,6 @@ watch -n10 "ceph -s | grep -E 'misplaced|degraded|recovering'"
 Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: pg dump_stuck: unknown command` | Verify Ceph version supports `pg dump_stuck` (added in Luminous); use `ceph pg stat` as fallback on older versions. |
-    | `Error: HEALTH_ERR: 1 pg stuck degraded; recovery blocked` | Check for full OSDs with `ceph df` and delete non-essential data, or add capacity before recovery can proceed. |
-    | `Error: osd.X: injectargs: unknown option 'osd-max-backfills'` | Confirm the OSD daemon version matches your Ceph cluster version, as option names vary between releases. |
 ## Capacity Thresholds
 
 | Threshold | Default % | Flag Name | Effect |
@@ -230,11 +179,6 @@ ceph osd df | sort -k7 -rn | head -20
 Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EACCES: insufficient capabilities to set osd options` | Run the command with appropriate admin privileges or ensure your keyring has `osd` capability. |
-    | `Error: invalid value '0.80': must be between 0.0 and 1.0` | Use decimal ratios between 0 and 1 (e.g., 0.80 for 80%), not percentages. |
 ## Manual Spot Checks
 
 ```bash
@@ -257,29 +201,6 @@ ceph -s | grep -E "degraded|recovering|backfilling"
 ceph pg dump_stuck degraded   # show degraded PG details
 ```
 
-
-```text title="Expected output"
-client: 512 MiB/s rd, 256 MiB/s wr, 1.2k op/s
-HEALTH_WARN Slow OSD requests 12
-  OSD_SLOW_PING_TIME_FRONT Host osd.3 is slow to respond on front network
-  OSD_SLOW_PING_TIME_BACK Host osd.7 is slow to respond on back network
-osd.0: SYNCHRONIZED, age 47s, last updated 2024-01-15T09:23:15.847392+00:00
-osd.1: SYNCHRONIZED, age 48s, last updated 2024-01-15T09:23:14.921847+00:00
-osd.2: SYNCHRONIZED, age 46s, last updated 2024-01-15T09:23:16.102561+00:00
-12
-instructing osd.5 to scrub
-instructing osd.5 to deep-scrub
-degraded+peering, 24 pg degraded, 18 pg recovering
-PG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNDERSIZE PEERING STATE
-1.a4        512         0           8         0         0 [3,7,2]p8 degraded+peering
-1.b2        768         2          16         4         0 [5,1,4]p5 degraded+peering
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: error calling ceph_mon_command` | Ensure the Ceph cluster is running and the admin keyring is properly configured in `/etc/ceph/ceph.client.admin.keyring`. |
-    | `HEALTH_ERR: [WRN] SLOW_OSD_REQUESTS` | Investigate slow OSDs with `ceph osd perf` and check network latency, disk I/O, or CPU contention on affected nodes. |
 ---
 
 ## See also

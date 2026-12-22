@@ -91,19 +91,6 @@ openssl x509 -in server.crt -noout -enddate \
     | cut -d= -f2 | date -f - +%s
 ```
 
-
-```text title="Expected output"
-notBefore=Jan 15 09:22:14 2023 GMT
-notAfter=Jan 15 09:22:14 2025 GMT
-notAfter=Jan 15 09:22:14 2025 GMT
-1739558534
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load certificate` | Verify the certificate file path is correct and the file exists with `ls -la server.crt`. |
-    | `date: invalid date 'Jan 15 09:22:14 2025 GMT'` | Use `date -j -f "%b %d %H:%M:%S %Y %Z" "Jan 15 09:22:14 2025 GMT" +%s` on macOS, or ensure GNU date is installed on Linux. |
 ### Alert Thresholds
 
 | Threshold | Action |

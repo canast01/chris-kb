@@ -102,24 +102,12 @@ curl -s --cacert "$CA" -u "admin:$HCX_PASS" \
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
 ```
 
-
-```text title="Expected output"
-=== HCX Service Mesh Status ===
-  [OK]  Site-A-to-AWS-Link: UP
-  [OK]  AWS-to-Site-B-Link: UP
-  [FAIL]  DR-Failover-Link: DOWN
-  [OK]  Replication-Channel-01: UP
-
-=== HCX Version ===
-  Version: 4.8.2.1234567
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `bash: HCX_MANAGER_IP: parameter null or not set` | Export the environment variables before running the script: `export HCX_MANAGER_IP=<ip> HCX_PASSWORD=<password>`. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify HCX API is responding by testing `curl -s --cacert "$CA" -u "admin:$HCX_PASS" "https://$HCX_IP/hybridity/api/about"` directly; the endpoint may be unavailable or authentication may have failed. |
+
 ## host-remove.sh
 
 !!! danger "Host removal script removed"
@@ -216,51 +204,8 @@ print_section "Report Complete"
 echo "  Generated: $(date)"
 ```
 
+Vendor reference for this output: [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
 
-```text title="Expected output"
-=== EVS Capacity Report — 2024-01-15 ===
-  Environment: evs-prod-us-east-1
-  vCenter: vcenter.corp.internal
-
-================================================================
-  AWS Host Inventory
-================================================================
-
-(host inventory output varies: one row per host with a bare-metal instanceType such as
- i4i.metal and hostState CREATED; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
-
-================================================================
-  vSAN Storage Capacity
-================================================================
-
-  Datastore : vsanDatastore
-  Capacity  : 2048.5 GB
-  Used      : 1638.4 GB (80.0%)
-  Free      : 410.1 GB
-  Headroom  : 409.6 GB at 80% threshold
-  Status    : WARN
-
-================================================================
-  VM Count and Resource Usage per Host
-================================================================
-
-  evs-host-01.aws.local  VMs=12  CPU=64.3%  MEM=78.2%
-  evs-host-02.aws.local  VMs=11  CPU=58.9%  MEM=71.5%
-  evs-host-03.aws.local  VMs=13  CPU=72.1%  MEM=82.6%
-
-================================================================
-  Report Complete
-================================================================
-
-  Generated: Mon Jan 15 14:32:47 UTC 2024
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to locate credentials. You can configure credentials by running "aws configure".` | Ensure AWS credentials are configured via `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
-    | `Connect-VIServer : Cannot find an overload for "Connect-VIServer" and the argument count: "6".` | Verify PowerShell Core (pwsh) is installed; if using Windows PowerShell, replace `pwsh` with `powershell` in the script. |
-    | `The term 'pwsh' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Install PowerShell Core with `apt-get install -y powershell` (Linux) or download from Microsoft's GitHub releases. |
 ---
 
 ## See also

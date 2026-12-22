@@ -59,11 +59,6 @@ az rest --method get \
 Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.Compute/virtualMachines/myVM' under resource group 'myRG' was not found.` | Verify the resource group name and VM name are correct using `az vm list --resource-group myRG`. |
-    | `AuthorizationFailed: The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.ResourceHealth/availabilityStatuses/read' over scope '/subscriptions/xxx/resourceGroups/myRG'.` | Ensure your user account has at least Reader role on the subscription or resource group using `az role assignment list --assignee user@example.com`. |
 ## Creating Service Health Alerts
 
 Service Health alerts notify your team when an incident, planned maintenance, or advisory affects services in regions you select.
@@ -92,50 +87,6 @@ az monitor activity-log alert create \
   --action-group /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag",
-  "location": "global",
-  "name": "service-health-ag",
-  "resourceGroup": "myRG",
-  "shortName": "SvcHlth",
-  "type": "Microsoft.Insights/actionGroups"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/activityLogAlerts/svc-health-incident-alert",
-  "name": "svc-health-incident-alert",
-  "resourceGroup": "myRG",
-  "type": "Microsoft.Insights/activityLogAlerts",
-  "enabled": true,
-  "condition": {
-    "allOf": [
-      {
-        "field": "category",
-        "equals": "ServiceHealth"
-      },
-      {
-        "field": "properties.incidentType",
-        "equals": "Incident"
-      }
-    ]
-  }
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/activityLogAlerts/svc-health-maintenance-alert",
-  "name": "svc-health-maintenance-alert",
-  "resourceGroup": "myRG",
-  "type": "Microsoft.Insights/activityLogAlerts",
-  "enabled": true
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound : The resource group 'myRG' could not be found.` | Verify the resource group exists in your subscription with `az group list` and use the correct name. |
-    | `InvalidResourceId : The provided resource ID for action group is invalid or does not exist.` | Replace `<sub-id>` with your actual subscription ID from `az account show --query id -o tsv`. |
-    | `BadRequest : The condition syntax is invalid.` | Simplify the condition to use only supported fields like `category=ServiceHealth and properties.incidentType=Incident` without nested array filters. |
 ## Resource Health States
 
 | State        | Meaning                                                         |
@@ -159,28 +110,6 @@ az graph query -q "
 " --output table
 ```
 
-
-```text title="Expected output"
-Name                             ResourceGroup    AvailabilityState
----------------------------------  ---------------  -------------------
-vm-prod-01                         myRG             Degraded
-storage-account-backup             myRG             Unknown
-app-service-web-01                 myRG             Unavailable
-
-Name                             ResourceGroup    AvailabilityState
----------------------------------  ---------------  -------------------
-vm-prod-01                         myRG             Degraded
-vm-staging-02                      stagingRG        Unknown
-cosmos-db-primary                  prodRG           Unavailable
-sql-db-failover                    prodRG           Degraded
-keyvault-east                      securityRG       Unknown
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The resource group 'myRG' could not be found.` | Verify the resource group name with `az group list` and correct the `--resource-group` parameter. |
-    | `AuthorizationFailed: The client 'user@example.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.ResourceHealth/availabilityStatuses/read' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/resourcegroups/myRG'.` | Ensure your Azure account has the Reader role or higher on the resource group using `az role assignment create --role Reader --assignee <user-id> --scope /subscriptions/<sub-id>/resourceGroups/myRG`. |
 ## Planned Maintenance Queries
 
 ```bash
@@ -195,12 +124,6 @@ az rest --method get \
 Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: (InvalidFilterExpression) The filter expression is invalid.` | Verify the filter syntax matches Azure Monitor's OData format; use single quotes around the entire filter string and check property names against the activity log schema. |
-    | `jq: error (at <stdin>:1): Cannot index array with string "eventTimestamp"` | The query returned an empty array; extend the `--start-time` window (e.g., `-v-90d` instead of `-v-30d`) or remove the `incidentType` filter to broaden results. |
-    | `ERROR: (AuthorizationFailed) The client does not have authorization to perform action 'microsoft.insights/eventtypes/values/read'.` | Ensure your Azure account has the "Monitoring Reader" or "Reader" role assigned at the subscription scope. |
 ## Root Cause Analysis (RCA) Reports
 
 After a service incident is resolved, Microsoft publishes a Post-Incident Review (PIR) / RCA document. Access it via the Service Health blade in the Azure portal under the specific incident, or subscribe to email notifications that include the PIR link when published.
@@ -216,9 +139,3 @@ az rest --method get \
 ```text title="Expected output"
 Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jq: error (at <stdin>:0): Cannot index null with string "properties"` | Ensure the activity log returned valid JSON by removing the `jq` filter temporarily to verify the response structure. |
-    | `The provided filter value is invalid` | Use the correct ServiceHealth filter syntax: `"category eq 'ServiceHealth' and level eq 'Error'"` or verify the filter parameter name with `az monitor activity-log list --help`. |

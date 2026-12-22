@@ -74,16 +74,6 @@ osd 'allow rw pool=rbd namespace=tenant1'
 mds 'allow rw path=/exports/tenant1'  # directory-level restriction
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid capability string` | Verify syntax matches `allow|deny <action> [pool=<name>]` and check for typos in pool or namespace names. |
-    | `Error EACCES: permission denied` | Ensure the client key has `mon 'allow r'` capability before attempting OSD or MDS operations; add missing mon capability to the key definition. |
 ## Service Account Patterns
 
 Never use `client.admin` in application configuration files. Create a dedicated keyring per application with the minimum required pool access.

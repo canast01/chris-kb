@@ -45,12 +45,6 @@ bplist -C <client> -t <type> -R /
 Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14663383-172138819
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bprestore: Client 'prod-web-01' not found in policy` | Verify the client name matches exactly in the NetBackup policy configuration using `bppllist -l`. |
-    | `bpimmedia: No images found for client within retention period` | Confirm backups exist for the specified client and check retention policies haven't expired the required image. |
-    | `bprestore: Permission denied writing to /tmp/restore.log` | Ensure the NetBackup daemon user has write permissions to the log directory or specify an alternate writable path. |
 ---
 
 ## Catalog & Media
@@ -85,8 +79,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpstulist: command not found` | Ensure NetBackup bin directory is in PATH: `export PATH=$PATH:/usr/openv/netbackup/bin` |
     | `vmquery: Media ID not found` | Verify the media ID exists and is not expired by listing all media with `vmquery -a -b` first. |
+
 ---
 
 ## Client & Policy Management
@@ -118,9 +112,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpclient: client not found` | Verify the client hostname matches exactly in NetBackup Admin Console and check DNS resolution with `nslookup <hostname>`. |
     | `bptestbpcd` cannot connect | Confirm the client's NetBackup services are running (`bpps -x` on the client) and that the firewall allows PBX 1556 (and vnetd 13724 where Resilient Network is used) from the primary and media servers. |
-    | `nbemmcmd: invalid option or command not found` | Confirm you are running this command on the NetBackup master server and that the NetBackup binaries are in your PATH with `which nbemmcmd`. |
+
 ---
 
 ## Error & Log Analysis
@@ -151,6 +144,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     |---|---|
     | `vxlogview` returns no entries | Check the originator ID in the Logging Reference Guide (for example 116 = nbpem, 117 = nbjm, 118 = nbrb, 111 = nbemm); `-i` only works for services. |
     | `tail: cannot open ... No such file or directory` | Legacy log directories exist only if created (`mklogdir`, or `mkdir /usr/openv/netbackup/logs/bprd`); list the directory to find the current `<user>.<mmddyy>_<nnnnn>.log` file. |
+
 ---
 
 ## Verify

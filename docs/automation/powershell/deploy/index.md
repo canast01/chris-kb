@@ -75,7 +75,6 @@ Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/instal
     | Error | Fix |
     |---|---|
     | `E: Unable to locate package powershell` | The Microsoft repository isn't registered for this release. Install `packages-microsoft-prod.deb` as above; if no file downloads, check [packages.microsoft.com/config](https://packages.microsoft.com/config/) for your distribution and version ([Linux repository](https://learn.microsoft.com/en-us/linux/packages)). Interim Ubuntu releases aren't supported. |
-    | `E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)` | Run the command with `sudo` or ensure your user has passwordless sudo configured. |
 
 **Linux (RHEL 8 / 9 / 10)**
 
@@ -111,7 +110,7 @@ Output varies (pwsh -Version displays the version of this PowerShell executable)
     | Error | Fix |
     |---|---|
     | `pwsh: command not found` | Install PowerShell using the steps above (Linux) or the PKG package on macOS ([Install PowerShell on macOS](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-macos)). |
-    | `pwsh: No such file or directory` | Verify PowerShell is in your PATH by running `which pwsh` and add the installation directory to PATH if needed. |
+
 ---
 
 ## Install Required Modules

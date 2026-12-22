@@ -105,8 +105,8 @@ ssh <dr-rpa-cluster-ip> -l admin   # then run get_system_status and get_groups
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ssh: Could not resolve hostname <dr-rpa-cluster-ip>: Name or service not known` | Replace `<dr-rpa-cluster-ip>` with the actual DR RPA cluster IP address or hostname. |
     | `Permission denied (publickey,password)` | Check the user name and password. Log in with `ssh <address> -l admin` (or your own CLI user), not as `boxmgmt`, which opens the Installation Manager menu. |
+
 ---
 
 ## Verify

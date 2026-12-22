@@ -74,12 +74,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 **Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The Resource 'Microsoft.Storage/storageAccounts/stprodblobs01' under resource group 'rg-storage-prod' was not found.` | Verify the storage account name and resource group exist with `az storage account show --resource-group $RG --name $SA`. |
-    | `(InvalidResourceId) The subnet 'snet-private-endpoints' does not exist in virtual network 'vnet-prod-eastus'.` | Confirm the subnet name and VNET name are correct by running `az network vnet subnet list --resource-group $RG --vnet-name $VNET`. |
-    | `(BadRequest) Private endpoint cannot be created in a subnet that has a Network Security Group with deny rules for the storage service.` | Review and adjust NSG rules on the subnet to allow private endpoint traffic, or temporarily associate a permissive NSG. |
 Sub-resources (group IDs) per storage service:
 
 | Storage Service | Group ID |
@@ -151,6 +145,7 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
     |---|---|
     | `ResourceNotFound: The Resource 'Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net' under resource group 'rg-prod-eastus' was not found.` | **Don't create another zone yet.** Check every subscription and resource group for an existing one, and check what's linked to it. If there isn't one, get the network team's approval and follow Microsoft's guide. |
     | `InvalidResourceReference: The private endpoint 'pe-blob-prod' does not exist in resource group 'rg-prod-eastus'.` | Ensure the private endpoint name and resource group are correct; list existing endpoints with `az network private-endpoint list -g <rg> -o table`. |
+
 ## Verifying Connectivity
 
 ```bash
@@ -174,33 +169,11 @@ az network private-endpoint list \
   --output table
 ```
 
-
-```text title="Expected output"
-[
-  {
-    "fqdn": "stprodblobs01.blob.core.windows.net",
-    "ip": [
-      "10.2.1.45"
-    ]
-  }
-]
-HTTP/1.1 200 OK
-Content-Length: 0
-Content-Type: application/octet-stream
-Date: Wed, 15 Jan 2025 14:32:18 GMT
-Server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
-
-Name                          State              Subnet
-------------------------------  -----------------  -----------------------------------------------
-stprodblobs01-pe              Succeeded          /subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/subnets/pe-subnet
-stprodfiles01-pe              Succeeded          /subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/subnets/pe-subnet
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceNotFound : The Resource 'Microsoft.Network/privateEndpoints/stprodblobs01-pe' under resource group 'prod-rg' was not found.` | Verify the private endpoint name matches exactly and the resource group variable `$RG` is set correctly with `echo $RG`. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address, DNS and any network proxy with the network and security teams. Only trust the right certificate. |
+
 ## Network Isolation Configuration
 
 
@@ -229,12 +202,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 **Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The subnet 'storage-subnet' under virtual network 'prod-vnet' does not have 'Microsoft.Storage' service endpoint enabled.` | Enable the service endpoint on the subnet with `az network vnet subnet update --resource-group $RG --vnet-name $VNET --name $SUBNET --service-endpoints Microsoft.Storage`. |
-    | `The resource group '$RG' could not be found.` | Verify the resource group name is correct and exists in your subscription with `az group list --query "[].name"`. |
-    | `The storage account '$SA' could not be found in the specified resource group.` | Confirm the storage account name and resource group are correct with `az storage account list --resource-group $RG --query "[].name"`. |
 ## Troubleshooting
 
 | Symptom | Likely Cause | Resolution |

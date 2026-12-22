@@ -82,28 +82,11 @@ curl -s -o /dev/null -w "%{http_code}" https://<gitlab-host>/api/v4/projects
 nc -zv <gitaly-host> 8075
 ```
 
-
-```text title="Expected output"
-Cloning into '/tmp/test-clone'...
-remote: Enumerating objects: 1247, done.
-remote: Counting objects: 100% (1247/1247), done.
-remote: Compressing objects: 100% (892/892), done.
-Receiving objects: 100% (1247/1247), 3.2 MiB | 8.4 MiB/s, done.
-Resolving deltas: 100% (445/445), done.
-
-Welcome to GitLab, @developer!
-
-200
-
-Connection to gitaly-prod-01.internal 8075 port [tcp/*] succeeded!
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `fatal: unable to access 'https://<gitlab-host>/test/repo.git/': SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
-    | `Permission denied (publickey). fatal: Could not read from remote repository.` | Verify the SSH public key is added to the GitLab user account and the runner's SSH private key has correct permissions (`chmod 600 ~/.ssh/id_rsa`). |
-    | `Connection refused` | Confirm Gitaly service is running on the target host with `systemctl status gitaly` and verify the firewall allows port 8075 from the GitLab app server. |
+
 ## See also
 
 - [Git — Architecture](../how-it-works/)

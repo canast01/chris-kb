@@ -91,12 +91,6 @@ powermt display dev=all
 Output varies by version. A blank result isn't a pass.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and ensure `/opt/emc/powerpath/bin` is in your PATH. |
-    | `powermt display: Insufficient privilege` | Run the command with `sudo` or as root, as PowerPath requires elevated permissions to query device status. |
-    | `Restore operation failed: No dead paths detected` | This is informational output when all paths are already healthy; confirm actual path status with `powermt display dev=all` to verify. |
 If paths remain dead after `powermt restore`:
 
 1. Check HBA port state on the host:
@@ -191,12 +185,6 @@ powermt save
 (The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /usr/bin/rescan-scsi-bus.sh: No such file or directory` | Install the sg3_utils package with `yum install sg3_utils` or skip this step if using native SCSI rescan. |
-    | `powermt: command not found` | Verify PowerPath is installed and the EMC PowerPath daemon is running with `systemctl status PowerPath` or `/etc/init.d/PowerPath status`. |
-    | `Device not found in powermt display dev=all output` | Increase the rescan delay or manually trigger `powermt config` again after 10–15 seconds to allow the storage array to present the LUN. |
 If the device still does not appear after HBA rescan and `powermt config`:
 - Confirm at the array that the LUN is in a ready/online state (not provisioning or in error)
 - Confirm the host HBA WWN or iSCSI IQN is registered in the correct host group
@@ -229,44 +217,11 @@ powermt display dev=<device>
 # Note the HBA port and target port for each path — identify which is absent
 ```
 
-
-```text title="Expected output"
-Logical device name=emcpowera
-Physical devices=4
-------------------------------------------------------------------------
-Logical                     Pseudo     State    Pathcount  Vendor ID
-Device                      name       
-------------------------------------------------------------------------
-emcpowera                   emcpowera  Alive         4      EMC
-emcpowerb                   emcpowerb  Alive         4      EMC
-emcpowerc                   emcpowerc  Alive         3      EMC
-emcpowerd                   emcpowerd  Alive         4      EMC
-------------------------------------------------------------------------
-
-cat: cannot open file 'prod-db-01-powermt-baseline-2024-01-15.txt' (No such file or directory)
-
-Logical device name=emcpowerc
-Physical devices=3
-------------------------------------------------------------------------
-Logical                     Pseudo     State    Pathcount  Vendor ID
-Device                      name       
-------------------------------------------------------------------------
-emcpowerc                   emcpowerc  Alive         3      EMC
-------------------------------------------------------------------------
-Symmetrix ID=000297900123  Logical device ID=00ABC
-------------------------------------------------------------------------
-HBA 0 (qlogic 2562) -> SP A, Port 0 -> LUN 0 (Active/Optimized)
-HBA 1 (qlogic 2562) -> SP B, Port 0 -> LUN 0 (Active/Optimized)
-HBA 2 (emulex 1100) -> SP A, Port 1 -> LUN 0 (Active/Optimized)
-(Missing: HBA 3 -> SP B, Port 1 -> LUN 0)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `cat: cannot open file '<hostname>-powermt-baseline-<date>.txt' (No such file or directory)` | Verify the baseline filename matches the actual saved file in the current directory using `ls -la *powermt-baseline*`. |
-    | `powermt: Command not found` | Install or load the EMC PowerPath software package and ensure `/opt/powerpath/bin` is in your PATH environment variable. |
     | `Symmetrix ID not found or device offline` | Check the device name, the array and the host's paths without changing anything. If you aren't sure, contact Dell support. |
+
 **Causes of low path count:**
 
 - One SAN fabric is unavailable (switch power failure, ISL failure)
@@ -309,12 +264,6 @@ powermt save
 (The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and ensure `/opt/emc/powerpath/bin` is in your PATH. |
-    | `powermt: You must be root to run this command` | Re-run all powermt commands with `sudo` or as the root user. |
-    | `powermt save: Configuration not saved` | Ensure `/etc/powerpath/` directory is writable with `ls -ld /etc/powerpath/` and check disk space with `df /etc`. |
 **Why policy matters:** `RoundRobin` sends I/O over non-optimised (standby storage processor) paths on active/passive arrays like Unity and older CLARiiON. The array must trespass those I/Os to the owning SP, adding latency. CLAROpt is ALUA-aware and only uses optimised paths under normal conditions.
 
 ---
@@ -365,8 +314,8 @@ powermt display options
     | Error | Fix |
     |---|---|
     | `powermt: command not found` | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
-    | `Permission denied` | Run the powermt commands with sudo or as root user. |
     | `Invalid policy` or no change | Use a policy code, not its name: ad, co, lb, li, re, rr, so or si. co works only for Unity, VNX and CLARiiON. |
+
 **Prevention:** After every approved change, check every device and path. Save the configuration only if everything is correct, using Dell's guide for your version.
 
 ---
@@ -397,41 +346,6 @@ errdump              # recent error log
 show interface fc1/4  # look for link_failures, sync_loss
 ```
 
-
-```text title="Expected output"
-Jan 15 10:23:45 storage-01 kernel: emcp: (Class:01 Code:00.04.02) SCSI Path Event: Path Dead - dev=emcpowerb, port=0, target=500143800000001a
-Jan 15 10:23:47 storage-01 kernel: emcp: (Class:01 Code:00.04.03) SCSI Path Event: Path Restored - dev=emcpowerb, port=0, target=500143800000001a
-Jan 15 10:24:12 storage-01 kernel: PowerPath: Logical device emcpowerb (EMC SYMMETRIX) path failover completed
-Jan 15 10:25:33 storage-01 kernel: emcp: Path Dead - dev=emcpowerc, port=1, target=500143800000001b
-Jan 15 10:25:35 storage-01 kernel: emcp: Path Restored - dev=emcpowerc, port=1, target=500143800000001b
-Jan 15 10:26:01 storage-01 kernel: PowerPath: All paths restored for device emcpowerc
-...
-3
-7
-12
-Pseudo name=emcpowerb
-Symmetrix ID=000123456789ABCD
-Logical device ID=00123
-state=alive; policy=SymmOpt; priority=none; queued-IOs=0
- hba#  b  c  d  e
- host0 (*)  -  -  -
- host1  -  (*)  -  -
- host2  -  -  (*)  -
- host3  -  -  -  (*)
-
-Link_Failures: 2
-Loss_of_Signal: 5
-Link_Reset: 1
-Portname: 0
-Port_ID: 050601
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/messages: No such file or directory` | Check the correct syslog location with `ls /var/log/syslog* /var/log/messages*` as it varies by distribution. |
-    | `cat: /sys/class/fc_host/host0/statistics/link_failure_count: No such file or directory` | Verify the HBA is present with `ls /sys/class/fc_host/` and adjust the host number accordingly. |
-    | `powermt: command not found` | Install EMC PowerPath with `rpm -ivh PowerPath*.rpm` or verify the installation path with `which powermt`. |
 **Root cause and resolution:** Path flapping is a physical layer symptom. Common causes:
 - Marginal SFP (transmit power below threshold intermittently)
 - Damaged or contaminated FC cable or connector
@@ -476,42 +390,6 @@ multipath -ll | grep -iE "DGC|EMC|SYMMETRIX"
 systemctl disable --now multipathd
 ```
 
-
-```text title="Expected output"
-● multipathd.service - Device-Mapper Multipath Daemon
-     Loaded: loaded (/usr/lib/systemd/system/multipathd.service; enabled; vendor preset: enabled)
-     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 2 days ago
-       Main PID: 2847 (multipathd)
-        Tasks: 6 (limit: 4915)
-       Memory: 12.3M
-        CGroup: /system.slice/multipathd.service
-                └─2847 /sbin/multipathd -d -s
-
-360060e8007042000294e047682e1001 dm-2 DGC,VRAID
-size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-`-+- policy='service-time 0' prio=50 status=active
-  |- 2:0:0:1 sdb 8:16 active ready running
-  `- 3:0:0:1 sdc 8:32 active ready running
-360060e8007042000294e047682e1002 dm-3 EMC,SYMMETRIX
-size=1.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-`-+- policy='service-time 0' prio=50 status=active
-  |- 4:0:0:2 sdd 8:48 active ready running
-  `- 5:0:0:2 sde 8:64 active ready running
-
-(no output — command completes silently)
-
-(no output — command completes silently)
-
-Removed /etc/systemd/system/multipathd.service.
-Removed /etc/systemd/system/multi-user.target.wants/multipathd.service.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `multipath: command not found` | Install device-mapper-multipath package with `yum install device-mapper-multipath` or `apt install multipath-tools`. |
-    | `sed: can't read /etc/multipath.conf: No such file or directory` | Create the base multipath.conf file with `touch /etc/multipath.conf` or copy from `/usr/share/doc/device-mapper-multipath/multipath.conf.example`. |
-    | `Failed to reload multipathd: Unit multipathd.service not found.` | Ensure multipathd is installed and the service file exists; reinstall with `yum reinstall device-mapper-multipath` or `apt reinstall multipath-tools`. |
 ---
 
 ## Common Issues Reference

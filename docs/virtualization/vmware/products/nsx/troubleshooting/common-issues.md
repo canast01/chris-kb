@@ -34,38 +34,11 @@ vsipioctl getstats -f <filter-name>
 # Source: VM vNIC, Destination: gateway IP, Protocol: ICMP
 ```
 
-
-```text title="Expected output"
-{
-  "resource_type": "Segment",
-  "id": "segment-prod-web-01",
-  "display_name": "Production-Web-Tier",
-  "subnets": [
-    {
-      "gateway_address": "192.168.10.1/24",
-      "network": "192.168.10.0/24"
-    }
-  ],
-  "connectivity_path": "/infra/tier-1s/tier1-prod",
-  "state": "realized"
-}
-
-VM: prod-web-vm-04
-   Module ID: 4262, Slot: 1, Generation: 3
-   Filter: DVFILTER-FWPOLICY-prod-web-vm-04-eth0
-
-Filter: DVFILTER-FWPOLICY-prod-web-vm-04-eth0
-  Rule 100 (ALLOW TCP 443): packets=45821, bytes=28934012
-  Rule 200 (ALLOW TCP 80): packets=12043, bytes=5621847
-  Rule 65535 (DEFAULT DENY): packets=3847, bytes=284956
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `summarize-dvfilter: command not found` | Ensure you are SSH'd directly to the ESXi host (not vCenter) and running as root or with appropriate privileges. |
-    | `vsipioctl: No such file or directory` | Verify the filter name matches exactly (case-sensitive) and that the DFW module is loaded on the ESXi host with `esxcli system module list | grep dfwpf`. |
+
 ```bash
 # From an NSX Edge node CLI
 # Tunnel endpoints (TEPs) on this node
@@ -92,8 +65,8 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Request timed out.` | Verify network connectivity between TEP hosts, check firewall rules allow UDP 6081 (VXLAN), and confirm the remote TEP IP is reachable via `ping` from the ESXi management network first. |
     | `vmkping: Unknown option` | Use correct vmkping syntax with interface flag as `-I vmk<n>` (capital I) and ensure the vmkernel port exists (`esxcli network ip interface list`). |
+
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
@@ -120,59 +93,11 @@ api \
 unset PW
 ```
 
-```text title="Expected output"
-{
-  "resource_type": "SecurityPolicy",
-  "id": "policy-001",
-  "display_name": "prod-web-tier-policy",
-  "publish_state": "realized",
-  "path": "/infra/domains/default/security-policies/policy-001",
-  "rules": [
-    {
-      "id": "rule-1",
-      "display_name": "allow-http",
-      "action": "ALLOW",
-      "sequence_number": 0
-    }
-  ]
-}
-
-Realized state check:
-{
-  "results": [
-    {
-      "entity_type": "SecurityPolicy",
-      "state": "REALIZED",
-      "realization_specific_identifier": "policy-001"
-    }
-  ]
-}
-
-ESXi dvfilter summary:
-vm-prod-web-01 VNic:4 Enabled:true NumFilters:2 Filters:nsx-dvfilter-generic,nsx-dvfilter-fwall
-
-vsipioctl getrules output:
-Rule ID: rule-1 | Action: ALLOW | Direction: IN_OUT | Protocol: TCP | Port: 80 | Source: 10.0.1.0/24
-
-Group membership check:
-{
-  "results": [
-    {
-      "external_id": "vm-prod-web-01",
-      "display_name": "vm-prod-web-01",
-      "resource_type": "VirtualMachine"
-    }
-  ],
-  "result_count": 1
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `HTTP 404 Not Found` | Verify the policy-id, group-id, and filter-name are correct and exist in the NSX Manager inventory. |
-    | `summarize-dvfilter: command not found` | SSH directly to the ESXi host (not vCenter) where the VM is running, as this command is only available on ESXi. |
+
 ```bash
 # From any reachable Manager node
 nsxcli
@@ -192,9 +117,8 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nsxcli: command not found` | SSH to an NSX Manager node directly (not a vCenter or ESXi host) and ensure you have manager-level credentials. |
-    | `Error: Unable to connect to cluster` | Verify network connectivity to the Manager node on port 5480 and confirm the cluster status is STABLE before retrying. |
     | `Error: Service manager is DOWN` | Restart the manager service with `restart service manager` and check system logs via `get log-file manager.log` if the service fails to come back up. |
+
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
@@ -222,8 +146,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `HTTP 401 Unauthorized` | Verify the admin credentials are correct and the user has API access permissions in NSX Manager. |
-    | `"error_message": "NSX VIB installation failed"` with `"failed_step": "VIB_INSTALL"` | SSH to the ESXi host and check `/var/log/esxupdate.log` for the specific VIB installation error, then re-run host preparation from NSX Manager. |
+
 ```bash
 # SSH to Edge node
 get cpu-stats

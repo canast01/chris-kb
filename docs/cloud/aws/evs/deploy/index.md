@@ -70,9 +70,8 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/service-quot
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (AccessDenied) when calling the RequestServiceQuotaIncrease operation: User: arn:aws:iam::123456789012:user/deploy is not authorized to perform: servicequotas:RequestServiceQuotaIncrease` | Add the `servicequotas:RequestServiceQuotaIncrease` IAM permission to the user or role. |
     | `An error occurred (InvalidParameterException) when calling the RequestServiceQuotaIncrease operation: Invalid quota code: L-1216C47A` | Verify the quota code is correct by running `aws service-quotas list-service-quotas --service-code ec2 --region us-east-1`. |
-    | `An error occurred (ServiceException) when calling the RequestServiceQuotaIncrease operation: The request rate exceeded the limit. Please retry after some time.` | Wait a few seconds before retrying the quota increase request. |
+
 Track the request until it reaches `CASE_CLOSED` with the new limit applied:
 
 ```bash
@@ -81,16 +80,6 @@ aws service-quotas get-requested-service-quota-change \
   --query 'RequestedQuota.Status'
 ```
 
-
-```text title="Expected output"
-"APPROVED"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (AccessDeniedException) when calling the GetRequestedServiceQuotaChange operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: servicequotas:GetRequestedServiceQuotaChange` | Add the `servicequotas:GetRequestedServiceQuotaChange` permission to the IAM user or role's policy. |
-    | `An error occurred (ResourceNotFoundException) when calling the GetRequestedServiceQuotaChange operation: Request ID req-1234567890abcdef not found` | Verify the request ID is correct and the quota increase request exists in your account. |
 ### Networking Prerequisites
 
 The VPC must be IPv4, /22 or larger, in one Availability Zone, and have DNS resolution and DNS hostnames enabled. Its DHCP option set must provide a domain name, two reachable DNS servers that hold the A/PTR records for every host and VCF appliance, and NTP ([Configure DNS and NTP](https://docs.aws.amazon.com/evs/latest/userguide/network-dhcp-dns-ntp.html)). EVS creates the 10 VLAN subnets itself; you create the service access subnet. EVS also requires a NAT gateway for outbound internet access and a transit gateway for on-premises connectivity ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)).
@@ -147,11 +136,6 @@ aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-xxx \
 Output varies; see https://docs.aws.amazon.com/cli/latest/reference/directconnect/describe-virtual-interfaces.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the DescribeVirtualInterfaces operation: Invalid filter name` | Verify the `--query` syntax uses backticks for string literals and check AWS CLI version supports JMESPath filtering. |
-    | `An error occurred (InvalidVpcID.NotFound) when calling the DescribeRouteTables operation: The vpc ID 'vpc-xxx' does not exist` | Replace `vpc-xxx` with an actual VPC ID from your AWS account using `aws ec2 describe-vpcs`. |
 ### IAM Prerequisites
 
 The user or role performing cluster operations needs the following minimum permissions. Attach this policy to your deployment role before running `create-environment`.
@@ -190,11 +174,6 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/using-servic
 (get-role --query 'Role.Arn' prints the ARN of AWSServiceRoleForAmazonEVS)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidInput) when calling the CreateServiceLinkedRole operation: The service-linked role already exists.` | The role exists; skip creation and proceed directly to verification with the get-role command. |
-    | `An error occurred (AccessDenied) when calling the CreateServiceLinkedRole operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: iam:CreateServiceLinkedRole` | Attach the IAM policy `iam:CreateServiceLinkedRole` permission to your user or assume a role with sufficient privileges. |
 The `--service-access-security-groups` option of `create-environment` takes a security group for the EVS control plane; it should allow DNS (TCP/UDP) to your DNS servers and HTTPS/SSH to the host management and management VM VLAN subnets. Security groups don't apply to the VLAN-subnet ENIs — use network ACLs for those ([Create a network ACL](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)). Example security group:
 
 ```bash
@@ -216,68 +195,11 @@ aws ec2 authorize-security-group-ingress --group-id $SGID \
     'IpProtocol=tcp,FromPort=8301,ToPort=8301,IpRanges=[{CidrIp=10.0.0.0/8}]'
 ```
 
-
-```text title="Expected output"
-{
-    "GroupId": "sg-0a7f2c9e1b4d5f8k2",
-    "GroupName": "evs-management-sg",
-    "Description": "EVS Management Security Group",
-    "OwnerId": "123456789012",
-    "VpcId": "vpc-xxx",
-    "Tags": []
-}
-{
-    "Return": true,
-    "SecurityGroupRules": [
-        {
-            "GroupId": "sg-0a7f2c9e1b4d5f8k2",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-087a3f2b1c9d4e5f6",
-            "IpProtocol": "tcp",
-            "FromPort": 443,
-            "ToPort": 443,
-            "CidrIpv4": "10.0.0.0/8",
-            "Tags": []
-        },
-        {
-            "GroupId": "sg-0a7f2c9e1b4d5f8k2",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-092b4g3c2d0e5f6g7",
-            "IpProtocol": "tcp",
-            "FromPort": 902,
-            "ToPort": 902,
-            "CidrIpv4": "10.0.0.0/8",
-            "Tags": []
-        },
-        {
-            "GroupId": "sg-0a7f2c9e1b4d5f8k2",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-093c5h4d3e1f6g7h8",
-            "IpProtocol": "tcp",
-            "FromPort": 5671,
-            "ToPort": 5671,
-            "CidrIpv4": "10.0.0.0/8",
-            "Tags": []
-        },
-        {
-            "GroupId": "sg-0a7f2c9e1b4d5f8k2",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-094d6i5e4f2g7h8i9",
-            "IpProtocol": "tcp",
-            "FromPort": 8301,
-            "ToPort": 8301,
-            "CidrIpv4": "10.0.0.0/8",
-            "Tags": []
-        }
-    ]
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the CreateSecurityGroup operation: Invalid id: "vpc-xxx" id does not exist` | Replace `vpc-xxx` with a valid VPC ID from your AWS account (e.g., `vpc-0a1b2c3d4e5f6g7h8`). |
     | `An error occurred (InvalidGroup.NotFound) when calling the AuthorizeSecurityGroupIngress operation: The security group 'sg-0a7f2c9e1b4d5f8k2' does not exist` | Add a short delay (`sleep 10`) after creating the security group before adding rules, since the group can take a few seconds to become visible to other API calls. |
+
 Create the SSH key pair for host SSH access (DCUI access on EVS is only through the EC2 serial console):
 
 ```bash
@@ -285,17 +207,11 @@ aws ec2 create-key-pair --key-name evs-cluster-key --output text > evs-cluster-k
 chmod 400 evs-cluster-key.pem
 ```
 
-
-```text title="Expected output"
-evs-cluster-key	07:a3:2f:9c:e1:5b:4d:8f:2a:6c:9e:1d:7f:4b:3a:c2	RSA
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Unable to locate credentials. You have not configured AWS credentials.` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
+
 ## Create EVS Cluster (AWS CLI)
 
 Submit the environment with all required parameters (EVS-deployed mode, VCF 5.2.x). `--initial-vlans` gives the CIDR blocks of the 10 VLAN subnets that EVS creates; `--connectivity-info` takes the two VPC Route Server peer IDs; `--hosts` must list the four hosts EVS requires. The full vendor sample is in [Create an environment](https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html). For VCF 9.x use `--vcf-version SELF_DEPLOYED` and add hosts afterwards.
@@ -333,6 +249,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/getting-star
     | `ValidationException` from CreateEnvironment (VPC) | Replace `vpc-xxx` with a valid VPC ID from your AWS account using `aws ec2 describe-vpcs`. |
     | `ValidationException` from CreateEnvironment (route server peers) | Verify the two route server peer IDs exist in the VPC using `aws ec2 describe-route-server-peers`. |
     | `ValidationException` from CreateEnvironment (key pair) | Create the EC2 key pair first using `aws ec2 create-key-pair --key-name evs-cluster-key` or use an existing key name. |
+
 Capture the environment ID from the response, then poll until `environmentState` reaches `CREATED`.
 
 ```bash
@@ -358,7 +275,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-c
     | Error | Fix |
     |---|---|
     | `ValidationException` from GetEnvironment (empty `$ENV_ID`) | Verify the environment name in the `--query` filter matches exactly with `aws evs list-environments`. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables. |
+
 Verify all hosts reached the `CREATED` state before proceeding:
 
 ```bash
@@ -379,6 +296,7 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-env
     |---|---|
     | `ValidationException` from ListEnvironmentHosts | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches the expected environment identifier format. |
     | `AccessDeniedException` from ListEnvironmentHosts | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role's policy. |
+
 Retrieve the SDDC Manager hostname from the environment details (there is no URL field; EVS returns the DNS hostnames you supplied):
 
 ```bash
@@ -399,7 +317,7 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-envi
     |---|---|
     | `ValidationException` from GetEnvironment | Verify the `$ENV_ID` variable is set correctly with `echo $ENV_ID` and matches the format `env-` plus 10 alphanumeric characters. |
     | `AccessDeniedException` from GetEnvironment | Ensure your AWS IAM user/role has the `evs:GetEnvironment` permission attached in the IAM policy. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
+
 ## VCF Initial Configuration
 
 ### Retrieve Credentials
@@ -420,12 +338,6 @@ aws secretsmanager get-secret-value \
 Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/access-vcf.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the GetSecretValue operation: Secrets Manager can't find the specified secret.` | Verify the secret ID path is correct and the secret exists in the same AWS region as your CLI configuration. |
-    | `An error occurred (AccessDeniedException) when calling the GetSecretValue operation: User: arn:aws:iam::123456789012:user/deployer is not authorized to perform: secretsmanager:GetSecretValue` | Add the `secretsmanager:GetSecretValue` permission to the IAM user or role's policy. |
-    | `parse error: Invalid numeric literal at line 1, column 5` | Remove the `| jq .` pipe if the secret value is not valid JSON, or ensure the secret was stored as properly formatted JSON. |
 ### Access SDDC Manager and vCenter
 
 Log in to SDDC Manager at the URL returned above. Change the default passwords immediately after first login. The vCenter URL is visible under SDDC Manager → vCenters; use `administrator@vsphere.local` with the password from Secrets Manager.
@@ -456,8 +368,8 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-env
     | Error | Fix |
     |---|---|
     | `ValidationException` from ListEnvironmentHosts | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches an existing environment in your AWS account. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or ensure `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are exported. |
     | `AccessDeniedException` from ListEnvironmentHosts | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
+
 SSH to each ESXi host and confirm:
 
 ```bash
@@ -465,25 +377,6 @@ esxcli system time get
 ntpq -p
 ```
 
-
-```text title="Expected output"
-Get the system time:
-2024-11-15T14:32:47Z
-
-Query NTP peers:
-     remote           refid      st t when poll reach   delay   offset  jitter
-==============================================================================
-*ntp.ubuntu.com  132.163.96.1     2 u   64 1024  377   45.231   -2.145   3.821
-+time.google.com 216.239.35.12    2 u  128 1024  377   38.912    1.203   2.456
--ntp.apple.com   17.253.34.125    2 u  256 1024  377   92.445   15.632   8.901
-+pool.ntp.org    203.0.113.45     3 u  512 1024  377   67.123   -0.876   4.234
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: ntpq` | Install the ntp or chrony package (e.g., `apt-get install ntp` on Debian/Ubuntu or `yum install ntp` on RHEL). |
-    | `Connection refused` | Ensure the NTP daemon is running with `systemctl start ntp` or `systemctl start chrony`. |
 ### Configure DNS Entries
 
 Create forward and reverse DNS records for all VCF components before running any SDDC Manager workflows. Missing DNS entries cause workflow failures during domain deployment and certificate generation.
@@ -506,32 +399,6 @@ nslookup vcenter.vcf.internal <your-dns-server>
 nslookup nsx-mgr-01.vcf.internal <your-dns-server>
 ```
 
-
-```text title="Expected output"
-Server:		10.0.0.53
-Address:	10.0.0.53#53
-
-Name:	sddc-manager.vcf.internal
-Address: 192.168.1.45
-
-Server:		10.0.0.53
-Address:	10.0.0.53#53
-
-Name:	vcenter.vcf.internal
-Address: 192.168.1.50
-
-Server:		10.0.0.53
-Address:	10.0.0.53#53
-
-Name:	nsx-mgr-01.vcf.internal
-Address: 192.168.1.55
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `** server can't find sddc-manager.vcf.internal: NXDOMAIN` | Verify the hostname is correctly spelled and exists in DNS, or check that your DNS server IP is correct. |
-    | `nslookup: couldn't get address for '<your-dns-server>': not known` | Replace `<your-dns-server>` with an actual DNS server IP address (e.g., `10.0.0.53`). |
 ### Verify vSAN Cluster Health
 
 ```bash
@@ -606,32 +473,12 @@ curl -s --cacert "$CA" -u admin \
   -H "Accept: application/json" | jq '.data[] | {network: .displayName, state: .state}'
 ```
 
-
-```text title="Expected output"
-{
-  "network": "Production-VLAN-101",
-  "state": "UP"
-}
-{
-  "network": "DR-VLAN-202",
-  "state": "UP"
-}
-{
-  "network": "Management-VLAN-50",
-  "state": "DOWN"
-}
-{
-  "network": "Stretched-VLAN-300",
-  "state": "UP"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "displayName"` | The API response structure differs from expected; run the curl command without `jq` to inspect raw JSON and confirm `.data[]` contains objects with `displayName` and `state` fields. |
     | `curl: (401) Unauthorized` | Verify the admin password is correct; test credentials directly in HCX Manager UI first. |
+
 Expected state: `UP`. A state of `DEGRADED` indicates a connectivity issue between the NE appliances. Check that UDP 4500 (IPSEC NAT-T) and TCP 443 are open between the on-premises HCX appliance and the EVS HCX Cloud appliance.
 
 ## Post-Deploy Validation Checklist
@@ -656,6 +503,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-c
     |---|---|
     | `ValidationException` from GetEnvironment | Ensure `$ENV_ID` is set to a valid environment identifier (e.g., `aws evs list-environments` to find valid IDs). |
     | `ResourceNotFoundException` from GetEnvironment | Verify the environment exists in the current AWS region and account; check with `aws evs list-environments --region <region>`. |
+
 Expected output: `CREATED`. Any other state requires investigation in AWS CloudTrail and SDDC Manager logs.
 
 ### Check 2: All Hosts Connected in vCenter
@@ -667,22 +515,11 @@ Log in to vCenter and navigate to the cluster. All three ESXi hosts must appear 
 Get-VMHost | Select Name, ConnectionState, PowerState | Format-Table -AutoSize
 ```
 
-
-```text title="Expected output"
-Name                           ConnectionState PowerState
-----                           --------------- ----------
-esx-prod-01.dc1.internal       Connected       PoweredOn
-esx-prod-02.dc1.internal       Connected       PoweredOn
-esx-prod-03.dc1.internal       Connected       PoweredOn
-esx-staging-01.dc2.internal    Connected       PoweredOn
-esx-dev-01.dc2.internal        Disconnected    PoweredOff
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Get-VMHost : The term 'Get-VMHost' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Install VMware PowerCLI module using `Install-Module -Name VMware.PowerCLI -Force`. |
     | `Connect-VIServer : Cannot connect to vCenter server. The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
+
 ### Check 3: vSAN Health Green
 
 vCenter → Cluster → Monitor → vSAN → Skyline Health. Every health check must show green before deploying workload VMs. Pay particular attention to:
@@ -705,26 +542,11 @@ ping -c 4 8.8.8.8
 curl -s https://ifconfig.me
 ```
 
-
-```text title="Expected output"
-PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
-64 bytes from 8.8.8.8: icmp_seq=1 time=24.3 ms
-64 bytes from 8.8.8.8: icmp_seq=2 time=23.8 ms
-64 bytes from 8.8.8.8: icmp_seq=3 time=24.1 ms
-64 bytes from 8.8.8.8: icmp_seq=4 time=23.9 ms
-
---- 8.8.8.8 statistics ---
-4 packets transmitted, 4 received, 0% packet loss, time 3004ms
-rtt min/avg/max/stddev = 23.8/24.0/24.3/0.2 ms
-203.0.113.45
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ping: connect: Network is unreachable` | Verify the test VM has a default route configured with `ip route show` and the security group allows outbound traffic. |
-    | `curl: (7) Failed to connect to ifconfig.me port 443: Connection timed out` | Check that DNS resolution works with `nslookup ifconfig.me` and that the security group permits HTTPS outbound on port 443. |
     | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
+
 ### Check 6: HCX Service Mesh Status
 
 HCX Manager → Interconnect → Service Mesh. All appliances (IX, WAN Opt, NE) must show `Green` under the Status column. A yellow or red status requires checking the HCX system events log.
@@ -765,35 +587,11 @@ nslookup sddc-manager.vcf.internal <evs-dns-server-ip>
 curl -o /dev/null -w "%{http_code}" https://vcenter.vcf.internal/ui/
 ```
 
-
-```text title="Expected output"
-Server:		10.50.20.10
-Address:	10.50.20.10#53
-
-Name:	db-app-prod-01.corp.local
-Address:	192.168.10.45
-
-Server:		172.31.0.53
-Address:	172.31.0.53#53
-
-Name:	vcenter.vcf.internal
-Address:	172.31.1.25
-
-Server:		172.31.0.53
-Address:	172.31.0.53#53
-
-Name:	sddc-manager.vcf.internal
-Address:	172.31.1.26
-
-200
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `** server can't find <on-prem-hostname>: NXDOMAIN` | Verify the hostname spelling and confirm the on-premises DNS server IP is correct and reachable. |
-    | `curl: (7) Failed to connect to vcenter.vcf.internal port 443: Connection timed out` | Confirm the Direct Connect virtual interface is active and the security group/firewall rules allow HTTPS traffic from on-premises to the EVS vCenter IP. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 Expected: `200` for the curl check. DNS failures in either direction indicate a DHCP options or forwarder misconfiguration that must be resolved before running any migrations.
 
 ---

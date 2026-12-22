@@ -26,6 +26,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | `nbcertcmd: command not found` | Use the full path `/usr/openv/netbackup/bin/nbcertcmd`. |
     | `Error: Unable to connect to master server <master_server>` | Verify the master server hostname/IP is correct, the NetBackup daemons are running, and network connectivity exists on port 1556 (PBX) and 443. |
     | Host already has a valid certificate | `-force` replaces an existing certificate; omit it unless you intend to replace the certificate (use `nbcertcmd -renewCertificate` to renew). |
+
 ```bash
 # On each NetBackup host: configure the external certificate paths first
 # (see the NetBackup Security and Encryption Guide), then enroll with the primary server

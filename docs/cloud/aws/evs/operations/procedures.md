@@ -111,8 +111,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-crea
     | Error | Fix |
     |---|---|
     | `ResourceNotFoundException` or `ValidationException` from ListEnvironmentHosts | Verify the environment ID (format `env-` plus 10 alphanumeric characters) with `aws evs list-environments` and ensure your IAM role has `evs:ListEnvironmentHosts` permissions. |
-    | `error: watch: command not found` | Install `procps` package with `apt-get install procps` or use `while true; do ... sleep 30; done` as an alternative. |
-    | `Get-VsanDiskGroup : The term 'Get-VsanDiskGroup' is not recognized` | Load the vSAN PowerCLI module with `Import-Module VMware.VimAutomation.Vsan` before running PowerShell commands. |
+
 ## Host Replacement (AWS-Initiated)
 
 AWS does not replace EVS hosts for you. AWS performs scheduled maintenance on the underlying EC2 bare-metal instances and notifies you in advance (email and AWS Health event) of system-maintenance and instance-retirement events; you monitor host health and replace a host before the event or after a failure. For VCF 5.2.x: create the new host with the EVS console or `aws evs create-environment-host`, move it into the cluster in SDDC Manager, then delete the old host. Replace a host with local storage before the event — an EC2 reboot loses the vSAN data on its instance store. See [Host maintenance and retirement events](https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html) and [Replace a host (EVS-deployed)](https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html).
@@ -163,12 +162,6 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/host-replace
 (the new host shows hostState CREATED; BytesToSync reaches 0; its NSX transport node state is success)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VsanDiskGroup : The term 'Get-VsanDiskGroup' is not recognized` | Load the VMware.VimAutomation.Vsan module with `Import-Module VMware.VimAutomation.Vsan` before running vSAN cmdlets. |
-    | `curl: (7) Failed to connect to nsxmgr.corp.local port 443: Connection timed out` | Verify NSX Manager IP/hostname in `$NSX_URL` and confirm network connectivity from the jump host to the NSX Manager management interface. |
-    | `jq: command not found` | Install `jq` with `apt-get install jq` or `yum install jq`, or use Python's json module as shown in the curl command for JSON parsing. |
 ## VCF Password Rotation
 
 Password rotation is required quarterly for most security policies. SDDC Manager manages all VCF component credentials.
@@ -260,39 +253,6 @@ Get-Cluster -Name "EVS-Management-Cluster" | Get-VM | Get-SpbmEntityConfiguratio
   Select Entity, StoragePolicy, ComplianceStatus
 ```
 
-
-```text title="Expected output"
-Name                          : EVS-FTT2-RAID1
-Description                   : FTT=2 RAID-1 mirroring
-ResourceType                  : Storage
-CreationTime                  : 2024-01-15 14:32:18
-ModifiedTime                  : 2024-01-15 14:32:18
-
-Entity                         StoragePolicy              Compliant
-------                         ---------------            ---------
-myvm                           vSAN Default Policy        compliant
-web-app-01                     EVS-FTT2-RAID1             compliant
-db-server-02                   vSAN Default Policy        nonCompliant
-cache-node-03                  EVS-FTT2-RAID1             compliant
-...
-
-Entity                         StoragePolicy              ComplianceStatus
-------                         ---------------            -----------------
-myvm                           EVS-FTT2-RAID1             compliant
-
-Entity                         StoragePolicy              ComplianceStatus
-------                         ---------------            -----------------
-db-server-02                   EVS-FTT2-RAID1             nonCompliant
-legacy-app-vm                  vSAN Default Policy        nonCompliant
-backup-staging-01              EVS-FTT2-RAID1             nonCompliant
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-SpbmCapability : The term 'Get-SpbmCapability' is not recognized` | Load the VMware.VimAutomation.Storage module with `Import-Module VMware.VimAutomation.Storage` before running SPBM commands. |
-    | `Set-SpbmEntityConfiguration : Cannot bind argument to parameter 'StoragePolicy' because it is null` | Ensure the policy variable `$policy` was successfully created in Step 1 by running `$policy | Get-Member` to verify the object exists. |
-    | `Get-VM : The specified VM 'myvm' was not found` | Verify the VM name matches exactly (case-sensitive) using `Get-VM | Select Name` to list available VMs in the connected vCenter. |
 ## NSX-T Segment Management
 
 ```bash
@@ -316,30 +276,12 @@ curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
 # NSX-T → Security → Distributed Firewall → Add rule targeting new segment group
 ```
 
-
-```text title="Expected output"
-{
-  "id": "logical-switch-70001",
-  "display_name": "workload-web-01",
-  "transport_zone_id": "tz-overlay-prod-01",
-  "replication_mode": "MTEP",
-  "admin_state": "UP",
-  "vni": 70001,
-  "resource_type": "LogicalSwitch",
-  "_create_time": 1699564823456,
-  "_last_modified_time": 1699564823456,
-  "_system_owned": false,
-  "_protection": "NOT_PROTECTED",
-  "revision": 0
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":400,"error_message":"Invalid transport_zone_id"}` | Replace `<overlay-tz-id>` with an actual transport zone UUID from your NSX deployment (retrieve via `curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"`). |
-    | `curl: (7) Failed to connect to $NSX_URL port 443: Connection refused` | Verify `$NSX_URL` environment variable is set correctly (e.g., `export NSX_URL=https://nsx-manager.example.com`) and NSX Manager is reachable on the network. |
+
 ## vSAN Rebalance
 
 ```bash
@@ -358,30 +300,6 @@ Invoke-VsanCommand -Cluster $cluster -VsanCommand "proactive-rebalance start"
 Get-VsanResyncDashboard -Cluster $cluster | Select BytesToSync, ActiveTasks, RecoveryETA
 ```
 
-
-```text title="Expected output"
-GroupName                          GroupHealth
----------                          -----------
-Capacity                           Healthy
-Performance                        Healthy
-Network                            Healthy
-Disk Balance                        Warning
-Memory                              Healthy
-
-Proactive rebalance initiated on cluster EVS-Management-Cluster
-Rebalance job ID: 4a7c9e2f-b1d3-4e8a-9f2c-5d6e7f8a9b0c
-Status: In Progress
-
-BytesToSync                        ActiveTasks    RecoveryETA
------------                        -----------    -----------
-847.3 GB                           12             00:45:23
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VsanView : The term 'Get-VsanView' is not recognized` | Import the VMware.VimAutomation.Vsan module with `Import-Module VMware.VimAutomation.Vsan` before running the script. |
-    | `Invoke-VsanCommand : Cluster 'EVS-Management-Cluster' is not vSAN enabled` | Verify the cluster name matches exactly and that vSAN is enabled on the cluster with `Get-Cluster | Get-VsanClusterConfiguration`. |
 ## HCX Migration Procedure
 
 ```bash

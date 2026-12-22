@@ -107,11 +107,6 @@ current and default values; exact fields vary by host and release. See
 https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag '-o /Security/PasswordQualityControl'` | Verify the ESXi host is version 6.5 or later; older versions use different parameter syntax. |
-    | `Error: Permission denied` | Run the command as root or with appropriate ESXi administrative privileges via SSH or the Direct Console User Interface. |
 Or via Host Profile: **Policies and Profiles → Host Profile → Security → Security Settings → Login Banner / Password Policy**
 
 ---
@@ -144,17 +139,6 @@ esxcli system settings advanced set \
   -s "ESX-Controlled-Access-Group"
 ```
 
-
-```text title="Expected output"
-Value of IntOption /Config/HostAgent/plugins/hostsvc/esxAdminsGroupAutoAdd is 1. New value will be 0.
-Value of StringOption /Config/HostAgent/plugins/hostsvc/esxAdminsGroup is ESX Admins. New value will be ESX-Controlled-Access-Group.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option /Config/HostAgent/plugins/hostsvc/esxAdminsGroupAutoAdd` | Verify the exact option path matches your ESXi version (path may differ between 6.7, 7.0, and 8.0); consult VMware documentation for your build. |
-    | `Error: Permission denied` | Run the command as root or with appropriate ESXi host privileges; use `esxcli system permission list` to verify your account permissions. |
 ---
 
 ## Authentication Hardening
@@ -170,24 +154,6 @@ esxcli network firewall ruleset set --enabled false --ruleset-id ftpClient
 esxcli network firewall ruleset set --enabled false --ruleset-id ftpServer
 ```
 
-
-```text title="Expected output"
-Name                    Enabled
-----                    -------
-ftpClient               true
-ftpServer               true
-telnetClient            false
-telnetServer            true
-
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag '--ruleset-id ftpClient'.` | Use `--ruleset-id=ftpClient` with an equals sign instead of a space. |
-    | `Error: This command requires elevated privileges.` | Run the commands as root or with appropriate ESXi administrative credentials via SSH. |
 ### SSH Key-Based Authentication
 
 For break-glass SSH access, prefer key-based authentication over passwords:
@@ -203,21 +169,6 @@ chown root:root /etc/ssh/keys-root/authorized_keys
 ssh -i ~/.ssh/id_rsa root@<esxi-host> "esxcli system version get"
 ```
 
-
-```text title="Expected output"
-Product: VMware ESXi
-   Version: 7.0.3
-   Build: 20328353
-   Update: 3
-   Patch: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey).` | Ensure the authorized_keys file contains the correct public key and verify permissions are exactly 600 on the file and 700 on the /etc/ssh/keys-root directory. |
-    | `No such file or directory` | Create the /etc/ssh/keys-root directory with `mkdir -p /etc/ssh/keys-root` before adding the authorized_keys file to it. |
-    | `Host key verification failed` | Add the ESXi host's key to your local known_hosts file by running `ssh-keyscan -H <esxi-host> >> ~/.ssh/known_hosts` first. |
 Keys are not persisted across reboots on stateless ESXi (Auto Deploy) without configuration in the host profile.
 
 ### SSH Hardening (ESXi SSHD)
@@ -237,33 +188,6 @@ cat /etc/ssh/sshd_config | grep -v "^#" | grep -v "^$"
 # X11Forwarding no             (disable X11)
 ```
 
-
-```text title="Expected output"
-Port 22
-AddressFamily any
-ListenAddress 0.0.0.0
-ListenAddress ::
-PermitRootLogin yes
-StrictModes yes
-MaxAuthTries 3
-MaxSessions 10
-PubkeyAuthentication yes
-PasswordAuthentication yes
-PermitEmptyPasswords no
-ClientAliveInterval 300
-ClientAliveCountMax 0
-AllowTcpForwarding no
-X11Forwarding no
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem sftp /usr/lib/vmware-vsan/bin/sftp-server
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): No such file or directory` | Use `grep` directly on the file instead: `grep -v "^#" /etc/ssh/sshd_config | grep -v "^$"` (remove the pipe from `cat`). |
-    | `Permission denied` | Run the command with `sudo` or as root: `sudo cat /etc/ssh/sshd_config | grep -v "^#" | grep -v "^$"`. |
 Note: `/etc/ssh/sshd_config` changes do not persist across reboots unless stored in a persistent config location or enforced via host profile.
 
 ---
@@ -289,11 +213,6 @@ current string value; exact fields vary by host and release. See
 https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag '-o /Config/Etc/issue'` | Use the correct syntax `--option /Config/Etc/issue` or verify the ESXi version supports this parameter. |
-    | `Error: Permission denied` | Run the command as root or with appropriate ESXi administrative privileges; standard user accounts cannot modify system settings. |
 The banner appears on SSH login and in the DCUI. Configure via Host Profile to enforce consistently.
 
 ---
@@ -330,12 +249,6 @@ Monitoring and Performance / vSphere Security documentation:
 https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/auth.log: No such file or directory` | Use `/var/log/hostd.log` or `/var/log/syslog.log` instead, as ESXi does not maintain a standard auth.log file. |
-    | `grep: /var/log/shell.log: No such file or directory` | Check `/var/log/shell.log` existence with `ls -la /var/log/shell.log` or use `/var/log/hostd.log` for authentication events. |
-    | `grep: /var/log/vobd.log: No such file or directory` | Verify the log file path with `find /var/log -name "vobd.log"` or check `/var/log/auth.log` for DCUI login records. |
 ### Verify Logs Are Forwarding
 
 ```bash
@@ -347,22 +260,6 @@ esxcli system syslog config get
 logger -t esxi-auth-test "Test auth log entry $(date)"
 ```
 
-```text title="Expected output"
-Loghost: 192.168.1.50:514
-Default Network Retry Timeout: 180
-Config Path Loaded: /etc/vmware/syslog.conf
-Log Output: DEFAULT
-Queue Drop Mark: 100
-Dropped Log Messages: 0
-Test auth log entry Thu Mar 14 09:42:17 UTC 2024
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused` | Verify the syslog server IP and port are correct with `esxcli system syslog config set --loghost=<ip>:<port>` and ensure the remote syslog service is running. |
-    | `logger: invalid option -- 't'` | Use `logger -t esxi-auth-test "message"` syntax (the `-t` tag option may require quotes around the entire message on some ESXi versions). |
-    | `Loghost: (none)` | Configure a syslog destination first using `esxcli system syslog config set --loghost=<syslog-server-ip>:514`. |
 ---
 
 ## Related Reference

@@ -144,18 +144,6 @@ cat server.crt intermediate-ca.crt > bundle.pem
 openssl verify -CAfile root-ca.crt -untrusted intermediate-ca.crt server.crt
 ```
 
-
-```text title="Expected output"
-MATCH
-server.crt: OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to load certificate` | Verify the certificate file path is correct and the file contains valid PEM-formatted data (check for encoding issues or truncation). |
-    | `error: unable to load Private Key` | Ensure the key file is in the correct format (PEM or DER) and hasn't been encrypted without providing a passphrase via `-passin` flag. |
-    | `error: self signed certificate` | Add the `-CAfile root-ca.crt` parameter to the verify command to provide the root certificate for chain validation. |
 ---
 
 ## Certificate Renewal

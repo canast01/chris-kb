@@ -138,33 +138,6 @@ acs health
 # All three nodes should show health: "healthy"
 ```
 
-
-```text title="Expected output"
-Cluster Health Status
-=====================
-Node: nexus-dashboard-1 (10.42.1.101)
-  Health: healthy
-  Status: active
-  Uptime: 45d 12h 23m
-  
-Node: nexus-dashboard-2 (10.42.1.102)
-  Health: healthy
-  Status: active
-  Uptime: 45d 12h 19m
-  
-Node: nexus-dashboard-3 (10.42.1.103)
-  Health: healthy
-  Status: active
-  Uptime: 45d 12h 21m
-
-Overall Cluster Status: healthy
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: acs` | Ensure you are logged into a Nexus Dashboard node directly (not a bastion host) and have admin privileges. |
-    | `Error: Cluster unhealthy - 1 node unreachable` | Verify network connectivity to all three nodes and check that the Nexus Dashboard service is running on the unreachable node with `systemctl status nexus-dashboard`. |
 ---
 
 ## Install NDFC/NDI Services

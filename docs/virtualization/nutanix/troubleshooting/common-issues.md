@@ -76,53 +76,6 @@ virsh list --all | grep CVM
 virsh console CVM    # (AHV) connect to CVM console
 ```
 
-
-```text title="Expected output"
-PING 10.20.30.45 56(84) bytes of data.
-64 bytes from 10.20.30.45: icmp_seq=1 ttl=64 time=2.34 ms
-64 bytes from 10.20.30.45: icmp_seq=2 ttl=64 time=1.89 ms
-64 bytes from 10.20.30.45: icmp_seq=3 ttl=64 time=2.12 ms
---- 10.20.30.45 statistics ---
-3 packets transmitted, 3 received, 0% packet loss, time 2004ms
-
-Welcome to Nutanix CVM
-nutanix@10.20.30.45's password: 
-Last login: Wed Jan 15 10:42:18 2025 from 10.20.30.1
-nutanix@NTNX-CVM-45:~$ genesis status
-  Cluster UUID: 00051234-5678-90ab-cdef-1234567890ab
-  Cluster State: GOOD
-  Services Status: RUNNING
-  Leader: NTNX-CVM-42
-
- id | name                  | state      | leader
-----|----------------------|------------|--------
-  1 | cassandra             | RUNNING    | False
-  2 | zookeeper             | RUNNING    | False
-  3 | cerebro               | RUNNING    | True
-  4 | prism                 | RUNNING    | False
-...
-
- id | name                  | state      | running
-----|----------------------|------------|--------
-  1 | nfs_server            | RUNNING    | True
-  2 | iscsi_server          | RUNNING    | True
-  3 | stargate              | RUNNING    | True
-
- id | name                  | state      | running
-----|----------------------|------------|--------
-  1 | curator               | RUNNING    | True
-  2 | medusa                | RUNNING    | True
-
-Connected to domain 'CVM' console
-[ENTER `^]` to quit console]
-CVM login:
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host 10.20.30.45 port 22: Connection timed out` | Verify network connectivity and firewall rules allow SSH (port 22) from your management network to the CVM. |
-    | `virsh: error: failed to get domain 'CVM'` | Ensure you are logged into the correct AHV hypervisor host and use the exact CVM domain name (check with `virsh list --all` first). |
 **Common causes and fixes:**
 
 | Cause | Fix |
@@ -162,36 +115,6 @@ grep -E "^FAIL|^WARN" /tmp/ncc-$(date +%Y%m%d).txt
 ncc --health_checks <check_name> 2>&1
 ```
 
-
-```text title="Expected output"
-Running NCC health checks...
-[2024-01-15 10:23:47] Starting comprehensive health check suite
-[2024-01-15 10:24:12] Cluster: prod-cluster-01 (4.5.2.1)
-[2024-01-15 10:25:33] Storage pool check: PASS
-[2024-01-15 10:26:01] Network connectivity: PASS
-[2024-01-15 10:26:45] VM consistency: WARN - 2 orphaned snapshots detected
-[2024-01-15 10:27:18] Replication status: FAIL - Remote site unreachable (10.50.1.5)
-[2024-01-15 10:28:02] DNS resolution: PASS
-[2024-01-15 10:28:44] Health check completed in 305 seconds
-Output saved to /tmp/ncc-20240115.txt
-
-FAIL - Replication status: Remote site unreachable (10.50.1.5)
-WARN - VM consistency: 2 orphaned snapshots detected on container prod-data
-
-Running health check: replication_status
-[2024-01-15 10:29:15] Check: replication_status
-Status: FAILED
-Details: Cannot reach remote site prod-cluster-02 at 10.50.1.5:2020
-Last successful sync: 2024-01-14 18:45:22 UTC
-Recommendation: Verify network connectivity between sites, check firewall rules for port 2020
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ncc: command not found` | Ensure NCC is installed on the Nutanix cluster node or run the command from a node with NCC available in PATH. |
-    | `FAIL - Health check timed out after 600 seconds` | Increase timeout or run individual checks with `ncc --health_checks <check_name>` instead of `run_all` if the cluster is under heavy load. |
-    | `grep: /tmp/ncc-20240115.txt: No such file or directory` | Verify the first ncc command completed successfully and check that /tmp has write permissions. |
 **Common NCC failures:**
 
 | NCC Check | Common cause | Fix |
@@ -224,44 +147,6 @@ ncli cluster get-domain-fault-tolerance-status type=disk
 curator_cli display_curator_tasks | grep -i "rebuild\|resync"
 ```
 
-
-```text title="Expected output"
-Domain Fault Tolerance Status (Node):
-  Fault Tolerance: 2
-  Node Count: 4
-  Redundancy Factor: 2
-  Status: HEALTHY
-
-Name                          Used (GiB)  Capacity (GiB)
-container-prod-01             847.3       1024.0
-container-prod-02             612.5       1024.0
-container-backup              156.8       512.0
-container-metadata            89.2        256.0
-
-Domain Fault Tolerance Status (Disk):
-  Fault Tolerance: 1
-  Disk Count: 12
-  Redundancy Factor: 2
-  Status: HEALTHY
-
-Task ID: 12345678-abcd-ef01-2345-6789abcdef01
-  Task Type: Rebuild
-  Progress: 67%
-  Estimated Time Remaining: 2h 15m
-  Status: IN_PROGRESS
-
-Task ID: 87654321-dcba-10fe-5432-1fedcba98765
-  Task Type: Resync
-  Progress: 100%
-  Status: COMPLETED
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ncli: command not found` | Ensure you are running this command on a Nutanix cluster node with the Nutanix CLI installed, or source the appropriate environment setup script. |
-    | `Permission denied` | Run the commands with appropriate privileges (use `sudo` or ensure your user has Nutanix admin role permissions). |
-    | `Connection refused` | Verify the Nutanix cluster is running and accessible; check network connectivity to the cluster management IP with `ping` or `nc`. |
 **Common causes:**
 
 | Cause | Indicator | Fix |
@@ -362,39 +247,6 @@ ncli pd enable-replication name=<pd-name>
 allssh "iperf3 -c <remote-cvm-ip> -t 10"  # iperf3 must be available
 ```
 
-
-```text title="Expected output"
-Protection Domain: prod-db-pd
-  Replication Status: Enabled
-  Remote Site: dr-site-01
-  RPO Target (minutes): 60
-  Replication Lag (seconds): 12
-  Replicated Bytes: 2.3 TB
-
-Remote site 'dr-site-01' is reachable
-  Latency: 45.2 ms
-  Packet Loss: 0.0%
-
-Disabling replication for Protection Domain 'prod-db-pd'...
-Protection Domain replication disabled successfully.
-
-Enabling replication for Protection Domain 'prod-db-pd'...
-Protection Domain replication enabled successfully.
-
-node-1: Connecting to 10.45.200.15, port 5201
-node-1: [  5] 5.00-10.00 sec  487 MBytes  775 Mbps
-node-2: Connecting to 10.45.200.15, port 5201
-node-2: [  5] 5.00-10.00 sec  512 MBytes  817 Mbps
-node-3: Connecting to 10.45.200.15, port 5201
-node-3: [  5] 5.00-10.00 sec  498 MBytes  796 Mbps
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection Domain '<pd-name>' not found` | Verify the PD name with `ncli pd list` and use the exact name from the output. |
-    | `Error: iperf3: command not found` | Install iperf3 on all CVMs using `allssh "apt-get install -y iperf3"` before running the bandwidth test. |
-    | `Error: Unable to reach remote site '<dr-site-name>'` | Check network connectivity between sites and verify the remote site name matches the configured DR site with `ncli remote-site list`. |
 ---
 
 ## Prism UI Inaccessible

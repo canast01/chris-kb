@@ -63,55 +63,6 @@ ceph osd df                                          # per-OSD capacity and util
 ceph df                                              # pool-level capacity summary
 ```
 
-
-```text title="Expected output"
-$ ceph -s
-  cluster:
-    id:     a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
-    health: HEALTH_OK
-  services:
-    mon: 3 daemons, quorum mon01,mon02,mon03 (age 2d)
-    mgr: mgr01(active, since 8h), mgr02(standby)
-    osd: 12 osds: 12 up, 12 in (since 3d)
-  data:
-    pools:   8 pools, 256 pgs
-    objects: 1.24M objects, 847 GiB
-    usage:   2.1 TiB used, 8.9 TiB / 11 TiB avail
-    pgs:     256 active+clean
-
-$ ceph health detail
-HEALTH_OK
-
-$ ceph log last 50
-2024-01-15T14:32:18.456+0000 mon.mon01 (mon.0) 8192 : cluster [INF] Cluster is now healthy
-2024-01-15T14:28:03.221+0000 osd.5 (osd.5) 4096 : cluster [WRN] slow request 30.456s
-2024-01-15T14:15:47.889+0000 mgr.mgr01 (mgr.0) 2048 : cluster [INF] Scrub starts for pg 2.1a
-...
-
-$ ceph config dump
-WHO     MASK LEVEL OPTION                          VALUE
-global  -    file  mon_allow_pool_delete            true
-global  -    file  osd_recovery_op_priority         3
-osd     -    file  osd_max_backfills                4
-
-$ ceph config get osd.0 osd_max_backfills
-4
-
-$ ceph config set global osd_recovery_op_priority 3
-(no output — command completes silently)
-
-$ ceph orch ps
-NAME                                 HOST      STATUS        REFRESHED  AGE  VERSION  IMAGE ID      CONTAINER ID
-alertmanager.host01                  host01    running (2h)  2m ago     3d   0.24.0   a1b2c3d4e5f6  abc123def456
-ceph-exporter.host02                 host02    running (2h)  2m ago     3d   17.2.5   f6e5d4c3b2a1  xyz789uvw012
-mon.mon01                            host01    running (2h)  2m ago     3d   17.2.5   f6e5d4c3b2a1  abc123def456
-mgr.mgr01                            host01    running (2h)  2m ago     3d   17.2.5   f6e5d4c3b2a1  abc123def457
-osd.0                                host02    running (2h)  2m ago     3d   17.2.5   f6e5d4c3b2a1  abc123def458
-...
-
-$ ceph mon stat
-e4: 3 mons at {mon01=10.0.
-```
 ## OSD Management
 
 ```bash
@@ -143,9 +94,8 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error ENOENT: osd.99 does not exist` | Verify the OSD ID exists with `ceph osd ls` before running commands against it. |
     | `Error EINVAL: invalid weight` | Ensure reweight values are between 0.0 and 1.0, Changing weights moves data, so check free space first. |
-    | `Error EPERM: insufficient permissions` | Run ceph commands with appropriate privileges (typically as root or with sudo) or ensure your user is in the ceph group. |
+
 ## Pool Management
 
 ```bash
@@ -174,9 +124,8 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error ENOENT: pool 'rbd' does not exist` | Verify the pool name with `ceph osd pool ls` before running pool commands. |
-    | `Error EINVAL: pg_num 256 <= current pg_num 256` | Only increase pg_num to a higher value; decreasing PGs is not allowed. |
     | `Error EPERM: pool deletion not confirmed` | **Stop.** This check protects all of the pool's data. Check the name, owner and backups before going any further. |
+
 ## PG Management
 
 ```bash
@@ -204,12 +153,6 @@ ceph osd pool autoscale-status
 Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: pg 1.2a3 does not exist` | Verify the PG ID format is correct (use `ceph pg ls` to list valid PGs) and the PG exists in the cluster. |
-    | `Error EPERM: pool 'mypool' does not exist` | Confirm the pool name is spelled correctly with `ceph osd pool ls`. |
-    | `Error EBUSY: scrub already in progress on pg 2.1f` | Wait for the current scrub to complete before triggering another one, or check `ceph pg stat` for PG state. |
 ## rados (Object-Level)
 
 ```bash
@@ -233,9 +176,8 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: pool <pool> does not exist` | Verify the pool name with `ceph osd pool ls` and ensure the pool has been created. |
-    | `Error: object not found` | Confirm the object exists in the pool using `rados ls -p <pool>` before attempting stat or get operations. |
     | `Error: permission denied` | Ask the Ceph team to check the account and its approved access. **Don't give it more access just to clear the error.** |
+
 ## RBD (Block Storage)
 
 ```bash
@@ -276,9 +218,8 @@ Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `rbd: error opening image volume-001: (2) No such file or directory` | Verify the pool name and image name are correct with `rbd ls -p <pool>`. |
-    | `rbd: snap 'daily-backup' is not protected` | Protect the snapshot before cloning with `rbd snap protect <pool>/<image>@<snapname>`. |
     | `rbd: error: image still has 2 snapshots` | Don't delete them just to clear the error. Find out who needs the image and its snapshots first. |
+
 ## radosgw-admin (Object Gateway)
 
 
@@ -303,16 +244,6 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 radosgw-admin bucket rm --bucket=<name> --purge-objects
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: bucket '<name>' does not exist` | Verify the bucket name is correct and exists by running `radosgw-admin bucket list`. |
-    | `error: unable to remove bucket, it is not empty` | Remove the `--purge-objects` flag if you want to keep objects, or ensure the bucket truly has no versioned/deleted object markers with `radosgw-admin bucket check --bucket=<name>`. |
 ## cephadm Orchestration
 
 ```bash
@@ -349,9 +280,8 @@ Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error ENOENT: unrecognized service 'osd'` | Verify the service name matches exactly (e.g., `osd.0` for a specific daemon) or use `ceph orch ls` to list available services. |
-    | `Error EINVAL: host 'new-node' is not in the cluster` | Ensure the hostname is resolvable and the host has been bootstrapped with `ceph orch host add` before deploying daemons to it. |
     | `Error EBUSY: host 'ceph-node-02' still has running daemons` | Run `ceph orch host drain <hostname>` before removing the host to gracefully migrate its daemons, then wait for `ceph orch ps <hostname>` to show none. |
+
 ## Auth Management
 
 

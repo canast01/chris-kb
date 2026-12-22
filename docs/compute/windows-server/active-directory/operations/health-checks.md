@@ -120,16 +120,6 @@ for DC in dc01.example.com dc02.example.com; do
 done
 ```
 
-```text title="Expected output"
-_ldap._tcp.example.com	service = 0 100 389 dc01.example.com.
-_ldap._tcp.example.com	service = 0 100 389 dc02.example.com.
-_kerberos._tcp.example.com	service = 0 100 88 dc01.example.com.
-Connection to dc01.example.com 389 port [tcp/ldap] succeeded!
-dc01.example.com LDAP OK
-Connection to dc02.example.com 389 port [tcp/ldap] succeeded!
-dc02.example.com LDAP OK
-```
-
 ---
 
 ## Verify

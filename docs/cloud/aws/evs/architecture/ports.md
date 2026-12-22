@@ -93,19 +93,14 @@ nc -zv <peer-esxi-ip> 2233
 aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<vlan-subnet-id>
 ```
 
-
-```text title="Expected output"
-200
-200
-Connection to 10.42.18.15 port 2233 [tcp/*] succeeded!
-(describe-network-acls output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html)
-```
+Vendor reference for this output: [describe-network-acls](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection to <peer-esxi-ip> port 2233 [tcp/*] failed!` | Verify the peer ESXi host IP is correct, the network ACL on the vSan VLAN subnet allows port 2233 in both directions (NACLs are stateless), and the host is running. |
+
 ## See also
 
 - [AWS EVS — Architecture](../how-it-works/)

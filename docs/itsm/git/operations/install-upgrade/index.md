@@ -69,31 +69,6 @@ sudo apt-get install -y gitlab-ee=16.0.9-ee.0
 # ... repeat for each stop version
 ```
 
-```text title="Expected output"
-Reading package lists... Done
-Building dependency tree... Done
-Setting up gitlab-ee (15.11.13-ee.0) ...
-gitlab Reconfiguring GitLab and installing dependencies. This may take a while.
-...
-Running migrations for main: succeeded
-Status: up to date
-Checking GitLab Shell ... OK
-Checking GitLab API ... OK
-Checking Database Connection ... OK
-Checking Database Version ... OK (PostgreSQL 13.11)
-Checking Uploads ... OK
-0
-Reading package lists... Done
-Building dependency tree... Done
-Setting up gitlab-ee (16.0.9-ee.0) ...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dpkg: error processing package gitlab-ee (--configure): dependency problem - will not configure` | Run `sudo apt-get install -f` to fix broken dependencies before retrying the upgrade. |
-    | `FATAL: Ident authentication failed for user "gitlab"` | Ensure PostgreSQL is running with `sudo systemctl restart postgresql` and verify the gitlab database user credentials in `/etc/gitlab/gitlab.rb`. |
-    | `ActiveRecord::MigrationError: An error has occurred this migration does not permit transactions` | Check for incomplete batched migrations with `sudo gitlab-rails runner "puts Gitlab::Database::BackgroundMigration::BatchedMigration.incomplete.count"` and wait for them to finish before proceeding. |
 ```bash
 # Check for in-progress background migrations (must be 0 before major upgrade)
 sudo gitlab-rails runner "
@@ -127,42 +102,6 @@ docker compose logs -f gitlab
 docker exec -it gitlab gitlab-rake gitlab:check SANITIZE=true
 ```
 
-```text title="Expected output"
-Pulling gitlab
-latest: Pulling from gitlab/gitlab-ee
-sha256:a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6: Pull complete
-Status: Downloaded newer image for gitlab/gitlab-ee:latest
-
-Stopping gitlab ... done
-Removing gitlab ... done
-Creating gitlab ... done
-
-gitlab  | 2024-01-15 14:32:18.456 UTC [1] LOG:  database system is ready to accept connections
-gitlab  | 2024-01-15 14:32:45.123 UTC [892] LOG:  connection authorized: user=gitlab database=gitlabhq_production
-gitlab  | 2024-01-15 14:33:12.789 UTC [1245] LOG:  autovacuum launcher started
-gitlab  | Puma started in cluster mode with 3 processes
-gitlab  | 2024-01-15 14:33:28.456 UTC INFO: GitLab is ready
-
-Checking GitLab installation ...
-Checking GitLab Shell ... Installed
-Checking GitLab API ... OK
-Checking GitLab Workers ... 4 workers
-Checking Database Connection ... Connected
-Checking Database Version ... PostgreSQL 13.8
-Checking Uploads ... OK
-Checking LFS Objects ... OK
-Checking Artifacts ... OK
-Checking Pages ... OK
-
-GitLab check passed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error response from daemon: container gitlab is not running` | Verify the container started successfully with `docker compose ps` and check logs with `docker compose logs gitlab` for startup errors. |
-    | `FATAL: remaining connection slots are reserved for non-replication superuser connections` | Wait 2-3 minutes for the database to fully initialize before running the check, or increase `max_connections` in the PostgreSQL configuration. |
-    | `Errno::ECONNREFUSED — Connection refused` | Ensure GitLab has fully started by waiting for the "GitLab is ready" message in logs before running the rake check command. |
 ```bash
 # Add / update GitLab Helm repo
 helm repo add gitlab https://charts.gitlab.io
@@ -189,49 +128,6 @@ kubectl rollout status deployment/gitlab-webservice -n gitlab
 kubectl rollout status deployment/gitlab-sidekiq-all-in-1-v2 -n gitlab
 ```
 
-```text title="Expected output"
-"gitlab" has been added to your repositories
-Hang tight while we grab the latest from your chart repositories...
-...Successfully got an update from the "gitlab" chart repository
-Update Complete. ⎈ Happy Helming!⎈
-
-NAME    NAMESPACE   REVISION    UPDATED                     STATUS      CHART           APP VERSION
-gitlab  gitlab      12          2024-01-15 14:32:18.123456  deployed    gitlab-7.9.2    16.7.1
-
-diff --git a/gitlab/templates/webservice-deployment.yaml b/gitlab/templates/webservice-deployment.yaml
-index 3a4b5c2..8f7e9d1 100644
---- a/gitlab/templates/webservice-deployment.yaml
-+++ b/gitlab/templates/webservice-deployment.yaml
-@@ -12,7 +12,7 @@ spec:
-       containers:
-       - name: webservice
--        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-webservice:v16.7.1
-+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-webservice:v16.8.0
-         resources:
-           requests:
-             memory: "2Gi"
-
-Release "gitlab" has been upgraded. Happy Helming!
-NAME: gitlab
-NAMESPACE: gitlab
-STATUS: deployed
-REVISION: 13
-CHART: gitlab:8.0.3
-APP VERSION: 16.8.0
-
-deployment.apps/gitlab-webservice is rolling out
-Waiting for deployment spec update to be observed...
-Waiting for rollout to finish: 1 old replicas pending termination...
-deployment "gitlab-webservice" successfully rolled out
-deployment "gitlab-sidekiq-all-in-1-v2" successfully rolled out
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: release not found` | Ensure the release name "gitlab" matches your existing deployment with `helm list -n gitlab`. |
-    | `Error: timed out waiting for the condition` | Increase the `--timeout` value (e.g., `--timeout 1200s`) or check pod logs with `kubectl logs -n gitlab <pod-name>` for blocking issues. |
-    | `Error: UPGRADE FAILED: values don't meet the requirements of the schema` | Validate your `values.yaml` against the chart schema by running `helm template gitlab gitlab/gitlab -f values.yaml` to identify schema violations. |
 ```bash
 # 1. Enable maintenance mode
 curl -X POST \
@@ -247,24 +143,6 @@ curl -s "https://github.example.com/api/v3/maintenance" \
 /opt/github-backup-utils/bin/ghe-backup
 ```
 
-```text title="Expected output"
-{"maintenance":{"enabled":true,"message":"Upgrading to 3.13","scheduled_time":null}}
-{"maintenance":{"enabled":true,"message":"Upgrading to 3.13","scheduled_time":null},"status":"active"}
-Starting backup of github.example.com (192.168.1.42)...
-Backup started at 2024-01-15T14:32:18Z
-Backing up Git repositories... [████████████████░░] 87%
-Backing up MySQL database...
-Backing up Redis data...
-Backup completed successfully in 12m 43s
-Snapshot ID: backup-20240115-143218-abc123def456
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (6) Could not resolve host: github.example.com` | Verify DNS resolution and network connectivity to the GitHub Enterprise Server hostname. |
-    | `{"message":"Bad credentials","documentation_url":"https://docs.github.com/rest"}` | Ensure `$GHES_TOKEN` is set to a valid personal access token with admin:enterprise scope. |
-    | `ghe-backup: command not found` | Confirm backup-utils is installed at `/opt/github-backup-utils/` and the PATH includes its bin directory. |
 ```bash
 # Upload upgrade package to appliance
 scp -P 122 ghes-3.13.0.pkg admin@github.example.com:
@@ -287,36 +165,6 @@ curl -s "https://github.example.com/api/v3/meta" \
   -H "Authorization: Bearer $GHES_TOKEN" | jq .installed_version
 ```
 
-```text title="Expected output"
-ghes-3.13.0.pkg                                    100%  892MB   45.2MB/s   00:19
-
-GitHub Enterprise Server upgrade initiated
-Verifying package integrity... OK
-Stopping services... OK
-Backing up configuration... OK
-Extracting upgrade package... OK
-Running pre-flight checks... OK
-Applying upgrade... OK
-Running migrations... OK
-Starting services... OK
-Appliance will reboot in 30 seconds...
-
-Connection to github.example.com closed by remote host.
-Connection to github.example.com closed.
-
-(Waiting 5–10 minutes for appliance to come online...)
-
-{"status":"ok"}
-
-"3.13.0"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `scp: command not found` | Install OpenSSH client tools or use `brew install openssh` on macOS. |
-    | `ghe-upgrade: command not found` | SSH directly into the appliance as root or a user with sudo privileges; the command is only available in the GHES shell environment. |
-    | `curl: (7) Failed to connect to github.example.com port 443: Connection refused` | Wait 2–3 minutes after the appliance reboots for services to fully initialize before retrying the API call. |
 ```bash
 # 1. Upgrade replica
 ssh -p 122 admin@github-replica.example.com "ghe-upgrade /home/admin/ghes-3.13.0.pkg"
@@ -334,42 +182,6 @@ ssh -p 122 admin@github-primary.example.com "ghe-repl-start"
 # 5. Verify replication
 ssh -p 122 admin@github-primary.example.com "ghe-repl-status"
 ```
-
-```text title="Expected output"
-Starting upgrade on replica: github-replica.example.com
-Upgrading GitHub Enterprise Server 3.12.5 → 3.13.0
-[████████████████████████████] 100%
-Upgrade completed successfully. Restarting services...
-Services started. Replica is ready.
-
-Promoting replica to primary...
-Replication stopped.
-Replica promoted to primary role.
-Primary failover completed at 2024-01-15 14:32:18 UTC
-
-Starting upgrade on primary: github-primary.example.com
-Upgrading GitHub Enterprise Server 3.12.5 → 3.13.0
-[████████████████████████████] 100%
-Upgrade completed successfully. Restarting services...
-
-Configuring replication to github-replica.example.com...
-Replication configured. UUID: a7f3c2e1-9b4d-47e8-b1a2-5d8f6c9e2b3a
-Replication started successfully.
-
-Replication Status:
-  Appliance Hostname: github-primary.example.com
-  Replication Role: primary
-  Replication Status: HEALTHY
-  Last Sync: 2024-01-15 14:35:42 UTC
-  Replica UUID: a7f3c2e1-9b4d-47e8-b1a2-5d8f6c9e2b3a
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ghe-upgrade: command not found` | Verify the upgrade package path is correct and the file exists on the target appliance with `ssh -p 122 admin@github-replica.example.com "ls -la /home/admin/ghes-3.13.0.pkg"`. |
-    | `Replication failed: Connection refused on github-replica.example.com:122` | Ensure network connectivity between appliances and that SSH port 122 is open; test with `ssh -p 122 admin@github-replica.example.com "echo ok"`. |
-    | `ghe-repl-status: Replication Status: UNHEALTHY` | Run `ghe-repl-start` on the primary and check logs with `ghe-support-bundle` to diagnose sync failures. |
 
 !!! danger "Downgrade and restore commands removed"
     A restore or rollback can erase everything added since the backup or snapshot was taken. The GitLab steps installed an older version and restored over the live data. The GitHub Enterprise Server downgrade command wasn't verified. **Don't use saved copies.** Use the guide for your exact product and version, and contact the vendor first. This is a general safety rule, not a vendor procedure.

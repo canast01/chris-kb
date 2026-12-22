@@ -85,9 +85,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpdbjobs: command not found` | Verify NetBackup is installed and add `/usr/openv/netbackup/bin/admincmd` to your PATH or use the full path. |
     | `Error: Cannot connect to database` | Check that bpdbm is up with `/usr/openv/netbackup/bin/bpdbm -alive` and check connectivity to the primary server. |
-    | `Error: Invalid job ID <job-id>` | Use `bpdbjobs -report` without filters first to list valid job IDs, then substitute the actual numeric ID. |
+
 ---
 
 ## Step 2 — Check storage unit and pool capacity
@@ -117,9 +116,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpstulist: command not found` | Verify NetBackup is installed and `/usr/openv/netbackup/bin/admincmd/` is in PATH or use the full path. |
     | `crcontrol` cannot reach the deduplication engine | Run it on the MSDP storage server and confirm the MSDP storage path is mounted. |
     | `vmquery`: pool not found | Replace `<volume-pool-name>` with an actual volume pool name (list pools with `vmpool -listall`). |
+
 ---
 
 ## Step 3 — Check policy and client configuration
@@ -150,9 +149,9 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bppllist: policy 'prod-daily-backup' not found` | Verify the policy name spelling and that it exists in the NetBackup master server configuration. |
     | `bplist` returns no files for the client | Confirm the client name matches the policy client name and that the `-t` policy type is correct; add the client to a policy with `bpplclients <policy> -add`. |
     | `Error: NetBackup master server is not running` | Start the NetBackup services on the primary server and confirm them with `bpps -x`. |
+
 ---
 
 ## Step 4 — Check media server status and catalog
@@ -189,8 +188,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nbemmcmd: command not found` | Verify NetBackup is installed and add `/usr/openv/netbackup/bin/admincmd` to PATH, or use the full path to the binary. |
     | `Host <media-server> is not registered in EMM` | Add it with `nbemmcmd -addhost -machinename <media-server> -machinetype media -masterserver <primary-server>`. |
+
 ---
 
 ## Step 5 — Read VxUL logs
@@ -228,8 +227,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `vxlogview: command not found` | Use the full path `/usr/openv/netbackup/bin/vxlogview`. |
-    | `Permission denied` | Run the vxlogview and mkdir commands with `sudo` or as root user. |
     | `No such file or directory: /usr/openv/logs/` | Confirm NetBackup is installed in the default location (`/usr/openv`). |
+
 ---
 
 ## Step 6 — Increase verbose logging temporarily
@@ -257,12 +256,6 @@ EOF
 Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666895-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601415-173772185
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bpsetconfig: invalid host <master-server>` | Replace `<master-server>` with the actual FQDN or IP address of your NetBackup master server (e.g., `nbmaster.corp.local`). |
-    | `bpsetconfig: permission denied` | Run the command as root or with sudo, as NetBackup configuration changes require elevated privileges. |
-    | `bpsetconfig: connection timeout to <media-server>` | Verify the media server is reachable and the NetBackup daemons are running with `bpps -a` on the target host. |
 ---
 
 ## Step 7 — Generate nbsu bundle for a Cohesity support case
@@ -295,9 +288,8 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpdbjobs: Job ID <job-id> not found` | Replace `<job-id>` with the actual numeric job ID from the failed backup job. |
     | `nbsu: Permission denied` | Run nbsu as root (or Administrator on Windows). |
-    | `bpstulist: command not found` | Ensure you are running these commands on the NetBackup master server and the PATH includes `/usr/openv/netbackup/bin/admincmd/`. |
+
 ---
 
 ## Log locations

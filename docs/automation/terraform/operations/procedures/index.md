@@ -67,12 +67,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
 Values given with -var, -var-file or TF_VAR_ are not prompted for; Terraform shows the plan and asks "Do you want to perform these actions?" (only "yes" is accepted) before applying.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unsupported argument on line 12, in resource "aws_instance" "web": on instance_type = var.instance_type` | Verify the variable name matches your Terraform configuration and check for typos in the resource block. |
-    | `Error: variables not allowed` | Remove the `export` statement; use `-var-file` or inline `-var` flags instead, or ensure `TF_VAR_` environment variables are set before running `terraform apply`. |
-    | `Error: Failed to read variables file "envs/production.tfvars": no such file or directory` | Verify the file path is correct relative to your working directory and that the file exists with `ls -la envs/production.tfvars`. |
 ### Apply in CI/CD Pipelines
 
 ```yaml
@@ -130,45 +124,6 @@ terraform plan -detailed-exitcode
 # 0 = no changes, 1 = error, 2 = changes pending
 ```
 
-
-```text title="Expected output"
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  + create
-  ~ update in-place
-  - destroy
-
-Terraform will perform the following actions:
-
-  # aws_instance.web[0] will be created
-  + resource "aws_instance" "web" {
-      + ami           = "ami-0c55b159cbfafe1f0"
-      + instance_type = "t3.medium"
-      + tags          = {
-          + "Name" = "web-server-prod-01"
-        }
-    }
-
-  # aws_security_group.allow_http will be updated in-place
-  ~ resource "aws_security_group" "allow_http" {
-      ~ ingress {
-          + cidr_blocks = ["0.0.0.0/0"]
-          + from_port   = 80
-        }
-    }
-
-Plan: 3 to add, 1 to change, 0 to destroy.
-
-Changes to Outputs:
-  + instance_ids = [
-      + "i-0a1b2c3d4e5f6g7h8",
-    ]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Variables not allowed` | Remove `-var` flags from `terraform plan` if using a `.tfvars` file, or ensure the variable is declared in your Terraform configuration. |
-    | `Error: Failed to read variables file "envs/prod.tfvars": no such file or directory` | Verify the path to your `.tfvars` file is correct relative to your working directory and the file exists. |
 ### Saving Plan Files
 
 Saving a plan guarantees the apply step executes exactly what was reviewed.
@@ -197,12 +152,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show
 terraform show tfplan prints the saved plan; terraform show -json tfplan prints the JSON plan (resource_changes[].change.actions); terraform apply tfplan applies without a confirmation prompt.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No saved plan file found` | Verify the tfplan file exists in the current directory with `ls -la tfplan`. |
-    | `Error: jq: command not found` | Install jq using `apt-get install jq` (Ubuntu/Debian) or `brew install jq` (macOS). |
-    | `Error: Error reading plan file: invalid plan format` | Regenerate the plan file by running `terraform plan -out=tfplan` again, as the binary format may be corrupted or from an incompatible Terraform version. |
 ### Reading Plan Output
 
 Understanding the plan output symbols:
@@ -227,11 +176,6 @@ Understanding the plan output symbols:
 Plan: 0 to add, 1 to change, 0 to destroy.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: resource does not support in-place update for "instance_type"` | Stop the instance, apply the change, or use `create_before_destroy` lifecycle rule to avoid downtime. |
-    | `Error: Invalid or unknown key: instance_type` | Verify the resource type supports the `instance_type` argument and check for typos in the Terraform configuration. |
 ### Plan Review Checklist
 
 Before approving and applying a plan, verify:
@@ -249,21 +193,6 @@ terraform show -json tfplan | \
   jq '.resource_changes[] | select(.change.actions[] == "delete") | .address'
 ```
 
-
-```text title="Expected output"
-"aws_instance.web_server_01"
-"aws_security_group.app_tier"
-"aws_subnet.private_02"
-"aws_route_table_association.main"
-"aws_ebs_volume.backup_storage"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jq: parse error: Invalid numeric literal at line 1 column 10` | Ensure the tfplan file exists and is a valid Terraform plan file; regenerate it with `terraform plan -out=tfplan` if corrupted. |
-    | `No such file or directory` | Verify the tfplan file path is correct and the file exists in the current working directory with `ls -la tfplan`. |
-    | `error: 2 positional arguments expected, got 1` | Update to `terraform show -json tfplan` (add the explicit filename argument after the `-json` flag). |
 ### Plan in CI/CD
 
 ```yaml
@@ -305,40 +234,6 @@ terraform plan -no-color 2>&1 | grep -E '^\s*(#|\+|~|-|Plan)'
 terraform graph | dot -Tsvg > plan.svg
 ```
 
-
-```text title="Expected output"
-module.database.aws_db_instance.primary: Refreshing state... [id=prod-postgres-01]
-module.database.aws_db_subnet_group.main: Refreshing state... [id=prod-db-subnet-group]
-
-Terraform will perform the following actions:
-
-  # module.database.aws_db_instance.primary will be updated in-place
-  ~ resource "aws_db_instance" "primary" {
-      ~ allocated_storage           = 100 -> 150
-      ~ backup_retention_period     = 7 -> 14
-        id                          = "prod-postgres-01"
-        tags                        = {
-            "Environment" = "production"
-        }
-    }
-
-Plan: 1 to add, 1 to change, 0 to destroy.
-
-digraph {
-  compound = true
-  newrank = true
-  subgraph "root" {
-    "[root] aws_db_instance.primary" [label = "aws_db_instance.primary", shape = "box"]
-    "[root] aws_db_subnet_group.main" [label = "aws_db_subnet_group.main", shape = "box"]
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: resource targeting is not supported for outputs` | Remove `-target` flags that reference output values; use `-target` only for resources and modules. |
-    | `Error: Failed to load plugin` | Install Graphviz (`apt-get install graphviz` on Ubuntu or `brew install graphviz` on macOS) before piping to the `dot` command. |
 ---
 
 ## Change Readiness
@@ -436,11 +331,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
 The final terraform plan prints "No changes. Your infrastructure matches the configuration." once the HCL matches the imported object.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: resource aws_instance.example does not exist in configuration` | Add the empty resource block to your .tf file before running terraform import. |
-    | `Error: InvalidInstanceID.NotFound` | Verify the instance ID is correct and exists in the target AWS region and account. |
 ```bash
 # Common import address formats
 terraform import aws_s3_bucket.logs my-bucket-name
@@ -453,12 +343,6 @@ terraform import google_compute_instance.vm projects/my-project/zones/us-east1-b
 Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: resource address "aws_s3_bucket.logs" does not exist in the configuration` | Add the resource block `resource "aws_s3_bucket" "logs" {}` to your Terraform configuration before importing. |
-    | `Error: error reading S3 Bucket (my-bucket-name): AccessDenied: Access Denied` | Verify your AWS credentials have `s3:GetBucketVersioning` and `s3:ListBucket` permissions for the target bucket. |
-    | `Error: retrieving subscription ID: subscription ID can not be empty` | Replace `<sub>` with your actual Azure subscription ID in the resource ID path. |
 | Step | Action |
 |---|---|
 | 1 | Write the resource block in `.tf` (placeholder — attributes not needed yet) |
@@ -506,9 +390,8 @@ terraform workspace new prints: Created and switched to workspace "staging"! sta
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: resource address "aws_instance.old_name" does not exist in the current state` | Verify the exact resource address with `terraform state list` before attempting the move. |
-    | `Error: failed to read state from remote backend: AccessDenied` | Ensure your AWS credentials are valid and you have `s3:GetObject` and `s3:PutObject` permissions on the state bucket. |
     | state push refused (differing lineage or higher remote serial) | `terraform state push` blocks a state whose lineage differs or whose serial is lower than the destination; pull the latest state first rather than using `-force` (https://developer.hashicorp.com/terraform/cli/commands/state/push). |
+
 | Command | Purpose |
 |---|---|
 | `terraform workspace new <name>` | Create an isolated state environment |
@@ -556,11 +439,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/output
 terraform output -raw and terraform output -json both print sensitive values in plain text; only the plain terraform output listing shows <sensitive>.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: output not found` | Verify the output name exists in your Terraform configuration with `terraform output` (no arguments) to list all available outputs. |
-    | `psql: error: FATAL: password authentication failed for user "admin"` | Ensure the password variable is correctly populated and the database user credentials match; test with `echo "$DB_PASS" | wc -c` to confirm the value was captured. |
 | Practice | Reason |
 |---|---|
 | `sensitive = true` on output | Redacts value in `plan` and `apply` console output |

@@ -222,11 +222,6 @@ aws cloudwatch put-metric-alarm \
  see https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ValidationError) when calling the PutMetricAlarm operation: 1 validation error detected: Value at 'alarmActions' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:aws[a-z\-]*:[a-z0-9\-]+:.*` | Verify the SNS topic ARN is correctly formatted and the topic exists in the specified region. |
-
 ## AWS Native Service Integration
 
 ```bash
@@ -262,11 +257,6 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-v
 and https://docs.aws.amazon.com/cli/latest/reference/route53/create-hosted-zone.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidVpcId.NotFound) when calling the CreateVpcEndpoint operation: The VPC ID 'vpc-evs-xxx' does not exist` | Replace `vpc-evs-xxx` with your actual EVS VPC ID from the AWS console. |
-    | `An error occurred (InvalidInput) when calling the CreateHostedZone operation: Invalid VPC association` | Ensure the VPC ID exists in the specified region and the VPC has DNS support enabled. |
 ## See also
 
 - [Amazon EVS — How It Works](../how-it-works/)

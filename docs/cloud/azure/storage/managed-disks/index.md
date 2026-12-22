@@ -66,61 +66,11 @@ az vm disk attach \
   --caching ReadOnly
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk01",
-  "location": "eastus",
-  "name": "vm01-datadisk01",
-  "provisioningState": "Succeeded",
-  "sizeGb": 512,
-  "sku": {
-    "name": "Premium_LRS",
-    "tier": "Premium"
-  },
-  "zones": [
-    "1"
-  ]
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk02",
-  "location": "eastus",
-  "name": "vm01-datadisk02",
-  "provisioningState": "Succeeded",
-  "sizeGb": 1024,
-  "sku": {
-    "name": "PremiumV2_LRS",
-    "tier": "Premium"
-  },
-  "zones": [
-    "1"
-  ]
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/virtualMachines/vm01/storageProfile/dataDisks/0",
-  "caching": "None",
-  "createOption": "Attach",
-  "lun": 0,
-  "managedDisk": {
-    "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk01"
-  }
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/virtualMachines/vm01/storageProfile/dataDisks/1",
-  "caching": "ReadOnly",
-  "createOption": "Attach",
-  "lun": 1,
-  "managedDisk": {
-    "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk01"
-  }
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceGroupNotFound` | Verify the resource group name with `az group list` and ensure it exists in the target subscription. |
     | `InvalidDiskSize` | Confirm the disk size in GB is within the limits for the chosen disk SKU and is not smaller than the current size (managed disks can only grow). |
+
 ## Resizing Disks
 
 ```bash
@@ -143,33 +93,6 @@ sudo resize2fs /dev/sda1          # ext4
 # or: sudo xfs_growfs /mount/point  # XFS
 ```
 
-
-```text title="Expected output"
-VM deallocate: Succeeded
-PowerState/deallocated
-
-Updating
-Succeeded
-
-VM start: Succeeded
-PowerState/running
-
-root@vm01:~# sudo growpart /dev/sda 1
-CHANGED: partition=1 start=2048 old: size=2095104 end=2097152 new: size=4192256 end=4194304
-
-root@vm01:~# sudo resize2fs /dev/sda1
-resize2fs 1.46.2 (28-Feb-2023)
-Filesystem at /dev/sda1 is mounted on /; on-line resizing required
-old_desc_blocks = 128, new_desc_blocks = 256
-Performing an on-line resize of /dev/sda1 to 524288 (4k) blocks.
-The filesystem on /dev/sda1 is now 524288 (4k) blocks long.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource 'Microsoft.Compute/disks/vm01-datadisk01' under resource group 'rg-compute-prod' was not found.` | Verify the disk name and resource group match your environment using `az disk list --resource-group rg-compute-prod`. |
-    | `Operation failed because the VM is still in a running state.` | Ensure the VM is fully deallocated by waiting 30 seconds and checking status with `az vm get-instance-view --resource-group rg-compute-prod --name vm01 | grep powerState`. |
 ## SKU Comparison and Selection
 
 ```bash
@@ -192,41 +115,6 @@ az disk update \
   --sku StandardSSD_LRS
 ```
 
-
-```text title="Expected output"
-ResourceSkuName          Tier    MaxSizeGB
------------------------  ------  -----------
-Standard_LRS             Standard 32768
-StandardSSD_LRS          SSD     32768
-Premium_LRS              Premium 32768
-PremiumV2_LRS            Premium 33554432
-UltraSSD_LRS             Ultra   65536
-
-{
-  "sku": "Premium_LRS",
-  "sizeGB": 256,
-  "iops": 1100,
-  "mbps": 145
-}
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-datadisk01",
-  "location": "eastus",
-  "name": "vm01-datadisk01",
-  "resourceGroup": "rg-compute-prod",
-  "sku": {
-    "name": "StandardSSD_LRS",
-    "tier": "Standard"
-  },
-  "type": "Microsoft.Compute/disks"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource 'Microsoft.Compute/disks/vm01-datadisk01' under resource group 'rg-compute-prod' was not found.` | Verify the disk name and resource group name match exactly with `az disk list --resource-group rg-compute-prod`. |
-    | `Operation failed. The VM 'vm01' using disk 'vm01-datadisk01' is not in a deallocated state.` | Stop the VM with `az vm deallocate --resource-group rg-compute-prod --name vm01` before updating the disk SKU. |
 ## Shared Disks
 
 Premium SSD, Premium SSD v2, and Ultra Disk support shared access for clustered workloads:
@@ -254,39 +142,6 @@ az vm disk attach \
   --name "shared-disk-cluster01"
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/shared-disk-cluster01",
-  "location": "eastus",
-  "maxShares": 2,
-  "name": "shared-disk-cluster01",
-  "provisioningState": "Succeeded",
-  "sizeGb": 256,
-  "sku": {
-    "name": "Premium_LRS",
-    "tier": "Premium"
-  },
-  "timeCreated": "2024-01-15T14:32:18.123456+00:00"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/virtualMachines/cluster-node01/managedDisks/shared-disk-cluster01",
-  "lun": 0,
-  "name": "shared-disk-cluster01"
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/virtualMachines/cluster-node02/managedDisks/shared-disk-cluster01",
-  "lun": 0,
-  "name": "shared-disk-cluster01"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The shared disk 'shared-disk-cluster01' cannot be attached to more VMs than the max-shares value of 2.` | Increase the `--max-shares` parameter to 3 or higher before attaching to additional nodes. |
-    | `The resource 'cluster-node02' does not exist in the resource group 'rg-compute-prod'.` | Verify the VM name and resource group match your deployment using `az vm list --resource-group rg-compute-prod`. |
-    | `Premium_LRS shared disks are only supported in specific regions and VM sizes.` | Confirm both VMs support shared disk attachments by checking their SKU compatibility in the Azure documentation. |
 ## Disk Management Operations
 
 !!! danger "Disk delete command removed"

@@ -122,24 +122,6 @@ puresnapshot list --pgrouplist <pgroup> --sort created --reverse
 # Verify eradication period (default 24h) has not expired
 ```
 
-
-```text title="Expected output"
-Name                                    Created                 Size      State
-prod-db-backup-2024-01-15-0300         2024-01-15 03:00:12     487.3GB   active
-prod-db-backup-2024-01-14-0300         2024-01-14 03:00:08     487.1GB   active
-prod-db-backup-2024-01-13-0300         2024-01-13 03:00:15     486.9GB   active
-prod-db-backup-2024-01-12-0300         2024-01-12 03:00:11     487.2GB   active
-prod-db-backup-2024-01-11-0300         2024-01-11 03:00:09     486.8GB   active
-prod-db-backup-2024-01-10-0300         2024-01-10 03:00:14     487.0GB   active
-...
-Total: 47 snapshots | Eradication window expires: 2024-01-16 03:00:12 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection group '<pgroup>' not found` | Verify the protection group name with `pureprotectiongroup list` and use the correct name. |
-    | `Error: Command requires authentication token` | Ensure you are authenticated to the Pure Storage array with `pureauth login` before running snapshot commands. |
 Check Veeam Hardened Repository: confirm immutability lock is active and unexpired.
 
 ## Recovery Options

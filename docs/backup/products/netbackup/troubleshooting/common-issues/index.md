@@ -32,6 +32,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | `bpcd` not in the process list | Restart the NetBackup client services on the client and verify the NetBackup installation is complete. |
     | `nc: connect ... failed: Connection refused` | Verify PBX port 1556 (and vnetd 13724 if Resilient Network is used) is open between the servers and the client, and that PBX is running on the client. |
     | `ls: cannot access '/usr/openv/netbackup/logs/bpcd/'` | Legacy debug log directories are not created by default; create them with `mklogdir` (or `mkdir`) and reproduce the problem. |
+
 ```bash
 # Check catalog backup images written in the last 24 hours
 bpimagelist -hoursago 24 -policy <catalog-policy> -U
@@ -68,6 +69,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `bpstulist: command not found` | Run it on a NetBackup server with the full path `/usr/openv/netbackup/bin/admincmd/bpstulist`. |
+
 ```bash
 # Check MSDP storage usage (run on the MSDP storage server)
 /usr/openv/pdde/pdcr/bin/crcontrol --dsstat

@@ -76,20 +76,6 @@ terraform workspace select default
 terraform workspace delete old-workspace
 ```
 
-
-```text title="Expected output"
-production
-
-  default
-  staging
-* production
-
-Switched to workspace "staging".
-
-Switched to workspace "default".
-Deleted workspace "old-workspace".
-```
-
 ```hcl
 # Workspace-conditional logic in configuration
 locals {
@@ -104,8 +90,8 @@ resource "aws_instance" "web" {
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: workspace "old-workspace" does not exist` | Verify the workspace name with `terraform workspace list` before attempting deletion. |
     | `Workspace "<name>" is your active workspace.` / `You cannot delete the currently active workspace.` | Switch to a different workspace with `terraform workspace select default` before deleting the target workspace. |
+
 ## Common Error Reference
 
 | Error message | Cause | Fix |

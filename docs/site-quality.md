@@ -15,7 +15,7 @@ Generated: 2026-12-22
 | Total markdown pages | 2,851 |
 | Sections | 11 |
 | Pages with kb-summary | 2,648 |
-| Pages with full-width ASCII diagram | 84 |
+| Pages with full-width ASCII diagram | 30 |
 | Pages with SVG diagrams | 966 |
 | Pages with Mermaid diagrams | 526 |
 | Pages with tags | 2,819 |
@@ -57,11 +57,4 @@ python3 scripts/site_audit.py          # full 37-check audit
 python3 scripts/site_audit.py --full   # include all issue details
 mkdocs build --strict                  # strict build check
 mkdocs serve                           # local preview
-```
-
-```text title="Expected output"
-SUMMARY: 55/55 checks clean
-INFO - Building documentation...
-INFO - Documentation built in 12.3 seconds
-INFO - Serving on http://127.0.0.1:8000
 ```

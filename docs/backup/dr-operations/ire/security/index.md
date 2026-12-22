@@ -33,42 +33,6 @@ az monitor diagnostic-settings create \
   --logs '[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true}]'
 ```
 
-```text title="Expected output"
-{
-  "id": "/subscriptions/a7c3f2e1-9d4b-4c2a-8f5e-1b6d9c3a2e4f/resourceGroups/ire-rg/providers/Microsoft.Insights/diagnosticSettings/ire-audit",
-  "name": "ire-audit",
-  "type": "Microsoft.Insights/diagnosticSettings",
-  "properties": {
-    "workspaceId": "/subscriptions/a7c3f2e1-9d4b-4c2a-8f5e-1b6d9c3a2e4f/resourcegroups/ire-rg/providers/microsoft.operationalinsights/workspaces/ire-law-prod",
-    "logs": [
-      {
-        "category": "Administrative",
-        "enabled": true,
-        "retentionPolicy": {
-          "enabled": false,
-          "days": 0
-        }
-      },
-      {
-        "category": "Security",
-        "enabled": true,
-        "retentionPolicy": {
-          "enabled": false,
-          "days": 0
-        }
-      }
-    ],
-    "metrics": []
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The resource '/subscriptions/<ire-sub-id>/resourceGroups/ire-rg' could not be found.` | Replace `<ire-sub-id>` with the actual subscription ID and verify the resource group exists with `az group show -n ire-rg`. |
-    | `InvalidWorkspaceId: The workspace ID provided is invalid or the workspace does not exist in the specified resource group.` | Confirm the Log Analytics workspace ID is correct and in the same subscription by running `az monitor log-analytics workspace show --resource-group ire-rg --workspace-name <workspace-name>`. |
-
 !!! danger "VM delete and emergency password reset removed"
     The old block could start deleting a recovery VM **without asking or waiting**. The VM could hold evidence or the only clean copy of your data. It also tried to reset the emergency account to a random password that was **never shown or saved**. **If someone used it, contact the security and recovery teams straight away.** Keep any PowerShell session that ran it open, along with any other admin sessions. **Don't reset the account again, and don't show, copy or share the password.** Let the security team lead on regaining access and keeping evidence. If a VM delete was started, contact Microsoft support immediately. Don't delete or recreate anything else. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
 

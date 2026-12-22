@@ -117,7 +117,7 @@ Output varies; see https://docs.github.com/en/actions/reference/runners/self-hos
     | Error | Fix |
     |---|---|
     | `useradd: user 'github-runner' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `./config.sh: command not found` | Ensure you are in the GitHub Actions runner directory (typically `/opt/actions-runner` or similar) where `config.sh` is located, or provide the full path to the script. |
+
 ```bash
 ## Enable secret scanning and push protection via API
 gh api --method PATCH repos/ORG/REPO \
@@ -132,12 +132,6 @@ gh api repos/ORG/REPO/secret-scanning/alerts | jq '.[] | {state, secret_type, ht
 PATCH prints the updated repository object; the alert list prints one {state, secret_type, html_url} object per alert (state is open or resolved); see https://docs.github.com/en/rest/secret-scanning/secret-scanning
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 403: Resource not accessible by integration` | Ensure the GitHub token has `repo` and `security_events:read` scopes, or use a PAT with appropriate permissions. |
-    | `jq: parse error: Cannot index string with string "state"` | The API returned an error response instead of JSON array; verify the repository exists and secret scanning is enabled with `gh api repos/ORG/REPO | jq '.security_and_analysis'`. |
-    | `HTTP 404: Not Found` | Replace `ORG/REPO` with actual organization and repository names, or verify the repository is accessible to the authenticated user. |
 ```bash
 ## Org audit log (GitHub Enterprise Cloud) — all workflows-category events
 ## --method GET is required: gh api switches to POST when -f fields are given

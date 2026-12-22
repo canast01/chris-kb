@@ -138,25 +138,12 @@ curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" \
   python3 -c "import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"
 ```
 
-
-```text title="Expected output"
-{
-  "ARN": "arn:aws:secretsmanager:us-west-2:123456789012:secret:evs/hcx-admin-password-AbCdE",
-  "Name": "evs/hcx-admin-password",
-  "VersionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-}
-Mesh-Link-01: UP
-Mesh-Link-02: UP
-Mesh-Link-03: DEGRADED
-Mesh-Link-04: UP
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index string with string "items"` | Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with `curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200` first. |
-    | `An error occurred (InvalidParameterException) when calling the PutSecretValue operation` | Verify the secret JSON is valid by testing with `echo '{"username":"admin","password":"NEW_PASSWORD"}' | jq .` before passing to AWS Secrets Manager. |
+
 ## AWS Console MFA Enforcement
 
 ```json
@@ -197,21 +184,6 @@ aws iam put-user-policy \
 aws iam list-mfa-devices --user-name evs-operator
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-
-MFADevices:
-- DeviceName: arn:aws:iam::123456789012:mfa/evs-operator
-  SerialNumber: GATP4EXAMPLE1A2B
-  EnableDate: 2024-01-15T10:32:47+00:00
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchEntity) when calling the PutUserPolicy operation: The user with name evs-operator cannot be found.` | Verify the EVS operator user exists with `aws iam get-user --user-name evs-operator` before attaching the policy. |
-    | `An error occurred (MalformedPolicyDocument) when calling the PutUserPolicy operation: Invalid principal in policy: "Principal": {"AWS": "arn:aws:iam::ACCOUNT:user/evs-operator"}` | Ensure the require-mfa.json file contains valid IAM policy syntax without a Principal element (use only for trust policies, not inline user policies). |
 vCenter SSO cannot enforce MFA natively. The correct approach is to use AD as the identity source and enforce MFA at the AD layer (e.g., Microsoft Entra ID Conditional Access, or Okta MFA for AD-integrated login). When users authenticate to vCenter using their `username@corp.example.com` credentials, MFA is enforced by the IdP before the LDAP bind succeeds. This makes MFA coverage consistent across both AWS console and vSphere access without requiring vCenter-specific MFA configuration.
 
 ## SSH Key Management (ESXi Hosts)
@@ -239,33 +211,11 @@ done
 aws ec2 delete-key-pair --key-name evs-cluster-key
 ```
 
-
-```text title="Expected output"
------BEGIN RSA PRIVATE KEY-----
-MIIEpAIBAAKCAQEA2x8vK9pL4mN3qR7sT2uV5wX8yZ0aB1cD4eF6gH7iJ9kL0mN
-1oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB2cD
-...
------END RSA PRIVATE KEY-----
-{
-    "KeyName": "evs-cluster-key-new",
-    "KeyFingerprint": "a1:b2:c3:d4:e5:f6:g7:h8:i9:j0:k1:l2:m3:n4:o5:p6"
-}
-Updating key on host: esx01
-Updating key on host: esx02
-Updating key on host: esx03
-Updating key on host: esx04
-(one line per hostName; all hosts of an EVS environment are in one Availability Zone)
-{
-    "Return": true
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key-new' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `An error occurred (InvalidParameterValue) when calling the ListEnvironmentHosts operation: Invalid environment ID: $ENV_ID` | Set the ENV_ID variable with `export ENV_ID=<your-environment-id>` before running the loop. |
-    | `An error occurred (InvalidKeyPair.NotFound) when calling the DeleteKeyPair operation: The key pair 'evs-cluster-key' does not exist.` | Verify the old key name exists with `aws ec2 describe-key-pairs` before attempting deletion. |
+
 ## See also
 
 - [Amazon EVS — Access Control](../access-control/)

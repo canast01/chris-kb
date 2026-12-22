@@ -55,11 +55,6 @@ aws iam simulate-principal-policy \
 Output depends on the account and policies (JSON with `UserId`/`Account`/`Arn`, then `EvaluationResults`); see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sts/get-caller-identity.html and https://awscli.amazonaws.com/v2/documentation/api/latest/reference/iam/simulate-principal-policy.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (NoSuchEntity) when calling the SimulatePrincipalPolicy operation: The role with name automation-role cannot be found.` | Verify the role name and account ID match exactly, then check that the role exists in the target account using `aws iam get-role --role-name automation-role`. |
-    | `An error occurred (AccessDenied) when calling the SimulatePrincipalPolicy operation: User: arn:aws:iam::123456789012:user/automation-admin is not authorized to perform: iam:SimulatePrincipalPolicy` | Add the `iam:SimulatePrincipalPolicy` permission to your current user's IAM policy. |
 ## Access Policies Reference
 
 | Principle | Practice |

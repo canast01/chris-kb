@@ -66,22 +66,11 @@ ssh admin@<mds-switch-ip> show version | head -3
 snmpget -v2c -c <community> <switch-ip> 1.3.6.1.2.1.1.1.0
 ```
 
-
-```text title="Expected output"
-200
-Cisco MDS 9148S Multilayer Fabric Switch
-Cisco NX-OS Software, version 9.4(1)
-Copyright (c) 2002-2023, Cisco and/or its affiliates.
-SNMP v2c Community Public
-sysDescr.0 = STRING: "Cisco NX-OS Software, version 9.4(1), MDS 9148S"
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `ssh: connect to host 10.50.12.45 port 22: Connection refused` | Verify the MDS switch IP is correct and SSH is enabled with `feature ssh` on the switch. |
-    | `Timeout: No Response from 10.50.12.50` | Confirm SNMP is enabled on the switch (`snmp-server community <community>`), the community string matches, and the switch IP is reachable via ping. |
+
 ## See also
 
 - [Cisco DCNM — Architecture](../how-it-works/)

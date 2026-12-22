@@ -145,25 +145,12 @@ for c in certs.get('elements', []):
     print(f\"{c['resource']['fqdn']}: expires {c.get('notAfter', 'unknown')}\")"
 ```
 
-
-```text title="Expected output"
-Protocol  : TLSv1.2
-Cipher    : ECDHE-RSA-AES256-GCM-SHA384
-CONNECTED(00000003)
-HEALTHY
-vcenter.vcf.internal: expires 2025-08-14T23:59:59Z
-nsx-manager-01.vcf.internal: expires 2025-09-22T23:59:59Z
-sddc-manager.vcf.internal: expires 2025-07-30T23:59:59Z
-esxi-01.vcf.internal: expires 2025-10-11T23:59:59Z
-esxi-02.vcf.internal: expires 2025-10-11T23:59:59Z
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint URL is correct and the service is running; check credentials with `curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" https://sddc-manager.vcf.internal/v1/system/version` first. |
-    | `Protocol  : TLSv1.0` or `Protocol  : TLSv1.1` | Update vCenter or NSX-T to a supported version that enforces TLS 1.2 minimum; check VMware release notes for required patches. |
+
 ## In-Transit Encryption
 
 

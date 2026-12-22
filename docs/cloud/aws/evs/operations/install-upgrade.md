@@ -88,17 +88,11 @@ curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$NSX_PASS") "$NSX_URL/
   python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('control_cluster_status',{}).get('status',''))"
 ```
 
-
-```text title="Expected output"
-STABLE
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to port 443: Connection refused` | Verify the NSX Manager is running and reachable at the IP/hostname in $NSX_URL, and that port 443 is not blocked by a firewall. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Check that $NSX_PASS is set correctly and the admin user has API permissions; an authentication failure returns HTML instead of JSON. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 Expected: `STABLE`. Do not upgrade if NSX-T is in `DEGRADED` or `UNSTABLE` state.
 
 **No Active vMotion Operations**
@@ -130,17 +124,13 @@ curl -s --cacert "$CA" -X POST -H "Authorization: Bearer $TOKEN" \
   -d '{"elements":[{"resourceType":"SDDC_MANAGER"}]}'
 ```
 
-
-```text title="Expected output"
-{"id":"backup-task-20240307-001","resourceType":"SDDC_MANAGER","status":"RUNNING","startTime":"2024-03-07T14:32:15Z","estimatedRemainingTime":"PT45M","progress":0}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `json.decoder.JSONDecodeError` | Check that python3 is installed. Then run the token request above on its own and check that it returns JSON with an `accessToken` (don't print the token). |
     | `401 Unauthorized` | Check that the token is set with `[ -n "$TOKEN" ] && echo "TOKEN is set"` (don't print the token), and that the user name and password are correct. |
+
 **VCF Compatibility Matrix Check**
 
 Before upgrading, verify the target version combination is supported:
@@ -213,20 +203,11 @@ curl -s --cacert "$CA_EVS" -K <(printf 'user = "admin:%s"\n' "$HCX_EVS_PASS") "$
   python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
 ```
 
-
-```text title="Expected output"
-On-prem HCX:
-  Version: 4.8.2.1
-EVS HCX Cloud:
-  Version: 4.8.2.1
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to hcx-onprem.corp.local port 443: Name or service not known` | Verify DNS resolution for the HCX hostnames or update `/etc/hosts` with correct IP mappings. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Invalid JSON text at line 1` | Confirm `$HCX_PASS` is set correctly and the HCX API endpoint is responding with valid JSON (check credentials and network connectivity). |
+
 Both sides must run the same major HCX version. After you upgrade one side, upgrade the other before using HCX for migrations.
 
 **Upgrade on-prem HCX Manager:**

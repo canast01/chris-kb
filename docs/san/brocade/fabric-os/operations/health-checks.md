@@ -61,15 +61,6 @@ for SWITCH in switch01.san.local switch02.san.local; do
 done
 ```
 
-```text title="Expected output"
-=== switch01.san.local ===
-switchName:	SAN-SW-01
-switchType:	183.1
-switchState:	Online
-switchRole:	Principal
-...
-```
-
 ---
 
 ## Verify

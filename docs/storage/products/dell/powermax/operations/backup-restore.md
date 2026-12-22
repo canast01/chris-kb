@@ -186,43 +186,6 @@ symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 show
 symsnapvx -sid <SID> list -sg MY_PROD_SG | grep -c "Name"
 ```
 
-
-```text title="Expected output"
-Symmetrix ID: 000296900111
-
-Name                          Generation  Tracks        Timestamp
-SNAP_20260501_0100            1           2097152       05/01/2026 01:00:23
-SNAP_20260501_0200            2           2097152       05/01/2026 02:00:45
-SNAP_20260430_2300            3           2097152       04/30/2026 23:00:12
-SNAP_20260429_1800            4           2097152       04/29/2026 18:30:07
-
-Symmetrix ID: 000296900111
-Storage Group: MY_PROD_SG
-
-Name                          Generation  Tracks        Timestamp
-SNAP_20260501_0100            1           2097152       05/01/2026 01:00:23
-SNAP_20260501_0200            2           2097152       05/01/2026 02:00:45
-
-Name                          Generation  Tracks        Timestamp        Linked
-SNAP_20260501_0100            1           2097152       05/01/2026 01:00:23  No
-SNAP_20260501_0200            2           2097152       05/01/2026 02:00:45  Yes
-
-Snapshot Name: SNAP_20260501
-Storage Group: MY_PROD_SG
-Generation: 1
-Creation Time: 05/01/2026 01:00:23
-Linked: No
-Tracks: 2097152
-
-4
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid SID <SID>` | Replace `<SID>` with the actual Symmetrix ID (e.g., `000296900111`) or use `symcfg list` to discover valid SIDs. |
-    | `Error: Storage Group MY_PROD_SG not found` | Verify the storage group name exists with `symsnapvx -sid <SID> list` and use the exact case-sensitive name. |
-    | `Error: Snapshot SNAP_20260501 not found in storage group MY_PROD_SG` | Confirm the snapshot exists in that storage group; snapshot names are case-sensitive. |
 ### Terminate (Delete) a Snapshot
 
 !!! danger "PowerMax command removed"
@@ -368,35 +331,6 @@ for sg in $(symsg list -sid <SID> | awk 'NR>2{print $1}'); do
 done | sort -t: -k2 -rn | head -20
 ```
 
-
-```text title="Expected output"
-SRP Capacity Information
-SRP Name                    Usable Capacity (GB)  Used Capacity (GB)  Free Capacity (GB)  Percent Used
-SRP_001                     10240.00              7168.50             3071.50             70%
-SRP_002                     5120.00               4096.25             1023.75             80%
-
-Thin Pool Demand Report
-Pool Name          Total Capacity (GB)  Allocated (GB)  Consumed (GB)  Snapshot (GB)
-THINPOOL_PROD      2048.00              1536.00         1280.50        256.50
-THINPOOL_DEV       1024.00              768.00          640.25         128.25
-
-847
-
-PROD_SG_001: 156 snapshots
-PROD_SG_002: 142 snapshots
-PROD_SG_003: 128 snapshots
-DEV_SG_001: 95 snapshots
-DEV_SG_002: 67 snapshots
-TEST_SG_001: 34 snapshots
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symcfg: Command not found` | Verify the Unisphere CLI tools are installed and the PATH includes the installation directory (typically `/opt/emc/SYMCLI/bin`). |
-    | `Error: Invalid SID <SID>` | Replace `<SID>` with the actual array serial number (e.g., `000123456789`) or verify connectivity to the array with `symcfg discover`. |
-    | `symsnapvx: Command not found` | Install or enable the SnapVX license and ensure the Unisphere CLI package includes snapshot management tools. |
 | Threshold | Action |
 |---|---|
 | > 200 snapshots per SG | Review retention; terminate stale snapshots immediately |

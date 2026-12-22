@@ -144,33 +144,11 @@ ansible-builder build \
   --tag my-org/custom-ee:1.0
 ```
 
-
-```text title="Expected output"
-PLAY [all] *********************************************************************
-
-TASK [Gathering Facts] *********************************************************
-ok: [localhost]
-
-TASK [Install packages] ********************************************************
-changed: [localhost]
-
-TASK [Configure services] ******************************************************
-ok: [localhost]
-
-PLAY RECAP *********************************************************************
-localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
-
-Running command:
-  podman build -f context/Containerfile -t my-org/custom-ee:1.0 context
-Complete! The build context can be found at: /path/to/context
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR! the role 'common' was not found on 'localhost'` | Verify the role exists in your roles/ directory or install it via ansible-galaxy install. |
-    | `podman: command not found` | Install podman or docker and ensure it is in your PATH; ansible-builder requires a container runtime. |
     | EE file built with the wrong schema | ansible-builder 3.x needs `version: 3` in execution-environment.yml; without it the file is read as version 1 (see https://ansible.readthedocs.io/projects/builder/en/latest/definition/). |
+
 ---
 
 ## See also

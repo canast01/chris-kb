@@ -74,11 +74,6 @@ esxcli vsan debug object list | grep -i absent
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace vsan debug object` | Verify vSAN is licensed and enabled on the cluster; run `esxcli vsan cluster get` to confirm vSAN status. |
-    | `Error: Invalid object UUID format` | Ensure the UUID is exactly 36 characters in the format `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` with no extra spaces. |
 ```powershell
 # vSAN network performance test (PowerCLI) — loss or low bandwidth indicates
 # network issues; check switch, NIC, or vDS configuration
@@ -89,12 +84,6 @@ Test-VsanNetworkPerformance -Cluster <cluster>
 Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VSAN is not enabled on this host` | Enable VSAN on the host via vSphere Client or run `esxcli vsan cluster join`. |
-    | `Error: Could not resolve hostname esx-node-02.lab.local` | Verify DNS resolution is working and all cluster nodes are reachable on the management network. |
-    | `Error: Permission denied` | Run the command with root privileges or as a user with vSAN administration rights. |
 ```bash
 # Check object state
 esxcli vsan debug object list | grep -i "inaccessible"
@@ -110,12 +99,6 @@ esxcli vsan cluster unicastagent list
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `VSAN is not enabled on this host` | Run `esxcli vsan cluster join --cluster-uuid=<uuid>` to enable vSAN on the host. |
-    | `Network partition detected: Host isolation` | Check physical network connectivity and verify vSAN VMkernel port configuration with `esxcli vsan network list`. |
-    | `Command timed out waiting for cluster response` | Verify all cluster hosts are powered on and accessible, then retry the command. |
 ```bash
 # Check and remove throttle (if set too low)
 esxcli vsan resync throttle get
@@ -136,7 +119,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
     | Error | Fix |
     |---|---|
     | `Error: The VSAN service is not running on this host` | Run `esxcli vsan cluster get` to verify VSAN is enabled, then restart the vSAN management daemon with `/etc/init.d/vsanmgmtd restart` ([Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410)). |
-    | `Error: Permission denied` | Ensure your account has VSAN administrator privileges; use `esxcli system permission list` to verify role assignments. |
+
 ```bash
 # Check disk group and disk status
 esxcli vsan storage list
@@ -174,12 +157,6 @@ vmkping -I vmk2 -d -s 8972 <peer_vmk_ip>
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vSAN is not enabled on this host` | Run `esxcli vsan cluster get` to verify vSAN is configured, then enable it via vCenter or `esxcli vsan cluster new`. |
-    | `Unable to resolve host address <peer_vmk_ip>` | Verify the peer ESXi hostname or IP is correct and that vmk2 is bound to the vSAN network (check with `esxcli network ip interface list`). |
-    | `No route to host` | Confirm vSAN VMkernel adapters are on the same subnet and vSAN network connectivity is not blocked by firewall rules or VLAN misconfiguration. |
 ```bash
 # List vSAN VMkernel adapters
 esxcli vsan network list
@@ -214,27 +191,10 @@ Test-VsanNetworkPerformance -Cluster <cluster>
 Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VSAN cluster not initialized` | Run `esxcli vsan cluster get` to verify VSAN is enabled on all hosts; reinitialize the cluster if needed. |
-    | `Error: Unable to reach one or more hosts` | Verify network connectivity and firewall rules allow VSAN multicast traffic (224.0.0.1:12345) between all hosts. |
-    | `Error: Command not found` | Ensure you are running this command on an ESXi host with VSAN enabled; this command is not available on non-VSAN clusters. |
 ```bash
 esxcli vsan storage list | grep "Format Version"
 ```
 
-```text title="Expected output"
-Format Version: 12
-Format Version: 12
-Format Version: 12
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unknown command or namespace vsan` | Ensure vSAN is licensed and enabled on the ESXi host; run `esxcli vsan cluster get` to verify vSAN is active. |
-    | `grep: command not found` | This error is unlikely on ESXi; if it occurs, use `esxcli vsan storage list | grep "Format"` or verify the ESXi shell is properly initialized. |
 ```bash
 # Check clock on each host
 esxcli system time get

@@ -47,26 +47,6 @@ show flogi database
 # Step 5 — Update CMDB and domain ID register
 ```
 
-
-```text title="Expected output"
-mds9710-switch1# interface port-channel1
-mds9710-switch1(config-if)# shutdown
-mds9710-switch1(config-if)# exit
-mds9710-switch1# show flogi database
-FLOGI Database for Switch ID 0x123456:
-
- FCID       Port Name                    Node Name                    Class
--------- ---------- ----------------------- ----------------------- -------
-(no entries found)
-
-mds9710-switch1#
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify you are in the correct configuration mode; use `config t` before entering interface mode. |
-    | `% Port-channel1 does not exist` | Create the port-channel first with `interface port-channel 1` in global config, or confirm the correct port-channel number matches your ISL configuration. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

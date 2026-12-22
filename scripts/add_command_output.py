@@ -31,6 +31,9 @@ Options:
   --resume         Skip files already marked done in command_output_manifest.json
 """
 
+raise SystemExit('Retired 2026-12-22: this script invented command output without running anything. '
+                 'Add only output that was really captured, or that a vendor documents. See Check 55.')
+
 import argparse
 import glob
 import json

@@ -93,10 +93,6 @@ get_splitter_states
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to splitter splitter-vplex-01.prod.local - Connection timeout` | Verify network connectivity and that the VPLEX splitter is powered on and reachable from the RecoverPoint appliance. |
 !!! warning "VPLEX Splitter Auto-Attach"
     VPLEX splitters attach to all eligible RPA clusters automatically when zoning and masking are configured. Verify that only the intended RPA clusters are attached to avoid unexpected replication paths.
 
@@ -175,10 +171,6 @@ get_groups
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to cluster — Connection refused on port 7225` | Verify the RecoverPoint cluster is running and accessible; check network connectivity and firewall rules for the management port. |
 ### Rolling Upgrade Sequence
 
 Classic RecoverPoint is installed and upgraded with **RecoverPoint Deployment Manager**, a standalone package of UI
@@ -240,6 +232,7 @@ get_splitter_states
     |---|---|
     | `ERROR: RPA cluster unreachable` | verify network connectivity to the RPA management IP and confirm firewall rules allow port 7225. |
     | `WARNING: Journal utilization above 85% on Journal 2` | increase journal size or reduce replication load to prevent RPO violations. |
+
 Validation checklist after upgrade:
 
 - [ ] All RPA nodes show correct new software version

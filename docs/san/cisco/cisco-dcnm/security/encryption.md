@@ -78,17 +78,6 @@ print(f'Expires in {(exp-datetime.utcnow()).days} days: {exp.date()}')
 "
 ```
 
-
-```text title="Expected output"
-notAfter=Dec 15 23:59:59 2025 GMT
-Expires in 287 days: 2025-12-15
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to get local issuer certificate` | Add the DCNM root CA to your system's trusted certificate store or use `openssl s_client -connect dcnm-dc1.corp.example.com:443 -CAfile /path/to/ca-bundle.crt`. |
-    | `Name or service not known` | Verify DNS resolution with `nslookup dcnm-dc1.corp.example.com` and confirm the DCNM hostname is correct and reachable from your network. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

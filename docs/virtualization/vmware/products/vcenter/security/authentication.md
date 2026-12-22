@@ -71,28 +71,11 @@ vCenter enforces TLS 1.2 minimum by default (vSphere 7.0+). TLS 1.0 and 1.1 are 
 # Option 5: Replace machine SSL certificate
 ```
 
-
-```text title="Expected output"
-vCenter Certificate Manager
-
-1. Generate Certificate Signing Request (CSR)
-2. Create a Self-Signed Certificate
-3. Replace Machine SSL Certificate with VMCA-signed Certificate
-4. Replace Machine SSL Certificate with Custom Certificate
-5. Replace VMCA Root Certificate
-6. Regenerate VMCA Root Certificate
-7. Reset all Certificates to Default
-8. View Certificate Information
-
-Please select an option [1-8]:
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Unable to connect to VMware Certificate Authority. Please check VMCA service status.` | Verify the VMware Certificate Service is running with `service-control --status vmcad` (KB 344633) and start it if needed. |
-    | `Error: Certificate file not found at /path/to/cert.pem` | Ensure the certificate file path is correct and readable by the root user before proceeding. |
-    | `Error: Private key does not match certificate. Certificate installation failed.` | Verify the private key and certificate are from the same CSR and were not corrupted during transfer. |
+
 Replacement requires vCenter services restart. Plan a maintenance window.
 
 ### Certificate Monitoring
@@ -115,27 +98,6 @@ echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2
   | grep -E "Alias|Not After"
 ```
 
-
-```text title="Expected output"
-notBefore=Jan 15 10:23:45 2023 GMT
-notAfter=Jan 15 10:23:45 2025 GMT
-
-Alias: __MACHINE_CERT
-Not After: 2025-01-15T10:23:45Z
-
-Alias: __MACHINE_CERT_ALT
-Not After: 2025-01-15T10:23:45Z
-
-Alias: BACKUP_MACHINE_CERT
-Not After: 2024-06-20T14:57:12Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `connect: Connection refused` | Verify the vCenter FQDN is correct, the host is reachable on port 443, and vCenter services are running. |
-    | `vecs-cli: command not found` | Ensure you are connected via SSH to the VCSA appliance itself, not a remote system; the tool only runs on the vCenter Server Appliance. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | This is expected when checking self-signed certificates; the command still returns valid expiry dates despite the verification warning. |
 ## Certificates to Track
 
 | Certificate | Location | Risk if Expired |
@@ -265,6 +227,7 @@ AD account lockouts caused by vCenter (e.g. cached wrong password in identity so
    ```text title="Expected output"
    Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html
    ```
+
 ---
 
 ## Related Reference

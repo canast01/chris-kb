@@ -56,9 +56,8 @@ powermt save
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `powermt: Command not found` | Install EMC PowerPath package with `apt-get install emc-powerpath` or `yum install EMCpower.LINUX` depending on your distribution. |
     | `Permission denied (publickey,password)` | **Don't turn on root sign-ins or use a password to get around this error.** Check the server, account, key and allowed sign-in methods with the server's owner. Use approved console access if you need it. |
-    | `powermt: Unable to connect to Symmetrix` | Confirm the storage array is reachable and PowerPath daemon is running with `systemctl status powerpath`. |
+
 ### Sudo-Based Access (Recommended)
 
 The recommended model for Linux: create a named storage administration account and grant it sudo access only to specific `powermt` commands. This provides auditability (sudo logs the caller's real username) while restricting blast radius.
@@ -71,16 +70,6 @@ The recommended model for Linux: create a named storage administration account a
 svc-storage ALL=(root) NOPASSWD: /usr/sbin/powermt
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudoers:1 syntax error near line 1` | Verify the file is edited only with `visudo` and check for trailing whitespace or missing spaces around operators. |
-    | `sudo: /etc/sudoers.d/powermt: command not found` | The sudoers.d file is a configuration file, not executable; verify it's in `/etc/sudoers.d/` with correct permissions (0440) and owned by root:root. |
 This grants the `svc-storage` account the ability to run any `powermt` subcommand. If tighter restriction is needed, specify individual commands:
 
 ```bash
@@ -94,32 +83,12 @@ svc-monitoring ALL=(root) NOPASSWD: \
     /usr/sbin/powermt version
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudoers: parse error near line 5` | Ensure each command line ends with a comma and there are no trailing spaces after the final backslash. |
-    | `svc-monitoring is not in the sudoers file. This incident will be reported.` | Verify the sudoers.d file is owned by root:root with 0440 permissions and the user account svc-monitoring exists. |
 Validate the sudoers file syntax before applying:
 
 ```bash
 visudo -c -f /etc/sudoers.d/powerpath-monitoring
 ```
 
-
-```text title="Expected output"
-/etc/sudoers.d/powerpath-monitoring: parsed OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `visudo: /etc/sudoers.d/powerpath-monitoring: No such file or directory` | Create the sudoers file first with `touch /etc/sudoers.d/powerpath-monitoring` and appropriate permissions before validating. |
-    | `visudo: /etc/sudoers.d/powerpath-monitoring: bad permissions, should be 0440` | Fix file permissions with `chmod 0440 /etc/sudoers.d/powerpath-monitoring` to match sudoers security requirements. |
 ### PAM Integration
 
 PowerPath itself does not integrate with PAM. Host SSH authentication via PAM (including LDAP, Active Directory via SSSD, or MFA via PAM RADIUS) applies normally — PAM controls who can log into the host; once logged in, sudo controls what they can run.
@@ -136,17 +105,6 @@ getent group storage-admins
 %storage-admins ALL=(root) NOPASSWD: /usr/sbin/powermt
 ```
 
-
-```text title="Expected output"
-uid=1002(svc-storage) gid=1002(svc-storage) groups=1002(svc-storage),1003(storage-admins)
-storage-admins:x:1003:svc-storage,admin-user,storage-ops-user
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `id: 'svc-storage': no such user` | Verify the service account exists in AD and has synced to the host via LDAP/SSSD with `getent passwd svc-storage`. |
-    | `storage-admins:x:1003:(empty)` | Confirm AD group members are syncing by checking SSSD logs (`journalctl -u sssd -n 50`) and verifying group membership in Active Directory. |
 ### SSH Key Management
 
 Hosts running PowerPath should enforce SSH key authentication and disable password-based SSH login for root:
@@ -161,16 +119,11 @@ PermitRootLogin prohibit-password
 PasswordAuthentication no
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sshd[12345]: error: Permissions denied (publickey).` | Ensure your public key is added to `/root/.ssh/authorized_keys` before disabling password authentication. |
     | `sshd: no hostkeys available -- exiting.` | **Don't create new keys straight away.** Find out why they're missing, and tell the security team if you didn't expect this. Changing server keys changes the server's identity. Keep a session open and get help from the server team. |
+
 This ensures that interactive root access requires a managed SSH key, reducing the risk of credential-based attacks on hosts with privileged PowerPath access.
 
 ---
@@ -226,18 +179,6 @@ mkrole rolelist=powerpath_admin
 chuser roles=powerpath_admin storage_admin_user
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `mkrole: 0551-102 Cannot access the /etc/security/roles file.` | Ensure you are running as root and the /etc/security directory has proper permissions (typically 755). |
-    | `chuser: 0551-101 User storage_admin_user does not exist.` | Create the user first with `useradd storage_admin_user` before assigning roles. |
 For most AIX environments, the simpler approach is a named shared account in the `system` group that is permitted to run `powermt`, with sudo configured via the IBM AIX sudo package.
 
 ---
@@ -264,17 +205,6 @@ svc-monitor ALL=(root) NOPASSWD: /usr/sbin/powermt check_registration
 svc-monitor ALL=(root) NOPASSWD: /usr/sbin/powermt display options
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudoedit: /etc/sudoers.d/powerpath-svc-monitor: syntax error near line 3` | Verify the sudoers file syntax with `visudo -cf /etc/sudoers.d/powerpath-svc-monitor` before applying. |
-    | `svc-monitor is not in the sudoers file.  This incident will be reported.` | Ensure the service account `svc-monitor` exists with `id svc-monitor` and the sudoers file is in `/etc/sudoers.d/` with mode 0440. |
-    | `powermt: command not found` | Install or verify the PowerPath package is installed with `rpm -qa | grep powerpath` or `apt list --installed | grep powerpath`. |
 ---
 
 ## Audit Trail

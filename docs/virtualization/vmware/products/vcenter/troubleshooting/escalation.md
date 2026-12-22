@@ -105,22 +105,6 @@ cat /etc/applmgmt/appliance/update_status.json | python3 -m json.tool | grep -i 
 # Via vSphere Client: Administration → Deployment → System Configuration → Nodes → select vCenter → Summary
 ```
 
-
-```text title="Expected output"
-root@vcenter.corp.local's password: 
-  "version": "7.0.3.00000",
-  "build": "19234567",
-  "releaseDate": "2024-01-15",
-  "productName": "VMware vCenter Server",
-  "productVersion": "7.0.3"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify the root account is enabled in vCenter and the SSH service is running; check `/etc/ssh/sshd_config` for `PermitRootLogin yes`. |
-    | `cat: /etc/applmgmt/appliance/update_status.json: No such file or directory` | This file path is specific to vCenter appliance deployments; if using a Windows vCenter Server installation, SSH into the appliance management interface or use the vSphere Client GUI instead. |
-    | `python3: command not found` | Use `python` instead of `python3`, or pipe to `jq` if available: `cat /etc/applmgmt/appliance/update_status.json | jq '.version'`. |
 ### 2. Collect the VCSA support bundle (takes 5–20 minutes)
 
 ```bash
@@ -135,27 +119,6 @@ ls -lh /var/core/
 vc-support -w /tmp/
 ```
 
-
-```text title="Expected output"
-Generating support bundle for vCenter Server Appliance...
-Collecting system logs...
-Collecting database information...
-Collecting configuration files...
-Bundle generation completed successfully.
-Support bundle saved to: /var/core/vc-support-vcenter01-2026-06-14--15.45.tgz
-
-total 2847M
--rw-r--r-- 1 root root 2.8G Jun 14 15:45 vc-support-vcenter01-2026-06-14--15.45.tgz
--rw-r--r-- 1 root root 1.2G Jun 13 09:22 vc-support-vcenter01-2026-06-13--09.22.tgz
--rw-r--r-- 1 root root 956M Jun 12 14:18 vc-support-vcenter01-2026-06-12--14.18.tgz
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: /var/core/ filesystem is full (0% available)` | Run `vc-support -w /tmp/` to write the bundle to an alternate location with available space. |
-    | `ERROR: Permission denied writing to /tmp/` | Ensure you are running the command as root or with sudo, and verify /tmp has write permissions with `chmod 1777 /tmp`. |
-    | `ERROR: Database connection failed — vCenter services may be down` | Wait 2–3 minutes for vCenter services to fully initialize, then retry with `vc-support`. |
 Upload this .tgz file to the Broadcom case. It contains all VCSA service logs, database state, and configuration.
 
 ### 3. Collect the vpxd log (the primary vCenter daemon log)
@@ -172,25 +135,11 @@ cp /var/log/vmware/sso/vmware-identity-sts.log /tmp/vmware-identity-sts-$(date +
 ls -lh /var/log/vmware/install/
 ```
 
-
-```text title="Expected output"
-total 2.4G
--rw-r--r-- 1 root root 847M Jan 15 10:23 vpxd.log
--rw-r--r-- 1 root root 512M Jan 14 18:45 vpxd.log.1
--rw-r--r-- 1 root root 256M Jan 13 22:10 vpxd.log.2
--rw-r--r-- 1 root root 128M Jan 12 15:33 vpxd.log.3
--rw-r--r-- 1 root root  64M Jan 11 09:15 vpxd.log.4
-total 3.6G
--rw-r--r-- 1 root root 2.1G Jan 15 08:30 vmware-installer.log
--rw-r--r-- 1 root root 1.5G Jan 14 12:15 vmware-installer.log.1
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `cp: cannot create regular file '/tmp/vpxd-20250115.log': No space left on device` | Check available disk space with `df -h /tmp` and either clean up /tmp or redirect to a partition with sufficient space. |
     | `cp: /var/log/vmware/sso/vmware-identity-sts.log: No such file or directory` | List `/var/log/vmware/sso/` and check the SSO log names for your version in KB 310254; check the STS service with `service-control --status vmware-stsd`. |
-    | `Permission denied` | Run the commands with `sudo` or as root, since /var/log/vmware files are typically readable only by root. |
+
 ### 4. Check VCSA disk space (a common cause of VCSA service failures)
 
 ```bash
@@ -204,30 +153,6 @@ ls -lh /var/log/vmware/*/
 du -sh /storage/db/
 ```
 
-
-```text title="Expected output"
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1       100G   87G   13G  87% /
-/dev/sda2       500G  498G    2G  99% /storage/log
-/dev/sdb1       2.0T  1.8T  200G  90% /storage/db
-tmpfs           32G  1.2G   31G   4% /dev/shm
-/dev/sdc1       1.0T  856G  144G  86% /storage/backup
-
-total 2.4G
--rw-r--r-- 1 root root 512M Nov 15 10:23 vpxd.log
--rw-r--r-- 1 root root 384M Nov 14 18:45 vpxd.log.1
--rw-r--r-- 1 root root 256M Nov 13 09:12 vpxd.log.2
--rw-r--r-- 1 root root 128M Nov 12 14:33 vpxd.log.3
-...
-
-1.2T	/storage/db/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `du: cannot access '/storage/db/': Permission denied` | Run the command with `sudo` or as root to access the database directory. |
-    | `ls: cannot open directory '/var/log/vmware/': No such file or directory` | Verify the correct vCenter log path with `find /var/log -type d -name vmware` or check your vCenter installation directory. |
 ### 5. Check service status and recent errors
 
 ```bash
@@ -249,13 +174,6 @@ grep -i "ERROR\|FATAL" /var/log/vmware/sso/vmware-identity-sts.log | tail -30
 Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html (SSO log files).
 ```
 
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: could not connect to server: No such file or directory` | Verify PostgreSQL is running with `service-control --status vmware-vpostgres` and restart if needed. |
-    | `grep: /var/log/vmware/vpxd/vpxd.log: No such file or directory` | Check log directory exists and VCSA services are initialized; if fresh install, wait 5 minutes for services to fully start. |
-    | `ERROR: role "vc" does not exist` | Ensure the VCDB database user exists by running `/usr/lib/vmware-vpostgres/bin/psql -U postgres -c "SELECT * FROM pg_user WHERE usename='vc';"` to verify. |
 ### 6. Write the timeline
 
 ```text
@@ -387,6 +305,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
     | Error | Fix |
     |---|---|
     | `grep: /var/log/vmware/vpxd/vpxd.log: No such file or directory` | Verify vpxd service is running with `service-control --status vmware-vpxd`, and make sure you are in the appliance Bash shell (type `shell` first), not the appliance shell. |
+
 ---
 
 ## Support Portal and SLA Reference

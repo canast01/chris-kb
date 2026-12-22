@@ -164,12 +164,6 @@ get_events_log
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to RPA cluster at 192.168.42.10` | Verify network connectivity and that the RecoverPoint management interface is accessible on port 7225. |
-    | `Error: Group 7a3f8c2e-91b4-4d2a-b6f1-2c5e9d1a4b7f is in Paused state` | Resume replication using `groups resume <group-id>` before confirming production role transition. |
-    | `Error: Stale image access session detected on copy copy-dr-02` | Disconnect the session with `image access disconnect <session-id>` before proceeding with failover. |
 | Check | Expected Result |
 |---|---|
 | DR copy role | Now marked as Production |
@@ -286,12 +280,6 @@ get_events_log
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `groups: command not found` | Verify you are logged into the RecoverPoint CLI console or source the appropriate environment setup script. |
-    | `Group <cg_name> not found or invalid` | Replace `<cg_name>` with the actual consistency group name (e.g., `production-db-cg`) and verify the group exists with `groups list`. |
-    | `RPO threshold exceeded: current 450s > SLA 300s` | Check replication link bandwidth and target array performance; if persistent, increase journal size or adjust SLA target. |
 ### Recovery RTO/RPO Reference
 
 ![Recovery RTO/RPO Reference](../../../../../assets/recoverpoint-proc-recovery-rto-rpo-reference.svg)
@@ -326,11 +314,6 @@ get_group_state group=<cg-name>
 (The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Group '<cg-name>' not found` | Verify the group name with `group list` and use the exact name from the output. |
-    | `Error: Connection timeout to RecoverPoint appliance` | Check network connectivity to the RecoverPoint management interface and verify credentials are still valid. |
 Confirm the CG returns to ACTIVE state with all volumes included before closing the change. If the CG shows a degraded state after adding volumes, check storage connectivity and journal capacity.
 
 ---

@@ -117,42 +117,6 @@ sos report -e ceph -k ceph.all=true --batch --label ceph
 tar czf ceph-case-data-$(date +%F).tar.gz /tmp/ceph-*.txt /tmp/osd*.log /tmp/mon.log
 ```
 
-
-```text title="Expected output"
-ceph version 17.2.6 (d7ff0d10654d3e6fbb4c37a59ee84303143151a8) quincy (stable)
-{
-  "mon": {
-    "ceph-mon-01": "ceph version 17.2.6 (d7ff0d10654d3e6fbb4c37a59ee84303143151a8) quincy (stable)",
-    "ceph-mon-02": "ceph version 17.2.6 (d7ff0d10654d3e6fbb4c37a59ee84303143151a8) quincy (stable)"
-  },
-  "osd": [
-    "ceph version 17.2.6 (d7ff0d10654d3e6fbb4c37a59ee84303143151a8) quincy (stable)"
-  ]
-}
-cluster 8a4d9e2c-7f3b-4a1e-9c2b-5d6e8f1a2b3c
-  health HEALTH_WARN
-    1 pg stuck inactive
-    2 osds down
-  monmap e5: 3 mons at {ceph-mon-01=10.0.1.10:6789/0,ceph-mon-02=10.0.1.11:6789/0,ceph-mon-03=10.0.1.12:6789/0}
-  osdmap e847: 24 osds: 22 up, 20 in
-  pgmap v2156: 512 pgs, 8 pools, 2.4 TiB data, 6.8 Tiov used, 18 TiB / 24 TiB avail
-PG_STAT OBJECTS MISSING DEGRADED MISPLACED UNFOUND BYTES LOG DISK_LOG STATE
-1.0       1024       0        0         0        0  512M  10  10 active+clean
-1.1        512       0        0         0        0  256M   8   8 active+clean
-...
-ceph crash ls
-ID                                                 TIMESTAMP           ENTITY
-8f7e6d5c-4b3a-2e1f-9d8c-7a6b5e4d3c2b 2024-01-15T14:32:18.123456+00:00 osd.5
-2024-01-15T14:32:18.123456+00:00 osd.5 crashed at 2024-01-15T14:32:18.123456+00:00
-Backtrace:
-  0x7f8e9c1a2b3d: OSD::handle_command()
-  0x7f8e9c1a2c4e: OSD::process_message()
-  0x7f8e9c1a2d5f: Messenger::dispatch()
-...
------ BEGIN CEPH LOG -----
-2024-01-15T14:30:45.234567+00:00 osd.5 [INF] osd.5 boot
-2024-01-15T14:31:12.345678+00:00 osd.5 [WRN] slow request 30.123
-```
 ## Must-Gather for ODF / OpenShift
 
 If running Ceph via OpenShift Data Foundation (ODF), use must-gather instead of (or in addition to) sos report:
@@ -164,32 +128,6 @@ oc adm must-gather \
 # Includes: ODF operator logs, Rook-Ceph logs, Ceph health, PVC/PV state, storage class info
 ```
 
-
-```text title="Expected output"
-When you run this command, it will create a must-gather bundle. Here's what you'll see:
-
-$ oc adm must-gather \
->   --image=registry.redhat.io/odf4/odf-must-gather-rhel9
-Gathering data for cluster...
-Pulling image "registry.redhat.io/odf4/odf-must-gather-rhel9:latest"
-Getting ClusterVersion...
-Getting Namespaces...
-Gathering data from cluster...
-Gathering ODF operator logs...
-Gathering Rook-Ceph cluster information...
-Gathering Ceph health status...
-Gathering PVC and PV information...
-Gathering StorageClass definitions...
-must-gather.local.8742391847362/ directory created
-Data collection complete. Logs available in: must-gather.local.8742391847362/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: image pull backoff` | Verify the image registry is accessible and credentials are configured with `oc login` to registry.redhat.io. |
-    | `error: unable to connect to the server: dial tcp: lookup api.cluster.local on [IP]: no such host` | Ensure you are logged into the correct OpenShift cluster with `oc login` and your kubeconfig is valid. |
-    | `error: You must be logged in to the server (Unauthorized)` | Authenticate with cluster admin credentials using `oc login -u kubeadmin` or your service account token. |
 ## Escalation Path (Step-by-Step)
 
 ```text
@@ -247,38 +185,6 @@ ceph config dump | grep -E "pass|secret|key|token"
 grep -v "^[[:space:]]*key" /etc/ceph/ceph.client.admin.keyring
 ```
 
-
-```text title="Expected output"
-/var/tmp/sosreport-node01-20240115.tar.gz/sos_commands/ceph/ceph_config_dump:fsid = a1b2c3d4-e5f6-7890-abcd-ef1234567890
-/var/tmp/sosreport-node01-20240115.tar.gz/sos_commands/ceph/ceph_auth_list:key = AQDvB2Zl7K8QFRAAm3xK9p2L5M6N7O8P9Q0R1S==
-/var/tmp/sosreport-node01-20240115.tar.gz/sos_logs/ceph.log:secret_key_ring = /etc/ceph/ceph.keyring
-/var/tmp/sosreport-node01-20240115.tar.gz/sos_commands/ceph/ceph_status:mon_secret = 5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d
-
-(no output — command completes silently)
-
-Creating SOS report...
-  Running plugins: ceph, system, networking
-  Compressing report...
-  Report written to: /var/log/sos_reports/sosreport-node01-20240115-abcd1234.tar.gz
-
-[ceph: root@node01 /]# ceph config dump | grep -E "pass|secret|key|token"
-(no output — no sensitive config values exposed in this cluster)
-
-[ceph: root@node01 /]# grep -v "^[[:space:]]*key" /etc/ceph/ceph.client.admin.keyring
-[client.admin]
-	auid = 0
-	caps mds = "allow *"
-	caps mgr = "allow *"
-	caps mon = "allow *"
-	caps osd = "allow *"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sed: can't read /tmp/ceph-status.txt: No such file or directory` | Ensure the ceph status output file exists at the specified path before running sed, or generate it first with `ceph status > /tmp/ceph-status.txt`. |
-    | `sos: command not found` | Install the sos package with `apt install sosreport` (Debian/Ubuntu) or `yum install sos` (RHEL/CentOS). |
-    | `Permission denied` | Run the grep and sed commands with sudo or as root since keyring files are typically readable only by root. |
 ## Emergency Recovery Commands
 
 !!! danger "Keep every monitor's data"
@@ -330,11 +236,6 @@ ceph versions
 Output varies. See: https://docs.ceph.com/en/latest/rados/operations/monitoring/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error connecting to cluster: [Errno 2] No such file or directory` | Ensure the Ceph cluster is running and `/etc/ceph/ceph.conf` is properly configured with valid monitor addresses. |
-    | `permission denied: insufficient capabilities for user` | Run the command with appropriate privileges (e.g., as root or with `sudo`) or ensure your user has read access to `/etc/ceph/ceph.client.admin.keyring`. |
 ## Information to Include in Every Case
 
 When filing any Ceph support case, always include the following regardless of severity. Missing information adds round-trip delay.

@@ -93,38 +93,6 @@ echo "[OSD Utilization]"
 ceph osd df | awk 'NR>1 && NF>0 {printf "  OSD %-3s  %5s/%5s  (%s%%)\n", $1, $7, $8, $9}' | head -20
 ```
 
-
-```text title="Expected output"
-=== Ceph Capacity Report 2024-01-15 ===
-
-[Cluster Summary]
-GLOBAL:
-    SIZE       AVAIL      RAW USED     %RAW USED
-    450 GiB    312 GiB     138 GiB         30.67
-POOLS:
-    NAME                 ID     USED       %USED     MAX AVAIL     OBJECTS
-    rbd                  1      45 GiB     10.00      156 GiB      11523
-    cephfs_data          2      67 GiB     14.89      156 GiB      234891
-    cephfs_metadata      3      2.1 GiB    0.47       156 GiB      1847392
-
-[Pool Detail]
-  rbd                            45 GiB /      450 GiB (10.00%)
-  cephfs_data                    67 GiB /      450 GiB (14.89%)
-  cephfs_metadata                2.1 GiB /     450 GiB (0.47%)
-
-[OSD Utilization]
-  OSD 0     156/450  (34.67%)
-  OSD 1     142/450  (31.56%)
-  OSD 2     138/450  (30.67%)
-  OSD 3     151/450  (33.56%)
-  OSD 4     145/450  (32.22%)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error connecting to the cluster` | Verify the Ceph cluster is running with `ceph status` and check `/etc/ceph/ceph.conf` connectivity settings. |
-    | `awk: syntax error in pattern near line 1` | Ensure the Ceph output format hasn't changed; run `ceph df` manually to verify column alignment matches the awk field references. |
 ## ceph-health-snapshot.sh
 
 ```bash
@@ -165,61 +133,11 @@ OUTFILE="/tmp/ceph-snapshot-$(date +%F-%H%M).txt"
 echo "Snapshot written to: $OUTFILE"
 ```
 
-
-```text title="Expected output"
-=== Ceph Health Snapshot 2024-01-15-1430 ===
-
---- ceph -s ---
-  cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_OK
-  services:
-    mon: 3 daemons, quorum ceph-mon01,ceph-mon02,ceph-mon03 (age 2d)
-    mgr: ceph-mgr01(active, since 8d), standbys: ceph-mgr02
-    osd: 12 osds: 12 up (since 2d), 12 in (since 2d)
-    rgw: 2 daemons active (ceph-rgw01, ceph-rgw02)
-  data:
-    pools:   8 pools, 256 pgs
-    objects: 1.24M objects, 4.5 TiB
-    usage:   9.2 TiB used, 18.8 TiB / 28 TiB avail
-    pgs:     256 active+clean
-
---- ceph health detail ---
-HEALTH_OK
-
---- ceph osd tree ---
-ID  CLASS WEIGHT   TYPE NAME          STATUS REWEIGHT PRI-AFF
--1       28.00000 root default
--3       14.00000   host ceph-osd01
- 0   ssd  1.75000     osd.0              up  1.00000 1.00000
- 1   ssd  1.75000     osd.1              up  1.00000 1.00000
- 2   ssd  1.75000     osd.2              up  1.00000 1.00000
- 3   ssd  1.75000     osd.3              up  1.00000 1.00000
-...
-
---- ceph df ---
-RAW STORAGE USAGE:
-    CLASS     SIZE       AVAIL      USED       RAW USED %RAW USED
-    ssd       28 TiB     18.8 TiB   9.2 TiB    9.2 TiB     32.86
-    TOTAL     28 TiB     18.8 TiB   9.2 TiB    9.2 TiB     32.86
-
---- ceph pg stat ---
-256 pgs: 256 active+clean; 0 B data, 9.2 TiB used, 18.8 TiB / 28 TiB avail
-
---- ceph osd perf ---
-osd.0: commit_latency_ms: 2.341, apply_latency_ms: 3.127
-osd.1: commit_latency_ms: 2.156, apply_latency_ms: 2.998
-osd.2: commit_latency_ms: 2.489, apply_latency_ms: 3.245
-osd.3: commit_latency_ms: 2.203, apply_latency_ms: 3.089
-...
-
-Snapshot written to: /tmp/ceph-snapshot-2024-01-15-1430.txt
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: error connecting to the cluster` | Verify Ceph config and keyring: confirm `/etc/ceph/ceph.conf` lists reachable `mon_host` addresses and the client keyring is readable by the user running the script. |
+
 ## osd-utilization-report.sh
 
 The old script could say every OSD was fine even if it couldn't reach the cluster. Use `ceph osd df` to see how full each OSD is. `ceph-health-check.sh` reports Ceph's own warnings when OSDs get too full. See [OSD_NEARFULL and OSD_FULL](https://docs.ceph.com/en/latest/rados/operations/health-checks/).

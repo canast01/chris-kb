@@ -34,22 +34,6 @@ $spec.changeTrackingEnabled = $true
 $vm.ExtensionData.ReconfigVM($spec)
 ```
 
-
-```text title="Expected output"
-Name                 PowerState Num CPUs MemoryGB
-----                 ---------- -------- --------
-prod-web-01          PoweredOn   8        32
-
-Snapshot created: CBT-Reset
-Snapshot removed successfully.
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `You cannot call a method on a null-valued expression.` | Ensure the VM name is correct and the vCenter session is active with `Connect-VIServer`. |
-    | `The operation is not allowed in the current state.` | Power off the VM or disable vSAN data protection policies before attempting CBT reconfiguration. |
 ### Veeam Backup & Replication
 
 Veeam is the most widely deployed backup tool for vSAN environments. It uses VADP and supports vSAN-specific transport modes.
@@ -136,27 +120,6 @@ Get-SpbmStoragePolicy | Select Name, Description, @{N='Rules';E={
   --comment "daily-backup"
 ```
 
-
-```text title="Expected output"
-Backup job initialized
-Backup started at 2024-01-15T09:42:17.123Z
-Backing up: Analytics Database
-Backing up: vCenter Server
-Backing up: Inventory Service
-Backing up: vSAN Health Service
-Backup completed successfully
-Backup location: sftp://backup-server/vcsa-backups/VCSA-backup-2024-01-15-094217.tar.gz
-Backup size: 12.4 GB
-Backup duration: 18 minutes 34 seconds
-Backup ID: a7f3c9e2-1b4d-4e8f-9d2a-5c6b8e1f3a4d
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed for user 'backupuser' on sftp://backup-server` | Verify the SFTP credentials are correct and the backup user account exists on the target server. |
-    | `Connection timeout connecting to backup-server:22` | Confirm the SFTP server is reachable and listening on port 22, and check firewall rules between VCSA and the backup target. |
-    | `Insufficient disk space on sftp://backup-server/vcsa-backups` | Ensure the SFTP target has at least 15 GB of free space available for the backup. |
 Or configure the backup schedule via vSphere Client: **vCenter → Administration → Backup → Schedule**
 
 ---

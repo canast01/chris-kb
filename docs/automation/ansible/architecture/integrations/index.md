@@ -18,9 +18,8 @@ Output varies; see https://github.com/ansible-collections/community.vmware#insta
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR! the specified collections path '/home/ansible/.ansible/collections' is not writeable` | Ensure the Ansible collections directory is owned by the current user or run with appropriate sudo privileges. |
     | `ERROR: Could not find a version that satisfies the requirement ...` | Verify pip can reach PyPI and that your Python version is supported by the packages in the collection's `requirements.txt`. |
-    | `error: Microsoft Visual C++ 14.0 or greater is required` | Install the Microsoft C++ Build Tools or use a pre-built wheel distribution on Windows systems. |
+
 ```bash
 ansible-galaxy collection install community.hashi_vault
 pip install hvac

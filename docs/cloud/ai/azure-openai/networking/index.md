@@ -131,12 +131,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 **Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The Resource 'Microsoft.CognitiveServices/accounts/my-aoai-resource' under resource group 'my-rg' was not found.` | Verify the resource name and resource group name match exactly with `az cognitiveservices account list -g my-rg`. |
-    | `(InvalidParameter) The subnet 'app-subnet' does not exist in virtual network 'my-vnet'.` | Confirm the subnet exists in the VNet using `az network vnet subnet list -g my-rg --vnet-name my-vnet`. |
-    | `(InvalidParameter) The IP address '203.0.113.0/24' is not a valid CIDR notation.` | Use valid CIDR notation (e.g., `203.0.113.0/24` or `203.0.113.5/32` for a single IP). |
 ## Network Architecture Patterns
 
 | Pattern | Use Case | Pros | Cons |
@@ -164,35 +158,11 @@ curl -v "https://my-aoai-resource.openai.azure.com/openai/models?api-version=202
 # Expected: connection refused or 403 PublicAccessDisabled
 ```
 
-
-```text title="Expected output"
-Server:		10.0.0.4
-Address:	10.0.0.4#53
-
-Name:	my-aoai-resource.openai.azure.com
-Address: 10.1.2.45
-
-"gpt-4-deployment"
-"gpt-35-turbo-deployment"
-"text-embedding-ada-002"
-
-*   Trying 10.1.2.45:443...
-* Connected to my-aoai-resource.openai.azure.com (10.1.2.45) port 443 (#0)
-* TLSv1.2 (OUT), TLS handshake, Client hello (1):
-* TLSv1.2 (IN), TLS handshake, Server hello (1):
-* TLSv1.2 (IN), TLS handshake, Certificate (11):
-* TLSv1.2 (IN), TLS handshake, Finished (20):
-< HTTP/1.1 403 Forbidden
-< Content-Type: application/json
-{"error":{"code":"PublicAccessDisabled","message":"Public access is disabled for this resource."}}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to my-aoai-resource.openai.azure.com port 443: Connection refused` | Verify the private endpoint is created and the DNS A record points to the correct private IP (10.x.x.x or 172.x.x.x range). |
     | `nslookup: can't find my-aoai-resource.openai.azure.com: NXDOMAIN` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
-    | `"error":{"code":"InvalidAuthenticationToken"}` | Confirm the `$AZURE_OPENAI_API_KEY` environment variable is set and contains a valid API key from the Azure OpenAI resource. |
+
 ## Outbound Connectivity for App Services
 
 When deploying applications on Azure App Service or Azure Functions, use VNet Integration to route outbound calls through the VNet:
@@ -205,29 +175,4 @@ az webapp vnet-integration add \
   --subnet app-subnet
 ```
 
-
-```text title="Expected output"
-Integrating webapp 'my-app' with vnet 'my-vnet' and subnet 'app-subnet'...
-{
-  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg/providers/Microsoft.Web/sites/my-app/virtualNetworkConnections/my-vnet_app-subnet",
-  "name": "my-vnet_app-subnet",
-  "resourceGroup": "my-rg",
-  "subnet": {
-    "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg/providers/Microsoft.Network/virtualNetworks/my-vnet/subnets/app-subnet",
-    "name": "app-subnet"
-  },
-  "vnet": {
-    "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg/providers/Microsoft.Network/virtualNetworks/my-vnet",
-    "name": "my-vnet"
-  },
-  "type": "Microsoft.Web/sites/virtualNetworkConnections"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.Web/sites/my-app' under resource group 'my-rg' was not found.` | Verify the webapp name and resource group exist with `az webapp list -g my-rg`. |
-    | `InvalidResourceId: The subnet 'app-subnet' does not exist in vnet 'my-vnet'.` | Confirm the subnet name with `az network vnet subnet list --vnet-name my-vnet -g my-rg`. |
-    | `BadRequest: The subnet must have a service endpoint or delegation for Microsoft.Web.` | Add the Microsoft.Web service endpoint to the subnet using `az network vnet subnet update --vnet-name my-vnet -n app-subnet -g my-rg --service-endpoints Microsoft.Web`. |
 Ensure the subnet has `Microsoft.CognitiveServices` service endpoint enabled if using service endpoints instead of private endpoints.

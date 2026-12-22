@@ -72,12 +72,6 @@ powermt save
 Output varies by version.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Ensure PowerPath is installed and the powermt binary is in your PATH, or use the full path `/opt/emc/powerpath/bin/powermt`. |
-    | `powermt save: Permission denied` | Run the command with sudo or as root, since PowerPath configuration changes require elevated privileges. |
-    | `powermt save: Configuration file locked by another process` | Wait for any running PowerPath operations to complete, or check for stale lock files in `/var/lock/powerpath/` and remove them if safe. |
 Run `powermt save` after every configuration change. This includes:
 - After changing the load balancing policy (`powermt set policy=...`)
 - After running `powermt config` to discover new devices
@@ -121,54 +115,6 @@ OUTFILE="${HOSTNAME}-powermt-baseline-${DATE}.txt"
 echo "Baseline written to: ${OUTFILE}"
 ```
 
-
-```text title="Expected output"
-=== PowerPath Baseline: storage-prod-01 — 2024-01-15 ===
-
---- Version ---
-PowerPath Release: 6.2.1 (build 247)
-EMC PowerPath for Linux
-
---- Registration ---
-PowerPath is registered.
-License expires: 2025-12-31
-
---- Options ---
-Option Name                          Current Value
-=====================================  ===============
-load_balance_policy                  round_robin
-failover_mode                         failover
-auto_failback                         enabled
-io_timeout                            60
-
---- All Devices and Paths ---
-Pseudo name=emcpowerb Symmetrix ID=000297900123 Logical device=0001
- Logical device ID=600000970000012345678901234567
- state=alive; policy=SymmOpt; priority=0; owner=sp_a
- ===
- Pseudo name=emcpowerc Symmetrix ID=000297900124 Logical device=0002
- Logical device ID=600000970000012346678901234568
- state=alive; policy=SymmOpt; priority=0; owner=sp_b
-...
-
---- HBA Port States ---
-HBA Port         Status           State
-=============    ==============   ==========
-qla2xxx 0:0:0    alive            enabled
-qla2xxx 0:0:1    alive            enabled
-qla2xxx 1:0:0    alive            enabled
-qla2xxx 1:0:1    dead             enabled
-...
-
-Baseline written to: storage-prod-01-powermt-baseline-2024-01-15.txt
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Install PowerPath EMC client package or verify the binary is in $PATH with `which powermt`. |
-    | `powermt: error: insufficient privileges` | Run the script with `sudo` or as root user, as PowerPath commands require elevated permissions. |
-    | `Cannot open output file: Permission denied` | Ensure write permissions on the current working directory or specify an absolute path for `OUTFILE`. |
 Store these baseline files in a location accessible to your team:
 - Change management ticket attachments
 - A shared `baselines/` directory under the host's runbook
@@ -186,17 +132,6 @@ cp /etc/powermt.custom /etc/powermt.custom.bak-$(date +%Y-%m-%d)
 ls -lh /etc/powermt.custom*
 ```
 
-
-```text title="Expected output"
--rw-r--r-- 1 root root 4.2K Nov 15 09:23 /etc/powermt.custom
--rw-r--r-- 1 root root 4.2K Nov 15 09:23 /etc/powermt.custom.bak-2024-11-15
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cp: cannot open '/etc/powermt.custom' for reading: No such file or directory` | Verify the PowerPath configuration file exists at `/etc/powermt.custom` before attempting backup; if missing, reinstall or restore from a known good configuration. |
-    | `cp: permission denied` | Run the command with `sudo` or as root, since `/etc/powermt.custom` requires elevated privileges to read and copy. |
 ---
 
 ## Configuration Restore
@@ -224,12 +159,6 @@ powermt display dev=all
 Output varies by version. A blank result isn't a pass.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and install from Dell support portal if missing. |
-    | `powermt restore: No such file or directory` | Ensure the powermt.custom backup file exists in the default location `/etc/powermt/` or specify the full path with `powermt restore -f /path/to/powermt.custom`. |
-    | `powermt: Permission denied` | Run the command with `sudo` or as root user since PowerPath configuration changes require elevated privileges. |
 ### When to Run powermt restore
 
 | Situation | Action |
@@ -280,12 +209,6 @@ powermt check_registration
 (The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify EMC PowerPath is installed with `rpm -qa | grep PowerPath` and add `/opt/PowerPath/bin` to PATH if needed. |
-    | `Registration Status: EXPIRED` | Contact Dell EMC support to renew the PowerPath license or the array connectivity will be blocked after the grace period. |
-    | `dead` count is non-zero after restore | Run `powermt config` to rescan paths and verify all SAN fabric connectivity and array LUN masking rules are correct. |
 ### Post-Restore Checklist
 
 - [ ] `powermt display options` — policy matches the pre-change baseline (each class's default)

@@ -54,31 +54,6 @@ get cluster status   # Should show: STABLE
 get services         # All critical services should show: running
 ```
 
-
-```text title="Expected output"
-cluster status: STABLE
-cluster id: 36b8c4a2-7f1e-4d9a-b2e1-5c9d8f3a2b1e
-cluster role: PRIMARY
-cluster size: 3
-node 1: nsx-mgr-01.lab.local (192.168.1.10) - ACTIVE
-node 2: nsx-mgr-02.lab.local (192.168.1.11) - ACTIVE
-node 3: nsx-mgr-03.lab.local (192.168.1.12) - ACTIVE
-
-services:
-  management-plane: running
-  control-plane: running
-  data-plane: running
-  api-service: running
-  persistence-service: running
-  messaging-service: running
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cluster status: UNSTABLE` | Check node connectivity with `get cluster nodes` and verify network connectivity between cluster members. |
-    | `service <service-name> status: stopped` | Restart the service with `restart service <service-name>` and check logs with `get service <service-name> logs`. |
-    | `Connection refused` | Verify SSH access to NSX Manager and confirm the management IP is reachable with `ping <nsx-mgr-ip>`. |
 ## SDDC Manager Access (VCF)
 
 ```bash
@@ -88,43 +63,11 @@ CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance 
 curl --cacert "$CA" -u admin@local https://sddc-manager.example.local/v1/health-summary | python3 -m json.tool
 ```
 
-
-```text title="Expected output"
-{
-  "status": "HEALTHY",
-  "timestamp": "2024-01-15T09:42:33.847Z",
-  "components": [
-    {
-      "name": "vCenter",
-      "status": "HEALTHY",
-      "lastChecked": "2024-01-15T09:41:15.000Z"
-    },
-    {
-      "name": "NSX Manager",
-      "status": "HEALTHY",
-      "lastChecked": "2024-01-15T09:40:52.000Z"
-    },
-    {
-      "name": "vSAN",
-      "status": "HEALTHY",
-      "lastChecked": "2024-01-15T09:39:28.000Z"
-    },
-    {
-      "name": "Cluster Compute",
-      "status": "HEALTHY",
-      "lastChecked": "2024-01-15T09:38:45.000Z"
-    }
-  ],
-  "overallHealth": "GREEN"
-}
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Verify DNS resolution with `nslookup sddc-manager.example.local` and confirm the SDDC Manager FQDN is correct. |
-    | `401 Unauthorized` | Confirm credentials are correct and the admin@local user has API access permissions in SDDC Manager. |
+
 ## Aria Operations Access
 
 Confirm Aria Ops is receiving telemetry:
@@ -141,31 +84,6 @@ ldapsearch -H ldaps://dc1.example.local:636 -D "cn=svc_vcenter,ou=service_accoun
 # Should return at least one result
 ```
 
-
-```text title="Expected output"
-# extended LDIF
-#
-# LDAPv3
-# base <dc=corp,dc=local> with scope subtree
-# filter: (sAMAccountName=admin)
-# requesting: sAMAccountName
-#
-
-# admin, Users, corp.local
-dn: CN=admin,CN=Users,DC=corp,DC=local
-sAMAccountName: admin
-
-# search result
-search: 2
-result: 0 Success
-matchedDN: dc=corp,dc=local
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ldap_bind: Invalid credentials (49)` | Verify the service account password is correct and the account is not locked; check Active Directory for failed login attempts. |
-    | `Can't contact LDAP server (-1)` | Confirm the DC hostname resolves (use `nslookup dc1.example.local`), port 636 is open (use `nc -zv dc1.example.local 636`), and the firewall allows LDAPS from your admin host. |
 ## Access Control Review
 
 Run monthly (in addition to weekly connectivity checks):
@@ -185,22 +103,6 @@ Run monthly (in addition to weekly connectivity checks):
 grep "AuthenticationException\|failed.*login\|InvalidCredentials" /var/log/vmware/sso/vmware-sts-idmd.log | tail -20
 ```
 
-
-```text title="Expected output"
-2024-01-15T09:23:47.123Z ERROR [com.vmware.identity.idm.server.provider.ActiveDirectoryProvider] AuthenticationException: Failed to authenticate user admin@vsphere.local
-2024-01-15T09:24:12.456Z WARN [com.vmware.identity.idm.server.provider.LdapProvider] InvalidCredentials: Bind failed for user svc-vcenter@corp.local
-2024-01-15T09:25:33.789Z ERROR [com.vmware.identity.idm.server.provider.ActiveDirectoryProvider] failed login attempt for user jsmith@vsphere.local from 192.168.1.45
-2024-01-15T09:26:01.234Z WARN [com.vmware.identity.idm.server.provider.ActiveDirectoryProvider] AuthenticationException: User account locked after 5 failed attempts
-2024-01-15T09:27:44.567Z ERROR [com.vmware.identity.idm.server.provider.LdapProvider] InvalidCredentials: LDAP server unreachable at ldap.corp.local:389
-2024-01-15T09:28:15.890Z WARN [com.vmware.identity.idm.server.provider.ActiveDirectoryProvider] failed login attempt for user automation@vsphere.local from 10.0.5.22
-2024-01-15T09:29:22.012Z ERROR [com.vmware.identity.idm.server.provider.ActiveDirectoryProvider] AuthenticationException: Password expired for user dchen@vsphere.local
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/vmware/sso/vmware-sts-idmd.log: No such file or directory` | Verify the correct log path on your vCenter version (may be `/var/log/vmware/sso/` or `/storage/log/vmware/sso/`) and check that the vCenter appliance is running. |
-    | `Permission denied` | Run the command with `sudo` or as root, since SSO logs typically require elevated privileges to read. |
 Alert on > 5 failed logins for any account in a 15-minute window.
 
 ---

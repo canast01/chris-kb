@@ -21,32 +21,6 @@ passwd admin
 sudo passwd root
 ```
 
-
-```text title="Expected output"
-admin@sannav-dc1.corp.example.com's password: 
-Last login: Mon Jan 15 14:32:18 2025 from 10.45.82.19
-Welcome to Brocade SANnav Management Server v8.2.1
-sannav-dc1:~$ passwd admin
-Changing password for user admin.
-Current password: 
-New password: 
-Retype new password: 
-passwd: password updated successfully
-sannav-dc1:~$ sudo passwd root
-[sudo] password for admin: 
-New password: 
-Retype new password: 
-passwd: password updated successfully
-sannav-dc1:~$
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify SSH is enabled on the SANnav appliance and the admin account exists; check network connectivity to sannav-dc1.corp.example.com. |
-    | `passwd: Authentication token manipulation error` | Ensure the admin user has sufficient privileges and the /etc/shadow file is writable; try the command again after verifying sudo access. |
-    | `sudo: command not found` | SANnav may not have sudo configured; use `su -` to switch to root directly instead, or contact Brocade support to enable sudo for the admin account. |
-
 !!! danger "SSH settings and restart steps removed"
     The old block only allowed two accounts to use SSH, then restarted it **before checking the settings or opening a new session**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the SAN and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. **Contact vendor support before changing anything else.** This is general safety guidance. It wasn't checked against a vendor guide.
 

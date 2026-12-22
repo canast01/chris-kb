@@ -87,8 +87,8 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budg
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: (InvalidRequest) Invalid scope format. Scope must be a valid resource ID.` | Replace `<subscription-id>` with your actual subscription ID (e.g., `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d`). |
     | `ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.` | Ensure your user account has the Cost Management Contributor role assigned on the subscription. |
+
 ## Scope Options
 
 Budgets can target different scopes. Use the narrowest scope that makes sense for the use case.
@@ -121,9 +121,8 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budg
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceGroupNotFound: The resource group 'rg-team-alpha' could not be found.` | Verify the resource group name exists in the subscription using `az group list --query "[].name"`. |
-    | `InvalidParameter: The value of parameter 'scope' is invalid.` | Ensure the subscription ID is correct and the scope format is exactly `/subscriptions/<sub-id>/resourceGroups/<rg-name>` with no trailing slashes. |
     | `AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.Consumption/budgets/write'.` | Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription. |
+
 ## Alert Thresholds
 
 Each budget supports up to five notification rules. Notifications fire when actual or forecasted spend crosses a percentage of the budget amount.
@@ -164,27 +163,6 @@ az monitor action-group show \
   --output tsv
 ```
 
-
-```text title="Expected output"
-{
-  "armId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts",
-  "enabled": true,
-  "groupShortName": "budg-alert",
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts",
-  "location": "global",
-  "name": "ag-budget-alerts",
-  "resourceGroup": "rg-finops",
-  "tags": {},
-  "type": "Microsoft.Insights/actionGroups"
-}
-/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound : Resource group 'rg-finops' could not be found.` | Create the resource group first with `az group create --name rg-finops --location eastus`. |
-    | `InvalidEmailAddress : The email address 'finops@example.com' is invalid or the action cannot be created.` | Verify the email address is correctly formatted and the recipient has accepted the action group notification. |
 ## Budget Best Practices
 
 | Practice | Rationale |

@@ -71,24 +71,11 @@ ncli remote-site create name=<dr-site-name> \
 ncli remote-site ping name=<dr-site-name>
 ```
 
-
-```text title="Expected output"
-Remote site 'dr-site-prod' created successfully with UUID: 12345678-1234-1234-1234-123456789abc
-  Address: 192.168.50.29
-  Status: Created
-
-Pinging remote site 'dr-site-prod' (192.168.50.29)...
-Response time: 45ms
-Remote site is reachable and responding
-Connection status: HEALTHY
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Invalid address format for remote site` | Verify the remote CVM IP is valid and reachable; use `ping <remote-cvm-ip>` to test connectivity first. |
     | `Error: Remote site 'dr-site-prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: Connection timeout - unable to reach remote site at 192.168.50.29` | Confirm network connectivity between clusters, check firewall rules allow port 2009, and verify the remote CVM IP address is correct. |
+
 ### Create and Configure Protection Domain
 
 ```bash
@@ -110,36 +97,11 @@ ncli pd set-schedule name=<pd-name> \
 ncli pd snapshot name=<pd-name>
 ```
 
-
-```text title="Expected output"
-Protection Domain created successfully with UUID: 00051234-1234-1234-1234-123456789abc
-Name: prod-db-pd
-State: ACTIVE
-
-VMs added to Protection Domain prod-db-pd:
-  vm1 (UUID: 00051111-1111-1111-1111-111111111111)
-  vm2 (UUID: 00052222-2222-2222-2222-222222222222)
-  vm3 (UUID: 00053333-3333-3333-3333-333333333333)
-
-Schedule configured for Protection Domain prod-db-pd:
-  Snapshot interval: 3600 seconds (1 hour)
-  Snapshots to retain: 24
-  App-consistent: false
-  Remote replication site: dr-site-prod
-  Next scheduled snapshot: 2024-01-15 14:30:00 UTC
-
-Snapshot initiated for Protection Domain prod-db-pd
-Snapshot UUID: 00054444-4444-4444-4444-444444444444
-Replication to dr-site-prod in progress...
-Replication completed successfully
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Protection Domain '<pd-name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: VM 'vm1' not found or not accessible` | Verify VM names are correct and the Prism user has permissions to access those VMs. |
-    | `Error: Remote site '<dr-site-name>' is not reachable or not configured` | Confirm the DR site is registered in Prism and network connectivity exists between clusters. |
+
 ### Monitor Replication
 
 ```bash
@@ -150,40 +112,6 @@ ncli pd ls-snapshots name=<pd-name>   # list snapshots (local + remote)
 ncli pd get name=<pd-name> | grep -i "replication\|bytes"
 ```
 
-
-```text title="Expected output"
-Protection Domain: prod-db-pd
-                              UUID: 12a4f8c9-3e2b-47d1-9c5a-8f2e1d3b4c6a
-                        Description: Production Database Protection Domain
-                    Active: true
-                    Metro Avail: false
-                    Backup Enabled: true
-                    Last Snapshot Time: 2024-01-15 14:32:18
-                    Replication State: Active
-                    Remote Site: dr-cluster-01
-                    Bytes Protected: 2.847 TB
-                    Replication Bytes Transferred: 2.847 TB
-                    Replication Bytes Remaining: 0 B
-                    Replication Transfer Rate: 0 B/s
-                    Last Replication Time: 2024-01-15 14:35:42
-
-Snapshot UUID                            Creation Time           Expiration Time
-12a4f8c9-3e2b-47d1-9c5a-8f2e1d3b4c6a    2024-01-15 14:32:18     2024-02-14 14:32:18
-8f2e1d3b-4c6a-12a4-f8c9-3e2b47d19c5a    2024-01-14 14:30:05     2024-02-13 14:30:05
-3e2b47d1-9c5a-8f2e-1d3b-4c6a12a4f8c9    2024-01-13 14:28:52     2024-02-12 14:28:52
-...
-
-Replication State: Active
-Bytes Protected: 2.847 TB
-Replication Bytes Transferred: 2.847 TB
-Replication Bytes Remaining: 0 B
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection Domain <pd-name> not found` | Verify the PD name with `ncli pd ls` and use the exact name from the output. |
-    | `Error: Connection refused (10.0.0.1:9440)` | Ensure the Nutanix cluster is reachable and ncli is configured with correct cluster credentials via `ncli -h <cluster-ip>`. |
 ### Failover to Remote Site
 
 

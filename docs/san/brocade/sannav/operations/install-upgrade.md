@@ -32,7 +32,6 @@ Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ssh: connect to host <sannav-ip> port 22: Connection refused` | Wait 2–3 minutes for SSH daemon to start after VM powers on, then retry. |
     | `Permission denied (publickey,password)` | Check the login from your own setup and that the admin account has not been locked; reset via console if needed. |
 
 !!! danger "Commands that removed a switch alert setting and account removed"

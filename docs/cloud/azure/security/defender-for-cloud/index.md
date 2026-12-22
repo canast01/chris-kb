@@ -53,6 +53,7 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
     | Error | Fix |
     |---|---|
     | `ERROR: (AuthorizationFailed) The client 'user@contoso.com' with object id 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' does not have authorization to perform action 'Microsoft.Security/autoProvisioningSettings/read' over scope '/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890'.` | Ensure your user account has the Security Admin (or Security Reader for read-only) role on the subscription, then sign in again to refresh the token. |
+
 ## Defender Plans
 
 Defender for Cloud has free (CSPM) and paid (Defender) plans per resource type. Enabling a plan activates threat detection, just-in-time VM access, file integrity monitoring, and other protections.
@@ -78,40 +79,11 @@ az security pricing list \
   --output table
 ```
 
-
-```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Security/pricings/VirtualMachines",
-  "name": "VirtualMachines",
-  "pricingTier": "Standard",
-  "freeTrialRemainingDays": 0
-}
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Security/pricings/StorageAccounts",
-  "name": "StorageAccounts",
-  "pricingTier": "Standard",
-  "freeTrialRemainingDays": 0
-}
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Security/pricings/KeyVaults",
-  "name": "KeyVaults",
-  "pricingTier": "Standard",
-  "freeTrialRemainingDays": 0
-}
-Name                 PricingTier    FreeTrialRemainingDays
--------------------  -----------    ----------------------
-VirtualMachines      Standard       0
-StorageAccounts      Standard       0
-KeyVaults            Standard       0
-SqlServers           Free           0
-AppServices          Free           0
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Operation failed with status: 'Forbidden'. Details: AuthorizationFailed` | Ensure your Azure account has Owner or Security Admin role on the subscription. |
     | `The pricing resource 'VirtualMachines' already exists` | The plan is already enabled; use `az security pricing create` instead to change tiers. |
+
 ## Defender Plans by Resource Type
 
 | Plan Name               | Protects                                      |
@@ -155,9 +127,8 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The resource 'Microsoft.Security/securityContacts/default' does not exist.` | Ensure the subscription has at least one security contact already created before updating; use `az security contact list` to verify. |
-    | `Invalid email address format: 'security@example.com'.` | Provide a valid email address matching standard format (e.g., user@domain.com). |
     | `The provided subscription does not have an active Microsoft Defender for Cloud plan.` | Enable Defender for Cloud on the subscription via the Azure Portal or `az security pricing create` before managing security contacts. |
+
 ## Regulatory Compliance
 
 Defender for Cloud maps recommendations to compliance frameworks (e.g., ISO 27001, PCI DSS, NIST SP 800-53, CIS Azure Benchmark).
@@ -179,36 +150,6 @@ az security regulatory-compliance-assessments list \
   --output table
 ```
 
-
-```text title="Expected output"
-StandardName                          StandardId                            Description
-────────────────────────────────────  ──────────────────────────────────  ──────────────────────────────────
-Azure-CIS-1.1.0                       cis-azure-1.1.0                    CIS Microsoft Azure Foundations Benchmark v1.1.0
-PCI-DSS-3.2.1                         pci-dss-3.2.1                      PCI DSS v3.2.1
-HIPAA                                 hipaa                               Health Insurance Portability and Accountability Act
-SOC2                                  soc2                                Service Organization Control 2
-ISO27001-2013                         iso27001-2013                       ISO/IEC 27001:2013
-
-ControlName    ControlId    Description
-─────────────  ───────────  ──────────────────────────────────────────
-1              1.1          Ensure that multi-factor authentication is enabled for all Azure users
-2              1.2          Ensure that 'Require MFA' is 'On' for all non-privileged users
-3              1.3          Ensure that 'Require MFA' is 'On' for all privileged users
-4              2.1          Ensure that 'Secure transfer required' is 'Enabled' for storage accounts
-5              2.2          Ensure default network access rule for Storage Blobs is set to deny
-
-AssessmentName                        AssessmentId                         AssessmentType    State
-────────────────────────────────────  ──────────────────────────────────  ──────────────────  ──────
-mfa-enabled-for-users                 a1b2c3d4-e5f6-7890-abcd-ef1234567890  BuiltIn            Passed
-mfa-enabled-for-admins                b2c3d4e5-f6a7-8901-bcde-f12345678901  BuiltIn            Failed
-conditional-access-configured        c3d4e5f6-a7b8-9012-cdef-123456789012  BuiltIn            Passed
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The requested resource 'Azure-CIS-1.1.0' does not exist.` | Verify the standard name is correct by running `az security regulatory-compliance-standards list` first. |
-    | `AuthorizationFailed: The client 'user@example.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.Security/regulatoryComplianceStandards/read' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'.` | Ensure your account has the Security Reader or higher role assigned in the target subscription. |
 ## Alerts and Threat Detection
 
 ```bash
@@ -231,37 +172,6 @@ az security alert update \
   --status Dismissed
 ```
 
-
-```text title="Expected output"
-Name                                    ResourceGroup    Location    Status      Severity
---------------------------------------  ---------------  ----------  ----------  ----------
-Suspicious_Process_Execution_001        myRG             eastus      Active      High
-Potential_Malware_Detection_042         myRG             eastus      Active      Critical
-Brute_Force_Attack_Attempt_015          myRG             eastus      Active      Medium
-Unauthorized_API_Access_089             myRG             eastus      Active      High
-Suspicious_Network_Connection_056       myRG             eastus      Active      Medium
-
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Security/locations/eastus/alerts/Suspicious_Process_Execution_001",
-  "name": "Suspicious_Process_Execution_001",
-  "type": "Microsoft.Security/locations/alerts",
-  "resourceGroup": "myRG",
-  "location": "eastus",
-  "status": "Active",
-  "severity": "High",
-  "description": "A suspicious process was detected running with elevated privileges",
-  "detectionTime": "2024-01-15T09:42:31.5432109Z",
-  "lastUpdateTime": "2024-01-15T09:42:31.5432109Z"
-}
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound : The resource 'Microsoft.Security/locations/eastus/alerts/<alert-name>' under resource group 'myRG' was not found.` | Verify the alert name exists by running `az security alert list` and use the exact name from the output. |
-    | `AuthorizationFailed : The client 'user@contoso.com' with object id '12345678-1234-1234-1234-123456789012' does not have authorization to perform action 'Microsoft.Security/locations/alerts/read' over scope '/subscriptions/12345678-1234-1234-1234-123456789012'.` | Ensure your Azure account has the Security Reader or Security Admin role assigned at the subscription level. |
 ## Just-in-Time VM Access
 
 JIT access reduces exposure by opening RDP/SSH ports only when requested, for a defined duration, to specific source IPs.
@@ -297,10 +207,3 @@ Start-AzJitNetworkAccessPolicy -ResourceId "/subscriptions/<sub-id>/resourceGrou
 ```text title="Expected output"
 Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The Resource 'Microsoft.Compute/virtualMachines/myVM' under resource group 'myRG' was not found.` | Verify the VM exists in the specified resource group and subscription using `az vm list -g myRG`. |
-    | `(InvalidJitPolicyVirtualMachineId) Virtual machine ID format is invalid.` | Replace `<sub-id>` with your actual subscription ID from `az account show --query id -o tsv`. |
-    | `(AuthorizationFailed) The client does not have permission to perform action 'Microsoft.Security/locations/jitNetworkAccessPolicies/write'.` | Ensure your account has the Security Admin or Contributor role on the subscription using `az role assignment list --assignee <your-email>`. |

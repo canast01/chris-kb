@@ -106,12 +106,6 @@ gh run list --status failure --limit 20
 Output varies; see https://cli.github.com/manual/gh_auth_login , https://cli.github.com/manual/gh_run_view and https://cli.github.com/manual/gh_run_list
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `authentication required` | Run `gh auth login` first to authenticate with GitHub. |
-    | `HTTP 404: Not Found` | Verify the run ID exists and you have access to the repository with `gh run list`. |
-    | `permission denied while trying to connect to the Docker daemon` | This is a workflow runtime issue, not a CLI issue; check the run logs with `gh run view <run-id> --log` to see the actual failure in the Actions environment. |
 ### 2. Collect self-hosted runner diagnostics
 
 ```bash
@@ -140,11 +134,6 @@ launchctl list | grep actions.runner
 Output varies: _diag/ holds Runner_*.log and Worker_*.log files named with a UTC timestamp; .runner is the runner's JSON registration file; config.sh --version prints the version number. See https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cat: /opt/actions-runner/.runner: No such file or directory` | Verify the runner is installed in /opt/actions-runner and re-run the installation script if the directory is missing. |
-    | `sudo: systemctl: command not found` | Use `launchctl list | grep actions.runner` on macOS instead, or verify systemd is available on Linux systems. |
 ### 3. Collect OIDC configuration (for OIDC/cloud auth issues)
 
 ```bash
@@ -163,11 +152,6 @@ grep -A5 'permissions:' .github/workflows/failing-workflow.yml
 Each call returns the subject claim template, e.g. {"use_default": false, "include_claim_keys": ["repo", "context"]} (the org endpoint returns "include_claim_keys" and "use_immutable_subject", without "use_default"); see https://docs.github.com/en/rest/actions/oidc
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` | Verify the repository slug format is correct and the repo exists with `gh repo view {owner}/{repo}`. |
-    | `Error: Not enough permissions to access this endpoint` | Ensure your GitHub token has `admin:org_hook` and `repo` scopes by running `gh auth status`. |
 ### 4. Export audit log (Enterprise only)
 
 ```bash
@@ -182,12 +166,6 @@ gh api "/orgs/{org}/audit-log?phrase=action:workflows&per_page=100" \
 (no terminal output — one JSON event per line is written to the .jsonl file; workflows events include workflows.created_workflow_run, workflows.completed_workflow_run, workflows.approve_workflow_job, workflows.disable_workflow); see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: Unauthorized (HTTP 403)` | Verify your GitHub token has `admin:org_hook` and `read:org` scopes, or request org admin to grant audit log access. |
-    | `jq: parse error: Invalid JSON text at line 1` | Remove the `python3` JSON processor and use `gh api --jq '.[] | @json'` instead for cleaner parsing. |
-    | `No such file or directory` | Ensure the output directory exists and you have write permissions; create it with `mkdir -p logs/` before running the command. |
 ### 5. Write the timeline
 
 Create a plain text file:
@@ -299,12 +277,6 @@ Output varies. The status script prints one "<component>: <status>" line per com
 See https://docs.github.com/en/rest/actions/permissions and https://cli.github.com/manual/gh_secret_list
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: command not found` | Install GitHub CLI with `brew install gh` (macOS) or `apt-get install gh` (Linux), then authenticate with `gh auth login`. |
-    | `HTTP 401: Bad credentials` | Verify your GitHub token is valid and has `repo` and `admin:org_hook` scopes by running `gh auth status`. |
-    | `jq: command not found` | Install jq with `brew install jq` (macOS) or `apt-get install jq` (Linux) for JSON filtering support. |
 ---
 
 ## See also

@@ -80,12 +80,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/valida
 terraform validate prints "Success! The configuration is valid."; terraform version prints "Terraform v<version>", the platform and "+ provider <address> v<version>" lines.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid or unsupported block type on main.tf line 42, in resource "aws_instance" "web"` | Review the resource block syntax and ensure the resource type matches the provider schema. |
-    | `Error: Unsupported argument on variables.tf line 15, in variable "instance_count"` | Remove or correct the argument name; check the Terraform documentation for valid variable block arguments. |
-    | `Error: Failed to query available provider versions on registry.terraform.io` | Verify internet connectivity and that the provider registry is accessible, or configure a custom registry mirror. |
 ---
 
 ## Step 2 — Enable debug logging
@@ -117,12 +111,6 @@ Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
 Log lines carry a timestamp and a [TRACE]/[DEBUG]/[INFO]/[WARN]/[ERROR] level; the exact provider messages depend on the provider.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AccessDenied: User: arn:aws:iam::123456789012:user/terraform is not authorized to perform: ec2:ModifyInstanceAttribute` | Add the required IAM policy action `ec2:ModifyInstanceAttribute` to the Terraform user's IAM role or policy. |
-    | `HTTP 403 Forbidden` | Verify AWS credentials are correct and the IAM user/role has permissions for the resource being modified; check credential expiration with `aws sts get-caller-identity`. |
-    | `HTTP 401 Unauthorized - Invalid AWS credentials` | Ensure AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment variables are set correctly or update your AWS credentials file at `~/.aws/credentials`. |
 ---
 
 ## Step 3 — Debug provider authentication
@@ -186,11 +174,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/
 With deprecated DynamoDB locking, a lock item has LockID = "<bucket>/<key>" and an Info attribute holding the lock details as JSON; a separate "<bucket>/<key>-md5" item holds the state Digest (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error reading state: state file not found` | Ensure you are in the correct Terraform working directory and have initialized the backend with `terraform init`. |
-    | `Error: error reading the S3 bucket in the current account: AccessDenied` | Verify your AWS credentials have `s3:GetObject` and `dynamodb:Scan` permissions for the state bucket and lock table. |
 ---
 
 ## Step 5 — Diagnose backend connectivity
@@ -233,11 +216,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init a
 A DynamoDB lock item contains only LockID and Info (lock details as JSON) (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (AccessDenied) when calling the ListBucket operation: Access Denied` | Verify the IAM role/user has `s3:ListBucket` and `s3:GetObject` permissions on the state bucket. |
-    | `error: Item not found` | No lock exists; if Terraform is hanging, check for network connectivity to DynamoDB or verify the lock table name matches your backend configuration. |
 ---
 
 ## Step 6 — State lock recovery (caution)
@@ -263,31 +241,6 @@ terraform force-unlock <lock-id>
 terraform plan
 ```
 
-
-```text title="Expected output"
-state-backup-2024-01-15-143022.tfstate
-(no output — command completes silently)
-
-Acquiring state lock. This may take a few moments...
-Acquiring state lock. This may take a few moments...
-
-Terraform will perform the following actions:
-
-  # aws_instance.web will be updated in-place
-  ~ resource "aws_instance" "web" {
-      ~ tags = {
-          ~ "Environment" = "staging" -> "production"
-        }
-    }
-
-Plan: 0 to add, 1 to change, 0 to destroy.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Error locking state: Error acquiring the state lock: ConditionalCheckFailedException: The conditional request failed` | Run `terraform force-unlock <lock-id>` only after confirming no active terraform process holds the lock by checking CI/CD pipeline status or other terminal sessions. |
-    | `Error: error reading state: failed to read state from backend: AccessDenied: User is not authorized to perform: dynamodb:GetItem` | Verify your AWS credentials have DynamoDB read/write permissions for the state lock table (typically `terraform-locks`). |
 ---
 
 ## Plan inspection
@@ -317,12 +270,6 @@ Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show a
 terraform show tfplan prints the saved plan; the jq filters print resource addresses and actions from resource_changes; terraform graph prints DOT text.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No configuration files found in working directory.` | Run `terraform init` first to initialize the working directory and download required providers. |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure the plan file exists and is valid by running `terraform plan -out=tfplan` before attempting to parse it with `jq`. |
-    | `Error: Graphviz not found in PATH` | Install Graphviz with `apt-get install graphviz` (Ubuntu/Debian) or `brew install graphviz` (macOS) to convert the graph to SVG format. |
 ---
 
 ## See also

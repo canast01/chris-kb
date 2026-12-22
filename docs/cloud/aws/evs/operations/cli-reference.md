@@ -59,7 +59,6 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-env
     | Error | Fix |
     |---|---|
     | `AccessDeniedException` | Ensure the IAM user or role has the `evs:ListEnvironments` permission attached in their policy. |
-    | `Unable to locate credentials. You can configure credentials by running "aws configure".` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 
 ### get-environment
 
@@ -88,7 +87,6 @@ Full sample: https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creatio
     |---|---|
     | `ResourceNotFoundException` | The environment ID does not exist in this Region or is `DELETED`; verify it with `aws evs list-environments`. |
     | `AccessDeniedException` | Add the `evs:GetEnvironment` permission to your IAM user or role policy. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 
 Extract key fields with `--query`:
 
@@ -108,7 +106,6 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-envi
     |---|---|
     | `ResourceNotFoundException` | Verify the environment ID exists in your Region using `aws evs list-environments`. |
     | `ValidationException` | The environment ID must match the pattern `env-` followed by 10 alphanumeric characters. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 
 ### create-environment
 
@@ -185,7 +182,6 @@ Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-env
     |---|---|
     | `ResourceNotFoundException` | Verify the environment ID is correct using `aws evs list-environments`. |
     | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables. |
 
 Filter only hosts in the `CREATED` state:
 
@@ -243,8 +239,8 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-dele
     | Error | Fix |
     |---|---|
     | `ValidationException` | Verify the environment ID matches the pattern `env-` followed by 10 alphanumeric characters using `aws evs list-environments --query 'environmentSummaries[*].environmentId'`. |
-    | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or ensure the `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables are set. |
     | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
+
 ## vSphere PowerCLI
 
 Connect to vCenter before running any PowerCLI commands:
@@ -345,16 +341,11 @@ read -rsp 'NSX password: ' NSX_PASS; echo   # typed, not saved in shell history
 nsx() { curl -s --cacert "$CA" -K <(printf 'user = "%s:%s"\n' "$NSX_USER" "$NSX_PASS") "$@"; }
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bash: NSX_MANAGER: command not found` | Ensure you are using `export` before the variable name if you intend to set it as an environment variable, or remove the leading space if copy-pasted incorrectly. |
     | `bash: syntax error near unexpected token '!'` | Don't type the password into a command. Use the `read -rsp` line above, which asks for it. |
+
 ### Cluster Status
 
 ```bash
@@ -364,18 +355,11 @@ nsx \
   [print(f'{k}: {v}') for k,v in d.items() if k in ['control_cluster_status','mgmt_cluster_status']]"
 ```
 
-
-```text title="Expected output"
-control_cluster_status: STABLE
-mgmt_cluster_status: STABLE
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Use `python3 -c` with json module (as shown) instead of piping to jq, or install jq with `apt-get install jq` / `yum install jq`. |
-    | `curl: (7) Failed to connect to <NSX_MANAGER>: Name or service not known` | Verify the `NSX_MANAGER` environment variable is set correctly with `echo $NSX_MANAGER` and that the hostname/IP is resolvable from your network. |
+
 ### Transport Nodes
 
 ```bash
@@ -410,26 +394,11 @@ for n in d.get('results', []):
 "
 ```
 
-
-```text title="Expected output"
-edge-node-01 EdgeNode UP
-edge-node-02 EdgeNode UP
-host-node-esx01.lab.local HostNode UP
-host-node-esx02.lab.local HostNode UP
-host-node-esx03.lab.local HostNode UP
-edge-node-01 UP
-edge-node-02 UP
-host-node-esx01.lab.local UP
-host-node-esx02.lab.local UP
-host-node-esx03.lab.local UP
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.50 port 443: Connection refused` | Verify NSX_MANAGER variable is set correctly and the NSX appliance is reachable on the network. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm NSX_USER and NSX_PASS credentials are correct; invalid credentials return HTML error pages instead of JSON. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ### Logical Routers
 
 ```bash
@@ -453,8 +422,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-des
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify NSX_MANAGER, NSX_USER, and NSX_PASS environment variables are set correctly and the API endpoint is reachable. |
-    | `curl: (7) Failed to connect to <hostname> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the management cluster is running and accessible from your network. |
+
 ### Firewall Sections
 
 ```bash
@@ -469,22 +437,11 @@ for s in d.get('results', []):
 "
 ```
 
-
-```text title="Expected output"
-Infrastructure                           rules=12   type=LAYER3
-DMZ-Ingress                              rules=8    type=LAYER3
-Database-Protection                      rules=15   type=LAYER3
-Kubernetes-Egress                        rules=6    type=LAYER3
-Legacy-Systems                           rules=23   type=LAYER3
-Default-Drop                             rules=1    type=LAYER3
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.50 port 443: Connection refused` | Verify NSX Manager is running and accessible at the hostname/IP specified in `$NSX_MANAGER`, and check network connectivity. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm `$NSX_USER` and `$NSX_PASS` credentials are correct; invalid credentials return HTML error pages instead of JSON. |
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+
 ## HCX API
 
 Set variables before running HCX commands:
@@ -496,16 +453,6 @@ HCX_USER="administrator@vsphere.local"
 read -rsp 'HCX password: ' HCX_PASS; echo   # typed, not saved in shell history
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: HCX_MANAGER: command not found` | Ensure you are using `=` without spaces around the equals sign for variable assignment. |
-    | `bash: administrator@vsphere.local: command not found` | Verify the entire variable assignment is on one line and properly quoted if the value contains special characters. |
 Authenticate and get a session token:
 
 ```bash
@@ -523,12 +470,6 @@ unset HCX_PASS
 (no output: the token is stored in HCX_TOKEN. Never print it)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to port 443: Connection refused` | Verify the HCX_MANAGER variable is set correctly and the HCX appliance is reachable on the network. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Check that HCX_USER and HCX_PASS credentials are correct; the API returned an error response instead of valid JSON. |
-    | `KeyError: 'data'` | Confirm the HCX API version matches your documentation; the response structure may differ if the token is at a different path in the JSON hierarchy. |
 ### Service Mesh Status
 
 ```bash
@@ -542,21 +483,12 @@ for link in d.get('data', []):
 "
 ```
 
-
-```text title="Expected output"
-HCX-Link-01 UP CLOUD
-HCX-Link-02 UP ON_PREMISES
-HCX-Link-03 DOWN ON_PREMISES
-HCX-Link-04 UP CLOUD
-HCX-Link-05 DEGRADED ON_PREMISES
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the HCX_TOKEN and HCX_MANAGER environment variables are set correctly with `echo $HCX_TOKEN` and `echo $HCX_MANAGER`. |
     | `curl: (7) Failed to connect to <manager-ip> port 443: Connection refused` | Confirm the HCX Manager is running and accessible at the specified endpoint with `curl -s --cacert "$CA" https://${HCX_MANAGER}/hybridity/api/health`. |
+
 ### Migration Job Status
 
 ```bash
@@ -570,22 +502,12 @@ for job in d.get('data', []):
 "
 ```
 
-
-```text title="Expected output"
-vMotion-VM-prod-01 COMPLETED 100 %
-vMotion-VM-prod-02 COMPLETED 100 %
-vMotion-VM-staging-03 IN_PROGRESS 67 %
-vMotion-VM-dev-04 QUEUED 0 %
-vMotion-VM-prod-05 FAILED 45 %
-vMotion-VM-prod-06 COMPLETED 100 %
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <ip>: Connection refused` | Ensure HCX Manager is running and accessible; verify HCX_MANAGER environment variable is set to the correct IP/hostname and port (e.g., `export HCX_MANAGER="https://192.168.1.100:443"`). |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the HCX_TOKEN is valid and not expired; check that the API endpoint returns valid JSON by testing `curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" "${HCX_MANAGER}/hybridity/api/vmotion/jobs"` directly. |
+
 ### Start a vMotion Migration
 
 !!! danger "Migration command removed"
@@ -601,22 +523,6 @@ SSH to an ESXi host (enable SSH via vCenter or DCUI first):
 ssh root@evs-host-01.vcf.internal
 ```
 
-
-```text title="Expected output"
-The authenticity of host 'evs-host-01.vcf.internal (10.42.18.15)' can't be established.
-ECDSA key fingerprint is SHA256:aBcD1EfGhIjKlMnOpQrStUvWxYz2A3B4C5D6E7F8G.
-Are you sure you want to continue connecting (yes/no)? yes
-Warning: Permanently added 'evs-host-01.vcf.internal,10.42.18.15' (ECDSA) to the list of known hosts.
-Last login: Wed Jan 15 14:32:18 2025 from 10.42.10.8
-[root@evs-host-01 ~]#
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: Could not resolve hostname evs-host-01.vcf.internal: Name or service not known` | Verify DNS resolution with `nslookup evs-host-01.vcf.internal` or update `/etc/hosts` with the correct IP address. |
-    | `Permission denied (publickey,gssapi-keyex,gssapi-with-mic)` | Ensure your SSH key is added to the remote host's `~/.ssh/authorized_keys` or configure password authentication in `/etc/ssh/sshd_config`. |
-    | `ssh: connect to host evs-host-01.vcf.internal port 22: Connection timed out` | Check network connectivity and firewall rules; verify the host is reachable with `ping evs-host-01.vcf.internal` or `nc -zv evs-host-01.vcf.internal 22`. |
 ```bash
 # Storage adapter list
 esxcli storage core adapter list
@@ -647,61 +553,6 @@ esxcli nvme device get -A vmhba1
 vim-cmd vmsvc/getallvms
 ```
 
-
-```text title="Expected output"
-Name    Driver      Link  Speed  Duplex  MTU  Description
-vmhba0  ahci        Up    Unknown Unknown 1500 AHCI Controller
-vmhba1  nvme        Up    Unknown Unknown 1500 NVMe Controller
-vmhba2  nvme        Up    Unknown Unknown 1500 NVMe Controller
-
-Host UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
-Disk UUID: 6b4d9f3g-c2e5-5f0b-9d3c-8g0e2b5f7c4d
-Disk Group UUID: 7c5e0g4h-d3f6-6g1c-0e4d-9h1f3c6g8d5e
-Disk Group Health: Healthy
-Disk Group Status: Healthy
-
-Device: nvme0n1
-Model: Samsung PM1735 3.2TB
-Serial: S6GXNF0R900001
-Firmware: GXS7502Q
-Health Status: OK
-
-Device: nvme1n1
-Model: Samsung PM1735 3.2TB
-Serial: S6GXNF0R900002
-Firmware: GXS7502Q
-Health Status: OK
-
-Name  Portset  IP Address      Netmask         Broadcast       MTU  MAC Address
-vmk0  0        10.50.12.45     255.255.255.0   10.50.12.255    1500 00:0c:29:a4:5e:2f
-vmk1  0        172.16.100.50   255.255.255.0   172.16.100.255  1500 00:0c:29:a4:5e:30
-
-Destination     Netmask         Gateway         VMknic  MTU  Metric
-0.0.0.0         0.0.0.0         10.50.12.1      vmk0    1500 0
-172.16.100.0    255.255.255.0   0.0.0.0         vmk1    1500 0
-
-Cluster Status: Healthy
-Node UUID: 5a3c8e2f-b1d4-4e9a-8c2b-7f9d1a4e6b3c
-Node Health: Healthy
-Disk Group Count: 2
-Disk Count: 4
-
-PING 10.50.12.1 (10.50.12.1): 56 data bytes
-64 bytes from 10.50.12.1: icmp_seq=0 time=0.456 ms
-64 bytes from 10.50.12.1: icmp_seq=1 time=0.412 ms
-64 bytes from 10.50.12.1: icmp_seq=2 time=0.389 ms
---- 10.50.12.1 statistics ---
-3 packets transmitted, 3 packets received, 0% packet loss
-
-Device: vmhba1
-Model: Samsung PM1735 3.2TB
-Serial: S6GXNF0R900001
-Firmware: GXS7502Q
-Health Status: OK
-Temperature: 42C
-
-Vmid  Name
-```
 ---
 
 ## See also

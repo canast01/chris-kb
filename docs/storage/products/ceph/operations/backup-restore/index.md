@@ -112,9 +112,8 @@ Output varies. See: https://docs.ceph.com/en/latest/rbd/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `rbd: error: image rbd/vm-disk@backup-2025-01-15 is not protected` | Add `rbd snap protect <pool>/<image>@<snap>` before export-diff to prevent snapshot deletion during incremental operations. |
-    | `rbd: error: failed to open /mnt/backup/image.img: No such file or directory` | Verify the backup file path exists and the mount point is accessible with `ls -lh /mnt/backup/`. |
     | `rbd: error: image rbd/new-image already exists` | Use a new image name. **Don't delete the existing one to make room.** |
+
 ## CephFS Snapshots
 
 ```bash
@@ -137,26 +136,6 @@ ceph fs snap-schedule retention add / 7d    # keep 7 days
 ceph fs snap-schedule list /
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-daily-2026-06-01
-daily-2026-06-02
-daily-2026-06-03
-daily-2026-05-15
-daily-2026-05-01
-(no output — command completes silently)
-(no output — command completes silently)
-SCHEDULE_PATH  SCHEDULE  RETENTION
-/              1d        7d
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `mkdir: cannot create directory '/mnt/cephfs/.snap/daily-2026-06-01': File exists` | Use a unique snapshot name or delete the existing snapshot with `rmdir /mnt/cephfs/.snap/daily-2026-06-01` first. |
-    | `Error EPERM: permission denied` | Ensure the user running the command has write permissions on the CephFS mount and that snapshots are enabled with `ceph fs set <fs_name> allow_new_snaps true`. |
-    | `Error: snap_schedule module is not available` | Enable the snap_schedule manager module with `ceph mgr module enable snap_schedule` before scheduling snapshots. |
 ## RGW Bucket Replication (Cross-Cluster DR)
 
 ```bash
@@ -178,62 +157,6 @@ radosgw-admin bucket sync status --bucket=<name>
 radosgw-admin bucket sync run --bucket=<name>
 ```
 
-
-```text title="Expected output"
-realm: default
-zonegroup: us-west
-zone: us-west-1a
-metadata syncing: true
-data syncing: true
-full sync: false
-incremental sync: true
-sync-from-zone: (none)
-source zone syncing: 0 shards, 0 entries
-destination zone syncing: 0 shards, 0 entries
-
-2024-07-15T09:42:18Z 7f8c2a1b9e4d: update period for realm=default, period=8f3c-9a2b-4e1d-7c5a
-
-{
-    "ReplicationConfiguration": {
-        "Role": "arn:aws:iam::123456789012:role/ceph-replication",
-        "Rules": [
-            {
-                "ID": "replicate-all",
-                "Status": "Enabled",
-                "Priority": 1,
-                "Destination": {
-                    "Bucket": "arn:aws:s3:::dest-bucket",
-                    "ReplicationTime": {
-                        "Status": "Enabled",
-                        "Time": {
-                            "Minutes": 15
-                        }
-                    }
-                }
-            }
-        ]
-    }
-}
-
-bucket sync status for 'prod-data':
-    full sync: false
-    incremental sync: true
-    encrypted: false
-    syncing shards: 8/8
-    recovered shards: 8/8
-    metadata syncing: true
-    data syncing: true
-    last sync marker: 2024-07-15T09:41:52Z
-
-bucket sync run for 'prod-data': OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: bucket 'prod-data' not found` | Verify the bucket exists on the source zone with `radosgw-admin bucket list` and use the correct bucket name. |
-    | `error: invalid replication configuration: missing Role ARN` | Ensure the replicate.json file contains a valid IAM role ARN in the Role field. |
-    | `error: period update failed: another update in progress` | Wait for the previous period update to complete or check `radosgw-admin period get` to see the current state. |
 ## RBD Mirroring (DR / Async Replication)
 
 ```bash
@@ -265,12 +188,6 @@ rbd mirror image status rbd/my-volume
 Output varies. See: https://docs.ceph.com/en/latest/rbd/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rbd: error: image rbd/my-volume does not have journaling feature enabled` | Enable journaling on the image with `rbd feature enable rbd/my-volume journaling` before enabling mirroring. |
-    | `rbd: error: peer rbd-cluster-dr does not exist` | Bootstrap import the peer first using `rbd mirror pool peer bootstrap import rbd <bootstrap-token>` on the secondary cluster. |
-    | `rbd: error: image rbd/my-volume is not mirrored` | Enable mirroring on the image or pool with `rbd mirror pool enable rbd image` or `rbd mirror image enable rbd/my-volume journaling`. |
 ## Cluster Configuration Backup
 
 !!! danger "These files contain secrets"

@@ -17,6 +17,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ![What's New](assets/whats-new.svg)
 
+## December 2026
+
+### 2026-12-22 — Invented sample output removed
+
+- About 3,700 "Expected output" blocks and 9,400 "Common errors" entries are gone. They were written by an AI model in June without running the commands, so they could have misled you. If you saved or printed any of them, don't rely on them.
+- Sample output now stays only if it's a neutral note, comes from a vendor's documentation or is clearly marked as an example.
+
+---
+
 ## November 2026
 
 ### 2026-11-21 — Site fixes
@@ -66,7 +75,7 @@ Backup, storage, security and VMware are now organized as `products/` plus share
 
 ### 2026-06-29 — Example command output
 
-Commands across storage, SAN, cloud, compute, VMware, ITSM and security pages now show example output (1,373 pages), so you can see what a healthy result looks like.
+Commands across storage, SAN, cloud, compute, VMware, ITSM and security pages got example output (1,373 pages). **This output was invented and was removed on 2026-12-22.**
 
 ---
 

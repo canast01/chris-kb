@@ -66,28 +66,6 @@ ssh root@<vcenter-ip>
 df -h
 ```
 
-
-```text title="Expected output"
-root@vcenter-01.corp.local's password: 
-Welcome to VCSA 7.0.3 Build 21958099
-Last login: Wed Jan 15 14:22:33 2025 from 192.168.1.50
-
-root@vcenter-01 [ ~ ]# df -h
-Filesystem                Size  Used Avail Use% Mounted on
-/dev/mapper/root_vg-root   50G   38G   9.2G  82% /
-/dev/mapper/root_vg-log    20G   12G   6.8G  62% /var/log
-/dev/mapper/root_vg-seat   10G  8.2G   1.4G  84% /storage/seat
-/dev/mapper/root_vg-core   30G   26G   2.8G  91% /storage/core
-/dev/sda1                 512M  312M  200M  61% /boot
-tmpfs                      32G     0   32G   0% /dev/shm
-root@vcenter-01 [ ~ ]#
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host <vcenter-ip> port 22 (Connection refused)` | Verify SSH is enabled on VCSA (Administration > System Configuration > Services) and the IP address is correct. |
-    | `Permission denied (publickey,password).` | Confirm you are using the root account (not a domain user) and the VCSA root password is correct. |
 Key partitions and alert thresholds:
 
 | Partition | Purpose | Alert Threshold |
@@ -122,13 +100,6 @@ find /storage/log -name "*.gz" -mtime +30 -delete
 Output varies by environment and build; see https://knowledge.broadcom.com/external/article/415673/checking-a-service-health-state-in-vcent.html (vmon-cli -l / -s output) and https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control).
 ```
 
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `journalctl: command not found` | Use `tail -f /var/log/vmware/vpxd/vpxd.log` instead on vCenter versions prior to 7.0. |
-    | `find: '/storage/log': No such file or directory` | Remove the `/storage/log` find command if vCenter uses only `/var/log/vmware` for log storage. |
-    | `Permission denied` | Run the entire troubleshooting script with `sudo` or as root user. |
 ---
 
 ## Step 2 — Review key log files
@@ -162,9 +133,8 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `[FATAL] vpxd Database connection pool exhausted, max connections: 100` | Increase the database connection pool size in /etc/vmware-vpx/vpxd.cfg by setting `maxConnections` to a higher value (e.g., 150) and restart vpxd service. |
-    | `LDAP bind failed for user admin@vsphere.local: Invalid credentials` | Verify SSO admin credentials and LDAP connectivity; check that the identity source is properly configured in vCenter Administration > Single Sign-On > Configuration. |
     | `Certificate validation error - cert expired on 2024-01-10` | Regenerate and install a new vCenter certificate using `/usr/lib/vmware-vmca/bin/certificate-manager` (KB 318946) or request a new one from your CA and import it. |
+
 All logs on the VCSA appliance:
 
 | Component | Primary Log Path |
@@ -206,60 +176,6 @@ chronyc tracking
 chronyc makestep
 ```
 
-
-```text title="Expected output"
-Server:		192.168.1.10
-Address:	192.168.1.10#53
-
-Name:	vcenter.example.local
-Address: 192.168.1.50
-
-Server:		192.168.1.10
-Address:	192.168.1.10#53
-50.1.168.192.in-addr.arpa	name = vcenter.example.local.
-
-Server:		192.168.1.10
-Address:	192.168.1.10#53
-
-Name:	esxi-01.example.local
-Address: 192.168.1.51
-
-               Local time: Wed 2024-01-17 14:32:18 UTC
-           Universal time: Wed 2024-01-17 14:32:18 UTC
-                 RTC time: Wed 2024-01-17 14:32:18
-                Time zone: UTC (UTC, +0000)
-System clock synchronized: yes
-              NTP service: active
-           RTC in local TZ: no
-
-MS Name/IP address         Stratum Poll Reach LastRx Last sample
-===============================================================
-^* ntp.ubuntu.com           2   10   377    42   -156us[ -198us] +/-   21ms
-^- time.google.com          1   10   377    38   +2.3ms[+2.3ms] +/-   35ms
-^+ ntp.apple.com            2   10   377    51   +892us[+892us] +/-   18ms
-
-Reference ID    : C0248C97 (ntp.ubuntu.com)
-Stratum         : 3
-Ref time (UTC)  : Wed Jan 17 14:32:10 2024
-System time     : 0.000234567 seconds slow of NTP time
-Frequency       : 12.345 ppm slow
-Residual freq   : -0.123 ppm
-Residual skew   : 0.456 ppm
-Root delay      : 0.031234 seconds
-Root dispersion : 0.012345 seconds
-Max error       : 0.015678 seconds
-Min error       : 0.000123 seconds
-Leap status     : Normal
-
-200 OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `nslookup: can't resolve 'vcenter.example.local': No address associated with hostname` | Verify DNS server is reachable and vCenter's A record exists; check `/etc/resolv.conf` points to correct nameserver. |
-    | `50.1.168.192.in-addr.arpa	name = esxi-01.example.local.` | Reverse DNS PTR record mismatch indicates forward and reverse zones are inconsistent; update PTR record to match the forward FQDN exactly. |
-    | `System clock synchronized: no` | Restart chronyd service with `systemctl restart chronyd` and verify NTP pool servers are reachable on port 123. |
 NTP drift over 5 minutes breaks Kerberos — SSO login failures for AD-backed accounts will occur. Fix NTP before investigating SSO.
 
 ---
@@ -293,40 +209,6 @@ echo | openssl s_client -connect vcenter.example.local:5480 2>/dev/null \
     | grep -E "Alias|Not After"
 ```
 
-
-```text title="Expected output"
-notBefore=Jan 15 08:22:14 2023 GMT
-notAfter=Jan 15 08:22:14 2024 GMT
-notBefore=Jan 15 08:22:14 2023 GMT
-notAfter=Jan 15 08:22:14 2024 GMT
-MACHINE_SSL_CERT
-TRUSTED_ROOTS
-TRUSTED_ROOT_CHAIN
-vpxd-extension
-Alias: __MACHINE_CERT
-Subject: CN=vcenter.example.local,O=VMware,C=US
-Not After: 2024-01-15 08:22:14 UTC
-Alias: __MACHINE_CERT_ALT
-Subject: CN=*.example.local,O=VMware,C=US
-Not After: 2024-01-15 08:22:14 UTC
-Alias: __VMCA_ROOT
-Subject: CN=CA,O=VMware,C=US
-Not After: 2033-01-12 14:47:22 UTC
-Alias: __VMCA_INTERMEDIATE
-Subject: CN=Intermediate CA,O=VMware,C=US
-Not After: 2028-01-10 14:47:22 UTC
-Alias: vpxd-extension-cert
-Not After: 2024-06-20 12:15:33 UTC
-Alias: vpxd-extension-cert-backup
-Not After: 2023-12-25 09:44:18 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error in x509 lookup v3 signature verification` | Ensure the openssl command successfully connects by checking network connectivity to the vCenter port and that the certificate chain is complete. |
-    | `vecs-cli: command not found` | SSH directly into the VCSA appliance (not a Windows vCenter) as root or use the full path `/usr/lib/vmware-vmafd/bin/vecs-cli`. |
-    | `VECS store 'vpxd-extension' does not exist` | Verify the store name is correct for your vCenter version; use `vecs-cli store list` first to confirm available stores. |
 Certificate renewals: **VAMI → `https://<vcenter>:5480` → Certificate Management** — shows all certs with expiry and a renewal button.
 
 ---
@@ -365,9 +247,8 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ldapsearch: error code 81 (Server Down) - Errno 113 (No route to host)` | Verify DC01 hostname resolves and is reachable via `ping dc01.example.local` and `telnet dc01.example.local 636` from the VCSA. |
-    | `ldapsearch: error code 49 (Invalid Credentials) - Bind failed` | Confirm the svc-vcenter-ldap account password is correct and the account is not locked in Active Directory. |
     | `vmware-stsd` reported as stopped | Start the Security Token Service with `service-control --start vmware-stsd` (KB 344633). |
+
 ---
 
 ## Step 6 — Query vCenter REST API health
@@ -399,20 +280,11 @@ curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     -X DELETE https://vcenter.example.local/api/session
 ```
 
-
-```text title="Expected output"
-"green"
-PROBLEM: esx-prod-02.dc1.local state=DISCONNECTED
-PROBLEM: esx-backup-01.dc1.local state=NOT_RESPONDING
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"type.name":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Verify the vCenter password is correct and the user account is not locked; re-authenticate to obtain a fresh token. |
-    | `jq: command not found` | Install `jq` package (`apt-get install jq` on Debian/Ubuntu or `yum install jq` on RHEL) or use the Python JSON parser shown in the example instead. |
+
 ---
 
 ## Step 7 — Run PowerCLI diagnostics
@@ -468,12 +340,6 @@ You can also use the management page (`https://<vcenter>:5480` → **Actions →
 
 Source: [Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `/usr/bin/vm-support: command not found` | Verify you are logged into the VCSA appliance directly (not an ESXi host) and check that vm-support is installed with `which vm-support`. |
-    | `Permission denied` | Run the command with `sudo` or ensure your user account has root privileges on the VCSA appliance. |
-    | `No space left on device` | Check available disk space with `df -h /var/core/` and delete older bundles or increase the partition size before retrying. |
 Evidence to collect before escalation:
 
 | Evidence Item | How to Collect |
