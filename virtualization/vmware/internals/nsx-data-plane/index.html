@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Router, and Distributed Firewall — connected via Geneve-encapsulated tunnels...">
+        <meta name="description" content="How NSX moves traffic on ESXi hosts: the vSphere Distributed Switch, tunnel endpoints, Geneve, distributed routing, the distributed firewall and Edge nodes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Data Plane", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/nsx-data-plane/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Router, and Distributed Firewall — connected via Geneve-encapsulated tunnels...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Data Plane", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/nsx-data-plane/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How NSX moves traffic on ESXi hosts: the vSphere Distributed Switch, tunnel endpoints, Geneve, distributed routing, the distributed firewall and Edge nodes.", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX Data Plane - Chris KB" />
-<meta property="og:description" content="NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Router, and Distributed Firewall — connected via Geneve-encapsulated tunnels..." />
+<meta property="og:description" content="How NSX moves traffic on ESXi hosts: the vSphere Distributed Switch, tunnel endpoints, Geneve, distributed routing, the distributed firewall and Edge nodes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/nsx-data-plane/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/nsx-data-plane/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX Data Plane - Chris KB" />
-<meta property="twitter:description" content="NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Router, and Distributed Firewall — connected via Geneve-encapsulated tunnels..." />
+<meta property="twitter:description" content="How NSX moves traffic on ESXi hosts: the vSphere Distributed Switch, tunnel endpoints, Geneve, distributed routing, the distributed firewall and Edge nodes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/nsx-data-plane/index.png" />
 </head>
   
@@ -8158,47 +8158,43 @@
 
 <h1 id="nsx-data-plane">NSX Data Plane<a class="headerlink" href="#nsx-data-plane" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Router, and Distributed Firewall — connected via Geneve-encapsulated tunnels between TEPs. Edge nodes handle N-S traffic. All forwarding is in fast path, bypassing the host TCP/IP stack.
+On each ESXi host, NSX adds distributed routing and a distributed firewall to the vSphere Distributed Switch (VDS). Hosts send overlay traffic to each other through Geneve tunnels between tunnel endpoints (TEPs). Edge nodes handle traffic to and from the physical network.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: NSX 4.x with vSphere 7.x / 8.x*
 </div>
 
 <p><img alt="NSX Data Plane diagram: VM-A on host 1, Host 1 virtual switch firewall and routing, Host 1 TEP, Physical network MTU 1600 or more, Host 2 TEP" src="kroki-generated-588b107f-531d-35de-87f2-02f23e76577c.svg" /></p>
-<h2 id="n-vds-nsx-virtual-distributed-switch">N-VDS: NSX Virtual Distributed Switch<a class="headerlink" href="#n-vds-nsx-virtual-distributed-switch" title="Permanent link">&para;</a></h2>
-<p>N-VDS (NSX-managed Virtual Distributed Switch) is a per-host kernel module that replaces VDS uplinks for NSX-managed traffic.</p>
+<h2 id="host-switch-vds-not-n-vds">Host Switch: VDS, Not N-VDS<a class="headerlink" href="#host-switch-vds-not-n-vds" title="Permanent link">&para;</a></h2>
+<p>On ESXi hosts, NSX 4.x runs on a <strong>vSphere Distributed Switch, version 7.0 or later</strong>. The older NSX switch, N-VDS, is no longer supported there.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Location</th>
-<th>Function</th>
+<th>NSX version</th>
+<th>Switch on ESXi hosts</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>nsx-vswitch</code> kernel module</td>
-<td>Each ESXi/KVM host</td>
-<td>Data-plane forwarding; replaces VDS for overlay traffic</td>
+<td>Before NSX-T 3.0</td>
+<td>N-VDS</td>
 </tr>
 <tr>
-<td>N-VDS config</td>
-<td>Pushed from NSX Manager</td>
-<td>Port group, uplink, and TEP configuration</td>
+<td>NSX-T 3.x</td>
+<td>VDS 7.0 or later (recommended for new deployments), or N-VDS</td>
 </tr>
 <tr>
-<td>Host TEP adapter</td>
-<td>VMkernel on N-VDS</td>
-<td>Originates/terminates Geneve tunnels</td>
-</tr>
-<tr>
-<td>Uplink profiles</td>
-<td>NSX Manager</td>
-<td>Teaming policy, active/standby uplinks, MTU, VLAN for TEP</td>
+<td>NSX 4.0.0.1 and later</td>
+<td>VDS only</td>
 </tr>
 </tbody>
 </table>
-<p><strong>VDS as N-VDS (NSX 3.2+):</strong>
-From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The NSX datapath module overlays the VDS. This preserves existing VDS port group configurations and reduces migration risk.</p>
+<ul>
+<li>NSX <strong>Edge nodes</strong> and bare metal workloads still use N-VDS.</li>
+<li>NSX 4.0 also dropped support for KVM hosts.</li>
+<li><strong>Before you upgrade from NSX-T 3.x to 4.x, move ESXi hosts from N-VDS to VDS.</strong> The upgrade pre-check warns about hosts that still use N-VDS.</li>
+</ul>
+<p>Uplink profiles in NSX Manager still set the teaming policy, the active and standby uplinks, and the VLAN for the TEPs.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/release-notes/vmware-nsx-4001-release-notes.html">NSX 4.0.0.1 release notes</a> and <a href="https://knowledge.broadcom.com/external/article/410467/hosts-configured-with-nvds-switches-warn.html">Broadcom KB 410467</a>.</p>
 <h2 id="tep-tunnel-endpoint">TEP: Tunnel Endpoint<a class="headerlink" href="#tep-tunnel-endpoint" title="Permanent link">&para;</a></h2>
 <p>Each transport node (ESXi host or Edge node) has one or more TEP IP addresses used as tunnel source/destination.</p>
 <p><strong>TEP requirements:</strong></p>
@@ -8216,11 +8212,11 @@ From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The
 </tr>
 <tr>
 <td>IP addressing</td>
-<td>Static or DHCP; static strongly recommended for ESXi hosts</td>
+<td>Static, IP pool or DHCP</td>
 </tr>
 <tr>
 <td>MTU</td>
-<td>Physical fabric must support at least 1600 bytes (TEP VLAN interface to interface)</td>
+<td>At least 1600 bytes on the whole path; 1700 recommended, or 9000 if the network supports it</td>
 </tr>
 <tr>
 <td>Routing</td>
@@ -8234,114 +8230,98 @@ From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The
 </table>
 <p>TEP IP is assigned to the VMkernel adapter created during host transport node preparation. Multiple TEPs per host (multi-TEP) are supported for uplink redundancy; each uplink can have its own TEP IP.</p>
 <h2 id="geneve-encapsulation">Geneve Encapsulation<a class="headerlink" href="#geneve-encapsulation" title="Permanent link">&para;</a></h2>
-<p>NSX uses Geneve (Generic Network Virtualization Encapsulation, RFC 8926) for overlay tunnels.</p>
-<p><strong>Encapsulation overhead breakdown:</strong></p>
+<p>NSX uses Geneve (Generic Network Virtualization Encapsulation, <a href="https://www.rfc-editor.org/rfc/rfc8926">RFC 8926</a>) for overlay tunnels. It wraps the VM's whole Ethernet frame in a UDP packet.</p>
+<p><strong>What Geneve adds to a 1500-byte VM packet (IPv4):</strong></p>
 <table>
 <thead>
 <tr>
-<th>Header</th>
+<th>Part</th>
 <th>Size</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Outer Ethernet header</td>
+<td>VM's own Ethernet header, now carried inside the tunnel</td>
 <td>14 bytes</td>
+</tr>
+<tr>
+<td>Geneve header without options</td>
+<td>8 bytes</td>
+</tr>
+<tr>
+<td>Geneve options</td>
+<td>Varies</td>
+</tr>
+<tr>
+<td>UDP header</td>
+<td>8 bytes</td>
 </tr>
 <tr>
 <td>Outer IP header</td>
 <td>20 bytes</td>
 </tr>
 <tr>
-<td>Outer UDP header</td>
-<td>8 bytes</td>
-</tr>
-<tr>
-<td>Geneve header + VNI</td>
-<td>12 bytes</td>
-</tr>
-<tr>
-<td><strong>Total overhead</strong></td>
-<td><strong>54 bytes</strong></td>
+<td><strong>Total without options</strong></td>
+<td><strong>50 bytes</strong></td>
 </tr>
 </tbody>
 </table>
-<p>With a standard 1500-byte inner frame, the outer frame is 1554 bytes. Physical fabric MTU must be ≥ 1600 bytes on all paths between TEPs (allowing headroom for Q-in-Q or MPLS labels in some fabrics).</p>
-<p><strong>Geneve VNI (Virtual Network Identifier):</strong>
-- 24-bit field — supports up to 16 million logical segments.
-- Maps to NSX Segment (logical switch) ID; determines which segment a frame belongs to after decapsulation.</p>
+<p>The packet on the physical network is therefore at least 1550 bytes, and <strong>larger when NSX adds options</strong>. That's why there's no single overhead figure, and why VMware asks for spare room:</p>
+<ul>
+<li><strong>Minimum MTU:</strong> 1600 bytes</li>
+<li><strong>Recommended:</strong> 1700 bytes, or 9000 where the physical network supports it</li>
+</ul>
+<p>Set the same value along the whole path. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/mtu-guidance.html">Guidance to Set Maximum Transmission Unit</a>.</p>
+<p><strong>Geneve VNI (Virtual Network Identifier):</strong></p>
+<ul>
+<li>A 24-bit field, so about 16 million values are possible.</li>
+<li>It tells the receiving host which NSX segment the frame belongs to.</li>
+</ul>
 <h2 id="bfd-bidirectional-forwarding-detection">BFD: Bidirectional Forwarding Detection<a class="headerlink" href="#bfd-bidirectional-forwarding-detection" title="Permanent link">&para;</a></h2>
-<p>BFD detects TEP-to-TEP path failures in sub-second time, enabling fast reroute via the remaining active uplink or TEP.</p>
+<p>BFD sends small packets between tunnel endpoints to find out quickly when a path has failed.</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Notes</th>
+<th>Where</th>
+<th>Interval</th>
+<th>Missed packets</th>
+<th>Time to detect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>BFD timer (min interval)</td>
+<td>Edge VM (minimum)</td>
 <td>500 ms</td>
-<td>Time between BFD control packets</td>
-</tr>
-<tr>
-<td>BFD multiplier</td>
 <td>3</td>
-<td>Number of missed packets before declaring failure</td>
+<td>1.5 seconds</td>
 </tr>
 <tr>
-<td>Effective dead-time</td>
-<td>~1.5 s</td>
-<td>3 × 500 ms</td>
+<td>Bare metal Edge (minimum)</td>
+<td>50 ms</td>
+<td>3</td>
+<td>150 ms</td>
 </tr>
 <tr>
-<td>BFD mode</td>
-<td>Asynchronous</td>
-<td>Both endpoints send; either can declare failure</td>
+<td>Tunnels between transport nodes (default)</td>
+<td>1 second</td>
+<td>3</td>
+<td>About 3 seconds</td>
 </tr>
 </tbody>
 </table>
-<p>BFD sessions are established per TEP pair; if a physical link fails, BFD detects the failure in ~1.5 s and N-VDS reroutes to the standby uplink.</p>
+<p>An ESXi host only forms tunnels when a powered-on VM on it is connected to an NSX segment. A host with no such VMs showing no tunnels isn't a fault by itself.</p>
+<p>Sources: <a href="https://nsx.techzone.vmware.com/resource/nsx-reference-design-guide">NSX Reference Design Guide</a> and the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-1.pdf">NSX 4.1 guide</a>.</p>
 <h2 id="distributed-router-dr">Distributed Router (DR)<a class="headerlink" href="#distributed-router-dr" title="Permanent link">&para;</a></h2>
-<p>The Distributed Router is a per-host kernel module implementing first-hop routing for east-west VM traffic.</p>
-<p><strong>DR characteristics:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Characteristic</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Forwarding mode</td>
-<td>Fast path (kernel data path; no user-space context switch)</td>
-</tr>
-<tr>
-<td>Location</td>
-<td>Per-host; instantiated when a VM on that host belongs to the connected segment</td>
-</tr>
-<tr>
-<td>E-W routing</td>
-<td>VM-A → DR on Host-1 → Geneve tunnel → DR on Host-2 → VM-B; no Edge node involved</td>
-</tr>
-<tr>
-<td>Routing table</td>
-<td>Populated by NSX Manager from logical topology; each host has an identical copy</td>
-</tr>
-<tr>
-<td>ARP suppression</td>
-<td>DR answers ARP locally using ARP/ND suppression table; suppresses broadcast</td>
-</tr>
-<tr>
-<td>Connected routes</td>
-<td>Each logical segment subnet is a directly connected route in the DR</td>
-</tr>
-</tbody>
-</table>
-<p>ARP suppression reduces broadcast overhead in large segments by having the DR answer ARP requests locally without flooding to all hosts.</p>
+<p>The Distributed Router runs in the kernel of every ESXi transport node. It's the first hop (default gateway) for VMs on NSX segments.</p>
+<p><strong>Routing happens on the host where the traffic starts:</strong></p>
+<ol>
+<li>VM-A on host 1 sends a packet to VM-B on host 2, in another segment.</li>
+<li>The DR on <strong>host 1</strong> routes it into VM-B's segment.</li>
+<li>Host 1 sends it through the Geneve tunnel, and host 2 delivers it to VM-B.</li>
+<li>The reply is routed by the DR on <strong>host 2</strong>.</li>
+</ol>
+<p>If both VMs are on the same host, the packet never leaves it. No Edge node is involved in either case, unless the traffic needs a service that runs on an Edge, such as NAT.</p>
+<p>Source: <a href="https://nsx.techzone.vmware.com/resource/nsx-reference-design-guide">NSX Reference Design Guide</a>.</p>
 <h2 id="edge-nodes-n-s-traffic">Edge Nodes: N-S Traffic<a class="headerlink" href="#edge-nodes-n-s-traffic" title="Permanent link">&para;</a></h2>
 <p>Edge nodes handle traffic that must leave the NSX overlay — northbound to physical network, internet, or external services.</p>
 <table>
@@ -8387,7 +8367,7 @@ From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The
 <tbody>
 <tr>
 <td>Enforcement point</td>
-<td>Per-vNIC on source host; traffic is inspected before leaving the vNIC</td>
+<td>Every VM network adapter (vNIC): when traffic leaves the source VM and again when it enters the destination VM</td>
 </tr>
 <tr>
 <td>State</td>
@@ -8395,7 +8375,7 @@ From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The
 </tr>
 <tr>
 <td>Scale</td>
-<td>Up to 100,000 rules per cluster (aggregate across all DFW instances)</td>
+<td>Look up your version in <a href="https://configmax.broadcom.com/">VMware Configuration Maximums</a></td>
 </tr>
 <tr>
 <td>Rule categories</td>
@@ -8403,7 +8383,7 @@ From NSX 3.2, VDS version 7.0 can act as the N-VDS without migrating vmnics. The
 </tr>
 <tr>
 <td>Grouping</td>
-<td>Workloads grouped by Security Group (tags, IP sets, VM names, logical port criteria)</td>
+<td>Workloads are put in groups by tag, VM name, segment or IP address</td>
 </tr>
 <tr>
 <td>Fast path</td>
@@ -8431,10 +8411,10 @@ Rules are evaluated top-to-bottom within each category. Category order (highest 
 </thead>
 <tbody>
 <tr>
-<td>N-VDS</td>
+<td>VDS with NSX</td>
 <td>Data plane (L2)</td>
 <td>Per-host</td>
-<td>Host — failure takes N-VDS offline for that host only</td>
+<td>Host — a failure affects that host only</td>
 </tr>
 <tr>
 <td>TEP</td>
@@ -8502,7 +8482,7 @@ Rules are evaluated top-to-bottom within each category. Category order (highest 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:00:58 UTC"><span class="timeago" datetime="2026-12-22T05:00:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:00:58 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 08:21:17 UTC"><span class="timeago" datetime="2026-12-22T08:21:17+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 08:21:17 UTC">2026-12-22</span>
   </span>
 
     

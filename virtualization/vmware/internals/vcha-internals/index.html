@@ -8144,7 +8144,7 @@
 
 <h1 id="vcenter-ha-internals">vCenter HA Internals<a class="headerlink" href="#vcenter-ha-internals" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic, but vCenter is down until its services start, with split-brain prevention via the witness tie-breaker.
+vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic, but vCenter is down until its services start, and it only works while the cluster is healthy.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
@@ -8178,7 +8178,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 </tr>
 </tbody>
 </table>
-<p>The three nodes share the same vCenter IP/FQDN via a virtual IP (cluster IP) owned by the active node. On failover, the passive node assumes this cluster IP.</p>
+<p>Clients always connect to the active node. By default, the passive node takes over the same management address and host name when it becomes active. If you give it a different management IP, DNS must point the vCenter name to it during a failover (<a href="https://knowledge.broadcom.com/external/article/344909/deploying-vcenter-high-availability-with.html">Broadcom KB 344909</a>).</p>
 <h2 id="state-synchronisation">State Synchronisation<a class="headerlink" href="#state-synchronisation" title="Permanent link">&para;</a></h2>
 <p>The active node sends two kinds of data to the passive node over the private HA network:</p>
 <ul>
@@ -8202,35 +8202,44 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <li>When the failed node recovers, it rejoins as the new passive node.</li>
 </ol>
 <p>VMware's paper gives no fixed failover time. Measure it in a planned test and use your own figure. Source: <a href="https://www.vmware.com/docs/availability-of-vcenter-server">Availability of vCenter Server</a>.</p>
-<h2 id="split-brain-prevention">Split-Brain Prevention<a class="headerlink" href="#split-brain-prevention" title="Permanent link">&para;</a></h2>
-<p>The witness is the sole tie-breaker. Split-brain scenarios:</p>
+<h2 id="what-happens-when-a-node-fails">What Happens When a Node Fails<a class="headerlink" href="#what-happens-when-a-node-fails" title="Permanent link">&para;</a></h2>
+<p>A failover needs a healthy cluster. The witness is there so that two nodes can still agree when the third is lost.</p>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Outcome</th>
+<th>Problem</th>
+<th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Active unreachable, witness confirms → quorum</td>
-<td>Passive promotes</td>
+<td>Active node fails</td>
+<td>The passive node takes over automatically. The cluster is degraded until the failed node is back and in sync</td>
 </tr>
 <tr>
-<td>Active unreachable, witness also unreachable</td>
-<td>Passive does NOT promote; cluster goes read-only</td>
+<td>Passive node fails</td>
+<td>vCenter keeps running, but no failover is possible</td>
 </tr>
 <tr>
-<td>Network partition: passive cannot reach active but witness sees active alive</td>
-<td>Passive does NOT promote</td>
+<td>Witness fails</td>
+<td>vCenter keeps running and still replicates, but no failover is possible</td>
 </tr>
 <tr>
-<td>Active and passive both claim active role</td>
-<td>Witness vote determines the true active; loser powers off vCenter services</td>
+<td>Database replication fails</td>
+<td>The cluster is degraded. vCenter keeps running and keeps trying to sync</td>
+</tr>
+<tr>
+<td>Active node is cut off from the network</td>
+<td>The passive node takes over</td>
+</tr>
+<tr>
+<td>Active <strong>and</strong> passive nodes are both cut off</td>
+<td>The active node shuts down, so <strong>vCenter is unavailable</strong></td>
 </tr>
 </tbody>
 </table>
-<p>This design prevents a split where both passive and original active serve API traffic simultaneously.</p>
+<p><strong>A degraded cluster can't fail over</strong>, so treat it as urgent even though vCenter still works.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-availability/vcenter-server-high-availability/troubleshoot-your-vcenter-ha-environment/recovering-from-a-degraded-cluster.html">Troubleshooting a Degraded vCenter HA Cluster</a> and <a href="https://knowledge.broadcom.com/external/article/318740/understanding-causes-of-failover-in-a-vc.html">Understanding causes of failover</a>.</p>
 <h2 id="vcenter-ha-vs-recovery-options">vCenter HA vs Recovery Options<a class="headerlink" href="#vcenter-ha-vs-recovery-options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8257,18 +8266,13 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <td>Single VCSA</td>
 </tr>
 <tr>
-<td>PSC model</td>
-<td>Embedded PSC (vSphere 7+); separate PSC in 6.x required careful HA config</td>
-<td>N/A</td>
-</tr>
-<tr>
 <td>Use case</td>
 <td>Active/passive HA for management plane</td>
 <td>DR site recovery or full rebuild</td>
 </tr>
 </tbody>
 </table>
-<p>In vSphere 7.0+, the PSC is embedded in VCSA. In 6.x, VCHA required the PSC to be separately deployed and did not protect the PSC itself — a significant limitation removed in 7.0.</p>
+<p><strong>vCenter HA doesn't replace backups.</strong> Broadcom says it isn't designed as a disaster recovery solution, so keep tested vCenter backups as well.</p>
 <h2 id="vcha-requirements">VCHA Requirements<a class="headerlink" href="#vcha-requirements" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8279,48 +8283,45 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 </thead>
 <tbody>
 <tr>
-<td>vCenter edition</td>
-<td>Standard or higher (not Foundation/Essentials)</td>
+<td>License</td>
+<td>One vCenter Server Standard license covers all three nodes</td>
 </tr>
 <tr>
-<td>HA network</td>
-<td>Dedicated port group; same vDS or separate vSS; not routed WAN</td>
+<td>vCenter size</td>
+<td>Small (4 vCPU, 16 GB of memory) or larger. Don't use Tiny in production</td>
 </tr>
 <tr>
-<td>HA network bandwidth</td>
-<td>1 GbE minimum; 10 GbE recommended</td>
+<td>ESXi hosts</td>
+<td>At least three strongly recommended, so each node runs on its own host</td>
 </tr>
 <tr>
-<td>Cluster placement</td>
-<td>All 3 nodes can be on same ESXi cluster or cross-cluster (not cross-site for HA network)</td>
-</tr>
-<tr>
-<td>Witness resource</td>
+<td>Witness size</td>
 <td>1 vCPU and 1 GB of memory; storage isn't reduced</td>
 </tr>
 <tr>
-<td>Active/Passive resource</td>
-<td>Same sizing as standalone vCenter (size based on inventory)</td>
+<td>HA network</td>
+<td>A different subnet from management, static IP addresses, less than 10 ms of latency, at least 1 Gbps, no WAN</td>
 </tr>
 <tr>
-<td>vSphere version</td>
-<td>6.5+ for initial VCHA; 7.0+ for embedded PSC support</td>
+<td>Ports between the nodes</td>
+<td>TCP 22, TCP 5432, and TCP and UDP 8182</td>
 </tr>
 <tr>
 <td>Storage</td>
-<td>Active and passive need same datastore access; witness needs separate datastore</td>
+<td>VMFS, NFS and vSAN datastores are supported</td>
 </tr>
 </tbody>
 </table>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/vcenter-server-high-availability/plan-the-vcenter-ha-deployment/vcenter-ha-hardware-and-software-requirements.html">vCenter HA Hardware and Software Requirements</a> and <a href="https://knowledge.broadcom.com/external/article/344909/deploying-vcenter-high-availability-with.html">Broadcom KB 344909</a>.</p>
 <h2 id="procedure-initiate-manual-failover">Procedure: Initiate Manual Failover<a class="headerlink" href="#procedure-initiate-manual-failover" title="Permanent link">&para;</a></h2>
 <p><strong>Via vSphere Client UI:</strong></p>
 <ol>
 <li>Log in to the active vCenter as an SSO administrator.</li>
-<li>Navigate to <strong>Menu → Administration → vCenter HA</strong>.</li>
+<li>Select the vCenter Server in the inventory, then <strong>Configure → Settings → vCenter HA</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/vcenter-server-high-availability/manage-your-vcenter-ha-cluster/initiate-a-failover.html">Broadcom's steps</a>).</li>
 <li>Confirm status shows "Healthy" with passive "In Sync".</li>
 <li>Check that all three copies are healthy and in sync, and that a backup has passed a test restore. Get approval, make sure nothing else is changing, and have support contacts ready. Only then, click <strong>Initiate Failover</strong>. <strong>If anything is wrong, stop.</strong></li>
 <li>Confirm the dialog warning that management plane will be briefly unavailable.</li>
-<li>Passive promotes; reconnect vSphere Client to the same cluster IP once the services have started.</li>
+<li>Passive promotes; reconnect the vSphere Client to the vCenter name once the services have started.</li>
 </ol>
 <p><strong>Don't use an API command that hasn't been checked:</strong></p>
 <div class="admonition danger">
@@ -8330,9 +8331,9 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <p><strong>Don't send a failover request again to see if it worked.</strong> It could start another change.</p>
 <p><strong>Post-failover validation:</strong></p>
 <ol>
-<li>Verify vSphere Client accessible on cluster IP.</li>
-<li>Check <strong>Administration → vCenter HA</strong> — original active should show as new passive.</li>
-<li>Confirm DB replication status returns to "In Sync" (within 5–10 min after original active recovers).</li>
+<li>Check that the vSphere Client opens on the vCenter name.</li>
+<li>Check <strong>Configure → Settings → vCenter HA</strong>. The original active node should now be the passive node.</li>
+<li>Wait until the cluster is healthy and in sync again. Until then, it can't fail over.</li>
 <li>Run <code>vCenter Server → Monitor → Tasks</code> to confirm no stuck tasks from the failover window.</li>
 </ol>
 <hr />
@@ -8364,7 +8365,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:00:58 UTC"><span class="timeago" datetime="2026-12-22T05:00:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:00:58 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 08:21:17 UTC"><span class="timeago" datetime="2026-12-22T08:21:17+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 08:21:17 UTC">2026-12-22</span>
   </span>
 
     
