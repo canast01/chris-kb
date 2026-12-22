@@ -330,12 +330,11 @@ esxcli system settings advanced set -o /VSAN/ClomRepairDelay -i 60
 ## 6. Verification
 
 ```powershell
-# PowerCLI — check vSAN health summary
-Get-VsanHealthSummary -Cluster (Get-Cluster "<cluster-name>") |
-  Where-Object { $_.OverallHealth -ne 'green' }
+# PowerCLI — run the vSAN health test
+Test-VsanClusterHealth -Cluster (Get-Cluster "<cluster-name>")
 ```
 
-Expected: no results (all checks green).
+Expected: no failed tests.
 
 ```bash
 # ESXi — confirm 3-member cluster

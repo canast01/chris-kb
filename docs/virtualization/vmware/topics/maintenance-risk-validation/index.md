@@ -115,7 +115,7 @@ Run these commands before every maintenance operation. Resolve any failures befo
 | Check | Command | Pass Criteria |
 |---|---|---|
 | vSAN cluster health | `esxcli vsan health cluster get` | All tests green; no failures or warnings |
-| vSAN health (PowerCLI) | `Get-VsanClusterHealthSummary -Cluster <name>` | `OverallHealth: green` |
+| vSAN health (PowerCLI) | `Test-VsanClusterHealth -Cluster <name>` | No failed tests |
 | vSAN resync status | `esxcli vsan debug resync list` | Empty output (no objects resyncing) |
 | vSAN capacity | `Get-VsanSpaceUsage -Cluster <name>` | Free capacity > 30% |
 | Host power state | `Get-VMHost \| Where-Object { $_.PowerState -ne "PoweredOn" }` | Empty — all hosts powered on |

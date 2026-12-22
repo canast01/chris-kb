@@ -187,7 +187,7 @@ symptom -> 6_esxi_host_psod_purple_screen_of_de: investigate
 
 | Check | Command | Expected Result |
 |---|---|---|
-| Object health summary | `Get-VsanObject -Cluster <name> \| Where-Object { $_.HealthState -ne "healthy" }` | Empty for healthy cluster |
+| Object health summary | `Get-VsanObject -Cluster <name> \| Where-Object { $_.VsanHealth -ne "healthy" }` | Empty for healthy cluster |
 | CLOM object list | `esxcli vsan debug object list \| grep -Ev "healthy\|complyState"` | No inaccessible or degraded objects |
 | Resync queue | `esxcli vsan debug resync list` | Shows bytes remaining and ETA |
 | Component owners | `esxcli vsan debug object list \| grep -A5 "<object-uuid>"` | All components have live owners |
