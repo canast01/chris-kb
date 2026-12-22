@@ -23,7 +23,7 @@ skinparam roundcorner 5
 actor "Admin" as ADM
 participant "NSX Manager\n(policy API)" as MGR
 participant "NSX Controller\n(cluster)" as CTL
-participant "ESXi Transport Node\n(TEP + N-VDS)" as ESX
+participant "ESXi Transport Node\n(TEP + VDS)" as ESX
 participant "Edge Node\n(Tier-0 / Tier-1 GW)" as EDGE
 participant "Physical Fabric\n(BGP peer)" as FABRIC
 

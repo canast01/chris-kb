@@ -60,7 +60,7 @@ A vLCM cluster image has four layers:
 | Base image | VMware ESXi ISO; specifies exact ESXi version and build number | ESXi 8.0 Update 2 build 23305546 |
 | Add-ons | OEM vendor bundles containing multiple VIBs | Dell VxRail add-on 8.0.212, HPE OEM add-on |
 | Vendor add-ons | Additional OEM-specific drivers or firmware tools | Dell OpenManage, HPE AMS/CIM provider |
-| Components | Individual VIBs, drivers, or NSX/vSAN VIBs | nsx-vswitch 4.1.0.2, vSAN witness component |
+| Components | Individual VIBs, drivers, or NSX/vSAN VIBs | a network driver, an NSX component |
 
 The image is a declarative specification. vLCM resolves compatibility between all layers before allowing remediation.
 
@@ -151,7 +151,7 @@ The check validates:
 | DRS adequacy | DRS can evacuate each host without violating admission control |
 | vSAN compliance | vSAN configuration will remain valid post-upgrade |
 | Cluster resource headroom | Enough CPU/memory to absorb evacuated VMs |
-| NSX compatibility | N-VDS and NSX versions compatible with new ESXi version |
+| NSX compatibility | NSX version compatible with the new ESXi version |
 
 Fix all issues reported by Check Remediation before starting the actual remediation.
 

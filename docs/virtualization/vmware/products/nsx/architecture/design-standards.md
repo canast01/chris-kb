@@ -186,7 +186,7 @@ The rows below are the versions shipped together in the VCF Bill of Materials (B
 | NSX 4.x | vDS 7.0 |
 | NSX 3.x | vDS 6.6 |
 
-N-VDS (NSX Virtual Distributed Switch) is deprecated from NSX 4.0 onward. Migrate N-VDS hosts to vDS before upgrading to NSX 4.x.
+N-VDS (NSX Virtual Distributed Switch) isn't supported on ESXi hosts from NSX 4.0 onward. Migrate N-VDS hosts to vDS before upgrading to NSX 4.x.
 
 ---
 

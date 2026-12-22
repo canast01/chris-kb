@@ -87,7 +87,7 @@ NSX Manager must discover your vCenter inventory to prepare hosts as transport n
 
 ## Phase 3 — Prepare Transport Nodes
 
-Preparing a host as a transport node installs NSX VIBs, creates an N-VDS (or VDS-integrated switch), and adds a Geneve TEP VMkernel.
+Preparing a host as a transport node installs the NSX software on it, connects NSX to the vSphere Distributed Switch, and adds a Geneve TEP VMkernel adapter.
 
 **3.1 Create an uplink profile**
 
@@ -111,7 +111,7 @@ NSX Manager UI > **Networking > IP Address Pools > Add**:
 
 NSX Manager UI > **System > Fabric > Transport Zones > Add**:
 
-1. **Overlay TZ**: name `overlay-tz`, type **Overlay**, N-VDS name `nsxvswitch` (or select the existing vDS for VDS-integrated mode)
+1. **Overlay TZ**: name `overlay-tz`, type **Overlay**
 2. **VLAN TZ**: name `vlan-tz`, type **VLAN** (used for Edge uplinks and VLAN-backed segments)
 
 **3.4 Prepare ESXi hosts as transport nodes**
@@ -231,7 +231,7 @@ After Edge deployment, create a T0 Gateway with Active/Standby HA using the Edge
 | Overlay VMs cannot ping each other | Geneve MTU too low | Set vSwitch/vDS MTU to 1600+ on physical host portgroup |
 | Edge VM uplink VLAN tags dropped | Nested vSwitch strips tags | Use a VLAN trunk portgroup on the physical host with VLAN ID 4095 (pass-all) |
 | NSX Manager RAM warning | Deployed as Small (16 GB) | Acceptable for lab; production requires 24 GB per node |
-| N-VDS conflicts with existing vDS | Both assigned the same pNIC | Assign pNIC 1 to vDS (management), pNIC 2 to N-VDS (NSX) |
+| Two switches need the same physical NIC | A pNIC can only belong to one switch | Use pNIC 1 for the management switch and pNIC 2 for the vDS that NSX uses |
 
 ---
 

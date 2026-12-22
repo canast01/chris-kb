@@ -36,17 +36,16 @@ The vSphere Distributed Switch (vDS) splits function across two planes:
 
 **Control plane (vCenter):**
 - Stores switch configuration: port groups, VLAN assignments, teaming policies, NIOC settings, security policies.
-- Pushes configuration to ESXi hosts via vmkernel RPC.
-- Configuration is persistent in vCenter DB; hosts cache locally so VMs survive vCenter outage.
+- Sends the configuration to the ESXi hosts.
+- Hosts keep a local copy, so VM traffic continues if vCenter is down.
 
 **Data plane (ESXi kernel module):**
-- `vdl2.ko` kernel module implements forwarding at hardware interrupt priority.
-- Per-port forwarding tables; MAC address learning per segment.
-- Traffic never leaves host for VM-to-VM communication on the same port group (hair-pinning eliminated).
-- Physical uplinks (vmnics) are directly bound to the data plane; no software bridge overhead for uplink traffic.
+- Forwards the traffic. It runs in the ESXi kernel on every host that's connected to the switch.
+- Two VMs on the **same host** and the same port group talk to each other without using the physical network.
+- Physical network adapters (vmnics) connect the switch to the physical network as uplinks.
 
 **Host-local cache:**
-Each ESXi host caches the VDS configuration in `/etc/vmware/hostd/`. If vCenter is unavailable, the host continues forwarding using cached config. Port group additions or VLAN changes require vCenter to be reachable.
+If vCenter is unavailable, each host keeps forwarding with its local copy of the settings. Port group additions or VLAN changes require vCenter to be reachable.
 
 ## Port Group Types
 
@@ -56,7 +55,7 @@ Connect guest VMs to a logical network segment.
 
 | VLAN mode | Configuration | Use case |
 |-----------|--------------|----------|
-| None (VLAN 0) | No tagging; traffic passes untagged | VM handles VLAN tagging itself (rare) |
+| None | The virtual switch adds no VLAN tag | The physical switch port decides the VLAN |
 | VLAN (access) | Single VLAN ID 1–4094 | Standard VM segment isolation |
 | VLAN Trunk | Range or list of VLANs | VM running its own virtual switch (NSX, nested vSphere) |
 | Private VLAN (PVLAN) | Primary + secondary PVLAN IDs | Granular L2 isolation within a single segment |
@@ -77,29 +76,40 @@ Map physical vmnics to DVS uplinks. Teaming and failover policy applied here app
 
 ## NIOC — Network I/O Control
 
-NIOC v3 divides physical uplink bandwidth into traffic type pools with configurable shares and limits.
+Network I/O Control (NIOC) version 3 shares out the bandwidth of the physical adapters between types of traffic.
 
-| Traffic Type | Default Shares | Default Limit | Notes |
-|-------------|---------------|--------------|-------|
-| vSAN | 100 | Unlimited | Increase shares in all-flash or high-throughput environments |
-| vMotion | 50 | Unlimited | Lower than vSAN to prevent migration storms |
-| Management | 50 | Unlimited | vCenter, HA/FDM, ESXi management |
-| VM traffic | 100 (per PG) | Per port group | Configurable per port group |
-| vSphere Replication | 50 | Unlimited | Replication traffic to remote site |
-| iSCSI | 50 | Unlimited | Software iSCSI adapter traffic |
-| NFS | 50 | Unlimited | NFS datastore traffic |
-| FT (Fault Tolerance) | 50 | Unlimited | FT logging traffic |
+- **Shares** (1 to 100) set the priority. They only matter when an adapter is full.
+- **Reservation** is the bandwidth a traffic type is guaranteed.
+- **Limit** is the most it can use, even when the adapter is idle.
 
-**Shares** determine relative allocation during contention. **Limits** impose hard upper bounds regardless of available capacity. NIOC requires the DVS version to support it and all hosts running 5.0+.
+These are the defaults that **VMware Cloud Foundation** applies. Check your own switch, because a plain vSphere switch can have different values:
+
+| Traffic type | Shares |
+|--------------|--------|
+| vSAN | High (100) |
+| Virtual machines | High (100) |
+| Management | Normal (50) |
+| NVMe over TCP | Normal (50) |
+| Provisioning | Normal (50) |
+| Backup (NFC) | Normal (50) |
+| vMotion | Low (25) |
+| Fault Tolerance | Low (25) |
+| iSCSI | Low (25) |
+| NFS | Low (25); High if NFS is the cluster's main storage |
+| vSphere Replication | Low (25) |
+
+To see your values: select the distributed switch, then **Configure → Resource Allocation → System traffic**.
+
+Source: [Network I/O Control Detailed Design](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/design/design-library/network-designs/network-io-control-design.html).
 
 ## Teaming Policies
 
 ### Load-Based Teaming (LBT)
 
-LBT monitors per-vmnic utilization every 30 seconds and moves VMs to underutilized uplinks.
+In the vSphere Client this is called **Route based on physical NIC load**. It's only available on a distributed switch. See [Broadcom's description](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-networking/networking-policies/teaming-and-failover-policy/load-balancing-algorithms-for-virtual-switches/route-based-on-physical-nic-load.html).
 
-- **Trigger threshold**: vmnic utilization > 75% for two consecutive sampling intervals.
-- **Action**: moves one VM's vnic to a less-utilized vmnic.
+- **Trigger**: the switch checks every 30 seconds whether an uplink is more than 75% busy.
+- **Action**: it moves the VM or VMkernel port with the most traffic to another uplink.
 - **Requirement**: no specific physical switch config required (unlike LACP).
 - **Limitation**: does not load-balance a single VM's traffic — only distributes different VMs across uplinks.
 
@@ -107,9 +117,9 @@ LBT monitors per-vmnic utilization every 30 seconds and moves VMs to underutiliz
 
 IP hash selects uplink based on a hash of source + destination IP addresses.
 
-- **Requirement**: physical switch must have static EtherChannel (`mode on`) or LACP configured for the corresponding ports.
-- **Behavior**: deterministic per-flow; a single VM's TCP connections to the same destination always use the same uplink.
-- **Use case**: database servers with few large flows benefit from per-flow (not per-VM) distribution with LACP.
+- **Requirement**: the physical switch ports must be in a static EtherChannel (`mode on`). For LACP, use a LAG on the distributed switch instead (below).
+- **Behavior**: traffic between the same two IP addresses always uses the same uplink.
+- **Use case**: a VM that talks to many different IP addresses. It doesn't speed up one large transfer between two addresses.
 
 ### Other Teaming Modes
 
@@ -121,16 +131,22 @@ IP hash selects uplink based on a hash of source + destination IP addresses.
 
 ## LACP Configuration
 
-LACP (IEEE 802.3ad) negotiates link aggregation with the physical switch.
+LACP bundles several physical links into one **link aggregation group (LAG)**. On a distributed switch, you create the LAG and then use it as the uplink for port groups.
 
-| Parameter | Options | Notes |
-|-----------|---------|-------|
-| LACP mode | Active | ESXi sends LACP PDUs; recommended |
-| LACP mode | Passive | ESXi responds to LACP PDUs from switch |
-| PDU interval | Fast (1 s) / Slow (30 s) | Fast detects link failure in ~3 s |
-| Load balancing | IP hash (DVS); srcDestIPTCPPortVlan for LACP v2 | IP hash is the only supported teaming with LACP LAG |
+| Setting | Options | Notes |
+|---------|---------|-------|
+| Mode | Active or Passive | Active starts the negotiation; Passive only answers. At least one side must be Active |
+| Load balancing | Many methods, based on IP address, TCP/UDP port, VLAN or MAC address | Set the same method on the physical switch |
+| Number of ports | Same as the port channel on the physical switch | |
 
-One DVS uplink port group per LAG. Multiple LAGs per DVS are supported (e.g., separate LAG per host for per-host EtherChannel).
+**Limits to know:**
+
+- Each port group can use only **one** LAG for its traffic.
+- A distributed switch can have up to 64 LAGs.
+- Don't use LACP with software iSCSI multipathing (port binding).
+- LACP isn't supported inside a VM, which includes nested ESXi, or with SR-IOV.
+
+Sources: [Configure a Link Aggregation Group](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-networking/configuring-lacp-on-a-vsphere-distrubuted-switch-in-the-vsphere-web-client/configure-a-lag-on-vsphere-distributed-switch-with-the-vsphere-web-client.html) and [Limitations of LACP in VMware vSphere](https://knowledge.broadcom.com/external/article/315347/limitations-of-lacp-in-vmware-vsphere.html).
 
 ## VMkernel Adapters
 
@@ -140,7 +156,7 @@ VMkernel adapters carry hypervisor traffic (not VM guest traffic). Each adapter 
 |------------------|------------|----------------|-------|
 | Management | 1500 | 1500 | vCenter access, DCUI, SSH |
 | vMotion | 1500 | 9000 (jumbo) | Jumbo reduces CPU; requires end-to-end 9000 MTU |
-| vSAN | 1500 | 9000 (jumbo) | Required for vSAN; all-flash clusters highly recommended |
+| vSAN | 1500 | 9000 (jumbo) | Jumbo frames are optional. Use them only if the whole path supports them |
 | vSphere Replication | 1500 | 1500 or 9000 | Match with replication partner |
 | iSCSI | 1500 | 9000 | Must match storage array setting |
 | NFS | 1500 | 9000 | Must match NAS setting |
@@ -154,25 +170,24 @@ Discovery protocols allow vSphere to identify which physical switch port a vmnic
 
 | Protocol | Configuration levels | Use with |
 |----------|---------------------|----------|
-| CDP (Cisco Discovery Protocol) | Listen, Advertise, Both, None | Cisco switches; listen allows ESXi to read CDP from switch |
-| LLDP (Link Layer Discovery Protocol) | Listen, Advertise, Both, None | Non-Cisco (Arista, Juniper, HP); only available on DVS (not vSS) |
+| CDP (Cisco Discovery Protocol) | Listen, Advertise, Both | Cisco switches; works on standard and distributed switches |
+| LLDP (Link Layer Discovery Protocol) | Listen, Advertise, Both | Switches from any vendor that supports it; only on distributed switches |
 
-Both protocols are configured per-DVS uplink. Discovered data (switch hostname, port, VLAN) is visible in **Host → Configure → Physical Adapters** in vSphere Client.
+On a distributed switch, you choose one protocol for the whole switch. Discovered data (switch hostname, port, VLAN) is visible in **Host → Configure → Physical Adapters** in vSphere Client.
 
-## NSX-T Integration
+## NSX Integration
 
-NSX-T introduces N-VDS (NSX Virtual Distributed Switch), which replaces standard VDS uplinks for NSX-managed traffic.
+NSX 4.x runs on the **vSphere Distributed Switch, version 7.0 or later**. The older NSX switch (N-VDS) isn't supported on ESXi hosts from NSX 4.0.0.1. See the [release notes](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/release-notes/vmware-nsx-4001-release-notes.html).
 
-**Host transport node preparation:**
+**What happens when you prepare a cluster for NSX:**
 
-1. vCenter selects hosts to add as transport nodes.
-2. NSX Manager pushes N-VDS kernel module (`nsx-vswitch`) to each host.
-3. vmnics migrated from VDS to N-VDS (or shared, if using NSX 3.2+ "VDS as N-VDS" mode).
-4. TEP VMkernel adapters created and assigned TEP IP addresses.
-5. Host joins the transport zone and is ready for overlay/VLAN segments.
+1. You connect vCenter to NSX Manager and choose the cluster and its distributed switch.
+2. NSX Manager installs the NSX software on each host.
+3. The physical adapters stay on the distributed switch, and so do your existing port groups.
+4. Each host gets one or more tunnel endpoints (TEPs) for overlay traffic.
+5. NSX segments appear in vCenter as port groups that VMs can use.
 
-**VDS as N-VDS (NSX 3.2+):**
-From NSX 3.2, VDS version 7.0 can serve as the N-VDS — no separate N-VDS required. vmnics stay on VDS; NSX adds overlay datapath on top. This simplifies migration and preserves existing VDS port group configs for non-NSX VMs.
+If you still run NSX-T 3.x with N-VDS on ESXi hosts, move them to the distributed switch before you upgrade to NSX 4.x.
 
 ---
 

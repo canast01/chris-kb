@@ -35,7 +35,7 @@ S4 -> S5
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — NSX Manager cluster (management plane), Central Control Plane (CCP), Local Control Plane (LCP) on each host, N-VDS/VDS7, TEP addressing, and Geneve encapsulation
+- [How It Works](../architecture/how-it-works/) — NSX Manager cluster (management plane), Central Control Plane (CCP), Local Control Plane (LCP) on each host, the distributed switch, TEP addressing, and Geneve encapsulation
 - [Design Standards](../architecture/design-standards/) — T0 per-rack vs shared T0, T1 service router vs distributed router placement, Edge cluster sizing, and BGP peer design with physical fabric
 - [Integrations](../architecture/integrations/) — NSX integration with vCenter for transport node preparation, integration with vSAN for storage policy tagging, and Aria Operations for Networks flow visibility
 

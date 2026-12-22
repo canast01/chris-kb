@@ -1975,9 +1975,9 @@ The host must be in the target vSphere cluster and visible in vCenter before pro
 2. Locate the host (listed under the vCenter / cluster view) — it shows as **Not Configured**
 3. Click the host → **Configure as Transport Node**
 4. In the wizard:
-   - Select the **N-VDS** (or VDS, if using VDS-backed NSX) — must match the transport zone type
+   - Select the cluster's **VDS** (version 7.0 or later). NSX 4.x doesn't support N-VDS on ESXi hosts
    - Select the **Transport Zone(s)**: overlay zone for workload segments; VLAN zone for uplinks
-   - Configure uplink mapping: map the physical NICs (vmnic2, vmnic3) to the N-VDS uplinks
+   - Configure uplink mapping: map the uplinks in the uplink profile to the VDS uplinks
 5. Confirm — NSX Manager pushes the configuration to the host, installs NSX VIBs (requires host reboot or maintenance mode depending on Quick Boot support)
 
 ### Step 3 — Monitor Preparation

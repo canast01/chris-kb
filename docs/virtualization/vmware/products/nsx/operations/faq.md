@@ -25,7 +25,7 @@ A: `NSX Manager → System → Overview → Version`
 ## Configuration
 
 **Q: What is the default MTU requirement for NSX GENEVE overlay and when must it change?**
-A: GENEVE encapsulation adds 50-54 bytes overhead. Physical network MTU must be at least 1600 bytes (recommended 9000 for jumbo frames). Configure uplink profiles accordingly. Failure to set MTU causes silent packet drops for large frames.
+A: Geneve adds at least 50 bytes, and more when NSX uses header options. The physical network MTU must be at least 1600 bytes; 1700 is recommended, or 9000 if the network supports it ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/mtu-guidance.html)). Configure uplink profiles accordingly. Failure to set MTU causes silent packet drops for large frames.
 
 **Q: How do I enable NSX Distributed Firewall for east-west microsegmentation?**
 A: DFW is enabled by default once NSX is installed. Create security groups (Inventory → Groups) using VM tags, OS type, or AD groups. Create DFW policies (Security → Distributed Firewall → Add Policy). Apply default-deny with explicit allow rules.

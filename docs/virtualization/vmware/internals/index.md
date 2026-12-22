@@ -86,7 +86,7 @@ Deep-dive articles on how core vSphere components work internally — cluster se
 
 <a class="kb-card" href="nsx-data-plane/">
   <strong>NSX Data Plane</strong>
-  <span>N-VDS, TEP, Geneve encapsulation, BFD, Distributed Router fast path, DFW, Edge N-S topology.</span>
+  <span>Host switch, TEP, Geneve encapsulation, BFD, distributed routing, DFW, Edge nodes.</span>
 </a>
 
 <a class="kb-card" href="vlcm-mechanics/">

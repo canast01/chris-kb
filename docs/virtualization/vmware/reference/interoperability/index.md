@@ -92,7 +92,7 @@ VCF 5.x bundles specific validated versions — mixing outside the BOM is unsupp
 
 - **ESXi HCL:** [vmware.com/resources/compatibility](https://www.vmware.com/resources/compatibility/search.php)
 - **vSAN HCL:** [Separate HCL tool](https://www.vmware.com/resources/compatibility/search.php?deviceCategory=vsan) — required for vSAN support
-- **NSX HCL:** NIC models must be on NSX HCL for N-VDS / VDS 7 uplinks
+- **NSX HCL:** NIC models must be on NSX HCL for VDS uplinks
 
 ## Key Interoperability Rules
 

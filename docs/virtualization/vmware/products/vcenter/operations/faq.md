@@ -28,7 +28,7 @@ A: `https://<vcenter>:5480 → Summary → Version`
 A: Default SSO lockout is 5 failed attempts in 3 minutes, locked for 5 minutes. Align with your corporate password policy. Adjust via vCenter → Administration → Single Sign On → Configuration → Lockout Policy.
 
 **Q: How do I enable vCenter HA for management plane redundancy?**
-A: vCenter → Administration → vCenter HA → Set Up vCenter HA. Requires a dedicated HA network between active, passive, and witness nodes. VCHA provides automatic failover of vCenter with sub-minute RTO.
+A: Select the vCenter Server, then **Configure → Settings → vCenter HA → Set Up vCenter HA** ([Broadcom's steps](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/vcenter-server-high-availability/configure-vcenter-ha-with-the-vsphere-client.html)). It needs a separate HA network between the active, passive and witness nodes. Failover is automatic, but vCenter is unavailable until its services start on the other node, so measure the time in a planned test.
 
 ## Operations
 

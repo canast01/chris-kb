@@ -26,7 +26,7 @@
 *[VECS]: VMware Endpoint Certificate Store — the certificate store on VCSA that holds machine SSL and solution certs
 *[NSX]: VMware's software-defined networking and security platform (formerly NSX-T)
 *[TEP]: Tunnel Endpoint — NSX overlay network termination point on ESXi hosts (VXLAN/Geneve)
-*[N-VDS]: NSX Virtual Distributed Switch — NSX-managed data-plane switch replacing VDS in NSX-T 2.x
+*[N-VDS]: NSX Virtual Distributed Switch — older NSX switch, not supported on ESXi hosts from NSX 4.0
 *[VTI]: Virtual Tunnel Interface — NSX point-to-point IPsec tunnel interface
 *[VTEP]: VXLAN Tunnel Endpoint — the interface that encapsulates/decapsulates VXLAN frames
 *[TKG]: Tanzu Kubernetes Grid — VMware's Kubernetes distribution on vSphere Supervisor

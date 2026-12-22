@@ -214,7 +214,7 @@ NSX overlays ESXi host networking by attaching TEP traffic to a vDS uplink. The 
 
 - vDS version 6.6+ for NSX 3.x; vDS 7.0+ for NSX 4.x
 - At least one dedicated VLAN-backed portgroup for TEP traffic
-- N-VDS (NSX Virtual Distributed Switch) is deprecated in NSX 4.x; vDS is the standard
+- N-VDS (NSX Virtual Distributed Switch) isn't supported on ESXi hosts in NSX 4.x; use the vDS
 
 ### Verify vDS Port Binding on ESXi Host
 
