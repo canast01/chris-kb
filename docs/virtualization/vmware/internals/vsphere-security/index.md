@@ -11,70 +11,57 @@ vSphere security covers a wide range of features from encrypting VM data at rest
 
 ## VM Encryption
 
-vSphere VM Encryption (introduced in vSphere 6.5) encrypts VM data at rest — virtual machine disk files (VMDK), VM configuration files (VMX), and VM swap files.
+vSphere VM Encryption encrypts a VM's files on the datastore. The guest OS doesn't notice it.
 
-### How VM Encryption Works
+### How It Works
 
-```text
-┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                    vSphere VM Encryption Flow                                                         │
-│                                                                                                       │
-│  ┌──────────┐   1. Request DEK     ┌───────────────────────────┐                                      │
-│  │ vCenter  │ ──────────────────►  │  KMS (Key Provider)       │                                      │
-│  │          │ ◄──────────────────  │  External or Native       │                                      │
-│  │          │   2. Return KEK+DEK  └───────────────────────────┘                                      │
-│  └────┬─────┘                                                                                         │
-│       │ 3. Push encrypted DEK to ESXi host                                                            │
-│       ▼                                                                                               │
-│  ┌──────────┐                                                                                         │
-│  │ ESXi     │  4. ESXi VMkernel decrypts DEK using KEK                                                │
-│  │ Host     │     then uses DEK to encrypt/decrypt VM I/O                                             │
-│  │          │                                                                                         │
-│  │  [VM]    │  5. Data written to VMDK is always encrypted                                            │
-│  │  VMDK    │     at the disk layer — transparent to guest OS                                         │
-│  └──────────┘                                                                                         │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+Two kinds of key are used:
 
-KEK = Key Encrypting Key (managed by KMS, never stored on ESXi)
-DEK = Data Encrypting Key (generated per VM, encrypted by KEK)
-```
+- The **data encryption key (DEK)** encrypts the VM's data. **The ESXi host creates it.**
+- The **key encryption key (KEK)** protects the DEK. It comes from the key provider.
+
+With a standard key provider:
+
+1. vCenter asks the key server for a KEK.
+2. vCenter passes the KEK to the hosts in the cluster. vCenter itself keeps only the key's ID.
+3. The host creates the DEK and encrypts the VM's data with it.
+4. The host encrypts the DEK with the KEK and stores the encrypted DEK next to the data.
+
+**If you lose the KEK, you lose the data.**
 
 ### What Gets Encrypted
 
-| Component | Encrypted? | Notes |
+| Item | Encrypted? |
+|---|---|
+| Virtual disks (VMDK data) | Yes, if the disk uses an encryption policy |
+| VM files such as NVRAM, swap and snapshot memory | Yes |
+| Core dumps on hosts with encryption mode on | Yes |
+| Most of the VMX and VMSD configuration files | **No** |
+| Most of the disk descriptor file | **No** |
+| Log files | **No** |
+| Running memory (RAM) | No |
+
+### Key Providers
+
+| Type | Key server needed? | Where the key is kept |
 |---|---|---|
-| VMDK (virtual disk) | Yes | All data at rest |
-| VMX (VM config file) | Yes | Contains vTPM secrets, credentials |
-| VM swap file | Yes | Swap is encrypted (important exam point) |
-| VM snapshot delta disks | Yes | Inherits encryption from parent |
-| vMotion traffic | Optional | Encrypted vMotion — see below |
-| Memory contents (RAM) | No | RAM is not encrypted at rest |
+| Standard | Yes, a KMIP key server | On the key server |
+| Trusted (vSphere Trust Authority) | Yes, a KMIP key server | On the key server. Only hosts that pass a check get keys |
+| Native | No. Included from vSphere 7.0 Update 2 | vCenter creates it and copies it **to every host in the cluster** |
 
-> **VCP-DCV Exam Note:** VM swap files ARE encrypted when VM Encryption is enabled. This is notable because early VMware documentation was ambiguous. On the exam, if asked what VM Encryption protects, include swap files. RAM contents are not encrypted (the guest OS can still read its own memory).
+**Back up a Native Key Provider before you use it.** vSphere won't let you use it until you do. Keep the backup file and its password in a safe place, away from vCenter. You may need them after a disaster.
 
-### KMS Integration
-
-vCenter connects to a Key Management Server (KMS) to obtain keys. The KMS stores the Key Encrypting Keys (KEKs); vCenter and ESXi never store KEKs persistently.
-
-**Key provider types:**
-
-| Provider Type | Requires external KMS | Notes |
-|---|---|---|
-| Native Key Provider | No | Built into vCenter; keys stored in vCenter DB; simpler but keys tied to vCenter |
-| Standard Key Provider | Yes | Connects to external KMIP-compliant KMS (HyTrust, Thales, IBM SKLM) |
-
-> **VCP-DCV Exam Note:** The Native Key Provider does NOT require an external KMS server. It is the easiest way to enable VM Encryption and vTPM. However, if vCenter is lost without a backup of the Native Key Provider keys, encrypted VMs cannot be decrypted. Always export and back up the Native Key Provider. The Standard Key Provider requires an external KMIP 1.1+ compliant server.
+> **VCP-DCV Exam Note:** A Native Key Provider needs no key server. Because the key stays on the hosts, physical security of the servers matters more. You can limit it to hosts with a TPM.
 
 ### Encrypted vMotion
 
-vMotion traffic can be encrypted independently of VM Encryption:
-- Options: **Disabled**, **Opportunistic** (encrypt if both hosts support it), **Required** (refuse migration if encryption not possible)
-- Configured per VM in VM Edit Settings → vMotion encryption
-- Uses AES-256 GCM; negligible performance impact on modern hardware
+For VMs that aren't encrypted, you choose **Disabled**, **Opportunistic** (used if both hosts support it) or **Required** (vMotion fails without it) under **Edit Settings → VM Options → Encryption**. **Encrypted VMs always use encrypted vMotion.**
 
 ### Encryption Policies
 
-Storage policies can include an encryption component. Create a VM Storage Policy with the "VM Encryption" rule to automatically encrypt VMs placed on compliant datastores.
+To encrypt a VM, give it a storage policy that includes encryption. The VM must be powered off when you encrypt it for the first time.
+
+Sources: [How VM Encryption Protects Your Environment](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/how-vmcrypt-protects-your-environment.html), [encryption process](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/encryption-process-flow.html), [comparison of key providers](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0/virtual-machine-encryption/comparison-of-vsphere-key-providers.html) and [back up a Native Key Provider](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/configuring-and-managing-vsphere-native-key-provider/back-up-a-vsphere-native-key-provider.html).
 
 ---
 
@@ -86,48 +73,37 @@ vSphere Trust Authority (introduced in vSphere 7.0) provides a way to attest the
 
 vTA uses two separate clusters:
 
+| Cluster | What it does |
+|---|---|
+| Trust Authority Cluster | A small, tightly controlled cluster. It checks the other hosts and talks to the key server |
+| Trusted Cluster | Runs your VMs. Its hosts get keys only after they pass the check |
+
 ### When to Use vTA
 
 - Environments with strict regulatory requirements (PCI-DSS, HIPAA, government)
 - When you need cryptographic proof that ESXi hosts are running approved software
 - When you want to prevent key release to hosts with unauthorized software changes
-- Air-gapped or high-security infrastructure where third-party KMS cannot be used
+- When a separate team must control which hosts get keys
 
-vTA is complex to deploy and requires TPM 2.0 chips in all workload hosts. For most environments, the Standard or Native Key Provider without vTA attestation is sufficient.
+vTA is complex to set up. It **still needs an external key server**, and every host in the Trusted Cluster needs a TPM 2.0 chip. For most environments, the Standard or Native Key Provider without vTA attestation is sufficient.
 
 ---
 
-## Key Management — Key Rotation and Lifecycle
+## Changing Encryption Keys
 
-### Key Hierarchy
+| | Shallow recrypt | Deep recrypt |
+|---|---|---|
+| What changes | Only the KEK | Both the DEK and the KEK |
+| Is the data encrypted again? | No | Yes, all of it |
+| Time | Short | Long. It depends on the disk size |
+| Can the VM be on? | Yes, unless it has IDE controllers | **No. It must be off** |
+| Snapshots | Allowed on a single snapshot chain | **Not allowed** |
 
-```text
-KMS holds: Key Encrypting Key (KEK) [never leaves KMS]
-    │
-    │ Encrypts
-    ▼
-vCenter holds: Encrypted DEK (Data Encrypting Key)
-    │
-    │ Decrypted by ESXi at VM startup using KEK from KMS
-    ▼
-ESXi uses: Plaintext DEK in memory only (never written to disk)
-    │
-    │ Encrypts all I/O
-    ▼
-Storage: Encrypted VMDK, VMX, swap
-```
+For a shallow recrypt, use **VM Policies → Re-encrypt** on the VM. Use it for regular key changes, or when you move to another key provider. Use a deep recrypt if the data key itself may have leaked.
 
-### Key Rotation
+**Keep the old key on the key server** until every VM and backup that uses it has been changed.
 
-**Shallow rekey** — generates a new DEK for the VM without decrypting and re-encrypting all disk data. Fast; requires the VM to be powered on.
-
-**Deep rekey** — decrypts and re-encrypts all VM disk data with a new DEK. Slow (proportional to disk size); can be done while VM is running (online) or powered off.
-
-```text
-vSphere Client:
-  VM → Actions → VM Policies → Re-encrypt (Shallow)
-  VM → Actions → VM Policies → Re-encrypt (Deep)
-```
+Sources: [How VM Encryption Protects Your Environment](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/how-vmcrypt-protects-your-environment.html) and [encryption interoperability](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/virtual-machine-encryption-interoperability.html).
 
 ---
 
@@ -135,38 +111,44 @@ vSphere Client:
 
 A vTPM is a software emulation of a physical TPM 2.0 chip, providing TPM functionality to a virtual machine without requiring a physical TPM on the guest hardware.
 
-### What vTPM Enables
+### What vTPM Is For
 
-| Use case | Detail |
+| Use | Detail |
 |---|---|
-| Windows 11 requirement | Windows 11 requires TPM 2.0 — vTPM satisfies this |
-| VM Secure Boot | vTPM stores Secure Boot keys for the guest OS |
-| BitLocker encryption | BitLocker can seal keys in vTPM |
-| Measured boot | Boot measurements stored in vTPM PCR registers |
-| Application secrets | Guest applications can use vTPM for key storage |
+| Windows 11 | Windows 11 needs a TPM 2.0, and a vTPM provides it |
+| BitLocker | Can keep its disk keys in the vTPM |
+| Measured boot | Start-up measurements are stored in the vTPM |
+| Applications | Can store their own keys in the vTPM |
+
+VM Secure Boot is a separate setting. It doesn't need a vTPM.
 
 ### vTPM Requirements
 
 | Requirement | Detail |
 |---|---|
-| ESXi version | ESXi 6.7 or later |
-| vCenter | Required (manages vTPM key operations) |
-| Key provider | Native or Standard Key Provider must be configured |
-| VM firmware | EFI (UEFI) — not BIOS |
-| RDM | Physical RDMs are not supported on vTPM VMs |
-| Snapshots | Supported (vTPM state is included in snapshot) |
+| Host version | ESXi 6.7 for Windows VMs, or 7.0 Update 2 for Linux VMs |
+| vCenter | Required |
+| Key provider | Standard, trusted or native |
+| VM firmware | EFI |
+| VM hardware version | 14 or later |
+| Physical TPM in the host | Not needed |
 
-> **VCP-DCV Exam Note:** vTPM requires EFI firmware — you cannot add a vTPM to a VM using BIOS firmware. You must change the VM firmware to EFI before adding vTPM (requires power off). Also, a Key Provider (Native or Standard) must be configured in vCenter before vTPM can be added to any VM. Without a key provider, the "Add vTPM" option is greyed out.
+Adding a vTPM encrypts the VM's own files, but **not its disks**.
+
+**Without its key, a VM with a vTPM can't start.** Before you move or restore one to another site, make sure the same key provider exists there.
+
+> **VCP-DCV Exam Note:** A vTPM needs EFI firmware and a key provider in vCenter.
+
+Sources: [What Is a vTPM](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-virtual-machines-with-virtual-trusted-platform-module/vtpm-overview.html) and [create a VM with a vTPM](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-virtual-machines-with-virtual-trusted-platform-module/add-a-virtual-trusted-platform-module-to-a-virtual-machine.html).
 
 ### vTPM vs Physical TPM
 
-| Feature | vTPM | Physical TPM |
+| | vTPM | Physical TPM |
 |---|---|---|
-| Lives in | Software (VMX file) | Hardware chip on motherboard |
-| Follows VM | Yes (with VM files) | No (stays with physical host) |
-| Required for ESXi Secure Boot | No (uses UEFI Secure Boot) | Yes (for vTA attestation) |
-| Required for VM Secure Boot | Yes | No |
-| Backed up with VM | Yes | No |
+| What it is | Software. Its data is in the VM's encrypted NVRAM file | A chip in the server |
+| Who uses it | One VM | Only ESXi |
+| Moves with the VM | Yes | No |
+| Needed for vTA | No | Yes, in the Trusted Cluster |
 
 ---
 
@@ -188,17 +170,12 @@ Each VM has a firmware type that determines how it boots and what security featu
 
 ### Changing Firmware Type
 
-The firmware type can only be changed when the VM is powered off. Changing from BIOS to UEFI on an existing OS may break the boot — the OS partition table and bootloader must be converted separately.
+The firmware type can only be changed when the VM is powered off. **Don't change it on a VM that already has an operating system.** The VM probably won't start, and Broadcom says you must [reinstall the guest OS](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-single-host-management-vmware-host-client/configure-virtual-machine-hardware-in-the-vmware-host-client/securing-virtual-machines-in-the-host-client/enable-or-disable-vbs-for-an-existing-vm-in-the-host-client.html). Choose the firmware when you create the VM.
 
 ```text
 vSphere Client (VM must be powered off):
   VM → Edit Settings → VM Options → Boot Options → Firmware
   → Change from BIOS to EFI
-
-PowerCLI:
-  $spec = New-Object VMware.Vim.VirtualMachineConfigSpec
-  $spec.firmware = "efi"
-  (Get-VM "PROD-VM01").ExtensionData.ReconfigVM($spec)
 ```
 
 > **VCP-DCV Exam Note:** Changing from BIOS to EFI does NOT automatically install or convert the operating system. A Windows VM will likely fail to boot after a firmware change unless you have also converted the disk from MBR to GPT. On the exam, know that UEFI is required for Secure Boot, vTPM, and VBS — but the firmware change itself requires a power-off.
@@ -217,30 +194,27 @@ VBS is a Windows security feature (Windows 10 1607+ / Windows Server 2016+) that
 
 ### VBS Requirements in vSphere
 
-| Requirement | Detail |
-|---|---|
-| VM firmware | EFI (UEFI) |
-| vTPM | Required (for key storage) |
-| Secure Boot | Must be enabled on the VM |
-| CPU | Intel VT-x with EPT or AMD-V with RVI |
-| VM hardware version | 14 or later (vSphere 6.7+) |
-| Windows version | Windows 10 1607+ or Windows Server 2016+ |
+| Requirement | Intel hosts | AMD hosts |
+|---|---|---|
+| vSphere | 6.7 or later | 7.0 Update 2 or later |
+| VM hardware version | 14 or later | 19 or later |
+| Windows 10 | 64-bit | 64-bit, version 1809 or later |
+| Windows Server | 2016 or later | 2019 or later |
 
-> **VCP-DCV Exam Note:** VBS requires UEFI firmware, vTPM, and Secure Boot — all three must be present. There is a measurable performance overhead (typically 5-15% on compute-intensive workloads) because the hypervisor must handle additional context switches between the normal and secure worlds. Enable VBS only on VMs that need Windows security features like Credential Guard.
+The VM also needs EFI firmware and Secure Boot. **A vTPM isn't on Broadcom's list of requirements**, but Windows can protect its keys better with one.
+
+VBS makes the VM work harder, so test performance before you turn it on widely.
+
+Source: [Activate VBS on a VM](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/enable-virtualization-based-security-on-a-virtual-machine.html).
 
 ### Enabling VBS
 
-```text
-vSphere Client (VM must be powered off):
-  VM → Edit Settings → VM Options → Security → 
-  Enable Virtualization Based Security: Yes
+1. Power off the VM.
+2. Go to **Edit Settings → VM Options** and turn on **Virtualization Based Security**. vSphere then turns on the virtual hardware that Windows needs.
+3. Start the VM, then **turn on VBS inside Windows too**, for example with Group Policy. It doesn't work without this step.
+4. In Windows, run `msinfo32` and check that virtualization-based security is **Running**.
 
-  This automatically enables:
-  - EFI firmware requirement
-  - Secure Boot
-  - vTPM (if not already present)
-  - I/O MMU (required for DMA protection)
-```
+Adding a vTPM is a separate step.
 
 ---
 
@@ -256,11 +230,11 @@ Admin browser ──────► vCenter login page
                     Redirect to external IdP
                              │
                              ▼
-                    ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
+                    ┌──────────────────┐
                     │  External IdP    │
                     │  (Okta, ADFS,    │
                     │   Azure AD)      │
-                    └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                    └──────────────────┘
                              │ IdP authenticates user
                              │ Issues ID token (JWT)
                              ▼
@@ -281,7 +255,7 @@ Admin browser ──────► vCenter login page
 | MFA support | Requires additional integration | Native (IdP enforces MFA) |
 | SSO across apps | Limited | Yes — same IdP session |
 | vCenter sees user password | Yes (bind credentials) | No |
-| Supported IdPs | AD, OpenLDAP | Okta, ADFS, Azure AD, PingFederate |
+| Works with | AD, OpenLDAP | AD FS (7.0), Okta (8.0 U1), Microsoft Entra ID, formerly Azure AD (8.0 U2), PingFederate (8.0 U3) |
 
 > **VCP-DCV Exam Note:** With Identity Federation, vCenter acts as an OAuth 2.0 client — it never receives the user's password. Authentication happens entirely at the IdP. This is a security improvement over LDAP where vCenter must have bind credentials to query Active Directory. Federation also enables native MFA enforcement at the IdP level without additional vCenter configuration.
 
@@ -298,6 +272,10 @@ vSphere Client:
   - IdP discovery URL (OpenID Connect metadata endpoint)
   - Redirect URI (provided by vCenter)
 ```
+
+**Keep the password for `administrator@vsphere.local` somewhere safe.** You need it if the identity provider is down.
+
+Source: [Identity Provider Federation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/automation-sdks-programming-guide/authentication-mechanisms/identity-provider-federation-for-vcenter-server.html).
 
 ---
 
@@ -343,84 +321,32 @@ Broadcom says this list is for service accounts, such as those used for backups 
 
 ## Secure Boot for ESXi
 
-Secure Boot is a UEFI firmware feature that verifies digital signatures at each stage of the boot process. For ESXi, it ensures that only cryptographically signed software is loaded.
+With Secure Boot, the server only starts ESXi if every part of it has a valid signature. ESXi 6.5 and later support it.
 
-### ESXi Boot Chain with Secure Boot
+1. The server's UEFI firmware checks the ESXi bootloader.
+2. The bootloader checks the VMkernel.
+3. ESXi checks every installed VIB.
 
-```text
-1. UEFI Firmware
-   Verifies bootloader signature against UEFI Secure Boot database (db)
-        │
-        ▼
-2. ESXi Bootloader (mboot.efi)
-   Signature checked by UEFI
-        │
-        ▼
-3. VMkernel (vmkernel.gz)
-   Signature checked by mboot.efi
-        │
-        ▼
-4. ESXi Base System (esxbase.tgz)
-   All VIBs must be signed at acceptance level "VMwareCertified"
-   or "VMwareAccepted"
-        │
-        ▼
-5. Third-party drivers and VIBs
-   Must be signed — unsigned VIBs cause boot failure
-```
-
-### What Secure Boot Prevents
-
-- Bootkit malware that modifies the bootloader
-- Unsigned kernel modules being loaded (prevents rootkits)
-- Tampered ESXi installation images
-- Third-party unsigned VIBs from loading
-
-> **VCP-DCV Exam Note:** Enabling Secure Boot on ESXi will cause the host to fail to boot if any installed VIBs are not signed at an acceptable acceptance level. Before enabling Secure Boot, run the check: `esxcli software vib list | grep -v "VMwareCertified\|VMwareAccepted\|PartnerSupported"` to identify any unsigned VIBs that would block the boot.
-
-### Secure Boot Requirements for ESXi
-
-| Requirement | Detail |
-|---|---|
-| Host firmware | UEFI (not legacy BIOS) |
-| UEFI version | UEFI 2.3.1 or later |
-| ESXi version | ESXi 6.5+ |
-| VIB acceptance level | VMwareCertified, VMwareAccepted, or PartnerSupported |
-| vTA (optional) | Not required for basic Secure Boot; required for TPM attestation |
+**If a VIB isn't signed properly, the host doesn't start.** That's what stops tampered or unsigned code, but it also means you must check the host **before** you turn Secure Boot on.
 
 ```bash
-# Verify Secure Boot status on ESXi host
-esxcli system settings encryption get
+# View only: is Secure Boot on?
+/usr/lib/vmware/secureboot/bin/secureBoot.py -s
 
-# Check VIB acceptance levels (ensure no unsigned VIBs before enabling Secure Boot)
-esxcli software vib list --rebooting-image | awk '{print $1, $5}'
+# View only: could Secure Boot be turned on?
+/usr/lib/vmware/secureboot/bin/secureBoot.py -c
 ```
 
-
-```text title="Expected output"
-Secure Boot Status: disabled
-Secure Boot Key Provisioning: not-provisioned
-Secure Boot Signing Key: not-set
-Secure Boot Enforcement: disabled
-
-Name                                          AcceptanceLevel
-esx-base                                      VMwareCertified
-esx-update                                    VMwareCertified
-net-driver-bnx2                               VMwareCertified
-net-driver-ixgbe                              VMwareCertified
-misc-drivers                                  CommunitySupported
-lsi-mr3                                       VMwareCertified
-...
+```text title="What to look for"
+-s   Enabled or Disabled
+-c   "Secure boot can be enabled" or "Secure boot CANNOT be enabled"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace esxcli system settings encryption` | Verify you are running ESXi 6.7 or later; this command is not available on older versions. |
-    | `Error: The DCUI or direct console login is required to enable Secure Boot` | Connect via DCUI or use SSH with root credentials; remote vSphere Client connections cannot modify Secure Boot settings. |
----
+**CommunitySupported VIBs don't work with Secure Boot**, because they aren't signed by VMware or a partner. Find out who uses them before you remove any.
 
-## Security Architecture Summary
+See [Secure Boot on the lifecycle page](../vsphere-lifecycle/#secure-boot-for-esxi) for how to turn it on safely.
+
+Sources: [UEFI Secure Boot for ESXi Hosts](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/uefi-secure-boot-for-esxi-hosts.html) and the [validation script](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-upgrade/upgrading-esxi-hosts-upgrade/after-upgrading-or-migrating-hosts-upgrade/enable-secure-boot-on-an-upgraded-esxi-host-upgrade.html).
 
 ---
 
@@ -428,15 +354,15 @@ lsi-mr3                                       VMwareCertified
 
 | Topic | Key fact |
 |---|---|
-| VM swap encrypted? | Yes — swap IS encrypted with VM Encryption |
-| Native Key Provider requires external KMS? | No — keys stored in vCenter database |
+| VM swap encrypted? | Yes. Log files and most of the VMX file aren't |
+| Native Key Provider needs a key server? | No. Its key is copied to every host in the cluster |
 | Standard Key Provider protocol | KMIP 1.1 or later |
 | vTPM requires firmware type | EFI (UEFI) — not BIOS |
 | vTPM requires key provider? | Yes — Native or Standard must be configured |
-| VBS requires | EFI firmware + vTPM + Secure Boot (all three) |
+| VBS needs | EFI firmware and Secure Boot. A vTPM is recommended |
 | Lockdown normal vs strict | Normal: DCUI accessible; Strict: DCUI blocked |
 | Identity Federation protocol | OIDC / OAuth 2.0 |
 | Secure Boot blocks | Unsigned VIBs cause boot failure |
-| vTA requires | TPM 2.0 in all workload hosts |
+| vTA needs | A key server, and TPM 2.0 in the Trusted Cluster hosts |
 | Encrypted vMotion options | Disabled / Opportunistic / Required |
-| Key rotation shallow vs deep | Shallow: new DEK, no re-encrypt; Deep: full disk re-encrypt |
+| Shallow or deep recrypt | Shallow: new KEK, VM can stay on. Deep: new DEK and KEK, VM must be off |

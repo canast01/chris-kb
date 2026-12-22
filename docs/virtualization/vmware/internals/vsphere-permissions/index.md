@@ -26,62 +26,37 @@ SSO is the authentication broker for all vSphere components. Every login to vCen
 - Built-in groups: `Administrators`, `CAAdmins`, `ActAsUsers`, `LicenseService.Administrators`
 - Solution users (machine accounts for vCenter services)
 
-> Never use `administrator@vsphere.local` for day-to-day operations. It bypasses AD group policies, its activity does not appear in AD audit logs, and it has no lockout policy by default. Use it only for break-glass recovery.
+> Never use `administrator@vsphere.local` for day-to-day operations. It bypasses AD group policies, its activity does not appear in AD audit logs, and everyone who knows the password looks the same in the logs. Use it only for break-glass recovery.
 
 ### Identity Sources
 
-vCenter SSO can authenticate users from multiple identity sources simultaneously:
+| Type | Status |
+|---|---|
+| **AD over LDAP** | Works in vSphere 7 and 8. Use LDAPS so passwords are encrypted |
+| **Identity provider federation** (AD FS, Okta, Entra ID, PingFederate) | Best choice for multi-factor sign-in. See [Identity Federation](../vsphere-security/#identity-federation) |
+| **OpenLDAP** | For directories other than AD |
+| **Integrated Windows Authentication** | **Deprecated in vSphere 8.0.** Don't use it for new setups, and plan to move away from it |
+| **vsphere.local** | Built-in accounts, for emergencies and vCenter's own services |
 
-| Type | Protocol | Use case |
-|---|---|---|
-| **Active Directory (Integrated Windows Auth)** | Kerberos | vCenter server is domain-joined; recommended for AD environments |
-| **Active Directory as LDAP** | LDAP/LDAPS | vCenter is not domain-joined; explicit bind credentials required |
-| **OpenLDAP** | LDAP | Non-AD LDAP directories |
-| **vsphere.local** | Built-in | Local SSO accounts — break-glass and solution users |
+List the identity sources on vCenter, as root. This command only reads:
 
 ```bash
-# List configured identity sources via CLI (vCenter)
-/usr/lib/vmware-vmafd/bin/dir-cli sso-config show-identity-sources \
-  --login administrator@vsphere.local
-
-# Or via API (useful in automation):
-# GET https://vcenter/api/vcenter/identity/providers
+/opt/vmware/bin/sso-config.sh -get_identity_sources
 ```
 
-
-```text title="Expected output"
-Configuring identity sources for vCenter Server...
-Identity sources configured:
-  Name: vsphere.local
-  Type: LOCAL_OS
-  Domain Name: vsphere.local
-  Alias: vsphere.local
-  Authentication Type: PASSWORD
-  Friendly Name: vsphere.local
-  
-  Name: LDAP-PROD
-  Type: LDAP
-  Domain Name: corp.example.com
-  Alias: corp.example.com
-  Base DN: cn=users,dc=corp,dc=example,dc=com
-  Primary URL: ldap://ldap-01.corp.example.com:389
-  Secondary URL: ldap://ldap-02.corp.example.com:389
-  
-Operation completed successfully.
+```text title="What to look for"
+Each identity source with its type, domain name and server addresses.
+Addresses that start with ldap:// aren't encrypted. Use ldaps:// instead.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to VMware Directory Service` | Ensure the vCenter Server service is running with `systemctl status vmware-vmafd` and check network connectivity to localhost:389. |
-    | `Error: Authentication failed for user 'administrator@vsphere.local'` | Verify the password is correct and the account has not been locked; reset via `dir-cli user reset-password` if needed. |
-    | `Error: dir-cli: command not found` | Confirm you are running this command on the vCenter Server appliance itself, not a remote client; SSH directly to the vCenter FQDN or IP. |
-**LDAP binding account best practice:**
+**For the account that connects to AD:**
 
-- Create a dedicated read-only AD service account (e.g., `svc-vcenter-bind`)
-- Bind with LDAPS (port 636) — never plain LDAP in production
-- Grant only `Read` on the Users/Groups OU — no admin rights needed
-- Set the account to never expire or manage rotation carefully (connector breaks immediately on password expiry)
+- Create a separate, read-only account, such as `svc-vcenter-bind`.
+- Use LDAPS (port 636).
+- **Plan its password changes.** If the password expires, AD users can't sign in to vCenter.
+- Watch the expiry date of the LDAPS certificate too.
+
+Sources: [Broadcom KB 319662](https://knowledge.broadcom.com/external/article/319662/using-the-cli-to-add-or-configure-sso-id.html) and [vSphere 8.0 release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/release-notes/vmware-vsphere-80-release-notes.html).
 
 ### SSO Lockout and Password Policies
 
@@ -93,6 +68,7 @@ Default SSO policies (vsphere.local accounts):
   Max failures before lockout: 5
   Lockout duration: 300 seconds
   Failed attempt window: 180 seconds
+  Password expiry: 90 days
 
 Location in vCenter UI:
   Administration → Single Sign On → Configuration → Local Accounts → Policy
@@ -133,21 +109,25 @@ Global (root)
 
 A permission set on the Datacenter with propagation enabled applies to all objects within it — clusters, hosts, VMs, datastores, and networks. A permission set at the VM level only applies to that VM.
 
-**Resolution rule:** The most specific permission wins. If a user has `Read Only` on the Datacenter but `VM Power User` on a specific VM, they get `VM Power User` rights on that VM and `Read Only` on everything else.
+**The permission closest to the object wins.** If a group has `Read Only` on the datacenter and `VM Power User` on one VM, its members get `VM Power User` on that VM and `Read Only` on everything else.
+
+**A VM has two parents:** its folder, and its host, cluster or resource pool. It inherits permissions from both.
 
 ---
 
 ## Built-In Roles
 
-vCenter ships with a fixed set of system roles that cannot be modified or deleted:
+vCenter has two kinds of built-in role:
+
+- **System roles** (Administrator, Read Only and No Access) can't be changed or deleted.
+- **Sample roles** can be. **Clone a sample role before you change it**, because you can't reset it.
 
 | Role | Typical use |
 |---|---|
-| **No Access** | Explicitly denies all access (overrides inherited permissions) |
-| **Read Only** | View objects and their properties — no actions |
-| **View** | Browse inventory structure only (see folders, not properties) |
-| **Administrator** | Full access to all operations |
-| **Virtual Machine Power User** | Start, stop, reset, configure VMs; no provisioning or host access |
+| **No Access** (system) | Hides an object from a user or group that would otherwise inherit access. See the limits below |
+| **Read Only** (system) | View objects and their properties — no actions |
+| **Administrator** (system) | Full access to all operations |
+| **Virtual Machine Power User** | Use and change VMs, including snapshots. Check its privileges before you assign it |
 | **Virtual Machine User** | Interact with VM console and devices; cannot change VM config |
 | **Resource Pool Administrator** | Manage resource pools and VMs within them |
 | **VMware Consolidated Backup User** | Permissions required for backup solutions (snapshot operations, datastore browse) |
@@ -231,70 +211,64 @@ Get-VIRole | ForEach-Object {
 
 ## Permission Propagation and Inheritance Rules
 
-### How Propagation Works
+### Which Permission Applies
 
-When you create a permission with **Propagate to children: Yes**, all current and future child objects inherit it. Permissions are not stored on child objects — they are evaluated at access time by walking up the hierarchy.
+1. **Closest object first.** A permission set on the object itself replaces what it would inherit.
+2. **User before group.** On the same object, a permission for the user replaces all permissions from that user's groups.
+3. **Several groups are added together.** On the same object, a user in two groups gets the rights of both.
+4. **Nothing found:** no access.
 
-```text
-Permission evaluation for user accessing VM "APP-01":
-  1. Check VM "APP-01" — direct permission? → use it
-  2. No direct? → check parent folder
-  3. No folder permission? → check cluster
-  4. No cluster? → check datacenter
-  5. No datacenter? → check global (root)
-  6. No permission found anywhere → No Access
-```
+!!! warning "A lower permission can take rights away"
+    Example: the group *PowerOn* has rights on a folder, and the group *Snapshots* has rights on one VM in it. Someone in both groups can take snapshots of that VM, but **can no longer power it on**, because the permission on the VM replaces the one from the folder.
 
-### Blocking Inheritance
+Source: [How Multiple Permission Settings Work](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/multiple-permission-settings/multiple-permission-settings.html).
 
-To deny access to a subtree while granting access to the parent:
+### Hiding Part of the Inventory
 
-1. Set `No Access` role on the object where you want to block — this is the only way to deny
-2. Or: do not propagate the parent permission; grant explicit permissions only on specific child objects
+Example: *AllEngineers* has Read Only on the datacenter, but must not see the VM `PAYROLL-01`.
 
-```text
-Scenario: AD group "AllEngineers" has Read Only on the Datacenter.
-Problem:  Sensitive VM "PAYROLL-01" must not be visible to AllEngineers.
-Solution: Assign the "No Access" role to AllEngineers directly on "PAYROLL-01".
-          This overrides the inherited Read Only from the Datacenter.
-```
+- **Best:** don't grant access so high up. Give the group rights only on the folders it needs.
+- **Otherwise:** assign **No Access** to the group directly on `PAYROLL-01`.
+
+**No Access isn't an absolute block.** Someone can still get in if:
+
+- they're in another group with rights on the same object, because group rights are added together
+- they have their own permission on that object
+- you set No Access on only one of the VM's two parents, and the other parent still gives access
+
+Always test with a real user's account.
+
+Source: [Best Practices for Roles and Permissions](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/best-practices-for-roles-and-permissions.html).
 
 ### Common Mistakes
 
 | Mistake | Effect |
 |---|---|
 | Granting permission at vCenter root without checking propagation | Unintentionally grants access to all datacenters and objects |
-| Forgetting that `No Access` is an active assignment | Removing a `No Access` permission does not grant access; it restores inherited access |
-| Setting permissions on individual VMs instead of folders | Permissions are lost when a VM is moved; folder-based permissions follow automatically |
+| Removing a `No Access` permission without checking | Inherited access comes back |
+| Setting permissions on single VMs instead of folders | They're hard to keep track of. New VMs in the folder don't get them |
+| Moving a VM to another folder | It gets the new folder's permissions, so people can gain or lose access |
 | Using individual user accounts instead of AD groups | Creates unmanageable permission sprawl; use AD groups |
 
 ---
 
 ## Global Permissions
 
-Global permissions (set at the **root** of the vSphere inventory) apply across multiple vCenter instances linked via Enhanced Linked Mode. They are evaluated before vCenter-level permissions.
+A global permission applies to **every** vCenter in the same sign-in domain, for example with Enhanced Linked Mode. It also covers shared items such as tags and content libraries.
 
-```text
-Normal permission: applies to one vCenter's objects
-Global permission: applies to all vCenter objects across the linked domain
+| Type | Applies to |
+|---|---|
+| Normal permission | One object in one vCenter, and what's below it |
+| Global permission | All objects in every linked vCenter |
 
-Use cases for global permissions:
-  - SSO administrators who manage identity sources on all vCenters
-  - Enterprise monitoring accounts that need read-only access everywhere
-  - vCenter-level administrators (need access to the vCenter appliance itself,
-    not just inventory objects)
-```
+- Set them under **Administration → Access Control → Global Permissions**.
+- **A permission on a vCenter object overrides a global one**, because it's closer to the object.
+- Without **Propagate to children**, a global permission gives no access to the inventory itself.
+- Global permissions don't let someone manage sign-in settings. That depends on groups in `vsphere.local`, such as `Administrators`.
 
-**Setting global permissions:**
+**Use very few of them**, mostly for a small admin team and for tags or content libraries. One mistake affects every vCenter.
 
-```text
-vSphere Client → Administration → Global Permissions → Add
-  Principal: CORP\vcenter-global-admins
-  Role: Administrator
-  Propagate: Yes
-```
-
-> Global permissions are stored in the SSO directory, not in individual vCenter databases. They survive vCenter reinstalls if SSO is preserved. Back up SSO configuration before major vCenter upgrades.
+Sources: [Using Global Permissions](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/global-permissions.html) and [Understanding Authorization](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-security/vsphere-permissions-and-user-management-tasks/understanding-authorization-in-vsphere.html).
 
 ---
 
@@ -302,54 +276,27 @@ vSphere Client → Administration → Global Permissions → Add
 
 ### Solution Users
 
-Solution users are machine accounts representing vCenter services (vpxd, vsphere-ui, vpxd-extension). They authenticate using X.509 certificates rather than passwords.
+Solution users are accounts for vCenter's own services. They sign in with certificates instead of passwords. **Don't delete or change them.**
+
+These commands only read:
 
 ```bash
-# List solution users on vCenter
-/usr/lib/vmware-vmafd/bin/dir-cli service list \
-  --login administrator@vsphere.local
+# List the solution users
+/usr/lib/vmware-vmafd/bin/dir-cli service list
 
-# Check certificate expiry for solution users
+# Show the certificate dates for one of them
 /usr/lib/vmware-vmafd/bin/vecs-cli entry getcert \
-  --store MACHINE_SSL_CERT --alias __MACHINE_CERT | \
-  openssl x509 -noout -dates
-
-# Renew all certificates (run as root on VCSA)
-/usr/lib/vmware-vmca/bin/certificate-manager
+  --store vpxd --alias vpxd | openssl x509 -noout -dates
 ```
 
-
-```text title="Expected output"
-Searching for entries in directory cn=Builtin,cn=Users,dc=vsphere,dc=local
-cn=vpxd:5e3cb8f2-1a4c-4a5e-9b2c-8d7f1e2a3b4c,cn=ServiceUsers,cn=Builtin,cn=Users,dc=vsphere,dc=local
-cn=vpxd-extension:7f2d9e1b-5c3a-4d8e-9f1a-2b3c4d5e6f7g,cn=ServiceUsers,cn=Builtin,cn=Users,dc=vsphere,dc=local
-cn=vsan:3a1b2c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d,cn=ServiceUsers,cn=Builtin,cn=Users,dc=vsphere,dc=local
-cn=wcp:9f8e7d6c-5b4a-3c2d-1e0f-a1b2c3d4e5f6,cn=ServiceUsers,cn=Builtin,cn=Users,dc=vsphere,dc=local
-
-notBefore=Jan 15 08:32:14 2023 GMT
-notAfter=Jan 15 08:32:14 2026 GMT
-
-vCenter Certificate Manager
-
-1. Replace Machine SSL Certificate
-2. Replace VMCA Root Certificate
-3. Replace Solution User Certificates
-4. Replace Machine SSL Certificate with Custom Certificate
-5. Regenerate a Self-Signed Machine SSL Certificate
-6. View Certificate Details
-7. Fix Certificate Expiration Issues
-8. Exit
-
-Select an option [1 to 8]:
+```text title="What to look for"
+dir-cli:   names such as machine-<id>, vsphere-webclient-<id>, vpxd-<id> and vpxd-extension-<id>
+openssl:   a notAfter date well in the future
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Authentication failed for user administrator@vsphere.local` | Verify the vCenter password is correct and the user account is not locked by running `dir-cli user find --name administrator@vsphere.local`. |
-    | `Error: Could not connect to VMware Certificate Store` | Ensure the vmafd and vmca services are running with `systemctl status vmware-vmafd vmware-vmca` and restart if needed. |
-    | `certificate-manager: command not found` | Verify you are running the command as root on the VCSA appliance itself, not a remote system, and check that `/usr/lib/vmware-vmca/bin/` exists. |
-**Certificate expiry is a common production incident.** Solution user certificates expire after 2 years by default in some vCenter versions. When they expire, vCenter services cannot communicate internally — symptoms include grey hosts, missing datastores in vCenter UI, and API authentication failures.
+Repeat the second command for `machine`, `vpxd-extension`, `vsphere-webclient` and `wcp`.
+
+**If these certificates expire, vCenter services stop working together.** See [Certificate Chain](../certificate-chain/) for how to replace them safely.
 
 ### Service Accounts for Automation and Backup
 
@@ -366,8 +313,8 @@ Create dedicated service accounts for each tool that integrates with vCenter:
 # PowerCLI — create a read-only monitoring service account permission
 $vcUser   = "CORP\svc-vsphere-monitor"
 $role     = Get-VIRole "ReadOnly"
-$vcRoot   = Get-Folder -Type Datacenter -Name "/"  # root
-New-VIPermission -Entity (Get-Datacenter) `
+$vcRoot   = Get-Folder -NoRecursion   # the top folder of this vCenter
+New-VIPermission -Entity $vcRoot `
   -Principal $vcUser -Role $role -Propagate $true
 ```
 
@@ -437,35 +384,16 @@ $powerOnly = New-VIRole -Name "Power-Only" `
 
 All permission changes are logged in the vCenter events database:
 
-```bash
-# PowerCLI — find recent permission change events
-Get-VIEvent -MaxSamples 1000 -Type UserLoginSessionEvent, `
-  UserLogoutSessionEvent, PermissionAddedEvent, `
-  PermissionRemovedEvent, PermissionUpdatedEvent | `
-  Where-Object {$_.CreatedTime -gt (Get-Date).AddDays(-7)} | `
-  Select-Object CreatedTime, UserName, FullFormattedMessage | `
-  Sort-Object CreatedTime -Descending
+```powershell
+# Permission and role changes in the last 7 days
+Get-VIEvent -Start (Get-Date).AddDays(-7) -MaxSamples 100000 |
+  Where-Object { $_.GetType().Name -match '^(Permission|Role)' } |
+  Sort-Object CreatedTime -Descending |
+  Select-Object CreatedTime, UserName, FullFormattedMessage
 ```
 
+This can take a while on a busy vCenter. If you get exactly 100,000 events back before filtering, look at a shorter period. **vCenter deletes old events**, so send them to a log server if you need to keep them.
 
-```text title="Expected output"
-CreatedTime          UserName                    FullFormattedMessage
------------          --------                    --------------------
-2024-01-15 14:32:18  CORP\jsmith                 User jsmith@corp.local logged in
-2024-01-15 13:47:05  CORP\automation-svc         Permission added: User CORP\automation-svc granted Virtual Machine.Interact.PowerOn on VM-Prod-Web-01
-2024-01-14 22:15:43  CORP\dchen                  User dchen@corp.local logged out
-2024-01-14 19:28:12  CORP\infra-admin            Permission updated: Role changed from ReadOnly to Administrator on Cluster-East
-2024-01-13 11:04:27  CORP\jsmith                 Permission removed: User CORP\jsmith revoked Datastore.Browse on datastore-nfs-01
-2024-01-12 16:55:33  CORP\automation-svc         User automation-svc@corp.local logged in
-2024-01-11 09:12:44  CORP\infra-admin            Permission added: User CORP\infra-admin granted Host.Config.Maintenance on esx-prod-07.corp.local
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VIEvent : The term 'Get-VIEvent' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Import the VMware.VimAutomation.Core module with `Import-Module VMware.VimAutomation.Core` before running the command. |
-    | `You are not currently connected to any servers. Please connect to at least one server before running this command.` | Connect to vCenter first using `Connect-VIServer -Server vcenter.corp.local -Credential (Get-Credential)`. |
-    | `The property "FullFormattedMessage" cannot be found on this object. Verify that the property exists.` | Use `Get-VIEvent -MaxSamples 10 | Select-Object * | Format-List` to verify available properties for your vSphere version. |
 ### Quarterly Permission Audit Checklist
 
 ```text
@@ -489,12 +417,12 @@ CreatedTime          UserName                    FullFormattedMessage
 |---|---|
 | SSO default domain | `vsphere.local` |
 | Break-glass account | `administrator@vsphere.local` — never for daily use |
-| Permission resolution | Most specific object wins; `No Access` always wins |
-| Inheritance blocking method | Assign `No Access` role on the target object |
+| Which permission applies | The closest object wins. On the same object, user beats group, and groups are added together |
+| Hiding an object | Assign `No Access` directly on it, then test it. It isn't an absolute block |
 | Global permission storage | SSO directory (not vCenter DB) |
 | Solution user auth method | X.509 certificates |
-| Default certificate lifetime | 2 years (VMCA-signed) |
-| Propagate default | Must be explicitly set; not propagated by default |
+| Certificate lifetime | It varies, so check the real dates |
+| Propagate to children | You choose it for each permission, so check it every time |
 | Best scope for permissions | Folder or higher — never individual VM |
 | AD group vs user account | Always AD groups for operational accounts |
 
