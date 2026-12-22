@@ -8151,45 +8151,48 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 
 <p><img alt="HA Deep Dive diagram: Primary host stops getting network heartbeats from a host, Does the host answer pings or datastore heartbeats?, Host has failed" src="kroki-generated-070fe1f3-8472-34a4-a498-afc3f985dc1e.svg" /></p>
 <h2 id="slot-based-admission-control">Slot-Based Admission Control<a class="headerlink" href="#slot-based-admission-control" title="Permanent link">&para;</a></h2>
-<p>A <strong>slot</strong> is the atomic unit of capacity reserved per potential host failure. HA calculates slot size from the highest reservations in the cluster.</p>
-<p><strong>Slot size formula:</strong></p>
-<p>Memory overhead is VMkernel-computed per VM based on vCPU count, memory size, and VMX settings — not configurable by the admin but visible in VM advanced settings.</p>
+<p>A <strong>slot</strong> is a block of CPU and memory big enough for any powered-on VM in the cluster. HA works it out from the highest reservations. A VM with no CPU reservation counts as 32 MHz. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/vsphere-ha-admission-control/slot-policy-admission-control.html">Slot Policy Admission Control</a>.</p>
+<p><strong>Slot size:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>CPU slot size    = largest CPU reservation of any powered-on VM (32 MHz if a VM has none)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Memory slot size = largest (memory reservation + memory overhead) of any powered-on VM
+</code></pre></div>
+<p>ESXi works out the memory overhead for each VM, mainly from its vCPU count and memory size.</p>
 <p><strong>Available slots per host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>CPU slots per host    = floor(host total CPU MHz / CPU slot size)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Memory slots per host = floor(host total memory MB / memory slot size)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Slots per host        = min(CPU slots per host, memory slots per host)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>CPU slots per host    = floor(host total CPU MHz / CPU slot size)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Memory slots per host = floor(host total memory MB / memory slot size)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Slots per host        = min(CPU slots per host, memory slots per host)
 </code></pre></div>
 <p><strong>Cluster available slots:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Total slots = sum of slots across all hosts
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Failover slots reserved = slots on N largest hosts (where N = configured failover host count)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Available slots = total slots − failover slots reserved
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Total slots = sum of slots across all hosts
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Failover slots reserved = slots on N largest hosts (where N = configured failover host count)
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Available slots = total slots − failover slots reserved
 </code></pre></div>
 <h3 id="slot-math-worked-example">Slot Math Worked Example<a class="headerlink" href="#slot-math-worked-example" title="Permanent link">&para;</a></h3>
-<p>Cluster: 4 hosts × 32 GHz CPU, 256 GB RAM each. 100 VMs; largest CPU reservation = 2000 MHz; average VM memory overhead = 250 MB; no memory reservations set.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>CPU slot size  = 2000 MHz
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Mem slot size  = 0 MB + 250 MB (overhead) = 250 MB
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>CPU slots per host  = floor(32,000 / 2000) = 16
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Mem slots per host  = floor(256,000 / 250) = 1024
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Slots per host      = min(16, 1024) = 16   ← CPU-constrained
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Total slots         = 4 × 16 = 64
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Failover (1 host)   = 16
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Available slots     = 64 − 16 = 48
+<p>Cluster: 4 hosts × 32 GHz CPU, 256 GB RAM each. 100 VMs; largest CPU reservation = 2000 MHz; largest VM memory overhead = 250 MB; no memory reservations set.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>CPU slot size  = 2000 MHz
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Mem slot size  = 0 MB + 250 MB (overhead) = 250 MB
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>CPU slots per host  = floor(32,000 / 2000) = 16
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Mem slots per host  = floor(256,000 / 250) = 1024
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Slots per host      = min(16, 1024) = 16   ← CPU-constrained
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Total slots         = 4 × 16 = 64
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Failover (1 host)   = 16
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Available slots     = 64 − 16 = 48
 </code></pre></div>
-<p>With 100 VMs and only 48 available slots, HA cannot power on all VMs if a host fails (48 &lt; 100). To fix: lower the CPU reservation on the largest VM, or switch to percentage-based admission control.</p>
+<p>Only 48 slots can be used, so with this policy the cluster won't let you power on a 49th VM. To fix it, lower the largest CPU reservation, set a fixed slot size, or use percentage-based admission control.</p>
 <h2 id="resource-fragmentation-problem">Resource Fragmentation Problem<a class="headerlink" href="#resource-fragmentation-problem" title="Permanent link">&para;</a></h2>
 <p>If a single VM has a disproportionately large CPU reservation (e.g., 8000 MHz for a database VM), the slot size bloats across the entire cluster:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>CPU slot = 8000 MHz
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>CPU slots per 32 GHz host = floor(32,000 / 8000) = 4 per host
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>4 hosts × 4 slots = 16 total slots
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Failover (1 host) = 4
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Available = 12 slots for 100 VMs → immediate admission control failure
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CPU slot = 8000 MHz
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>CPU slots per 32 GHz host = floor(32,000 / 8000) = 4 per host
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>4 hosts × 4 slots = 16 total slots
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Failover (1 host) = 4
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Available = 12 slots for 100 VMs → immediate admission control failure
 </code></pre></div>
 <p><strong>Resolution options:</strong>
 - Use percentage-based admission control (avoids slot fragmentation entirely).
 - Remove the large reservation and rely on shares/limits instead.
-- Create a specific failover host policy for the DB VM using VM-level HA settings.</p>
+- Set a fixed slot size. A large VM then uses several slots instead of making every slot bigger.</p>
 <h2 id="admission-control-policies">Admission Control Policies<a class="headerlink" href="#admission-control-policies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8206,7 +8209,7 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 <td>Most clusters; avoids slot fragmentation</td>
 </tr>
 <tr>
-<td>Slot-based (legacy)</td>
+<td>Slot-based</td>
 <td>Slot calculation as above</td>
 <td>Homogeneous clusters with consistent reservations</td>
 </tr>
@@ -8222,7 +8225,8 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 </tr>
 </tbody>
 </table>
-<p><strong>Percentage policy</strong>: HA computes cluster totals, subtracts the configured percentage, and uses the remainder as the usable pool. No slot calculation. Recommended for heterogeneous clusters or clusters with wide reservation variance.</p>
+<p><strong>Percentage policy</strong>: HA computes cluster totals, subtracts the configured percentage, and uses the remainder as the usable pool. No slot calculation. It suits clusters where VM sizes and reservations differ a lot.</p>
+<p><strong>Admission control doesn't guarantee speed.</strong> It uses reservations, not actual use, so VMs without reservations can restart and still be slow. It stops actions such as powering on a VM or raising a reservation. It doesn't power off VMs that are already running.</p>
 <h2 id="ha-restart-priority">HA Restart Priority<a class="headerlink" href="#ha-restart-priority" title="Permanent link">&para;</a></h2>
 <p>When HA restarts VMs after a host failure, it processes VMs in priority order:</p>
 <table>
@@ -8267,13 +8271,48 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 </tbody>
 </table>
 <p><strong>Restart ordering with dependencies:</strong>
-VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dependencies</strong>. HA waits for a prerequisite VM to heartbeat before restarting dependent VMs. Use this for: database before application server, AD before file server.</p>
-<p><strong>Restart process per VM:</strong>
-1. HA selects target host using admission control (checks available capacity).
-2. VM registered on target host.
-3. VM powered on.
-4. VMware Tools heartbeat monitored (if configured); VM marked "ready" when heartbeat received.
-5. Next dependent VM in restart chain released.</p>
+Create VM groups under <strong>Configure → VM/Host Groups</strong>, then add a rule of type <strong>Virtual Machines to Virtual Machines</strong> under <strong>VM/Host Rules</strong>. HA then waits until the first group is ready before it restarts the second (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html">Broadcom</a>). Use this for: database before application server, AD before file server.</p>
+<p><strong>What happens for each VM:</strong></p>
+<ol>
+<li>The primary host looks for a host that can run the VM. That host must reach the VM's files, be compatible with it, and have enough unreserved CPU and memory.</li>
+<li>If it finds one, it restarts the VM there.</li>
+<li>If it finds none, it reports that there aren't enough resources and tries again when something in the cluster changes.</li>
+<li>It moves to the next priority level when the restart condition is met.</li>
+</ol>
+<p><strong>Restart conditions:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>HA moves on when</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resources allocated (default)</td>
+<td>A host has been found for the VM</td>
+<td>Speed, when the order isn't important</td>
+</tr>
+<tr>
+<td>Powered on</td>
+<td>The VM is powered on</td>
+<td>A loose order</td>
+</tr>
+<tr>
+<td>Guest heartbeats detected</td>
+<td>VMware Tools is running in the VM</td>
+<td>Databases that must start before applications</td>
+</tr>
+<tr>
+<td>App heartbeats detected</td>
+<td>The application reports that it's running</td>
+<td>Applications that support it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The default doesn't wait for a VM to finish starting.</strong> If one VM needs another, choose <strong>Guest heartbeats detected</strong>. The VMs need VMware Tools for that.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html">Determining Responses to Host Issues</a>, <a href="https://knowledge.broadcom.com/external/article/408683/setting-virtual-machine-start-order-with.html">Broadcom KB 408683</a> and <a href="https://www.yellow-bricks.com/2018/04/04/vsphere-ha-restart-priority">Yellow Bricks</a>.</p>
 <h2 id="network-isolation-response">Network Isolation Response<a class="headerlink" href="#network-isolation-response" title="Permanent link">&para;</a></h2>
 <p>A host becomes <strong>isolated</strong> when it loses management network connectivity to all other hosts but is still running VMs.</p>
 <table>
@@ -8304,36 +8343,63 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
 </table>
 <p>HA uses <strong>datastore heartbeats</strong> as a secondary isolation detection mechanism. If a host loses the management network but still writes to a heartbeat datastore, the primary host treats it as isolated or partitioned, not failed, and keeps watching its VMs. If network heartbeats, pings and datastore heartbeats have all stopped, the host has failed and its VMs are restarted. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/host-failure-types-and-detection.html">Host Failure Types</a>.</p>
 <h2 id="apd-vs-pdl">APD vs PDL<a class="headerlink" href="#apd-vs-pdl" title="Permanent link">&para;</a></h2>
-<p>Storage path loss has two distinct states with different HA behaviors:</p>
+<p>A host can lose its storage in two ways. The HA feature that handles them is called <strong>VM Component Protection (VMCP)</strong>.</p>
 <table>
 <thead>
 <tr>
 <th>State</th>
-<th>Name</th>
-<th>Trigger</th>
-<th>HA response</th>
+<th>Meaning</th>
+<th>What HA can do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>APD</td>
-<td>All Paths Down (transient)</td>
-<td>Storage not responding but not confirmed dead</td>
-<td>Wait for APD timeout (default 140 s); then optional VM restart</td>
+<td>PDL (Permanent Device Loss)</td>
+<td>The storage says the device is gone for good</td>
+<td>Power off the VMs and restart them on another host, without waiting</td>
 </tr>
 <tr>
-<td>PDL</td>
-<td>Permanent Device Loss</td>
-<td>Storage controller sends SCSI sense code confirming device gone</td>
-<td>Immediate VM restart on surviving hosts; do not wait</td>
+<td>APD (All Paths Down)</td>
+<td>The storage doesn't answer, and it might come back</td>
+<td>Wait first, then power off the VMs and restart them on another host</td>
 </tr>
 </tbody>
 </table>
-<p><strong>APD configuration:</strong>
-- <code>das.config.fdm.apd.timeoutSec</code> — default 140 s; time HA waits in APD before acting.
-- <code>das.config.fdm.apd.vmsToProtect</code> — which VMs to restart on APD timeout (none, conservative, aggressive).</p>
-<p><strong>PDL configuration:</strong>
-- <code>das.config.fdm.pdl.vmsToProtect</code> — which VMs to restart immediately on PDL (none, conservative, aggressive).</p>
+<p><strong>How long HA waits for APD, with default settings:</strong></p>
+<ol>
+<li>The host waits 140 seconds (<code>Misc.APDTimeout</code>).</li>
+<li>HA waits another 3 minutes (<strong>Response delay</strong>).</li>
+<li>If the storage is still gone, HA acts. That's <strong>about 5 minutes and 20 seconds</strong> in total.</li>
+</ol>
+<p><strong>To set it:</strong> select the cluster, then <strong>Configure → vSphere Availability → Edit → Failures and Responses</strong>. Open <strong>Datastore with PDL</strong> or <strong>Datastore with APD</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>PDL</th>
+<th>APD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disabled</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Issue events (only report it)</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Power off and restart VMs</td>
+<td>Yes</td>
+<td>Conservative or Aggressive</td>
+</tr>
+</tbody>
+</table>
+<p>Both APD choices first look for a host that can run the VM. They differ only when no such host is found: <strong>Aggressive</strong> powers the VM off anyway if the cluster network is partitioned, and <strong>Conservative</strong> leaves it running.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/configuring-cluster-settings/configuring-responses-to-failures/configure-vmcp-responses.html">Configure VMCP Responses</a>, <a href="https://knowledge.broadcom.com/external/article/414574/delay-for-failure-response-setting-for-d.html">Broadcom KB 414574</a> and <a href="https://knowledge.broadcom.com/external/article/324862/behavior-of-vsphere-ha-vm-component-prot.html">KB 324862</a>.</p>
 <h2 id="ha-events-and-triggers-reference">HA Events and Triggers Reference<a class="headerlink" href="#ha-events-and-triggers-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8365,19 +8431,19 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
 <td>Restart VM if VM monitoring enabled</td>
 </tr>
 <tr>
-<td>APD timeout</td>
-<td>Storage APD exceeds configured timeout</td>
-<td>Restart VMs per APD protection policy</td>
+<td>APD</td>
+<td>Storage still missing after 140 seconds plus the response delay</td>
+<td>Whatever is set for <strong>Datastore with APD</strong></td>
 </tr>
 <tr>
-<td>PDL detected</td>
-<td>Storage returns PDL SCSI sense code</td>
-<td>Restart VMs immediately per PDL policy</td>
+<td>PDL</td>
+<td>Storage reports that the device is gone</td>
+<td>Whatever is set for <strong>Datastore with PDL</strong></td>
 </tr>
 <tr>
-<td>Admission control violation</td>
-<td>Insufficient capacity to restart all VMs</td>
-<td>HA logs warning; restarts highest-priority VMs first</td>
+<td>Not enough capacity</td>
+<td>Too few resources on the remaining hosts</td>
+<td>Some VMs may not restart; VMs with a higher priority go first</td>
 </tr>
 </tbody>
 </table>
@@ -8410,7 +8476,7 @@ VM-VM restart dependencies can be configured via <strong>VM Overrides → VM Dep
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:03:25 UTC"><span class="timeago" datetime="2026-12-22T09:03:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:03:25 UTC">2026-12-22</span>
   </span>
 
     

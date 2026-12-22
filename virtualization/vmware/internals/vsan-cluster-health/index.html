@@ -8158,14 +8158,14 @@
 
 <h1 id="vsan-cluster-health">vSAN Cluster Health<a class="headerlink" href="#vsan-cluster-health" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-vSAN tracks health for each component. An **absent** component might come back, so vSAN waits 60 minutes before rebuilding it. A **degraded** component has failed for good, so vSAN rebuilds it at once. Resync throttle and proactive rebalance are tunable for operational control.
+vSAN tracks health for each component. An **absent** component might come back, so vSAN waits 60 minutes before rebuilding it. A **degraded** component has failed for good, so vSAN rebuilds it at once. This page also covers rebuilds, resync limits, rebalancing and health checks.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 <p><img alt="vSAN Cluster Health diagram: Active, What did vSAN detect?, Absent might come back, Degraded permanent failure, Back within 60 minutes?" src="kroki-generated-d4d356f9-350f-31ed-b25f-2b80853c188c.svg" /></p>
 <h2 id="health-checks-taxonomy">Health Checks Taxonomy<a class="headerlink" href="#health-checks-taxonomy" title="Permanent link">&para;</a></h2>
-<p>vSAN Health Service categorizes checks across five domains, accessible via <strong>vSAN → Monitor → Health Service</strong>:</p>
+<p>vSAN Health Service categorizes checks across five domains, under <strong>Monitor → vSAN → Skyline Health</strong> on the cluster:</p>
 <table>
 <thead>
 <tr>
@@ -8182,8 +8182,8 @@ vSAN tracks health for each component. An **absent** component might come back, 
 </tr>
 <tr>
 <td>Network</td>
-<td>MTU consistency, multicast connectivity, vmknic configuration</td>
-<td>Fix MTU mismatch, check switch multicast config</td>
+<td>MTU consistency, connectivity between hosts, vmknic configuration</td>
+<td>Fix the MTU mismatch or the network path</td>
 </tr>
 <tr>
 <td>Data</td>
@@ -8202,9 +8202,12 @@ vSAN tracks health for each component. An **absent** component might come back, 
 </tr>
 </tbody>
 </table>
-<p>All health check results are also available via PowerCLI:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VsanCluster</span> <span class="p">|</span> <span class="nb">Get-VsanHealthSummary</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VsanCluster</span> <span class="p">|</span> <span class="nb">Get-VsanHealthSummary</span> <span class="n">-FetchFromCache</span><span class="p">:</span><span class="nv">$false</span>  <span class="c"># force refresh</span>
+<p>You can also run the health test from PowerCLI with <a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.storage/commands/test-vsanclusterhealth">Test-VsanClusterHealth</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Run the test now</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Show the result of the last test instead</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">)</span> <span class="n">-UseCache</span>
 </code></pre></div>
 <h2 id="component-state-machine">Component State Machine<a class="headerlink" href="#component-state-machine" title="Permanent link">&para;</a></h2>
 <p>Each vSAN object (VMDK, swap, namespace) is decomposed into <strong>components</strong> distributed across disk groups according to the storage policy (e.g., FTT=1 with RAID-1 = 2 data components + 1 witness).</p>
@@ -8247,344 +8250,210 @@ vSAN tracks health for each component. An **absent** component might come back, 
 <p><strong>Quorum rule</strong>: a vSAN object is accessible when more than 50% of its votes are from ACTIVE components. ABSENT components do not count. The witness component counts as 1 vote to break ties.</p>
 <h2 id="rebuild-trigger-object-repair-timer">Rebuild Trigger: Object Repair Timer<a class="headerlink" href="#rebuild-trigger-object-repair-timer" title="Permanent link">&para;</a></h2>
 <p>CLOM (Cluster Level Object Manager) rebuilds <strong>absent</strong> components after a delay, 60 minutes by default. The delay doesn't apply to <strong>degraded</strong> components. VMware recommends keeping the default. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/7-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/component-failure-states-in-virtual-san.html">Failure States of vSAN Components</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># View current setting (per-host; check on one host)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span>list<span class="w"> </span>-o<span class="w"> </span>/VSAN/ClomRepairDelay
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Change delay to 30 minutes (value in minutes)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/VSAN/ClomRepairDelay<span class="w"> </span>-i<span class="w"> </span><span class="m">30</span>
+<p><strong>To see or change the timer:</strong> select the cluster, then <strong>Configure → vSAN → Services → Advanced Options → Object Repair Timer</strong>. This changes the whole cluster at once. Afterwards, <strong>wait at least 180 seconds</strong> before any maintenance, disk or reboot work.</p>
+<p>To check the value on one host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span>list<span class="w"> </span>-o<span class="w"> </span>/VSAN/ClomRepairDelay
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Path: /VSAN/ClomRepairDelay
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>   Type: integer
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>   Int Value: 60
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>   Default Int Value: 60
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>   Min Value: 1
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>   Max Value: 1440
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>   Description: Delay in minutes before VSAN initiates component repair after detection
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Int Value is the current delay in minutes. The default is 60.
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>The value should be the same on every host in the cluster.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or setting '/VSAN/ClomRepairDelay'</code></td>
-<td>Verify the option path is correct and the host is running vSAN; check with <code>esxcli system settings advanced list | grep -i clom</code> to confirm availability.</td>
-</tr>
-<tr>
-<td><code>Error: Integer value 30 is out of range [1, 1440]</code></td>
-<td>Use a value between 1 and 1440 minutes; for example, use <code>1440</code> for 24 hours instead of exceeding the maximum.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Range</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ClomRepairDelay</code></td>
-<td>60 min</td>
-<td>0–1440 min</td>
-<td>0 = immediate rebuild; 1440 = 24 h delay</td>
-</tr>
-</tbody>
-</table>
-<p>Setting a shorter delay increases rebuild traffic but reduces exposure window. Keep the default for normal use. If you need a rebuild sooner, use <strong>Repair objects immediately</strong> in the vSphere Client.</p>
-<h2 id="resync-throttle">Resync Throttle<a class="headerlink" href="#resync-throttle" title="Permanent link">&para;</a></h2>
-<p>Rebuild and rebalance operations compete for disk and network I/O with VM workloads. Throttle resync via:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># View current resync IOPS limit</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>resync
+<ul>
+<li>A shorter time can start large rebuilds that weren't needed, for example while a host is only rebooting for updates.</li>
+<li>If you change it, set it back to 60 when the work is done.</li>
+<li>Changing it doesn't speed up a rebuild that's already running.</li>
+<li>If you need a rebuild sooner, use <strong>Repair objects immediately</strong> in the vSphere Client.</li>
+</ul>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/327031/changing-the-default-repair-delay-time-f.html">Broadcom KB 327031</a> and <a href="https://knowledge.broadcom.com/external/article/445909/reference-for-vsan-resync-wait-period-an.html">KB 445909</a>.</p>
+<h2 id="resync-progress-and-throttle">Resync Progress and Throttle<a class="headerlink" href="#resync-progress-and-throttle" title="Permanent link">&para;</a></h2>
+<p><strong>Resync</strong> is the copying vSAN does when it rebuilds, rebalances or moves data. To follow it, select the cluster, then <strong>Monitor → vSAN → Resyncing objects</strong>. From an ESXi host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Summary of what is still to be copied</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Set resync IOPS limit to 1000 IOPS (0 = unlimited)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--resync-iops-limit<span class="w"> </span><span class="m">1000</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Current resync speed in Mbps</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>bandwidth<span class="w"> </span>get
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Per host via advanced config</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/VSAN/ResyncIopsLimit<span class="w"> </span>-i<span class="w"> </span><span class="m">1000</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Current limit. 0 means there is no manual limit</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Resync IOPS Limit: 0
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>(no output — command completes silently)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Example output with no resync running and no limit (Broadcom KB 326955)</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># bandwidth get
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Level: 0 Mbps
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a># throttle get
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Level: 0 Mbps
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option --resync-iops-limit</code></td>
-<td>Use the per-host advanced config method instead, as <code>esxcli vsan cluster set</code> may not support this parameter in your vSAN version.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown advanced option '/VSAN/ResyncIopsLimit'</code></td>
-<td>Verify the correct option path with <code>esxcli system settings advanced list | grep -i resync</code> and use the exact path returned.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Recommended during production peak</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ResyncIopsLimit</td>
-<td>0 (unlimited)</td>
-<td>500–2000 IOPS depending on workload sensitivity</td>
-</tr>
-</tbody>
-</table>
-<p>Monitor resync progress in <strong>vSAN → Monitor → Resyncing Objects</strong> or:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>resync
+<p><strong>Leave the limit at 0 in normal use.</strong> vSAN already balances resync against VM traffic. Set a limit only when resync is clearly slowing down VMs, because <strong>your data has less protection until the resync finishes</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Limit resync to 200 Mbps for each disk group on this host (0 to 512)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="o">=</span><span class="m">200</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Remove the limit again</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="o">=</span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Object UUID                          Congestion  ResyncObjects  NumMembers
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>52a4c8f1-1234-5678-90ab-cdef12345678       0              1           3
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>7f8e9d0c-abcd-ef01-2345-6789abcdef01       0              2           3
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>a1b2c3d4-5678-90ab-cdef-1234567890ab       0              0           3
+<div class="highlight"><span class="filename">Check with: esxcli vsan resync throttle get</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Level: 200 Mbps     after you set the limit
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Level: 0 Mbps       after you remove it
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unknown command or namespace vsan</code></td>
-<td>Ensure VSAN is licensed and enabled on the ESXi host, and verify the host is part of an active vSAN cluster.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with root privileges or ensure your user account has the required vSAN diagnostic permissions on the ESXi host.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>The limit applies to each <strong>disk group</strong>, so a host with three disk groups can use three times that amount.</li>
+<li>vCenter can overwrite a limit set with <code>esxcli</code>. For a lasting change, Broadcom uses a <a href="https://knowledge.broadcom.com/external/article/371138">PowerCLI script</a>.</li>
+</ul>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/445909/reference-for-vsan-resync-wait-period-an.html">Broadcom KB 445909</a>, <a href="https://knowledge.broadcom.com/external/article/326955/understanding-host-level-resync-manageme.html">KB 326955</a> and <a href="https://knowledge.broadcom.com/external/article/326963/vsan-skyline-health-resync-operations.html">KB 326963</a>.</p>
 <h2 id="object-health-inspection">Object Health Inspection<a class="headerlink" href="#object-health-inspection" title="Permanent link">&para;</a></h2>
-<p>Inspect per-object component placement and health:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># List all objects with health state</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Filter for non-healthy objects</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^Component\|ACTIVE"</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Get detail on a specific object UUID</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;OBJECT_UUID&gt;
+<p>Start with the summary. It counts the objects in each health state for the whole cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># PowerCLI: get all degraded objects</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VsanObject</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">HealthState</span> <span class="o">-ne</span> <span class="s2">"Healthy"</span><span class="p">}</span>
+<div class="highlight"><span class="filename">Example output (from Broadcom&#x27;s guide)</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Health Status                                     Number Of Objects
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>------------------------------------------------  -----------------
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>reduced-availability-with-no-rebuild-delay-timer                  0
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>reduced-availability-with-active-rebuild                          0
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>inaccessible                                                      0
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>data-move                                                         0
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>healthy                                                           1
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>nonavailability-related-incompliance                              0
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>nonavailability-related-reconfig                                  0
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>reduced-availability-with-no-rebuild                              0
 </code></pre></div>
-<h2 id="disk-group-health">Disk Group Health<a class="headerlink" href="#disk-group-health" title="Permanent link">&para;</a></h2>
-<p>vSAN disk groups consist of one cache disk + one or more capacity disks. Failure domains differ by component type:</p>
-<table>
-<thead>
-<tr>
-<th>Failure type</th>
-<th>Impact</th>
-<th>Recovery</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cache disk failure</td>
-<td>Entire disk group goes offline (all capacity disks in that group lose cache path)</td>
-<td>Replace cache disk; disk group re-joins automatically after replacement</td>
-</tr>
-<tr>
-<td>Capacity disk failure</td>
-<td>Single component loss per affected object</td>
-<td>CLOM rebuilds affected components on other disk groups</td>
-</tr>
-<tr>
-<td>Host failure</td>
-<td>All disk groups on that host go ABSENT</td>
-<td>CLOM rebuilds all affected components after <code>ClomRepairDelay</code></td>
-</tr>
-<tr>
-<td>Disk group full</td>
-<td>New objects cannot be placed on that disk group</td>
-<td>Proactive rebalance, delete orphaned objects, or add capacity</td>
-</tr>
-</tbody>
-</table>
-<p>All-flash vSAN uses the cache disk exclusively for write buffering (100% write cache). Disk group failure on an all-flash cluster does not cause read cache loss (capacity disks are read directly).</p>
-<h2 id="proactive-rebalance">Proactive Rebalance<a class="headerlink" href="#proactive-rebalance" title="Permanent link">&para;</a></h2>
-<p>Proactive rebalance redistributes components to equalize disk space utilization across disk groups without waiting for degraded state.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Trigger proactive rebalance</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>rebalance<span class="w"> </span>start
+<p><strong>If <code>inaccessible</code> is above 0, act at once.</strong> Those objects can't be read. Don't remove disks, delete objects or reboot hosts; contact Broadcom support.</p>
+<p>To look at single objects:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Shows 100 objects at most by default</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Check rebalance status</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>rebalance<span class="w"> </span>status
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Stop rebalance</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>rebalance<span class="w"> </span>stop
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># One object</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Rebalance operation started successfully.
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Rebalance UUID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Rebalance Status:
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  UUID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  State: In Progress
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  Start Time: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  Estimated Completion: 2024-01-15 16:45:00 UTC
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  Objects Processed: 2847 / 5234
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>  Data Moved (GB): 1248.5
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  Current Throughput (MB/s): 42.3
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>Rebalance operation stopped successfully.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># PowerCLI: objects that aren't healthy</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-VsanObject</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">VsanHealth</span> <span class="o">-ne</span> <span class="s2">"healthy"</span> <span class="p">}</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/using-esxcli-commands-with-vsan.html">Using Esxcli Commands with vSAN</a> and the <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/latest/namespace/esxcli_vsan.html">ESXCLI reference</a>.</p>
+<h2 id="disk-group-and-storage-pool-health">Disk Group and Storage Pool Health<a class="headerlink" href="#disk-group-and-storage-pool-health" title="Permanent link">&para;</a></h2>
+<p><strong>vSAN Original Storage Architecture (OSA)</strong> uses disk groups: one cache device plus one or more capacity devices.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Failure</th>
+<th>What it affects</th>
+<th>What vSAN does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Rebalance operation already in progress</code></td>
-<td>Wait for the current rebalance to complete or stop it first with <code>esxcli vsan storage rebalance stop</code>.</td>
+<td>Cache device</td>
+<td>The <strong>whole disk group</strong></td>
+<td>Marks the components degraded and rebuilds them elsewhere at once</td>
 </tr>
 <tr>
-<td><code>Error: VSAN cluster is not in a healthy state</code></td>
-<td>Resolve cluster health issues (failed disks, network partitions) before initiating rebalance using <code>esxcli vsan cluster get</code>.</td>
+<td>Capacity device, deduplication off</td>
+<td>The components on that device</td>
+<td>Marks them degraded and rebuilds them elsewhere at once</td>
+</tr>
+<tr>
+<td>Capacity device, deduplication on</td>
+<td>The <strong>whole disk group</strong></td>
+<td>Same as a cache device failure</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>Every component on that host</td>
+<td>Marks them absent and waits for the Object Repair Timer (60 minutes)</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Rebalance triggers automatically if any disk group exceeds <strong>80% full</strong> while the cluster average is significantly lower. Threshold configurable in advanced settings.</p>
+<ul>
+<li>vSAN can only rebuild if the storage policy keeps a second copy and there's enough free space on other hosts.</li>
+<li><strong>You can't swap a cache device by itself.</strong> Remove the whole disk group, replace the device, and create the group again. Run the pre-check first.</li>
+</ul>
+<p><strong>vSAN Express Storage Architecture (ESA)</strong> has no disk groups or separate cache devices. Each host has one storage pool, and you can replace a single device.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/a-flash-caching-device-is-not-accessible.html">flash caching device failure</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/7-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/replacing-existing-hardware-components-in-vsan-cluster/replace-a-flash-caching-device-in-vsan-cluster.html">replacing a caching device</a> and <a href="https://knowledge.broadcom.com/external/article/315532/managing-and-configuring-a-vsan-disk-gro.html">Broadcom KB 315532</a>.</p>
+<h2 id="rebalancing">Rebalancing<a class="headerlink" href="#rebalancing" title="Permanent link">&para;</a></h2>
+<p>vSAN moves data between devices in two situations:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Starts when</th>
+<th>Can you change it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reactive</td>
+<td>A capacity device is 80% full or more</td>
+<td>No. It's always on, but it doesn't run if every device is over 80%</td>
+</tr>
+<tr>
+<td>Automatic (proactive)</td>
+<td>Two devices differ by 30% or more in how full they are</td>
+<td>Yes. You can turn it on or off and change the 30%</td>
+</tr>
+</tbody>
+</table>
+<p>To change automatic rebalance: select the cluster, then <strong>Configure → vSAN → Services → Advanced Options → Automatic Rebalance</strong>. Rebalancing can slow down VMs while it runs. It stops when the difference is down to half the threshold, 15% by default.</p>
+<p><strong>There's no <code>esxcli</code> command to start or stop a rebalance.</strong></p>
+<p>If every device is over 80% full, rebalancing can't help. Add capacity or free up space.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/319926/vsan-proactive-rebalance-and-automatic-r.html">Broadcom KB 319926</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/monitor-the-vsan-cluster/about-vsan-cluster-rebalancing/configure-automatic-rebalance-in-vsan-cluster.html">Configure Automatic Rebalance</a>.</p>
 <h2 id="vsan-health-check-procedure">vSAN Health Check Procedure<a class="headerlink" href="#vsan-health-check-procedure" title="Permanent link">&para;</a></h2>
-<p><strong>1. UI health check:</strong></p>
+<p><strong>1. In the vSphere Client</strong></p>
 <ol>
-<li>Navigate to <strong>vSAN Cluster → Monitor → Health Service</strong>.</li>
-<li>Click <strong>Retest</strong> to force a fresh evaluation.</li>
-<li>Review any red or yellow items; expand for remediation guidance.</li>
-<li>Check <strong>Resyncing Objects</strong> tab for in-progress rebuilds.</li>
+<li>Select the cluster, then open the vSAN health page under <strong>Monitor → vSAN</strong>.</li>
+<li>Run the test again so you don't read old results.</li>
+<li>Open every red or yellow item and read its advice.</li>
+<li>Look at <strong>Resyncing objects</strong> for rebuilds that are still running.</li>
 </ol>
-<p><strong>2. PowerCLI health check:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"vSAN-Cluster"</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">$health</span> <span class="p">=</span> <span class="nb">Get-VsanHealthSummary</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span> <span class="n">-FetchFromCache</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">$health</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">OverallHealthState</span> <span class="o">-ne</span> <span class="s2">"green"</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
+<p><strong>2. With PowerCLI</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">vcenter-name</span><span class="p">&gt;</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>3. ESXi CLI health check:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Component health from ESXi host</span>
+<p><strong>3. From an ESXi host</strong> (useful when vCenter is down)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># All health checks</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Disk health</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Details of one check, using its name from the list</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span>-t<span class="w"> </span><span class="s2">"&lt;test name&gt;"</span>
 <a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Network partition check</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Cluster membership: every host should list the same members</span>
 <a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Disks that vSAN uses on this host (OSA), or the storage pool (ESA)</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storagepool<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Cluster UUID: 52d4a8f1-7c3e-4d92-b1a2-9f8e2c1d5a3b
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Cluster Health: Healthy
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Component Health:
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  Memory: Healthy
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  Network: Healthy
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  Physical Disks: Healthy
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  Data: Healthy
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  Congestion: Healthy
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Disk Group 1:
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  UUID: 7a2f1e8c-9d4b-4c6a-8f3e-1b5d2a9c4e7f
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  State: Healthy
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  Capacity: 1.8 TB
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  Used: 847 GB
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  Physical Disks: 3 (all healthy)
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Cluster Information:
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>  Enabled: true
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>  Node Count: 4
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  Network Partition: No
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>  Quorum: Achieved
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>health cluster list:  no test shows red
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cluster get:          the same member count on every host
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>storage list:         every disk you expect is listed
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>esxcli: Unknown command or namespace vsan</code></td>
-<td>Ensure VSAN is licensed and enabled on the cluster; run <code>esxcli vsan cluster get</code> to verify VSAN is initialized.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to vSAN cluster</code></td>
-<td>Verify the ESXi host is part of an active VSAN cluster and network connectivity exists between cluster nodes.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Pass:</strong> no red checks, no <code>inaccessible</code> objects, and every host in the same cluster. <strong>If hosts show different members, the network is partitioned.</strong> Fix the network before you do any disk or host work.</p>
 <h2 id="common-health-check-failures">Common Health Check Failures<a class="headerlink" href="#common-health-check-failures" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Health Check</th>
-<th>Failure Cause</th>
-<th>Remediation</th>
+<th>Health check</th>
+<th>Usual cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>MTU check failed</td>
-<td>vmknic or physical switch MTU mismatch</td>
-<td>Set all vSAN VMkernel adapters and switch ports to 9000 MTU</td>
+<td>Different MTU sizes on the path</td>
+<td>Use the same MTU on every vSAN adapter, virtual switch and physical switch port</td>
 </tr>
 <tr>
-<td>vSAN HCL DB up to date</td>
-<td>Offline cluster cannot reach HCL server</td>
-<td>Download HCL DB offline, upload via VCSA VAMI</td>
+<td>Hardware compatibility database out of date</td>
+<td>vCenter can't reach the internet</td>
+<td>Download <code>all.json</code> on another computer, then use <strong>Update From File</strong> on the health page (<a href="https://knowledge.broadcom.com/external/article/315556/updating-the-vsan-hcl-database-manually.html">KB 315556</a>)</td>
 </tr>
 <tr>
-<td>No disk format upgrade</td>
-<td>Cluster upgraded but on-disk format not updated</td>
-<td>Upgrade on-disk format from vSAN Configuration UI</td>
+<td>Disk format can be upgraded</td>
+<td>Hosts were upgraded but the disk format wasn't</td>
+<td>Clear all vSAN alerts and run the upgrade pre-check first. <strong>You can't go back afterwards, and some older hosts can't join</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/upgrading-the-vsan-cluster/about-the-virtual-san-disk-format.html">Broadcom</a>)</td>
 </tr>
 <tr>
-<td>vSAN cluster health alarm</td>
-<td>Object count ≥ component limit</td>
-<td>Delete stale snapshots, consolidate VMDKs, add hosts</td>
+<td>Close to the component limit</td>
+<td>Too many objects</td>
+<td>Remove snapshots you no longer need, or add hosts</td>
 </tr>
 <tr>
-<td>Performance degraded</td>
-<td>Hot disk (single disk serving disproportionate I/O)</td>
-<td>Proactive rebalance; check VM storage policy compliance</td>
-</tr>
-<tr>
-<td>Resync bandwidth capped</td>
-<td>Rebuild taking too long</td>
-<td>Temporarily increase ResyncIopsLimit or schedule maintenance window</td>
+<td>Resync operations throttled</td>
+<td>A manual resync limit was left on</td>
+<td>Set it back to 0 when VMs no longer need protecting</td>
 </tr>
 </tbody>
 </table>
@@ -8610,7 +8479,7 @@ vSAN tracks health for each component. An **absent** component might come back, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:03:25 UTC"><span class="timeago" datetime="2026-12-22T09:03:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:03:25 UTC">2026-12-22</span>
   </span>
 
     
