@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct...">
+        <meta name="description" content="Connect AWS with other systems: Active Directory, single sign-on, your data center, SIEM, GitHub Actions, Terraform state and ticket systems.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS — Integrations - Chris KB</title>
+        <title>AWS: Integrations - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS — Integrations", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Integrations", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect AWS with other systems: Active Directory, single sign-on, your data center, SIEM, GitHub Actions, Terraform state and ticket systems.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS — Integrations - Chris KB" />
-<meta property="og:description" content="AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct..." />
+<meta property="og:title" content="AWS: Integrations - Chris KB" />
+<meta property="og:description" content="Connect AWS with other systems: Active Directory, single sign-on, your data center, SIEM, GitHub Actions, Terraform state and ticket systems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS — Integrations - Chris KB" />
-<meta property="twitter:description" content="AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct..." />
+<meta property="twitter:title" content="AWS: Integrations - Chris KB" />
+<meta property="twitter:description" content="Connect AWS with other systems: Active Directory, single sign-on, your data center, SIEM, GitHub Actions, Terraform state and ticket systems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/integrations/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS — Integrations
+              AWS: Integrations
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -1200,7 +1200,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Ports and Network Requirements
+    AWS: Ports and Network Requirements
   
 
     
@@ -8079,7 +8079,7 @@
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — How It Works</span>
+      <span class="kb-topnav__title">AWS: How It Works</span>
     </a>
     
 
@@ -8122,120 +8122,109 @@
   
 
 
-<h1 id="aws-integrations">AWS — Integrations<a class="headerlink" href="#aws-integrations" title="Permanent link">&para;</a></h1>
+<h1 id="aws-integrations">AWS: Integrations<a class="headerlink" href="#aws-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS integration patterns: Active Directory Connector, VPC peering and PrivateLink, API Gateway service mesh, EventBridge routing, and on-premises Direct Connect.
+How AWS works together with the systems you already have. In all cases, use a role for a short time instead of a stored access key.
 
-*Applies to: AWS*
+*Applies to: AWS · Terraform 1.10 and later · GitHub Actions*
 </div>
 
-<hr />
-<h2 id="s3-object-lifecycle">S3 Object Lifecycle<a class="headerlink" href="#s3-object-lifecycle" title="Permanent link">&para;</a></h2>
-<p><img alt="S3 Object Lifecycle diagram: S3 Standard, S3 Standard-IA, S3 Glacier Instant Retrieval, S3 Glacier Deep Archive, Deleted only if you add an expiration rule" src="kroki-generated-d31d290d-30ac-3e8b-8135-b5fccd09733d.svg" /></p>
-<p><strong>AD Connector</strong> (proxy authentication to on-premises AD without replication):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ds<span class="w"> </span>connect-directory<span class="w"> </span>--name<span class="w"> </span>corp.local<span class="w"> </span>--short-name<span class="w"> </span>CORP<span class="w"> </span>--size<span class="w"> </span>Small<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--password<span class="w"> </span>&lt;svc-account-pwd&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--connect-settings<span class="w"> </span><span class="nv">VpcId</span><span class="o">=</span>&lt;vpc&gt;,SubnetIds<span class="o">=</span>&lt;sub1&gt;,&lt;sub2&gt;,CustomerDnsIps<span class="o">=</span>&lt;dc1-ip&gt;,&lt;dc2-ip&gt;,CustomerUserName<span class="o">=</span>svc_aws_connector
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="AWS: Integrations diagram: Active Directory, Entra ID, Data center, GitHub Actions, Terraform, AWS, SIEM, Tickets, chat, sign-in, VPN, Direct Connect" src="kroki-generated-d14a26d2-80e4-3e39-ae08-592111894f0d.svg" /></p>
+<h2 id="sign-in-with-your-directory">Sign in with your directory<a class="headerlink" href="#sign-in-with-your-directory" title="Permanent link">&para;</a></h2>
+<p>Connect <strong>IAM Identity Center</strong> to your identity provider with SAML and SCIM. SCIM copies users and groups, so a person who leaves loses access by itself. See <a href="../../identity/iam/">IAM</a>.</p>
+<h2 id="active-directory-for-servers">Active Directory for servers<a class="headerlink" href="#active-directory-for-servers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Service</th>
+<th>What it is</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The password does not meet complexity requirements</code></td>
-<td>Ensure the service account password meets AWS AD Connector requirements (minimum 8 characters, uppercase, lowercase, number, and special character).</td>
+<td>AD Connector</td>
+<td>Passes requests on to your own domain controllers. Stores nothing</td>
+<td>WorkSpaces, joining servers to your domain</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified subnet is not available in the VPC</code></td>
-<td>Verify both subnets exist in the specified VPC and are in different availability zones.</td>
+<td>AWS Managed Microsoft AD</td>
+<td>Real domain controllers, operated by AWS</td>
+<td>A domain in AWS, with a trust to yours</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified DNS IP is not reachable</code></td>
-<td>Confirm the customer DNS IPs are reachable from the specified subnets and that security groups allow DNS traffic (port 53).</td>
+<td>Your own controllers on EC2</td>
+<td>Like in your data center</td>
+<td>Full control</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="iam-identity-center-sso">IAM Identity Center (SSO)<a class="headerlink" href="#iam-identity-center-sso" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List permission sets</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>sso-admin<span class="w"> </span>list-permission-sets<span class="w"> </span>--instance-arn<span class="w"> </span>&lt;sso-instance-arn&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># List account assignments for a permission set</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>aws<span class="w"> </span>sso-admin<span class="w"> </span>list-account-assignments<span class="w"> </span>--instance-arn<span class="w"> </span>&lt;sso-arn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>--account-id<span class="w"> </span>&lt;account-id&gt;<span class="w"> </span>--permission-set-arn<span class="w"> </span>&lt;permission-set-arn&gt;
+<p><strong>AD Connector</strong> needs two subnets in different zones, a VPN or Direct Connect, and a service account with few rights. Create it in the console. On the command line, the password would be in the history of your shell. If the connection to your data center fails, sign-ins with AD Connector fail too.</p>
+<h2 id="your-data-center">Your data center<a class="headerlink" href="#your-data-center" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Site-to-Site VPN</th>
+<th>Direct Connect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ready in</td>
+<td>Hours</td>
+<td>Weeks</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>Internet, encrypted</td>
+<td>Own line, <strong>not</strong> encrypted by itself</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>1.25 Gbit/s per standard tunnel</td>
+<td>1 to 400 Gbit/s, less through partners</td>
+</tr>
+</tbody>
+</table>
+<p>Always set up both tunnels of a VPN, because AWS does maintenance on them one after the other. Use a VPN as the reserve for Direct Connect. For several VPCs, use a Transit Gateway.</p>
+<h2 id="send-logs-to-a-siem">Send logs to a SIEM<a class="headerlink" href="#send-logs-to-a-siem" title="Permanent link">&para;</a></h2>
+<ol>
+<li>All accounts write <a href="../../monitoring/cloudtrail/">CloudTrail</a> logs into one bucket.</li>
+<li>The bucket sends a message to an SQS queue for each new file.</li>
+<li>The SIEM reads the queue with a role and loads the files.</li>
+</ol>
+<p>Most products, such as Splunk and Elastic, support this. It's cheaper than streaming, and nothing is lost if the SIEM is off for some hours. Is the newest log old? Then check <code>get-trail-status</code>.</p>
+<h2 id="github-actions">GitHub Actions<a class="headerlink" href="#github-actions" title="Permanent link">&para;</a></h2>
+<p>No keys are stored in GitHub. The trust policy has to name the repository <strong>and</strong> the branch or environment. With <code>repo:my-org/my-repo:*</code>, every branch and pull request of the repository could use the role. The complete example is in <a href="../../identity/iam-roles/#role-for-github-actions">IAM roles</a>.</p>
+<h2 id="terraform-state">Terraform state<a class="headerlink" href="#terraform-state" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"s3"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="na">bucket</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"example-terraform-state"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="na">key</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod/network/terraform.tfstate"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="na">region</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"eu-west-1"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="na">encrypt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="na">use_lockfile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="cloudtrail-to-siem">CloudTrail to SIEM<a class="headerlink" href="#cloudtrail-to-siem" title="Permanent link">&para;</a></h2>
-<p>Centralise CloudTrail logs to the log-archive account:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify CloudTrail is enabled in all regions</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>describe-trails<span class="w"> </span>--include-shadow-trails
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify log delivery is healthy</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>get-trail-status<span class="w"> </span>--name<span class="w"> </span>&lt;trail-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{LatestDeliveryTime, LatestDeliveryError}'</span>
-</code></pre></div>
-<p>Stream to Splunk/Elastic via Kinesis Firehose:
-1. Create Kinesis Data Firehose delivery stream to SIEM endpoint
-2. Configure CloudWatch Logs subscription filter → Kinesis Firehose
-3. Or use EventBridge → Lambda → SIEM API for enriched forwarding</p>
-<h2 id="aws-backup">AWS Backup<a class="headerlink" href="#aws-backup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List backup plans</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-backup-plans
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Create backup plan for EC2 and RDS</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>aws<span class="w"> </span>backup<span class="w"> </span>create-backup-plan<span class="w"> </span>--backup-plan<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">  "BackupPlanName": "prod-daily",</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">  "Rules": [{</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    "RuleName": "Daily",</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">    "TargetBackupVaultName": "prod-vault",</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s1">    "ScheduleExpression": "cron(0 2 * * ? *)",</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">    "DeleteAfterDays": 30</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">  }]</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">}'</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Enable cross-account backup (to log-archive account)</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>aws<span class="w"> </span>backup<span class="w"> </span>put-backup-vault-access-policy<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod-vault<span class="w"> </span>--policy<span class="w"> </span>file://vault-policy.json
-</code></pre></div>
-<h2 id="cloudformation-stack-lifecycle">CloudFormation Stack Lifecycle<a class="headerlink" href="#cloudformation-stack-lifecycle" title="Permanent link">&para;</a></h2>
-<p><img alt="CloudFormation Stack Lifecycle diagram: Validate the template, CREATEINPROGRESS, CREATECOMPLETE, ROLLBACKCOMPLETE Delete it before trying again" src="kroki-generated-2cccfa70-2fca-352b-abc1-1d4a1fe008b3.svg" /></p>
-<h2 id="github-actions-oidc">GitHub Actions + OIDC<a class="headerlink" href="#github-actions-oidc" title="Permanent link">&para;</a></h2>
-<p>No static access keys — use OIDC federation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># .github/workflows/deploy.yml</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws-actions/configure-aws-credentials@v4</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">role-to-assume</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arn:aws:iam::&lt;account-id&gt;:role/github-actions-deploy</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">aws-region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">eu-west-1</span>
-</code></pre></div>
-<p>IAM trust policy for the role:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">"token.actions.githubusercontent.com:sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"repo:org/repo:ref:refs/heads/main"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">}</span>
-</code></pre></div></p>
-<h2 id="terraform-remote-state">Terraform Remote State<a class="headerlink" href="#terraform-remote-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># backend.tf</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"s3"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="na">bucket</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"corp-terraform-state-prod"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="na">key</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod/vpc/terraform.tfstate"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="na">region</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"eu-west-1"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="na">dynamodb_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"corp-terraform-locks"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="na">encrypt</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="p">}</span>
-</code></pre></div>
-<p>One state bucket per environment; versioning and MFA-delete enabled on state bucket.</p>
-<hr />
+<ul>
+<li><code>use_lockfile</code> stops two people from working at the same time. The old way with <code>dynamodb_table</code> is deprecated.</li>
+<li>Turn on versioning for the bucket. It's the only way back if the state is damaged.</li>
+<li>The state contains passwords in plain text. Only the automation should be able to read it.</li>
+</ul>
+<h2 id="tickets-and-chat">Tickets and chat<a class="headerlink" href="#tickets-and-chat" title="Permanent link">&para;</a></h2>
+<p>Send alarms and findings with <a href="../../monitoring/eventbridge/">EventBridge</a> to an SNS topic, or to Slack and Teams with <em>Amazon Q Developer in chat applications</em> (before: AWS Chatbot). Send only what somebody has to work on.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html">AD Connector</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/backend/s3">Terraform S3 backend</a></li>
+<li><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws">GitHub and AWS</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Aws — Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../identity/cross-account-access/">Cross-account access</a></li>
 </ul>
 
 
@@ -8259,7 +8248,7 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8296,7 +8285,7 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — How It Works</span>
+      <span class="kb-topnav__title">AWS: How It Works</span>
     </a>
     
 
@@ -8316,7 +8305,7 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Previous: AWS — How It Works">
+    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Previous: AWS: How It Works">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8354,7 +8343,7 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../how-it-works/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS — How It Works">
+          <a href="../how-it-works/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: How It Works">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8364,7 +8353,7 @@ AWS integration patterns: Active Directory Connector, VPC peering and PrivateLin
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS — How It Works
+                AWS: How It Works
               </div>
             </div>
           </a>

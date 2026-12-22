@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up AWS from the beginning: management account, Control Tower or by hand, sign-in, logs, security services, network, and the first application account.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>AWS: Set Up a New Organization - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/cloud/aws/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Set Up a New Organization", "url": "https://chrisanastasiadis.com/cloud/aws/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up AWS from the beginning: management account, Control Tower or by hand, sign-in, logs, security services, network, and the first application account.", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="AWS: Set Up a New Organization - Chris KB" />
+<meta property="og:description" content="Set up AWS from the beginning: management account, Control Tower or by hand, sign-in, logs, security services, network, and the first application account." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="AWS: Set Up a New Organization - Chris KB" />
+<meta property="twitter:description" content="Set up AWS from the beginning: management account, Control Tower or by hand, sign-in, logs, security services, network, and the first application account." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#aws-set-up-a-new-organization" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              AWS: Set Up a New Organization
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -7877,382 +7877,160 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Create AWS Organization and Enable IAM Identity Center, Create Accounts and OUs, Configure CloudTrail (All Regions)" src="kroki-generated-45811b1b-b4d0-3519-a649-25adeff9e427.svg" /></p>
+<h1 id="aws-set-up-a-new-organization">AWS: Set Up a New Organization<a class="headerlink" href="#aws-set-up-a-new-organization" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+The order for a new start: secure the root user, create accounts, set up sign-in, turn on logs and security services, and only then build networks and applications. **AWS Control Tower** does a large part of it for you.
+
+*Applies to: AWS Organizations · AWS Control Tower · IAM Identity Center · AWS CLI v2*
+</div>
+
+<p><img alt="AWS: Set Up a New Organization diagram: 1. Management account root with MFA, 2. Organization and accounts, 3. Sign-in Identity Center, 4. Logs" src="kroki-generated-15623150-ec0c-3971-8020-8727b1d63214.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Mail addresses</strong>: each account needs its own. Use a group mailbox, such as <code>aws+log@example.com</code>, and not the address of one person.</li>
+<li><strong>Phone number and payment</strong>: belong to the company.</li>
+<li><strong>Address ranges</strong>: a plan that doesn't overlap with your data center. See <a href="../networking/vpc/#plan-addresses">Plan addresses</a>.</li>
+<li><strong>Regions</strong>: decide which one or two you'll use.</li>
+<li><strong>Names and tags</strong>: <a href="../architecture/design-standards/">design standards</a>.</li>
 </ul>
-<hr />
-<h1 id="aws-account-and-landing-zone-setup">AWS — Account and Landing Zone Setup<a class="headerlink" href="#aws-account-and-landing-zone-setup" title="Permanent link">&para;</a></h1>
-<p>This guide covers building a multi-account AWS Landing Zone from scratch: AWS Organizations, IAM Identity Center, CloudTrail, AWS Config, VPC networking, IAM roles, GuardDuty, and Security Hub.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<h2 id="control-tower-or-by-hand">Control Tower or by hand?<a class="headerlink" href="#control-tower-or-by-hand" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Notes</th>
+<th></th>
+<th>Control Tower</th>
+<th>By hand, with Terraform</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AWS management account</td>
-<td>Root account; used only for org-level administration</td>
+<td>Accounts for logs and security</td>
+<td>Created for you</td>
+<td>You build them</td>
 </tr>
 <tr>
-<td>MFA on root</td>
-<td>Enable before any other step</td>
+<td>CloudTrail and Config for all</td>
+<td>Included</td>
+<td>You set them up</td>
 </tr>
 <tr>
-<td>Identity Provider</td>
-<td>Azure AD, Okta, or another SAML 2.0 IdP for SSO (optional but recommended)</td>
+<td>New accounts</td>
+<td>From a form or Terraform</td>
+<td>Your own module</td>
 </tr>
 <tr>
-<td>Logging S3 bucket</td>
-<td>Pre-create in a dedicated Log Archive account</td>
-</tr>
-<tr>
-<td>AWS CLI</td>
-<td>Installed and configured with management account credentials</td>
+<td>Freedom</td>
+<td>Its rules can't be changed freely</td>
+<td>Everything is possible</td>
 </tr>
 </tbody>
 </table>
-<p>Before creating any accounts, define your OU structure on paper:</p>
-<p><img alt="AWS — Account and Landing Zone Setup — Diagram" src="../../../assets/cloud-aws-deploy-diagram.svg" /></p>
-<hr />
-<h2 id="create-aws-organization-and-enable-iam-identity-center">Create AWS Organization and Enable IAM Identity Center<a class="headerlink" href="#create-aws-organization-and-enable-iam-identity-center" title="Permanent link">&para;</a></h2>
-<p><strong>Create the organization from the management account:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organization<span class="w"> </span>--feature-set<span class="w"> </span>ALL
-</code></pre></div>
-<p><strong>Enable all features</strong> (required for SCPs):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>enable-all-features
-</code></pre></div>
-<p><strong>Enable IAM Identity Center (renamed from AWS SSO on July 26, 2022):</strong></p>
+<p>For a new organization, take Control Tower. The steps below show what has to be there in the end, whichever way you choose.</p>
+<h2 id="1-management-account">1. Management account<a class="headerlink" href="#1-management-account" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Console → IAM Identity Center → Enable.</li>
-<li>Choose your identity source:</li>
-<li><strong>Identity Center directory</strong> — built-in, suitable for small environments.</li>
-<li><strong>External IdP (SAML 2.0)</strong> — recommended for enterprise; connect Azure AD or Okta.</li>
-<li>Configure attribute mappings and provision groups from your IdP.</li>
+<li>Turn on MFA for the root user, with two devices in different places.</li>
+<li>Delete access keys of the root user, if there are any.</li>
+<li>Enter other contacts for billing, operations and <strong>security</strong>. AWS writes to them in an emergency.</li>
+<li>Set a <a href="../cost/budgets/">budget</a>, so that a mistake is noticed early.</li>
 </ol>
-<p>Verify the organization:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>describe-organization
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>organizations<span class="w"> </span>list-accounts
+<p>No systems run in this account, now or later.</p>
+<h2 id="2-organization-and-accounts">2. Organization and accounts<a class="headerlink" href="#2-organization-and-accounts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organization<span class="w"> </span>--feature-set<span class="w"> </span>ALL
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">ROOT</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>organizations<span class="w"> </span>list-roots<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Roots[0].Id'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organizational-unit<span class="w"> </span>--parent-id<span class="w"> </span><span class="s2">"</span><span class="nv">$ROOT</span><span class="s2">"</span><span class="w"> </span>--name<span class="w"> </span>Security
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-account<span class="w"> </span>--email<span class="w"> </span>aws+log@example.com<span class="w"> </span>--account-name<span class="w"> </span>log-archive<span class="w"> </span>--query<span class="w"> </span>CreateAccountStatus.Id<span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>organizations<span class="w"> </span>describe-create-account-status<span class="w"> </span>--create-account-request-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'CreateAccountStatus.[State,AccountId,FailureReason]'</span>
 </code></pre></div>
-<hr />
-<h2 id="create-accounts-and-ous">Create Accounts and OUs<a class="headerlink" href="#create-accounts-and-ous" title="Permanent link">&para;</a></h2>
-<p><strong>Create OUs:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Get the Root ID</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">ROOT_ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>organizations<span class="w"> </span>list-roots<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Roots[0].Id'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Create top-level OUs</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organizational-unit<span class="w"> </span>--parent-id<span class="w"> </span><span class="nv">$ROOT_ID</span><span class="w"> </span>--name<span class="w"> </span>Infrastructure
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organizational-unit<span class="w"> </span>--parent-id<span class="w"> </span><span class="nv">$ROOT_ID</span><span class="w"> </span>--name<span class="w"> </span>Workloads
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organizational-unit<span class="w"> </span>--parent-id<span class="w"> </span><span class="nv">$ROOT_ID</span><span class="w"> </span>--name<span class="w"> </span>Sandbox
-</code></pre></div>
-<p><strong>Create member accounts:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-account<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>--email<span class="w"> </span>log-archive@corp.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>--account-name<span class="w"> </span><span class="s2">"Log Archive"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-account<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>--email<span class="w"> </span>security-tooling@corp.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>--account-name<span class="w"> </span><span class="s2">"Security Tooling"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-account<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span>--email<span class="w"> </span>dev@corp.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span>--account-name<span class="w"> </span><span class="s2">"Development"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-account<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span>--email<span class="w"> </span>prod@corp.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span>--account-name<span class="w"> </span><span class="s2">"Production"</span>
-</code></pre></div>
-<p><strong>Move accounts into OUs:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Get account ID and OU ID, then move</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>organizations<span class="w"> </span>move-account<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--account-id<span class="w"> </span>&lt;account-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>--source-parent-id<span class="w"> </span><span class="nv">$ROOT_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>--destination-parent-id<span class="w"> </span>&lt;ou-id&gt;
-</code></pre></div>
-<hr />
-<h2 id="configure-cloudtrail-all-regions">Configure CloudTrail (All Regions)<a class="headerlink" href="#configure-cloudtrail-all-regions" title="Permanent link">&para;</a></h2>
-<p>Create an organisation-wide, multi-region trail that logs to the Log Archive account S3 bucket.</p>
-<p><strong>Create the S3 bucket in the Log Archive account (run as Log Archive account):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>mb<span class="w"> </span>s3://org-cloudtrail-logs-&lt;account-id&gt;<span class="w"> </span>--region<span class="w"> </span>us-east-1
-</code></pre></div>
-<p>Apply a bucket policy that allows CloudTrail to write from the management account:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AWSCloudTrailAclCheck"</span><span class="p">,</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">      </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"Service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cloudtrail.amazonaws.com"</span><span class="p">},</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3:GetBucketAcl"</span><span class="p">,</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::org-cloudtrail-logs-&lt;account-id&gt;"</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AWSCloudTrailWrite"</span><span class="p">,</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">      </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"Service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cloudtrail.amazonaws.com"</span><span class="p">},</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3:PutObject"</span><span class="p">,</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::org-cloudtrail-logs-&lt;account-id&gt;/AWSLogs/*"</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>Create the organisation trail (run as management account):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>create-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span>--name<span class="w"> </span>org-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>--s3-bucket-name<span class="w"> </span>org-cloudtrail-logs-&lt;account-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--is-multi-region-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--is-organization-trail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>--enable-log-file-validation
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>start-logging<span class="w"> </span>--name<span class="w"> </span>org-trail
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Unit (OU)</th>
+<th>Accounts</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
+<td>Security</td>
+<td>log-archive, security, backup</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>network, shared services</td>
+</tr>
+<tr>
+<td>Workloads</td>
+<td>for each application one for production and one for tests</td>
+</tr>
+<tr>
+<td>Sandbox</td>
+<td>for trying things out, with a small budget</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>get-trail-status<span class="w"> </span>--name<span class="w"> </span>org-trail
-</code></pre></div>
-<p><code>IsLogging</code> should be <code>true</code>.</p>
-<hr />
-<h2 id="configure-aws-config">Configure AWS Config<a class="headerlink" href="#configure-aws-config" title="Permanent link">&para;</a></h2>
-<p>Enable AWS Config in each account and region to record configuration changes and evaluate compliance rules.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create Config delivery channel and recorder (per account, per region)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>aws<span class="w"> </span>configservice<span class="w"> </span>put-configuration-recorder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--configuration-recorder<span class="w"> </span><span class="nv">name</span><span class="o">=</span>default,roleARN<span class="o">=</span>arn:aws:iam::&lt;account-id&gt;:role/AWSConfigRole
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>aws<span class="w"> </span>configservice<span class="w"> </span>put-delivery-channel<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>--delivery-channel<span class="w"> </span><span class="nv">name</span><span class="o">=</span>default,s3BucketName<span class="o">=</span>org-config-logs-&lt;account-id&gt;
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>aws<span class="w"> </span>configservice<span class="w"> </span>start-configuration-recorder<span class="w"> </span>--configuration-recorder-name<span class="w"> </span>default
-</code></pre></div>
-<p><strong>Enable CIS benchmark conformance pack:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>aws<span class="w"> </span>configservice<span class="w"> </span>put-conformance-pack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span>--conformance-pack-name<span class="w"> </span>CIS-AWS-Foundations<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span>--template-s3-uri<span class="w"> </span>s3://aws-configurules-us-east-1/packages/CIS_Top_20.yaml
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (ConformancePackAlreadyExistsException) when calling the PutConformancePack operation: Conformance pack with name CIS-AWS-Foundations already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify compliance status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>aws<span class="w"> </span>configservice<span class="w"> </span>describe-conformance-pack-compliance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--conformance-pack-name<span class="w"> </span>CIS-AWS-Foundations
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>NoSuchConformancePackException</code> from <code>DescribeConformancePackCompliance</code></td>
-<td>Verify the conformance pack name matches exactly using <code>aws configservice describe-conformance-packs</code> and check the correct AWS region is configured.</td>
-</tr>
-<tr>
-<td>Not-authorized error on <code>DescribeConformancePackCompliance</code></td>
-<td>Ensure your IAM user or role has the <code>config:DescribeConformancePackCompliance</code> permission attached via an appropriate policy.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="set-up-vpc-and-networking">Set Up VPC and Networking<a class="headerlink" href="#set-up-vpc-and-networking" title="Permanent link">&para;</a></h2>
-<p>Create a standard VPC with public and private subnets across two Availability Zones.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Create VPC</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nv">VPC_ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc<span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/16<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'Vpc.VpcId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-vpc-attribute<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--enable-dns-hostnames
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Create subnets</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.1.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">    </span>--availability-zone<span class="w"> </span>us-east-1a<span class="w"> </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=Public-1a}]'</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.2.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">    </span>--availability-zone<span class="w"> </span>us-east-1b<span class="w"> </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=Public-1b}]'</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.11.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">    </span>--availability-zone<span class="w"> </span>us-east-1a<span class="w"> </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=Private-1a}]'</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.12.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="w">    </span>--availability-zone<span class="w"> </span>us-east-1b<span class="w"> </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=Private-1b}]'</span>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="c1"># Internet Gateway</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="nv">IGW_ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>create-internet-gateway<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InternetGateway.InternetGatewayId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>aws<span class="w"> </span>ec2<span class="w"> </span>attach-internet-gateway<span class="w"> </span>--vpc-id<span class="w"> </span><span class="nv">$VPC_ID</span><span class="w"> </span>--internet-gateway-id<span class="w"> </span><span class="nv">$IGW_ID</span>
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="c1"># NAT Gateway (requires Elastic IP)</span>
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="nv">EIP_ALLOC</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>allocate-address<span class="w"> </span>--domain<span class="w"> </span>vpc<span class="w"> </span>--query<span class="w"> </span><span class="s1">'AllocationId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-nat-gateway<span class="w"> </span>--subnet-id<span class="w"> </span>&lt;public-subnet-1a-id&gt;<span class="w"> </span>--allocation-id<span class="w"> </span><span class="nv">$EIP_ALLOC</span>
-</code></pre></div>
-<hr />
-<h2 id="configure-iam-roles-and-scps">Configure IAM Roles and SCPs<a class="headerlink" href="#configure-iam-roles-and-scps" title="Permanent link">&para;</a></h2>
-<p><strong>Create job-function IAM roles:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-role<span class="w"> </span>--role-name<span class="w"> </span>InfraAdmin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span>--assume-role-policy-document<span class="w"> </span>file://trust-policy.json
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>aws<span class="w"> </span>iam<span class="w"> </span>attach-role-policy<span class="w"> </span>--role-name<span class="w"> </span>InfraAdmin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>--policy-arn<span class="w"> </span>arn:aws:iam::aws:policy/AdministratorAccess
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name InfraAdmin already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Apply a Deny-region SCP to restrict to approved regions only:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DenyNonApprovedRegions"</span><span class="p">,</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">      </span><span class="nt">"NotAction"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">        </span><span class="s2">"iam:*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"organizations:*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"support:*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"cloudfront:*"</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">      </span><span class="p">],</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="w">        </span><span class="nt">"StringNotEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">          </span><span class="nt">"aws:RequestedRegion"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"us-east-1"</span><span class="p">,</span><span class="w"> </span><span class="s2">"eu-west-1"</span><span class="p">]</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span>--name<span class="w"> </span>DenyNonApprovedRegions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>--type<span class="w"> </span>SERVICE_CONTROL_POLICY<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>--content<span class="w"> </span>file://deny-regions-scp.json
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>aws<span class="w"> </span>organizations<span class="w"> </span>attach-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span>--policy-id<span class="w"> </span>&lt;policy-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>--target-id<span class="w"> </span>&lt;workloads-ou-id&gt;
-</code></pre></div>
-<hr />
-<h2 id="enable-guardduty">Enable GuardDuty<a class="headerlink" href="#enable-guardduty" title="Permanent link">&para;</a></h2>
-<p>Enable GuardDuty as an organisation-level service so all member accounts are automatically enrolled.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Enable in management account (designate Security Tooling as delegated admin first)</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>create-detector<span class="w"> </span>--enable<span class="w"> </span>--finding-publishing-frequency<span class="w"> </span>FIFTEEN_MINUTES
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Designate delegated admin</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>enable-organization-admin-account<span class="w"> </span>--admin-account-id<span class="w"> </span>&lt;security-tooling-account-id&gt;
-</code></pre></div>
-<p>Configure findings export to S3:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>update-detector<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>--finding-publishing-frequency<span class="w"> </span>FIFTEEN_MINUTES
-</code></pre></div>
-<p>Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>list-detectors
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>get-detector<span class="w"> </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;
-</code></pre></div>
-<p><code>Status</code> should be <code>ENABLED</code>.</p>
-<hr />
-<h2 id="configure-security-hub">Configure Security Hub<a class="headerlink" href="#configure-security-hub" title="Permanent link">&para;</a></h2>
-<p>Security Hub aggregates findings from GuardDuty, Config, Inspector, and third-party tools.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Enable Security Hub</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>enable-security-hub<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>--enable-default-standards<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>--control-finding-generator<span class="w"> </span>SECURITY_CONTROL
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Verify enabled standards</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>get-enabled-standards
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>enable-security-hub returns an empty body on success (https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_EnableSecurityHub.html).
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>get-enabled-standards output varies; see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/securityhub/get-enabled-standards.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (ResourceConflictException) when calling the EnableSecurityHub operation: Security Hub is already enabled in this account.</code></td>
-<td>Security Hub is already active; remove the enable command or use <code>get-enabled-standards</code> alone to verify current state.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Enable the CIS AWS Foundations standard explicitly if not auto-enabled:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>batch-enable-standards<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">    </span>--standards-subscription-requests<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span><span class="nv">StandardsArn</span><span class="o">=</span>arn:aws:securityhub:::ruleset/cis-aws-foundations-benchmark/v/1.4.0
-</code></pre></div>
-<p>Review initial findings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>get-findings<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">    </span>--filters<span class="w"> </span><span class="s1">'{"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'Findings[].{Title:Title,Severity:Severity.Label,AccountId:AwsAccountId}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">    </span>--output<span class="w"> </span>table
-</code></pre></div>
-<p>Address all <code>CRITICAL</code> findings before workloads are deployed into the accounts.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>An account can't simply be deleted. It stays closed for 90 days. See <a href="../governance/account-structure/">Account structure</a>.</p>
+<h2 id="3-sign-in">3. Sign-in<a class="headerlink" href="#3-sign-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Turn on <strong>IAM Identity Center</strong> in the management account, in your main Region. Changing the Region later is a lot of work.</li>
+<li>Connect your directory (SAML and SCIM), and require MFA.</li>
+<li>Create permission sets, for example Administrator, Operator and ReadOnly.</li>
+<li>Give the management of it to another account (<em>delegated administrator</em>).</li>
+<li>Set up the <a href="../security/authentication/#emergency-access">emergency access</a>, and test it.</li>
+</ol>
+<h2 id="4-logs">4. Logs<a class="headerlink" href="#4-logs" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li>One <a href="../monitoring/cloudtrail/#set-up-a-trail">trail for the whole organization</a>, for all Regions, into a bucket in the log account</li>
+<li><a href="../governance/aws-config/">AWS Config</a> in all accounts, with a central view</li>
+<li>Nobody can delete the logs: Object Lock on the bucket, and a rule (SCP)</li>
 </ul>
-<hr />
+<h2 id="5-security-services">5. Security services<a class="headerlink" href="#5-security-services" title="Permanent link">&para;</a></h2>
+<p>Make the security account the <em>delegated administrator</em>, and turn on <em>auto-enable</em> for new accounts:</p>
+<ul>
+<li><a href="../security/guardduty/#turn-it-on">GuardDuty</a></li>
+<li><a href="../security/security-hub/#turn-it-on">Security Hub</a></li>
+<li><a href="../security/inspector/">Inspector</a></li>
+<li><a href="../identity/permission-review/">IAM Access Analyzer</a></li>
+</ul>
+<p>Set the <a href="../security/hardening/#turn-on">defaults for each account</a>, such as encryption and the block for public access.</p>
+<h2 id="6-rules-for-all-accounts">6. Rules for all accounts<a class="headerlink" href="#6-rules-for-all-accounts" title="Permanent link">&para;</a></h2>
+<p>Begin with few <a href="../governance/service-control-policies/">SCPs</a>, and test each one on the Sandbox first:</p>
+<ul>
+<li>Nobody turns off CloudTrail, Config or GuardDuty</li>
+<li>Nobody leaves the organization</li>
+<li>Only approved Regions</li>
+</ul>
+<h2 id="7-network">7. Network<a class="headerlink" href="#7-network" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the network account: address plan with IPAM, Transit Gateway, and VPN or Direct Connect.</li>
+<li>In each application account: a <a href="../networking/vpc/">VPC</a> with private subnets in at least two zones.</li>
+<li><a href="../networking/vpc-endpoints/">Endpoints</a> for S3, and for Systems Manager if there's no internet access.</li>
+<li>DNS between AWS and your data center with Route 53 Resolver.</li>
+</ol>
+<h2 id="8-first-application">8. First application<a class="headerlink" href="#8-first-application" title="Permanent link">&para;</a></h2>
+<p>Start with something that isn't important. It shows whether sign-in, network, logs, backup and costs work before a critical system moves.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>list-accounts<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Accounts[].[Name,Id,State]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>organizations<span class="w"> </span>list-aws-service-access-for-organization<span class="w"> </span>--query<span class="w"> </span><span class="s1">'EnabledServicePrincipals[].ServicePrincipal'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>describe-trails<span class="w"> </span>--query<span class="w"> </span><span class="s1">'trailList[].[Name,IsOrganizationTrail,IsMultiRegionTrail,S3BucketName]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<ul>
+<li>[ ] A person from a group can sign in, and only sees their accounts</li>
+<li>[ ] Logs of a member account arrive in the log account</li>
+<li>[ ] A test finding of GuardDuty reaches the right people</li>
+<li>[ ] An action that an SCP forbids is really refused</li>
+<li>[ ] A backup was restored</li>
+<li>[ ] Emergency access works</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html">Organize your accounts</a></li>
+<li><a href="https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html">Control Tower</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html">Security reference architecture</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Aws — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Aws — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Aws — How It Works</a></li>
+<li><a href="../governance/aws-organizations/">Organizations</a></li>
+<li><a href="../architecture/how-it-works/">How it works</a></li>
 </ul>
 
 
@@ -8276,7 +8054,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     

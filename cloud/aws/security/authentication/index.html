@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Sign in to AWS safely: people with Identity Center and MFA, servers with roles, pods in EKS, and an emergency account that is tested.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS Authentication — SSO, MFA & Credentials - Chris KB</title>
+        <title>AWS Authentication - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Authentication — SSO, MFA &amp; Credentials", "url": "https://chrisanastasiadis.com/cloud/aws/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Authentication", "url": "https://chrisanastasiadis.com/cloud/aws/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign in to AWS safely: people with Identity Center and MFA, servers with roles, pods in EKS, and an emergency account that is tested.", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS Authentication — SSO, MFA &amp; Credentials - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="AWS Authentication - Chris KB" />
+<meta property="og:description" content="Sign in to AWS safely: people with Identity Center and MFA, servers with roles, pods in EKS, and an emergency account that is tested." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS Authentication — SSO, MFA &amp; Credentials - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="AWS Authentication - Chris KB" />
+<meta property="twitter:description" content="Sign in to AWS safely: people with Identity Center and MFA, servers with roles, pods in EKS, and an emergency account that is tested." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/authentication/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-authentication-sso-mfa-credentials" class="md-skip">
+        <a href="#aws-authentication" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS Authentication — SSO, MFA &amp; Credentials
+              AWS Authentication
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -8471,7 +8471,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Access Control — Least-Privilege IAM Design</span>
+      <span class="kb-topnav__title">AWS Access Control</span>
     </a>
     
 
@@ -8514,189 +8514,79 @@
   
 
 
-<h1 id="aws-authentication-sso-mfa-credentials">AWS Authentication — SSO, MFA &amp; Credentials<a class="headerlink" href="#aws-authentication-sso-mfa-credentials" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List permission sets</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>sso-admin<span class="w"> </span>list-permission-sets<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--instance-arn<span class="w"> </span>arn:aws:sso:::instance/ssoins-&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'PermissionSets'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Provision credentials via SSO login (CLI)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>aws<span class="w"> </span>sso<span class="w"> </span>login<span class="w"> </span>--profile<span class="w"> </span>prod
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Or configure SSO profile in ~/.aws/config:</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Attach policy that denies all actions unless MFA is present</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Apply this to IAM groups used for human console access:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>iam<span class="w"> </span>put-group-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--group-name<span class="w"> </span>Operators<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--policy-name<span class="w"> </span>RequireMFA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--policy-document<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    "Version": "2012-10-17",</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">    "Statement": [</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">      {</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">        "Sid": "DenyAllExceptMFAManagement",</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">        "Effect": "Deny",</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">        "NotAction": [</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s1">          "iam:CreateVirtualMFADevice",</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s1">          "iam:EnableMFADevice",</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s1">          "iam:GetUser",</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s1">          "iam:ListMFADevices",</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s1">          "iam:ListVirtualMFADevices",</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="s1">          "iam:ResyncMFADevice",</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="s1">          "sts:GetSessionToken"</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="s1">        ],</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="s1">        "Resource": "*",</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="s1">        "Condition": {</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="s1">          "BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="s1">        }</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="s1">      }</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="s1">    ]</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="c1"># Check which users have MFA enabled</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>aws<span class="w"> </span>iam<span class="w"> </span>generate-credential-report<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-credential-report<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="w">  </span>awk<span class="w"> </span>-F<span class="s1">','</span><span class="w"> </span><span class="s1">'NR==1 || $8!="true"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>column<span class="w"> </span>-t<span class="w"> </span>-s<span class="s1">','</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="c1"># Shows users without MFA enabled</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create OIDC provider for GitHub</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-open-id-connect-provider<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--url<span class="w"> </span>https://token.actions.githubusercontent.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--client-id-list<span class="w"> </span>sts.amazonaws.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--thumbprint-list<span class="w"> </span>6938fd4d98bab03faadb97b34396831e3780aea1
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Create trust policy for the role</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>github-trust.json<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s">{</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s">  "Version": "2012-10-17",</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s">  "Statement": [</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s">    {</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s">      "Effect": "Allow",</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s">      "Principal": {</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s">        "Federated": "arn:aws:iam::&lt;account&gt;:oidc-provider/token.actions.githubusercontent.com"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s">      },</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s">      "Action": "sts:AssumeRoleWithWebIdentity",</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s">      "Condition": {</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="s">        "StringEquals": {</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="s">          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="s">        },</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="s">        "StringLike": {</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="s">          "token.actions.githubusercontent.com:sub": "repo:myorg/myrepo:*"</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="s">        }</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="s">      }</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="s">    }</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="s">  ]</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="s">}</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="s">EOF</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-role<span class="w"> </span>--role-name<span class="w"> </span>GitHubActionsDeployRole<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="w">  </span>--assume-role-policy-document<span class="w"> </span>file://github-trust.json
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># GitHub Actions workflow — assume role</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Configure AWS credentials</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws-actions/configure-aws-credentials@v4</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">role-to-assume</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arn:aws:iam::&lt;account&gt;:role/GitHubActionsDeployRole</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">aws-region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">eu-west-1</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable OIDC provider for EKS cluster</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>eksctl<span class="w"> </span>utils<span class="w"> </span>associate-iam-oidc-provider<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--cluster<span class="w"> </span>my-cluster<span class="w"> </span>--approve
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Get OIDC issuer URL</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">OIDC_URL</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span>my-cluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'cluster.identity.oidc.issuer'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Create trust policy for a K8s service account</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nv">OIDC_ID</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="nv">$OIDC_URL</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">'/'</span><span class="w"> </span>-f5<span class="k">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>irsa-trust.json<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s">{</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s">  "Version": "2012-10-17",</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s">  "Statement": [</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s">    {</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s">      "Effect": "Allow",</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="s">      "Principal": {</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="s">        "Federated": "arn:aws:iam::&lt;account&gt;:oidc-provider/oidc.eks.eu-west-1.amazonaws.com/id/$OIDC_ID"</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="s">      },</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="s">      "Action": "sts:AssumeRoleWithWebIdentity",</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="s">      "Condition": {</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="s">        "StringEquals": {</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="s">          "oidc.eks.eu-west-1.amazonaws.com/id/$OIDC_ID:sub": "system:serviceaccount:my-namespace:my-service-account"</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="s">        }</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="s">      }</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="s">    }</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="s">  ]</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="s">}</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="s">EOF</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-role<span class="w"> </span>--role-name<span class="w"> </span>eks-my-app-role<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="w">  </span>--assume-role-policy-document<span class="w"> </span>file://irsa-trust.json
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Annotate Kubernetes service account to link the role</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ServiceAccount</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-service-account</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-namespace</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">annotations</span><span class="p">:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">eks.amazonaws.com/role-arn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arn:aws:iam::&lt;account&gt;:role/eks-my-app-role</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enforce IMDSv2 on existing instance</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-metadata-options<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--instance-id<span class="w"> </span>i-0abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--http-tokens<span class="w"> </span>required<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--http-endpoint<span class="w"> </span>enabled
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Enforce IMDSv2 at launch (default for all new instances in account)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-metadata-defaults<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>--http-tokens<span class="w"> </span>required<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--region<span class="w"> </span>eu-west-1
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Verify</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--instance-ids<span class="w"> </span>i-0abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Reservations[0].Instances[0].MetadataOptions.HttpTokens'</span>
-</code></pre></div></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that created or deleted access keys removed</p>
-<p>The old block created a key and <strong>showed its secret</strong>. It <strong>deleted the old key first</strong>, then tried to turn off the deleted key. If anyone used it, check that the app works, what uses each key, and whether a secret was shown or saved. <strong>If a key may have been exposed, contact the security team straight away and let them lead.</strong> Don't copy or share the secret.</p>
-<p><strong>AWS's steps for replacing a key without interrupting apps:</strong></p>
-<ol>
-<li>Create a second key while the first one still works. <strong>The secret is only available when you create the key</strong>, so store it securely. Don't print it or save it in command history or logs.</li>
-<li>Update <strong>every</strong> app and tool.</li>
-<li>Check when the old key was last used. AWS suggests waiting several days as one approach.</li>
-<li><strong>Turn the old key off. Don't delete it yet, even if it looks unused.</strong></li>
-<li>Make sure everything works with <strong>only</strong> the new key. If something breaks, AWS says you can turn the old key back on, then update that app. <strong>If the old key may have been exposed, ask the security team first.</strong></li>
-<li>Wait until you're sure everything has been updated, then delete the old key.</li>
-</ol>
-<p><strong>Source:</strong> AWS IAM User Guide, <em>Update access keys</em>. The advice on exposed keys, secure storage and checking for damage is general safety guidance.</p>
+<h1 id="aws-authentication">AWS Authentication<a class="headerlink" href="#aws-authentication" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+People sign in with Identity Center and MFA. Servers and programs use roles. After that, nobody needs a permanent access key.
+
+*Applies to: AWS IAM · IAM Identity Center · Amazon EKS · AWS CLI v2*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show a user's access keys (this doesn't show the secrets)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-access-keys<span class="w"> </span>--user-name<span class="w"> </span>&lt;user&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Show when a key was last used</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-access-key-last-used<span class="w"> </span>--access-key-id<span class="w"> </span>&lt;access-key-id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that created an emergency administrator removed</p>
-<p>The old block gave a new user full administrator access <strong>before MFA was set up</strong>. If anyone used it, ask the security team to check the user, its access, MFA and sign-in logs. Use AWS's guide, <em>Create an IAM user for emergency access</em>. It gives access through a <strong>group</strong>. Get approval, protect the password, and set up MFA before you rely on the account. Set up and test alerts, and test sign-in regularly. <strong>Don't change your only working administrator account.</strong> AWS's guide covers the group, but that page doesn't mention MFA. The MFA, approval, alert and testing advice is general safety guidance.</p>
-</div>
-<p><img alt="AWS Authentication — SSO, MFA &amp; Credentials diagram: User / Service, AWS, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-e53df682-b1d0-366f-ba4b-aa4f07717786.svg" /></p>
+
+<p><img alt="AWS Authentication diagram: People, Identity Center with MFA, EC2, Lambda, Pod in EKS, GitHub Actions, Role keys for a short time, AWS services, Pod Identity" src="kroki-generated-450edc69-e127-3b48-a6b9-2487fa8cf589.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Test each change with a second administrator who's still signed in.</li>
+<li>Never change the only working administrator account.</li>
 </ul>
-<hr />
-<hr />
+<h2 id="people">People<a class="headerlink" href="#people" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Connect Identity Center to your directory, and require MFA. Passkeys and security keys are the best kind, because they can't be used on a fake page.</li>
+<li>Give rights to <strong>groups</strong>, not to persons.</li>
+<li>Choose a short session for administrators, for example 1 to 4 hours.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>configure<span class="w"> </span>sso
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>sso<span class="w"> </span>login<span class="w"> </span>--profile<span class="w"> </span>prod
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity<span class="w"> </span>--profile<span class="w"> </span>prod
+</code></pre></div>
+<p>Who still has an IAM user, and is MFA missing?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>generate-credential-report
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-credential-report<span class="w"> </span>--query<span class="w"> </span>Content<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d,<span class="w"> </span>-f1,4,5,8,9,14
+</code></pre></div>
+<p>The columns are user, password on, last use of the password, MFA on, key 1 active, and key 2 active. If you get <code>ReportInProgress</code>, wait some seconds.</p>
+<h2 id="root-user">Root user<a class="headerlink" href="#root-user" title="Permanent link">&para;</a></h2>
+<p>Each account has one. Use it only for the few tasks that need it. In an organization, you can remove its password and keys in the member accounts with <em>centralized root access</em>. See <a href="../../identity/iam/#a-new-account">IAM</a>.</p>
+<h2 id="servers-on-ec2">Servers on EC2<a class="headerlink" href="#servers-on-ec2" title="Permanent link">&para;</a></h2>
+<p>A server gets a role through its instance profile. Allow only <strong>IMDSv2</strong>, so an attacker can't steal the keys through a mistake in a web application:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Who still allows the old version?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>metadata-options.http-tokens,Values<span class="o">=</span>optional<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Is it really used? 0 means no</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span>--namespace<span class="w"> </span>AWS/EC2<span class="w"> </span>--metric-name<span class="w"> </span>MetadataNoToken<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>InstanceId,Value<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span>--start-time<span class="w"> </span>&lt;two-weeks-ago&gt;<span class="w"> </span>--end-time<span class="w"> </span>&lt;now&gt;<span class="w"> </span>--period<span class="w"> </span><span class="m">86400</span><span class="w"> </span>--statistics<span class="w"> </span>Sum
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Change one server, and set the default for new ones in this Region</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-metadata-options<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--http-tokens<span class="w"> </span>required
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-metadata-defaults<span class="w"> </span>--http-tokens<span class="w"> </span>required<span class="w"> </span>--http-put-response-hop-limit<span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<p>If containers on the server need the keys, the hop limit has to be 2.</p>
+<h2 id="pods-in-eks">Pods in EKS<a class="headerlink" href="#pods-in-eks" title="Permanent link">&para;</a></h2>
+<p>For new clusters, use <strong>EKS Pod Identity</strong>. It's simpler than the older way with OIDC (IRSA):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--addon-name<span class="w"> </span>eks-pod-identity-agent
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>eks<span class="w"> </span>create-pod-identity-association<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--namespace<span class="w"> </span>shop<span class="w"> </span>--service-account<span class="w"> </span>shop-api<span class="w"> </span>--role-arn<span class="w"> </span>&lt;role-arn&gt;
+</code></pre></div>
+<p>The trust policy of the role allows <code>pods.eks.amazonaws.com</code> the actions <code>sts:AssumeRole</code> and <code>sts:TagSession</code>. Restart the pods after that.</p>
+<h2 id="github-actions-and-other-programs">GitHub Actions and other programs<a class="headerlink" href="#github-actions-and-other-programs" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../identity/iam-roles/#role-for-github-actions">IAM roles</a>. If there's really no way without a key, read <a href="../../identity/access-keys/">Access keys</a> first.</p>
+<h2 id="emergency-access">Emergency access<a class="headerlink" href="#emergency-access" title="Permanent link">&para;</a></h2>
+<p>If your directory or Identity Center fails, you need another way:</p>
+<ul>
+<li>Two IAM users for emergencies in one account, each with a hardware key as MFA</li>
+<li>The rights come through a group, and roles in the other accounts trust this account</li>
+<li>Passwords and keys are in two safes</li>
+<li>Each sign-in sends an alarm</li>
+<li>Test it every three months, and write down the result</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">Best practices for IAM</a></li>
+<li><a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/emergency-access.html">Emergency access</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html">IMDSv2</a></li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html">EKS Pod Identity</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Aws — Access Control</a></li>
-<li><a href="../hardening/">Aws — Hardening</a></li>
-<li><a href="../encryption/">Aws — Encryption</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../../identity/iam/">IAM</a></li>
 </ul>
 
 
@@ -8720,7 +8610,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8757,7 +8647,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Access Control — Least-Privilege IAM Design</span>
+      <span class="kb-topnav__title">AWS Access Control</span>
     </a>
     
 
@@ -8777,7 +8667,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: AWS Access Control — Least-Privilege IAM Design">
+    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: AWS Access Control">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8815,7 +8705,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Access Control — Least-Privilege IAM Design">
+          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Access Control">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8825,7 +8715,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS Access Control — Least-Privilege IAM Design
+                AWS Access Control
               </div>
             </div>
           </a>

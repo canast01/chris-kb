@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Encrypt data in AWS: defaults for EBS and S3, find what is not encrypted, encrypt an existing volume or database, and require TLS.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS Encryption — At Rest & In Transit - Chris KB</title>
+        <title>AWS Encryption - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Encryption — At Rest &amp; In Transit", "url": "https://chrisanastasiadis.com/cloud/aws/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Encryption", "url": "https://chrisanastasiadis.com/cloud/aws/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt data in AWS: defaults for EBS and S3, find what is not encrypted, encrypt an existing volume or database, and require TLS.", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS Encryption — At Rest &amp; In Transit - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="AWS Encryption - Chris KB" />
+<meta property="og:description" content="Encrypt data in AWS: defaults for EBS and S3, find what is not encrypted, encrypt an existing volume or database, and require TLS." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS Encryption — At Rest &amp; In Transit - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="AWS Encryption - Chris KB" />
+<meta property="twitter:description" content="Encrypt data in AWS: defaults for EBS and S3, find what is not encrypted, encrypt an existing volume or database, and require TLS." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/encryption/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-encryption-at-rest-in-transit" class="md-skip">
+        <a href="#aws-encryption" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS Encryption — At Rest &amp; In Transit
+              AWS Encryption
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -8514,185 +8514,121 @@
   
 
 
-<h1 id="aws-encryption-at-rest-in-transit">AWS Encryption — At Rest &amp; In Transit<a class="headerlink" href="#aws-encryption-at-rest-in-transit" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a CMK with key rotation enabled</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>kms<span class="w"> </span>create-key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"prod-s3-cmk"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--key-usage<span class="w"> </span>ENCRYPT_DECRYPT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--origin<span class="w"> </span>AWS_KMS
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">KEY_ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>kms<span class="w"> </span>list-keys<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Keys[0].KeyId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Enable annual automatic rotation</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>aws<span class="w"> </span>kms<span class="w"> </span>enable-key-rotation<span class="w"> </span>--key-id<span class="w"> </span><span class="nv">$KEY_ID</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Create an alias</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>aws<span class="w"> </span>kms<span class="w"> </span>create-alias<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--alias-name<span class="w"> </span>alias/prod-s3-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--target-key-id<span class="w"> </span><span class="nv">$KEY_ID</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Verify rotation is enabled</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>aws<span class="w"> </span>kms<span class="w"> </span>get-key-rotation-status<span class="w"> </span>--key-id<span class="w"> </span><span class="nv">$KEY_ID</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Encryption must be enabled at creation (cannot enable on existing instance)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>rds<span class="w"> </span>create-db-instance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--db-instance-identifier<span class="w"> </span>prod-mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--db-instance-class<span class="w"> </span>db.r6g.large<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--engine<span class="w"> </span>mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--engine-version<span class="w"> </span><span class="m">8</span>.0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--master-username<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--master-user-password<span class="w"> </span><span class="s1">'&lt;password&gt;'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--storage-type<span class="w"> </span>gp3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--allocated-storage<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--storage-encrypted<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--kms-key-id<span class="w"> </span>arn:aws:kms:eu-west-1:&lt;account&gt;:alias/prod-rds-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--multi-az
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Encrypt existing unencrypted RDS (snapshot → copy encrypted → restore)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>aws<span class="w"> </span>rds<span class="w"> </span>create-db-snapshot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--db-instance-identifier<span class="w"> </span>prod-mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--db-snapshot-identifier<span class="w"> </span>prod-mysql-for-encryption
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>aws<span class="w"> </span>rds<span class="w"> </span>copy-db-snapshot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--source-db-snapshot-identifier<span class="w"> </span>prod-mysql-for-encryption<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--target-db-snapshot-identifier<span class="w"> </span>prod-mysql-encrypted<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--kms-key-id<span class="w"> </span>arn:aws:kms:eu-west-1:&lt;account&gt;:alias/prod-rds-cmk
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># Then restore from encrypted snapshot</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># For MySQL/MariaDB — create parameter group with require_secure_transport=1</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>rds<span class="w"> </span>create-db-parameter-group<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--db-parameter-group-name<span class="w"> </span>prod-mysql-tls<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--db-parameter-group-family<span class="w"> </span>mysql8.0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Require TLS"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>aws<span class="w"> </span>rds<span class="w"> </span>modify-db-parameter-group<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--db-parameter-group-name<span class="w"> </span>prod-mysql-tls<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">ParameterName</span><span class="o">=</span>require_secure_transport,ParameterValue<span class="o">=</span><span class="m">1</span>,ApplyMethod<span class="o">=</span>immediate
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>aws<span class="w"> </span>rds<span class="w"> </span>modify-db-instance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--db-instance-identifier<span class="w"> </span>prod-mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--db-parameter-group-name<span class="w"> </span>prod-mysql-tls<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--apply-immediately
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (DBParameterGroupAlreadyExists) when calling the CreateDBParameterGroup operation: DB parameter group prod-mysql-tls already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<h1 id="aws-encryption">AWS Encryption<a class="headerlink" href="#aws-encryption" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Turn on encryption by default, so nobody has to think about it. Existing volumes and databases can't be encrypted in place. They have to be copied.
+
+*Applies to: Amazon EBS, S3, RDS, EFS · AWS KMS · AWS CLI v2*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enable envelope encryption of Kubernetes secrets with CMK</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>eks<span class="w"> </span>associate-encryption-config<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--cluster-name<span class="w"> </span>my-cluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--encryption-config<span class="w"> </span><span class="s1">'[{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">    "resources": ["secrets"],</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">    "provider": {</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">      "keyArn": "arn:aws:kms:eu-west-1:&lt;account&gt;:alias/prod-eks-cmk"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    }</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">  }]'</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span>my-cluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'cluster.encryptionConfig'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create secret with CMK</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>create-secret<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span>prod/myapp/db-password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--secret-string<span class="w"> </span><span class="s1">'{"username":"app","password":"&lt;pass&gt;"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--kms-key-id<span class="w"> </span>arn:aws:kms:eu-west-1:&lt;account&gt;:alias/prod-secrets-cmk
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Retrieve secret value</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>get-secret-value<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--secret-id<span class="w"> </span>prod/myapp/db-password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--query<span class="w"> </span>SecretString<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Rotate secret (enable rotation)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>rotate-secret<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--secret-id<span class="w"> </span>prod/myapp/db-password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--rotation-lambda-arn<span class="w"> </span>arn:aws:lambda:eu-west-1:&lt;account&gt;:function:RotateRDSPassword<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--rotation-rules<span class="w"> </span><span class="nv">AutomaticallyAfterDays</span><span class="o">=</span><span class="m">30</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Request a public ACM certificate (DNS validation)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>acm<span class="w"> </span>request-certificate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--domain-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--subject-alternative-names<span class="w"> </span><span class="s2">"*.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--validation-method<span class="w"> </span>DNS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--region<span class="w"> </span>eu-west-1
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Get DNS validation records</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>aws<span class="w"> </span>acm<span class="w"> </span>describe-certificate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--certificate-arn<span class="w"> </span>arn:aws:acm:eu-west-1:&lt;account&gt;:certificate/&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Certificate.DomainValidationOptions[*].[DomainName,ResourceRecord.Name,ResourceRecord.Value]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Import existing certificate (from external CA)</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>aws<span class="w"> </span>acm<span class="w"> </span>import-certificate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span>--certificate<span class="w"> </span>fileb://cert.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span>--private-key<span class="w"> </span>fileb://key.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span>--certificate-chain<span class="w"> </span>fileb://chain.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span>--region<span class="w"> </span>eu-west-1
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (CertificateAlreadyExists) when calling the ImportCertificate operation: Certificate with the same domain name already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># S3 buckets without default encryption</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>s3api<span class="w"> </span>list-buckets<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Buckets[*].Name'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>tr<span class="w"> </span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>bucket<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nv">ENC</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>s3api<span class="w"> </span>get-bucket-encryption<span class="w"> </span>--bucket<span class="w"> </span><span class="s2">"</span><span class="nv">$bucket</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span>--query<span class="w"> </span><span class="s1">'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span>--output<span class="w"> </span>text<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NONE"</span><span class="k">)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$bucket</span><span class="s2">: </span><span class="nv">$ENC</span><span class="s2">"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="k">done</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># EBS volumes not encrypted</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>--filters<span class="w"> </span><span class="s2">"Name=encrypted,Values=false"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Volumes[*].[VolumeId,Size,State,Tags[?Key==`Name`].Value|[0]]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># RDS instances not encrypted</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-db-instances<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'DBInstances[?StorageEncrypted==`false`].[DBInstanceIdentifier,Engine,StorageEncrypted]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<p><img alt="AWS Encryption — At Rest &amp; In Transit diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-eedc25f5-05ff-3d8e-b799-8377e8838459.svg" /></p>
+
+<p><img alt="AWS Encryption diagram: Old volume or database not encrypted, Snapshot, Copy of the snapshot with a KMS key, New volume or database encrypted" src="kroki-generated-0325a2bf-be0d-30ab-a757-d7636a01d0b4.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Decide on the <a href="../kms/#which-kind-of-key">kind of key</a>. For backups in another account, you need your own key.</li>
+<li>Plan an interruption for existing databases.</li>
 </ul>
-<hr />
-<hr />
+<h2 id="default-settings">Default settings<a class="headerlink" href="#default-settings" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Default</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3</td>
+<td>New files are always encrypted (SSE-S3)</td>
+<td>Use your own key only if you need it, with <em>Bucket Keys</em></td>
+</tr>
+<tr>
+<td>EBS</td>
+<td><strong>Off</strong> in most accounts</td>
+<td>Turn it on in each Region</td>
+</tr>
+<tr>
+<td>RDS, EFS</td>
+<td>Selected when you create it</td>
+<td>Set it in the Terraform module</td>
+</tr>
+<tr>
+<td>DynamoDB, SQS</td>
+<td>Always encrypted</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>get-ebs-encryption-by-default
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>enable-ebs-encryption-by-default
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-ebs-default-kms-key-id<span class="w"> </span>--kms-key-id<span class="w"> </span>alias/&lt;your-key&gt;
+</code></pre></div>
+<p>With your own key, the Auto Scaling role needs rights for it. Otherwise new servers stop right after the start.</p>
+<h2 id="what-isnt-encrypted">What isn't encrypted?<a class="headerlink" href="#what-isnt-encrypted" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>encrypted,Values<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Volumes[].[VolumeId,Size,State]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-db-instances<span class="w"> </span>--query<span class="w"> </span><span class="s1">'DBInstances[?!StorageEncrypted].[DBInstanceIdentifier,Engine]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>efs<span class="w"> </span>describe-file-systems<span class="w"> </span>--query<span class="w"> </span><span class="s1">'FileSystems[?!Encrypted].[FileSystemId,Name]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="encrypt-an-existing-volume">Encrypt an existing volume<a class="headerlink" href="#encrypt-an-existing-volume" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stop the server, and create a snapshot.</li>
+<li>Create a new volume from it, with <code>--encrypted --kms-key-id &lt;key&gt;</code>, in the same zone.</li>
+<li>Detach the old volume, and attach the new one under the <strong>same device name</strong>.</li>
+<li>Start and test. Keep the old volume for some weeks.</li>
+</ol>
+<h2 id="encrypt-an-existing-database">Encrypt an existing database<a class="headerlink" href="#encrypt-an-existing-database" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>rds<span class="w"> </span>create-db-snapshot<span class="w"> </span>--db-instance-identifier<span class="w"> </span>shop<span class="w"> </span>--db-snapshot-identifier<span class="w"> </span>shop-plain
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>rds<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>db-snapshot-available<span class="w"> </span>--db-snapshot-identifier<span class="w"> </span>shop-plain
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>rds<span class="w"> </span>copy-db-snapshot<span class="w"> </span>--source-db-snapshot-identifier<span class="w"> </span>shop-plain<span class="w"> </span>--target-db-snapshot-identifier<span class="w"> </span>shop-encrypted<span class="w"> </span>--kms-key-id<span class="w"> </span>&lt;key&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>aws<span class="w"> </span>rds<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>db-snapshot-available<span class="w"> </span>--db-snapshot-identifier<span class="w"> </span>shop-encrypted
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>rds<span class="w"> </span>restore-db-instance-from-db-snapshot<span class="w"> </span>--db-instance-identifier<span class="w"> </span>shop-new<span class="w"> </span>--db-snapshot-identifier<span class="w"> </span>shop-encrypted<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--db-subnet-group-name<span class="w"> </span>&lt;subnet-group&gt;<span class="w"> </span>--vpc-security-group-ids<span class="w"> </span>&lt;group-id&gt;<span class="w"> </span>--db-parameter-group-name<span class="w"> </span>&lt;parameter-group&gt;
+</code></pre></div>
+<p>Stop the application <strong>before</strong> the snapshot. Everything that's written later isn't in the new database. If that takes too long, use AWS DMS to copy the changes too. Without the last options, the new database gets default settings.</p>
+<h2 id="require-tls">Require TLS<a class="headerlink" href="#require-tls" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3</td>
+<td>Bucket policy with <code>Deny</code> if <code>aws:SecureTransport</code> is <code>false</code></td>
+</tr>
+<tr>
+<td>RDS for MySQL</td>
+<td>Parameter <code>require_secure_transport</code> = 1</td>
+</tr>
+<tr>
+<td>RDS for PostgreSQL</td>
+<td>Parameter <code>rds.force_ssl</code> = 1. The default from version 15 on</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>A current TLS policy, and port 80 only redirects</td>
+</tr>
+<tr>
+<td>EFS</td>
+<td>Mount with <code>-o tls</code></td>
+</tr>
+</tbody>
+</table>
+<p>First find out which clients still connect without TLS. The programs also need the <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html">RDS certificates</a>.</p>
+<h2 id="secrets-in-eks">Secrets in EKS<a class="headerlink" href="#secrets-in-eks" title="Permanent link">&para;</a></h2>
+<p>Clusters with Kubernetes 1.28 or later encrypt all data of the API by default. A key of your own can be added, but not removed again.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html">EBS encryption</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html">RDS encryption</a></li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/envelope-encryption.html">EKS encryption</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Aws — Hardening</a></li>
-<li><a href="../authentication/">Aws — Authentication</a></li>
-<li><a href="../access-control/">Aws — Access Control</a></li>
+<li><a href="../kms/">KMS</a></li>
+<li><a href="../certificate-manager/">Certificate Manager</a></li>
 </ul>
 
 
@@ -8716,7 +8652,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     

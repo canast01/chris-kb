@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow...">
+        <meta name="description" content="Diagnose AWS problems step by step with the CLI: changes and errors in CloudTrail, network path, rights, EC2, RDS, Lambda and EKS.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS — Diagnostics - Chris KB</title>
+        <title>AWS: Diagnostics - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS — Diagnostics", "url": "https://chrisanastasiadis.com/cloud/aws/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow...", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Diagnostics", "url": "https://chrisanastasiadis.com/cloud/aws/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnose AWS problems step by step with the CLI: changes and errors in CloudTrail, network path, rights, EC2, RDS, Lambda and EKS.", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS — Diagnostics - Chris KB" />
-<meta property="og:description" content="AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow..." />
+<meta property="og:title" content="AWS: Diagnostics - Chris KB" />
+<meta property="og:description" content="Diagnose AWS problems step by step with the CLI: changes and errors in CloudTrail, network path, rights, EC2, RDS, Lambda and EKS." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow..." />
+<meta property="twitter:title" content="AWS: Diagnostics - Chris KB" />
+<meta property="twitter:description" content="Diagnose AWS problems step by step with the CLI: changes and errors in CloudTrail, network path, rights, EC2, RDS, Lambda and EKS." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS — Diagnostics
+              AWS: Diagnostics
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -2290,7 +2290,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Known Issues and Error Codes
+    AWS: Error Messages
   
 
     
@@ -8079,7 +8079,7 @@
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Troubleshooting — Common Issues</span>
+      <span class="kb-topnav__title">AWS: Common Problems</span>
     </a>
     
 
@@ -8090,7 +8090,7 @@
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS — Escalation</span>
+      <span class="kb-topnav__title">AWS: Open a Support Case</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8122,325 +8122,138 @@
   
 
 
-<h1 id="aws-diagnostics">AWS — Diagnostics<a class="headerlink" href="#aws-diagnostics" title="Permanent link">&para;</a></h1>
+<h1 id="aws-diagnostics">AWS: Diagnostics<a class="headerlink" href="#aws-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS diagnostic commands: confirm account and role identity with aws sts, query CloudTrail for recent API changes, use VPC Reachability Analyzer and Flow Logs to trace connectivity, simulate IAM policy decisions, check RDS and Lambda CloudWatch metrics, inspect EKS node and pod state, and detect CloudFormation stack drift.
+Work through the steps from the top. All commands on this page only read, except the two that are marked.
 
-*Applies to: AWS CLI v2 · all regions*
+*Applies to: AWS CLI v2 · Amazon EKS*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="AWS — Diagnostics diagram: Step 1 — Confirm identity and recent changes, Step 2 — Diagnose VPC connectivity with Flow Logs and Reacha" src="kroki-generated-6a940675-a8eb-3b45-9d6e-4d0040ee10ca.svg" /></p>
+<p><img alt="AWS: Diagnostics diagram: 1. Where am I?, 2. What was changed?, 3. Network, 4. Rights, 5. The service itself, Cause" src="kroki-generated-7b2b30c6-21b0-3c65-8365-45c00573d1fb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> AWS CLI configured with the correct profile and region; confirm with <code>aws sts get-caller-identity</code>; IAM permissions to read CloudTrail, CloudWatch Logs, and VPC Reachability</li>
-<li><strong>Gather first:</strong> the specific error message (from the console, API response, or application log), the affected resource ARN or name, the AWS account and region, and the time the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one resource, one service, one VPC, or multiple accounts (AWS Organizations)</li>
-</ul>
-<hr />
-<h2 id="step-1-confirm-identity-and-recent-changes">Step 1 — Confirm identity and recent changes<a class="headerlink" href="#step-1-confirm-identity-and-recent-changes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm you are in the correct account and role</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Returns: UserId, Account, Arn — verify against expected account number and role</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check active CLI profile</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>configure<span class="w"> </span>list
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Search CloudTrail for recent management events (last 1 hour)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--max-items<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>EventName,AttributeValue<span class="o">=</span>DeleteSecurityGroup<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[*].[EventTime,Username,EventName,Resources[0].ResourceName]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Find events by resource ARN (e.g., who modified a specific S3 bucket)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--max-items<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>ResourceName,AttributeValue<span class="o">=</span>my-bucket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[*].[EventTime,Username,EventName,ErrorCode]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Look for: ErrorCode = AccessDenied or DeleteBucket events</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Last 1 hour of all error events in this region</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--max-items<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">                </span>date<span class="w"> </span>-u<span class="w"> </span>-v-1H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[?ErrorCode!=null].[EventTime,Username,EventName,ErrorCode]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>You need the exact message, the name of the resource, the account, the Region, and the time when it began.</p>
+<p>Set the time once. All commands below use it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">START</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'2 hours ago'</span><span class="w"> </span>+%FT%TZ<span class="k">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># macOS</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">START</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-2H<span class="w"> </span>+%FT%TZ<span class="k">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">NOW</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="k">)</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>date: invalid date 'now'</code></td>
-<td>Replace <code>date -d "1 hour ago"</code> with <code>date -v-1H</code> on macOS, or use <code>date --date="1 hour ago"</code> on Linux systems.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-2-diagnose-vpc-connectivity-with-flow-logs-and-reachability-analyzer">Step 2 — Diagnose VPC connectivity with Flow Logs and Reachability Analyzer<a class="headerlink" href="#step-2-diagnose-vpc-connectivity-with-flow-logs-and-reachability-analyzer" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Find REJECT entries in VPC Flow Logs (identifies blocked traffic)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>logs<span class="w"> </span>filter-log-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--log-group-name<span class="w"> </span>/aws/vpc/flowlogs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--filter-pattern<span class="w"> </span><span class="s1">'[version, account, eni, source, dest, srcport, destport, protocol, packets, bytes, start, end, action="REJECT", log_status]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(($(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3600</span><span class="k">))</span><span class="m">000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'events[*].message'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Each line: source-ip destination-ip dest-port REJECT</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Find the port being rejected; match to SG inbound rule</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># VPC Reachability Analyzer — trace path from EC2 to another resource</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-network-insights-path<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--source<span class="w"> </span>i-0abc123def456<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--destination<span class="w"> </span>sg-0def456abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--protocol<span class="w"> </span>TCP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--destination-port<span class="w"> </span><span class="m">443</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInsightsPath.NetworkInsightsPathId'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Returns: path ID</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nv">PATH_ID</span><span class="o">=</span>nip-0abc123
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>aws<span class="w"> </span>ec2<span class="w"> </span>start-network-insights-analysis<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--network-insights-path-id<span class="w"> </span><span class="nv">$PATH_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInsightsAnalysis.NetworkInsightsAnalysisId'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="nv">ANALYSIS_ID</span><span class="o">=</span>nia-0def456
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="c1"># Poll until status = succeeded (usually &lt; 60 seconds)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-insights-analyses<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--network-insights-analysis-ids<span class="w"> </span><span class="nv">$ANALYSIS_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInsightsAnalyses[0].[NetworkPathFound,Explanations]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="c1"># NetworkPathFound: true = path exists; false = path blocked; Explanations shows why</span>
+<h2 id="step-1-right-account-right-region">Step 1: Right account, right Region<a class="headerlink" href="#step-1-right-account-right-region" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>configure<span class="w"> </span>list
 </code></pre></div>
-<hr />
-<h2 id="step-3-diagnose-iam-access-denied-errors">Step 3 — Diagnose IAM access denied errors<a class="headerlink" href="#step-3-diagnose-iam-access-denied-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Simulate whether a role can perform a specific action</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--policy-source-arn<span class="w"> </span><span class="s2">"arn:aws:iam::&lt;account-id&gt;:role/MyRole"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--action-names<span class="w"> </span><span class="s2">"s3:PutObject"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--resource-arns<span class="w"> </span><span class="s2">"arn:aws:s3:::my-bucket/key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[*].[EvalActionName,EvalDecision,MatchedStatements[*].SourcePolicyId]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># EvalDecision: allowed = permitted; implicitDeny = no allow found; explicitDeny = Deny statement</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Add context entries for condition-based policies (e.g., region, MFA)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--policy-source-arn<span class="w"> </span><span class="s2">"arn:aws:iam::&lt;account&gt;:role/MyRole"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--action-names<span class="w"> </span><span class="s2">"s3:PutObject"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--resource-arns<span class="w"> </span><span class="s2">"arn:aws:s3:::my-bucket/key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--context-entries<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="s1">'ContextKeyName=aws:RequestedRegion,ContextKeyValues=eu-west-1,ContextKeyType=string'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="s1">'ContextKeyName=aws:MultiFactorAuthPresent,ContextKeyValues=true,ContextKeyType=bool'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[*].[EvalDecision,MatchedStatements[*].SourcePolicyId]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># List all policies attached to a role</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-attached-role-policies<span class="w"> </span>--role-name<span class="w"> </span>MyRole<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>aws<span class="w"> </span>iam<span class="w"> </span>list-role-policies<span class="w"> </span>--role-name<span class="w"> </span>MyRole<span class="w">   </span><span class="c1"># Inline policies</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># View trust policy (which services/accounts can assume this role)</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-role<span class="w"> </span>--role-name<span class="w"> </span>MyRole<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Role.AssumeRolePolicyDocument'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<h2 id="step-2-changes-and-errors">Step 2: Changes and errors<a class="headerlink" href="#step-2-changes-and-errors" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Everything that changed something</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span>--start-time<span class="w"> </span><span class="nv">$START</span><span class="w"> </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>ReadOnly,AttributeValue<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[].[EventTime,Username,EventName,Resources[0].ResourceName]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Only calls with an error</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span>--start-time<span class="w"> </span><span class="nv">$START</span><span class="w"> </span>--max-items<span class="w"> </span><span class="m">500</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Events[].CloudTrailEvent'</span><span class="w"> </span>--output<span class="w"> </span>json<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[] | fromjson | select(.errorCode) | [.eventTime,.eventName,.errorCode,.userIdentity.arn] | @tsv'</span>
 </code></pre></div>
-<hr />
-<h2 id="step-4-diagnose-ec2-instance-health">Step 4 — Diagnose EC2 instance health<a class="headerlink" href="#step-4-diagnose-ec2-instance-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check instance status checks (system = AWS infrastructure; instance = OS)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--instance-ids<span class="w"> </span>i-0abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceStatuses[0].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Expected: running, ok, ok</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Problem: impaired = hardware or OS issue; initializing = just started</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Get serial console output (useful if SSH is unavailable)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>aws<span class="w"> </span>ec2<span class="w"> </span>get-console-output<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--instance-id<span class="w"> </span>i-0abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Connect without SSH via SSM Session Manager (requires SSM agent installed)</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>i-0abc123
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Opens interactive shell session in the browser or via CLI</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Check instance metadata from inside the instance</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://169.254.169.254/latest/meta-data/instance-id
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://169.254.169.254/latest/meta-data/local-ipv4
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="c1"># Describe the effective SG rules for an instance</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-groups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span>--group-ids<span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--instance-ids<span class="w"> </span>i-0abc123<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'Reservations[0].Instances[0].SecurityGroups[*].GroupId'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="w">    </span>--output<span class="w"> </span>text<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SecurityGroups[*].[GroupName,IpPermissions]'</span><span class="w"> </span>--output<span class="w"> </span>json
+<p>The error is inside the text of the event, so a filter on <code>ErrorCode</code> in <code>--query</code> always shows nothing. CloudTrail can be about 5 minutes late.</p>
+<h2 id="step-3-network">Step 3: Network<a class="headerlink" href="#step-3-network" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../../cli-reference/vpc/#test-the-whole-path">Test the whole path</a> with Reachability Analyzer. It names the part that blocks.</li>
+<li>Look for <code>REJECT</code> in the flow logs:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>logs<span class="w"> </span>filter-log-events<span class="w"> </span>--log-group-name<span class="w"> </span>&lt;flow-log-group&gt;<span class="w"> </span>--start-time<span class="w"> </span><span class="k">$((</span><span class="w"> </span><span class="o">(</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3600</span><span class="o">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="k">))</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--filter-pattern<span class="w"> </span><span class="s1">'[version, account, eni, source, destination, srcport, destport, protocol, packets, bytes, start, end, action=REJECT, status]'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--max-items<span class="w"> </span><span class="m">50</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'events[].message'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<hr />
-<h2 id="step-5-diagnose-rds-performance-and-connectivity">Step 5 — Diagnose RDS performance and connectivity<a class="headerlink" href="#step-5-diagnose-rds-performance-and-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check recent RDS events (failovers, restarts, storage full)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--source-identifier<span class="w"> </span>prod-mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--source-type<span class="w"> </span>db-instance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--duration<span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[*].[Date,Message]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># CloudWatch metrics: CPU, connections, free storage (last 1 hour)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">for</span><span class="w"> </span>METRIC<span class="w"> </span><span class="k">in</span><span class="w"> </span>CPUUtilization<span class="w"> </span>DatabaseConnections<span class="w"> </span>FreeStorageSpace<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- </span><span class="nv">$METRIC</span><span class="s2"> ---"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span>--namespace<span class="w"> </span>AWS/RDS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span>--metric-name<span class="w"> </span><span class="nv">$METRIC</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>DBInstanceIdentifier,Value<span class="o">=</span>prod-mysql<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'1 hour ago'</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">                  </span>date<span class="w"> </span>-u<span class="w"> </span>-v-1H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">    </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistics<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'sort_by(Datapoints, &amp;Timestamp)[-1].Average'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="k">done</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># Slow query log (if enabled via parameter group)</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>aws<span class="w"> </span>logs<span class="w"> </span>filter-log-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">  </span>--log-group-name<span class="w"> </span>/aws/rds/instance/prod-mysql/slowquery<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(($(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3600</span><span class="k">))</span><span class="m">000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'events[*].message'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
+<p>The pattern fits the default format of flow logs. More on <a href="../../networking/vpc-flow-logs/">VPC Flow Logs</a>.</p>
+<h2 id="step-4-rights">Step 4: Rights<a class="headerlink" href="#step-4-rights" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span>--policy-source-arn<span class="w"> </span>&lt;role-arn&gt;<span class="w"> </span>--action-names<span class="w"> </span>s3:PutObject<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--resource-arns<span class="w"> </span><span class="s1">'arn:aws:s3:::&lt;bucket&gt;/test'</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[].[EvalActionName,EvalDecision]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="step-6-diagnose-lambda-and-eks-failures">Step 6 — Diagnose Lambda and EKS failures<a class="headerlink" href="#step-6-diagnose-lambda-and-eks-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Lambda — recent error events</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>logs<span class="w"> </span>filter-log-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--log-group-name<span class="w"> </span>/aws/lambda/my-function<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--filter-pattern<span class="w"> </span><span class="s2">"ERROR"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(($(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3600</span><span class="k">))</span><span class="m">000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'events[*].message'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Lambda — invoke manually and capture response + logs</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>aws<span class="w"> </span>lambda<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--function-name<span class="w"> </span>my-function<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--payload<span class="w"> </span><span class="s1">'{"key":"value"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--log-type<span class="w"> </span>Tail<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'LogResult'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span>/tmp/lambda-output.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>cat<span class="w"> </span>/tmp/lambda-output.json
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Lambda — check throttling (concurrent execution limit hit)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/Lambda<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span>--metric-name<span class="w"> </span>Throttles<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>FunctionName,Value<span class="o">=</span>my-function<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'1 hour ago'</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">                </span>date<span class="w"> </span>-u<span class="w"> </span>-v-1H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistics<span class="w"> </span>Sum<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(Datapoints, &amp;Timestamp)[-1].Sum'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="c1"># EKS — node and pod health</span>
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="s2">"Conditions:"</span>
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="o">=</span>status.phase!<span class="o">=</span>Running,status.phase!<span class="o">=</span>Succeeded
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="c1"># EKS — control plane audit logs</span>
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>aws<span class="w"> </span>logs<span class="w"> </span>filter-log-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a><span class="w">  </span>--log-group-name<span class="w"> </span>/aws/eks/my-cluster/cluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a><span class="w">  </span>--log-stream-name-prefix<span class="w"> </span>kube-apiserver-audit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(($(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3600</span><span class="k">))</span><span class="m">000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'events[*].message'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-100
+<p><code>implicitDeny</code> means that a right is missing. <code>explicitDeny</code> means that a policy forbids it. The simulator doesn't see everything, for example not the policies of all resources. The message itself is more reliable. See <a href="../../identity/iam-policies/#access-denied">Access Denied</a>.</p>
+<h2 id="step-5-ec2">Step 5: EC2<a class="headerlink" href="#step-5-ec2" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--include-all-instances<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceStatuses[].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status]'</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>get-console-output<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--latest<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>&lt;instance-id&gt;
 </code></pre></div>
-<hr />
-<h2 id="step-7-cloudformation-diagnostics-and-support-case">Step 7 — CloudFormation diagnostics and support case<a class="headerlink" href="#step-7-cloudformation-diagnostics-and-support-case" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show stack events (most recent first) — find the ROLLBACK trigger</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>cloudformation<span class="w"> </span>describe-stack-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--stack-name<span class="w"> </span>my-stack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(StackEvents, &amp;Timestamp)[-20:].[LogicalResourceId,ResourceStatus,ResourceStatusReason,Timestamp]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Look for: ROLLBACK_IN_PROGRESS and the ResourceStatusReason in the same block</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Detect drift (resources changed outside CloudFormation)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">DRIFT_TOKEN</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>cloudformation<span class="w"> </span>detect-stack-drift<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--stack-name<span class="w"> </span>my-stack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'StackDriftDetectionId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>aws<span class="w"> </span>cloudformation<span class="w"> </span>describe-stack-drift-detection-status<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--stack-drift-detection-id<span class="w"> </span><span class="nv">$DRIFT_TOKEN</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[StackDriftStatus,DriftedStackResourceCount]'</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>aws<span class="w"> </span>cloudformation<span class="w"> </span>describe-stack-resource-drifts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span>--stack-name<span class="w"> </span>my-stack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">  </span>--stack-resource-drift-status-filters<span class="w"> </span>MODIFIED<span class="w"> </span>DELETED<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'StackResourceDrifts[*].[LogicalResourceId,ResourceType,StackResourceDriftStatus]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># Open an AWS Support case (requires Business or Enterprise Support plan)</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>aws<span class="w"> </span>support<span class="w"> </span>create-case<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="w">  </span>--subject<span class="w"> </span><span class="s2">"VPC connectivity issue - instance unreachable"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">  </span>--service-code<span class="w"> </span><span class="s2">"virtual-private-cloud"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="w">  </span>--severity-code<span class="w"> </span><span class="s2">"urgent"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="w">  </span>--category-code<span class="w"> </span><span class="s2">"connectivity"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="w">  </span>--communication-body<span class="w"> </span><span class="s2">"Instance i-0abc123 unreachable since 14:30 UTC. Flow Logs show REJECT on port 443."</span>
+<h2 id="step-5-rds">Step 5: RDS<a class="headerlink" href="#step-5-rds" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-db-instances<span class="w"> </span>--db-instance-identifier<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'DBInstances[].[DBInstanceStatus,Endpoint.Address,MultiAZ,AllocatedStorage,PendingModifiedValues]'</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-events<span class="w"> </span>--source-type<span class="w"> </span>db-instance<span class="w"> </span>--source-identifier<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--duration<span class="w"> </span><span class="m">1440</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Events[].[Date,Message]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">for</span><span class="w"> </span>M<span class="w"> </span><span class="k">in</span><span class="w"> </span>CPUUtilization<span class="w"> </span>DatabaseConnections<span class="w"> </span>FreeStorageSpace<span class="w"> </span>FreeableMemory<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$M</span><span class="s2">: </span><span class="k">$(</span>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span>--namespace<span class="w"> </span>AWS/RDS<span class="w"> </span>--metric-name<span class="w"> </span><span class="nv">$M</span><span class="w"> </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>DBInstanceIdentifier,Value<span class="o">=</span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>--start-time<span class="w"> </span><span class="nv">$START</span><span class="w"> </span>--end-time<span class="w"> </span><span class="nv">$NOW</span><span class="w"> </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistics<span class="w"> </span>Average<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Datapoints,&amp;Timestamp)[-1].Average'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">done</span>
 </code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p>The two values for storage and memory are in bytes.</p>
+<h2 id="step-5-lambda">Step 5: Lambda<a class="headerlink" href="#step-5-lambda" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/aws/lambda/&lt;<span class="k">function</span>&gt;<span class="w"> </span>--since<span class="w"> </span>1h<span class="w"> </span>--filter-pattern<span class="w"> </span><span class="s1">'?ERROR ?"Task timed out" ?Exception'</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>aws<span class="w"> </span>lambda<span class="w"> </span>get-function-configuration<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[Timeout,MemorySize,LastModified,VpcConfig.SubnetIds]'</span>
+</code></pre></div>
+<p><strong>This one runs the function for real</strong>, with all effects, such as orders or mails. Only use it with a test event that the team knows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>invoke<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--cli-binary-format<span class="w"> </span>raw-in-base64-out<span class="w"> </span>--payload<span class="w"> </span>file://test.json<span class="w"> </span>--log-type<span class="w"> </span>Tail<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--query<span class="w"> </span>LogResult<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span>answer.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+</code></pre></div>
+<h2 id="step-5-eks">Step 5: EKS<a class="headerlink" href="#step-5-eks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'cluster.[status,version,health.issues]'</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>aws<span class="w"> </span>eks<span class="w"> </span>list-nodegroups<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-vE<span class="w"> </span><span class="s1">'Running|Completed'</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+</code></pre></div>
+<p><code>Unauthorized</code> from <code>kubectl</code> means that your role has no access entry: <code>aws eks list-access-entries --cluster-name &lt;cluster&gt;</code>.</p>
+<h2 id="where-are-the-logs">Where are the logs?<a class="headerlink" href="#where-are-the-logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Source</th>
-<th>Path / Command</th>
-<th>What to look for</th>
+<th>Place</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>API calls</td>
 <td>CloudTrail</td>
-<td><code>aws cloudtrail lookup-events</code></td>
-<td>Who changed what; API errors with ErrorCode</td>
 </tr>
 <tr>
-<td>VPC Flow Logs</td>
-<td><code>aws logs filter-log-events --log-group-name /aws/vpc/flowlogs</code></td>
-<td>REJECT entries = SG or NACL blocking traffic</td>
+<td>Lambda</td>
+<td><code>/aws/lambda/&lt;function&gt;</code></td>
 </tr>
 <tr>
-<td>CloudWatch Logs</td>
-<td><code>aws logs filter-log-events --log-group-name /aws/lambda/name</code></td>
-<td>Application errors and Lambda cold starts</td>
+<td>RDS</td>
+<td><code>/aws/rds/instance/&lt;name&gt;/…</code>, only if the export is on</td>
 </tr>
 <tr>
-<td>EKS audit</td>
-<td><code>/aws/eks/cluster-name/cluster</code> log group</td>
-<td>Kubernetes API audit events</td>
+<td>EKS control plane</td>
+<td><code>/aws/eks/&lt;cluster&gt;/cluster</code>, only if it's on</td>
 </tr>
 <tr>
-<td>RDS slow query</td>
-<td><code>/aws/rds/instance/name/slowquery</code> log group</td>
-<td>Queries exceeding the <code>long_query_time</code> threshold (MySQL)</td>
+<td>Load balancer</td>
+<td>S3, only if it's on</td>
 </tr>
 <tr>
-<td>CloudFormation</td>
-<td><code>describe-stack-events</code></td>
-<td>ROLLBACK trigger, resource creation errors</td>
+<td>Servers</td>
+<td>CloudWatch agent, only if it's installed</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../common-issues/">AWS — Common Issues</a></li>
-<li><a href="../escalation/">AWS — Escalation</a></li>
-</ul>
+<p>Turn these on <strong>before</strong> you need them.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>aws sts get-caller-identity</code> confirms the correct account and role</li>
-<li>VPC Reachability Analyzer analysis shows <code>NetworkPathFound: true</code> for the previously failing path</li>
-<li><code>aws iam simulate-principal-policy</code> returns <code>allowed</code> for the previously denied action</li>
-<li>CloudWatch metrics for the affected service (CPU, error rate, latency) return to baseline</li>
-<li>The affected workload (EC2, RDS, Lambda, EKS pod) passes a functional smoke test</li>
+<li>The command that failed before works now.</li>
+<li>No new errors in step 2 since the change.</li>
+<li>Metrics are back to normal.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html">CloudTrail lookup</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">Reachability Analyzer</a></li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/troubleshooting.html">EKS troubleshooting</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../common-issues/">Common problems</a></li>
+<li><a href="../escalation/">Support case</a></li>
 </ul>
 
 
@@ -8464,7 +8277,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8501,7 +8314,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
     
     <a href="../common-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Troubleshooting — Common Issues</span>
+      <span class="kb-topnav__title">AWS: Common Problems</span>
     </a>
     
 
@@ -8512,7 +8325,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
 
     
     <a href="../escalation/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS — Escalation</span>
+      <span class="kb-topnav__title">AWS: Open a Support Case</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8521,7 +8334,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: AWS Troubleshooting — Common Issues">
+    <a href="../common-issues/" class="kb-mobile-nav__btn" title="Previous: AWS: Common Problems">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8531,7 +8344,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
     </a>
 
     
-    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: AWS — Escalation">
+    <a href="../escalation/" class="kb-mobile-nav__btn" title="Next: AWS: Open a Support Case">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8559,7 +8372,7 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Troubleshooting — Common Issues">
+          <a href="../common-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: Common Problems">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8569,20 +8382,20 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS Troubleshooting — Common Issues
+                AWS: Common Problems
               </div>
             </div>
           </a>
         
         
           
-          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS — Escalation">
+          <a href="../escalation/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS: Open a Support Case">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS — Escalation
+                AWS: Open a Support Case
               </div>
             </div>
             <div class="md-footer__button md-icon">

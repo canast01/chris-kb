@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenance Windows, Patch Management, Inventory and 2 more sections.">
+        <meta name="description" content="AWS CLI for Systems Manager: sessions, port forwarding, commands on many servers, parameters, maintenance windows, patches and automation.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Systems Manager (SSM) - Chris KB</title>
+        <title>Systems Manager with the AWS CLI - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Systems Manager (SSM)", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ssm/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenance Windows, Patch Management, Inventory and 2 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Systems Manager with the AWS CLI", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ssm/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI for Systems Manager: sessions, port forwarding, commands on many servers, parameters, maintenance windows, patches and automation.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Systems Manager (SSM) - Chris KB" />
-<meta property="og:description" content="Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenance Windows, Patch Management, Inventory and 2 more sections." />
+<meta property="og:title" content="Systems Manager with the AWS CLI - Chris KB" />
+<meta property="og:description" content="AWS CLI for Systems Manager: sessions, port forwarding, commands on many servers, parameters, maintenance windows, patches and automation." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ssm/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cli-reference/ssm/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Systems Manager (SSM) - Chris KB" />
-<meta property="twitter:description" content="Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenance Windows, Patch Management, Inventory and 2 more sections." />
+<meta property="twitter:title" content="Systems Manager with the AWS CLI - Chris KB" />
+<meta property="twitter:description" content="AWS CLI for Systems Manager: sessions, port forwarding, commands on many servers, parameters, maintenance windows, patches and automation." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ssm/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#systems-manager-ssm" class="md-skip">
+        <a href="#systems-manager-with-the-aws-cli" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Systems Manager (SSM)
+              Systems Manager with the AWS CLI
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -8567,128 +8567,95 @@
   
 
 
-<h1 id="systems-manager-ssm">Systems Manager (SSM)<a class="headerlink" href="#systems-manager-ssm" title="Permanent link">&para;</a></h1>
+<h1 id="systems-manager-with-the-aws-cli">Systems Manager with the AWS CLI<a class="headerlink" href="#systems-manager-with-the-aws-cli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenance Windows, Patch Management, Inventory and 2 more sections.
+With `aws ssm`, you log in to servers, run commands on many of them, and store settings. Test a command on one server before you send it to all.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 with the Session Manager plug-in · AWS Systems Manager*
 </div>
 
-<p><img alt="Systems Manager (SSM) diagram: Parameter Store, Maintenance Windows, Patch Management, Inventory, OpsItems, Automation Documents" src="kroki-generated-572fed33-6be6-3e2d-931a-f1f17944c441.svg" /></p>
-<h2 id="parameter-store">Parameter Store<a class="headerlink" href="#parameter-store" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Read a parameter (decrypt SecureString)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span>--name<span class="w"> </span>/my/param<span class="w"> </span>--with-decryption
+<p><img alt="Systems Manager with the AWS CLI diagram: You, Systems Manager, Agent on the servers outgoing port 443, Result and log, session, command, asks for work" src="kroki-generated-09ee8f33-fe0e-35b1-9fbb-8511a553145c.svg" /></p>
+<h2 id="sessions">Sessions<a class="headerlink" href="#sessions" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-information<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InstanceInformationList[].[InstanceId,PingStatus,PlatformName,AgentVersion]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>&lt;instance-id&gt;
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Write a parameter</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="w"> </span>--name<span class="w"> </span>/my/param<span class="w"> </span>--value<span class="w"> </span><span class="s2">"value"</span><span class="w"> </span>--type<span class="w"> </span>SecureString
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Read all parameters under a path hierarchy</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameters-by-path<span class="w"> </span>--path<span class="w"> </span>/my/
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Reach a database through a server, on your own port 15432</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--document-name<span class="w"> </span>AWS-StartPortForwardingSessionToRemoteHost<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">host</span><span class="o">=</span>&lt;database-address&gt;,portNumber<span class="o">=</span><span class="m">5432</span>,localPortNumber<span class="o">=</span><span class="m">15432</span>
 </code></pre></div>
-<h2 id="maintenance-windows">Maintenance Windows<a class="headerlink" href="#maintenance-windows" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List maintenance windows</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-maintenance-windows
+<p>Is a server missing? See <a href="../../compute/systems-manager/#a-server-is-missing">A server is missing</a>.</p>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CMD</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span>--document-name<span class="w"> </span>AWS-RunShellScript<span class="w"> </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>tag:role,Values<span class="o">=</span>web<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="s1">'commands=["df -h /","uptime"]'</span><span class="w"> </span>--max-concurrency<span class="w"> </span><span class="m">10</span>%<span class="w"> </span>--max-errors<span class="w"> </span><span class="m">1</span><span class="w"> </span>--query<span class="w"> </span>Command.CommandId<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create a maintenance window (runs Sundays 03:00 UTC, 2-hour cutoff, 4-hour duration)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>create-maintenance-window<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"sunday-patching"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--schedule<span class="w"> </span><span class="s2">"cron(0 3 ? * SUN *)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--duration<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--cutoff<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--allow-unassociated-targets
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Register a Run Command task against a window</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>aws<span class="w"> </span>ssm<span class="w"> </span>register-task-with-maintenance-window<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--window-id<span class="w"> </span>&lt;window_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--task-arn<span class="w"> </span><span class="s2">"AWS-RunShellScript"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--task-type<span class="w"> </span>RUN_COMMAND<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>InstanceIds,Values<span class="o">=</span>&lt;instance_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--service-role-arn<span class="w"> </span>arn:aws:iam::&lt;account_id&gt;:role/&lt;MaintenanceWindowRole&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--max-concurrency<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--max-errors<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># List tasks registered to a window</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-maintenance-window-tasks<span class="w"> </span>--window-id<span class="w"> </span>&lt;window_id&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>aws<span class="w"> </span>ssm<span class="w"> </span>list-command-invocations<span class="w"> </span>--command-id<span class="w"> </span><span class="s2">"</span><span class="nv">$CMD</span><span class="s2">"</span><span class="w"> </span>--details<span class="w"> </span>--query<span class="w"> </span><span class="s1">'CommandInvocations[].[InstanceId,Status,CommandPlugins[0].Output]'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<h2 id="patch-management">Patch Management<a class="headerlink" href="#patch-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List available patch baselines</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-patch-baselines
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Describe a specific baseline</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-patch-baseline<span class="w"> </span>--baseline-id<span class="w"> </span>&lt;baseline_id&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Scan instances for patch compliance (Scan only, no install)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--instance-ids<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--document-name<span class="w"> </span><span class="s2">"AWS-RunPatchBaseline"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">Operation</span><span class="o">=</span>Scan
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Install patches on instances</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--instance-ids<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--document-name<span class="w"> </span><span class="s2">"AWS-RunPatchBaseline"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">Operation</span><span class="o">=</span>Install
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># View patch compliance summary for an instance</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patch-states<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;id&gt;
+<p>With <code>--max-errors 1</code>, it stops early if something goes wrong. For Windows, use <code>AWS-RunPowerShellScript</code>. Don't write passwords into a command, because it's stored in the history.</p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="w"> </span>--name<span class="w"> </span>/shop/prod/log-level<span class="w"> </span>--type<span class="w"> </span>String<span class="w"> </span>--value<span class="w"> </span>info<span class="w"> </span>--overwrite
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameters-by-path<span class="w"> </span>--path<span class="w"> </span>/shop/prod<span class="w"> </span>--recursive<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Parameters[].[Name,Type,Version]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter-history<span class="w"> </span>--name<span class="w"> </span>/shop/prod/log-level<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Parameters[].[Version,Value,LastModifiedUser]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
+<p>For passwords, use the type <code>SecureString</code>, or better <a href="../../security/secrets-manager/">Secrets Manager</a>. <code>--with-decryption</code> shows the real value on the screen.</p>
+<h2 id="maintenance-windows">Maintenance windows<a class="headerlink" href="#maintenance-windows" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>create-maintenance-window<span class="w"> </span>--name<span class="w"> </span>sunday-patching<span class="w"> </span>--schedule<span class="w"> </span><span class="s1">'cron(0 3 ? * SUN *)'</span><span class="w"> </span>--schedule-timezone<span class="w"> </span>Europe/Athens<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--duration<span class="w"> </span><span class="m">4</span><span class="w"> </span>--cutoff<span class="w"> </span><span class="m">1</span><span class="w"> </span>--no-allow-unassociated-targets
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-maintenance-windows<span class="w"> </span>--query<span class="w"> </span><span class="s1">'WindowIdentities[].[WindowId,Name,Enabled,NextExecutionTime]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-maintenance-window-executions<span class="w"> </span>--window-id<span class="w"> </span>&lt;window-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'WindowExecutions[].[StartTime,Status,StatusDetails]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><code>--duration 4 --cutoff 1</code>: the window is open for 4 hours, and nothing new starts in the last hour. Without a time zone, UTC is used.</p>
+<h2 id="patches">Patches<a class="headerlink" href="#patches" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span>--document-name<span class="w"> </span>AWS-RunPatchBaseline<span class="w"> </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>InstanceIds,Values<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span>--parameters<span class="w"> </span><span class="nv">Operation</span><span class="o">=</span>Scan
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patch-states<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InstancePatchStates[].[InstanceId,MissingCount,FailedCount,OperationEndTime]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><code>Operation=Install</code> installs the patches and <strong>restarts the server</strong> if necessary. See <a href="../../compute/patch-manager/">Patch Manager</a>.</p>
 <h2 id="inventory">Inventory<a class="headerlink" href="#inventory" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List inventory entries for a specific type on an instance</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>list-inventory-entries<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--instance-id<span class="w"> </span>&lt;instance_id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--type-name<span class="w"> </span>AWS:Application
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Query inventory across all managed instances</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-inventory<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>AWS:InstanceInformation.PlatformType,Values<span class="o">=</span>Linux,Type<span class="o">=</span>Equal
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># List all inventory types collected</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-inventory-schema
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>list-inventory-entries<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--type-name<span class="w"> </span>AWS:Application<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Entries[].[Name,Version]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="opsitems">OpsItems<a class="headerlink" href="#opsitems" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create an OpsItem (e.g. from a CloudWatch alarm trigger)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>create-ops-item<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--title<span class="w"> </span><span class="s2">"High CPU on prod-web-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"CPU exceeded 90% for 10 minutes"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--source<span class="w"> </span><span class="s2">"custom"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--severity<span class="w"> </span><span class="s2">"2"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--operational-data<span class="w"> </span><span class="s1">'{"alarm":{"Value":"CPUUtilization","Type":"SearchableString"}}'</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Get details of an OpsItem</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-ops-item<span class="w"> </span>--ops-item-id<span class="w"> </span>&lt;ops_item_id&gt;
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># List open OpsItems</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-ops-items<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--ops-item-filters<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Status,Values<span class="o">=</span>Open,Operator<span class="o">=</span>Equal
+<h2 id="automation">Automation<a class="headerlink" href="#automation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-automation-execution<span class="w"> </span>--document-name<span class="w"> </span>AWS-RestartEC2Instance<span class="w"> </span>--parameters<span class="w"> </span><span class="nv">InstanceId</span><span class="o">=</span>&lt;instance-id&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-automation-execution<span class="w"> </span>--automation-execution-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'AutomationExecution.[AutomationExecutionStatus,FailureMessage]'</span>
 </code></pre></div>
-<h2 id="automation-documents">Automation Documents<a class="headerlink" href="#automation-documents" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List available Automation runbooks</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>list-documents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--document-filter-list<span class="w"> </span><span class="nv">key</span><span class="o">=</span>DocumentType,value<span class="o">=</span>Automation
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Start an automation execution</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-automation-execution<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--document-name<span class="w"> </span><span class="s2">"AWS-RestartEC2Instance"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">InstanceId</span><span class="o">=</span>&lt;instance_id&gt;
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># List running or completed executions</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-automation-executions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>DocumentNamePrefix,Values<span class="o">=</span>AWS-RestartEC2Instance
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Get execution detail and step status</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-automation-execution<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span>--automation-execution-id<span class="w"> </span>&lt;execution_id&gt;
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="c1"># Stop a running automation</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>aws<span class="w"> </span>ssm<span class="w"> </span>stop-automation-execution<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span>--automation-execution-id<span class="w"> </span>&lt;execution_id&gt;
-</code></pre></div>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TargetNotConnected</code></td>
+<td>Agent isn't running, no role, or no way to the endpoints</td>
+</tr>
+<tr>
+<td><code>SessionManagerPlugin is not found</code></td>
+<td>Install the plug-in on your computer</td>
+</tr>
+<tr>
+<td><code>InvalidInstanceId</code> with <code>send-command</code></td>
+<td>The server isn't managed, or it's stopped</td>
+</tr>
+<tr>
+<td><code>Undeliverable</code>, <code>DeliveryTimedOut</code></td>
+<td>The agent didn't pick up the command</td>
+</tr>
+<tr>
+<td><code>ParameterNotFound</code></td>
+<td>Wrong name or Region</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/ssm/">aws ssm</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html">Port forwarding</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">AWS CLI Reference</a></li>
-<li><a href="../../operations/">AWS Operations</a></li>
-<li><a href="../../compute/">AWS Compute</a></li>
+<li><a href="../../compute/systems-manager/">Systems Manager</a></li>
+<li><a href="../../compute/patch-manager/">Patch Manager</a></li>
 </ul>
 
 
@@ -8712,7 +8679,7 @@ Systems Manager (SSM) reference covering Run Command, Parameter Store, Maintenan
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     

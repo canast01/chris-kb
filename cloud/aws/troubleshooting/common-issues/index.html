@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Common AWS problems with their causes and solutions: servers, network, load balancer, databases, Lambda, storage and deployments.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS Troubleshooting — Common Issues - Chris KB</title>
+        <title>AWS: Common Problems - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Troubleshooting — Common Issues", "url": "https://chrisanastasiadis.com/cloud/aws/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Common Problems", "url": "https://chrisanastasiadis.com/cloud/aws/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common AWS problems with their causes and solutions: servers, network, load balancer, databases, Lambda, storage and deployments.", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS Troubleshooting — Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="AWS: Common Problems - Chris KB" />
+<meta property="og:description" content="Common AWS problems with their causes and solutions: servers, network, load balancer, databases, Lambda, storage and deployments." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS Troubleshooting — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="AWS: Common Problems - Chris KB" />
+<meta property="twitter:description" content="Common AWS problems with their causes and solutions: servers, network, load balancer, databases, Lambda, storage and deployments." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-troubleshooting-common-issues" class="md-skip">
+        <a href="#aws-common-problems" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS Troubleshooting — Common Issues
+              AWS: Common Problems
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -2290,7 +2290,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Known Issues and Error Codes
+    AWS: Error Messages
   
 
     
@@ -8079,7 +8079,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">AWS: Error Messages</span>
     </a>
     
 
@@ -8090,7 +8090,7 @@
 
     
     <a href="../diagnostics/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS — Diagnostics</span>
+      <span class="kb-topnav__title">AWS: Diagnostics</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8122,47 +8122,238 @@
   
 
 
-<h1 id="aws-troubleshooting-common-issues">AWS Troubleshooting — Common Issues<a class="headerlink" href="#aws-troubleshooting-common-issues" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># View the stack events to identify the failed resource</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>cloudformation<span class="w"> </span>describe-stack-events<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--stack-name<span class="w"> </span>my-stack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'StackEvents[?ResourceStatus==`UPDATE_FAILED`].[LogicalResourceId,ResourceStatusReason]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Continue rollback (skip specific resources if they're blocking)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aws<span class="w"> </span>cloudformation<span class="w"> </span>continue-update-rollback<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--stack-name<span class="w"> </span>my-stack<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--resources-to-skip<span class="w"> </span>LogicalResourceId1<span class="w"> </span>LogicalResourceId2
-</code></pre></div>
-<p><img alt="AWS Troubleshooting — Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-61639578-3826-345d-b703-95b772303e57.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<h1 id="aws-common-problems">AWS: Common Problems<a class="headerlink" href="#aws-common-problems" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+The problems that happen most often, sorted by service, with links to the detailed steps.
+
+*Applies to: AWS*
 </div>
-<hr />
+
+<p><img alt="AWS: Common Problems diagram: Problem, Server, Network, Database, Lambda, Storage, Deployment" src="kroki-generated-f8bca965-8581-3a6b-8056-e53b085d3077.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><code>aws sts get-caller-identity</code>: right account? And right Region?</li>
+<li>Look at <a href="../../monitoring/aws-health/">AWS Health</a>.</li>
+<li>Look for <a href="../../monitoring/cloudtrail/#who-was-it">changes in CloudTrail</a>.</li>
 </ul>
-<hr />
-<hr />
+<h2 id="server">Server<a class="headerlink" href="#server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can't log in</td>
+<td>Port, route or key</td>
+<td><a href="../../compute/systems-manager/#log-in">Session Manager</a> works without an open port</td>
+</tr>
+<tr>
+<td>System check failed</td>
+<td>Hardware at AWS</td>
+<td>Stop and start, not restart</td>
+</tr>
+<tr>
+<td>Instance check failed</td>
+<td>Full disk, wrong <code>fstab</code>, kernel</td>
+<td>Read the console output. See <a href="../../compute/ec2/">EC2</a></td>
+</tr>
+<tr>
+<td>Slow, but the CPU looks low</td>
+<td>CPU credits of T types used up, or limit of the volume reached</td>
+<td>Look at <code>CPUCreditBalance</code> and the <a href="../../storage/ebs/">EBS</a> metrics</td>
+</tr>
+<tr>
+<td>Stops right after the start</td>
+<td>No right for the KMS key of the volume</td>
+<td><a href="../../security/kms/#accessdenied">KMS</a></td>
+</tr>
+<tr>
+<td><code>InsufficientInstanceCapacity</code></td>
+<td>No free hardware in this zone</td>
+<td>Another zone or type</td>
+</tr>
+</tbody>
+</table>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timeout</td>
+<td>Security group, network ACL or route</td>
+<td><a href="../../networking/#a-connection-fails">A connection fails</a></td>
+</tr>
+<tr>
+<td><code>Connection refused</code></td>
+<td>The program isn't running, or listens on another port</td>
+<td>Check on the server with <code>ss -tlnp</code></td>
+</tr>
+<tr>
+<td>No internet from a private subnet</td>
+<td>Route to the NAT gateway is missing</td>
+<td><a href="../../networking/nat-gateway/">NAT gateway</a></td>
+</tr>
+<tr>
+<td>502, 503 or 504</td>
+<td>Servers behind the load balancer</td>
+<td><a href="../../networking/elastic-load-balancer/#error-numbers-alb">Load balancer</a></td>
+</tr>
+<tr>
+<td>Name isn't found</td>
+<td>Private zone or DNS setting of the VPC</td>
+<td><a href="../../networking/vpc/#two-dns-settings">Two DNS settings</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="database-rds">Database (RDS)<a class="headerlink" href="#database-rds" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timeout when connecting</td>
+<td>The security group of the database doesn't allow the application</td>
+<td>Allow the <strong>security group</strong> of the application</td>
+</tr>
+<tr>
+<td><code>Too many connections</code></td>
+<td>Connections aren't closed, or there are too many Lambda functions</td>
+<td>RDS Proxy or a connection pool</td>
+</tr>
+<tr>
+<td>Status <code>storage-full</code></td>
+<td>No space left</td>
+<td>Make the storage larger. Turn on storage autoscaling</td>
+</tr>
+<tr>
+<td>Short interruption at night</td>
+<td>Failover or maintenance</td>
+<td><code>aws rds describe-events --source-type db-instance --source-identifier &lt;name&gt; --duration 1440</code></td>
+</tr>
+<tr>
+<td>Slow</td>
+<td>Missing index, or I/O</td>
+<td>CloudWatch Database Insights shows the slowest queries</td>
+</tr>
+<tr>
+<td>Application can't connect after a failover</td>
+<td>It keeps the old address</td>
+<td>Use the name and not the address. Set a short DNS cache (Java: <code>networkaddress.cache.ttl</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lambda">Lambda<a class="headerlink" href="#lambda" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Task timed out</code></td>
+<td>Waits for something it can't reach</td>
+<td>Function in a VPC without NAT or endpoint. See <a href="../../compute/lambda/">Lambda</a></td>
+</tr>
+<tr>
+<td><code>Runtime exited</code> with <code>signal: killed</code></td>
+<td>Too little memory</td>
+<td>More memory. This also gives more CPU</td>
+</tr>
+<tr>
+<td><code>TooManyRequestsException</code></td>
+<td>Limit for functions at the same time</td>
+<td>Raise the quota, or reserve capacity</td>
+</tr>
+</tbody>
+</table>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3 <code>Access Denied</code></td>
+<td>Bucket policy, KMS key, or owner</td>
+<td><a href="../../storage/s3/">S3</a></td>
+</tr>
+<tr>
+<td>Volume is larger, but the disk isn't</td>
+<td>Partition and file system</td>
+<td><a href="../../cli-reference/ec2-storage/#make-a-volume-larger">Make a volume larger</a></td>
+</tr>
+<tr>
+<td>EFS can't be mounted</td>
+<td>Port 2049, or no mount target in this zone</td>
+<td><a href="../../storage/efs/">EFS</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="deployment">Deployment<a class="headerlink" href="#deployment" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CloudFormation is stuck</td>
+<td>The first error in the events</td>
+<td><a href="../../cli-reference/cloudformation/#stuck">Stuck stacks</a></td>
+</tr>
+<tr>
+<td>Terraform <code>Error acquiring the state lock</code></td>
+<td>Another run, or one that was cancelled</td>
+<td>First make sure that nobody is working. Then <code>terraform force-unlock &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Terraform wants to replace something</td>
+<td>A setting that can't be changed later</td>
+<td>Read the line with <code>forces replacement</code> before you say yes</td>
+</tr>
+</tbody>
+</table>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The action works for a <strong>user</strong>, not only for you.</li>
+<li>The alarm is green again for 15 minutes.</li>
+<li>The cause is written into the ticket, and the change is also in Terraform or CloudFormation.</li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://repost.aws/knowledge-center">AWS re:Post Knowledge Center</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Troubleshooting.html">RDS troubleshooting</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-troubleshooting.html">Lambda troubleshooting</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Aws — Diagnostics</a></li>
-<li><a href="../escalation/">Aws — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Aws — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Error messages</a></li>
 </ul>
 
 
@@ -8186,7 +8377,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8223,7 +8414,7 @@
     
     <a href="../known-issues/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Known Issues and Error Codes</span>
+      <span class="kb-topnav__title">AWS: Error Messages</span>
     </a>
     
 
@@ -8234,7 +8425,7 @@
 
     
     <a href="../diagnostics/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS — Diagnostics</span>
+      <span class="kb-topnav__title">AWS: Diagnostics</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8243,7 +8434,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: AWS — Known Issues and Error Codes">
+    <a href="../known-issues/" class="kb-mobile-nav__btn" title="Previous: AWS: Error Messages">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8253,7 +8444,7 @@
     </a>
 
     
-    <a href="../diagnostics/" class="kb-mobile-nav__btn" title="Next: AWS — Diagnostics">
+    <a href="../diagnostics/" class="kb-mobile-nav__btn" title="Next: AWS: Diagnostics">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8281,7 +8472,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS — Known Issues and Error Codes">
+          <a href="../known-issues/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: Error Messages">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8291,20 +8482,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS — Known Issues and Error Codes
+                AWS: Error Messages
               </div>
             </div>
           </a>
         
         
           
-          <a href="../diagnostics/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS — Diagnostics">
+          <a href="../diagnostics/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS: Diagnostics">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS — Diagnostics
+                AWS: Diagnostics
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging...">
+        <meta name="description" content="A set of design standards for AWS that you can adapt: accounts, names, tags, networks, access, security and storage, and how each one is enforced.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS — Standards - Chris KB</title>
+        <title>AWS: Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS — Standards", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Design Standards", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A set of design standards for AWS that you can adapt: accounts, names, tags, networks, access, security and storage, and how each one is enforced.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS — Standards - Chris KB" />
-<meta property="og:description" content="AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging..." />
+<meta property="og:title" content="AWS: Design Standards - Chris KB" />
+<meta property="og:description" content="A set of design standards for AWS that you can adapt: accounts, names, tags, networks, access, security and storage, and how each one is enforced." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS — Standards - Chris KB" />
-<meta property="twitter:description" content="AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging..." />
+<meta property="twitter:title" content="AWS: Design Standards - Chris KB" />
+<meta property="twitter:description" content="A set of design standards for AWS that you can adapt: accounts, names, tags, networks, access, security and storage, and how each one is enforced." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/design-standards/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-standards" class="md-skip">
+        <a href="#aws-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS — Standards
+              AWS: Design Standards
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -1200,7 +1200,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Ports and Network Requirements
+    AWS: Ports and Network Requirements
   
 
     
@@ -8079,7 +8079,7 @@
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">AWS: Ports and Network Requirements</span>
     </a>
     
 
@@ -8090,7 +8090,7 @@
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS — How It Works</span>
+      <span class="kb-topnav__title">AWS: How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8122,201 +8122,178 @@
   
 
 
-<h1 id="aws-standards">AWS — Standards<a class="headerlink" href="#aws-standards" title="Permanent link">&para;</a></h1>
+<h1 id="aws-design-standards">AWS: Design Standards<a class="headerlink" href="#aws-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS architecture design standards: multi-account landing zone layout, VPC CIDR allocation, transit gateway design, IAM boundary policies, and tagging strategy.
+A standard only helps if something checks it. This page is an example that you can adapt. For each rule, it shows how to enforce it.
 
 *Applies to: AWS*
 </div>
 
-<hr />
-<p><img alt="AWS — Standards diagram: Tagging Policy, Naming Convention, IAM Policy Standards, S3 Object Lifecycle, Security Standards, Approved Regions" src="kroki-generated-fc947d59-18a3-3882-a7ba-fe62bebd5208.svg" /></p>
-<h2 id="tagging-policy">Tagging Policy<a class="headerlink" href="#tagging-policy" title="Permanent link">&para;</a></h2>
-<p>All AWS resources must carry these mandatory tags (enforced via AWS Config + SCPs):</p>
+<p><img alt="AWS: Design Standards diagram: Standard written down, Terraform module right from the start, Policy (SCP) forbids the worst, AWS Config finds the rest" src="kroki-generated-c0ce2d07-3725-362d-bfe3-3e4455f641c1.svg" /></p>
+<h2 id="accounts-and-regions">Accounts and Regions<a class="headerlink" href="#accounts-and-regions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tag Key</th>
-<th>Example Value</th>
-<th>Notes</th>
+<th>Rule</th>
+<th>Enforced by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Environment</code></td>
-<td><code>prod</code>, <code>staging</code>, <code>dev</code></td>
-<td>Lowercase; no abbreviations</td>
+<td>Production and tests are in separate accounts</td>
+<td><a href="../../governance/account-structure/">Account structure</a></td>
 </tr>
 <tr>
-<td><code>Owner</code></td>
-<td><code>infra-team</code></td>
-<td>Team name, not individual</td>
+<td>No systems in the management account</td>
+<td>Review</td>
 </tr>
 <tr>
-<td><code>CostCentre</code></td>
-<td><code>CC-1234</code></td>
-<td>Finance cost centre code</td>
+<td>Only approved Regions</td>
+<td><a href="../../governance/service-control-policies/#example-protect-the-log-and-stay-in-the-region">SCP</a></td>
 </tr>
 <tr>
-<td><code>Application</code></td>
-<td><code>erp-frontend</code></td>
-<td>Application or service name</td>
+<td>Nobody can turn off CloudTrail</td>
+<td>SCP</td>
 </tr>
 </tbody>
 </table>
-<p>AWS Config rule <code>required-tags</code> flags non-compliant resources. SCP denies creation of EC2, RDS, S3 without tags.</p>
-<h2 id="naming-convention">Naming Convention<a class="headerlink" href="#naming-convention" title="Permanent link">&para;</a></h2>
-<p>Pattern: <code>&lt;env&gt;-&lt;region&gt;-&lt;service&gt;-&lt;name&gt;</code></p>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>A good name shows environment, Region, kind and purpose: <code>prod-euw1-sg-shop-web</code>.</p>
+<ul>
+<li>Lowercase letters, numbers and hyphens. That works in every service.</li>
+<li>S3 bucket names are unique worldwide, and everybody can test whether one exists. Don't put secret project names or account numbers in it.</li>
+<li>Names that are part of a certificate are public too.</li>
+<li>Put things that can change, such as the owner, into <a href="../../governance/tagging-standards/">tags</a> and not into the name.</li>
+</ul>
+<h2 id="networks">Networks<a class="headerlink" href="#networks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Resource</th>
-<th>Example</th>
+<th>Rule</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>EC2 Instance</td>
-<td><code>prod-euw1-ec2-appserver-01</code></td>
+<td>Address ranges come from a central list, or from IPAM</td>
+<td>Ranges that overlap can't be connected later</td>
 </tr>
 <tr>
-<td>RDS Instance</td>
-<td><code>prod-euw1-rds-orders</code></td>
+<td>At least two zones, better three</td>
+<td>Failure of a zone</td>
 </tr>
 <tr>
-<td>S3 Bucket</td>
-<td><code>corp-prod-euw1-app-assets</code></td>
+<td>Private subnets are larger than public ones</td>
+<td>EKS and Lambda need many addresses</td>
 </tr>
 <tr>
-<td>VPC</td>
-<td><code>prod-euw1-vpc</code></td>
+<td>A <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html">regional NAT gateway</a>, or one for each zone, in production</td>
+<td>No dependency on one zone</td>
 </tr>
 <tr>
-<td>Security Group</td>
-<td><code>prod-euw1-sg-alb-inbound</code></td>
+<td>Endpoints for S3 and DynamoDB in every VPC</td>
+<td>Free, and saves NAT costs</td>
 </tr>
 <tr>
-<td>IAM Role</td>
-<td><code>prod-ec2-role-appserver</code></td>
+<td>Flow logs in every VPC</td>
+<td>Needed for troubleshooting and after an attack</td>
 </tr>
 </tbody>
 </table>
-<p>Region abbreviations: <code>euw1</code> = eu-west-1, <code>use1</code> = us-east-1, <code>apse1</code> = ap-southeast-1.</p>
-<h2 id="iam-policy-standards">IAM Policy Standards<a class="headerlink" href="#iam-policy-standards" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../networking/vpc/#plan-addresses">Plan addresses</a>.</p>
+<h2 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Principle</th>
-<th>Standard</th>
+<th>Rule</th>
+<th>Enforced by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No long-lived access keys</td>
-<td>Humans use IAM Identity Center (SSO); machines use IAM Roles</td>
+<td>People sign in with Identity Center and MFA</td>
+<td>SCP that forbids creating IAM users</td>
 </tr>
 <tr>
-<td>Least privilege</td>
-<td>All IAM policies scoped to minimum required actions and resources</td>
+<td>Programs use <a href="../../identity/iam-roles/">roles</a>, not keys</td>
+<td>Config rule for old access keys</td>
 </tr>
 <tr>
-<td>No wildcard <code>*</code> on actions</td>
-<td>Exception: read-only roles; document justification</td>
+<td>Roles made by automation have a permissions boundary</td>
+<td>Condition in the policy of the automation</td>
 </tr>
 <tr>
-<td>SCP guardrails</td>
-<td>Deny: root access without MFA, actions outside approved regions, disabling CloudTrail</td>
-</tr>
-<tr>
-<td>Permission boundary</td>
-<td>Apply to all IAM roles created by automation</td>
+<td>Rights are reviewed twice a year</td>
+<td><a href="../../identity/permission-review/">Permission review</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="s3-object-lifecycle">S3 Object Lifecycle<a class="headerlink" href="#s3-object-lifecycle" title="Permanent link">&para;</a></h2>
-<p><img alt="S3 Object Lifecycle diagram: S3 Standard, S3 Standard-IA, S3 Glacier Instant Retrieval, S3 Glacier Deep Archive, Deleted only if you add an expiration rule" src="kroki-generated-d31d290d-30ac-3e8b-8135-b5fccd09733d.svg" /></p>
-<h2 id="security-standards">Security Standards<a class="headerlink" href="#security-standards" title="Permanent link">&para;</a></h2>
+<h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Standard</th>
+<th>Rule</th>
+<th>Enforced by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CloudTrail</td>
-<td>All-region trail in all accounts; logs to centralised S3 in log-archive account</td>
+<td>Everything is encrypted</td>
+<td>Default settings for EBS and S3, Config rules</td>
 </tr>
 <tr>
-<td>Config</td>
-<td>Enabled in all regions; conformance pack with CIS AWS Foundations Benchmark</td>
+<td>No public buckets</td>
+<td>Block Public Access for the whole organization</td>
 </tr>
 <tr>
-<td>GuardDuty</td>
-<td>Enabled in all accounts via Organizations; alert forwarded to Security Tooling account</td>
+<td>No ports for administration open to the internet</td>
+<td>Security Hub control <code>EC2.19</code></td>
 </tr>
 <tr>
-<td>Security Hub</td>
-<td>Enabled org-wide; aggregate to Security Tooling account</td>
+<td>GuardDuty and Security Hub in all accounts</td>
+<td>Delegated administrator with <em>auto-enable</em></td>
 </tr>
 <tr>
-<td>VPC Flow Logs</td>
-<td>Enabled on all VPCs; logs to S3 or CloudWatch</td>
-</tr>
-<tr>
-<td>Default VPC</td>
-<td>Deleted from all regions on account creation</td>
+<td>Servers use only IMDSv2</td>
+<td>Default setting of the account</td>
 </tr>
 </tbody>
 </table>
-<h2 id="approved-regions">Approved Regions<a class="headerlink" href="#approved-regions" title="Permanent link">&para;</a></h2>
-<p>AWS resources may only be deployed in approved regions (enforced via SCP):
-- <code>eu-west-1</code> (Dublin) — primary
-- <code>eu-west-2</code> (London) — secondary
-- <code>us-east-1</code> — if required for global AWS services</p>
-<p>Deploying to other regions requires an exception approved by InfoSec.</p>
-<h2 id="vpc-architecture">VPC Architecture<a class="headerlink" href="#vpc-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="VPC Architecture" src="../../../../assets/cloud-aws-architecture-design-standards-mermaid-svg.svg" /></p>
-<h2 id="network-standards">Network Standards<a class="headerlink" href="#network-standards" title="Permanent link">&para;</a></h2>
+<h2 id="storage-and-backup">Storage and backup<a class="headerlink" href="#storage-and-backup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Standard</th>
+<th>Rule</th>
+<th>Enforced by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VPC CIDR</td>
-<td>/16 per account per region; no overlapping CIDRs across accounts</td>
+<td>Each bucket has a <a href="../../storage/s3-lifecycle/">lifecycle rule</a> that at least removes incomplete uploads</td>
+<td>Terraform module</td>
 </tr>
 <tr>
-<td>Subnet sizing</td>
-<td>/24 per AZ per tier</td>
+<td>Each production system has a tag that selects a <a href="../../backup/backup-plans/">backup plan</a></td>
+<td>Backup Audit Manager</td>
 </tr>
 <tr>
-<td>NAT Gateway</td>
-<td>One per AZ (not one per VPC)</td>
-</tr>
-<tr>
-<td>Security Groups</td>
-<td>Stateful; deny all inbound by default; explicit allow rules only</td>
-</tr>
-<tr>
-<td>NACLs</td>
-<td>Stateless; use as additional layer for subnet boundaries</td>
-</tr>
-<tr>
-<td>Flow Logs</td>
-<td>Enabled on all VPCs; ALL traffic, not REJECT only</td>
+<td>A copy of the backups is in another account</td>
+<td><a href="../../backup/backup-vaults/">Vault</a> with a lock</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="exceptions">Exceptions<a class="headerlink" href="#exceptions" title="Permanent link">&para;</a></h2>
+<p>Write down who approved it, why, and until when. An exception without an end date becomes the new standard.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">Well-Architected Framework</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html">Security reference architecture</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/tagging-best-practices.html">Tagging</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Aws — Deploy</a></li>
+<li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../../governance/compliance-review/">Compliance review</a></li>
 </ul>
 
 
@@ -8340,7 +8317,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8377,7 +8354,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
     
     <a href="../ports/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Ports and Network Requirements</span>
+      <span class="kb-topnav__title">AWS: Ports and Network Requirements</span>
     </a>
     
 
@@ -8388,7 +8365,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS — How It Works</span>
+      <span class="kb-topnav__title">AWS: How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8397,7 +8374,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../ports/" class="kb-mobile-nav__btn" title="Previous: AWS — Ports and Network Requirements">
+    <a href="../ports/" class="kb-mobile-nav__btn" title="Previous: AWS: Ports and Network Requirements">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8407,7 +8384,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
     </a>
 
     
-    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: AWS — How It Works">
+    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: AWS: How It Works">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8435,7 +8412,7 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS — Ports and Network Requirements">
+          <a href="../ports/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: Ports and Network Requirements">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8445,20 +8422,20 @@ AWS architecture design standards: multi-account landing zone layout, VPC CIDR a
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS — Ports and Network Requirements
+                AWS: Ports and Network Requirements
               </div>
             </div>
           </a>
         
         
           
-          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS — How It Works">
+          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS: How It Works">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS — How It Works
+                AWS: How It Works
               </div>
             </div>
             <div class="md-footer__button md-icon">

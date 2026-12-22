@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery.">
+        <meta name="description" content="How AWS is built, in plain words: Regions and zones, accounts, shared responsibility, high availability, and the ways to recover in another Region.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS — How It Works - Chris KB</title>
+        <title>AWS: How It Works - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS — How It Works", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery.", "dateModified": "2026-07-13", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: How It Works", "url": "https://chrisanastasiadis.com/cloud/aws/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How AWS is built, in plain words: Regions and zones, accounts, shared responsibility, high availability, and the ways to recover in another Region.", "dateModified": "2026-12-22", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery." />
+<meta property="og:title" content="AWS: How It Works - Chris KB" />
+<meta property="og:description" content="How AWS is built, in plain words: Regions and zones, accounts, shared responsibility, high availability, and the ways to recover in another Region." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery." />
+<meta property="twitter:title" content="AWS: How It Works - Chris KB" />
+<meta property="twitter:description" content="How AWS is built, in plain words: Regions and zones, accounts, shared responsibility, high availability, and the ways to recover in another Region." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/architecture/how-it-works/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS — How It Works
+              AWS: How It Works
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -1200,7 +1200,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Ports and Network Requirements
+    AWS: Ports and Network Requirements
   
 
     
@@ -8079,7 +8079,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Standards</span>
+      <span class="kb-topnav__title">AWS: Design Standards</span>
     </a>
     
 
@@ -8090,7 +8090,7 @@
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS — Integrations</span>
+      <span class="kb-topnav__title">AWS: Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8122,71 +8122,170 @@
   
 
 
-<h1 id="aws-how-it-works">AWS — How It Works<a class="headerlink" href="#aws-how-it-works" title="Permanent link">&para;</a></h1>
+<h1 id="aws-how-it-works">AWS: How It Works<a class="headerlink" href="#aws-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Account Structure, IAM Structure, High Availability, Disaster Recovery.
+AWS consists of Regions, and each Region has several separate data center groups, the Availability Zones. If you put a system into two zones, it survives the failure of one. AWS doesn't do this for you in every service.
 
 *Applies to: AWS*
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS is deployed as a multi-account organisation via AWS Organizations. All production workloads run in dedicated member accounts. A management account holds only SCPs and consolidated billing — no workloads. An audit account aggregates CloudTrail and Config findings; a log archive account stores centralised log retention.</p>
-<h2 id="account-structure">Account Structure<a class="headerlink" href="#account-structure" title="Permanent link">&para;</a></h2>
-<p><img alt="Account Structure diagram: AWS Organization (management account), Log Archive Account, Audit / Security Account, Production Account (workload VPC)" src="kroki-generated-4ac0fd08-2041-37ce-9196-f6f2efafb41d.svg" /></p>
-<ul>
-<li><strong>Humans</strong>: IAM Identity Center — no direct IAM users in member accounts</li>
-<li><strong>Machines</strong>: IAM Roles with instance profiles or OIDC federation</li>
-<li><strong>Break-glass</strong>: IAM user in management account with credentials in CyberArk</li>
-</ul>
-<h2 id="high-availability">High Availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All stateful services deployed Multi-AZ: RDS, ElastiCache, EFS, ELB</li>
-<li>EC2 in Auto Scaling Groups spanning ≥ 2 AZs</li>
-<li>ALB with target group health checks — unhealthy instances replaced automatically</li>
-</ul>
-<h2 id="disaster-recovery">Disaster Recovery<a class="headerlink" href="#disaster-recovery" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS: How It Works diagram: Region, for example eu-west-1, VPC: your network, Zone a, Web server, Database, Zone b, Database copy, Load balancer" src="kroki-generated-01928cc1-67ba-338e-8490-d247eb70aa99.svg" /></p>
+<h2 id="where-does-a-resource-live">Where does a resource live?<a class="headerlink" href="#where-does-a-resource-live" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Services</th>
-<th>RPO / RTO</th>
+<th>Level</th>
+<th>Examples</th>
+<th>What happens if a zone fails?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cross-region S3 replication</td>
-<td>S3 CRR</td>
-<td>Near-zero RPO</td>
+<td>One zone</td>
+<td>EC2 server, EBS volume, subnet, NAT gateway (zonal)</td>
+<td>It's gone until the zone is back</td>
 </tr>
 <tr>
-<td>RDS automated backups</td>
-<td>RDS to secondary region</td>
-<td>&lt; 1 hour RPO</td>
+<td>Region</td>
+<td>S3, DynamoDB, load balancer, Lambda, VPC</td>
+<td>Goes on</td>
 </tr>
 <tr>
-<td>Route 53 health-check failover</td>
-<td>Route 53 + secondary ALB</td>
-<td>&lt; 5 minutes RTO</td>
+<td>Worldwide</td>
+<td>IAM, Route 53, CloudFront</td>
+<td>Goes on</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="aws-global-infrastructure">AWS Global Infrastructure<a class="headerlink" href="#aws-global-infrastructure" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-shared-responsibility-model">AWS Shared Responsibility Model<a class="headerlink" href="#aws-shared-responsibility-model" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-well-architected-framework-6-pillars">AWS Well-Architected Framework — 6 Pillars<a class="headerlink" href="#aws-well-architected-framework-6-pillars" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-cloud-adoption-framework-6-perspectives">AWS Cloud Adoption Framework — 6 Perspectives<a class="headerlink" href="#aws-cloud-adoption-framework-6-perspectives" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-migration-strategies-7-rs">AWS Migration Strategies — 7 Rs<a class="headerlink" href="#aws-migration-strategies-7-rs" title="Permanent link">&para;</a></h2>
-<hr />
+<p>A volume can't be attached to a server in another zone. To move it, make a <a href="../../storage/ebs-snapshots/">snapshot</a> first.</p>
+<h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
+<p>An account is the strongest wall in AWS. Use separate accounts for production, tests, logs and security, and manage them with Organizations. See <a href="../../governance/account-structure/">Account structure</a>.</p>
+<h2 id="who-is-responsible">Who is responsible?<a class="headerlink" href="#who-is-responsible" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>AWS</th>
+<th>You</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EC2</td>
+<td>Building, hardware, virtualization</td>
+<td>Operating system, patches, firewall, data, backups</td>
+</tr>
+<tr>
+<td>RDS</td>
+<td>Also the operating system and database patches</td>
+<td>Rights, network, settings, data, when to update</td>
+</tr>
+<tr>
+<td>S3, Lambda</td>
+<td>Also the platform</td>
+<td>Rights, encryption settings, your code and data</td>
+</tr>
+</tbody>
+</table>
+<p>You're <strong>always</strong> responsible for your data, for the rights and for the configuration.</p>
+<h2 id="every-action-is-an-api-call">Every action is an API call<a class="headerlink" href="#every-action-is-an-api-call" title="Permanent link">&para;</a></h2>
+<p>The console, the CLI and Terraform all call the same API. Each call is checked by <a href="../../identity/iam-policies/">IAM</a> and most are recorded in <a href="../../monitoring/cloudtrail/">CloudTrail</a>. So you can always find out who changed something.</p>
+<h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Servers: an <a href="../../compute/auto-scaling/">Auto Scaling group</a> over at least two zones, behind a load balancer</li>
+<li>Databases: RDS with <em>Multi-AZ</em></li>
+<li>NAT gateways: a regional one, or one for each zone</li>
+<li>Files: EFS (Regional) or FSx Multi-AZ</li>
+</ul>
+<p>Test it. Stop a server in one zone, and see whether users notice.</p>
+<h2 id="recover-in-another-region">Recover in another Region<a class="headerlink" href="#recover-in-another-region" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>How</th>
+<th>Time to recover</th>
+<th>Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup and restore</td>
+<td>Only copies of the backups</td>
+<td>Hours</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Pilot light</td>
+<td>Database is copied all the time, servers are off</td>
+<td>Tens of minutes</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Warm standby</td>
+<td>A small version is running</td>
+<td>Minutes</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Active in both</td>
+<td>Both Regions work</td>
+<td>Almost none</td>
+<td>Highest</td>
+</tr>
+</tbody>
+</table>
+<p>Most systems need only the first way. High availability isn't a backup: a deletion is copied to the second zone at once. See <a href="../../../../backup/dr-operations/dr-design/">Recovery design</a>.</p>
+<h2 id="move-applications-to-aws">Move applications to AWS<a class="headerlink" href="#move-applications-to-aws" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retire</td>
+<td>Turn it off</td>
+</tr>
+<tr>
+<td>Retain</td>
+<td>Leave it where it is</td>
+</tr>
+<tr>
+<td>Rehost</td>
+<td>Move the server as it is</td>
+</tr>
+<tr>
+<td>Relocate</td>
+<td>Move the VMware platform, for example to <a href="../../evs/">Amazon EVS</a></td>
+</tr>
+<tr>
+<td>Repurchase</td>
+<td>Change to a SaaS product</td>
+</tr>
+<tr>
+<td>Replatform</td>
+<td>Small changes, such as a database in RDS</td>
+</tr>
+<tr>
+<td>Refactor</td>
+<td>Write it again for the cloud</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html">Regions and zones</a></li>
+<li><a href="https://aws.amazon.com/compliance/shared-responsibility-model/">Shared responsibility</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">Recovery in the cloud</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">Well-Architected Framework</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Aws — Design Standards</a></li>
-<li><a href="../integrations/">Aws — Integrations</a></li>
-<li><a href="../../deploy/">Aws — Deploy</a></li>
+<li><a href="../design-standards/">Design standards</a></li>
+<li><a href="../ports/">Ports</a></li>
 </ul>
 
 
@@ -8210,7 +8309,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8247,7 +8346,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Standards</span>
+      <span class="kb-topnav__title">AWS: Design Standards</span>
     </a>
     
 
@@ -8258,7 +8357,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
 
     
     <a href="../integrations/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS — Integrations</span>
+      <span class="kb-topnav__title">AWS: Integrations</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8267,7 +8366,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: AWS — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: AWS: Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8277,7 +8376,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
     </a>
 
     
-    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: AWS — Integrations">
+    <a href="../integrations/" class="kb-mobile-nav__btn" title="Next: AWS: Integrations">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8305,7 +8404,7 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8315,20 +8414,20 @@ How It Works reference covering Overview, Account Structure, IAM Structure, High
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS — Standards
+                AWS: Design Standards
               </div>
             </div>
           </a>
         
         
           
-          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS — Integrations">
+          <a href="../integrations/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS: Integrations">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS — Integrations
+                AWS: Integrations
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Upgrade AWS services safely: EKS clusters, Lambda runtimes, RDS databases with blue/green, operating systems, and find versions that end soon.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS Operations — Install & Upgrade - Chris KB</title>
+        <title>AWS: Upgrades - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Operations — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/cloud/aws/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS: Upgrades", "url": "https://chrisanastasiadis.com/cloud/aws/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade AWS services safely: EKS clusters, Lambda runtimes, RDS databases with blue/green, operating systems, and find versions that end soon.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS Operations — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="AWS: Upgrades - Chris KB" />
+<meta property="og:description" content="Upgrade AWS services safely: EKS clusters, Lambda runtimes, RDS databases with blue/green, operating systems, and find versions that end soon." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS Operations — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="AWS: Upgrades - Chris KB" />
+<meta property="twitter:description" content="Upgrade AWS services safely: EKS clusters, Lambda runtimes, RDS databases with blue/green, operating systems, and find versions that end soon." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/operations/install-upgrade/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-operations-install-upgrade" class="md-skip">
+        <a href="#aws-upgrades" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS Operations — Install &amp; Upgrade
+              AWS: Upgrades
             
           </span>
         </div>
@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Release Notes
+    AWS: Release Notes
   
 
     
@@ -2068,7 +2068,7 @@
   <span class="md-ellipsis">
     
   
-    AWS — Frequently Asked Questions
+    AWS: Questions and Answers
   
 
     
@@ -8259,7 +8259,7 @@
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Health Checks</span>
+      <span class="kb-topnav__title">AWS: Health Checks</span>
     </a>
     
 
@@ -8270,7 +8270,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS Operations — Procedures &amp; Runbooks</span>
+      <span class="kb-topnav__title">AWS: Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8302,101 +8302,103 @@
   
 
 
-<h1 id="aws-operations-install-upgrade">AWS Operations — Install &amp; Upgrade<a class="headerlink" href="#aws-operations-install-upgrade" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># View patch compliance status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patch-states<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;i-xxxx&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run patching on a specific instance now (ad-hoc)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>--document-name<span class="w"> </span><span class="s2">"AWS-RunPatchBaseline"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>--instance-ids<span class="w"> </span>&lt;i-xxxx&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span>--parameters<span class="w"> </span><span class="s2">"Operation=Install"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span>--comment<span class="w"> </span><span class="s2">"Manual patch run </span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># List instances with missing patches</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patches<span class="w"> </span>--instance-id<span class="w"> </span>&lt;i-xxxx&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Key=State,Values=Missing"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List Lambda functions by runtime</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>lambda<span class="w"> </span>list-functions<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Functions[*].[FunctionName,Runtime]'</span><span class="w"> </span>--output<span class="w"> </span>table<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Update runtime (requires testing)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>aws<span class="w"> </span>lambda<span class="w"> </span>update-function-configuration<span class="w"> </span>--function-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--runtime<span class="w"> </span>python3.12
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>InvalidParameterValueException</code> from <code>UpdateFunctionConfiguration</code> naming the runtime</td>
-<td>Check the identifier against the supported-runtimes table (https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html); deprecated runtimes block function updates after their published date.</td>
-</tr>
-</tbody>
-</table>
+<h1 id="aws-upgrades">AWS: Upgrades<a class="headerlink" href="#aws-upgrades" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+AWS updates its own platform, but you have to upgrade the versions of Kubernetes, databases and runtimes. If you wait too long, AWS charges extra or does the upgrade at a time you didn't choose.
+
+*Applies to: Amazon EKS · AWS Lambda · Amazon RDS · AWS CLI v2*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check current EKS version</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'cluster.version'</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List add-on versions compatible with the target Kubernetes version</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-addon-versions<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Upgrade cluster control plane</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-cluster-version<span class="w"> </span>--name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Upgrade node groups after control plane</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-nodegroup-version<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span>--nodegroup-name<span class="w"> </span>&lt;nodegroup-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>An error occurred (InvalidParameterException) when calling the UpdateClusterVersion operation: Cluster version 1.35 is not available for upgrade from version 1.34</code></td>
-<td>Check available versions with <code>aws eks describe-cluster-versions</code> and ensure you're upgrading to a version newer than your current version.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check RI utilisation</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ce<span class="w"> </span>get-reservation-utilization<span class="w"> </span>--time-period<span class="w"> </span><span class="nv">Start</span><span class="o">=</span><span class="m">2026</span>-01-01,End<span class="o">=</span><span class="m">2026</span>-01-31
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># List expiring RIs</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-reserved-instances<span class="w"> </span>--filters<span class="w"> </span><span class="s2">"Name=state,Values=active"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>--query<span class="w"> </span><span class="s2">"ReservedInstances[?End&lt;='</span><span class="k">$(</span>date<span class="w"> </span>-d<span class="w"> </span><span class="s1">'+90 days'</span><span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">T23:59:59'].[ReservedInstancesId,InstanceType,End]"</span>
-</code></pre></div>
-<p><img alt="AWS Operations — Install &amp; Upgrade diagram: Plan, Verify, Validate" src="kroki-generated-8db0386c-e7dd-3821-9423-9e7835a7d01f.svg" /></p>
+
+<p><img alt="AWS: Upgrades diagram: List of versions with their end, Test environment, Backup, Upgrade, Check" src="kroki-generated-8c644b75-197c-3712-9853-ded98fd5c915.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>The same upgrade was done in a test environment.</li>
+<li>A snapshot exists. A database <strong>can't go back</strong> to an older major version. An EKS cluster can, but only for 7 days.</li>
+<li>The add-ons and drivers support the new version.</li>
 </ul>
-<hr />
-<hr />
+<h2 id="what-ends-soon">What ends soon?<a class="headerlink" href="#what-ends-soon" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>list-clusters<span class="w"> </span>--query<span class="w"> </span>clusters<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>C<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span><span class="s2">"</span><span class="nv">$C</span><span class="s2">"</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'cluster.[name,version,upgradePolicy.supportType]'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>lambda<span class="w"> </span>list-functions<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Functions[].[Runtime,FunctionName]'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-db-instances<span class="w"> </span>--query<span class="w"> </span><span class="s1">'DBInstances[].[Engine,EngineVersion,DBInstanceIdentifier,AutoMinorVersionUpgrade]'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-information<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InstanceInformationList[].[PlatformName,PlatformVersion,InstanceId]'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+</code></pre></div>
+<p>Compare the lists with <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">EKS versions</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html">Lambda runtimes</a> and the RDS calendars. AWS also reports many ends in <a href="../../monitoring/aws-health/">AWS Health</a>.</p>
+<h2 id="eks">EKS<a class="headerlink" href="#eks" title="Permanent link">&para;</a></h2>
+<p>One minor version at a time:</p>
+<ol>
+<li>Look at the <em>upgrade insights</em>. They show old APIs that are still used:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>list-insights<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'insights[].[name,insightStatus.status,kubernetesVersion]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<ol>
+<li>Upgrade the control plane. That takes about 10 minutes, and your pods go on working:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-cluster-version<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span>&lt;next-version&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>eks<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>cluster-active<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;
+</code></pre></div>
+<ol>
+<li>Upgrade the add-ons (<code>vpc-cni</code>, <code>coredns</code>, <code>kube-proxy</code>, <code>aws-ebs-csi-driver</code>).</li>
+<li>Upgrade the nodes. They're replaced one after the other:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-nodegroup-version<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--nodegroup-name<span class="w"> </span>&lt;group&gt;
+</code></pre></div>
+<p>If the nodes don't become empty, a <em>Pod Disruption Budget</em> usually doesn't allow it. Look at <code>kubectl get pdb -A</code>. Don't use <code>--force</code> before you know what will be interrupted.</p>
+<p><strong>Go back:</strong> within 7 days, EKS can return the control plane to the version before. Nodes and add-ons have to fit the old version first. See <a href="https://docs.aws.amazon.com/eks/latest/userguide/rollback-cluster.html">Roll back a cluster</a>.</p>
+<p>After 14 months of normal support, a cluster costs about six times as much (extended support).</p>
+<h2 id="lambda">Lambda<a class="headerlink" href="#lambda" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>publish-version<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w">        </span><span class="c1"># keep the old state</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>lambda<span class="w"> </span>update-function-configuration<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--runtime<span class="w"> </span>&lt;new-runtime&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>aws<span class="w"> </span>lambda<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>function-updated-v2<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;
+</code></pre></div>
+<p>Libraries and layers have to fit the new runtime too. Use an <a href="../../cli-reference/lambda/#versions-and-aliases">alias</a> to go back quickly.</p>
+<h2 id="rds-and-aurora">RDS and Aurora<a class="headerlink" href="#rds-and-aurora" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Example</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minor</td>
+<td>MySQL 8.4.6 to 8.4.7</td>
+<td>Low. Can run by itself in the maintenance window</td>
+</tr>
+<tr>
+<td>Major</td>
+<td>PostgreSQL 16 to 17</td>
+<td>High. Test the application first</td>
+</tr>
+</tbody>
+</table>
+<p>For major versions, use a <strong>blue/green deployment</strong>. AWS builds a copy with the new version, keeps it up to date, and you switch when everything is tested. The interruption is usually below one minute.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>rds<span class="w"> </span>create-blue-green-deployment<span class="w"> </span>--blue-green-deployment-name<span class="w"> </span>shop-upgrade<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--source<span class="w"> </span>&lt;db-arn&gt;<span class="w"> </span>--target-engine-version<span class="w"> </span>&lt;new-version&gt;<span class="w"> </span>--target-db-parameter-group-name<span class="w"> </span>&lt;new-parameter-group&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>aws<span class="w"> </span>rds<span class="w"> </span>describe-blue-green-deployments<span class="w"> </span>--query<span class="w"> </span><span class="s1">'BlueGreenDeployments[].[BlueGreenDeploymentIdentifier,Status,SwitchoverDetails[].Status]'</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>aws<span class="w"> </span>rds<span class="w"> </span>switchover-blue-green-deployment<span class="w"> </span>--blue-green-deployment-identifier<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--switchover-timeout<span class="w"> </span><span class="m">300</span>
+</code></pre></div>
+<p>The old database stays under a new name (<code>-old1</code>). Changes made after the switch aren't copied back to it.</p>
+<h2 id="operating-system">Operating system<a class="headerlink" href="#operating-system" title="Permanent link">&para;</a></h2>
+<p>Don't upgrade a server in place. Build a <a href="../../compute/amis/">new image</a>, start new servers, and move the load balancer to them. For servers that can't be replaced, make an image first and test the upgrade with a copy.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The new version is shown by the commands above.</li>
+<li>The application was tested by a user, with its most important actions.</li>
+<li>Errors and response times are the same as the day before.</li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">Upgrade EKS</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html">Lambda runtimes</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments.html">Blue/green for RDS</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Aws — Deploy</a></li>
+<li><a href="../../compute/patch-manager/">Patch Manager</a></li>
+<li><a href="../../cli-reference/eks/">EKS commands</a></li>
 </ul>
 
 
@@ -8420,7 +8422,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:37:29 UTC"><span class="timeago" datetime="2026-12-22T17:37:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:37:29 UTC">2026-12-22</span>
   </span>
 
     
@@ -8457,7 +8459,7 @@
     
     <a href="../health-checks/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS — Health Checks</span>
+      <span class="kb-topnav__title">AWS: Health Checks</span>
     </a>
     
 
@@ -8468,7 +8470,7 @@
 
     
     <a href="../procedures/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS Operations — Procedures &amp; Runbooks</span>
+      <span class="kb-topnav__title">AWS: Procedures</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8477,7 +8479,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: AWS — Health Checks">
+    <a href="../health-checks/" class="kb-mobile-nav__btn" title="Previous: AWS: Health Checks">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8487,7 +8489,7 @@
     </a>
 
     
-    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: AWS Operations — Procedures &amp; Runbooks">
+    <a href="../procedures/" class="kb-mobile-nav__btn" title="Next: AWS: Procedures">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8515,7 +8517,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS — Health Checks">
+          <a href="../health-checks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS: Health Checks">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8525,20 +8527,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS — Health Checks
+                AWS: Health Checks
               </div>
             </div>
           </a>
         
         
           
-          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS Operations — Procedures &amp;amp; Runbooks">
+          <a href="../procedures/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS: Procedures">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS Operations — Procedures &amp; Runbooks
+                AWS: Procedures
               </div>
             </div>
             <div class="md-footer__button md-icon">
