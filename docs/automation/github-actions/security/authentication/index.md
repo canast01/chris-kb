@@ -35,17 +35,19 @@ jobs:
 ```d2
 direction: right
 
-githubToken: "GITHUB_TOKEN\nAuto-generated per run\nScoped to repo" {shape: rectangle}
-ghApi: "GitHub API\nGHCR / Releases" {shape: rectangle}
-oidc: "OIDC JWT\nShort-lived token\nno stored secrets" {shape: rectangle}
-cloudProv: "AWS / GCP / Azure" {shape: rectangle}
-pat: "Fine-grained PAT\nStored as repo secret\nDays to years" {shape: rectangle}
-otherRepo: "Other repos\nadmin ops" {shape: rectangle}
-classicPat: "Classic PAT\nBroad scope\nAvoid — legacy" {shape: rectangle}
+gt: "GITHUB_TOKEN\nCreated for each job\nScoped to this repo" {shape: rectangle}
+oidc: "OIDC token\nShort-lived\nNo stored secret" {shape: rectangle}
+pat: "Fine-grained PAT\nStored as a secret\nSet an expiry date" {shape: rectangle}
+old: "Classic PAT\nBroad access" {shape: rectangle}
+gh: "This repo\nAPI, packages, releases" {shape: rectangle}
+cl: "AWS / Azure / Google Cloud" {shape: rectangle}
+oth: "Other repos" {shape: rectangle}
+leg: "Only if nothing\nelse is supported" {shape: rectangle}
 
-githubToken -> ghApi
-oidc -> cloudProv
-pat -> otherRepo
+gt -> gh: "use first"
+oidc -> cl: "best for cloud deploys"
+pat -> oth: "best for cross-repo work"
+old -> leg: "avoid"
 ```
 
 ```plantuml

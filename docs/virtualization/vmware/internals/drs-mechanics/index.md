@@ -2,63 +2,55 @@
 tags:
   - internals
   - vmware
-description: "DRS evaluates cluster imbalance every 5 minutes using a per-host demand score against fair-share entitlement. Migrations are proposed or executed based on..."
+description: "Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. Migrations are proposed or executed based on..."
 ---
 # DRS Mechanics
 
 <div class="kb-summary">
-DRS evaluates cluster imbalance every 5 minutes using a per-host demand score against fair-share entitlement. Migrations are proposed or executed based on automation level and migration priority band. Predictive DRS extends this with Aria Operations forecasts.
+Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. Migrations are proposed or executed based on automation level and migration priority band. Predictive DRS extends this with Aria Operations forecasts.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-A: "A" {shape: rectangle}
-B: "B" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "D" {shape: rectangle}
-J: "J" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "I" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "G" {shape: rectangle}
+a: "DRS runs\nevery minute (vSphere 7 and later)" {shape: rectangle}
+b: "Work out the DRS score\nof each VM on its host" {shape: rectangle}
+c: "Would another host be\nbetter, after the cost\nof moving?" {shape: diamond}
+r: "Leave out hosts that\nbreak affinity rules" {shape: rectangle}
+t: "Is the benefit enough\nfor the migration\nthreshold?" {shape: diamond}
+e: "Automation\nlevel?" {shape: diamond}
+f: "Move the VM with vMotion" {shape: rectangle}
+g: "Show a recommendation\nfor an admin to approve" {shape: rectangle}
+j: "Leave the VM where it is" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-C -> J
-D -> H
-H -> I
-I -> E
-H -> E
-E -> F
-E -> G
+a -> b
+b -> r
+r -> c
+c -> j: "No"
+c -> t: "Yes"
+t -> j: "No"
+t -> e: "Yes"
+e -> f: "fully automated"
+e -> g: "manual or partial"
 ```
 
 ## Imbalance Score Calculation
 
-DRS computes a **normalized imbalance score** per host each invocation cycle (every 5 minutes, or triggered by VM power-on, vMotion completion, or host join).
+**This changed in vSphere 7:**
 
-**CPU demand**: actual MHz consumed by all VMs on the host, including CPU ready and co-stop as demand pressure indicators.
+| | Before vSphere 7 | vSphere 7 and later |
+|---|---|---|
+| **How often** | Every 5 minutes | Every minute |
+| **What it measures** | How evenly load is spread across hosts | How well each VM runs on its host (the VM DRS score) |
+| **What it aims for** | Balanced hosts | VMs that get the resources they need |
 
-**Memory demand**: active memory (working set) + memory overhead (VMX overhead + vMMU overhead). Balloon driver and swap activity increase effective demand.
+DRS works out each VM's score on its current host and on other hosts, and favours the host with the best score. The score shows how efficiently the VM runs. **It isn't a health score**, so a low score doesn't prove something is wrong with the VM.
 
-**Fair share**: total cluster demand ÷ number of hosts, weighted by host capacity (heterogeneous clusters weight by MHz and GB).
+Sources: [DRS improvements in vSphere 7](https://core.vmware.com/resource/drs-improvements-vsphere-7), [A closer look at the VM DRS score](https://core.vmware.com/resource/closer-look-vm-drs-score) and [VMware's DRS performance paper](https://www.vmware.com/docs/drs-vsphere7-perf).
 
-**Imbalance score** = deviation of host demand from fair share. DRS aggregates CPU and memory deviations into a composite score using an internal weighting (VMware does not publish the exact formula; behavior is observable via DRS recommendations in "show all recommendations" mode).
-
-**Threshold mapping:**
-
-| DRS Migration Threshold | Aggressiveness | Description |
-|--------------------------|---------------|-------------|
-| 1 (Conservative) | Only critical imbalances | Migrates only when imbalance is severe |
-| 2 | Less aggressive | Migrates for moderate-to-severe imbalance |
-| 3 (Default) | Aggressive | Migrates if any imbalance benefit detected |
-| 4 | More aggressive | Migrates for marginal gains |
-| 5 (Aggressive) | Maximum | Migrates whenever any positive balance score |
+**Migration threshold:** level 1 is the most conservative and level 5 the most aggressive. The default is 3. A higher level lets DRS move VMs for smaller gains.
 
 ## Migration Priority Bands
 

@@ -14,22 +14,22 @@ Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity
 ## Entra ID Identity Architecture
 
 ```d2
-direction: right
+direction: down
 
-onpremAD: "On-Premises AD\nSource of truth" {shape: rectangle}
-adConnect: "Azure AD Connect\nDelta sync every 30 min" {shape: rectangle}
-entraId: "Microsoft Entra ID\nCloud identity plane" {shape: rectangle}
-sso: "SSO\nMicrosoft 365 · SaaS · Azure" {shape: rectangle}
-ca: "Conditional Access\nMFA · compliant device · location" {shape: rectangle}
-pim: "PIM\nJIT privileged access" {shape: rectangle}
-mfa: "MFA\nAuthenticator · FIDO2" {shape: rectangle}
+ad: "On-premises AD\nSource of truth for synced users" {shape: rectangle}
+sync: "Entra Connect Sync\nEvery 30 minutes by default" {shape: rectangle}
+id: "Microsoft Entra ID\nCloud identity" {shape: rectangle}
+ca: "Conditional Access\nuser, device, location, risk" {shape: rectangle}
+pim: "PIM\nTime-limited admin roles" {shape: rectangle}
+mfa: "MFA\nAuthenticator, FIDO2" {shape: rectangle}
+apps: "Microsoft 365, SaaS\nand Azure" {shape: rectangle}
 
-onpremAD -> adConnect
-adConnect -> entraId
-entraId -> sso
-entraId -> ca
-entraId -> pim
-ca -> mfa
+ad -> sync
+sync -> id
+id -> ca: "sign-in"
+id -> pim: "admin roles"
+ca -> mfa: "can require"
+ca -> apps: "access allowed"
 ```
 
 ## Tenant Overview

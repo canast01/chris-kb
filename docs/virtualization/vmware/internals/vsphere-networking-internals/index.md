@@ -13,23 +13,21 @@ vSphere Distributed Switch separates control plane (vCenter) from data plane (ES
 </div>
 
 ```d2
-direction: right
+direction: down
 
-VC: "VC" {shape: rectangle}
-KM: "KM" {shape: rectangle}
-PG1: "PG1" {shape: rectangle}
-PG2: "PG2" {shape: rectangle}
-VMNIC1: "VMNIC1" {shape: rectangle}
-VMNIC2: "VMNIC2" {shape: rectangle}
-PHSW: "PHSW" {shape: rectangle}
+vc: "vCenter\nStores the switch settings" {shape: rectangle}
+sw: "Distributed switch on the host\nForwards the traffic" {shape: rectangle}
+vm: "VMs in a port group\nfor example VLAN 100" {shape: rectangle}
+n0: "vmnic0" {shape: rectangle}
+n1: "vmnic1" {shape: rectangle}
+ps: "Physical switch\n802.1Q trunk" {shape: rectangle}
 
-VC -> KM
-KM -> PG1
-KM -> PG2
-PG2 -> VMNIC1
-PG2 -> VMNIC2
-VMNIC1 -> PHSW
-VMNIC2 -> PHSW
+vc -> sw: "sends settings"
+vm -> sw: "VM traffic"
+sw -> n0: "uplink"
+sw -> n1: "uplink"
+n0 -> ps
+n1 -> ps
 ```
 
 ## DVS Architecture

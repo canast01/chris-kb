@@ -7,23 +7,22 @@ description: "vCenter High Availability (VCHA) deploys three vCenter instances �
 # vCenter HA Internals
 
 <div class="kb-summary">
-vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic (~4 min RTO) with split-brain prevention via the witness tie-breaker.
+vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic, but vCenter is down until its services start, with split-brain prevention via the witness tie-breaker.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-A: "A" {shape: rectangle}
-HN: "HN" {shape: rectangle}
-P: "P" {shape: rectangle}
-W: "W" {shape: rectangle}
+a: "Active node\nruns vCenter" {shape: rectangle}
+p: "Passive node\nready to take over" {shape: rectangle}
+w: "Witness node\nquorum only" {shape: rectangle}
 
-A -> HN
-HN -> P
-HN -> W
-P -> W
+a -> p: "database replication"
+a -> p: "file copy (rsync over SSH)"
+a -> w: "heartbeat"
+p -> w: "heartbeat"
 ```
 
 ## 3-Node Topology
@@ -34,52 +33,37 @@ VCHA requires exactly three participants. Each runs as a separate VCSA VM.
 |------|------|-----------------|
 | Active | Serves all management traffic; vCenter API and UI | Management NIC + HA NIC |
 | Passive | Receives continuous DB replication; takes over on active failure | Management NIC + HA NIC |
-| Witness | Provides quorum only; holds no vCenter state | HA NIC only (1 vCPU, 8 GB RAM minimum) |
+| Witness | Provides quorum only | HA NIC only (set to 1 vCPU and 1 GB of memory) |
 
 The three nodes share the same vCenter IP/FQDN via a virtual IP (cluster IP) owned by the active node. On failover, the passive node assumes this cluster IP.
 
 ## State Synchronisation
 
-Two independent replication channels run continuously over the private HA network:
+The active node sends two kinds of data to the passive node over the private HA network:
 
-**Database replication — port 8095**
-- vPostgres streaming replication (WAL shipping) from active to passive.
-- Synchronous by default; passive must acknowledge each WAL segment before active commits.
-- Replication lag is monitored; UI shows "In Sync / Out of Sync" under vCenter HA configuration.
+- **Database:** vCenter's PostgreSQL database is replicated.
+- **Files:** configuration files are copied with `rsync`, which uses SSH.
 
-**Filesystem sync — DRBD**
-- DRBD (Distributed Replicated Block Device) replicates the VCSA `/storage` filesystem partitions.
-- Covers configuration files, certificate stores (VECS), and STS LDAP data that live outside vPostgres.
-- DRBD protocol C (synchronous) ensures no write is acknowledged until the passive disk confirms receipt.
+**Keep SSH on.** Broadcom recommends this while vCenter HA is in use. With SSH off, the cluster goes out of sync when `rsync` is next needed, such as after a failover or a settings change.
 
 **Private HA network requirements:**
-- Dedicated VLAN or dedicated port group; must not traverse a WAN link.
-- Minimum 1 GbE; 10 GbE recommended for large inventories.
-- Latency must be < 10 ms RTT between active and passive.
+
+- A different subnet from the management network
+- At least 1 Gbps
+- Less than 10 ms of latency between all three nodes
+- No WAN link: Broadcom doesn't support one
+
+Sources: [Availability of vCenter Server](https://www.vmware.com/docs/availability-of-vcenter-server) and the [vCenter HA FAQ](https://knowledge.broadcom.com/external/article/313528/faq-vcenter-high-availability.html).
 
 ## Failover Trigger and Sequence
 
-The FDM (Fault Domain Manager) agent on the passive node monitors active node heartbeats on the HA network.
+The three nodes check each other with heartbeats over the HA network. If the active node or its host fails:
 
-**Default timing parameters:**
+1. The passive node becomes the new active node.
+2. vCenter services start on it. **This isn't instant.** vCenter is unavailable until they're running.
+3. When the failed node recovers, it rejoins as the new passive node.
 
-| Parameter | Default | Notes |
-|-----------|---------|-------|
-| Heartbeat interval | 10 s | Configurable via advanced VCHA settings |
-| Failure count before promotion | 3 | Consecutive missed heartbeats |
-| Effective dead-time before action | 30 s | 3 × 10 s |
-| DB sync completion wait | Variable | Passive waits until replication lag = 0 |
-| Total RTO (typical) | ~4 min | Includes OS boot of services on passive |
-
-**Failover sequence:**
-
-1. Passive FDM detects three consecutive missed heartbeats from active.
-2. Passive queries witness: "Is active reachable from your vantage point?"
-3. Witness confirms active is unreachable → quorum achieved.
-4. Passive confirms DB replication lag is 0 (all WAL applied).
-5. Passive promotes: acquires cluster IP, starts all vCenter services.
-6. vSphere Client and API calls resume on the new active node.
-7. Original active (if recovered) rejoins as the new passive in standby.
+VMware's paper gives no fixed failover time. Measure it in a planned test and use your own figure. Source: [Availability of vCenter Server](https://www.vmware.com/docs/availability-of-vcenter-server).
 
 ## Split-Brain Prevention
 
@@ -98,8 +82,8 @@ This design prevents a split where both passive and original active serve API tr
 
 | Capability | VCHA | vCenter restore from backup |
 |------------|------|-----------------------------|
-| RTO | ~4 min automated | Hours (manual restore) |
-| RPO | Near-zero (synchronous replication) | Age of last backup |
+| RTO | Automatic; test it to get your own figure | Hours (manual restore) |
+| RPO | Depends on replication being in sync | Age of last backup |
 | Topology | 3 VMs, dedicated HA network | Single VCSA |
 | PSC model | Embedded PSC (vSphere 7+); separate PSC in 6.x required careful HA config | N/A |
 | Use case | Active/passive HA for management plane | DR site recovery or full rebuild |
@@ -114,7 +98,7 @@ In vSphere 7.0+, the PSC is embedded in VCSA. In 6.x, VCHA required the PSC to b
 | HA network | Dedicated port group; same vDS or separate vSS; not routed WAN |
 | HA network bandwidth | 1 GbE minimum; 10 GbE recommended |
 | Cluster placement | All 3 nodes can be on same ESXi cluster or cross-cluster (not cross-site for HA network) |
-| Witness resource | 1 vCPU, 8 GB RAM, 1 NIC (HA network only) |
+| Witness resource | 1 vCPU and 1 GB of memory; storage isn't reduced |
 | Active/Passive resource | Same sizing as standalone vCenter (size based on inventory) |
 | vSphere version | 6.5+ for initial VCHA; 7.0+ for embedded PSC support |
 | Storage | Active and passive need same datastore access; witness needs separate datastore |
@@ -128,7 +112,7 @@ In vSphere 7.0+, the PSC is embedded in VCSA. In 6.x, VCHA required the PSC to b
 3. Confirm status shows "Healthy" with passive "In Sync".
 4. Check that all three copies are healthy and in sync, and that a backup has passed a test restore. Get approval, make sure nothing else is changing, and have support contacts ready. Only then, click **Initiate Failover**. **If anything is wrong, stop.**
 5. Confirm the dialog warning that management plane will be briefly unavailable.
-6. Passive promotes; reconnect vSphere Client to the same cluster IP after ~4 min.
+6. Passive promotes; reconnect vSphere Client to the same cluster IP once the services have started.
 
 **Don't use an API command that hasn't been checked:**
 

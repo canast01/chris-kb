@@ -12,19 +12,19 @@ SNMP is the primary protocol for collecting metrics from network devices, storag
 ## Architecture
 
 ```d2
-direction: right
+direction: down
 
-A: "Switches\nRouters\nStorage\nUPS" {shape: rectangle}
-B: "SNMP Exporter\nor NMS Collector" {shape: rectangle}
-C: "Trap Receiver" {shape: rectangle}
-D: "Prometheus / Zabbix / LibreNMS" {shape: rectangle}
-E: "Grafana / Alertmanager" {shape: rectangle}
+dev: "Switches, routers\nstorage, UPS" {shape: rectangle}
+col: "Collector\nSNMP exporter or NMS" {shape: rectangle}
+trap: "Trap receiver" {shape: rectangle}
+mon: "Monitoring system\nPrometheus, Zabbix, LibreNMS" {shape: rectangle}
+out: "Dashboards and alerts" {shape: rectangle}
 
-A -> B
-A -> C
-B -> D
-C -> D
-D -> E
+col -> dev: "polls on UDP 161"
+dev -> trap: "sends traps to UDP 162"
+col -> mon
+trap -> mon
+mon -> out
 ```
 
 ## Prometheus + SNMP Exporter

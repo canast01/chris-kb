@@ -15,18 +15,18 @@ Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/G
 ```d2
 direction: right
 
-CEPH: "CEPH" {shape: rectangle}
-ODF: "OpenShift ODF\nRBD CSI + CephFS CSI\nopenshift-storage ns" {shape: rectangle}
-ROOK: "Kubernetes Rook-Ceph\nCephCluster CR\nRBD + CephFS StorageClass" {shape: rectangle}
-OS: "OpenStack\nCinder/RBD\nNova/RBD ephemeral\nSwift/RGW" {shape: rectangle}
-PROM: "Prometheus\nMGR prometheus module\nport 9283" {shape: rectangle}
-NFS: "NFS Ganesha\nCephFS NFS export\nceph nfs cluster" {shape: rectangle}
+c: "Ceph cluster" {shape: cylinder}
+odf: "OpenShift ODF\nRBD and CephFS storage" {shape: rectangle}
+rook: "Kubernetes with Rook\nRBD and CephFS storage" {shape: rectangle}
+os: "OpenStack\nCinder, Nova, Glance" {shape: rectangle}
+prom: "Prometheus\nManager module, port 9283" {shape: rectangle}
+nfs: "NFS Ganesha\nCephFS exports" {shape: rectangle}
 
-CEPH -> ODF
-CEPH -> ROOK
-CEPH -> OS
-CEPH -> PROM
-CEPH -> NFS
+c -> odf
+c -> rook
+c -> os
+c -> prom: "metrics"
+c -> nfs
 ```
 
 ## OpenShift ODF

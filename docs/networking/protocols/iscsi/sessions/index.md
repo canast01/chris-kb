@@ -12,21 +12,19 @@ Each session can carry multiple connections (TCP streams) for performance.
 ```
 
 ```d2
-direction: right
+direction: down
 
-A: "Discovery" {shape: rectangle}
-B: "Login" {shape: rectangle}
-C: "Session Active" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "Session Closed" {shape: rectangle}
-F: "Session Recovery" {shape: rectangle}
+a: "Discovery" {shape: rectangle}
+b: "Login" {shape: rectangle}
+c: "Session active\nI/O and keepalives" {shape: rectangle}
+f: "Session recovery" {shape: rectangle}
+e: "Session closed" {shape: rectangle}
 
-A -> B
-B -> C
-D -> C
-D -> E
-C -> F
-F -> C
+a -> b
+b -> c
+c -> f: "error or timeout"
+f -> c: "reconnected"
+c -> e: "logout"
 ```
 
 ## Session Establishment and Multipath Data Flow

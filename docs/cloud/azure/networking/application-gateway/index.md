@@ -15,22 +15,22 @@ Azure Application Gateway is a Layer 7 load balancer that provides SSL terminati
 ## Application Gateway Traffic Flow
 
 ```d2
-direction: right
+direction: down
 
-client: "Internet Client\nHTTP / HTTPS" {shape: rectangle}
-pip: "Public IP\nStatic · Standard SKU" {shape: rectangle}
-waf: "WAF Policy\nOWASP rules · custom rules" {shape: rectangle}
-listener: "Listener\nHTTP :80 · HTTPS :443" {shape: rectangle}
-routing: "Routing Rules\nURL path · host header" {shape: rectangle}
-backendPool: "Backend Pool\nVMs · VMSS · AKS · App Service" {shape: rectangle}
-healthProbe: "Health Probe\nHTTP · HTTPS · custom" {shape: rectangle}
+cl: "Client" {shape: rectangle}
+ip: "Frontend IP" {shape: rectangle}
+li: "Listener\nport, protocol, host name" {shape: rectangle}
+waf: "WAF rules\nif WAF is used" {shape: rectangle}
+rule: "Routing rule\nbasic or by URL path" {shape: rectangle}
+pool: "Backend pool\nVMs, scale sets, App Service" {shape: rectangle}
+hp: "Health probe" {shape: rectangle}
 
-client -> pip
-pip -> waf
-waf -> listener
-listener -> routing
-routing -> backendPool
-healthProbe -> backendPool
+cl -> ip
+ip -> li
+li -> waf
+waf -> rule: "not blocked"
+rule -> pool: "healthy servers only"
+hp -> pool: "checks health"
 ```
 
 ## Creating an Application Gateway

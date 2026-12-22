@@ -30,18 +30,16 @@ Ansible is an agentless IT automation engine that automates provisioning, config
 ```d2
 direction: right
 
-CN: "Control Node\nAnsible installed" {shape: rectangle}
-MN1: "Linux Host" {shape: rectangle}
-MN2: "Network Device\nCisco / Juniper" {shape: rectangle}
-MN3: "Windows Host" {shape: rectangle}
-MN4: "Cloud API\nAWS / Azure / vSphere" {shape: rectangle}
-MN5: "Linux Host" {shape: rectangle}
+cn: "Control node\nAnsible installed" {shape: rectangle}
+lx: "Linux hosts" {shape: rectangle}
+net: "Network devices\nCisco / Juniper" {shape: rectangle}
+win: "Windows hosts" {shape: rectangle}
+api: "Cloud APIs\nAWS / Azure / vSphere" {shape: rectangle}
 
-CN -> MN1
-CN -> MN2
-CN -> MN3
-CN -> MN4
-CN -> MN5
+cn -> lx: "SSH"
+cn -> net: "SSH, or the device API"
+cn -> win: "WinRM or SSH"
+cn -> api: "HTTPS"
 ```
 
 ---

@@ -139,6 +139,50 @@ def main():
     print(f'{n} file(s) with crossings')
 
 
+# ── First body line squeezed against its card header (audit Check 65) ───────
+# Found 2026-12-21 (user-reported, front page image): an automated fix made
+# card headers taller without moving the rows, so the first line of every card
+# sat 1.5px under its coloured header. Nothing overlapped, so no check fired.
+def find_header_squeeze(path, min_gap=4.0):
+    """List of (gap, text): first line under a dark card header with < min_gap px of space."""
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return []
+    rects, texts = [], []
+
+    def walk(el, dx, dy):
+        t = _translate(el)
+        if t is None:
+            return
+        dx, dy = dx + t[0], dy + t[1]
+        if el.tag == NS + 'rect':
+            rects.append((dx + _f(el.get('x')), dy + _f(el.get('y')), _f(el.get('width')), _f(el.get('height')), el.get('fill') or ''))
+        elif el.tag == NS + 'text' and ''.join(el.itertext()).strip():
+            texts.append((dx + _f(el.get('x')), dy + _f(el.get('y')), _f(el.get('font-size'), 12.0), ''.join(el.itertext()).strip()))
+        for c in el:
+            walk(c, dx, dy)
+
+    walk(root, 0.0, 0.0)
+    out = []
+    for x, y, w, h, fill in rects:
+        m = re.fullmatch(r'#([0-9a-fA-F]{6})', fill)
+        if not m or w < 60 or not 18 <= h <= 70:
+            continue
+        r, g, b = (int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
+        if 0.299 * r + 0.587 * g + 0.114 * b > 170:
+            continue  # light fill: not a header band
+        bottoms = [q[1] + q[3] for q in rects
+                   if abs(q[0] - x) < 2 and abs(q[1] - y) < 2 and abs(q[2] - w) < 3 and q[3] > h + 25]
+        body = [t for t in texts if bottoms and x <= t[0] <= x + w and y + h < t[1] < max(bottoms)]
+        if body:
+            first = min(body, key=lambda t: t[1])
+            gap = first[1] - 0.72 * first[2] - (y + h)
+            if gap < min_gap:
+                out.append((round(gap, 1), first[3]))
+    return out
+
+
 if __name__ == '__main__':
     main()
 

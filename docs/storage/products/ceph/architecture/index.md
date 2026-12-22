@@ -34,20 +34,20 @@ Ceph architecture: RADOS object store, daemon roles (OSD/MON/MGR/MDS), CRUSH map
 ```d2
 direction: right
 
-ROOT: "ROOT" {shape: rectangle}
-HIW: "How It Works" {shape: rectangle}
-DS: "Design Standards" {shape: rectangle}
-INT: "Integrations" {shape: rectangle}
-H1: "RADOS / OSD / PG / CRUSH" {shape: rectangle}
-D1: "Sizing / EC / CRUSH map" {shape: rectangle}
-I1: "ODF / CSI / Prometheus" {shape: rectangle}
+r: "Ceph architecture" {shape: oval}
+h: "How It Works" {shape: rectangle}
+s: "Design Standards" {shape: rectangle}
+i: "Integrations" {shape: rectangle}
+h1: "RADOS, OSDs, PGs, CRUSH" {shape: rectangle}
+s1: "Sizing, erasure coding\nCRUSH map" {shape: rectangle}
+i1: "ODF, CSI, Prometheus" {shape: rectangle}
 
-ROOT -> HIW
-ROOT -> DS
-ROOT -> INT
-HIW -> H1
-DS -> D1
-INT -> I1
+r -> h
+r -> s
+r -> i
+h -> h1
+s -> s1
+i -> i1
 ```
 
 <div class="kb-grid">

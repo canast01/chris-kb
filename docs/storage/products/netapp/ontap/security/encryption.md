@@ -388,19 +388,18 @@ https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html
 ### Key Manager Decision
 
 ```d2
-direction: right
+direction: down
 
-q1: "q1" {shape: rectangle}
-q2: "Compliance mandate\nPCI / HIPAA / FedRAMP?" {shape: rectangle}
-q3: "External KMS\navailable?" {shape: rectangle}
-extKmip: "External KMIP\nThales / IBM / Entrust" {shape: rectangle}
-okm: "Onboard Key Manager\nOKM — store passphrase\nin vault" {shape: rectangle}
+q: "Do you have an external\nkey server, or does a\npolicy require one?" {shape: diamond}
+ext: "External key manager\nKMIP key servers" {shape: rectangle}
+okm: "Onboard Key Manager" {shape: rectangle}
+e2: "Use more than one key server\nCheck every node can reach them" {shape: rectangle}
+o2: "Store the passphrase and the\nkey backup outside the cluster" {shape: rectangle}
 
-q1 -> q2
-q1 -> q3
-q2 -> extKmip
-q3 -> extKmip
-q3 -> okm
+q -> ext: "Yes"
+q -> okm: "No"
+ext -> e2
+okm -> o2
 ```
 
 ### Key Manager Health Checks

@@ -83,35 +83,40 @@ Recovery testing validates that systems, data, and services can be restored to a
 ## Test Execution Procedure
 
 ```d2
-direction: right
+direction: down
 
-A: "Test Scheduled — 2 Weeks Notice" {shape: rectangle}
-B: "Pre-Test Preparation" {shape: rectangle}
-C: "Kick-off Meeting\nBriefing + Roles Assigned" {shape: rectangle}
-D: "Test Execution Window Begins" {shape: rectangle}
-E: "Execute Recovery Steps\nPer Runbook" {shape: rectangle}
-K: "Document Failure\nAttempt Remediation" {shape: rectangle}
-I: "Application Verification\nQuery / Login / Health Check" {shape: rectangle}
-L: "RTO Measured\nRPO Validated" {shape: rectangle}
-M: "Test Environment Decommissioned" {shape: rectangle}
-N: "Post-Test Debrief — 48 Hours" {shape: rectangle}
-O: "Test Report Drafted" {shape: rectangle}
-P: "Lessons Learned Recorded" {shape: rectangle}
-Q: "Runbook Updated if Required" {shape: rectangle}
-R: "Report Signed Off\nFiled in GRC System" {shape: rectangle}
-G: "Record Timestamp + Result" {shape: rectangle}
+a: "Schedule the test\n2 weeks notice" {shape: rectangle}
+b: "Prepare, brief the team\nand assign roles" {shape: rectangle}
+e: "Run the next recovery step\nfrom the runbook" {shape: rectangle}
+f: "Step\ncompleted?" {shape: diamond}
+x: "Record the failure\nFix it, or stop the test" {shape: rectangle}
+g: "Record the time\nand the result" {shape: rectangle}
+h: "More\nsteps?" {shape: diamond}
+i: "Check the application\nquery, login, health check" {shape: rectangle}
+j: "All checks\npass?" {shape: diamond}
+k: "Record the failure\nTry to fix it" {shape: rectangle}
+l: "Measure RTO and RPO" {shape: rectangle}
+m: "Save the evidence, then\nclean up the test environment" {shape: rectangle}
+n: "Debrief within 48 hours\nwrite the report" {shape: rectangle}
+q: "Update the runbook\nSign off the report" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-K -> I
-L -> M
-M -> N
-N -> O
-O -> P
-P -> Q
-Q -> R
+a -> b
+b -> e
+e -> f
+f -> g: "Yes"
+f -> x: "No"
+x -> e: "fixed: try again"
+x -> m: "test stopped"
+g -> h
+h -> e: "Yes"
+h -> i: "No"
+i -> j
+j -> k: "No"
+k -> i: "check again"
+j -> l: "Yes"
+l -> m
+m -> n
+n -> q
 ```
 
 DataLabs is ideal for:

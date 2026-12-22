@@ -13,23 +13,22 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
 </div>
 
 ```d2
-direction: right
+direction: down
 
-C: "C" {shape: rectangle}
-CR: "CR" {shape: rectangle}
-PG: "PG" {shape: rectangle}
-PRI: "PRI" {shape: rectangle}
-SEC1: "SEC1" {shape: rectangle}
-SEC2: "SEC2" {shape: rectangle}
-ACK: "ACK" {shape: rectangle}
+c: "Client\nhas the cluster map" {shape: rectangle}
+pg: "Object name and pool\ngive the placement group (PG)" {shape: rectangle}
+cr: "CRUSH maps the PG\nto a set of OSDs" {shape: rectangle}
+p: "Primary OSD" {shape: cylinder}
+s1: "Secondary OSD 1" {shape: cylinder}
+s2: "Secondary OSD 2" {shape: cylinder}
+ack: "Client gets\nwrite complete" {shape: rectangle}
 
-C -> CR
-CR -> PG
-PG -> PRI
-PRI -> SEC1
-PRI -> SEC2
-SEC1 -> ACK
-SEC2 -> ACK
+c -> pg: "1. works out"
+pg -> cr: "2. works out"
+cr -> p: "3. client writes to"
+p <-> s1: "4. copy, then confirm"
+p <-> s2: "4. copy, then confirm"
+p -> ack: "5. once all copies are stored"
 ```
 
 ## Daemon Roles
@@ -50,18 +49,22 @@ BlueStore is the default OSD backend since Ceph Nautilus. It writes directly to 
 ```d2
 direction: right
 
-WAL: "WAL" {shape: rectangle}
-DB: "DB" {shape: rectangle}
-DATA: "DATA" {shape: rectangle}
+w: "Write reaches\nthe OSD" {shape: rectangle}
+bs: "BlueStore" {shape: rectangle}
+data: "block (main device)\nObject data" {shape: cylinder}
+db: "block.db (RocksDB)\nMetadata and omap keys" {shape: cylinder}
+wal: "block.wal\nWrite-ahead log" {shape: cylinder}
 
-WAL -> DB
-DB -> DATA
+w -> bs
+bs -> data: "object data"
+bs -> db: "metadata"
+bs -> wal: "log, and small overwrites"
 ```
 
 | Component | Device | Size | Purpose |
 |---|---|---|---|
-| WAL | NVMe/SSD | 1–2 GB per OSD | Absorbs write bursts; prevents HDD seek storms |
-| DB (RocksDB) | NVMe/SSD | 4–64 GB per OSD | Stores object metadata, OMAP keys, PG state |
+| WAL | NVMe/SSD | Shares the DB device unless you set one | Absorbs write bursts; prevents HDD seek storms |
+| DB (RocksDB) | NVMe/SSD | [At least 2.5% of the data device](https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/); 4% for RGW before Squid | Stores object metadata, OMAP keys, PG state |
 | Data | HDD or SSD | Remaining capacity | Actual object data bytes |
 
 If WAL/DB are co-located on the same SSD as data, performance degrades significantly under heavy write load. Always separate WAL/DB to NVMe for production HDD-based OSDs.

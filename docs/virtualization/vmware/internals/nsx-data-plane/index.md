@@ -15,24 +15,22 @@ NSX-T data plane consists of per-host kernel modules — N-VDS, Distributed Rout
 </div>
 
 ```d2
-direction: right
+direction: down
 
-VMA: "VMA" {shape: rectangle}
-NVDS1: "NVDS1" {shape: rectangle}
-TEP1: "TEP1" {shape: rectangle}
-GNV: "GNV" {shape: rectangle}
-PHYS: "Physical Switch" {shape: rectangle}
-TEP2: "TEP2" {shape: rectangle}
-NVDS2: "NVDS2" {shape: rectangle}
-VMB: "VMB" {shape: rectangle}
+a: "VM-A on host 1" {shape: rectangle}
+v1: "Host 1 virtual switch\nfirewall and routing" {shape: rectangle}
+t1: "Host 1 TEP" {shape: rectangle}
+ph: "Physical network\nMTU 1600 or more" {shape: rectangle}
+t2: "Host 2 TEP" {shape: rectangle}
+v2: "Host 2 virtual switch\nfirewall and routing" {shape: rectangle}
+b: "VM-B on host 2" {shape: rectangle}
 
-VMA -> NVDS1
-NVDS1 -> TEP1
-TEP1 -> GNV
-GNV -> PHYS
-PHYS -> TEP2
-TEP2 -> NVDS2
-NVDS2 -> VMB
+a -> v1
+v1 -> t1
+t1 -> ph: "Geneve, UDP 6081"
+ph -> t2: "Geneve, UDP 6081"
+t2 -> v2
+v2 -> b
 ```
 
 ## N-VDS: NSX Virtual Distributed Switch

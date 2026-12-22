@@ -1576,6 +1576,17 @@ try:
                 warn(issues, f'assets/{fname}: {len(a65)} vertical-overflow, {len(b65)} occlusion instance(s) -- run scripts/svg_vertical_bugs_fix.py')
 except ImportError:
     pass
+# Added 2026-12-21: first line squeezed right under its card header (front page image).
+try:
+    from svg_edge_crossing import find_header_squeeze as _sq65
+    if os.path.isdir(ASSETS):
+        for fname in sorted(os.listdir(ASSETS)):
+            if fname.endswith('.svg'):
+                _h65 = _sq65(os.path.join(ASSETS, fname))
+                if _h65:
+                    warn(issues, f'assets/{fname}: {len(_h65)} card(s) with the first line squeezed under the header')
+except ImportError:
+    pass
 
 
 # ── Common-errors table rows: shared row walker for Checks 66-67 ─────────────
