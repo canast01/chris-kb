@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS cost allocation tags: turn tags on for the bill, waiting times, costs without a tag, shared costs, and cost categories.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost Allocation Tags", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-allocation-tags/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost Allocation Tags", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-allocation-tags/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS cost allocation tags: turn tags on for the bill, waiting times, costs without a tag, shared costs, and cost categories.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Cost Allocation Tags - Chris KB" />
-<meta property="og:description" content="AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS cost allocation tags: turn tags on for the bill, waiting times, costs without a tag, shared costs, and cost categories." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-allocation-tags/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cost/cost-allocation-tags/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Cost Allocation Tags - Chris KB" />
-<meta property="twitter:description" content="AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS cost allocation tags: turn tags on for the bill, waiting times, costs without a tag, shared costs, and cost categories." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-allocation-tags/index.png" />
 </head>
   
@@ -8329,119 +8329,66 @@
 
 <h1 id="aws-cost-allocation-tags">AWS Cost Allocation Tags<a class="headerlink" href="#aws-cost-allocation-tags" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A tag on a resource isn't on the bill yet. You have to turn it on in the management account first. So do this at the beginning, before anyone asks for the costs per team.
 
-*Applies to: AWS*
+*Applies to: AWS Billing and Cost Management · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Cost Allocation Tags diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Cost Allocation Tags notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Cost Allocation Tags diagram: 1. Resource gets the tag cost-center, 2. Wait up to 24 hours, 3. Turn it on in the management account, 4. Wait up to 24 hours" src="kroki-generated-8dbffd22-2c4b-33bc-9ca7-af615b6bc453.svg" /></p>
+<h2 id="turn-on-a-tag">Turn on a tag<a class="headerlink" href="#turn-on-a-tag" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ce<span class="w"> </span>list-cost-allocation-tags<span class="w"> </span>--status<span class="w"> </span>Inactive<span class="w"> </span>--type<span class="w"> </span>UserDefined<span class="w"> </span>--query<span class="w"> </span><span class="s1">'CostAllocationTags[].TagKey'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ce<span class="w"> </span>update-cost-allocation-tags-status<span class="w"> </span>--cost-allocation-tags-status<span class="w"> </span><span class="nv">TagKey</span><span class="o">=</span>cost-center,Status<span class="o">=</span>Active<span class="w"> </span><span class="nv">TagKey</span><span class="o">=</span>application,Status<span class="o">=</span>Active
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>This only works in the management account. Also turn on <code>aws:createdBy</code>, which AWS sets itself. It shows who created a resource.</p>
+<h2 id="for-the-past">For the past<a class="headerlink" href="#for-the-past" title="Permanent link">&para;</a></h2>
+<p>Normally, costs are only assigned from the day the tag was turned on. You can ask for up to 12 months back:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ce<span class="w"> </span>start-cost-allocation-tag-backfill<span class="w"> </span>--backfill-from<span class="w"> </span><span class="m">2026</span>-01-01T00:00:00Z
+</code></pre></div>
+<p>This only helps if the resource already <strong>had</strong> the tag at that time. A tag that's added today doesn't change yesterday.</p>
+<h2 id="costs-without-a-tag">Costs without a tag<a class="headerlink" href="#costs-without-a-tag" title="Permanent link">&para;</a></h2>
+<p>In Cost Explorer, group by the tag. The row <strong>No tag key</strong> shows the rest. Filter it, and group by service.</p>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Reason</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>The tag was forgotten</td>
+<td><a href="../../governance/tagging-standards/#find-whats-missing">Find and correct</a></td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Different spelling, such as <code>Cost-Center</code></td>
+<td>Correct it. Each spelling is its own tag</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Volumes and snapshots of a server</td>
+<td>Tags aren't copied by themselves. Set them in the launch template and backup plan</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Things that can't have a tag, such as some data transfer, support or taxes</td>
+<td>Share them by a rule, see below</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p>It will never be 100 %. If 90 % or more has a tag, the numbers are good enough for decisions.</p>
+<h2 id="without-tags-accounts">Without tags: accounts<a class="headerlink" href="#without-tags-accounts" title="Permanent link">&para;</a></h2>
+<p>If every team has its own accounts, most of the question is already answered. Accounts always work, and nobody can forget them. See <a href="../../governance/account-structure/">Account structure</a>.</p>
+<h2 id="cost-categories">Cost categories<a class="headerlink" href="#cost-categories" title="Permanent link">&para;</a></h2>
+<p>With <strong>cost categories</strong>, you put accounts, tags and services together into groups, for example "Shop" = two accounts + the tag <code>application=shop</code>. You can also share common costs, such as the network account, evenly or by usage. They work without changing any resource.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html">Turn on tags</a></li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-allocation-backfill.html">Backfill</a></li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html">Cost categories</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../governance/tagging-standards/">Tagging standards</a></li>
+<li><a href="../cost-explorer/">Cost Explorer</a></li>
+</ul>
 
 
 
@@ -8464,7 +8411,7 @@ AWS Cost Allocation Tags reference covering Overview, Where It Fits, Daily Check
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

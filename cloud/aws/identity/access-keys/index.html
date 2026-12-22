@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS access keys: better alternatives, find old and unused keys, exchange a key without downtime, and what to do if a key was published.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Access Keys", "url": "https://chrisanastasiadis.com/cloud/aws/identity/access-keys/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Access Keys", "url": "https://chrisanastasiadis.com/cloud/aws/identity/access-keys/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS access keys: better alternatives, find old and unused keys, exchange a key without downtime, and what to do if a key was published.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Access Keys - Chris KB" />
-<meta property="og:description" content="AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS access keys: better alternatives, find old and unused keys, exchange a key without downtime, and what to do if a key was published." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/identity/access-keys/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/identity/access-keys/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Access Keys - Chris KB" />
-<meta property="twitter:description" content="AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS access keys: better alternatives, find old and unused keys, exchange a key without downtime, and what to do if a key was published." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/identity/access-keys/index.png" />
 </head>
   
@@ -8269,119 +8269,110 @@
 
 <h1 id="aws-access-keys">AWS Access Keys<a class="headerlink" href="#aws-access-keys" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+An access key works from anywhere, without MFA, and until somebody deletes it. Replace it with a role where you can. If a key was published, deactivate it first and ask questions later.
 
-*Applies to: AWS*
+*Applies to: AWS IAM · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Access Keys diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Access Keys notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Access Keys diagram: Key 1 active, Create key 2, Change the program, and test it, Deactivate key 1, Wait some days, Delete key 1" src="kroki-generated-8fb66dd3-a327-3022-8302-de5516320b5d.svg" /></p>
+<h2 id="better-than-a-key">Better than a key<a class="headerlink" href="#better-than-a-key" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Who needs access?</th>
+<th>Instead of a key</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>A person at the command line</td>
+<td><code>aws sso login</code>, or <code>aws login</code></td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>EC2, Lambda, ECS, EKS</td>
+<td>A role</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>GitHub, GitLab and others</td>
+<td>OIDC with a <a href="../iam-roles/#role-for-github-actions">role</a></td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>A server in the office</td>
+<td>IAM Roles Anywhere</td>
+</tr>
+<tr>
+<td>Another company</td>
+<td>A role with an <a href="../cross-account-access/">external ID</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>The <strong>root user</strong> must never have a key.</p>
+<h2 id="find-old-keys">Find old keys<a class="headerlink" href="#find-old-keys" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">for</span><span class="w"> </span>U<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>iam<span class="w"> </span>list-users<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Users[].UserName'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>aws<span class="w"> </span>iam<span class="w"> </span>list-access-keys<span class="w"> </span>--user-name<span class="w"> </span><span class="s2">"</span><span class="nv">$U</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'AccessKeyMetadata[].[UserName,AccessKeyId,Status,CreateDate]'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-access-key-last-used<span class="w"> </span>--access-key-id<span class="w"> </span>&lt;key-id&gt;
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>The last use shows the date, the service and the Region. <code>N/A</code> means never.</p>
+<p>Deactivate keys that haven't been used for 45 days, after you've asked the owner, and exchange those older than 90 days. Security Hub checks both (IAM.22 and IAM.3).</p>
+<h2 id="exchange-a-key">Exchange a key<a class="headerlink" href="#exchange-a-key" title="Permanent link">&para;</a></h2>
+<p>A user can have two keys, so there's no downtime. Do it step by step, not as one script:</p>
+<ol>
+<li>Find out <strong>which program</strong> uses the key, and who owns it.</li>
+<li>Create the second key in the console: <strong>IAM &gt; Users &gt; user &gt; Security credentials &gt; Create access key</strong>. The secret part is only shown <strong>once</strong>. Put it directly into <a href="../../security/secrets-manager/">Secrets Manager</a> or the vault of your build system, not into an email or a ticket.</li>
+<li>Change the program to the new key, and test it.</li>
+<li>
+<p>Check that the old key isn't used any more. The date must be from before the change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-access-key-last-used<span class="w"> </span>--access-key-id<span class="w"> </span>&lt;old-key-id&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Turn the old key off. This can be undone with <code>Active</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>update-access-key<span class="w"> </span>--user-name<span class="w"> </span>&lt;user&gt;<span class="w"> </span>--access-key-id<span class="w"> </span>&lt;old-key-id&gt;<span class="w"> </span>--status<span class="w"> </span>Inactive
+</code></pre></div>
+</li>
+<li>
+<p>Wait at least two weeks, longer if there are monthly jobs. If nothing fails, delete the old key in the console. That <strong>can't be undone</strong>.</p>
+</li>
+</ol>
+<h2 id="a-key-was-published">A key was published<a class="headerlink" href="#a-key-was-published" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Act within minutes</p>
+<p>Programs search public repositories all the time and use a key they find right away. Deleting the commit doesn't help.</p>
+</div>
+<ol>
+<li><strong>Deactivate</strong> the key with <code>update-access-key … --status Inactive</code>.</li>
+<li>Block sessions that were made with it: attach the policy <code>AWSDenyAll</code> to the user.</li>
+<li>
+<p>Look in CloudTrail at what was done with the key:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span>--lookup-attributes<span class="w"> </span><span class="nv">AttributeKey</span><span class="o">=</span>AccessKeyId,AttributeValue<span class="o">=</span>&lt;key-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Events[].[EventTime,EventName,Username]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>This only shows the last 90 days, one Region, and no access to files in S3.
+4. Search for things that you didn't create, in <strong>all</strong> Regions: users, roles, keys, EC2 servers and Lambda functions.
+5. Create a new key only if there's no other way.
+6. Open a case at AWS Support. AWS often attaches a policy such as <code>AWSCompromisedKeyQuarantineV3</code> by itself. It limits only some actions, so it doesn't replace step 1.</p>
+</li>
+</ol>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>Use an SCP that denies <code>iam:CreateAccessKey</code>, with an exception for a few cases.</li>
+<li>Turn on a check for secrets in your Git repositories, and before each commit.</li>
+<li>Limit a necessary key with the condition <code>aws:SourceIp</code> or <code>aws:SourceVpce</code>.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Review current configuration.</td>
-<td></td>
-</tr>
-<tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html">Manage access keys</a></li>
+<li><a href="https://repost.aws/knowledge-center/troubleshoot-iam-user-security-activity">Suspicious activity</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/how-to-rotate-access-keys-for-iam-users/">How to rotate keys</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../iam-roles/">IAM roles</a></li>
+<li><a href="../../security/guardduty/">GuardDuty</a></li>
+</ul>
 
 
 
@@ -8404,7 +8395,7 @@ AWS Access Keys reference covering Overview, Where It Fits, Daily Checks, Health
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

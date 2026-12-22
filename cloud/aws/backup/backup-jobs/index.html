@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Backup jobs: states, a daily check with the CLI, alarms with EventBridge, and causes for expired, failed and missing backups and copies.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Jobs", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-jobs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-06-01"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Jobs", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-jobs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup jobs: states, a daily check with the CLI, alarms with EventBridge, and causes for expired, failed and missing backups and copies.", "dateModified": "2026-12-22", "datePublished": "2026-06-01"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Backup Jobs - Chris KB" />
-<meta property="og:description" content="AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Backup jobs: states, a daily check with the CLI, alarms with EventBridge, and causes for expired, failed and missing backups and copies." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-jobs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/backup/backup-jobs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Backup Jobs - Chris KB" />
-<meta property="twitter:description" content="AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Backup jobs: states, a daily check with the CLI, alarms with EventBridge, and causes for expired, failed and missing backups and copies." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-jobs/index.png" />
 </head>
   
@@ -8269,119 +8269,150 @@
 
 <h1 id="aws-backup-jobs">AWS Backup Jobs<a class="headerlink" href="#aws-backup-jobs" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Every backup, copy and restore is a job. Look for failed and expired ones every day, and also for resources that had no job at all.
 
-*Applies to: AWS*
+*Applies to: AWS Backup · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Backup Jobs diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Backup Jobs notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Backup Jobs diagram: CREATED, PENDING, RUNNING, COMPLETED, FAILED, EXPIRED, ABORTED, error" src="kroki-generated-2680cc6c-b802-34d9-8df6-330daf546350.svg" /></p>
+<h2 id="daily-check">Daily check<a class="headerlink" href="#daily-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">SINCE</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'24 hours ago'</span><span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w">       </span><span class="c1"># on macOS: date -u -v-24H +…</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">for</span><span class="w"> </span>S<span class="w"> </span><span class="k">in</span><span class="w"> </span>FAILED<span class="w"> </span>EXPIRED<span class="w"> </span>ABORTED<span class="w"> </span>PARTIAL<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>aws<span class="w"> </span>backup<span class="w"> </span>list-backup-jobs<span class="w"> </span>--by-created-after<span class="w"> </span><span class="s2">"</span><span class="nv">$SINCE</span><span class="s2">"</span><span class="w"> </span>--by-state<span class="w"> </span><span class="s2">"</span><span class="nv">$S</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'BackupJobs[].[State,ResourceType,ResourceArn,StatusMessage]'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">done</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-copy-jobs<span class="w"> </span>--by-created-after<span class="w"> </span><span class="s2">"</span><span class="nv">$SINCE</span><span class="s2">"</span><span class="w"> </span>--by-state<span class="w"> </span>FAILED<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'CopyJobs[].[ResourceArn,StatusMessage]'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>An empty result is only good if there <strong>were</strong> jobs. Compare it with the number of <code>COMPLETED</code> ones, and look for old dates:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-protected-resources<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Results,&amp;LastBackupTime)[:10].[LastBackupTime,ResourceArn]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>A job can also be <code>COMPLETED</code> with a message, for example if VSS failed on Windows. Then the backup exists, but the applications weren't prepared.</p>
+<h2 id="alarm">Alarm<a class="headerlink" href="#alarm" title="Permanent link">&para;</a></h2>
+<p>Send events to an SNS topic with an EventBridge rule. The pattern:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"aws.backup"</span><span class="p">],</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"detail-type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Backup Job State Change"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Copy Job State Change"</span><span class="p">],</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"FAILED"</span><span class="p">,</span><span class="w"> </span><span class="s2">"EXPIRED"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ABORTED"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>This doesn't report a job that was <strong>never started</strong>. For that, use the control "Last recovery point was created" in <a href="../backup-compliance/">Audit Manager</a>.</p>
+<h2 id="expired">Expired<a class="headerlink" href="#expired" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Message</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Did not complete within completion window</td>
+<td>Make <code>CompletionWindowMinutes</code> longer</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Another backup job for the same resource is already in progress</td>
+<td>Two plans or rules overlap. Move one</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Didn't start in time</td>
+<td>Make the start window longer, or spread the plans over the night</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<p>Some services have a time of their own in which nothing else may run. For RDS, keep the plan away from the maintenance window and the automatic backup window.</p>
+<h2 id="failed">Failed<a class="headerlink" href="#failed" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Cause</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td>Missing rights</td>
+<td>Does the role have the policies for backup <strong>and</strong> for restore? S3 needs additional ones</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Key</td>
+<td>May the role use the KMS key? Is the key disabled?</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td>Retention</td>
+<td>Is it outside the limits of the <a href="../backup-vaults/#vault-lock">vault lock</a>?</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Resource is gone</td>
+<td>Remove it from the selection</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Versioning must be turned on for the bucket</td>
 </tr>
 </tbody>
 </table>
+<h2 id="no-job-at-all">No job at all<a class="headerlink" href="#no-job-at-all" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the service turned on in this Region? <code>aws backup describe-region-settings</code></li>
+<li>Does the resource have the right tag, in the right spelling? Upper and lower case matter.</li>
+<li>Is the plan in the <strong>same</strong> Region as the resource?</li>
+<li>With a policy of the organization: do the vault and role exist in this account?</li>
+</ol>
+<h2 id="copies-fail">Copies fail<a class="headerlink" href="#copies-fail" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource uses an AWS managed key (<code>aws/ebs</code>, <code>aws/rds</code>)</td>
+<td>It can't be copied to another account. Use your own key</td>
+</tr>
+<tr>
+<td>Key policy</td>
+<td>Allow the target account to use the source key</td>
+</tr>
+<tr>
+<td>Target vault</td>
+<td>Its access policy needs <code>backup:CopyIntoBackupVault</code></td>
+</tr>
+<tr>
+<td>Different organizations</td>
+<td>Copies only work within one organization</td>
+</tr>
+<tr>
+<td>"Source AMI not found in Region"</td>
+<td>The target account uses <strong>Allowed AMIs</strong>. Add the source account to its list</td>
+</tr>
+<tr>
+<td>Backup is in cold storage</td>
+<td>It can't be copied to another account any more. Copy it before</td>
+</tr>
+</tbody>
+</table>
+<h2 id="delete-a-backup">Delete a backup<a class="headerlink" href="#delete-a-backup" title="Permanent link">&para;</a></h2>
+<p>You can't delete an AMI or a snapshot from AWS Backup in EC2. Do it in the vault, and only after checking the date and the resource:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>describe-recovery-point<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span>--recovery-point-arn<span class="w"> </span>&lt;recovery-point-arn&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>delete-recovery-point<span class="w">   </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span>--recovery-point-arn<span class="w"> </span>&lt;recovery-point-arn&gt;
+</code></pre></div>
+<p>This can't be undone. Normally, the retention does it by itself.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://repost.aws/knowledge-center/backup-failed-job">Troubleshoot failed backup jobs</a></li>
+<li><a href="https://repost.aws/knowledge-center/backup-jobs-in-expired-status">Expired backup jobs</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/eventbridge.html">AWS Backup events in EventBridge</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-plans/">Backup plans</a></li>
+<li><a href="../restore-testing/">Restore testing</a></li>
+</ul>
 
 
 
@@ -8404,7 +8435,7 @@ AWS Backup Jobs reference covering Overview, Where It Fits, Daily Checks, Health
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

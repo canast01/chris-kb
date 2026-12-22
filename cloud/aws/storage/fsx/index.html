@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon FSx: choose between Windows, ONTAP, OpenZFS and Lustre, daily checks, more storage, and what to do if the state is Misconfigured.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS FSx", "url": "https://chrisanastasiadis.com/cloud/aws/storage/fsx/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS FSx", "url": "https://chrisanastasiadis.com/cloud/aws/storage/fsx/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon FSx: choose between Windows, ONTAP, OpenZFS and Lustre, daily checks, more storage, and what to do if the state is Misconfigured.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS FSx - Chris KB" />
-<meta property="og:description" content="AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon FSx: choose between Windows, ONTAP, OpenZFS and Lustre, daily checks, more storage, and what to do if the state is Misconfigured." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/fsx/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/fsx/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS FSx - Chris KB" />
-<meta property="twitter:description" content="AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon FSx: choose between Windows, ONTAP, OpenZFS and Lustre, daily checks, more storage, and what to do if the state is Misconfigured." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/fsx/index.png" />
 </head>
   
@@ -8329,119 +8329,155 @@
 
 <h1 id="aws-fsx">AWS FSx<a class="headerlink" href="#aws-fsx" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+FSx offers four well-known file systems as a service. AWS takes care of the servers. You take care of the size, the speed, the network and Active Directory.
 
-*Applies to: AWS*
+*Applies to: Amazon FSx for Windows File Server, NetApp ONTAP, OpenZFS and Lustre*
 </div>
 
-<p><img alt="AWS FSx diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS FSx notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS FSx diagram: What do you need?, Windows File Server SMB, NetApp ONTAP SMB, NFS, iSCSI, NVMe, OpenZFS NFS, Lustre very fast computing" src="kroki-generated-e2265d5a-d21f-33d0-b207-9107d03bba8c.svg" /></p>
+<h2 id="compare">Compare<a class="headerlink" href="#compare" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th></th>
+<th>Windows</th>
+<th>ONTAP</th>
+<th>OpenZFS</th>
+<th>Lustre</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Protocol</td>
+<td>SMB</td>
+<td>SMB, NFS, iSCSI, NVMe over TCP</td>
+<td>NFS</td>
+<td>Lustre client</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Two zones possible</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Cold data gets cheaper by itself</td>
+<td>No, but slower HDD storage is available</td>
+<td>Yes</td>
+<td>With the storage class Intelligent-Tiering</td>
+<td>With the storage class Intelligent-Tiering</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Snapshots for users</td>
+<td>Shadow copies</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Active Directory</td>
+<td><strong>Required</strong></td>
+<td>Only for SMB</td>
+<td>No</td>
+<td>No</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>For a simple Linux share, first look at <a href="../efs/">EFS</a>.</p>
+<h2 id="daily-check">Daily check<a class="headerlink" href="#daily-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>fsx<span class="w"> </span>describe-file-systems<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'FileSystems[].[FileSystemId,FileSystemType,Lifecycle,StorageCapacity,FailureDetails.Message]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>fsx<span class="w"> </span>describe-backups<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Backups,&amp;CreationTime)[-10:].[CreationTime,Lifecycle,Type,FileSystem.FileSystemId]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p><code>Lifecycle</code> should be <code>AVAILABLE</code>. Set alarms in CloudWatch for free storage (<code>FreeStorageCapacity</code>, or <code>StorageCapacityUtilization</code> for ONTAP) and for the use of the throughput.</p>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Type</th>
+<th>Ports</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Windows</td>
+<td>TCP 445, and TCP 5985 for administration with PowerShell. Also all ports of <a href="../../../../compute/windows-server/active-directory/">Active Directory</a> to the domain controllers</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>ONTAP</td>
+<td>445, 2049, 111, 635, 3260 for iSCSI, 443 and 22 for administration</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>OpenZFS</td>
+<td>2049, 111, 20001-20003</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Lustre</td>
+<td>988, 1018-1023</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="more-storage-or-speed">More storage or speed<a class="headerlink" href="#more-storage-or-speed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>fsx<span class="w"> </span>update-file-system<span class="w"> </span>--file-system-id<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span>--storage-capacity<span class="w"> </span><span class="m">2048</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>fsx<span class="w"> </span>describe-file-systems<span class="w"> </span>--file-system-ids<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'FileSystems[].AdministrativeActions[].[AdministrativeActionType,Status,ProgressPercent]'</span>
+</code></pre></div>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li>For Windows, the increase must be at least 10 %, and there are six hours between two changes. The storage <strong>can't be made smaller</strong>.</li>
+<li>A change of the throughput switches to the other server for a short time. With Single-AZ, the share is interrupted.</li>
+<li>With ONTAP, also look at the size of the volume, not only the file system.</li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="state-misconfigured-windows">State "Misconfigured" (Windows)<a class="headerlink" href="#state-misconfigured-windows" title="Permanent link">&para;</a></h2>
+<p>The file system can't work with Active Directory any more. It may still run, but can fail at any time, and backups may not work.</p>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td>Password of the service account has expired or was changed</td>
+<td>Enter the new one, see below</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Domain controllers can't be reached</td>
+<td>Security groups, routes and DNS addresses</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td>Service account lost its rights in the OU</td>
+<td>Delegate them again</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Somebody moved or deleted the computer object</td>
+<td>Contact AWS Support. Never move these objects</td>
 </tr>
 </tbody>
 </table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>fsx<span class="w"> </span>update-file-system<span class="w"> </span>--file-system-id<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--windows-configuration<span class="w"> </span><span class="s1">'SelfManagedActiveDirectoryConfiguration={UserName=&lt;user&gt;,Password=&lt;password&gt;}'</span>
+</code></pre></div>
+<p>A password in a command ends up in the history of the shell. The console is better here.</p>
+<h2 id="tips">Tips<a class="headerlink" href="#tips" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use the DNS name, never the IP address. For Windows with Multi-AZ, clients otherwise lose the connection after a switch.</li>
+<li>Choose the weekly maintenance window yourself. Single-AZ is interrupted during this time.</li>
+<li>Automatic backups are <strong>deleted together with the file system</strong>. Backups that you made yourself, or those in AWS Backup, stay.</li>
+<li>For ONTAP, use the <a href="../../../../storage/">NetApp commands</a> that you know, with the user <code>fsxadmin</code>.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://aws.amazon.com/fsx/when-to-choose-fsx/">Which FSx should I choose?</a></li>
+<li><a href="https://repost.aws/knowledge-center/fsx-windows-misconfigured-state">Misconfigured state</a></li>
+<li><a href="https://docs.aws.amazon.com/fsx/latest/WindowsGuide/managing-storage-capacity.html">FSx for Windows: storage capacity</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../efs/">EFS</a></li>
+<li><a href="../../../../networking/protocols/smb/">SMB</a></li>
+</ul>
 
 
 
@@ -8464,7 +8500,7 @@ AWS FSx reference covering Overview, Where It Fits, Daily Checks, Health Command
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

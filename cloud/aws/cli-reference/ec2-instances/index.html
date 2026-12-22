@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creation, metadata queries, and user data operations.">
+        <meta name="description" content="AWS CLI for EC2 instances: find servers, start and stop, change the type, read the console output, and get data from inside the server.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>EC2 — Instances - Chris KB</title>
+        <title>EC2 Instances with the AWS CLI - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "EC2 — Instances", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-instances/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creation, metadata queries, and user data operations.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "EC2 Instances with the AWS CLI", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-instances/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI for EC2 instances: find servers, start and stop, change the type, read the console output, and get data from inside the server.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="EC2 — Instances - Chris KB" />
-<meta property="og:description" content="AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creation, metadata queries, and user data operations." />
+<meta property="og:title" content="EC2 Instances with the AWS CLI - Chris KB" />
+<meta property="og:description" content="AWS CLI for EC2 instances: find servers, start and stop, change the type, read the console output, and get data from inside the server." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ec2-instances/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-instances/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="EC2 — Instances - Chris KB" />
-<meta property="twitter:description" content="AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creation, metadata queries, and user data operations." />
+<meta property="twitter:title" content="EC2 Instances with the AWS CLI - Chris KB" />
+<meta property="twitter:description" content="AWS CLI for EC2 instances: find servers, start and stop, change the type, read the console output, and get data from inside the server." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ec2-instances/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ec2-instances" class="md-skip">
+        <a href="#ec2-instances-with-the-aws-cli" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              EC2 — Instances
+              EC2 Instances with the AWS CLI
             
           </span>
         </div>
@@ -8531,7 +8531,7 @@
     
     <a href="../cloudwatch/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">CloudWatch</span>
+      <span class="kb-topnav__title">CloudWatch with the AWS CLI</span>
     </a>
     
 
@@ -8542,7 +8542,7 @@
 
     
     <a href="../ec2-storage/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">EC2 — Images, Volumes &amp; Snapshots</span>
+      <span class="kb-topnav__title">EC2 Storage with the AWS CLI</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8567,19 +8567,91 @@
   
 
 
-<h1 id="ec2-instances">EC2 — Instances<a class="headerlink" href="#ec2-instances" title="Permanent link">&para;</a></h1>
+<h1 id="ec2-instances-with-the-aws-cli">EC2 Instances with the AWS CLI<a class="headerlink" href="#ec2-instances-with-the-aws-cli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creation, metadata queries, and user data operations.
+Find the right server by its name or address first, and then work with its ID. Stopping a server deletes the data on instance store disks and changes an automatic public address.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon EC2*
 </div>
 
-<p><img alt="EC2 — Instances diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><img alt="EC2 Instances with the AWS CLI diagram: running, stopped no costs for the server, but for the disks, terminated gone, stop, start often on other hardware" src="kroki-generated-4bca4930-8c6d-352b-bb77-0ecd16c0a76a.svg" /></p>
+<h2 id="find-servers">Find servers<a class="headerlink" href="#find-servers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># By name</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="s1">'Name=tag:Name,Values=web-*'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Reservations[].Instances[].[InstanceId,State.Name,InstanceType,PrivateIpAddress,Tags[?Key==`Name`]|[0].Value]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># By address</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>private-ip-address,Values<span class="o">=</span><span class="m">10</span>.20.16.10<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Reservations[].Instances[].InstanceId'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># All Regions</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">for</span><span class="w"> </span>R<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-regions<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Regions[].RegionName'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$R</span><span class="s2">: </span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$R</span><span class="s2">"</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'length(Reservations[].Instances[])'</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">done</span>
+</code></pre></div>
+<h2 id="health">Health<a class="headerlink" href="#health" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--include-all-instances<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceStatuses[].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status,Events]'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>get-console-output<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--latest<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+</code></pre></div>
+<p>A failed <strong>system</strong> check is a problem at AWS: stop and start. A failed <strong>instance</strong> check is inside the server: read the console output.</p>
+<h2 id="start-and-stop">Start and stop<a class="headerlink" href="#start-and-stop" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>stop-instances<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>instance-stopped<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>start-instances<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>instance-status-ok<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+</code></pre></div>
+<p>If the server belongs to an Auto Scaling group, put it into standby first. Otherwise the group replaces it.</p>
+<h2 id="change-the-type">Change the type<a class="headerlink" href="#change-the-type" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>stop-instances<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>instance-stopped<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-attribute<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--instance-type<span class="w"> </span><span class="nv">Value</span><span class="o">=</span>m7i.xlarge
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>start-instances<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;
+</code></pre></div>
+<p>Check before: same processor kind (x86 or ARM), and the drivers ENA and NVMe in the operating system. Is the type available in this zone?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-type-offerings<span class="w"> </span>--location-type<span class="w"> </span>availability-zone<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-type,Values<span class="o">=</span>m7i.xlarge<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InstanceTypeOfferings[].Location'</span>
+</code></pre></div>
+<h2 id="protect-against-deletion">Protect against deletion<a class="headerlink" href="#protect-against-deletion" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-instance-attribute<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--disable-api-termination
+</code></pre></div>
+<h2 id="from-inside-the-server">From inside the server<a class="headerlink" href="#from-inside-the-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sX<span class="w"> </span>PUT<span class="w"> </span>http://169.254.169.254/latest/api/token<span class="w"> </span>-H<span class="w"> </span><span class="s1">'X-aws-ec2-metadata-token-ttl-seconds: 300'</span><span class="k">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-aws-ec2-metadata-token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>http://169.254.169.254/latest/meta-data/instance-id
+</code></pre></div>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InsufficientInstanceCapacity</code></td>
+<td>AWS has no free hardware of this type in the zone. Try again later, or another type or zone</td>
+</tr>
+<tr>
+<td><code>VcpuLimitExceeded</code></td>
+<td>Limit of your account. Ask for more in Service Quotas</td>
+</tr>
+<tr>
+<td><code>IncorrectInstanceState</code></td>
+<td>The server isn't stopped yet</td>
+</tr>
+<tr>
+<td><code>Unsupported</code></td>
+<td>The type doesn't exist in this zone, or doesn't fit the image</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/ec2/">EC2 commands</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html">Change the type</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">AWS CLI Reference</a></li>
-<li><a href="../../compute/">AWS Compute</a></li>
-<li><a href="../../operations/">AWS Operations</a></li>
+<li><a href="../../compute/ec2/">EC2</a></li>
+<li><a href="../ec2-storage/">EC2 storage</a></li>
 </ul>
 
 
@@ -8603,7 +8675,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8640,7 +8712,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
     
     <a href="../cloudwatch/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">CloudWatch</span>
+      <span class="kb-topnav__title">CloudWatch with the AWS CLI</span>
     </a>
     
 
@@ -8651,7 +8723,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
 
     
     <a href="../ec2-storage/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">EC2 — Images, Volumes &amp; Snapshots</span>
+      <span class="kb-topnav__title">EC2 Storage with the AWS CLI</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8660,7 +8732,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../cloudwatch/" class="kb-mobile-nav__btn" title="Previous: CloudWatch">
+    <a href="../cloudwatch/" class="kb-mobile-nav__btn" title="Previous: CloudWatch with the AWS CLI">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8670,7 +8742,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
     </a>
 
     
-    <a href="../ec2-storage/" class="kb-mobile-nav__btn" title="Next: EC2 — Images, Volumes &amp; Snapshots">
+    <a href="../ec2-storage/" class="kb-mobile-nav__btn" title="Next: EC2 Storage with the AWS CLI">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8698,7 +8770,7 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../cloudwatch/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CloudWatch">
+          <a href="../cloudwatch/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CloudWatch with the AWS CLI">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8708,20 +8780,20 @@ AWS CLI commands for EC2 — describe-instances, start/stop, resize, AMI creatio
                 Previous
               </span>
               <div class="md-ellipsis">
-                CloudWatch
+                CloudWatch with the AWS CLI
               </div>
             </div>
           </a>
         
         
           
-          <a href="../ec2-storage/" class="md-footer__link md-footer__link--next" aria-label="Next: EC2 — Images, Volumes &amp;amp; Snapshots">
+          <a href="../ec2-storage/" class="md-footer__link md-footer__link--next" aria-label="Next: EC2 Storage with the AWS CLI">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                EC2 — Images, Volumes &amp; Snapshots
+                EC2 Storage with the AWS CLI
               </div>
             </div>
             <div class="md-footer__button md-icon">

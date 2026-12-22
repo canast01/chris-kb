@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="CloudWatch alarms: create alarms that aren't annoying, missing data, INSUFFICIENT_DATA, alarms without a message, and a maintenance window.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS CloudWatch Alarms", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-alarms/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS CloudWatch Alarms", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-alarms/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudWatch alarms: create alarms that aren't annoying, missing data, INSUFFICIENT_DATA, alarms without a message, and a maintenance window.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS CloudWatch Alarms - Chris KB" />
-<meta property="og:description" content="AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="CloudWatch alarms: create alarms that aren't annoying, missing data, INSUFFICIENT_DATA, alarms without a message, and a maintenance window." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/cloudwatch-alarms/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-alarms/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS CloudWatch Alarms - Chris KB" />
-<meta property="twitter:description" content="AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="CloudWatch alarms: create alarms that aren't annoying, missing data, INSUFFICIENT_DATA, alarms without a message, and a maintenance window." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/cloudwatch-alarms/index.png" />
 </head>
   
@@ -8269,119 +8269,120 @@
 
 <h1 id="aws-cloudwatch-alarms">AWS CloudWatch Alarms<a class="headerlink" href="#aws-cloudwatch-alarms" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A good alarm means that somebody has to do something now. If nobody has to act, it's a report. Test every alarm once, because a wrong address or right is only noticed when it matters.
 
-*Applies to: AWS*
+*Applies to: Amazon CloudWatch · Amazon SNS · AWS CLI v2*
 </div>
 
-<p><img alt="AWS CloudWatch Alarms diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS CloudWatch Alarms notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS CloudWatch Alarms diagram: Metric, ALARM, INSUFFICIENTDATA, SNS topic, Email, chat, on-call, below the limit, above the limit 3 of 5 times, no data" src="kroki-generated-7299fd1b-4fb1-3d2a-9c0d-312261e9b610.svg" /></p>
+<h2 id="create-an-alarm">Create an alarm<a class="headerlink" href="#create-an-alarm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-alarm<span class="w"> </span>--alarm-name<span class="w"> </span><span class="s2">"web-01 disk full"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--alarm-description<span class="w"> </span><span class="s2">"Disk above 85 percent. Guide: https://wiki.example.com/disk"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--namespace<span class="w"> </span>CWAgent<span class="w"> </span>--metric-name<span class="w"> </span>disk_used_percent<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>InstanceId,Value<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>path,Value<span class="o">=</span>/<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>fstype,Value<span class="o">=</span>xfs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--statistic<span class="w"> </span>Average<span class="w"> </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--evaluation-periods<span class="w"> </span><span class="m">5</span><span class="w"> </span>--datapoints-to-alarm<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--threshold<span class="w"> </span><span class="m">85</span><span class="w"> </span>--comparison-operator<span class="w"> </span>GreaterThanThreshold<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--treat-missing-data<span class="w"> </span>breaching<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--alarm-actions<span class="w"> </span>&lt;sns-topic-arn&gt;<span class="w"> </span>--ok-actions<span class="w"> </span>&lt;sns-topic-arn&gt;
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>The dimensions have to match <strong>exactly</strong>. Copy them from <code>aws cloudwatch list-metrics --namespace CWAgent --metric-name disk_used_percent</code>.</p>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>set-alarm-state<span class="w"> </span>--alarm-name<span class="w"> </span><span class="s2">"web-01 disk full"</span><span class="w"> </span>--state-value<span class="w"> </span>ALARM<span class="w"> </span>--state-reason<span class="w"> </span><span class="s2">"Test"</span>
+</code></pre></div>
+<p>Did the message arrive? The alarm goes back by itself with the next check.</p>
+<h2 id="what-about-missing-data">What about missing data?<a class="headerlink" href="#what-about-missing-data" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
+<td><code>missing</code> (default)</td>
+<td>Becomes <code>INSUFFICIENT_DATA</code> if all values are missing</td>
 <td></td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td><code>breaching</code></td>
+<td>Counts as bad</td>
+<td>A server or agent that should always send</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td><code>notBreaching</code></td>
+<td>Counts as good</td>
+<td>Error counters, which only send when there are errors</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
+<td><code>ignore</code></td>
+<td>Keeps the state</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="insufficient_data-doesnt-go-away">INSUFFICIENT_DATA doesn't go away<a class="headerlink" href="#insufficient_data-doesnt-go-away" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does the metric exist with exactly these dimensions? A typing mistake doesn't give an error.</li>
+<li>Is the period shorter than the interval of the metric? EC2 without detailed monitoring sends every 5 minutes, so 60 seconds are too short.</li>
+<li>Is the server stopped, or the <a href="../cloudwatch/#metrics-of-the-agent-are-missing">agent</a> dead?</li>
+<li>Is the unit right? Leave out <code>--unit</code>.</li>
+</ol>
+<h2 id="the-alarm-is-red-but-no-message-came">The alarm is red, but no message came<a class="headerlink" href="#the-alarm-is-red-but-no-message-came" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarm-history<span class="w"> </span>--alarm-name<span class="w"> </span><span class="s2">"&lt;alarm&gt;"</span><span class="w"> </span>--history-item-type<span class="w"> </span>Action<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'AlarmHistoryItems[].[Timestamp,HistorySummary]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>sns<span class="w"> </span>list-subscriptions-by-topic<span class="w"> </span>--topic-arn<span class="w"> </span>&lt;sns-topic-arn&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Subscriptions[].[Protocol,Endpoint,SubscriptionArn]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Finding</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>PendingConfirmation</code></td>
+<td>Nobody clicked the link in the confirmation email</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Action failed</td>
+<td>The topic is encrypted with the key <code>alias/aws/sns</code>. CloudWatch can't use it. Use your own KMS key that allows <code>cloudwatch.amazonaws.com</code></td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>No action in the history</td>
+<td>Actions are turned off, or the alarm was red all the time. A message only comes when the state <strong>changes</strong></td>
 </tr>
 </tbody>
 </table>
+<h2 id="fewer-false-alarms">Fewer false alarms<a class="headerlink" href="#fewer-false-alarms" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use "3 of 5" instead of a single value.</li>
+<li>Watch what users feel (errors, response time) rather than each CPU.</li>
+<li>Combine alarms with a <strong>composite alarm</strong>: only call somebody if errors <strong>and</strong> response time are bad.</li>
+<li>Use <em>anomaly detection</em> for values with a daily pattern.</li>
+<li>Delete alarms that nobody reacted to in the last three months.</li>
+</ul>
+<h2 id="during-maintenance">During maintenance<a class="headerlink" href="#during-maintenance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>disable-alarm-actions<span class="w"> </span>--alarm-names<span class="w"> </span><span class="s2">"&lt;alarm-1&gt;"</span><span class="w"> </span><span class="s2">"&lt;alarm-2&gt;"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># … work …</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>enable-alarm-actions<span class="w"> </span>--alarm-names<span class="w"> </span><span class="s2">"&lt;alarm-1&gt;"</span><span class="w"> </span><span class="s2">"&lt;alarm-2&gt;"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Did somebody forget one?</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarms<span class="w"> </span>--query<span class="w"> </span><span class="s1">'MetricAlarms[?ActionsEnabled==`false`].AlarmName'</span>
+</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Alarms</a></li>
+<li><a href="https://repost.aws/knowledge-center/cloudwatch-alarm-insufficient-data-state">INSUFFICIENT_DATA</a></li>
+<li><a href="https://aws.amazon.com/blogs/mt/elevating-your-aws-observability-unlocking-the-power-of-amazon-cloudwatch-alarms/">Settings for missing data</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cloudwatch/">CloudWatch</a></li>
+<li><a href="../eventbridge/">EventBridge</a></li>
+</ul>
 
 
 
@@ -8404,7 +8405,7 @@ AWS CloudWatch Alarms reference covering Overview, Where It Fits, Daily Checks, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

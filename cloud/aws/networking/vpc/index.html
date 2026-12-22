@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything...">
+        <meta name="description" content="Amazon VPC: plan the address range, choose between peering, Transit Gateway and PrivateLink, connect the office, and important limits.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS VPC", "url": "https://chrisanastasiadis.com/cloud/aws/networking/vpc/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS VPC", "url": "https://chrisanastasiadis.com/cloud/aws/networking/vpc/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon VPC: plan the address range, choose between peering, Transit Gateway and PrivateLink, connect the office, and important limits.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS VPC - Chris KB" />
-<meta property="og:description" content="An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything..." />
+<meta property="og:description" content="Amazon VPC: plan the address range, choose between peering, Transit Gateway and PrivateLink, connect the office, and important limits." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/vpc/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/vpc/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS VPC - Chris KB" />
-<meta property="twitter:description" content="An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything..." />
+<meta property="twitter:description" content="Amazon VPC: plan the address range, choose between peering, Transit Gateway and PrivateLink, connect the office, and important limits." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/vpc/index.png" />
 </head>
   
@@ -8576,82 +8576,139 @@
 
 <h1 id="aws-vpc">AWS VPC<a class="headerlink" href="#aws-vpc" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything you run in AWS lives inside a VPC.
+The address range is the most important decision, because overlapping networks can't be connected directly later. Plan it for all accounts and the office together.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS CLI v2*
 </div>
 
-<p><img alt="AWS VPC diagram: VPC Anatomy, Daily Checks, Common Issues, VPC Subnet Architecture, AWS Network Connectivity Options, Route 53 Routing Policies" src="kroki-generated-60b50371-6c1a-37a1-b7b2-857ed8885ca9.svg" /></p>
-<h2 id="vpc-anatomy">VPC Anatomy<a class="headerlink" href="#vpc-anatomy" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List VPCs in current region</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-vpcs<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Vpcs[*].[VpcId,CidrBlock,Tags[?Key==`Name`].Value|[0]]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List subnets</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-subnets<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Subnets[*].[SubnetId,VpcId,CidrBlock,AvailabilityZone,MapPublicIpOnLaunch]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check route tables</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span>--query<span class="w"> </span><span class="s1">'RouteTables[*].[RouteTableId,VpcId,Routes[*].[DestinationCidrBlock,GatewayId]]'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check internet gateways</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-internet-gateways<span class="w"> </span>--query<span class="w"> </span><span class="s1">'InternetGateways[*].[InternetGatewayId,Attachments[*].VpcId]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check NAT gateways and their state</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-nat-gateways<span class="w"> </span>--query<span class="w"> </span><span class="s1">'NatGateways[*].[NatGatewayId,VpcId,State,SubnetId]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Check VPN connections</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-vpn-connections<span class="w"> </span>--query<span class="w"> </span><span class="s1">'VpnConnections[*].[VpnConnectionId,State,VgwTelemetry[*].[OutsideIpAddress,Status]]'</span><span class="w"> </span>--output<span class="w"> </span>text
+<p><img alt="AWS VPC diagram: Transit Gateway, VPC production 10.20.0.0/16, VPC test 10.21.0.0/16, VPC shared services 10.22.0.0/16, Office 10.0.0.0/16" src="kroki-generated-5cfbae79-dd84-3ab4-a82e-bc663ca47690.svg" /></p>
+<h2 id="plan-addresses">Plan addresses<a class="headerlink" href="#plan-addresses" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use a private range: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> or <code>192.168.0.0/16</code>.</li>
+<li>A VPC can have a size from <code>/28</code> to <code>/16</code>. A <code>/16</code> for production isn't too much, because containers need many addresses.</li>
+<li>Avoid <code>172.17.0.0/16</code>. Docker uses it, and some AWS services do too.</li>
+<li>Write down which range belongs to whom, in a table or in Amazon VPC IPAM.</li>
+<li>You can add more ranges later, but you can't change the first one.</li>
+</ul>
+<h2 id="show-whats-there">Show what's there<a class="headerlink" href="#show-whats-there" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-vpcs<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Vpcs[].[VpcId,CidrBlock,IsDefault,Tags[?Key==`Name`]|[0].Value]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-subnets<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span>&lt;vpc-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Subnets[].[SubnetId,CidrBlock,AvailabilityZone,AvailableIpAddressCount]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>Every Region has a <strong>default VPC</strong> with public subnets only. Don't use it for production.</p>
+<h2 id="connect-networks">Connect networks<a class="headerlink" href="#connect-networks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
+<th>Way</th>
+<th>For</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peering</td>
+<td>Two or three VPCs</td>
+<td>Not passed on: if A is connected to B, and B to C, A still can't reach C</td>
+</tr>
+<tr>
+<td><strong>Transit Gateway</strong></td>
+<td>Many VPCs and the office</td>
+<td>Costs per connection and per GB</td>
+</tr>
+<tr>
+<td>PrivateLink</td>
+<td>Offer one service, not the whole network</td>
+<td>Also works with overlapping addresses</td>
+</tr>
+<tr>
+<td>VPN</td>
+<td>Office, quickly and cheaply</td>
+<td>Two tunnels. Use both</td>
+</tr>
+<tr>
+<td>Direct Connect</td>
+<td>Office, constant speed</td>
+<td>Takes weeks to order. Not encrypted by itself. Add a second line or a VPN</td>
+</tr>
+</tbody>
+</table>
+<p>All ways need three things: the connection, <strong>routes on both sides</strong>, and open security groups.</p>
+<h2 id="two-dns-settings">Two DNS settings<a class="headerlink" href="#two-dns-settings" title="Permanent link">&para;</a></h2>
+<p>Private names only work if both are on. Endpoints and private zones need them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-vpc-attribute<span class="w"> </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;<span class="w"> </span>--enable-dns-support
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-vpc-attribute<span class="w"> </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;<span class="w"> </span>--enable-dns-hostnames
+</code></pre></div>
+<p>The DNS server of a VPC is the base address plus two, for example <code>10.20.0.2</code>, and also <code>169.254.169.253</code>.</p>
+<h2 id="vpn-to-the-office">VPN to the office<a class="headerlink" href="#vpn-to-the-office" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-vpn-connections<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'VpnConnections[].VgwTelemetry[].[OutsideIpAddress,Status,StatusMessage,LastStatusChange]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
 <th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>EC2 can't reach internet</td>
-<td>Missing IGW route or no public IP</td>
-<td>Route table — does 0.0.0.0/0 point to IGW?</td>
+<td>Tunnel <code>DOWN</code></td>
+<td>Shared key, encryption settings, and UDP 500 and 4500 at the office firewall</td>
 </tr>
 <tr>
-<td>Private subnet EC2 can't reach internet</td>
-<td>Missing NAT Gateway or route</td>
-<td>Route table — does 0.0.0.0/0 point to NAT GW?</td>
+<td>Tunnel <code>UP</code>, but no traffic</td>
+<td>Route to the office in the <a href="../route-tables/">route table</a>, and the way back at the office</td>
 </tr>
 <tr>
-<td>Can't SSH/RDP to EC2</td>
-<td>Security group blocking port 22/3389</td>
-<td>Security group inbound rules</td>
+<td>Small packets work, large ones don't</td>
+<td>Packet size. Set the TCP MSS at the office router to 1379 or lower</td>
 </tr>
 <tr>
-<td>Two subnets can't talk to each other</td>
-<td>Missing route or NACL blocking</td>
-<td>Route table + NACL rules</td>
-</tr>
-<tr>
-<td>On-prem can't reach VPC</td>
-<td>VPN tunnel down or BGP issue</td>
-<td>VPN connection status + BGP session</td>
-</tr>
-<tr>
-<td>EC2 can't reach on-prem</td>
-<td>Missing route to on-prem CIDR via VGW</td>
-<td>Route table — is on-prem CIDR routed to VGW?</td>
+<td>Fails now and then</td>
+<td>AWS replaces a tunnel during maintenance. Use both</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="vpc-subnet-architecture">VPC Subnet Architecture<a class="headerlink" href="#vpc-subnet-architecture" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-network-connectivity-options">AWS Network Connectivity Options<a class="headerlink" href="#aws-network-connectivity-options" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="route-53-routing-policies">Route 53 Routing Policies<a class="headerlink" href="#route-53-routing-policies" title="Permanent link">&para;</a></h2>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>At first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPCs per Region</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Address ranges per VPC</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Subnets per VPC</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Active peerings per VPC</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>You can ask for more in Service Quotas.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html">VPC quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html">Address ranges of a VPC</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/welcome.html">Ways to connect VPCs</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../subnets/">Subnets</a></li>
+<li><a href="../../cli-reference/vpc/">VPC commands</a></li>
+</ul>
 
 
 
@@ -8674,7 +8731,7 @@ An AWS Virtual Private Cloud (VPC) is your own isolated private network inside A
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

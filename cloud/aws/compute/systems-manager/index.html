@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Systems Manager: Session Manager instead of SSH, commands on many servers, Parameter Store, and what to check if a server doesn't appear.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Systems Manager", "url": "https://chrisanastasiadis.com/cloud/aws/compute/systems-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Systems Manager", "url": "https://chrisanastasiadis.com/cloud/aws/compute/systems-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Systems Manager: Session Manager instead of SSH, commands on many servers, Parameter Store, and what to check if a server doesn't appear.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Systems Manager - Chris KB" />
-<meta property="og:description" content="AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Systems Manager: Session Manager instead of SSH, commands on many servers, Parameter Store, and what to check if a server doesn't appear." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/systems-manager/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/compute/systems-manager/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Systems Manager - Chris KB" />
-<meta property="twitter:description" content="AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Systems Manager: Session Manager instead of SSH, commands on many servers, Parameter Store, and what to check if a server doesn't appear." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/systems-manager/index.png" />
 </head>
   
@@ -8329,119 +8329,103 @@
 
 <h1 id="aws-systems-manager">AWS Systems Manager<a class="headerlink" href="#aws-systems-manager" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+With Systems Manager you log in to servers without SSH, open ports or bastion hosts, and run commands on many at once. A server only has to run the agent, have a role, and reach the service.
 
-*Applies to: AWS*
+*Applies to: AWS Systems Manager · SSM Agent 3.x · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Systems Manager diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Systems Manager notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Systems Manager diagram: Administrator IAM and MFA, Systems Manager, SSM Agent on the server, Log in S3 or CloudWatch, start session" src="kroki-generated-1d803560-2e3b-3553-988f-7f2a1136c3c8.svg" /></p>
+<p>No incoming port is needed, because the connection comes from the server.</p>
+<h2 id="which-servers-are-connected">Which servers are connected?<a class="headerlink" href="#which-servers-are-connected" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-information<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstanceInformationList[].[InstanceId,PingStatus,PlatformName,AgentVersion,LastPingDateTime]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p><code>ConnectionLost</code> means that the server was there before, but doesn't answer now.</p>
+<h2 id="a-server-is-missing">A server is missing<a class="headerlink" href="#a-server-is-missing" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><strong>Agent</strong>: Is it running? Amazon Linux, Ubuntu images from AWS and Windows images have it already.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>amazon-ssm-agent<span class="w">        </span><span class="c1"># Ubuntu: snap.amazon-ssm-agent.amazon-ssm-agent</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>ssm-cli<span class="w"> </span>get-diagnostics<span class="w"> </span>--output<span class="w"> </span>table<span class="w">   </span><span class="c1"># tests everything at once</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Rights</strong>: The instance role needs the policy <code>AmazonSSMManagedInstanceCore</code>. Or turn on <strong>Default Host Management Configuration</strong>, which gives the rights to all instances of a Region. It needs IMDSv2.</p>
+</li>
+<li><strong>Network</strong>: The server has to reach <code>ssm.&lt;region&gt;.amazonaws.com</code> and <code>ssmmessages.&lt;region&gt;.amazonaws.com</code> on port 443. Without internet access, create <a href="../../networking/vpc-endpoints/">VPC endpoints</a> for both. Their security group has to allow port 443 from the servers.</li>
+<li><strong>Wait</strong> a few minutes, or restart the agent.</li>
+</ol>
+<p><code>ec2messages</code> is optional today, and doesn't exist in Regions that opened in 2024 or later. You may still find it in older guides.</p>
+<h2 id="log-in">Log in<a class="headerlink" href="#log-in" title="Permanent link">&para;</a></h2>
+<p>Your computer needs the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">Session Manager plugin</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>&lt;instance-id&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Reach a database through a server, on your own port 5432</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>aws<span class="w"> </span>ssm<span class="w"> </span>start-session<span class="w"> </span>--target<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--document-name<span class="w"> </span>AWS-StartPortForwardingSessionToRemoteHost<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="s1">'{"host":["&lt;database-host&gt;"],"portNumber":["5432"],"localPortNumber":["5432"]}'</span>
+</code></pre></div>
+<p>Turn on logging in the settings of Session Manager. With port forwarding or SSH, only the start and end are recorded, not the content.</p>
+<h2 id="commands-on-many-servers">Commands on many servers<a class="headerlink" href="#commands-on-many-servers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span>--document-name<span class="w"> </span>AWS-RunShellScript<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>tag:environment,Values<span class="o">=</span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="s1">'commands=["df -h /"]'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--max-concurrency<span class="w"> </span><span class="m">10</span>%<span class="w"> </span>--max-errors<span class="w"> </span><span class="m">1</span><span class="w"> </span>--query<span class="w"> </span>Command.CommandId<span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>aws<span class="w"> </span>ssm<span class="w"> </span>list-command-invocations<span class="w"> </span>--command-id<span class="w"> </span>&lt;command-id&gt;<span class="w"> </span>--details<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'CommandInvocations[].[InstanceId,Status,CommandPlugins[0].Output]'</span><span class="w"> </span>--output<span class="w"> </span>text
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">This runs as root</p>
+<p>Always set <code>--max-concurrency</code> and <code>--max-errors</code>, and test with a small tag first. The right <code>ssm:SendCommand</code> makes somebody an administrator on all servers, so limit it by tag.</p>
+</div>
+<h2 id="parameter-store">Parameter Store<a class="headerlink" href="#parameter-store" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="w"> </span>--name<span class="w"> </span>/shop/prod/db-host<span class="w"> </span>--type<span class="w"> </span>String<span class="w"> </span>--value<span class="w"> </span>db.example.com
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span>--name<span class="w"> </span>/shop/prod/api-key<span class="w"> </span>--with-decryption<span class="w"> </span>--query<span class="w"> </span>Parameter.Value<span class="w"> </span>--output<span class="w"> </span>text
+</code></pre></div>
+<p>For passwords that have to change automatically, <a href="../../security/secrets-manager/">Secrets Manager</a> is better.</p>
+<h2 id="other-parts">Other parts<a class="headerlink" href="#other-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Part</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><a href="../patch-manager/">Patch Manager</a></td>
+<td>Updates</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Inventory</td>
+<td>Installed software</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>State Manager</td>
+<td>Keep a setting the way it should be</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Automation</td>
+<td>Procedures with several steps, such as building an AMI</td>
+</tr>
+<tr>
+<td>Maintenance Windows</td>
+<td>Fixed times for tasks</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/troubleshooting-ssm-agent.html">Troubleshoot the SSM Agent</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html">Endpoints of the agent</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">Session Manager</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/ssm/">Systems Manager commands</a></li>
+<li><a href="../ec2/">EC2</a></li>
+</ul>
 
 
 
@@ -8464,7 +8448,7 @@ AWS Systems Manager reference covering Overview, Where It Fits, Daily Checks, He
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

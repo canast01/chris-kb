@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS KMS: which kind of key to use, key policies, sharing with other accounts, AccessDenied errors, rotation, and why deleting a key is dangerous.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS KMS", "url": "https://chrisanastasiadis.com/cloud/aws/security/kms/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS KMS", "url": "https://chrisanastasiadis.com/cloud/aws/security/kms/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS KMS: which kind of key to use, key policies, sharing with other accounts, AccessDenied errors, rotation, and why deleting a key is dangerous.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS KMS - Chris KB" />
-<meta property="og:description" content="AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS KMS: which kind of key to use, key policies, sharing with other accounts, AccessDenied errors, rotation, and why deleting a key is dangerous." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/kms/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/kms/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS KMS - Chris KB" />
-<meta property="twitter:description" content="AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS KMS: which kind of key to use, key policies, sharing with other accounts, AccessDenied errors, rotation, and why deleting a key is dangerous." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/kms/index.png" />
 </head>
   
@@ -8516,127 +8516,131 @@
 
 <h1 id="aws-kms">AWS KMS<a class="headerlink" href="#aws-kms" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+KMS stores the keys that encrypt your data. If a key is deleted, the data is lost forever, also in the backups. Disable a key instead, and wait to see whether something fails.
 
-*Applies to: AWS*
+*Applies to: AWS KMS · AWS CLI v2*
 </div>
 
-<p><img alt="AWS KMS diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
+<p><img alt="AWS KMS diagram: Data on EBS, S3, RDS, Data key encrypts the data, KMS key encrypts the data key, Key policy who may use it?" src="kroki-generated-0050f6b1-246c-31f2-84ed-6fe052bada0d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>You know who manages the key and who uses it. These should be different people.</li>
+<li>For every key, there's an owner in a <a href="../../governance/tagging-standards/">tag</a>.</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS KMS notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<h2 id="which-kind-of-key">Which kind of key?<a class="headerlink" href="#which-kind-of-key" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Kind</th>
+<th>Example</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>AWS owned</td>
+<td>Default of S3 (SSE-S3)</td>
+<td>Nothing to do, no costs</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>AWS managed</td>
+<td><code>aws/ebs</code>, <code>aws/rds</code></td>
+<td>Simple. <strong>Can't be shared</strong> with other accounts</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td><strong>Customer managed</strong></td>
+<td><code>alias/shop-prod</code></td>
+<td>If you need your own rights, a copy to another account, or proof</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>A backup or AMI that's encrypted with an AWS managed key can't be used in another account. So choose your own key from the start for important systems.</p>
+<h2 id="create-one">Create one<a class="headerlink" href="#create-one" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>kms<span class="w"> </span>create-key<span class="w"> </span>--description<span class="w"> </span><span class="s2">"Shop production"</span><span class="w"> </span>--tags<span class="w"> </span><span class="nv">TagKey</span><span class="o">=</span>owner,TagValue<span class="o">=</span>team-shop<span class="w"> </span>--query<span class="w"> </span>KeyMetadata.Arn<span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>kms<span class="w"> </span>create-alias<span class="w"> </span>--alias-name<span class="w"> </span>alias/shop-prod<span class="w"> </span>--target-key-id<span class="w"> </span>&lt;key-id&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>kms<span class="w"> </span>enable-key-rotation<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span>--rotation-period-in-days<span class="w"> </span><span class="m">365</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>After a rotation, the old versions stay inside. Old data can still be read, and nothing has to be encrypted again. If a key was stolen, rotation doesn't help. Then you need a <strong>new key</strong>, and have to encrypt the data again.</p>
+<h2 id="key-policy">Key policy<a class="headerlink" href="#key-policy" title="Permanent link">&para;</a></h2>
+<p>Rights in IAM alone aren't enough. The key policy has to allow the account first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AllowIamPolicies"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"AWS"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::&lt;account-id&gt;:root"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kms:*"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Never remove this without another administrator in the policy</p>
+<p>Otherwise nobody can manage the key any more. Only AWS Support can help then.</p>
+</div>
+<h2 id="use-from-another-account">Use from another account<a class="headerlink" href="#use-from-another-account" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Key policy: allow <code>kms:Decrypt</code>, <code>kms:GenerateDataKey*</code>, <code>kms:DescribeKey</code> for the other account.</li>
+<li>In the other account: give the role the same rights in IAM, with the full ARN of the key.</li>
+<li>For EBS and Auto Scaling, also <code>kms:CreateGrant</code>.</li>
+</ol>
+<h2 id="accessdenied">AccessDenied<a class="headerlink" href="#accessdenied" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>kms<span class="w"> </span>describe-key<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'KeyMetadata.[KeyManager,KeyState,DeletionDate]'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>kms<span class="w"> </span>get-key-policy<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span>--policy-name<span class="w"> </span>default<span class="w"> </span>--query<span class="w"> </span>Policy<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>kms<span class="w"> </span>list-grants<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Grants[].[GranteePrincipal,Operations]'</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>What you see</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>S3 says <code>Access Denied</code>, but the bucket policy is right</td>
+<td><code>kms:Decrypt</code> is missing</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>A server stops right after the start (<code>Client.InternalError</code>)</td>
+<td>The role or Auto Scaling may not use the key of the volume</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td><code>KMSInvalidStateException</code>, <code>DisabledException</code></td>
+<td>The key is disabled or waits for deletion</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Works in one Region only</td>
+<td>Keys belong to a Region</td>
+</tr>
+<tr>
+<td><code>ThrottlingException</code></td>
+<td>Too many requests. For S3, turn on <em>Bucket Keys</em></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p>Look in CloudTrail for <code>Decrypt</code> with an error. It shows who asked for which key.</p>
+<h2 id="a-key-isnt-needed-any-more">A key isn't needed any more<a class="headerlink" href="#a-key-isnt-needed-any-more" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look in CloudTrail for the last use. Remember old backups, snapshots and archives.</li>
+<li><strong>Disable</strong> it: <code>aws kms disable-key --key-id &lt;key-id&gt;</code>. You can undo this at any time.</li>
+<li>Wait some weeks, at best over the end of a month and a restore test.</li>
+<li>Only then schedule the deletion, with the longest time of 30 days.</li>
+<li>Set an <a href="https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys-creating-cloudwatch-alarm.html">alarm</a> for the use of a key that waits for deletion.</li>
+</ol>
+<p>Was it scheduled by mistake?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>kms<span class="w"> </span>cancel-key-deletion<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>kms<span class="w"> </span>enable-key<span class="w"> </span>--key-id<span class="w"> </span>&lt;key-id&gt;
+</code></pre></div>
+<p>A key costs about one dollar per month. That's never a reason to hurry.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html">Delete a key</a></li>
+<li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html">Rotation</a></li>
+<li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html">Key policies</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../identity/cross-account-access/">Cross-account access</a></li>
+</ul>
 
 
 
@@ -8659,7 +8663,7 @@ AWS KMS reference covering Overview, Where It Fits, Daily Checks, Health Command
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

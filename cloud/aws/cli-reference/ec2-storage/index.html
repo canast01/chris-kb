@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EC2 images, volumes & snapshots CLI: aws ec2 describe-images, create-snapshot, create-volume, register-image, modify-volume, and copy/deregister...">
+        <meta name="description" content="AWS CLI for volumes, snapshots and images: show disks, make them larger, create and restore snapshots, and find unused ones.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>EC2 — Images, Volumes & Snapshots - Chris KB</title>
+        <title>EC2 Storage with the AWS CLI - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "EC2 — Images, Volumes &amp; Snapshots", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EC2 images, volumes & snapshots CLI: aws ec2 describe-images, create-snapshot, create-volume, register-image, modify-volume, and copy/deregister...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "EC2 Storage with the AWS CLI", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI for volumes, snapshots and images: show disks, make them larger, create and restore snapshots, and find unused ones.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="EC2 — Images, Volumes &amp; Snapshots - Chris KB" />
-<meta property="og:description" content="EC2 images, volumes & snapshots CLI: aws ec2 describe-images, create-snapshot, create-volume, register-image, modify-volume, and copy/deregister..." />
+<meta property="og:title" content="EC2 Storage with the AWS CLI - Chris KB" />
+<meta property="og:description" content="AWS CLI for volumes, snapshots and images: show disks, make them larger, create and restore snapshots, and find unused ones." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ec2-storage/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cli-reference/ec2-storage/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="EC2 — Images, Volumes &amp; Snapshots - Chris KB" />
-<meta property="twitter:description" content="EC2 images, volumes & snapshots CLI: aws ec2 describe-images, create-snapshot, create-volume, register-image, modify-volume, and copy/deregister..." />
+<meta property="twitter:title" content="EC2 Storage with the AWS CLI - Chris KB" />
+<meta property="twitter:description" content="AWS CLI for volumes, snapshots and images: show disks, make them larger, create and restore snapshots, and find unused ones." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/ec2-storage/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ec2-images-volumes-snapshots" class="md-skip">
+        <a href="#ec2-storage-with-the-aws-cli" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              EC2 — Images, Volumes &amp; Snapshots
+              EC2 Storage with the AWS CLI
             
           </span>
         </div>
@@ -8531,7 +8531,7 @@
     
     <a href="../ec2-instances/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">EC2 — Instances</span>
+      <span class="kb-topnav__title">EC2 Instances with the AWS CLI</span>
     </a>
     
 
@@ -8567,19 +8567,93 @@
   
 
 
-<h1 id="ec2-images-volumes-snapshots">EC2 — Images, Volumes &amp; Snapshots<a class="headerlink" href="#ec2-images-volumes-snapshots" title="Permanent link">&para;</a></h1>
+<h1 id="ec2-storage-with-the-aws-cli">EC2 Storage with the AWS CLI<a class="headerlink" href="#ec2-storage-with-the-aws-cli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot`, `create-volume`, `register-image`, `modify-volume`, and copy/deregister operations.
+Volumes are the disks, snapshots are their backups, and an image (AMI) is a template for a server. A volume can only become larger, never smaller.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon EBS*
 </div>
 
-<p><img alt="EC2 — Images, Volumes &amp; Snapshots diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><img alt="EC2 Storage with the AWS CLI diagram: Volume, Snapshot, New volume, Image (AMI), New server, create-snapshot, create-volume, create-image" src="kroki-generated-6dcf7151-0cb6-3511-9cd7-9118976af2af.svg" /></p>
+<h2 id="show">Show<a class="headerlink" href="#show" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Disks of a server</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>attachment.instance-id,Values<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Volumes[].[VolumeId,Size,VolumeType,Iops,Encrypted,Attachments[0].Device]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># My snapshots of a volume, newest last</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-snapshots<span class="w"> </span>--owner-ids<span class="w"> </span>self<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>volume-id,Values<span class="o">=</span>&lt;volume-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(Snapshots,&amp;StartTime)[].[SnapshotId,StartTime,State,Progress,Description]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Without <code>--owner-ids self</code>, you see thousands of public snapshots of others.</p>
+<h2 id="make-a-volume-larger">Make a volume larger<a class="headerlink" href="#make-a-volume-larger" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-snapshot<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"before resize"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-volume<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--size<span class="w"> </span><span class="m">200</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes-modifications<span class="w"> </span>--volume-ids<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'VolumesModifications[].[ModificationState,Progress]'</span>
+</code></pre></div>
+<p>From the state <code>optimizing</code> on, extend the partition and the file system in the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lsblk
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>growpart<span class="w"> </span>/dev/nvme0n1<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>xfs_growfs<span class="w"> </span>-d<span class="w"> </span>/<span class="w">          </span><span class="c1"># XFS</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>resize2fs<span class="w"> </span>/dev/nvme0n1p1<span class="w"> </span><span class="c1"># ext4</span>
+</code></pre></div>
+<h2 id="snapshot-and-restore">Snapshot and restore<a class="headerlink" href="#snapshot-and-restore" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-snapshots<span class="w"> </span>--instance-specification<span class="w"> </span><span class="nv">InstanceId</span><span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"before update"</span><span class="w"> </span>--copy-tags-from-source<span class="w"> </span>volume
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-volume<span class="w"> </span>--snapshot-id<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span>--availability-zone<span class="w"> </span>&lt;zone-of-the-server&gt;<span class="w"> </span>--volume-type<span class="w"> </span>gp3<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=volume,Tags=[{Key=owner,Value=team-shop}]'</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>attach-volume<span class="w"> </span>--volume-id<span class="w"> </span>&lt;new-volume-id&gt;<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--device<span class="w"> </span>/dev/sdf
+</code></pre></div>
+<p><code>create-snapshots</code> takes all disks of a server at the same moment. The volume has to be in the <strong>same zone</strong> as the server.</p>
+<h2 id="image-of-a-server">Image of a server<a class="headerlink" href="#image-of-a-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-image<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"web-2026-12-22"</span><span class="w"> </span>--no-reboot
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>image-available<span class="w"> </span>--image-ids<span class="w"> </span>&lt;image-id&gt;
+</code></pre></div>
+<p><code>--no-reboot</code> avoids the restart, but files that are open may be incomplete. For databases, use their own backup.</p>
+<h2 id="find-unused-ones">Find unused ones<a class="headerlink" href="#find-unused-ones" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>status,Values<span class="o">=</span>available<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Volumes[].[VolumeId,Size,CreateTime]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span>--owners<span class="w"> </span>self<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Images,&amp;CreationDate)[].[ImageId,Name,CreationDate]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>An unused volume can be the only copy of old data. Ask the owner, create a snapshot, and only then delete it.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VolumeInUse</code></td>
+<td>It's still attached. Unmount it in the server first</td>
+</tr>
+<tr>
+<td><code>InvalidVolume.ZoneMismatch</code></td>
+<td>Volume and server are in different zones</td>
+</tr>
+<tr>
+<td><code>InvalidSnapshot.InUse</code></td>
+<td>An image uses this snapshot</td>
+</tr>
+<tr>
+<td><code>VolumeModificationRateExceeded</code></td>
+<td>Changed too often. Wait</td>
+</tr>
+<tr>
+<td><code>IncorrectState</code> on attaching</td>
+<td>The volume isn't <code>available</code> yet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/requesting-ebs-volume-modifications.html">Larger volumes</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html">Extend the file system</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">AWS CLI Reference</a></li>
-<li><a href="../../storage/">AWS Storage</a></li>
-<li><a href="../../compute/">AWS Compute</a></li>
+<li><a href="../../storage/ebs/">EBS</a></li>
+<li><a href="../../storage/ebs-snapshots/">EBS snapshots</a></li>
 </ul>
 
 
@@ -8603,7 +8677,7 @@ EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8640,7 +8714,7 @@ EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot
     
     <a href="../ec2-instances/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">EC2 — Instances</span>
+      <span class="kb-topnav__title">EC2 Instances with the AWS CLI</span>
     </a>
     
 
@@ -8660,7 +8734,7 @@ EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../ec2-instances/" class="kb-mobile-nav__btn" title="Previous: EC2 — Instances">
+    <a href="../ec2-instances/" class="kb-mobile-nav__btn" title="Previous: EC2 Instances with the AWS CLI">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8698,7 +8772,7 @@ EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../ec2-instances/" class="md-footer__link md-footer__link--prev" aria-label="Previous: EC2 — Instances">
+          <a href="../ec2-instances/" class="md-footer__link md-footer__link--prev" aria-label="Previous: EC2 Instances with the AWS CLI">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8708,7 +8782,7 @@ EC2 images, volumes & snapshots CLI: `aws ec2 describe-images`, `create-snapshot
                 Previous
               </span>
               <div class="md-ellipsis">
-                EC2 — Instances
+                EC2 Instances with the AWS CLI
               </div>
             </div>
           </a>

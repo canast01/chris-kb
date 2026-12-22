@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="EBS snapshots: create consistent ones, restore them at full speed, copy to another Region or account, protect them, and find old ones that cost money.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EBS Snapshots", "url": "https://chrisanastasiadis.com/cloud/aws/storage/ebs-snapshots/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EBS Snapshots", "url": "https://chrisanastasiadis.com/cloud/aws/storage/ebs-snapshots/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EBS snapshots: create consistent ones, restore them at full speed, copy to another Region or account, protect them, and find old ones that cost money.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS EBS Snapshots - Chris KB" />
-<meta property="og:description" content="AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="EBS snapshots: create consistent ones, restore them at full speed, copy to another Region or account, protect them, and find old ones that cost money." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/ebs-snapshots/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/ebs-snapshots/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS EBS Snapshots - Chris KB" />
-<meta property="twitter:description" content="AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="EBS snapshots: create consistent ones, restore them at full speed, copy to another Region or account, protect them, and find old ones that cost money." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/ebs-snapshots/index.png" />
 </head>
   
@@ -8329,119 +8329,74 @@
 
 <h1 id="aws-ebs-snapshots">AWS EBS Snapshots<a class="headerlink" href="#aws-ebs-snapshots" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A snapshot is a backup of a volume. Only changed blocks are stored, but each snapshot can be restored alone. It belongs to a Region, so it also survives the failure of a zone.
 
-*Applies to: AWS*
+*Applies to: Amazon EBS · AWS CLI v2*
 </div>
 
-<p><img alt="AWS EBS Snapshots diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS EBS Snapshots notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS EBS Snapshots diagram: Volume zone a, Snapshot 1 everything, Snapshot 2 only changes, New volume zone b, Copy in another Region, restore, copy" src="kroki-generated-e9b29b14-c154-3b02-b429-82fb0920c7a4.svg" /></p>
+<p>If you delete snapshot 1, AWS keeps the blocks that snapshot 2 still needs.</p>
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-snapshot<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"before update"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=snapshot,Tags=[{Key=Name,Value=web1-before-update},{Key=delete-after,Value=2027-01-31}]'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># All volumes of a server at the same moment</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-snapshots<span class="w"> </span>--instance-specification<span class="w"> </span><span class="nv">InstanceId</span><span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"before update"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>snapshot-completed<span class="w"> </span>--snapshot-ids<span class="w"> </span>&lt;snapshot-id&gt;
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>The state of the <strong>start</strong> counts. You can continue to work while the status is <code>pending</code>.</p>
+<p>A snapshot is like a computer that lost power. For databases, stop writing first, or use the backup of the database.</p>
+<p>For regular backups, use <a href="../../backup/aws-backup/">AWS Backup</a> or Data Lifecycle Manager, not a script of your own.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-volume<span class="w"> </span>--snapshot-id<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span>--availability-zone<span class="w"> </span>eu-west-1a<span class="w"> </span>--volume-type<span class="w"> </span>gp3
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>attach-volume<span class="w"> </span>--volume-id<span class="w"> </span>&lt;new-volume-id&gt;<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--device<span class="w"> </span>/dev/sdf
+</code></pre></div>
+<p>The new volume is available immediately, but <strong>slow at first</strong>, because each block is loaded from S3 when it's read for the first time. For databases, load everything before:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>fio<span class="w"> </span>--filename<span class="o">=</span>/dev/nvme1n1<span class="w"> </span>--rw<span class="o">=</span><span class="nb">read</span><span class="w"> </span>--bs<span class="o">=</span>1M<span class="w"> </span>--iodepth<span class="o">=</span><span class="m">32</span><span class="w"> </span>--ioengine<span class="o">=</span>libaio<span class="w"> </span>--direct<span class="o">=</span><span class="m">1</span><span class="w"> </span>--name<span class="o">=</span>init<span class="w"> </span>--readonly
+</code></pre></div>
+<p>Fast Snapshot Restore avoids this, but costs money for each hour, snapshot and zone.</p>
+<p>For the root disk of a running server, <code>create-replace-root-volume-task</code> replaces it without a new instance.</p>
+<h2 id="copy-and-share">Copy and share<a class="headerlink" href="#copy-and-share" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>copy-snapshot<span class="w"> </span>--source-region<span class="w"> </span>eu-west-1<span class="w"> </span>--region<span class="w"> </span>eu-central-1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--source-snapshot-id<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span>--encrypted<span class="w"> </span>--kms-key-id<span class="w"> </span>&lt;key-arn-in-the-target-region&gt;
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-snapshot-attribute<span class="w"> </span>--snapshot-id<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span>--attribute<span class="w"> </span>createVolumePermission<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--operation-type<span class="w"> </span>add<span class="w"> </span>--user-ids<span class="w"> </span>&lt;account-id&gt;
+</code></pre></div>
+<p>If it's encrypted with <code>aws/ebs</code>, it can't be shared. Copy it with your own key first, and allow the other account to use the key.</p>
+<h2 id="protect">Protect<a class="headerlink" href="#protect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Nobody may publish snapshots in this Region</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>enable-snapshot-block-public-access<span class="w"> </span>--state<span class="w"> </span>block-all-sharing
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Are some public already?</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-snapshots<span class="w"> </span>--owner-ids<span class="w"> </span>self<span class="w"> </span>--restorable-by-user-ids<span class="w"> </span>all<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Snapshots[].SnapshotId'</span>
+</code></pre></div>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li><strong>Recycle Bin</strong>: gives deleted snapshots back for a certain time. Needs a rule that existed before.</li>
+<li><strong>Snapshot Lock</strong>: nobody can delete it until a date. Compliance mode can't be undone after the waiting time.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Review current configuration.</td>
-<td></td>
-</tr>
-<tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-snapshots<span class="w"> </span>--owner-ids<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(Snapshots,&amp;StartTime)[].[StartTime,SnapshotId,VolumeSize,Description]'</span><span class="w"> </span>--output<span class="w"> </span>table<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+</code></pre></div>
+<p><code>VolumeSize</code> is the size of the volume, not the stored amount. Before you delete:</p>
+<ol>
+<li>Is it used by an AMI? Then you get <code>currently in use by ami-…</code>. <a href="../../compute/amis/#remove-old-ones">Deregister the AMI</a> first.</li>
+<li>Does the volume still exist? If not, this may be the only copy.</li>
+<li>Are there legal rules for keeping it?</li>
+</ol>
+<p>Snapshots that you rarely need can move to the archive tier. They have to stay there at least 90 days, and getting them back takes up to 72 hours. A complete copy is stored there, so it's only cheaper for some.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html">EBS snapshots</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html">Initialize volumes</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html">Archive snapshots</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ebs/">EBS</a></li>
+<li><a href="../../backup/backup-vaults/">Backup vaults</a></li>
+</ul>
 
 
 
@@ -8464,7 +8419,7 @@ AWS EBS Snapshots reference covering Overview, Where It Fits, Daily Checks, Heal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS IAM policies: read a policy, write one with few rights, common mistakes with Resource and Condition, test before use, and find the reason for Access Denied.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS IAM Policies", "url": "https://chrisanastasiadis.com/cloud/aws/identity/iam-policies/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS IAM Policies", "url": "https://chrisanastasiadis.com/cloud/aws/identity/iam-policies/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS IAM policies: read a policy, write one with few rights, common mistakes with Resource and Condition, test before use, and find the reason for Access Denied.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS IAM Policies - Chris KB" />
-<meta property="og:description" content="AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS IAM policies: read a policy, write one with few rights, common mistakes with Resource and Condition, test before use, and find the reason for Access Denied." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/identity/iam-policies/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/identity/iam-policies/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS IAM Policies - Chris KB" />
-<meta property="twitter:description" content="AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS IAM policies: read a policy, write one with few rights, common mistakes with Resource and Condition, test before use, and find the reason for Access Denied." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/identity/iam-policies/index.png" />
 </head>
   
@@ -8231,7 +8231,7 @@
     
     <a href="../iam/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Identity — IAM</span>
+      <span class="kb-topnav__title">AWS IAM</span>
     </a>
     
 
@@ -8269,119 +8269,169 @@
 
 <h1 id="aws-iam-policies">AWS IAM Policies<a class="headerlink" href="#aws-iam-policies" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A policy is a list of rules: allow or deny, which action, on which resource, and under which condition. Start with little, test it, and add what's missing.
 
-*Applies to: AWS*
+*Applies to: AWS IAM · AWS CLI v2*
 </div>
 
-<p><img alt="AWS IAM Policies diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS IAM Policies notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS IAM Policies diagram: Statement, Effect Allow or Deny, Action s3:GetObject, Resource arn:aws:s3:::reports/, Condition only with MFA, only from this VPC" src="kroki-generated-f8414274-6e2f-3cc2-b16d-7ee7127102b4.svg" /></p>
+<h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
+<p>Read and write files in one folder, and nothing else:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ListFolder"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3:ListBucket"</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::reports"</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"StringLike"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"s3:prefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sales/*"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UseFiles"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:GetObject"</span><span class="p">,</span><span class="w"> </span><span class="s2">"s3:PutObject"</span><span class="p">],</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::reports/sales/*"</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p><code>Version</code> is always <code>2012-10-17</code>. It's the version of the language, not a date that you should change.</p>
+<h2 id="kinds-of-policies">Kinds of policies<a class="headerlink" href="#kinds-of-policies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Kind</th>
+<th>Attached to</th>
+<th>Gives rights?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Identity policy</td>
+<td>User, group, role</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Resource policy</td>
+<td>S3 bucket, KMS key, SQS queue …</td>
+<td>Yes, also to other accounts</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Permissions boundary</td>
+<td>User, role</td>
+<td>No, it only limits</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>SCP and RCP</td>
+<td>Account, OU</td>
+<td>No, they only limit</td>
+</tr>
+<tr>
+<td>Session policy</td>
+<td>One session</td>
+<td>No, it only limits</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="common-mistakes">Common mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Mistake</th>
+<th>Correct</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>s3:ListBucket</code> on <code>bucket/*</code></td>
+<td>List rights belong to the bucket: <code>arn:aws:s3:::bucket</code>. File rights belong to <code>bucket/*</code></td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>A resource for an action that has none</td>
+<td>Many <code>Describe</code> and <code>List</code> actions need <code>"Resource": "*"</code></td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td>Two values under one key in <code>Condition</code></td>
+<td>They mean OR. Different keys mean AND</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td><code>NotAction</code> with <code>Allow</code></td>
+<td>Allows everything else, also new services. Normally only useful with <code>Deny</code></td>
+</tr>
+<tr>
+<td><code>Deny</code> with <code>StringNotEquals</code></td>
+<td>Also applies if the key is <strong>missing</strong> in the request. Add <code>…IfExists</code>, or test for <code>Null</code></td>
+</tr>
+<tr>
+<td>Policy for a KMS key without the account</td>
+<td>Nobody can manage the key any more</td>
 </tr>
 </tbody>
 </table>
+<p>Which resources and conditions an action supports is in the <a href="https://docs.aws.amazon.com/service-authorization/latest/reference/reference.html">Service Authorization Reference</a>.</p>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Errors and warnings in the text</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>accessanalyzer<span class="w"> </span>validate-policy<span class="w"> </span>--policy-type<span class="w"> </span>IDENTITY_POLICY<span class="w"> </span>--policy-document<span class="w"> </span>file://policy.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'findings[].[findingType,issueCode,findingDetails]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Would this be allowed?</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span>--policy-source-arn<span class="w"> </span>&lt;role-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--action-names<span class="w"> </span>s3:GetObject<span class="w"> </span>--resource-arns<span class="w"> </span>arn:aws:s3:::reports/sales/jan.csv<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'EvaluationResults[].[EvalActionName,EvalDecision]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>The simulator doesn't know everything, for example resource policies of other accounts. A real test with the role is the best proof.</p>
+<p><strong>Access Analyzer</strong> can also write a policy from CloudTrail, with the actions that a role has really used. Check it, because rare tasks are missing.</p>
+<h2 id="access-denied">Access Denied<a class="headerlink" href="#access-denied" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Who am I? <code>aws sts get-caller-identity</code></li>
+<li>
+<p>Read the message to the end. It often names the kind of policy:</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>because no identity-based policy allows …</code></td>
+<td>Policy of the role</td>
+</tr>
+<tr>
+<td><code>with an explicit deny in a service control policy</code></td>
+<td><a href="../../governance/service-control-policies/">SCP</a></td>
+</tr>
+<tr>
+<td><code>with an explicit deny in a resource-based policy</code></td>
+<td>Bucket policy, key policy</td>
+</tr>
+<tr>
+<td><code>because no permissions boundary allows …</code></td>
+<td>Boundary</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Is there an encoded message? <code>aws sts decode-authorization-message --encoded-message &lt;text&gt; --query DecodedMessage --output text | jq .</code></p>
+</li>
+<li>Look for the event in <a href="../../monitoring/cloudtrail/">CloudTrail</a>, with <code>errorCode</code> = <code>AccessDenied</code>.</li>
+</ol>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>A managed policy can have 6,144 characters (spaces don't count), and five versions. At first, 10 managed policies can be attached to a role. If the space isn't enough, combine actions with <code>*</code>, such as <code>ec2:Describe*</code>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html">Policy elements</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html">Access Denied messages</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html">IAM quotas</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../iam/">IAM</a></li>
+<li><a href="../permission-review/">Permission review</a></li>
+</ul>
 
 
 
@@ -8404,7 +8454,7 @@ AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Healt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8441,7 +8491,7 @@ AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Healt
     
     <a href="../iam/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS Identity — IAM</span>
+      <span class="kb-topnav__title">AWS IAM</span>
     </a>
     
 
@@ -8461,7 +8511,7 @@ AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Healt
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../iam/" class="kb-mobile-nav__btn" title="Previous: AWS Identity — IAM">
+    <a href="../iam/" class="kb-mobile-nav__btn" title="Previous: AWS IAM">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8499,7 +8549,7 @@ AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Healt
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../iam/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Identity — IAM">
+          <a href="../iam/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS IAM">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8509,7 +8559,7 @@ AWS IAM Policies reference covering Overview, Where It Fits, Daily Checks, Healt
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS Identity — IAM
+                AWS IAM
               </div>
             </div>
           </a>

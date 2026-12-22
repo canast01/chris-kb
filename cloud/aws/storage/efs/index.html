@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon EFS: mount it with encryption, choose the throughput mode, use access points, and solve mount timeouts, access errors and slow small files.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EFS", "url": "https://chrisanastasiadis.com/cloud/aws/storage/efs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EFS", "url": "https://chrisanastasiadis.com/cloud/aws/storage/efs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon EFS: mount it with encryption, choose the throughput mode, use access points, and solve mount timeouts, access errors and slow small files.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS EFS - Chris KB" />
-<meta property="og:description" content="AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon EFS: mount it with encryption, choose the throughput mode, use access points, and solve mount timeouts, access errors and slow small files." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/efs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/efs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS EFS - Chris KB" />
-<meta property="twitter:description" content="AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon EFS: mount it with encryption, choose the throughput mode, use access points, and solve mount timeouts, access errors and slow small files." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/efs/index.png" />
 </head>
   
@@ -8329,119 +8329,114 @@
 
 <h1 id="aws-efs">AWS EFS<a class="headerlink" href="#aws-efs" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+EFS is an NFS share for Linux that grows by itself. Mount problems are nearly always a security group. If it's slow, it's usually many small files.
 
-*Applies to: AWS*
+*Applies to: Amazon EFS · NFS 4.1 · amazon-efs-utils*
 </div>
 
-<p><img alt="AWS EFS diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS EFS notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS EFS diagram: Server zone a, Server zone b, Mount target zone a, Mount target zone b, EFS file system, TCP 2049" src="kroki-generated-96694449-5a66-3df1-a9c4-2a2eac94980d.svg" /></p>
+<h2 id="mount-it">Mount it<a class="headerlink" href="#mount-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>amazon-efs-utils<span class="w">                         </span><span class="c1"># Amazon Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>efs<span class="w"> </span>-o<span class="w"> </span>tls<span class="w"> </span>&lt;file-system-id&gt;:/<span class="w"> </span>/mnt/shared
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>df<span class="w"> </span>-hT<span class="w"> </span>/mnt/shared
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Permanently, in <code>/etc/fstab</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>&lt;file-system-id&gt;:/ /mnt/shared efs _netdev,tls,nofail 0 0
+</code></pre></div>
+<p><code>_netdev</code> waits for the network, and <code>nofail</code> lets the server start even if EFS can't be reached. Test the line with <code>sudo mount -a</code> <strong>before</strong> the next restart.</p>
+<p>The share looks endless (8 EiB in <code>df</code>). That's normal. You pay for what's stored.</p>
+<h2 id="doesnt-mount">Doesn't mount<a class="headerlink" href="#doesnt-mount" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Message</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><code>Connection timed out</code></td>
+<td>The security group of the <strong>mount target</strong> has to allow TCP 2049 from the servers</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td><code>Failed to resolve …</code></td>
+<td>DNS in the VPC is off, or there's no mount target in this zone</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td><code>access denied by server</code></td>
+<td>The file system policy, or the role is missing <code>elasticfilesystem:ClientMount</code>. Add the option <code>iam</code></td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><code>Permission denied</code> when writing</td>
+<td>Linux rights: at the beginning, only <code>root</code> may write. <code>ClientWrite</code> is needed with IAM</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>efs<span class="w"> </span>describe-mount-targets<span class="w"> </span>--file-system-id<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'MountTargets[].[AvailabilityZoneName,IpAddress,LifeCycleState,MountTargetId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>efs<span class="w"> </span>describe-mount-target-security-groups<span class="w"> </span>--mount-target-id<span class="w"> </span>&lt;mount-target-id&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mount-target-ip&gt;<span class="w"> </span><span class="m">2049</span>
+</code></pre></div>
+<p>The log of the mount helper is in <code>/var/log/amazon/efs/mount.log</code>. General help is on the <a href="../../../../networking/protocols/nfs/">NFS page</a>.</p>
+<h2 id="throughput-mode">Throughput mode<a class="headerlink" href="#throughput-mode" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Mode</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><strong>Elastic</strong> (recommended)</td>
+<td>Changing or unknown load. You pay for the data you read and write</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Provisioned</td>
+<td>Constant high load</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Bursting</td>
+<td>Speed grows with the amount of stored data. Uses credits</td>
 </tr>
 </tbody>
 </table>
+<p>A small share with <em>Bursting</em> suddenly gets slow when <code>BurstCreditBalance</code> is 0. Change the mode:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>efs<span class="w"> </span>update-file-system<span class="w"> </span>--file-system-id<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span>--throughput-mode<span class="w"> </span>elastic
+</code></pre></div>
+<h2 id="still-slow">Still slow<a class="headerlink" href="#still-slow" title="Permanent link">&para;</a></h2>
+<p>Each operation goes over the network and to several zones. Many small files, one after the other, are therefore always slow.</p>
+<ul>
+<li>Work with several processes at once. For copying, use <code>fpsync</code> or AWS DataSync instead of <code>cp -r</code>.</li>
+<li>Pack small files into an archive.</li>
+<li>Don't put program code, Git folders or databases on EFS. Use EBS.</li>
+<li>Look at the metric <code>PercentIOLimit</code>. Near 100, the file system has reached its limit for operations. <em>Elastic</em> allows the most.</li>
+</ul>
+<h2 id="access-points">Access points<a class="headerlink" href="#access-points" title="Permanent link">&para;</a></h2>
+<p>An access point gives an application its own folder and a fixed user. That's useful for containers and Lambda:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>efs<span class="w"> </span>create-access-point<span class="w"> </span>--file-system-id<span class="w"> </span>&lt;file-system-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--posix-user<span class="w"> </span><span class="nv">Uid</span><span class="o">=</span><span class="m">1001</span>,Gid<span class="o">=</span><span class="m">1001</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--root-directory<span class="w"> </span><span class="s1">'Path=/shop,CreationInfo={OwnerUid=1001,OwnerGid=1001,Permissions=750}'</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>efs<span class="w"> </span>-o<span class="w"> </span>tls,accesspoint<span class="o">=</span>&lt;access-point-id&gt;<span class="w"> </span>&lt;file-system-id&gt;:/<span class="w"> </span>/mnt/shop
+</code></pre></div>
+<h2 id="costs-and-protection">Costs and protection<a class="headerlink" href="#costs-and-protection" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Lifecycle</strong>: moves files that aren't read to <em>Infrequent Access</em> and <em>Archive</em>. Reading them costs a fee.</li>
+<li><strong>Backup</strong>: turn on <a href="../../backup/aws-backup/">AWS Backup</a>. There are no snapshots in EFS itself.</li>
+<li><strong>Replication</strong>: a copy in another Region that can only be read, until you stop the replication.</li>
+<li><strong>Encryption</strong> at rest can only be chosen when you create it.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/efs/latest/ug/performance.html">Performance of EFS</a></li>
+<li><a href="https://docs.aws.amazon.com/efs/latest/ug/troubleshooting-efs-mounting.html">Troubleshoot mounting</a></li>
+<li><a href="https://docs.aws.amazon.com/efs/latest/ug/efs-access-points.html">Access points</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../fsx/">FSx</a></li>
+<li><a href="../../networking/security-groups/">Security groups</a></li>
+</ul>
 
 
 
@@ -8464,7 +8459,7 @@ AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Command
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

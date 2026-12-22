@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Backup vaults: Vault Lock in governance and compliance mode, access policies, copies in another account, and logically air-gapped vaults.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Vaults", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-vaults/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Vaults", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-vaults/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup vaults: Vault Lock in governance and compliance mode, access policies, copies in another account, and logically air-gapped vaults.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Backup Vaults - Chris KB" />
-<meta property="og:description" content="AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Backup vaults: Vault Lock in governance and compliance mode, access policies, copies in another account, and logically air-gapped vaults." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-vaults/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/backup/backup-vaults/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Backup Vaults - Chris KB" />
-<meta property="twitter:description" content="AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Backup vaults: Vault Lock in governance and compliance mode, access policies, copies in another account, and logically air-gapped vaults." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-vaults/index.png" />
 </head>
   
@@ -8269,119 +8269,97 @@
 
 <h1 id="aws-backup-vaults">AWS Backup Vaults<a class="headerlink" href="#aws-backup-vaults" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A vault holds the backups. Without a lock, an attacker with administrator rights can delete them all. Lock the vault, and keep a copy in another account.
 
-*Applies to: AWS*
+*Applies to: AWS Backup · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Backup Vaults diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Backup Vaults notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Backup Vaults diagram: Production account, Resources, Vault, Backup account other administrators, Locked vault, Attacker with administrator rights" src="kroki-generated-51a9d55f-9b12-32e2-bbe0-44f0c58e62ab.svg" /></p>
+<h2 id="look-at-a-vault">Look at a vault<a class="headerlink" href="#look-at-a-vault" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-backup-vaults<span class="w"> </span>--query<span class="w"> </span><span class="s1">'BackupVaultList[].[BackupVaultName,NumberOfRecoveryPoints,Locked,MinRetentionDays,MaxRetentionDays]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>get-backup-vault-access-policy<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<h2 id="vault-lock">Vault Lock<a class="headerlink" href="#vault-lock" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th></th>
+<th>Governance mode</th>
+<th>Compliance mode</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Who can remove it?</td>
+<td>People with the right permissions</td>
+<td><strong>Nobody</strong>, not even AWS, once the grace time is over</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>For</td>
+<td>Protection from mistakes</td>
+<td>Legal requirements and ransomware</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Set it</td>
+<td>Without <code>--changeable-for-days</code></td>
+<td>With <code>--changeable-for-days</code>, at least 3</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Governance mode</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>put-backup-vault-lock-configuration<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--min-retention-days<span class="w"> </span><span class="m">7</span><span class="w"> </span>--max-retention-days<span class="w"> </span><span class="m">400</span>
+</code></pre></div>
+<p>A lock sets limits for the retention. A job whose retention is outside these limits <strong>fails</strong>. So compare them with your plans first. Backups that were in the vault before aren't affected.</p>
+<div class="admonition danger">
+<p class="admonition-title">Compliance mode can't be undone</p>
+<p>The option <code>--changeable-for-days</code> alone turns it on. After this time, you can't remove the lock, shorten the retention or delete backups. You pay until the retention ends.</p>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li>Test in a new, empty vault with a short retention.</li>
+<li>Always set <code>--max-retention-days</code>. Without it, a backup without an end date can <strong>never</strong> be deleted.</li>
+<li>Take 14 days or more instead of 3, and check all jobs during this time.</li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+</div>
+<p>Until the date, this removes it: <code>aws backup delete-backup-vault-lock-configuration --backup-vault-name &lt;vault&gt;</code>. The value <code>LockDate</code> in <code>describe-backup-vault</code> shows the date.</p>
+<h2 id="a-copy-in-another-account">A copy in another account<a class="headerlink" href="#a-copy-in-another-account" title="Permanent link">&para;</a></h2>
+<p>Both accounts have to be in the same organization. In the management account, turn on <strong>Cross-account backup</strong> in the settings of AWS Backup. Then allow it on the target vault:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"AWS"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::&lt;production-account-id&gt;:root"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"backup:CopyIntoBackupVault"</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>put-backup-vault-access-policy<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod-copy<span class="w"> </span>--policy<span class="w"> </span>file://access.json
+</code></pre></div>
+<p>If copies fail, it's usually the <strong>key</strong>. For most services, the source must use your own KMS key, and the key policy has to allow the other account to use it. See <a href="../backup-jobs/#copies-fail">Copies fail</a>.</p>
+<p>The target vault can't be the vault with the name <code>Default</code>.</p>
+<h2 id="logically-air-gapped-vault">Logically air-gapped vault<a class="headerlink" href="#logically-air-gapped-vault" title="Permanent link">&para;</a></h2>
+<p>This kind of vault is always locked in compliance mode, and the copies are stored in an account that belongs to AWS. You can share it with a clean account and restore there directly, without copying first.</p>
+<p>With <strong>multi-party approval</strong>, a group of trusted people can open access, even if you've lost your own accounts.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>create-logically-air-gapped-backup-vault<span class="w"> </span>--backup-vault-name<span class="w"> </span>airgap<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--min-retention-days<span class="w"> </span><span class="m">7</span><span class="w"> </span>--max-retention-days<span class="w"> </span><span class="m">35</span>
+</code></pre></div>
+<p>Because the lock is immediate here, start with short times.</p>
+<h2 id="delete-a-vault">Delete a vault<a class="headerlink" href="#delete-a-vault" title="Permanent link">&para;</a></h2>
+<p>Only an empty vault can be deleted. First ask whether somebody still needs the backups, and look at each recovery point. There's no recycle bin.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html">AWS Backup Vault Lock</a></li>
+<li><a href="https://repost.aws/articles/ARQ9rpTCBGQfyqKWDKCvNV8g/troubleshooting-and-preventing-undeletable-recovery-points-in-aws-backup-compliance-mode-vaults">Backups that can't be deleted in compliance mode</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html">Copies across accounts</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html">Logically air-gapped vaults</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-plans/">Backup plans</a></li>
+<li><a href="../../../../backup/dr-operations/ire/">Isolated recovery environment</a></li>
+</ul>
 
 
 
@@ -8404,7 +8382,7 @@ AWS Backup Vaults reference covering Overview, Where It Fits, Daily Checks, Heal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

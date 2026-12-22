@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon EBS: current volume types and limits, make a disk larger without downtime, find out why it's slow, and avoid costs for unused volumes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EBS", "url": "https://chrisanastasiadis.com/cloud/aws/storage/ebs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EBS", "url": "https://chrisanastasiadis.com/cloud/aws/storage/ebs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon EBS: current volume types and limits, make a disk larger without downtime, find out why it's slow, and avoid costs for unused volumes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS EBS - Chris KB" />
-<meta property="og:description" content="AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon EBS: current volume types and limits, make a disk larger without downtime, find out why it's slow, and avoid costs for unused volumes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/ebs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/ebs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS EBS - Chris KB" />
-<meta property="twitter:description" content="AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon EBS: current volume types and limits, make a disk larger without downtime, find out why it's slow, and avoid costs for unused volumes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/ebs/index.png" />
 </head>
   
@@ -8329,119 +8329,155 @@
 
 <h1 id="aws-ebs">AWS EBS<a class="headerlink" href="#aws-ebs" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+EBS volumes are the disks of EC2 instances. Use gp3 for almost everything. You can make a volume larger while it's in use, but never smaller.
 
-*Applies to: AWS*
+*Applies to: Amazon EBS · AWS CLI v2 · Limits checked in December 2026*
 </div>
 
-<p><img alt="AWS EBS diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS EBS notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS EBS diagram: Snapshot, 1. Make the volume larger in AWS, 2. Make the partition larger growpart, 3. Make the file system larger xfsgrowfs or resize2fs" src="kroki-generated-928c64c3-cddd-3cd5-a0b4-3d76bf0a33c4.svg" /></p>
+<h2 id="volume-types">Volume types<a class="headerlink" href="#volume-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Type</th>
+<th>Size</th>
+<th>Max. IOPS</th>
+<th>Max. throughput</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td><strong>gp3</strong></td>
+<td>64 TiB</td>
+<td>80,000</td>
+<td>2,000 MiB/s</td>
+<td>Almost everything</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td><strong>gp3a</strong></td>
+<td>64 TiB</td>
+<td>80,000</td>
+<td>2,000 MiB/s</td>
+<td>The same, but you only pay for the storage that's <strong>used</strong></td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>gp2</td>
+<td>16 TiB</td>
+<td>16,000</td>
+<td>250 MiB/s</td>
+<td>Old. Change it to gp3</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td><strong>io2</strong></td>
+<td>64 TiB</td>
+<td>256,000</td>
+<td>4,000 MiB/s</td>
+<td>Large databases, very short waiting times</td>
+</tr>
+<tr>
+<td>io2a</td>
+<td>64 TiB</td>
+<td>256,000</td>
+<td>4,000 MiB/s</td>
+<td>Like io2, pay for used storage</td>
+</tr>
+<tr>
+<td>st1, sc1</td>
+<td>16 TiB</td>
+<td>500 / 250</td>
+<td>500 / 250 MiB/s</td>
+<td>Large files that are read in order. Not for booting</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>Older articles still show 16 TiB and 16,000 IOPS for gp3. It always starts with 3,000 IOPS and 125 MiB/s, and you pay for more.</p>
+<p>The instance type has a limit too. A fast volume on a small instance stays slow.</p>
+<h2 id="make-a-disk-larger">Make a disk larger<a class="headerlink" href="#make-a-disk-larger" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-snapshot<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--description<span class="w"> </span><span class="s2">"before resize"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-volume<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--size<span class="w"> </span><span class="m">200</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes-modifications<span class="w"> </span>--volume-ids<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'VolumesModifications[].[ModificationState,Progress]'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>Continue as soon as the state is <code>optimizing</code>. On Linux:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lsblk<span class="w">                                  </span><span class="c1"># which disk, which partition?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>growpart<span class="w"> </span>/dev/nvme0n1<span class="w"> </span><span class="m">1</span><span class="w">           </span><span class="c1"># disk and partition number, with a space</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>xfs_growfs<span class="w"> </span>-d<span class="w"> </span>/<span class="w">                   </span><span class="c1"># XFS</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>resize2fs<span class="w"> </span>/dev/nvme0n1p1<span class="w">          </span><span class="c1"># ext4</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>df<span class="w"> </span>-h<span class="w"> </span>/
+</code></pre></div>
+<p>On Windows, use <strong>Disk Management &gt; Rescan Disks</strong>, and then <strong>Extend Volume</strong>.</p>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>You can change a volume up to <strong>four times in 24 hours</strong>, and the change before must be <code>completed</code>.</li>
+<li>Boot disks over 2 TiB need GPT instead of MBR.</li>
+<li>To make it smaller, create a new volume and copy the data.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<h2 id="change-gp2-to-gp3">Change gp2 to gp3<a class="headerlink" href="#change-gp2-to-gp3" title="Permanent link">&para;</a></h2>
+<p>This works while the volume is in use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>volume-type,Values<span class="o">=</span>gp2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Volumes[].[VolumeId,Size,Iops,Attachments[0].InstanceId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-volume<span class="w"> </span>--volume-id<span class="w"> </span>&lt;volume-id&gt;<span class="w"> </span>--volume-type<span class="w"> </span>gp3
+</code></pre></div>
+<p>Large gp2 volumes have more than 3,000 IOPS. Without your own values, AWS takes over the old speed, so check what you pay for afterwards.</p>
+<h2 id="the-disk-is-slow">The disk is slow<a class="headerlink" href="#the-disk-is-slow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the server: <code>iostat -x 5</code>. Is the waiting time (<code>await</code>) high, and the queue long?</li>
+<li>In CloudWatch: compare <code>VolumeReadOps</code> and <code>VolumeWriteOps</code> with the limit of the volume.</li>
+<li>Is the <strong>instance</strong> the limit? The metrics <code>VolumeIOPSExceededCheck</code> and <code>InstanceEBSIOPSExceededCheck</code> show 1 if a limit was reached.</li>
+<li>gp2, st1 and sc1 use credits. If <code>BurstBalance</code> is 0, they're slow.</li>
+<li>A volume from a snapshot is slow at first. See <a href="../ebs-snapshots/#restore">Snapshots</a>.</li>
+</ol>
+<h2 id="unused-volumes">Unused volumes<a class="headerlink" href="#unused-volumes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>status,Values<span class="o">=</span>available<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Volumes[].[VolumeId,Size,VolumeType,CreateTime,Tags[?Key==`Name`]|[0].Value]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>They cost the same as used ones. Ask the owner, make a snapshot, wait, and then delete.</p>
+<h2 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>enable-ebs-encryption-by-default<span class="w">                    </span><span class="c1"># for this Region</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-volumes<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>encrypted,Values<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Volumes[].VolumeId'</span><span class="w"> </span>--output<span class="w"> </span>text
+</code></pre></div>
+<p>You can't encrypt an existing volume directly. Make a snapshot, copy it with encryption, create a new volume, and exchange it. If the KMS key is disabled or deleted, the volume can't be attached any more.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Problem</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Can't be attached</td>
+<td>The volume and instance must be in the same zone</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Hangs in <code>detaching</code></td>
+<td>Unmount it in the server first. <code>--force</code> can destroy data</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Hangs in <code>attaching</code></td>
+<td>Use another device name</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Different device name in Linux</td>
+<td>NVMe names can change after a restart. Use the UUID in <code>/etc/fstab</code>, with <code>nofail</code></td>
+</tr>
+<tr>
+<td>Status <code>impaired</code></td>
+<td>Look at <code>describe-volume-status</code>, and check the file system</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html">Volume types</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html">Change a volume</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html">Make the file system larger</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ebs-snapshots/">EBS snapshots</a></li>
+<li><a href="../../compute/ec2/">EC2</a></li>
+</ul>
 
 
 
@@ -8464,7 +8500,7 @@ AWS EBS reference covering Overview, Where It Fits, Daily Checks, Health Command
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

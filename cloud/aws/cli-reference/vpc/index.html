@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VPC & networking CLI: aws ec2 describe-vpcs, create-subnet, describe-route-tables, authorize-security-group-ingress, and peering/NAT gateway management.">
+        <meta name="description" content="AWS CLI for networks: show a VPC with all its parts, find who uses an address, check routes and firewalls, and test a path.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VPC & Networking - Chris KB</title>
+        <title>VPC with the AWS CLI - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPC &amp; Networking", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/vpc/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VPC & networking CLI: aws ec2 describe-vpcs, create-subnet, describe-route-tables, authorize-security-group-ingress, and peering/NAT gateway management.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPC with the AWS CLI", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/vpc/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI for networks: show a VPC with all its parts, find who uses an address, check routes and firewalls, and test a path.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VPC &amp; Networking - Chris KB" />
-<meta property="og:description" content="VPC & networking CLI: aws ec2 describe-vpcs, create-subnet, describe-route-tables, authorize-security-group-ingress, and peering/NAT gateway management." />
+<meta property="og:title" content="VPC with the AWS CLI - Chris KB" />
+<meta property="og:description" content="AWS CLI for networks: show a VPC with all its parts, find who uses an address, check routes and firewalls, and test a path." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/vpc/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cli-reference/vpc/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VPC &amp; Networking - Chris KB" />
-<meta property="twitter:description" content="VPC & networking CLI: aws ec2 describe-vpcs, create-subnet, describe-route-tables, authorize-security-group-ingress, and peering/NAT gateway management." />
+<meta property="twitter:title" content="VPC with the AWS CLI - Chris KB" />
+<meta property="twitter:description" content="AWS CLI for networks: show a VPC with all its parts, find who uses an address, check routes and firewalls, and test a path." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/vpc/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vpc-networking" class="md-skip">
+        <a href="#vpc-with-the-aws-cli" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VPC &amp; Networking
+              VPC with the AWS CLI
             
           </span>
         </div>
@@ -8567,19 +8567,81 @@
   
 
 
-<h1 id="vpc-networking">VPC &amp; Networking<a class="headerlink" href="#vpc-networking" title="Permanent link">&para;</a></h1>
+<h1 id="vpc-with-the-aws-cli">VPC with the AWS CLI<a class="headerlink" href="#vpc-with-the-aws-cli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-VPC & networking CLI: `aws ec2 describe-vpcs`, `create-subnet`, `describe-route-tables`, `authorize-security-group-ingress`, and peering/NAT gateway management.
+These commands show how a network is built and why a connection fails. All commands for VPCs begin with `aws ec2`.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon VPC*
 </div>
 
-<p><img alt="VPC &amp; Networking diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><img alt="VPC with the AWS CLI diagram: Whose address? describe-network-interfaces, Way there? describe-route-tables, Allowed? describe-security-group-rules" src="kroki-generated-a27750d4-4fb3-3763-b9a6-04c32b1752ac.svg" /></p>
+<h2 id="overview-of-a-vpc">Overview of a VPC<a class="headerlink" href="#overview-of-a-vpc" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">VPC</span><span class="o">=</span>&lt;vpc-id&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-subnets<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$VPC</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(Subnets,&amp;CidrBlock)[].[SubnetId,CidrBlock,AvailabilityZone,AvailableIpAddressCount,Tags[?Key==`Name`]|[0].Value]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-nat-gateways<span class="w"> </span>--filter<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$VPC</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'NatGateways[].[NatGatewayId,State,SubnetId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-vpc-endpoints<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span><span class="nv">$VPC</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'VpcEndpoints[].[ServiceName,VpcEndpointType,State]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Note the difference: <code>describe-nat-gateways</code> uses <code>--filter</code>, and the others <code>--filters</code>.</p>
+<h2 id="who-has-this-address">Who has this address?<a class="headerlink" href="#who-has-this-address" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-interfaces<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>addresses.private-ip-address,Values<span class="o">=</span><span class="m">10</span>.20.16.10<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInterfaces[].[NetworkInterfaceId,InterfaceType,Description,Attachment.InstanceId,Groups[].GroupName]'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Public address</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-interfaces<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>association.public-ip,Values<span class="o">=</span><span class="m">203</span>.0.113.10<span class="w"> </span>--query<span class="w"> </span><span class="s1">'NetworkInterfaces[].[NetworkInterfaceId,Description]'</span>
+</code></pre></div>
+<p>The description often shows the service, for example a load balancer or RDS.</p>
+<h2 id="routes-and-firewalls-of-a-subnet">Routes and firewalls of a subnet<a class="headerlink" href="#routes-and-firewalls-of-a-subnet" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>association.subnet-id,Values<span class="o">=</span>&lt;subnet-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'RouteTables[].Routes'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-group-rules<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>group-id,Values<span class="o">=</span>&lt;group-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SecurityGroupRules[].[IsEgress,IpProtocol,FromPort,ToPort,CidrIpv4||ReferencedGroupInfo.GroupId,Description]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>An empty answer for the routes means that the subnet uses the main table: <code>--filters Name=vpc-id,Values=$VPC Name=association.main,Values=true</code>.</p>
+<h2 id="test-the-whole-path">Test the whole path<a class="headerlink" href="#test-the-whole-path" title="Permanent link">&para;</a></h2>
+<p>Reachability Analyzer checks routes, security groups and ACLs without sending a packet. Each analysis costs a small amount:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">P</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>create-network-insights-path<span class="w"> </span>--source<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--destination<span class="w"> </span>&lt;instance-id-2&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--protocol<span class="w"> </span>tcp<span class="w"> </span>--destination-port<span class="w"> </span><span class="m">5432</span><span class="w"> </span>--query<span class="w"> </span>NetworkInsightsPath.NetworkInsightsPathId<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>start-network-insights-analysis<span class="w"> </span>--network-insights-path-id<span class="w"> </span><span class="s2">"</span><span class="nv">$P</span><span class="s2">"</span><span class="w"> </span>--query<span class="w"> </span>NetworkInsightsAnalysis.NetworkInsightsAnalysisId<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-insights-analyses<span class="w"> </span>--network-insights-analysis-ids<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInsightsAnalyses[].[Status,NetworkPathFound,Explanations[].ExplanationCode]'</span>
+</code></pre></div>
+<p><code>NetworkPathFound: false</code> comes with the reason, for example <code>ENI_SG_RULES_MISMATCH</code>. It doesn't check the firewall or the program in the server.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DependencyViolation</code></td>
+<td>Something still uses it. Look at the network interfaces</td>
+</tr>
+<tr>
+<td><code>InvalidSubnet.Conflict</code></td>
+<td>The range overlaps with another subnet</td>
+</tr>
+<tr>
+<td><code>RouteAlreadyExists</code></td>
+<td>Use <code>replace-route</code></td>
+</tr>
+<tr>
+<td><code>InvalidPermission.Duplicate</code></td>
+<td>The rule already exists</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/ec2/">EC2 and VPC commands</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">Reachability Analyzer</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">AWS CLI Reference</a></li>
-<li><a href="../../networking/">AWS Networking</a></li>
-<li><a href="../../security/">AWS Security</a></li>
+<li><a href="../../networking/">AWS networking</a></li>
+<li><a href="../../networking/vpc-flow-logs/">VPC Flow Logs</a></li>
 </ul>
 
 
@@ -8603,7 +8665,7 @@ VPC & networking CLI: `aws ec2 describe-vpcs`, `create-subnet`, `describe-route-
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

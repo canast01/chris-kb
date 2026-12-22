@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon Machine Images: build them automatically, find the newest one, share and copy them, and remove old ones without breaking anything.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS AMIs", "url": "https://chrisanastasiadis.com/cloud/aws/compute/amis/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS AMIs", "url": "https://chrisanastasiadis.com/cloud/aws/compute/amis/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon Machine Images: build them automatically, find the newest one, share and copy them, and remove old ones without breaking anything.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS AMIs - Chris KB" />
-<meta property="og:description" content="AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon Machine Images: build them automatically, find the newest one, share and copy them, and remove old ones without breaking anything." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/amis/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/compute/amis/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS AMIs - Chris KB" />
-<meta property="twitter:description" content="AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon Machine Images: build them automatically, find the newest one, share and copy them, and remove old ones without breaking anything." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/amis/index.png" />
 </head>
   
@@ -8329,119 +8329,106 @@
 
 <h1 id="aws-amis">AWS AMIs<a class="headerlink" href="#aws-amis" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+An AMI is the template for new servers. Build your own regularly from a patched base, give them a version, and remove old ones, because their snapshots cost money.
 
-*Applies to: AWS*
+*Applies to: Amazon EC2 · EC2 Image Builder · AWS CLI v2*
 </div>
 
-<p><img alt="AWS AMIs diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS AMIs notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS AMIs diagram: AWS image newest version, Pipeline patches, agents, settings, Test, Your AMI version and date, Share with other accounts" src="kroki-generated-5480f8fc-b63a-38bb-bc56-e1c1298ec8f5.svg" /></p>
+<h2 id="find-the-newest-image-from-aws">Find the newest image from AWS<a class="headerlink" href="#find-the-newest-image-from-aws" title="Permanent link">&para;</a></h2>
+<p>Don't write AMI IDs into scripts. They're different in every Region and get old. Ask for the current one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span>--name<span class="w"> </span>/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span>Parameter.Value<span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>If you search by name, always set <code>--owners</code>. Anybody can publish an image with a similar name:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span>--owners<span class="w"> </span>amazon<span class="w"> </span>--filters<span class="w"> </span><span class="s1">'Name=name,Values=al2023-ami-2023.*-x86_64'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(Images,&amp;CreationDate)[-1].[ImageId,Name]'</span><span class="w"> </span>--output<span class="w"> </span>text
+</code></pre></div>
+<h2 id="build-your-own">Build your own<a class="headerlink" href="#build-your-own" title="Permanent link">&para;</a></h2>
+<p><strong>EC2 Image Builder</strong> does it on a schedule: start from a base, install, test, and distribute. HashiCorp Packer is a common alternative.</p>
+<p>By hand, for a single case:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-image<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"web-2026-12-22"</span><span class="w"> </span>--description<span class="w"> </span><span class="s2">"nginx, patched"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>image-available<span class="w"> </span>--image-ids<span class="w"> </span>&lt;ami-id&gt;
+</code></pre></div>
+<p>This restarts the instance, so that the data on the disk is consistent. <code>--no-reboot</code> avoids it, but files may be incomplete.</p>
+<div class="admonition warning">
+<p class="admonition-title">Remove secrets first</p>
+<p>An image contains everything on the disk: SSH keys, passwords, logs, history. Remove them, and on Windows run EC2Launch with Sysprep.</p>
+</div>
+<h2 id="share-and-copy">Share and copy<a class="headerlink" href="#share-and-copy" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-image-attribute<span class="w"> </span>--image-id<span class="w"> </span>&lt;ami-id&gt;<span class="w"> </span>--launch-permission<span class="w"> </span><span class="s1">'Add=[{UserId=&lt;account-id&gt;}]'</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>copy-image<span class="w"> </span>--source-region<span class="w"> </span>eu-west-1<span class="w"> </span>--region<span class="w"> </span>eu-central-1<span class="w"> </span>--source-image-id<span class="w"> </span>&lt;ami-id&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"web-2026-12-22"</span>
+</code></pre></div>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>With encryption, the other account also needs the KMS key. The key <code>aws/ebs</code> can't be shared, so use your own.</li>
+<li>Block public images for the account in each Region: <code>aws ec2 enable-image-block-public-access --image-block-public-access-state block-new-sharing</code></li>
+<li><strong>Allowed AMIs</strong> limits which owners your account accepts. Try its audit mode first.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<h2 id="remove-old-ones">Remove old ones<a class="headerlink" href="#remove-old-ones" title="Permanent link">&para;</a></h2>
+<p>First find out what's still using an image. Launch templates and Auto Scaling groups are easily forgotten:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>image-id,Values<span class="o">=</span>&lt;ami-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Reservations[].Instances[].InstanceId'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span>--owners<span class="w"> </span>self<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Images,&amp;CreationDate)[].[CreationDate,ImageId,Name]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Step</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><code>enable-image-deprecation --deprecate-at &lt;date&gt;</code></td>
+<td>Others don't see it in lists any more. It still works</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td><code>disable-image</code></td>
+<td>Nobody can start it. Can be undone</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><code>deregister-image</code></td>
+<td>Gone. Running servers continue</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>deregister-image<span class="w"> </span>--image-id<span class="w"> </span>&lt;ami-id&gt;<span class="w"> </span>--delete-associated-snapshots
+</code></pre></div>
+<p>Without <code>--delete-associated-snapshots</code>, the snapshots stay and cost money. With a rule in the <strong>Recycle Bin</strong>, you can get deleted images back for a certain time. Set this up before you clean up, because it doesn't work afterwards.</p>
+<p>Images made by AWS Backup have to be <a href="../../backup/backup-jobs/#delete-a-backup">deleted in the vault</a>.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Message</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>InvalidAMIID.NotFound</code></td>
+<td>Wrong Region, deleted, or not shared with you</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Snapshot is currently in use by an AMI</td>
+<td>Deregister the AMI first</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>The new server doesn't start</td>
+<td>Wrong architecture, missing drivers, or an old entry in <code>/etc/fstab</code></td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html">Amazon Machine Images</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html">Deregister an AMI</a></li>
+<li><a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html">EC2 Image Builder</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../auto-scaling/">Auto Scaling</a></li>
+<li><a href="../../storage/ebs-snapshots/">EBS snapshots</a></li>
+</ul>
 
 
 
@@ -8464,7 +8451,7 @@ AWS AMIs reference covering Overview, Where It Fits, Daily Checks, Health Comman
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

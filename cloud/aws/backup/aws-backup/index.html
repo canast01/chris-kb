@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Backup basics: parts and terms, the first setup with the CLI, permissions, what each service supports, restore, and costs.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS AWS Backup - Chris KB</title>
+        <title>AWS Backup: Basics and Setup - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS AWS Backup", "url": "https://chrisanastasiadis.com/cloud/aws/backup/aws-backup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup: Basics and Setup", "url": "https://chrisanastasiadis.com/cloud/aws/backup/aws-backup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup basics: parts and terms, the first setup with the CLI, permissions, what each service supports, restore, and costs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS AWS Backup - Chris KB" />
-<meta property="og:description" content="AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:title" content="AWS Backup: Basics and Setup - Chris KB" />
+<meta property="og:description" content="AWS Backup basics: parts and terms, the first setup with the CLI, permissions, what each service supports, restore, and costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/aws-backup/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/backup/aws-backup/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS AWS Backup - Chris KB" />
-<meta property="twitter:description" content="AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:title" content="AWS Backup: Basics and Setup - Chris KB" />
+<meta property="twitter:description" content="AWS Backup basics: parts and terms, the first setup with the CLI, permissions, what each service supports, restore, and costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/aws-backup/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-aws-backup" class="md-skip">
+        <a href="#aws-backup-basics-and-setup" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS AWS Backup
+              AWS Backup: Basics and Setup
             
           </span>
         </div>
@@ -8267,121 +8267,98 @@
   
 
 
-<h1 id="aws-aws-backup">AWS AWS Backup<a class="headerlink" href="#aws-aws-backup" title="Permanent link">&para;</a></h1>
+<h1 id="aws-backup-basics-and-setup">AWS Backup: Basics and Setup<a class="headerlink" href="#aws-backup-basics-and-setup" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+AWS Backup replaces separate scripts and schedules for EC2, EBS, RDS, DynamoDB, EFS, FSx, S3 and others. It only protects what you've turned on and selected, so check that first.
 
-*Applies to: AWS*
+*Applies to: AWS Backup · AWS CLI v2*
 </div>
 
-<p><img alt="AWS AWS Backup diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS AWS Backup notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Backup: Basics and Setup diagram: Backup plan, Rule: every day at 03:00 UTC, keep 35 days, Selection: tag backup=daily, IAM role, Backup job" src="kroki-generated-a90f1213-e7ae-3b05-bfbd-a2d5a5eabd3d.svg" /></p>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Backup plan</td>
+<td>When a backup is made, how long it's kept, where it's copied</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Selection</td>
+<td>Which resources belong to the plan</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Vault</td>
+<td>Container for backups, with its own key and access rules</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Recovery point</td>
+<td>One backup</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>One run: backup, copy or restore</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<h2 id="first-setup">First setup<a class="headerlink" href="#first-setup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_REGION</span><span class="o">=</span>eu-west-1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 1. Which services are turned on in this Region?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>backup<span class="w"> </span>describe-region-settings
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 2. A vault with your own key</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>aws<span class="w"> </span>backup<span class="w"> </span>create-backup-vault<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--encryption-key-arn<span class="w"> </span>&lt;key-arn&gt;
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 3. Test with one resource</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>aws<span class="w"> </span>backup<span class="w"> </span>start-backup-job<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--resource-arn<span class="w"> </span>&lt;resource-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--iam-role-arn<span class="w"> </span>arn:aws:iam::&lt;account-id&gt;:role/service-role/AWSBackupDefaultServiceRole<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--lifecycle<span class="w"> </span><span class="nv">DeleteAfterDays</span><span class="o">=</span><span class="m">7</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 4. Look at the result</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>aws<span class="w"> </span>backup<span class="w"> </span>describe-backup-job<span class="w"> </span>--backup-job-id<span class="w"> </span>&lt;job-id&gt;
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>Then create a <a href="../backup-plans/">plan</a>.</p>
+<p>The role <code>AWSBackupDefaultServiceRole</code> exists after you've used the console once. The settings in step 1 apply to <strong>one Region and account</strong>. A service that's turned off isn't backed up, even if the tag is right.</p>
+<div class="admonition note">
+<p class="admonition-title">Use your own KMS key</p>
+<p>Some resources that are encrypted with an AWS managed key (such as <code>aws/ebs</code> or <code>aws/rds</code>) can't be copied to another account. You can't easily change the key later, so decide this at the beginning.</p>
+</div>
+<h2 id="not-every-service-can-do-everything">Not every service can do everything<a class="headerlink" href="#not-every-service-can-do-everything" title="Permanent link">&para;</a></h2>
+<p>Copies to other accounts, cold storage, restoring to a point in time and restoring single files depend on the service. Look at the <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html">table of features</a> before you promise something.</p>
+<p>A snapshot of an EC2 instance is like a computer that lost power. For Windows, turn on VSS in the plan. For databases on EC2, also use the backup of the database itself.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<p>A restore always creates a <strong>new</strong> resource. It doesn't overwrite the old one.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-recovery-points-by-resource<span class="w"> </span>--resource-arn<span class="w"> </span>&lt;resource-arn&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>get-recovery-point-restore-metadata<span class="w"> </span>--backup-vault-name<span class="w"> </span>prod<span class="w"> </span>--recovery-point-arn<span class="w"> </span>&lt;recovery-point-arn&gt;
+</code></pre></div>
+<p>The second command shows the settings of the original, such as subnet and instance type. The console fills them in for you, so it's the easier way in an emergency. Afterwards, change DNS or the application to the new resource. Practice this in a <a href="../restore-testing/">restore test</a>.</p>
+<h2 id="who-may-do-what">Who may do what?<a class="headerlink" href="#who-may-do-what" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>The people who run servers shouldn't be able to delete backups.</li>
+<li>Put a copy into an <a href="../backup-vaults/#a-copy-in-another-account">account of its own</a>, with other administrators.</li>
+<li><code>iam:PassRole</code> for the backup role lets somebody use its rights. Limit it.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Review current configuration.</td>
-<td></td>
-</tr>
-<tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="costs">Costs<a class="headerlink" href="#costs" title="Permanent link">&para;</a></h2>
+<p>You pay for the stored data, copies between Regions, restores and tests. The first backup is complete, and later ones usually only contain changes. The largest surprises are plans that keep backups forever, and backups of deleted resources that nobody needs any more. These stay until their retention ends.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html">AWS Backup: What is it?</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html">Encryption for backups</a></li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/backup/">AWS CLI: backup</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-plans/">Backup plans</a></li>
+<li><a href="../backup-vaults/">Backup vaults</a></li>
+</ul>
 
 
 
@@ -8404,7 +8381,7 @@ AWS AWS Backup reference covering Overview, Where It Fits, Daily Checks, Health 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS billing: when the bill is ready, who may see it, how discounts are shared between accounts, payment problems, and mistakes on the bill.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AWS Cost Explorer / Billing - Chris KB</title>
+        <title>AWS Billing - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost Explorer / Billing", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Billing", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS billing: when the bill is ready, who may see it, how discounts are shared between accounts, payment problems, and mistakes on the bill.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AWS Cost Explorer / Billing - Chris KB" />
-<meta property="og:description" content="AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:title" content="AWS Billing - Chris KB" />
+<meta property="og:description" content="AWS billing: when the bill is ready, who may see it, how discounts are shared between accounts, payment problems, and mistakes on the bill." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-explorer-billing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer-billing/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AWS Cost Explorer / Billing - Chris KB" />
-<meta property="twitter:description" content="AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:title" content="AWS Billing - Chris KB" />
+<meta property="twitter:description" content="AWS billing: when the bill is ready, who may see it, how discounts are shared between accounts, payment problems, and mistakes on the bill." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-explorer-billing/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aws-cost-explorer-billing" class="md-skip">
+        <a href="#aws-billing" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AWS Cost Explorer / Billing
+              AWS Billing
             
           </span>
         </div>
@@ -8327,121 +8327,105 @@
   
 
 
-<h1 id="aws-cost-explorer-billing">AWS Cost Explorer / Billing<a class="headerlink" href="#aws-cost-explorer-billing" title="Permanent link">&para;</a></h1>
+<h1 id="aws-billing">AWS Billing<a class="headerlink" href="#aws-billing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+The bill for a month is final some days after the month ends. In an organization, the management account pays for all. This page is about bills and access. For the reasons of costs, see Cost Explorer.
 
-*Applies to: AWS*
+*Applies to: AWS Billing and Cost Management · AWS Organizations*
 </div>
 
-<p><img alt="AWS Cost Explorer / Billing diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Cost Explorer / Billing notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Billing diagram: Account shop-prod, Account shop-test, Account network, Management account one bill, Payment, Data Exports details in S3" src="kroki-generated-26ceef92-d156-3362-a4dc-10b810a5ed4e.svg" /></p>
+<h2 id="who-may-see-costs">Who may see costs?<a class="headerlink" href="#who-may-see-costs" title="Permanent link">&para;</a></h2>
+<p>IAM users and roles can't see the billing pages at first, not even administrators:</p>
+<ol>
+<li>Sign in as the <strong>root user</strong> of the account.</li>
+<li>Open <strong>Account</strong>, and activate <em>IAM user and role access to Billing information</em>.</li>
+<li>Give the role a policy, for example <code>AWSBillingReadOnlyAccess</code>.</li>
+</ol>
+<p>The management account decides whether member accounts see their own costs (<em>Cost Management preferences</em>).</p>
+<h2 id="where-do-i-find">Where do I find …?<a class="headerlink" href="#where-do-i-find" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Question</th>
+<th>Page</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>The bill as a PDF</td>
+<td><strong>Bills</strong> or <strong>Invoices</strong></td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>What did each account cost?</td>
+<td><strong>Bills &gt; Charges by account</strong></td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Address, tax number</td>
+<td><strong>Tax settings</strong></td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Payment method, open bills</td>
+<td><strong>Payments</strong></td>
+</tr>
+<tr>
+<td>Credits, and until when</td>
+<td><strong>Credits</strong></td>
+</tr>
+<tr>
+<td>Free limits</td>
+<td><strong>Free tier</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<h2 id="shared-discounts">Shared discounts<a class="headerlink" href="#shared-discounts" title="Permanent link">&para;</a></h2>
+<p>Savings Plans and Reserved Instances of one account also help the other accounts, if something is left over. Volume prices count for all accounts together. In <em>Billing preferences</em>, you can turn off sharing for single accounts.</p>
+<p>This can surprise a team: its costs change although it did nothing, because another team uses the discount now.</p>
+<h2 id="typical-questions">Typical questions<a class="headerlink" href="#typical-questions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I deleted everything, and still pay</td>
+<td>Snapshots, public addresses, logs, KMS keys, NAT gateways, or things in <strong>another Region</strong>. Cost Explorer, grouped by Region, shows it</td>
+</tr>
+<tr>
+<td>A stopped server costs money</td>
+<td>Its disks and its public address do</td>
+</tr>
+<tr>
+<td>The bill is different from Cost Explorer</td>
+<td>Taxes, rounding, credits, or the month isn't final yet</td>
+</tr>
+<tr>
+<td>A Marketplace product appears</td>
+<td>It has its own contract. End it under <strong>AWS Marketplace &gt; Manage subscriptions</strong></td>
+</tr>
+<tr>
+<td>An unknown Region or service</td>
+<td>Check whether <a href="../../identity/access-keys/#a-key-was-published">an access key was stolen</a></td>
+</tr>
+</tbody>
+</table>
+<p>If you think that a charge is wrong, open a case with the type <strong>Account and billing</strong>. This is free in every support plan.</p>
+<h2 id="payment-failed">Payment failed<a class="headerlink" href="#payment-failed" title="Permanent link">&para;</a></h2>
+<p>Accounts with open bills can be suspended. The emails go to the address of the management account and to the <strong>billing contact</strong>. Enter a team address there, and check the end date of the credit card.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html">Billing</a></li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/control-access-billing.html">Access to billing</a></li>
+<li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html">One bill for all accounts</a></li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Review current configuration.</td>
-<td></td>
-</tr>
-<tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="../cost-explorer/">Cost Explorer</a></li>
+<li><a href="../../governance/aws-organizations/">AWS Organizations</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
 
 
 
@@ -8464,7 +8448,7 @@ AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

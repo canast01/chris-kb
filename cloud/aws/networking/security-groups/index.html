@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS security groups: rules that point to other groups, finding open ports to the internet, limits, removing groups, and typical mistakes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Security Groups", "url": "https://chrisanastasiadis.com/cloud/aws/networking/security-groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Security Groups", "url": "https://chrisanastasiadis.com/cloud/aws/networking/security-groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS security groups: rules that point to other groups, finding open ports to the internet, limits, removing groups, and typical mistakes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Security Groups - Chris KB" />
-<meta property="og:description" content="AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS security groups: rules that point to other groups, finding open ports to the internet, limits, removing groups, and typical mistakes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/security-groups/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/security-groups/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Security Groups - Chris KB" />
-<meta property="twitter:description" content="AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS security groups: rules that point to other groups, finding open ports to the internet, limits, removing groups, and typical mistakes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/security-groups/index.png" />
 </head>
   
@@ -8576,119 +8576,85 @@
 
 <h1 id="aws-security-groups">AWS Security Groups<a class="headerlink" href="#aws-security-groups" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A security group is the firewall of a server. It only has rules that allow, and it remembers connections. Use other groups as the source instead of addresses, and the rules stay right when servers change.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Security Groups diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Security Groups notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Security Groups diagram: Internet, Group sg-lb load balancer, Group sg-app application, Group sg-db database, 8080 source sg-lb, 5432 source sg-app" src="kroki-generated-32ebaceb-9a94-3be2-8686-7ce88a351890.svg" /></p>
+<h2 id="create-rules">Create rules<a class="headerlink" href="#create-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-security-group<span class="w"> </span>--group-name<span class="w"> </span>sg-app<span class="w"> </span>--description<span class="w"> </span><span class="s2">"Application"</span><span class="w"> </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>authorize-security-group-ingress<span class="w"> </span>--group-id<span class="w"> </span>&lt;sg-app&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--ip-permissions<span class="w"> </span><span class="s1">'IpProtocol=tcp,FromPort=8080,ToPort=8080,UserIdGroupPairs=[{GroupId=&lt;sg-lb&gt;,Description="from load balancer"}]'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>Changes work immediately.</li>
+<li>Write in the description <strong>why</strong> the rule exists and who needs it.</li>
+<li>For address lists that you need several times, use a prefix list.</li>
+<li>A new group allows all outgoing traffic. For databases, limit it.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<h2 id="open-to-the-whole-internet">Open to the whole internet<a class="headerlink" href="#open-to-the-whole-internet" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-group-rules<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SecurityGroupRules[?IsEgress==`false` &amp;&amp; (CidrIpv4==`0.0.0.0/0` || CidrIpv6==`::/0`)].[GroupId,IpProtocol,FromPort,ToPort,Description]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Only 80 and 443 at a load balancer are normal here. Remove SSH (22), RDP (3389) and databases, and use <a href="../../compute/systems-manager/">Session Manager</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>revoke-security-group-ingress<span class="w"> </span>--group-id<span class="w"> </span>&lt;group-id&gt;<span class="w"> </span>--security-group-rule-ids<span class="w"> </span>&lt;rule-id&gt;
+</code></pre></div>
+<p><a href="../../security/security-hub/">Security Hub</a> and AWS Config can check this all the time.</p>
+<h2 id="a-connection-doesnt-work">A connection doesn't work<a class="headerlink" href="#a-connection-doesnt-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Which groups does the <strong>target</strong> have? <code>aws ec2 describe-instances --instance-ids &lt;instance-id&gt; --query 'Reservations[].Instances[].SecurityGroups'</code></li>
+<li>Is there a rule for the right port, protocol and source?</li>
+<li>Does the <strong>source</strong> allow the outgoing traffic?</li>
+<li>If the rule names a group as the source: it only works with the <strong>private</strong> address. A connection to the public address comes from the internet.</li>
+<li>Several groups at one server are added together. There's no rule that forbids something.</li>
+</ol>
+<p>A blocked connection gives a timeout. If you see <em>connection refused</em>, the security group isn't the reason.</p>
+<p>After you remove a rule, existing connections can continue for a while. To cut off an attacker immediately, use a <a href="../network-acls/">network ACL</a> or isolate the server.</p>
+<h2 id="remove-a-group">Remove a group<a class="headerlink" href="#remove-a-group" title="Permanent link">&para;</a></h2>
+<p><code>DependencyViolation</code> means that it's still used, by a network interface or by a rule in another group:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-interfaces<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>group-id,Values<span class="o">=</span>&lt;group-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'NetworkInterfaces[].[NetworkInterfaceId,Description,Status]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-group-rules<span class="w"> </span>--query<span class="w"> </span><span class="s1">'SecurityGroupRules[?ReferencedGroupInfo.GroupId==`&lt;group-id&gt;`].[GroupId,SecurityGroupRuleId]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Limit</th>
+<th>At first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Incoming rules per group</td>
+<td>60, and 60 outgoing. IPv4 and IPv6 are counted separately</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Groups per network interface</td>
+<td>5</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Both multiplied</td>
+<td>At most 1,000</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p>A prefix list counts with its <strong>maximum</strong> size, not with the current number of entries.</p>
+<h2 id="default-group">Default group<a class="headerlink" href="#default-group" title="Permanent link">&para;</a></h2>
+<p>Every VPC has a group with the name <code>default</code>. It lets all its members talk to each other. Remove its rules and don't use it.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">Security groups</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html">Quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html">Connection tracking</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../network-acls/">Network ACLs</a></li>
+<li><a href="../../compute/ec2/">EC2</a></li>
+</ul>
 
 
 
@@ -8711,7 +8677,7 @@ AWS Security Groups reference covering Overview, Where It Fits, Daily Checks, He
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Lambda: current limits, daily checks, timeouts, throttling, access errors, lost events, and how to plan for the end of a runtime.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Lambda", "url": "https://chrisanastasiadis.com/cloud/aws/compute/lambda/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Lambda", "url": "https://chrisanastasiadis.com/cloud/aws/compute/lambda/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Lambda: current limits, daily checks, timeouts, throttling, access errors, lost events, and how to plan for the end of a runtime.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Lambda - Chris KB" />
-<meta property="og:description" content="AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Lambda: current limits, daily checks, timeouts, throttling, access errors, lost events, and how to plan for the end of a runtime." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/lambda/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/compute/lambda/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Lambda - Chris KB" />
-<meta property="twitter:description" content="AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Lambda: current limits, daily checks, timeouts, throttling, access errors, lost events, and how to plan for the end of a runtime." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/lambda/index.png" />
 </head>
   
@@ -8329,119 +8329,172 @@
 
 <h1 id="aws-lambda">AWS Lambda<a class="headerlink" href="#aws-lambda" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Lambda runs your code when something happens, without a server to manage. In operations, watch four things: errors, duration, throttles, and runtimes that are about to end.
 
-*Applies to: AWS*
+*Applies to: AWS Lambda · AWS CLI v2 · Limits checked in December 2026*
 </div>
 
-<p><img alt="AWS Lambda diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Lambda notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Lambda diagram: API or load balancer, S3, SNS, EventBridge, SQS, Kinesis, Lambda function, Execution role, CloudWatch Logs, Failed events queue" src="kroki-generated-12540c5f-4727-30d3-8e71-c059d9281fb9.svg" /></p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Limit</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Time per run</td>
+<td>30 minutes (older articles still say 15)</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Memory</td>
+<td>128 MB to 10,240 MB. More memory also gives more processor</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Runs at the same time</td>
+<td>1,000 per account and Region at first. New accounts have less</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Request and response</td>
+<td>6 MB, or 1 MB if the caller doesn't wait</td>
+</tr>
+<tr>
+<td>ZIP package</td>
+<td>250 MB unpacked</td>
+</tr>
+<tr>
+<td>Container image</td>
+<td>10 GB</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>512 MB to 10,240 MB</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>Behind an API Gateway or a load balancer, their own shorter timeouts apply.</p>
+<h2 id="daily-check">Daily check<a class="headerlink" href="#daily-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Errors of one function, per hour</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span>--namespace<span class="w"> </span>AWS/Lambda<span class="w"> </span>--metric-name<span class="w"> </span>Errors<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>FunctionName,Value<span class="o">=</span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--statistics<span class="w"> </span>Sum<span class="w"> </span>--period<span class="w"> </span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--start-time<span class="w"> </span>&lt;start&gt;<span class="w"> </span>--end-time<span class="w"> </span>&lt;end&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Datapoints,&amp;Timestamp)[].[Timestamp,Sum]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Follow the log</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/aws/lambda/&lt;<span class="k">function</span>&gt;<span class="w"> </span>--since<span class="w"> </span>1h<span class="w"> </span>--follow
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Settings</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>aws<span class="w"> </span>lambda<span class="w"> </span>get-function-configuration<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[Runtime,MemorySize,Timeout,LastModified,State,LastUpdateStatus]'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Set alarms for <code>Errors</code>, <code>Throttles</code>, <code>Duration</code> close to the timeout, and <code>IteratorAge</code> for streams.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Message</th>
+<th>Cause and solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><code>Task timed out after … seconds</code></td>
+<td>Something doesn't answer. In a VPC, the way to the internet is often missing: a <a href="../../networking/nat-gateway/">NAT gateway</a> or <a href="../../networking/vpc-endpoints/">VPC endpoint</a> is needed</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td><code>Runtime exited with error: signal: killed</code></td>
+<td>Not enough memory. Compare <code>Max Memory Used</code> with <code>Memory Size</code> in the log</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td><code>TooManyRequestsException</code>, <code>Rate Exceeded</code></td>
+<td>Too many runs at the same time. See below</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><code>AccessDeniedException</code> in the log</td>
+<td>The <strong>execution role</strong> lacks a right</td>
+</tr>
+<tr>
+<td>The function isn't started at all</td>
+<td>The <strong>resource policy</strong> doesn't allow the caller: <code>aws lambda get-policy --function-name &lt;function&gt;</code></td>
+</tr>
+<tr>
+<td><code>Unable to import module</code></td>
+<td>A library is missing in the package, or was built for another processor type</td>
+</tr>
+<tr>
+<td>The first run is slow</td>
+<td>Cold start. Smaller package, more memory, or provisioned concurrency</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="runs-at-the-same-time">Runs at the same time<a class="headerlink" href="#runs-at-the-same-time" title="Permanent link">&para;</a></h2>
+<p>All functions in a Region share one limit. One busy function can block all others.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>get-account-settings<span class="w"> </span>--query<span class="w"> </span><span class="s1">'AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Keep 50 for this function, and never allow it more than 50</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>aws<span class="w"> </span>lambda<span class="w"> </span>put-function-concurrency<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--reserved-concurrent-executions<span class="w"> </span><span class="m">50</span>
+</code></pre></div>
+<p>The value <code>0</code> stops a function immediately. That's useful in an emergency, for example when it calls itself in an endless loop.</p>
+<h2 id="dont-lose-events">Don't lose events<a class="headerlink" href="#dont-lose-events" title="Permanent link">&para;</a></h2>
+<p>If the caller doesn't wait, Lambda tries a failed event twice more and then <strong>throws it away</strong>. Set a destination for failures:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>put-function-event-invoke-config<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--maximum-retry-attempts<span class="w"> </span><span class="m">2</span><span class="w"> </span>--destination-config<span class="w"> </span><span class="s1">'{"OnFailure":{"Destination":"&lt;sqs-queue-arn&gt;"}}'</span>
+</code></pre></div>
+<p>The same event can arrive twice. The code has to handle this, for example by remembering the ID of an order.</p>
+<h2 id="end-of-a-runtime">End of a runtime<a class="headerlink" href="#end-of-a-runtime" title="Permanent link">&para;</a></h2>
+<p>After the end date, there are no more security fixes. Later, you can't create or change such functions either. Find them all:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>list-functions<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Functions,&amp;Runtime)[].[Runtime,FunctionName,LastModified]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Ends in 2027</th>
+<th>Date</th>
+<th>Change to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td>Ruby 3.3</td>
+<td>31 March</td>
+<td><code>ruby3.4</code> or <code>ruby4.0</code></td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Node.js 22</td>
+<td>30 May</td>
+<td><code>nodejs24.x</code></td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td>Python 3.11</td>
+<td>30 June</td>
+<td><code>python3.14</code></td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Java 8, 11, 17 on Amazon Linux 2</td>
+<td>30 June</td>
+<td>The same version with <code>.al2023</code>, or <code>java25</code></td>
 </tr>
 </tbody>
 </table>
+<p>Dates can change. The <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html">official table</a> is always right. Run it in every Region that you use.</p>
+<h2 id="safe-releases">Safe releases<a class="headerlink" href="#safe-releases" title="Permanent link">&para;</a></h2>
+<p>Publish a version and let an alias such as <code>live</code> point to it. To go back, point the alias to the old version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>aws<span class="w"> </span>lambda<span class="w"> </span>publish-version<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>lambda<span class="w"> </span>update-alias<span class="w"> </span>--function-name<span class="w"> </span>&lt;<span class="k">function</span>&gt;<span class="w"> </span>--name<span class="w"> </span>live<span class="w"> </span>--function-version<span class="w"> </span>&lt;old-version&gt;
+</code></pre></div>
+<p>Don't put passwords into environment variables. Use <a href="../../security/secrets-manager/">Secrets Manager</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">Lambda quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html">Lambda runtimes</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html">Asynchronous calls</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/lambda/">Lambda commands</a></li>
+<li><a href="../../monitoring/eventbridge/">EventBridge</a></li>
+</ul>
 
 
 
@@ -8464,7 +8517,7 @@ AWS Lambda reference covering Overview, Where It Fits, Daily Checks, Health Comm
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

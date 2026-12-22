@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS route tables: how AWS chooses a route, typical tables, blackhole routes, one-way traffic, and how to change routes safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Route Tables", "url": "https://chrisanastasiadis.com/cloud/aws/networking/route-tables/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Route Tables", "url": "https://chrisanastasiadis.com/cloud/aws/networking/route-tables/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS route tables: how AWS chooses a route, typical tables, blackhole routes, one-way traffic, and how to change routes safely.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Route Tables - Chris KB" />
-<meta property="og:description" content="AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS route tables: how AWS chooses a route, typical tables, blackhole routes, one-way traffic, and how to change routes safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/route-tables/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/route-tables/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Route Tables - Chris KB" />
-<meta property="twitter:description" content="AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS route tables: how AWS chooses a route, typical tables, blackhole routes, one-way traffic, and how to change routes safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/route-tables/index.png" />
 </head>
   
@@ -8576,119 +8576,120 @@
 
 <h1 id="aws-route-tables">AWS Route Tables<a class="headerlink" href="#aws-route-tables" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A route table says where traffic from a subnet goes. The most exact route wins. Many problems come from a missing way back, not from a missing way there.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Route Tables diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Route Tables notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Route Tables diagram: Subnet, Route table, 10.20.0.0/16 local, 10.0.0.0/8 Transit Gateway, 0.0.0.0/0 NAT gateway, to the own VPC, to the office" src="kroki-generated-17691d6f-962a-3304-aa92-c733da129fc2.svg" /></p>
+<h2 id="typical-tables">Typical tables<a class="headerlink" href="#typical-tables" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Subnet</th>
+<th>Target</th>
+<th>Way</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>All</td>
+<td>Own VPC</td>
+<td><code>local</code> (always there)</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Public</td>
+<td><code>0.0.0.0/0</code></td>
+<td>Internet gateway</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Application</td>
+<td><code>0.0.0.0/0</code></td>
+<td>NAT gateway</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Application</td>
+<td><code>10.0.0.0/8</code></td>
+<td>Transit Gateway</td>
+</tr>
+<tr>
+<td>All private ones</td>
+<td>S3 (prefix list <code>pl-…</code>)</td>
+<td><a href="../vpc-endpoints/">Gateway endpoint</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>A subnet has exactly one table. Without an assignment, it uses the <strong>main</strong> table. So keep the main table without a way to the internet, and assign a table to every subnet.</p>
+<h2 id="which-route-wins">Which route wins?<a class="headerlink" href="#which-route-wins" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The most exact range: <code>10.1.2.0/24</code> wins over <code>10.0.0.0/8</code>.</li>
+<li>With the same range, a static route wins over one learned from a VPN or Direct Connect.</li>
+</ol>
+<h2 id="look-at-it">Look at it<a class="headerlink" href="#look-at-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>association.subnet-id,Values<span class="o">=</span>&lt;subnet-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'RouteTables[].Routes[].[DestinationCidrBlock||DestinationPrefixListId,GatewayId||NatGatewayId||TransitGatewayId||VpcPeeringConnectionId||NetworkInterfaceId,State,Origin]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Routes that lead nowhere</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>route.state,Values<span class="o">=</span>blackhole<span class="w"> </span>--query<span class="w"> </span><span class="s1">'RouteTables[].[RouteTableId,VpcId]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p><code>blackhole</code> means that the target was deleted, for example a NAT gateway. Traffic is thrown away.</p>
+<h2 id="change-a-route">Change a route<a class="headerlink" href="#change-a-route" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">This works immediately, for the whole subnet</p>
+<p>Save the current state first, so you can go back:
+<code>aws ec2 describe-route-tables --route-table-ids &lt;route-table-id&gt; &gt; before.json</code></p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-route<span class="w">  </span>--route-table-id<span class="w"> </span>&lt;route-table-id&gt;<span class="w"> </span>--destination-cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>--transit-gateway-id<span class="w"> </span>&lt;tgw-id&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>replace-route<span class="w"> </span>--route-table-id<span class="w"> </span>&lt;route-table-id&gt;<span class="w"> </span>--destination-cidr-block<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w">  </span>--nat-gateway-id<span class="w"> </span>&lt;nat-id&gt;
+</code></pre></div>
+<p>Use <code>replace-route</code> instead of deleting and creating again. Then there's no gap.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>What you see</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Timeout, but the security group is right</td>
+<td>No way <strong>back</strong>. Check the table at the target too</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Works from one subnet, but not another</td>
+<td>The other subnet has a different table</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Learned routes are missing</td>
+<td>Route propagation from the virtual private gateway is off</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Transit Gateway: packets are lost</td>
+<td>It has its <strong>own</strong> route tables. Look there as well</td>
+</tr>
+<tr>
+<td>Peering doesn't work</td>
+<td>A route is needed in both VPCs</td>
+</tr>
+<tr>
+<td>Traffic goes through a firewall one way only</td>
+<td>Turn on <em>appliance mode</em> for the Transit Gateway connection of the firewall VPC</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">Reachability Analyzer</a> checks the whole path, without sending a packet.</p>
+<p>A table has space for 500 routes at first. That can be increased, up to 1,000. Combine ranges instead of adding many small ones.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html">Route tables</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html">Order of routes</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nat-gateway/">NAT gateway</a></li>
+<li><a href="../subnets/">Subnets</a></li>
+</ul>
 
 
 
@@ -8711,7 +8712,7 @@ AWS Route Tables reference covering Overview, Where It Fits, Daily Checks, Healt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

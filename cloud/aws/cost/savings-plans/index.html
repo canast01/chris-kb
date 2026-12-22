@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Savings Plans: the four types, how much to commit, coverage and utilization, typical mistakes, and how to return a plan.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Savings Plans", "url": "https://chrisanastasiadis.com/cloud/aws/cost/savings-plans/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Savings Plans", "url": "https://chrisanastasiadis.com/cloud/aws/cost/savings-plans/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Savings Plans: the four types, how much to commit, coverage and utilization, typical mistakes, and how to return a plan.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Savings Plans - Chris KB" />
-<meta property="og:description" content="AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Savings Plans: the four types, how much to commit, coverage and utilization, typical mistakes, and how to return a plan." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/savings-plans/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cost/savings-plans/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Savings Plans - Chris KB" />
-<meta property="twitter:description" content="AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Savings Plans: the four types, how much to commit, coverage and utilization, typical mistakes, and how to return a plan." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/savings-plans/index.png" />
 </head>
   
@@ -8329,119 +8329,106 @@
 
 <h1 id="aws-savings-plans">AWS Savings Plans<a class="headerlink" href="#aws-savings-plans" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+With a Savings Plan, you promise to spend a certain amount per hour for one or three years, and pay less. You pay the amount even if you use nothing. So commit only to what runs day and night.
 
-*Applies to: AWS*
+*Applies to: AWS Savings Plans · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Savings Plans diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Savings Plans notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Savings Plans diagram: Usage in one hour, Savings Plan 10 dollars per hour, Covered part lower price, Rest normal price, Not used? You pay anyway" src="kroki-generated-42ff3eae-e594-3739-a529-8fb9da241a1c.svg" /></p>
+<h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Type</th>
+<th>Saves up to</th>
+<th>Works for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td><strong>Compute</strong></td>
+<td>66 %</td>
+<td>EC2 of every type and Region, Fargate, Lambda</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>EC2 Instance</td>
+<td>72 %</td>
+<td>One family in one Region, such as <code>m7i</code> in Ireland</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Database</td>
+<td>35 %</td>
+<td>Aurora, RDS, DynamoDB, ElastiCache, OpenSearch and others. Only newer server generations</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>SageMaker AI</td>
+<td>See price list</td>
+<td>SageMaker AI</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>Start with <strong>Compute</strong>. You save a little less, but you can change the server type, the Region, or move to containers.</p>
+<h2 id="how-much">How much?<a class="headerlink" href="#how-much" title="Permanent link">&para;</a></h2>
+<ol>
+<li>First delete what isn't needed, and choose the right sizes. Compute Optimizer helps.</li>
+<li>Look at the lowest usage in the last 30 to 60 days, not at the average.</li>
+<li>
+<p>Look at the suggestion:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ce<span class="w"> </span>get-savings-plans-purchase-recommendation<span class="w"> </span>--savings-plans-type<span class="w"> </span>COMPUTE_SP<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--term-in-years<span class="w"> </span>ONE_YEAR<span class="w"> </span>--payment-option<span class="w"> </span>NO_UPFRONT<span class="w"> </span>--lookback-period-in-days<span class="w"> </span>SIXTY_DAYS<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SavingsPlansPurchaseRecommendation.SavingsPlansPurchaseRecommendationSummary'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+</li>
+<li>
+<p>Buy 60 to 70 % of that, and more later. Several small plans that end at different times are safer than one large plan.</p>
+</li>
+</ol>
+<p>The suggestion doesn't know your plans. Will you turn something off or move it in the next year?</p>
+<h2 id="check-every-month">Check every month<a class="headerlink" href="#check-every-month" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Number</th>
+<th>Question</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><strong>Utilization</strong></td>
+<td>How much of the promise do we use?</td>
+<td>Close to 100 %</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><strong>Coverage</strong></td>
+<td>How much of our usage has the lower price?</td>
+<td>70 to 80 %</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>ce<span class="w"> </span>get-savings-plans-utilization<span class="w"> </span>--time-period<span class="w"> </span><span class="nv">Start</span><span class="o">=</span><span class="m">2026</span>-11-01,End<span class="o">=</span><span class="m">2026</span>-12-01<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Total.Utilization'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>savingsplans<span class="w"> </span>describe-savings-plans<span class="w"> </span>--states<span class="w"> </span>active<span class="w"> </span>--query<span class="w"> </span><span class="s1">'savingsPlans[].[savingsPlanType,commitment,end]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Low utilization means that you pay for nothing. Low coverage means that you could save more.</p>
+<h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li>A plan <strong>can't be canceled</strong>. A plan with a promise of up to 100 dollars per hour can be returned within 7 days, if it's still the same calendar month.</li>
+<li>It doesn't renew by itself. Set a reminder for the end date, or put a new one in the queue. Otherwise the costs jump on this day.</li>
+<li>It doesn't reserve servers. If you must be sure to get capacity, add an <em>On-Demand Capacity Reservation</em>.</li>
+<li>It only lowers the price of the server. Windows licenses, disks and traffic aren't always included.</li>
+<li>Buy in the management account. Then it works for all accounts.</li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html">Types</a></li>
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">Compared with Reserved Instances</a></li>
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/return-sp.html">Return a plan</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../reserved-instances/">Reserved Instances</a></li>
+<li><a href="../cost-explorer/">Cost Explorer</a></li>
+</ul>
 
 
 
@@ -8464,7 +8451,7 @@ AWS Savings Plans reference covering Overview, Where It Fits, Daily Checks, Heal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

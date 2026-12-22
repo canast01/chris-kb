@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon S3: storage classes with minimum times, safe default settings, Access Denied step by step, restoring deleted files, and unexpected costs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS S3", "url": "https://chrisanastasiadis.com/cloud/aws/storage/s3/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS S3", "url": "https://chrisanastasiadis.com/cloud/aws/storage/s3/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon S3: storage classes with minimum times, safe default settings, Access Denied step by step, restoring deleted files, and unexpected costs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS S3 - Chris KB" />
-<meta property="og:description" content="AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon S3: storage classes with minimum times, safe default settings, Access Denied step by step, restoring deleted files, and unexpected costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/s3/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/s3/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS S3 - Chris KB" />
-<meta property="twitter:description" content="AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon S3: storage classes with minimum times, safe default settings, Access Denied step by step, restoring deleted files, and unexpected costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/s3/index.png" />
 </head>
   
@@ -8329,123 +8329,143 @@
 
 <h1 id="aws-s3">AWS S3<a class="headerlink" href="#aws-s3" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+S3 stores files (objects) in buckets. Nearly all trouble has three causes: access rules, deleted files without versioning, and a storage class that doesn't fit.
 
-*Applies to: AWS*
+*Applies to: Amazon S3 · AWS CLI v2*
 </div>
 
-<p><img alt="AWS S3 diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS S3 notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS S3 diagram: Request, Block Public Access, Deny in any policy?, Allow in IAM or bucket policy?, Right to use the KMS key?, Allowed, 403 Access Denied, yes" src="kroki-generated-f9e73b93-86f0-398a-b50e-ed19f75dc6d1.svg" /></p>
+<h2 id="storage-classes">Storage classes<a class="headerlink" href="#storage-classes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Class</th>
+<th>Name in the CLI</th>
+<th>Minimum time</th>
+<th>Reading</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Standard</td>
+<td><code>STANDARD</code></td>
+<td>None</td>
+<td>Immediately</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Intelligent-Tiering</td>
+<td><code>INTELLIGENT_TIERING</code></td>
+<td>None</td>
+<td>Immediately. Moves files by itself</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Standard-IA</td>
+<td><code>STANDARD_IA</code></td>
+<td>30 days</td>
+<td>Immediately, with a fee</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>One Zone-IA</td>
+<td><code>ONEZONE_IA</code></td>
+<td>30 days</td>
+<td>Immediately. Lost if the zone is destroyed</td>
+</tr>
+<tr>
+<td>Glacier Instant Retrieval</td>
+<td><code>GLACIER_IR</code></td>
+<td>90 days</td>
+<td>Immediately, with a higher fee</td>
+</tr>
+<tr>
+<td>Glacier Flexible Retrieval</td>
+<td><code>GLACIER</code></td>
+<td>90 days</td>
+<td>Minutes to hours</td>
+</tr>
+<tr>
+<td>Glacier Deep Archive</td>
+<td><code>DEEP_ARCHIVE</code></td>
+<td>180 days</td>
+<td>12 to 48 hours</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>If you delete a file earlier, you still pay for the minimum time. The IA classes count each file as at least 128 KB, so they're bad for many small files.</p>
+<p>If you don't know how often the files are read, take Intelligent-Tiering.</p>
+<h2 id="create-a-bucket">Create a bucket<a class="headerlink" href="#create-a-bucket" title="Permanent link">&para;</a></h2>
+<p>New buckets are private and encrypted. You still have to turn on versioning:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>s3api<span class="w"> </span>create-bucket<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span>--region<span class="w"> </span>eu-west-1<span class="w"> </span>--create-bucket-configuration<span class="w"> </span><span class="nv">LocationConstraint</span><span class="o">=</span>eu-west-1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-versioning<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span>--versioning-configuration<span class="w"> </span><span class="nv">Status</span><span class="o">=</span>Enabled
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>s3api<span class="w"> </span>get-public-access-block<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w">          </span><span class="c1"># all four values should be true</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Turn on Block Public Access for the <strong>whole account</strong> too. For websites, use CloudFront in front of a private bucket.</p>
+<h2 id="access-denied-403">Access Denied (403)<a class="headerlink" href="#access-denied-403" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Who am I? <code>aws sts get-caller-identity</code></li>
+<li>Is it the right bucket and the right name? Without the right <code>s3:ListBucket</code>, a missing file also gives 403 instead of 404.</li>
+<li>Does the IAM policy contain both? <code>arn:aws:s3:::bucket</code> for the list, and <code>arn:aws:s3:::bucket/*</code> for the files.</li>
+<li>Does the bucket policy have a <code>Deny</code>, for example for requests without a certain VPC endpoint? <code>aws s3api get-bucket-policy --bucket &lt;bucket&gt; --query Policy --output text | jq .</code></li>
+<li>Is the file encrypted with KMS? Then you also need <code>kms:Decrypt</code>, or <code>kms:GenerateDataKey</code> for writing.</li>
+<li>Another account? Then <strong>both</strong> sides have to allow it.</li>
+<li>Is there a rule in the organization (<a href="../../governance/service-control-policies/">SCP</a>) or in the VPC endpoint?</li>
+</ol>
+<p>The message often says which kind of policy was the reason.</p>
+<h2 id="get-a-deleted-file-back">Get a deleted file back<a class="headerlink" href="#get-a-deleted-file-back" title="Permanent link">&para;</a></h2>
+<p>With versioning, deleting only adds a <em>delete marker</em>. Remove it, and the file is there again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>s3api<span class="w"> </span>list-object-versions<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span>--prefix<span class="w"> </span>&lt;file&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'{Versions:Versions[].[VersionId,LastModified,IsLatest],Markers:DeleteMarkers[].[VersionId,LastModified]}'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>s3api<span class="w"> </span>delete-object<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span>--key<span class="w"> </span>&lt;file&gt;<span class="w"> </span>--version-id<span class="w"> </span>&lt;version-id-of-the-delete-marker&gt;
+</code></pre></div>
+<p>Without versioning, the file is gone. Only a <a href="../s3-replication/">replica</a> or a backup helps.</p>
+<p>Against ransomware, use <strong>Object Lock</strong>: files can't be changed or deleted until a date. In compliance mode, not even the root user can, so test with one day first.</p>
+<h2 id="copy-files">Copy files<a class="headerlink" href="#copy-files" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>sync<span class="w"> </span>./folder<span class="w"> </span>s3://&lt;bucket&gt;/folder<span class="w"> </span>--dryrun<span class="w">     </span><span class="c1"># always look first</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>s3<span class="w"> </span>sync<span class="w"> </span>./folder<span class="w"> </span>s3://&lt;bucket&gt;/folder
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>--delete</code> removes files at the target</p>
+<p>With <code>sync --delete</code>, everything that's missing in the source is deleted at the target. An empty or wrong source folder clears the bucket.</p>
+</div>
+<h2 id="too-expensive">Too expensive?<a class="headerlink" href="#too-expensive" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Cause</th>
+<th>Find it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Old versions</td>
+<td>Storage Lens, or the metric <code>BucketSizeBytes</code>. Solution: <a href="../s3-lifecycle/">Lifecycle</a></td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Unfinished uploads</td>
+<td><code>aws s3api list-multipart-uploads --bucket &lt;bucket&gt;</code></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Traffic through a NAT gateway</td>
+<td>Create a free <a href="../../networking/vpc-endpoints/">gateway endpoint</a></td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Very many small requests</td>
+<td>Cost Explorer by <em>usage type</em></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="speed">Speed<a class="headerlink" href="#speed" title="Permanent link">&para;</a></h2>
+<p>At least 3,500 writes and 5,500 reads per second for each prefix are possible. For <code>503 Slow Down</code>, try again with longer and longer pauses, and spread the files over several prefixes.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html">Storage classes</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html">Access Denied</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">Performance</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="s3-storage-classes">S3 Storage Classes<a class="headerlink" href="#s3-storage-classes" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="aws-storage-services-comparison">AWS Storage Services Comparison<a class="headerlink" href="#aws-storage-services-comparison" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/s3/">S3 commands</a></li>
+<li><a href="../s3-lifecycle/">S3 Lifecycle</a></li>
+</ul>
 
 
 
@@ -8468,7 +8488,7 @@ AWS S3 reference covering Overview, Where It Fits, Daily Checks, Health Commands
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

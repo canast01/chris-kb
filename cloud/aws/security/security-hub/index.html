@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Security Hub and Security Hub CSPM: the difference, turn them on for all accounts, work through findings, exceptions, and rules that sort by themselves.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Security Hub", "url": "https://chrisanastasiadis.com/cloud/aws/security/security-hub/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Security Hub", "url": "https://chrisanastasiadis.com/cloud/aws/security/security-hub/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Security Hub and Security Hub CSPM: the difference, turn them on for all accounts, work through findings, exceptions, and rules that sort by themselves.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Security Hub - Chris KB" />
-<meta property="og:description" content="AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Security Hub and Security Hub CSPM: the difference, turn them on for all accounts, work through findings, exceptions, and rules that sort by themselves." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/security-hub/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/security-hub/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Security Hub - Chris KB" />
-<meta property="twitter:description" content="AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Security Hub and Security Hub CSPM: the difference, turn them on for all accounts, work through findings, exceptions, and rules that sort by themselves." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/security-hub/index.png" />
 </head>
   
@@ -8516,127 +8516,140 @@
 
 <h1 id="aws-security-hub">AWS Security Hub<a class="headerlink" href="#aws-security-hub" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+There are two services with almost the same name. **Security Hub CSPM** checks your settings against standards. **Security Hub** collects all findings and shows which risks are the most urgent. AWS recommends using both.
 
-*Applies to: AWS*
+*Applies to: AWS Security Hub · AWS Security Hub CSPM · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Security Hub diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
+<p><img alt="AWS Security Hub diagram: Security Hub CSPM unsafe settings, GuardDuty attacks, Inspector known holes, Macie sensitive data, Security Hub connects the findings" src="kroki-generated-a074d1c5-16d9-3518-8ff8-f034e61f181f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>AWS Config</strong> has to record the resources. Otherwise the checks of CSPM have nothing to look at.</li>
+<li>Choose the security account as the <em>delegated administrator</em>, and one Region where all findings come together.</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Security Hub notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<h2 id="turn-it-on">Turn it on<a class="headerlink" href="#turn-it-on" title="Permanent link">&para;</a></h2>
+<p>Use <em>central configuration</em> in the security account, so new accounts get the same settings. Start with one standard: <strong>AWS Foundational Security Best Practices</strong>. Add CIS, PCI DSS or NIST only if you need them for an audit.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>get-enabled-standards<span class="w"> </span>--query<span class="w"> </span><span class="s1">'StandardsSubscriptions[].[StandardsArn,StandardsStatus]'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Commands with <code>securityhub</code> partly belong to CSPM. The commands of the new Security Hub have <code>v2</code> in their names.</p>
+<h2 id="the-most-important-findings">The most important findings<a class="headerlink" href="#the-most-important-findings" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>get-findings<span class="w"> </span>--max-items<span class="w"> </span><span class="m">50</span><span class="w"> </span>--filters<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">  "SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"},{"Value":"HIGH","Comparison":"EQUALS"}],</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="s1">  "WorkflowStatus":[{"Value":"NEW","Comparison":"EQUALS"}],</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s1">  "RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}]}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Findings[].[Severity.Label,AwsAccountId,Compliance.SecurityControlId,Title,Resources[0].Id]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Typical first ones:</p>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Control</th>
+<th>Meaning</th>
+<th>Help</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><code>IAM.6</code></td>
+<td>Root user without a hardware MFA</td>
+<td><a href="../../identity/iam/#a-new-account">IAM</a></td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td><code>EC2.19</code></td>
+<td>Risky ports open to everybody</td>
+<td><a href="../../networking/security-groups/#open-to-the-whole-internet">Security groups</a></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td><code>S3.8</code></td>
+<td>Public access to buckets isn't blocked</td>
+<td><a href="../../storage/s3/">S3</a></td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><code>EC2.1</code></td>
+<td>Snapshots are public</td>
+<td><a href="../../storage/ebs-snapshots/">EBS snapshots</a></td>
+</tr>
+<tr>
+<td><code>EC2.8</code></td>
+<td>Servers allow the old metadata service (IMDSv1)</td>
+<td><a href="../../compute/ec2/">EC2</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<p>Each control has a page with the steps for the solution.</p>
+<h2 id="work-with-findings">Work with findings<a class="headerlink" href="#work-with-findings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Status</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>NEW</code></td>
+<td>Nobody has looked at it</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td><code>NOTIFIED</code></td>
+<td>The owner knows. Ticket number in the note</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td><code>SUPPRESSED</code></td>
+<td>Accepted, with a reason</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td><code>RESOLVED</code></td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
+<p>For findings of CSPM: after the correction, the next check sets the finding to <code>PASSED</code>. That can take up to a day.</p>
+<ul>
+<li>Send findings to the <strong>owner</strong> of the resource, not to a central mailbox.</li>
+<li>Use <em>automation rules</em>: lower the severity in test accounts, raise it for important systems.</li>
+<li>Turn off a control for all accounts if it never fits. For one resource, suppress only this finding.</li>
+</ul>
+<h2 id="a-check-shows-nothing">A check shows nothing<a class="headerlink" href="#a-check-shows-nothing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No data, or <code>WARNING</code></td>
+<td>Config doesn't record this resource type, or isn't on in this Region</td>
+</tr>
+<tr>
+<td>An account is missing</td>
+<td>It isn't a member, or this Region isn't on</td>
+</tr>
+<tr>
+<td>Finding for something that was deleted</td>
+<td>It's archived by itself after some time</td>
+</tr>
+<tr>
+<td>The score is too good</td>
+<td>Look at how many controls are turned off</td>
+</tr>
+</tbody>
+</table>
+<h2 id="costs">Costs<a class="headerlink" href="#costs" title="Permanent link">&para;</a></h2>
+<p>You pay for the number of checks. Checks for worldwide resources such as IAM are only needed in one Region. Turn them off in the others.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/what-are-securityhub-services.html">The two services</a></li>
+<li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html">All controls</a></li>
+<li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-recommendations.html">Recommendations</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../governance/compliance-review/">Compliance review</a></li>
+<li><a href="../guardduty/">GuardDuty</a></li>
+</ul>
 
 
 
@@ -8659,7 +8672,7 @@ AWS Security Hub reference covering Overview, Where It Fits, Daily Checks, Healt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

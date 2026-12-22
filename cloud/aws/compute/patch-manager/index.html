@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Patch Manager: baselines, patch policies, scan and install by hand, compliance reports, and why a patched server still shows missing updates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Patch Manager", "url": "https://chrisanastasiadis.com/cloud/aws/compute/patch-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Patch Manager", "url": "https://chrisanastasiadis.com/cloud/aws/compute/patch-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Patch Manager: baselines, patch policies, scan and install by hand, compliance reports, and why a patched server still shows missing updates.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Patch Manager - Chris KB" />
-<meta property="og:description" content="AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Patch Manager: baselines, patch policies, scan and install by hand, compliance reports, and why a patched server still shows missing updates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/patch-manager/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/compute/patch-manager/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Patch Manager - Chris KB" />
-<meta property="twitter:description" content="AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Patch Manager: baselines, patch policies, scan and install by hand, compliance reports, and why a patched server still shows missing updates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/compute/patch-manager/index.png" />
 </head>
   
@@ -8329,119 +8329,111 @@
 
 <h1 id="aws-patch-manager">AWS Patch Manager<a class="headerlink" href="#aws-patch-manager" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Patch Manager looks for missing updates and installs them on a schedule. A baseline decides which updates are approved. Scan daily, install weekly, and test servers go first.
 
-*Applies to: AWS*
+*Applies to: AWS Systems Manager Patch Manager · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Patch Manager diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Patch Manager notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS Patch Manager diagram: Patch baseline what is approved, Patch policy when and where, Scan every day, Install on test Sunday" src="kroki-generated-df43bfeb-3a20-3b2f-9c20-79037eaae830.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Each server has to be <a href="../systems-manager/">connected to Systems Manager</a>, and must reach its update source: Windows Update or WSUS, or the package repositories. Patch Manager doesn't deliver the packages itself.</p>
+<h2 id="baseline">Baseline<a class="headerlink" href="#baseline" title="Permanent link">&para;</a></h2>
+<p>The baselines from AWS are different for each system. Many approve security updates <strong>7 days</strong> after their release. Look at yours:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-patch-baselines<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>OWNER,Values<span class="o">=</span>Self<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>get-default-patch-baseline<span class="w"> </span>--operating-system<span class="w"> </span>AMAZON_LINUX_2023
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>With your own baseline, you choose the types of updates, the waiting time, and exceptions. For urgent updates, add the name to the approved patches, so nobody has to wait.</p>
+<h2 id="schedule">Schedule<a class="headerlink" href="#schedule" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Way</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><strong>Patch policy</strong> (Quick Setup)</td>
+<td>Recommended. One setting for many accounts and Regions</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Maintenance window</td>
+<td>A fixed time with more steps before and after</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td><strong>Patch now</strong></td>
+<td>One time, urgent</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<p>The defaults of a patch policy are a scan every day at 01:00 UTC, and an installation on Sunday at 02:00 UTC. Without <strong>Reboot if needed</strong>, new kernels only become active after the next restart.</p>
+<p>Don't use several ways for the same servers. The last scan overwrites the result of the others, and with different baselines the report changes for no visible reason.</p>
+<h2 id="by-hand">By hand<a class="headerlink" href="#by-hand" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Only look</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span>--document-name<span class="w"> </span>AWS-RunPatchBaseline<span class="w"> </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>tag:environment,Values<span class="o">=</span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">Operation</span><span class="o">=</span>Scan
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Install, restart if needed, and stop at the first error</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>aws<span class="w"> </span>ssm<span class="w"> </span>send-command<span class="w"> </span>--document-name<span class="w"> </span>AWS-RunPatchBaseline<span class="w"> </span>--targets<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>tag:environment,Values<span class="o">=</span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">Operation</span><span class="o">=</span>Install,RebootOption<span class="o">=</span>RebootIfNeeded<span class="w"> </span>--max-concurrency<span class="w"> </span><span class="m">25</span>%<span class="w"> </span>--max-errors<span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">This can restart servers</p>
+<p>Members of a cluster must not restart at the same time. Give them different tags or times. Make a snapshot before large updates.</p>
+</div>
+<p><code>AWS-RunPatchBaselineWithHooks</code> can run your own scripts before and after, for example to take a server out of the load balancer.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patch-states<span class="w"> </span>--instance-ids<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'InstancePatchStates[].[InstanceId,OperationEndTime,InstalledCount,MissingCount,FailedCount,InstalledPendingRebootCount]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>aws<span class="w"> </span>ssm<span class="w"> </span>describe-instance-patches<span class="w"> </span>--instance-id<span class="w"> </span>&lt;instance-id&gt;<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>State,Values<span class="o">=</span>Missing,Failed<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Patches[].[Title,Severity,State]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>A server that isn't connected <strong>doesn't appear as missing patches</strong>. So also compare the number of servers in the report with the number in EC2.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>What you see</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td>Installed, but still not compliant</td>
+<td>A restart is pending</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Updates missing in the report</td>
+<td>Not approved yet, or outside the baseline</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td>Failed on Linux</td>
+<td>Repository can't be reached, disk full, or another package process is running</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Failed on Windows</td>
+<td>Look at the output of the command, and the Windows Update log</td>
+</tr>
+<tr>
+<td>Nothing happens</td>
+<td>The server isn't connected, or the tag is wrong</td>
 </tr>
 </tbody>
 </table>
+<p>The log on Linux is in <code>/var/log/amazon/ssm/</code>.</p>
+<p>For Auto Scaling groups, don't patch the running servers. Build a <a href="../amis/">new image</a> and replace them.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-policies.html">Patch policies</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/quick-setup-patch-manager.html">Set up a patch policy</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-aws-runpatchbaseline.html">AWS-RunPatchBaseline</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../systems-manager/">Systems Manager</a></li>
+<li><a href="../../security/inspector/">Inspector</a></li>
+</ul>
 
 
 
@@ -8464,7 +8456,7 @@ AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Heal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

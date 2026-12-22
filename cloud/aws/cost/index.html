@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection) with spend optimisation (Reserved Instances, Savings Plans) and...">
+        <meta name="description" content="AWS costs in plain words: see them, get warned, assign them to teams, and save money in the right order.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost", "url": "https://chrisanastasiadis.com/cloud/aws/cost/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection) with spend optimisation (Reserved Instances, Savings Plans) and...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost", "url": "https://chrisanastasiadis.com/cloud/aws/cost/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS costs in plain words: see them, get warned, assign them to teams, and save money in the right order.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Cost - Chris KB" />
-<meta property="og:description" content="AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection) with spend optimisation (Reserved Instances, Savings Plans) and..." />
+<meta property="og:description" content="AWS costs in plain words: see them, get warned, assign them to teams, and save money in the right order." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cost/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Cost - Chris KB" />
-<meta property="twitter:description" content="AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection) with spend optimisation (Reserved Instances, Savings Plans) and..." />
+<meta property="twitter:description" content="AWS costs in plain words: see them, get warned, assign them to teams, and save money in the right order." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/index.png" />
 </head>
   
@@ -8297,45 +8297,56 @@
 
 <h1 id="aws-cost">AWS Cost<a class="headerlink" href="#aws-cost" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection) with spend optimisation (Reserved Instances, Savings Plans) and governance via Budgets and cost allocation tags. Coverage includes chargeback tagging, RI/Savings Plan planning, and anomaly investigation workflows.
+First turn off what nobody needs, then choose the right size, and only then commit for one or three years. In the other order, you commit to waste.
 
-*Applies to: AWS*
+*Applies to: AWS Billing and Cost Management*
 </div>
 
-<p><img alt="AWS Cost — Diagram" src="../../../assets/cloud-aws-cost-diagram.svg" /></p>
-<p><img alt="AWS Cost Architecture" src="../../../assets/aws-cost-overview.svg" /></p>
-<p><img alt="AWS Cost — Diagram" src="../../../assets/cloud-aws-cost-d2.svg" /></p>
-<p><img alt="AWS Cost — Diagram" src="../../../assets/cloud-aws-cost-d3.svg" /></p>
+<p><img alt="AWS Cost diagram: 1. See Cost Explorer, tags, 2. Get warned budgets, anomalies, 3. Clean up unused things, 4. Right size, 5. Commit Savings Plans, every month" src="kroki-generated-409f322d-4975-3a4f-b34a-81c842440664.svg" /></p>
+<h2 id="find-waste-quickly">Find waste quickly<a class="headerlink" href="#find-waste-quickly" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Volumes without a server</td>
+<td><code>aws ec2 describe-volumes --filters Name=status,Values=available --query 'Volumes[].[VolumeId,Size,CreateTime]' --output table</code></td>
+</tr>
+<tr>
+<td>Unused public addresses</td>
+<td><code>aws ec2 describe-addresses --query 'Addresses[?AssociationId==null].PublicIp'</code></td>
+</tr>
+<tr>
+<td>Servers that were stopped long ago</td>
+<td><code>aws ec2 describe-instances --filters Name=instance-state-name,Values=stopped --query 'Reservations[].Instances[].[InstanceId,StateTransitionReason]' --output table</code></td>
+</tr>
+<tr>
+<td>Logs that are kept forever</td>
+<td>See <a href="../monitoring/cloudwatch-logs/#set-a-retention-time">CloudWatch Logs</a></td>
+</tr>
+<tr>
+<td>Expensive traffic through NAT</td>
+<td>See <a href="../networking/nat-gateway/#costs">NAT gateway</a></td>
+</tr>
+<tr>
+<td>Suggestions by AWS</td>
+<td><strong>Cost Optimization Hub</strong> and Compute Optimizer in the console</td>
+</tr>
+</tbody>
+</table>
+<p>Test systems that only run on working days from 7 to 19 o'clock cost about a third.</p>
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="cost-explorer-billing/">
-  <strong>Cost Explorer / Billing</strong>
-  <span>Billing review, trends, service cost, and chargeback notes.</span>
-</a>
-
-<a class="kb-card" href="budgets/">
-  <strong>Budgets</strong>
-  <span>Budget alerts, thresholds, owners, and review cadence.</span>
-</a>
-
-<a class="kb-card" href="cost-anomaly-detection/">
-  <strong>Cost Anomaly Detection</strong>
-  <span>Unexpected spend detection and investigation workflow.</span>
-</a>
-
-<a class="kb-card" href="reserved-instances/">
-  <strong>Reserved Instances</strong>
-  <span>RI planning, coverage, utilization, and renewal notes.</span>
-</a>
-
-<a class="kb-card" href="savings-plans/">
-  <strong>Savings Plans</strong>
-  <span>Savings Plan coverage, commitments, utilization, and review.</span>
-</a>
-
-<a class="kb-card" href="cost-allocation-tags/"><strong>Cost Allocation Tags</strong><span>Cost tag activation, reporting, and ownership mapping.</span></a>
-<a class="kb-card" href="cost-explorer/"><strong>Cost Explorer</strong><span>Interactive cost analysis, filter views, usage patterns, and historical trend exploration.</span></a>
-
+<a class="kb-card" href="cost-explorer/"><strong>Cost Explorer</strong><span>Why was the bill higher?</span></a>
+<a class="kb-card" href="cost-explorer-billing/"><strong>Billing</strong><span>Bills, payments and who sees them.</span></a>
+<a class="kb-card" href="budgets/"><strong>Budgets</strong><span>A warning before it's too late.</span></a>
+<a class="kb-card" href="cost-anomaly-detection/"><strong>Anomaly detection</strong><span>Notice unusual costs.</span></a>
+<a class="kb-card" href="cost-allocation-tags/"><strong>Cost allocation tags</strong><span>Which team pays?</span></a>
+<a class="kb-card" href="savings-plans/"><strong>Savings Plans</strong><span>Commit and save up to 72 %.</span></a>
+<a class="kb-card" href="reserved-instances/"><strong>Reserved Instances</strong><span>For databases and existing contracts.</span></a>
 </div>
 
 
@@ -8359,7 +8370,7 @@ AWS cost management combines visibility tools (Cost Explorer, Anomaly Detection)
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

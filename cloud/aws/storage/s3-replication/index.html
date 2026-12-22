@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="S3 replication: set it up with a role and a rule, copy existing files, check the status, find failed files, and why it isn't a backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS S3 Replication", "url": "https://chrisanastasiadis.com/cloud/aws/storage/s3-replication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS S3 Replication", "url": "https://chrisanastasiadis.com/cloud/aws/storage/s3-replication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "S3 replication: set it up with a role and a rule, copy existing files, check the status, find failed files, and why it isn't a backup.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS S3 Replication - Chris KB" />
-<meta property="og:description" content="AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="S3 replication: set it up with a role and a rule, copy existing files, check the status, find failed files, and why it isn't a backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/s3-replication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/storage/s3-replication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS S3 Replication - Chris KB" />
-<meta property="twitter:description" content="AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="S3 replication: set it up with a role and a rule, copy existing files, check the status, find failed files, and why it isn't a backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/storage/s3-replication/index.png" />
 </head>
   
@@ -8329,119 +8329,132 @@
 
 <h1 id="aws-s3-replication">AWS S3 Replication<a class="headerlink" href="#aws-s3-replication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Replication copies new files to another bucket, in the same or another Region or account. Files from before the rule aren't copied. Without versioning and a lock at the target, it isn't a backup.
 
-*Applies to: AWS*
+*Applies to: Amazon S3 · AWS CLI v2*
 </div>
 
-<p><img alt="AWS S3 Replication diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS S3 Replication notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS S3 Replication diagram: Source bucket versioning on, IAM role, Target bucket versioning on other account, Files from before, Batch Replication, new files" src="kroki-generated-a6e58d8a-0cd4-344e-b949-7415fd4e24d4.svg" /></p>
+<h2 id="set-it-up">Set it up<a class="headerlink" href="#set-it-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Turn on versioning for both buckets.</li>
+<li>Create a role that S3 may use. It needs to read the source (<code>s3:GetReplicationConfiguration</code>, <code>s3:ListBucket</code>, <code>s3:GetObjectVersionForReplication</code>, <code>s3:GetObjectVersionAcl</code>, <code>s3:GetObjectVersionTagging</code>) and write to the target (<code>s3:ReplicateObject</code>, <code>s3:ReplicateDelete</code>, <code>s3:ReplicateTags</code>).</li>
+<li>Another account: its bucket policy has to allow this role. Also change the owner of the copies, otherwise the target account can't read them.</li>
+<li>Create the rule:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"Role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::&lt;account-id&gt;:role/s3-replication"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"Rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"ID"</span><span class="p">:</span><span class="w"> </span><span class="s2">"all"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">"Status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enabled"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">"Priority"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">"Filter"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">"DeleteMarkerReplication"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Disabled"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">"Destination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="nt">"Bucket"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::&lt;target-bucket&gt;"</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="nt">"Account"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;target-account-id&gt;"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="nt">"AccessControlTranslation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Owner"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Destination"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-replication<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w"> </span>--replication-configuration<span class="w"> </span>file://replication.json
+</code></pre></div>
+<p>For files with KMS encryption, also add <code>SourceSelectionCriteria</code> and <code>EncryptionConfiguration</code> with the key of the target, and give the role rights to both keys. Otherwise these files are left out.</p>
+<h2 id="what-is-copied">What is copied?<a class="headerlink" href="#what-is-copied" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th></th>
+<th>Copied?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>New files</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Files from before the rule</td>
+<td>No. Use <strong>S3 Batch Replication</strong></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Deleting a file (delete marker)</td>
+<td>Only if you turn it on. Not possible for rules with a tag filter</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Deleting a certain version</td>
+<td><strong>Never</strong>. This protects from attackers</td>
+</tr>
+<tr>
+<td>Files that are themselves replicas</td>
+<td>Not to a third bucket, unless you use Batch Replication</td>
+</tr>
+<tr>
+<td>Actions of Lifecycle</td>
+<td>No. Each bucket needs its own rules</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>test.txt<span class="w"> </span>s3://&lt;bucket&gt;/test.txt
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>s3api<span class="w"> </span>head-object<span class="w"> </span>--bucket<span class="w"> </span>&lt;bucket&gt;<span class="w">        </span>--key<span class="w"> </span>test.txt<span class="w"> </span>--query<span class="w"> </span>ReplicationStatus<span class="w">     </span><span class="c1"># PENDING, then COMPLETED</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>aws<span class="w"> </span>s3api<span class="w"> </span>head-object<span class="w"> </span>--bucket<span class="w"> </span>&lt;target-bucket&gt;<span class="w"> </span>--key<span class="w"> </span>test.txt<span class="w"> </span>--query<span class="w"> </span>ReplicationStatus<span class="w">     </span><span class="c1"># REPLICA</span>
+</code></pre></div>
+<p>An empty answer at the source means that no rule fits this file.</p>
+<h2 id="watch-it">Watch it<a class="headerlink" href="#watch-it" title="Permanent link">&para;</a></h2>
+<p>Most files arrive within minutes, but there's no promise. With <strong>Replication Time Control</strong> (extra cost), 99.99 % arrive within 15 minutes, and you get metrics:</p>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Metric</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>ReplicationLatency</code></td>
+<td>How far behind is the target, in seconds?</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td><code>BytesPendingReplication</code></td>
+<td>How much is waiting?</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td><code>OperationsFailedReplication</code></td>
+<td>Failed. Set an alarm</td>
 </tr>
 </tbody>
 </table>
+<p>You can also turn on the metrics without Replication Time Control. An event <code>s3:Replication:OperationFailedReplication</code> names each failed file.</p>
+<h2 id="failed-files">Failed files<a class="headerlink" href="#failed-files" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is versioning still on for both buckets?</li>
+<li>Does the role have all rights, including those for the KMS keys?</li>
+<li>Does the policy of the target bucket allow the role?</li>
+<li>Correct the cause, and then repeat the failed files with Batch Replication. S3 <strong>doesn't</strong> try them again by itself.</li>
+</ol>
+<h2 id="is-it-a-backup">Is it a backup?<a class="headerlink" href="#is-it-a-backup" title="Permanent link">&para;</a></h2>
+<p>A wrong or encrypted file is copied as well. It only becomes a backup with:</p>
+<ul>
+<li>versioning at the target, with old versions kept long enough</li>
+<li>Object Lock at the target</li>
+<li>another account with other administrators</li>
+<li>a restore that was tested</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html">Replication</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html">What is replicated?</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html">Batch Replication</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../s3/">S3</a></li>
+<li><a href="../../backup/backup-vaults/">Backup vaults</a></li>
+</ul>
 
 
 
@@ -8464,7 +8477,7 @@ AWS S3 Replication reference covering Overview, Where It Fits, Daily Checks, Hea
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

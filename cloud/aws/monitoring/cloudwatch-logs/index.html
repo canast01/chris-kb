@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="CloudWatch Logs: watch and search logs, useful Logs Insights queries, set a retention time, find expensive log groups, and missing logs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS CloudWatch Logs", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-logs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS CloudWatch Logs", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-logs/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CloudWatch Logs: watch and search logs, useful Logs Insights queries, set a retention time, find expensive log groups, and missing logs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS CloudWatch Logs - Chris KB" />
-<meta property="og:description" content="AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="CloudWatch Logs: watch and search logs, useful Logs Insights queries, set a retention time, find expensive log groups, and missing logs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/cloudwatch-logs/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/monitoring/cloudwatch-logs/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS CloudWatch Logs - Chris KB" />
-<meta property="twitter:description" content="AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="CloudWatch Logs: watch and search logs, useful Logs Insights queries, set a retention time, find expensive log groups, and missing logs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/cloudwatch-logs/index.png" />
 </head>
   
@@ -8269,119 +8269,101 @@
 
 <h1 id="aws-cloudwatch-logs">AWS CloudWatch Logs<a class="headerlink" href="#aws-cloudwatch-logs" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+CloudWatch Logs collects the logs of servers, containers and Lambda. New log groups are kept forever, so set a retention time. Most of the costs come from writing, not from storing.
 
-*Applies to: AWS*
+*Applies to: Amazon CloudWatch Logs · AWS CLI v2*
 </div>
 
-<p><img alt="AWS CloudWatch Logs diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS CloudWatch Logs notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS CloudWatch Logs diagram: Agent, Lambda, containers, Log group /app/shop, Log streams one per server, Logs Insights search, Metric filter count errors, Alarm" src="kroki-generated-63836edf-e83c-321f-b336-37a5669df34f.svg" /></p>
+<h2 id="watch-and-search">Watch and search<a class="headerlink" href="#watch-and-search" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/app/shop<span class="w"> </span>--since<span class="w"> </span>1h<span class="w"> </span>--follow
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/app/shop<span class="w"> </span>--since<span class="w"> </span>1h<span class="w"> </span>--filter-pattern<span class="w"> </span><span class="s1">'"ERROR"'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>For larger searches, use <strong>Logs Insights</strong> in the console:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>fields @timestamp, @logStream, @message
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>| filter @message like /(?i)error|exception/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>| sort @timestamp desc
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>| limit 100
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>filter @message like /ERROR/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>| stats count(*) as errors by bin(5m)
+</code></pre></div>
+<p>Lambda: the slowest runs, and those with too much memory.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>filter @type = "REPORT"
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>| stats max(@duration) as ms, max(@maxMemoryUsed)/1000/1000 as used_mb, max(@memorySize)/1000/1000 as given_mb by @log
+</code></pre></div>
+<p>You pay for the data that is searched. So choose a short time and only the right log groups.</p>
+<h2 id="set-a-retention-time">Set a retention time<a class="headerlink" href="#set-a-retention-time" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Groups that are kept forever, the largest first</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>logs<span class="w"> </span>describe-log-groups<span class="w"> </span>--query<span class="w"> </span><span class="s1">'reverse(sort_by(logGroups[?!retentionInDays],&amp;storedBytes))[:20].[logGroupName,storedBytes]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>aws<span class="w"> </span>logs<span class="w"> </span>put-retention-policy<span class="w"> </span>--log-group-name<span class="w"> </span>/app/shop<span class="w"> </span>--retention-in-days<span class="w"> </span><span class="m">30</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">This deletes old logs</p>
+<p>Everything older than the new time is deleted. Ask first how long the logs have to be kept, for example for audits.</p>
+</div>
+<h2 id="lower-the-costs">Lower the costs<a class="headerlink" href="#lower-the-costs" title="Permanent link">&para;</a></h2>
+<p>Which group writes the most? In CloudWatch, look at the metric <code>IncomingBytes</code> in the namespace <code>AWS/Logs</code>, for each log group.</p>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li>Turn off debug logs in production.</li>
+<li>Choose the class <strong>Infrequent Access</strong> for logs that you rarely read. Writing costs about half. But metric filters, subscriptions and live tail don't work.</li>
+<li>The class can only be chosen when the group is <strong>created</strong>.</li>
+<li>Send logs that are only kept for audits to S3 directly, for example <a href="../../networking/vpc-flow-logs/">flow logs</a>.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<h2 id="alarm-for-a-word-in-the-log">Alarm for a word in the log<a class="headerlink" href="#alarm-for-a-word-in-the-log" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>logs<span class="w"> </span>put-metric-filter<span class="w"> </span>--log-group-name<span class="w"> </span>/app/shop<span class="w"> </span>--filter-name<span class="w"> </span>errors<span class="w"> </span>--filter-pattern<span class="w"> </span><span class="s1">'"ERROR"'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--metric-transformations<span class="w"> </span><span class="nv">metricName</span><span class="o">=</span>ShopErrors,metricNamespace<span class="o">=</span>Shop,metricValue<span class="o">=</span><span class="m">1</span>,defaultValue<span class="o">=</span><span class="m">0</span>
+</code></pre></div>
+<p>Then create an <a href="../cloudwatch-alarms/">alarm</a> for the metric. A filter only counts new lines, not old ones.</p>
+<h2 id="logs-are-missing">Logs are missing<a class="headerlink" href="#logs-are-missing" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Source</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Server</td>
+<td><a href="../cloudwatch/#metrics-of-the-agent-are-missing">Agent</a>: is it running, does the path in the configuration match, may it read the file?</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Lambda</td>
+<td>The role needs <code>AWSLambdaBasicExecutionRole</code></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>ECS</td>
+<td>Log driver <code>awslogs</code>, and the execution role may write logs</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Private subnet</td>
+<td>Endpoint <code>logs</code> or NAT</td>
+</tr>
+<tr>
+<td>Encrypted group</td>
+<td>The KMS key has to allow the service <code>logs.&lt;region&gt;.amazonaws.com</code></td>
+</tr>
+<tr>
+<td>Lines at the wrong time</td>
+<td>Clock and time format in the agent configuration</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="private-data">Private data<a class="headerlink" href="#private-data" title="Permanent link">&para;</a></h2>
+<p>Don't write passwords, tokens or personal data into logs. A <em>data protection policy</em> can hide known patterns, but not everything.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html">Query language</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html">Log classes</a></li>
+<li><a href="https://aws.amazon.com/blogs/mt/a-practical-guide-to-amazon-cloudwatch-logs-cost-optimization/">Lower the costs</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cloudwatch/">CloudWatch</a></li>
+<li><a href="../cloudtrail/">CloudTrail</a></li>
+</ul>
 
 
 
@@ -8404,7 +8386,7 @@ AWS CloudWatch Logs reference covering Overview, Where It Fits, Daily Checks, He
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

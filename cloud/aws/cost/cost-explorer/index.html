@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.">
+        <meta name="description" content="AWS Cost Explorer: find out why the bill went up in five steps, which cost view to use, and the same questions from the command line.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost Explorer", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Cost Explorer", "url": "https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Cost Explorer: find out why the bill went up in five steps, which cost view to use, and the same questions from the command line.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Cost Explorer - Chris KB" />
-<meta property="og:description" content="AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes." />
+<meta property="og:description" content="AWS Cost Explorer: find out why the bill went up in five steps, which cost view to use, and the same questions from the command line." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-explorer/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cost/cost-explorer/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Cost Explorer - Chris KB" />
-<meta property="twitter:description" content="AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes." />
+<meta property="twitter:description" content="AWS Cost Explorer: find out why the bill went up in five steps, which cost view to use, and the same questions from the command line." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cost/cost-explorer/index.png" />
 </head>
   
@@ -8302,7 +8302,7 @@
 
     
     <a href="../cost-explorer-billing/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AWS Cost Explorer / Billing</span>
+      <span class="kb-topnav__title">AWS Billing</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8329,120 +8329,112 @@
 
 <h1 id="aws-cost-explorer">AWS Cost Explorer<a class="headerlink" href="#aws-cost-explorer" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.
+Cost Explorer shows what you paid, for which service, in which account and on which day. To find a cause, group by service first, and then by usage type.
 
-*Applies to: AWS*
+*Applies to: AWS Cost Explorer · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Cost Explorer diagram: Daily Checks, Operational Tasks, Common Issues, Maintenance Notes" src="kroki-generated-60151a45-308e-30d4-91b9-fc67aa6b42cb.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Cost Explorer is a core cloud infrastructure service used for production operations, automation, monitoring, and platform support.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Cost Explorer diagram: Costs are higher, By day: since when?, By service: what?, By account and Region: where?, By usage type: why exactly?" src="kroki-generated-0b961318-004e-39e9-9904-6b4089731b0d.svg" /></p>
+<h2 id="why-did-it-go-up">Why did it go up?<a class="headerlink" href="#why-did-it-go-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set <em>Granularity</em> to <strong>Daily</strong>, for the last 30 days. Is it a jump, a slow rise, or a single day?</li>
+<li>Group by <strong>Service</strong>.</li>
+<li>Filter this service, and group by <strong>Linked account</strong>, then by <strong>Region</strong>.</li>
+<li>Group by <strong>Usage type</strong>. This shows the real reason:</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Usage type contains</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review service health</td>
-<td></td>
-<td></td>
+<td><code>BoxUsage</code></td>
+<td>EC2 servers, on demand</td>
 </tr>
 <tr>
-<td>Check active alerts</td>
-<td></td>
-<td></td>
+<td><code>EBS:VolumeUsage</code>, <code>EBS:SnapshotUsage</code></td>
+<td>Disks, snapshots</td>
 </tr>
 <tr>
-<td>Validate access permissions</td>
-<td></td>
-<td></td>
+<td><code>NatGateway-Bytes</code></td>
+<td>Traffic through NAT</td>
 </tr>
 <tr>
-<td>Confirm backup or recovery coverage where applicable</td>
-<td></td>
-<td></td>
+<td><code>DataTransfer-Out-Bytes</code></td>
+<td>Traffic to the internet</td>
 </tr>
 <tr>
-<td>Review recent configuration changes</td>
-<td></td>
-<td></td>
+<td><code>DataTransfer-Regional-Bytes</code></td>
+<td>Traffic between zones</td>
+</tr>
+<tr>
+<td><code>DataProcessing-Bytes</code></td>
+<td>Logs that were written</td>
+</tr>
+<tr>
+<td><code>TimedStorage</code></td>
+<td>Storage in S3 or logs</td>
 </tr>
 </tbody>
 </table>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look in <a href="../../monitoring/cloudtrail/">CloudTrail</a> at who created something on this day.</li>
+</ol>
+<h2 id="which-view-of-the-costs">Which view of the costs?<a class="headerlink" href="#which-view-of-the-costs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>View</th>
+<th>Shows</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm resource status</td>
-<td></td>
+<td>Unblended</td>
+<td>What was charged on that day</td>
+<td>Default, same as the bill</td>
 </tr>
 <tr>
-<td>Review logs and metrics</td>
-<td></td>
+<td><strong>Amortized</strong></td>
+<td>Prepayments spread over the time</td>
+<td>Comparing months, with Savings Plans</td>
 </tr>
 <tr>
-<td>Validate security configuration</td>
-<td></td>
-</tr>
-<tr>
-<td>Check cost or capacity trends</td>
-<td></td>
-</tr>
-<tr>
-<td>Document changes</td>
-<td></td>
+<td>Net</td>
+<td>After discounts</td>
+<td>With special contracts</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Access denied</td>
-<td>IAM or RBAC issue</td>
-<td>Review permissions</td>
-</tr>
-<tr>
-<td>Service unavailable</td>
-<td>Regional or dependency issue</td>
-<td>Check service health</td>
-</tr>
-<tr>
-<td>High cost</td>
-<td>Resource growth or unused assets</td>
-<td>Review usage and tagging</td>
-</tr>
-<tr>
-<td>Connectivity failure</td>
-<td>Network or security rule issue</td>
-<td>Validate routes and rules</td>
-</tr>
-</tbody>
-</table>
-<h2 id="maintenance-notes">Maintenance Notes<a class="headerlink" href="#maintenance-notes" title="Permanent link">&para;</a></h2>
+<p>If a month has a strange peak on the first day, it's often a prepayment or the monthly fees. Then look at <em>amortized</em>.</p>
+<h2 id="on-the-command-line">On the command line<a class="headerlink" href="#on-the-command-line" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ce<span class="w"> </span>get-cost-and-usage<span class="w"> </span>--time-period<span class="w"> </span><span class="nv">Start</span><span class="o">=</span><span class="m">2026</span>-11-01,End<span class="o">=</span><span class="m">2026</span>-12-01<span class="w"> </span>--granularity<span class="w"> </span>MONTHLY<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--metrics<span class="w"> </span>UnblendedCost<span class="w"> </span>--group-by<span class="w"> </span><span class="nv">Type</span><span class="o">=</span>DIMENSION,Key<span class="o">=</span>SERVICE<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'ResultsByTime[].Groups[].[Keys[0],Metrics.UnblendedCost.Amount]'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t<span class="s1">$'\t'</span><span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+<p>The end date isn't included. Each call of this API costs one cent, so don't call it in a loop. The console is free.</p>
+<h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Review configuration before changes</li>
-<li>Validate rollback plan</li>
-<li>Test in non-production where possible</li>
-<li>Confirm monitoring after changes</li>
+<li>Data is up to 24 hours old. The current month changes until the bill is final.</li>
+<li>Costs of a single resource are only shown for the last 14 days, and only after you turn it on in the settings.</li>
+<li>For every detail over a long time, use <strong>Data Exports</strong> (Cost and Usage Report) to S3, and search it with Athena.</li>
+<li>Credits can hide the real costs. Exclude the <em>charge type</em> "Credit" to see them.</li>
+</ul>
+<h2 id="every-month">Every month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
+<p>Compare with the month before, write down the three largest changes with a reason, and give each one to an owner.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html">Cost Explorer</a></li>
+<li><a href="https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html">Data Exports</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cost-allocation-tags/">Cost allocation tags</a></li>
+<li><a href="../cost-anomaly-detection/">Anomaly detection</a></li>
 </ul>
 
 
@@ -8466,7 +8458,7 @@ AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8514,7 +8506,7 @@ AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, 
 
     
     <a href="../cost-explorer-billing/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AWS Cost Explorer / Billing</span>
+      <span class="kb-topnav__title">AWS Billing</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8533,7 +8525,7 @@ AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, 
     </a>
 
     
-    <a href="../cost-explorer-billing/" class="kb-mobile-nav__btn" title="Next: AWS Cost Explorer / Billing">
+    <a href="../cost-explorer-billing/" class="kb-mobile-nav__btn" title="Next: AWS Billing">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8578,13 +8570,13 @@ AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, 
         
         
           
-          <a href="../cost-explorer-billing/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS Cost Explorer / Billing">
+          <a href="../cost-explorer-billing/" class="md-footer__link md-footer__link--next" aria-label="Next: AWS Billing">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AWS Cost Explorer / Billing
+                AWS Billing
               </div>
             </div>
             <div class="md-footer__button md-icon">

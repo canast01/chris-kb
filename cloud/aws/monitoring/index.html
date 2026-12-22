@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (API audit trail), and EventBridge (event-driven automation). Coverage...">
+        <meta name="description" content="AWS monitoring in plain words: which service answers which question, and the first alarms that every account needs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Monitoring", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (API audit trail), and EventBridge (event-driven automation). Coverage...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Monitoring", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS monitoring in plain words: which service answers which question, and the first alarms that every account needs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Monitoring - Chris KB" />
-<meta property="og:description" content="AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (API audit trail), and EventBridge (event-driven automation). Coverage..." />
+<meta property="og:description" content="AWS monitoring in plain words: which service answers which question, and the first alarms that every account needs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/monitoring/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Monitoring - Chris KB" />
-<meta property="twitter:description" content="AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (API audit trail), and EventBridge (event-driven automation). Coverage..." />
+<meta property="twitter:description" content="AWS monitoring in plain words: which service answers which question, and the first alarms that every account needs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/index.png" />
 </head>
   
@@ -8237,45 +8237,64 @@
 
 <h1 id="aws-monitoring">AWS Monitoring<a class="headerlink" href="#aws-monitoring" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (API audit trail), and EventBridge (event-driven automation). Coverage includes CloudWatch Agent for OS-level metrics, alarm standards, log retention, and AWS Health for service incident visibility.
+Start with the question. Is it slow? CloudWatch. Who changed it? CloudTrail. Is it AWS itself? AWS Health.
 
-*Applies to: AWS*
+*Applies to: Amazon CloudWatch · AWS CloudTrail · AWS Health · Amazon EventBridge*
 </div>
 
-<p><img alt="AWS Monitoring — Diagram" src="../../../assets/cloud-aws-monitoring-diagram.svg" /></p>
-<p><img alt="AWS Monitoring Architecture" src="../../../assets/aws-monitoring-overview.svg" /></p>
+<p><img alt="AWS Monitoring diagram: Servers and services, CloudWatch metrics, CloudWatch Logs, CloudTrail who did what, AWS Health problems at AWS, Alarms, EventBridge" src="kroki-generated-02b80ab0-55c5-37ce-b573-387ec5079160.svg" /></p>
+<h2 id="where-do-i-look">Where do I look?<a class="headerlink" href="#where-do-i-look" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU, memory, disk, errors, response time</td>
+<td><a href="cloudwatch/">CloudWatch</a></td>
+</tr>
+<tr>
+<td>What does the application say?</td>
+<td><a href="cloudwatch-logs/">CloudWatch Logs</a></td>
+</tr>
+<tr>
+<td>Who deleted or changed it?</td>
+<td><a href="cloudtrail/">CloudTrail</a></td>
+</tr>
+<tr>
+<td>How did the settings look before?</td>
+<td><a href="../governance/aws-config/">AWS Config</a></td>
+</tr>
+<tr>
+<td>Is there a problem or maintenance at AWS?</td>
+<td><a href="aws-health/">AWS Health</a></td>
+</tr>
+<tr>
+<td>Who talked to whom in the network?</td>
+<td><a href="../networking/vpc-flow-logs/">VPC Flow Logs</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-first-alarms">The first alarms<a class="headerlink" href="#the-first-alarms" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the application reachable for users?</li>
+<li>Servers: status check failed, disk almost full, memory</li>
+<li>Load balancer: errors and unhealthy servers</li>
+<li>Database: free storage, connections, CPU</li>
+<li>Backup jobs that failed</li>
+<li>Login of the root user</li>
+<li>A <a href="../cost/budgets/">budget</a> that's used up too early</li>
+</ol>
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="cloudwatch/">
-  <strong>CloudWatch</strong>
-  <span>Metrics, dashboards, alarms, and operational visibility.</span>
-</a>
-
-<a class="kb-card" href="cloudwatch-logs/">
-  <strong>CloudWatch Logs</strong>
-  <span>Log groups, retention, metric filters, and search patterns.</span>
-</a>
-
-<a class="kb-card" href="cloudwatch-alarms/">
-  <strong>CloudWatch Alarms</strong>
-  <span>Alarm standards, thresholds, actions, and review.</span>
-</a>
-
-<a class="kb-card" href="cloudtrail/">
-  <strong>CloudTrail</strong>
-  <span>API audit logs, event history, trails, and investigations.</span>
-</a>
-
-<a class="kb-card" href="eventbridge/">
-  <strong>EventBridge</strong>
-  <span>Rules, event buses, schedules, and automation triggers.</span>
-</a>
-
-<a class="kb-card" href="aws-health/">
-  <strong>AWS Health</strong>
-  <span>Service health, account events, and operational impact review.</span>
-</a>
-
+<a class="kb-card" href="cloudwatch/"><strong>CloudWatch</strong><span>Metrics, dashboards and the agent.</span></a>
+<a class="kb-card" href="cloudwatch-alarms/"><strong>CloudWatch alarms</strong><span>Alarms that people take seriously.</span></a>
+<a class="kb-card" href="cloudwatch-logs/"><strong>CloudWatch Logs</strong><span>Search logs and lower the costs.</span></a>
+<a class="kb-card" href="cloudtrail/"><strong>CloudTrail</strong><span>Who did what, and when?</span></a>
+<a class="kb-card" href="eventbridge/"><strong>EventBridge</strong><span>React to events automatically.</span></a>
+<a class="kb-card" href="aws-health/"><strong>AWS Health</strong><span>Outages and planned maintenance.</span></a>
 </div>
 
 
@@ -8299,7 +8318,7 @@ AWS observability is built on CloudWatch (metrics, logs, alarms), CloudTrail (AP
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

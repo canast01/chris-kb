@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Certificate Manager: request certificates with DNS validation, why renewal fails, certificates for CloudFront, export, and imported certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Certificate Manager", "url": "https://chrisanastasiadis.com/cloud/aws/security/certificate-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Certificate Manager", "url": "https://chrisanastasiadis.com/cloud/aws/security/certificate-manager/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Certificate Manager: request certificates with DNS validation, why renewal fails, certificates for CloudFront, export, and imported certificates.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Certificate Manager - Chris KB" />
-<meta property="og:description" content="AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Certificate Manager: request certificates with DNS validation, why renewal fails, certificates for CloudFront, export, and imported certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/certificate-manager/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/certificate-manager/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Certificate Manager - Chris KB" />
-<meta property="twitter:description" content="AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Certificate Manager: request certificates with DNS validation, why renewal fails, certificates for CloudFront, export, and imported certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/certificate-manager/index.png" />
 </head>
   
@@ -8516,127 +8516,96 @@
 
 <h1 id="aws-certificate-manager">AWS Certificate Manager<a class="headerlink" href="#aws-certificate-manager" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Certificate Manager (ACM) gives you free certificates for load balancers and CloudFront and renews them by itself. That only works if you use DNS validation, leave the DNS record in place, and really use the certificate.
 
-*Applies to: AWS*
+*Applies to: AWS Certificate Manager · AWS CLI v2*
 </div>
 
-<p><img alt="AWS Certificate Manager diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
+<p><img alt="AWS Certificate Manager diagram: Request, CNAME record in DNS, Issued valid for 198 days, Load balancer, CloudFront, Renewed 45 days before the end, by itself" src="kroki-generated-b6ebab65-655a-34ad-98a2-4998e492f284.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>You can change the DNS zone of the name.</li>
+<li>You know the Region. A load balancer needs the certificate in <strong>its</strong> Region. <strong>CloudFront</strong> always needs it in <code>us-east-1</code>.</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Certificate Manager notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<h2 id="request-a-certificate">Request a certificate<a class="headerlink" href="#request-a-certificate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>acm<span class="w"> </span>request-certificate<span class="w"> </span>--domain-name<span class="w"> </span>www.example.com<span class="w"> </span>--subject-alternative-names<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--validation-method<span class="w"> </span>DNS<span class="w"> </span>--query<span class="w"> </span>CertificateArn<span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>acm<span class="w"> </span>describe-certificate<span class="w"> </span>--certificate-arn<span class="w"> </span>&lt;arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Certificate.DomainValidationOptions[].ResourceRecord'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Create the CNAME record that's shown. If the zone is in Route 53, the console has a button for this. <strong>Never delete the record</strong>, because it's needed for each renewal.</p>
+<p>A certificate for <code>*.example.com</code> covers <code>www.example.com</code>, but not <code>example.com</code> and not <code>a.b.example.com</code>.</p>
+<h2 id="still-pending-validation">Still "Pending validation"<a class="headerlink" href="#still-pending-validation" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the record public? <code>dig +short CNAME _&lt;value&gt;.www.example.com</code></li>
+<li>Did your DNS provider add the domain a second time (<code>….example.com.example.com</code>)?</li>
+<li>Is there a CAA record that forbids Amazon? <code>dig CAA example.com</code>. Allow <code>amazon.com</code>, <code>amazontrust.com</code>, <code>awstrust.com</code> or <code>amazonaws.com</code>.</li>
+<li>Each name in the certificate needs its own record.</li>
+<li>After 72 hours, the request fails. Then create a new one.</li>
+</ol>
+<h2 id="certificates-that-end-soon">Certificates that end soon<a class="headerlink" href="#certificates-that-end-soon" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>acm<span class="w"> </span>list-certificates<span class="w"> </span>--includes<span class="w"> </span><span class="nv">keyTypes</span><span class="o">=</span>RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'sort_by(CertificateSummaryList,&amp;NotAfter)[:20].[DomainName,NotAfter,Type,InUse,RenewalEligibility]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Without the list of key types, only some of them are shown.</p>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Why isn't it renewed?</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td><code>InUse</code> is false</td>
+<td>ACM only renews certificates that are used. Remove it if nobody needs it</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>The CNAME record is gone</td>
+<td>Create it again</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Email validation</td>
+<td>Somebody has to click a link each time. Change to DNS. AWS ends email validation in 2027</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Type <code>IMPORTED</code></td>
+<td>ACM never renews these. Import the new one yourself</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p>ACM reports problems through AWS Health and EventBridge, beginning 30 days before the end. Send these messages to your team, see <a href="../../monitoring/aws-health/">AWS Health</a>.</p>
+<h2 id="import-and-replace">Import and replace<a class="headerlink" href="#import-and-replace" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>acm<span class="w"> </span>import-certificate<span class="w"> </span>--certificate-arn<span class="w"> </span>&lt;existing-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--certificate<span class="w"> </span>fileb://cert.pem<span class="w"> </span>--private-key<span class="w"> </span>fileb://key.pem<span class="w"> </span>--certificate-chain<span class="w"> </span>fileb://chain.pem
+</code></pre></div>
+<p>With <code>--certificate-arn</code>, the old one is replaced in place, and load balancers use the new one without a change.</p>
+<h2 id="use-it-on-a-server">Use it on a server<a class="headerlink" href="#use-it-on-a-server" title="Permanent link">&para;</a></h2>
+<p>Normal public certificates can't be taken out of ACM. For your own servers:</p>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li>Request an <strong>exportable</strong> certificate (costs money). You have to install it again after each renewal.</li>
+<li>Or use <a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-acme.html">ACME</a>, which ACM also supports. Programs such as Certbot then get and renew the certificate by themselves. Choose the key type RSA 2048 or ECDSA P-384, because ACM stops ACME requests with P-256 on January 6, 2027.</li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="the-browser-still-shows-the-old-one">The browser still shows the old one<a class="headerlink" href="#the-browser-still-shows-the-old-one" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Look at the certificate that's really sent: <code>echo | openssl s_client -connect www.example.com:443 -servername www.example.com 2&gt;/dev/null | openssl x509 -noout -subject -enddate</code></li>
+<li>Does the name point to another load balancer?</li>
+<li>Is there a proxy or a CDN in front?</li>
+</ul>
+<p>More help is on the <a href="../../../../networking/protocols/tls/">TLS pages</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html">Renewal with DNS</a></li>
+<li><a href="https://repost.aws/knowledge-center/certificate-fails-to-auto-renew">Renewal fails</a></li>
+<li><a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html">Exportable certificates</a></li>
+<li><a href="https://docs.aws.amazon.com/acm/latest/userguide/email-renewal-validation.html">End of email validation</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../networking/elastic-load-balancer/">Load balancer</a></li>
+<li><a href="../../networking/route-53/">Route 53</a></li>
+</ul>
 
 
 
@@ -8659,7 +8628,7 @@ AWS Certificate Manager reference covering Overview, Where It Fits, Daily Checks
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

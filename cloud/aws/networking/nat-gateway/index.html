@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS NAT gateway: regional or one per zone, find connection problems and used-up ports with CloudWatch, idle timeouts, and lower costs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS NAT Gateway", "url": "https://chrisanastasiadis.com/cloud/aws/networking/nat-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS NAT Gateway", "url": "https://chrisanastasiadis.com/cloud/aws/networking/nat-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS NAT gateway: regional or one per zone, find connection problems and used-up ports with CloudWatch, idle timeouts, and lower costs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS NAT Gateway - Chris KB" />
-<meta property="og:description" content="AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS NAT gateway: regional or one per zone, find connection problems and used-up ports with CloudWatch, idle timeouts, and lower costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/nat-gateway/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/nat-gateway/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS NAT Gateway - Chris KB" />
-<meta property="twitter:description" content="AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS NAT gateway: regional or one per zone, find connection problems and used-up ports with CloudWatch, idle timeouts, and lower costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/nat-gateway/index.png" />
 </head>
   
@@ -8576,119 +8576,108 @@
 
 <h1 id="aws-nat-gateway">AWS NAT Gateway<a class="headerlink" href="#aws-nat-gateway" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A NAT gateway lets servers in private subnets reach the internet, but nobody from outside can reach them. It costs money per hour and per GB, so send S3 traffic through a free endpoint.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS CLI v2*
 </div>
 
-<p><img alt="AWS NAT Gateway diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS NAT Gateway notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS NAT Gateway diagram: Server 10.20.16.10, Route 0.0.0.0/0, NAT gateway Elastic IP, Internet gateway, Update server, only answers" src="kroki-generated-f5422fa3-8517-31b1-8f82-c45e89c4370c.svg" /></p>
+<h2 id="regional-or-zonal">Regional or zonal?<a class="headerlink" href="#regional-or-zonal" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th></th>
+<th>Regional</th>
+<th>Zonal</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Zones</td>
+<td>Grows into all zones that you use</td>
+<td>One. Create one for each zone</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Public subnet needed</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Route tables</td>
+<td>The same for all zones</td>
+<td>One for each zone</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Private NAT (without internet)</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>For new networks, the <strong>regional</strong> one is simpler. It can take up to 60 minutes until it covers a new zone. Until then, the traffic goes through another zone.</p>
+<p>With zonal gateways, send each zone through its <strong>own</strong> gateway. Otherwise a failed zone also cuts off the others, and you pay for traffic between zones.</p>
+<h2 id="doesnt-work">Doesn't work<a class="headerlink" href="#doesnt-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>State: <code>aws ec2 describe-nat-gateways --query 'NatGateways[].[NatGatewayId,State,FailureMessage,VpcId]' --output table</code></li>
+<li>Does the private subnet have the route <code>0.0.0.0/0</code> to <code>nat-…</code>?</li>
+<li>A zonal gateway has to be in a <strong>public</strong> subnet, with a route to the internet gateway. This is the most common mistake.</li>
+<li>Does the security group of the server allow outgoing traffic?</li>
+<li>Does the network ACL allow the return ports 1024-65535?</li>
+</ol>
+<p>Test from the server: <code>curl -s https://checkip.amazonaws.com</code> shows the address of the NAT gateway. Ping may be blocked by the other side, so don't rely on it.</p>
+<h2 id="connections-break">Connections break<a class="headerlink" href="#connections-break" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Meaning</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ErrorPortAllocation</code> above 0</td>
+<td>Too many connections to the same target at the same time</td>
+<td>Add more addresses (up to 8), or spread the servers</td>
+</tr>
+<tr>
+<td><code>IdleTimeoutCount</code> rises</td>
+<td>A connection without traffic is closed after <strong>350 seconds</strong></td>
+<td>Turn on TCP keepalive with less than 350 seconds</td>
+</tr>
+<tr>
+<td><code>PacketsDropCount</code> above 0</td>
+<td>Lost packets</td>
+<td>Look at AWS Health</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span>--namespace<span class="w"> </span>AWS/NATGateway<span class="w"> </span>--metric-name<span class="w"> </span>ErrorPortAllocation<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>NatGatewayId,Value<span class="o">=</span>&lt;nat-id&gt;<span class="w"> </span>--statistics<span class="w"> </span>Sum<span class="w"> </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--start-time<span class="w"> </span>&lt;start&gt;<span class="w"> </span>--end-time<span class="w"> </span>&lt;end&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Datapoints[?Sum&gt;`0`]'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>Each address allows about 55,000 connections to <strong>one</strong> target (address, port and protocol). Set an alarm for <code>ErrorPortAllocation</code>.</p>
+<h2 id="costs">Costs<a class="headerlink" href="#costs" title="Permanent link">&para;</a></h2>
+<p>First find out where the traffic goes, with <a href="../vpc-flow-logs/">flow logs</a>. Common reasons:</p>
 <ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
+<li><strong>S3 and DynamoDB</strong>: a gateway endpoint is free. This often saves the most.</li>
+<li><strong>Other AWS services</strong>, such as ECR or CloudWatch Logs: an <a href="../vpc-endpoints/">interface endpoint</a> can be cheaper with a lot of traffic.</li>
+<li><strong>Between zones</strong>: use the gateway in the same zone.</li>
+<li><strong>Test systems</strong>: nobody needs three gateways at night.</li>
 </ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Review current configuration.</td>
-<td></td>
-</tr>
-<tr>
-<td>Validate dependencies.</td>
-<td></td>
-</tr>
-<tr>
-<td>Record changes.</td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="replace-a-gateway">Replace a gateway<a class="headerlink" href="#replace-a-gateway" title="Permanent link">&para;</a></h2>
+<p>Create the new one, change the route with <code>replace-route</code>, test, and then delete the old one. Open connections break. The Elastic IP is a different one, unless you move it, so tell partners who use it in their firewall.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html">NAT gateways</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html">Regional NAT gateways</a></li>
+<li><a href="https://repost.aws/knowledge-center/vpc-resolve-port-allocation-errors">ErrorPortAllocation</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../internet-gateway/">Internet gateway</a></li>
+<li><a href="../vpc-endpoints/">VPC endpoints</a></li>
+</ul>
 
 
 
@@ -8711,7 +8700,7 @@ AWS NAT Gateway reference covering Overview, Where It Fits, Daily Checks, Health
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

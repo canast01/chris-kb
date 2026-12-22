@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS VPC endpoints: gateway or interface, which ones private servers need, DNS and security group checks, endpoint policies and costs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS VPC Endpoints", "url": "https://chrisanastasiadis.com/cloud/aws/networking/vpc-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS VPC Endpoints", "url": "https://chrisanastasiadis.com/cloud/aws/networking/vpc-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS VPC endpoints: gateway or interface, which ones private servers need, DNS and security group checks, endpoint policies and costs.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS VPC Endpoints - Chris KB" />
-<meta property="og:description" content="AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS VPC endpoints: gateway or interface, which ones private servers need, DNS and security group checks, endpoint policies and costs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/vpc-endpoints/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/vpc-endpoints/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS VPC Endpoints - Chris KB" />
-<meta property="twitter:description" content="AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS VPC endpoints: gateway or interface, which ones private servers need, DNS and security group checks, endpoint policies and costs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/vpc-endpoints/index.png" />
 </head>
   
@@ -8576,119 +8576,136 @@
 
 <h1 id="aws-vpc-endpoints">AWS VPC Endpoints<a class="headerlink" href="#aws-vpc-endpoints" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+With an endpoint, servers reach AWS services without the internet. The gateway endpoint for S3 is free, so every VPC should have one. For the other kind, check DNS and the security group first.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS PrivateLink · AWS CLI v2*
 </div>
 
-<p><img alt="AWS VPC Endpoints diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS VPC Endpoints notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS VPC Endpoints diagram: Server in a private subnet, Gateway endpoint route table entry, Interface endpoint private address in the subnet, S3, DynamoDB" src="kroki-generated-267f1778-884b-3650-9c91-7ebc8c3b154b.svg" /></p>
+<h2 id="two-kinds">Two kinds<a class="headerlink" href="#two-kinds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th></th>
+<th>Gateway</th>
+<th>Interface (PrivateLink)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>For</td>
+<td>S3 and DynamoDB</td>
+<td>Almost all services</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Works through</td>
+<td>Route table</td>
+<td>Address in your subnet, and DNS</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>From the office or another VPC</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Costs</td>
+<td>None</td>
+<td>Per zone and hour, and per GB</td>
+</tr>
+<tr>
+<td>Security group</td>
+<td>None</td>
+<td>Yes. Has to allow port 443</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<h2 id="create-them">Create them<a class="headerlink" href="#create-them" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;<span class="w"> </span>--vpc-endpoint-type<span class="w"> </span>Gateway<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.&lt;region&gt;.s3<span class="w"> </span>--route-table-ids<span class="w"> </span>&lt;route-table-id-1&gt;<span class="w"> </span>&lt;route-table-id-2&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span>--vpc-id<span class="w"> </span>&lt;vpc-id&gt;<span class="w"> </span>--vpc-endpoint-type<span class="w"> </span>Interface<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.&lt;region&gt;.ssm<span class="w"> </span>--subnet-ids<span class="w"> </span>&lt;subnet-a&gt;<span class="w"> </span>&lt;subnet-b&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--security-group-ids<span class="w"> </span>&lt;group-id&gt;<span class="w"> </span>--private-dns-enabled
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">The S3 gateway endpoint changes the source address</p>
+<p>Open connections to S3 can break for a moment. Bucket policies that check your public address don't match any more. Check <code>aws:SourceVpce</code> or <code>aws:SourceVpc</code> instead.</p>
+</div>
+<h2 id="which-ones-do-i-need-without-internet-access">Which ones do I need without internet access?<a class="headerlink" href="#which-ones-do-i-need-without-internet-access" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Task</th>
-<th>Command</th>
+<th>Endpoints</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Systems Manager</td>
+<td><code>ssm</code>, <code>ssmmessages</code>. Also <code>ec2messages</code> with an old agent</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Load container images from ECR</td>
+<td><code>ecr.api</code>, <code>ecr.dkr</code>, and the <strong>S3 gateway endpoint</strong></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Logs</td>
+<td><code>logs</code></td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Metrics</td>
+<td><code>monitoring</code></td>
+</tr>
+<tr>
+<td>Passwords and keys</td>
+<td><code>secretsmanager</code>, <code>kms</code></td>
+</tr>
+<tr>
+<td>Roles for pods or applications</td>
+<td><code>sts</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<h2 id="doesnt-work">Doesn't work<a class="headerlink" href="#doesnt-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>State: <code>aws ec2 describe-vpc-endpoints --query 'VpcEndpoints[].[VpcEndpointId,ServiceName,VpcEndpointType,State]' --output table</code></li>
+<li><strong>DNS</strong>: in the server, <code>dig +short ssm.&lt;region&gt;.amazonaws.com</code> has to return a <strong>private</strong> address. If not, private DNS is off for the endpoint, or the VPC doesn't have both <a href="../vpc/#two-dns-settings">DNS settings</a>.</li>
+<li><strong>Security group</strong> of the endpoint: port 443 from the servers.</li>
+<li><strong>Port</strong>: <code>nc -zv ssm.&lt;region&gt;.amazonaws.com 443</code></li>
+<li><strong>Gateway</strong>: is it in the route table of this subnet? S3 still shows public addresses in DNS. That's normal.</li>
+<li><strong>Region</strong>: does the program use the regional address? <code>sts.amazonaws.com</code> goes to the internet, but <code>sts.&lt;region&gt;.amazonaws.com</code> to the endpoint.</li>
+<li><strong>AccessDenied</strong>: the endpoint policy.</li>
+</ol>
+<p>From the office, the names have to be sent to a Route 53 Resolver endpoint. See <a href="../route-53/">Route 53</a>.</p>
+<h2 id="endpoint-policy">Endpoint policy<a class="headerlink" href="#endpoint-policy" title="Permanent link">&para;</a></h2>
+<p>At first, everything is allowed. This policy only allows buckets of your own organization, so nobody can send data to a foreign bucket:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3:*"</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"aws:ResourceOrgID"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;organization-id&gt;"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
+</code></pre></div>
+<p>Test this first: it also blocks buckets of AWS that are needed for updates of Amazon Linux or for ECR. Allow those as well.</p>
+<h2 id="costs">Costs<a class="headerlink" href="#costs" title="Permanent link">&para;</a></h2>
+<p>Ten interface endpoints in three zones cost for 30 connections per hour, even without traffic. With many VPCs, put them into one central VPC and share them through a Transit Gateway.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html">Gateway endpoints</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html">Interface endpoints</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html">Endpoints for ECR</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nat-gateway/">NAT gateway</a></li>
+<li><a href="../../compute/systems-manager/">Systems Manager</a></li>
+</ul>
 
 
 
@@ -8711,7 +8728,7 @@ AWS VPC Endpoints reference covering Overview, Where It Fits, Daily Checks, Heal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

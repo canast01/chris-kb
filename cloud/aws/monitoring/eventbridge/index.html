@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon EventBridge: rules and schedules, write and test an event pattern, catch lost events with a dead-letter queue, and find why a rule doesn't run.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EventBridge", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/eventbridge/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS EventBridge", "url": "https://chrisanastasiadis.com/cloud/aws/monitoring/eventbridge/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon EventBridge: rules and schedules, write and test an event pattern, catch lost events with a dead-letter queue, and find why a rule doesn't run.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS EventBridge - Chris KB" />
-<meta property="og:description" content="AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon EventBridge: rules and schedules, write and test an event pattern, catch lost events with a dead-letter queue, and find why a rule doesn't run." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/eventbridge/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/monitoring/eventbridge/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS EventBridge - Chris KB" />
-<meta property="twitter:description" content="AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon EventBridge: rules and schedules, write and test an event pattern, catch lost events with a dead-letter queue, and find why a rule doesn't run." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/monitoring/eventbridge/index.png" />
 </head>
   
@@ -8269,119 +8269,109 @@
 
 <h1 id="aws-eventbridge">AWS EventBridge<a class="headerlink" href="#aws-eventbridge" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+EventBridge reacts when something happens in AWS: it starts a function, sends a message or opens a ticket. If a target can't be reached for 24 hours, the event is lost, unless you have a queue for lost events.
 
-*Applies to: AWS*
+*Applies to: Amazon EventBridge · EventBridge Scheduler · AWS CLI v2*
 </div>
 
-<p><img alt="AWS EventBridge diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS EventBridge notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p><img alt="AWS EventBridge diagram: Event server stopped, login, backup failed, Event bus, Rule pattern matches?, Target Lambda, SNS, SQS, Systems Manager" src="kroki-generated-3b13a3d5-7eb6-3ff6-b0b7-ef330b936742.svg" /></p>
+<h2 id="example-login-of-the-root-user">Example: login of the root user<a class="headerlink" href="#example-login-of-the-root-user" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"detail-type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"AWS Console Sign In via CloudTrail"</span><span class="p">],</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"userIdentity"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Root"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>events<span class="w"> </span>put-rule<span class="w"> </span>--name<span class="w"> </span>root-login<span class="w"> </span>--event-pattern<span class="w"> </span>file://pattern.json<span class="w"> </span>--region<span class="w"> </span>us-east-1
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>events<span class="w"> </span>put-targets<span class="w"> </span>--rule<span class="w"> </span>root-login<span class="w"> </span>--region<span class="w"> </span>us-east-1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--targets<span class="w"> </span><span class="s1">'Id=mail,Arn=&lt;sns-topic-arn&gt;,DeadLetterConfig={Arn=&lt;sqs-queue-arn&gt;}'</span>
+</code></pre></div>
+<p>The login of the root user is recorded in <code>us-east-1</code>, <code>us-east-2</code> or <code>us-west-2</code>. So create this rule in all three Regions. Events with "via CloudTrail" need a <a href="../cloudtrail/">trail</a>.</p>
+<h2 id="other-useful-patterns">Other useful patterns<a class="headerlink" href="#other-useful-patterns" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Event</th>
+<th>Pattern</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Server changes its state</td>
+<td><code>{"source":["aws.ec2"],"detail-type":["EC2 Instance State-change Notification"]}</code></td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Backup failed</td>
+<td><code>{"source":["aws.backup"],"detail-type":["Backup Job State Change"],"detail":{"state":["FAILED","EXPIRED","ABORTED"]}}</code></td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Serious GuardDuty finding</td>
+<td><code>{"source":["aws.guardduty"],"detail-type":["GuardDuty Finding"],"detail":{"severity":[{"numeric":["&gt;=",7]}]}}</code></td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Maintenance by AWS</td>
+<td><code>{"source":["aws.health"],"detail":{"eventTypeCategory":["scheduledChange"]}}</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h2 id="test-a-pattern">Test a pattern<a class="headerlink" href="#test-a-pattern" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>events<span class="w"> </span>test-event-pattern<span class="w"> </span>--event-pattern<span class="w"> </span>file://pattern.json<span class="w"> </span>--event<span class="w"> </span>file://event.json
+</code></pre></div>
+<p>Values are always in square brackets. Upper and lower case matter. The console has examples of real events for each service.</p>
+<h2 id="a-rule-doesnt-run">A rule doesn't run<a class="headerlink" href="#a-rule-doesnt-run" title="Permanent link">&para;</a></h2>
+<p>Look at the metrics of the rule in the namespace <code>AWS/Events</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th><code>MatchedEvents</code></th>
+<th><code>Invocations</code></th>
+<th><code>FailedInvocations</code></th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>The pattern doesn't match, the rule is off, or it's the wrong Region or bus</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>EventBridge can't use the target. Usually rights are missing</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>None</td>
+<td>The target was called. Look for the error there, for example in the Lambda log</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Rights</strong>: Lambda, SNS and SQS need a resource policy that allows <code>events.amazonaws.com</code>. Other targets need a role. The console creates this by itself, but the CLI and Terraform don't.</p>
+<p>An SNS topic or SQS queue that's encrypted with KMS also needs a key policy that allows <code>events.amazonaws.com</code>.</p>
+<h2 id="lost-events">Lost events<a class="headerlink" href="#lost-events" title="Permanent link">&para;</a></h2>
+<p>EventBridge tries for 24 hours and up to 185 times. Then the event is gone. If rights are missing, it doesn't even try again. So give important targets a dead-letter queue, and set an alarm for <code>InvocationsSentToDlq</code>.</p>
+<h2 id="schedules">Schedules<a class="headerlink" href="#schedules" title="Permanent link">&para;</a></h2>
+<p>Use <strong>EventBridge Scheduler</strong> for new tasks. It knows time zones and one-time tasks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>scheduler<span class="w"> </span>create-schedule<span class="w"> </span>--name<span class="w"> </span>stop-test<span class="w"> </span>--schedule-expression<span class="w"> </span><span class="s2">"cron(0 19 ? * MON-FRI *)"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--schedule-expression-timezone<span class="w"> </span><span class="s2">"Europe/Berlin"</span><span class="w"> </span>--flexible-time-window<span class="w"> </span><span class="nv">Mode</span><span class="o">=</span>OFF<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--target<span class="w"> </span><span class="s1">'Arn=arn:aws:scheduler:::aws-sdk:ec2:stopInstances,RoleArn=&lt;role-arn&gt;,Input="{\"InstanceIds\":[\"&lt;instance-id&gt;\"]}"'</span>
+</code></pre></div>
+<p>Old <em>scheduled rules</em> always run in UTC, so they're an hour off after the change to summer time.</p>
+<p>An event can arrive <strong>twice</strong>. Write the target so that this does no harm.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html">Event patterns</a></li>
+<li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html">Retries</a></li>
+<li><a href="https://repost.aws/knowledge-center/eventbridge-rules-troubleshoot">Troubleshoot rules</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../aws-health/">AWS Health</a></li>
+<li><a href="../../compute/lambda/">Lambda</a></li>
+</ul>
 
 
 
@@ -8404,7 +8394,7 @@ AWS EventBridge reference covering Overview, Where It Fits, Daily Checks, Health
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

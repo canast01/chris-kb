@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS networking is built around VPCs with public and private subnets across availability zones, with Transit Gateway providing hub-and-spoke connectivity...">
+        <meta name="description" content="AWS networking in plain words: how VPC, subnets, routes, gateways and firewalls fit together, and where to look when a connection fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Networking", "url": "https://chrisanastasiadis.com/cloud/aws/networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS networking is built around VPCs with public and private subnets across availability zones, with Transit Gateway providing hub-and-spoke connectivity...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Networking", "url": "https://chrisanastasiadis.com/cloud/aws/networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS networking in plain words: how VPC, subnets, routes, gateways and firewalls fit together, and where to look when a connection fails.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Networking - Chris KB" />
-<meta property="og:description" content="AWS networking is built around VPCs with public and private subnets across availability zones, with Transit Gateway providing hub-and-spoke connectivity..." />
+<meta property="og:description" content="AWS networking in plain words: how VPC, subnets, routes, gateways and firewalls fit together, and where to look when a connection fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/networking/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Networking - Chris KB" />
-<meta property="twitter:description" content="AWS networking is built around VPCs with public and private subnets across availability zones, with Transit Gateway providing hub-and-spoke connectivity..." />
+<meta property="twitter:description" content="AWS networking in plain words: how VPC, subnets, routes, gateways and firewalls fit together, and where to look when a connection fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/networking/index.png" />
 </head>
   
@@ -8544,70 +8544,34 @@
 
 <h1 id="aws-networking">AWS Networking<a class="headerlink" href="#aws-networking" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS networking is built around VPCs with public and private subnets across availability zones, with Transit Gateway providing hub-and-spoke connectivity between accounts and on-premises. Coverage includes Security Groups, NACLs, route tables, VPC endpoints, load balancers, Route 53, and VPC Flow Logs.
+A VPC is your own network in AWS. Routes decide where traffic goes, and security groups decide whether it's allowed. If a connection fails, check these two first.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC*
 </div>
 
-<p><img alt="AWS Networking — Diagram" src="../../../assets/cloud-aws-networking-diagram.svg" /></p>
-<p><img alt="AWS Networking Architecture" src="../../../assets/aws-networking-overview.svg" /></p>
+<p><img alt="AWS Networking diagram: Internet, VPC 10.20.0.0/16, Public subnet load balancer, NAT gateway, Private subnet application, Private subnet database, VPC endpoint" src="kroki-generated-7fe86b11-bb90-3f4a-8856-9e8a08c3603f.svg" /></p>
+<h2 id="a-connection-fails">A connection fails<a class="headerlink" href="#a-connection-fails" title="Permanent link">&para;</a></h2>
+<p>Go along the way of a packet:</p>
+<ol>
+<li><strong>Name</strong>: does DNS return the right address? See <a href="route-53/">Route 53</a></li>
+<li><strong>Route</strong>: is there a way there, and one back? See <a href="route-tables/">Route tables</a></li>
+<li><strong>Security group</strong> at the target: is the port open for the source? See <a href="security-groups/">Security groups</a></li>
+<li><strong>Network ACL</strong>: only if somebody changed it. See <a href="network-acls/">Network ACLs</a></li>
+<li><strong>Server</strong>: does the program listen on this port? <code>ss -tlnp</code></li>
+</ol>
+<p>A <strong>timeout</strong> usually means that a firewall or a route is wrong. <strong>Connection refused</strong> means that the server was reached, but no program is listening.</p>
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="vpc/">
-  <strong>VPC</strong>
-  <span>VPC layout, routing, address planning, endpoints, and controls.</span>
-</a>
-
-<a class="kb-card" href="subnets/">
-  <strong>Subnets</strong>
-  <span>Subnet design, route scope, availability zones, and segmentation.</span>
-</a>
-
-<a class="kb-card" href="route-tables/">
-  <strong>Route Tables</strong>
-  <span>Routing paths, default routes, private routes, and validation.</span>
-</a>
-
-<a class="kb-card" href="internet-gateway/">
-  <strong>Internet Gateway</strong>
-  <span>Public internet routing and edge connectivity.</span>
-</a>
-
-<a class="kb-card" href="nat-gateway/">
-  <strong>NAT Gateway</strong>
-  <span>Private subnet outbound internet access and troubleshooting.</span>
-</a>
-
-<a class="kb-card" href="vpc-endpoints/">
-  <strong>VPC Endpoints</strong>
-  <span>Private service access, gateway endpoints, and interface endpoints.</span>
-</a>
-
-<a class="kb-card" href="security-groups/">
-  <strong>Security Groups</strong>
-  <span>Instance-level firewall rules and access validation.</span>
-</a>
-
-<a class="kb-card" href="network-acls/">
-  <strong>Network ACLs</strong>
-  <span>Subnet-level stateless filtering and traffic control.</span>
-</a>
-
-<a class="kb-card" href="elastic-load-balancer/">
-  <strong>Elastic Load Balancer</strong>
-  <span>ALB, NLB, target groups, listeners, and health checks.</span>
-</a>
-
-<a class="kb-card" href="route-53/">
-  <strong>Route 53</strong>
-  <span>Hosted zones, DNS records, routing policies, and resolver notes.</span>
-</a>
-
-<a class="kb-card" href="vpc-flow-logs/">
-  <strong>VPC Flow Logs</strong>
-  <span>Network traffic logging, query patterns, and troubleshooting.</span>
-</a>
-
+<a class="kb-card" href="vpc/"><strong>VPC</strong><span>Plan addresses and connect networks.</span></a>
+<a class="kb-card" href="subnets/"><strong>Subnets</strong><span>Public, private, sizes and free addresses.</span></a>
+<a class="kb-card" href="route-tables/"><strong>Route tables</strong><span>Which way does the traffic take?</span></a>
+<a class="kb-card" href="internet-gateway/"><strong>Internet gateway</strong><span>The way from and to the internet.</span></a>
+<a class="kb-card" href="nat-gateway/"><strong>NAT gateway</strong><span>To the internet from private subnets.</span></a>
+<a class="kb-card" href="security-groups/"><strong>Security groups</strong><span>The firewall at each server.</span></a>
+<a class="kb-card" href="network-acls/"><strong>Network ACLs</strong><span>The firewall at the subnet.</span></a>
+<a class="kb-card" href="vpc-endpoints/"><strong>VPC endpoints</strong><span>AWS services without the internet.</span></a>
+<a class="kb-card" href="elastic-load-balancer/"><strong>Load balancers</strong><span>Types, health checks and 502, 503, 504.</span></a>
+<a class="kb-card" href="route-53/"><strong>Route 53</strong><span>DNS, failover and private zones.</span></a>
+<a class="kb-card" href="vpc-flow-logs/"><strong>VPC Flow Logs</strong><span>See what was allowed or blocked.</span></a>
 </div>
 
 
@@ -8631,7 +8595,7 @@ AWS networking is built around VPCs with public and private subnets across avail
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     

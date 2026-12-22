@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS CloudWatch CLI reference — metrics queries, alarm management, log group operations, and Insights queries.">
+        <meta name="description" content="AWS CLI for CloudWatch: read metrics, show alarms and their history, test an alarm, and search logs from the command line.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>CloudWatch - Chris KB</title>
+        <title>CloudWatch with the AWS CLI - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudWatch", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/cloudwatch/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CloudWatch CLI reference — metrics queries, alarm management, log group operations, and Insights queries.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudWatch with the AWS CLI", "url": "https://chrisanastasiadis.com/cloud/aws/cli-reference/cloudwatch/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS CLI for CloudWatch: read metrics, show alarms and their history, test an alarm, and search logs from the command line.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CloudWatch - Chris KB" />
-<meta property="og:description" content="AWS CloudWatch CLI reference — metrics queries, alarm management, log group operations, and Insights queries." />
+<meta property="og:title" content="CloudWatch with the AWS CLI - Chris KB" />
+<meta property="og:description" content="AWS CLI for CloudWatch: read metrics, show alarms and their history, test an alarm, and search logs from the command line." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/cloudwatch/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/cli-reference/cloudwatch/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="CloudWatch - Chris KB" />
-<meta property="twitter:description" content="AWS CloudWatch CLI reference — metrics queries, alarm management, log group operations, and Insights queries." />
+<meta property="twitter:title" content="CloudWatch with the AWS CLI - Chris KB" />
+<meta property="twitter:description" content="AWS CLI for CloudWatch: read metrics, show alarms and their history, test an alarm, and search logs from the command line." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/cli-reference/cloudwatch/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cloudwatch" class="md-skip">
+        <a href="#cloudwatch-with-the-aws-cli" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              CloudWatch
+              CloudWatch with the AWS CLI
             
           </span>
         </div>
@@ -8531,7 +8531,7 @@
     
     <a href="../cloudformation/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">CloudFormation</span>
+      <span class="kb-topnav__title">CloudFormation with the AWS CLI</span>
     </a>
     
 
@@ -8542,7 +8542,7 @@
 
     
     <a href="../ec2-instances/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">EC2 — Instances</span>
+      <span class="kb-topnav__title">EC2 Instances with the AWS CLI</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8567,19 +8567,84 @@
   
 
 
-<h1 id="cloudwatch">CloudWatch<a class="headerlink" href="#cloudwatch" title="Permanent link">&para;</a></h1>
+<h1 id="cloudwatch-with-the-aws-cli">CloudWatch with the AWS CLI<a class="headerlink" href="#cloudwatch-with-the-aws-cli" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS CloudWatch CLI reference — metrics queries, alarm management, log group operations, and Insights queries.
+Metrics and alarms belong to `aws cloudwatch`, and logs to `aws logs`. For a quick look at a log, `aws logs tail` is the best command.
 
-*Applies to: AWS*
+*Applies to: AWS CLI v2 · Amazon CloudWatch*
 </div>
 
-<p><img alt="CloudWatch diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><img alt="CloudWatch with the AWS CLI diagram: aws cloudwatch metrics, alarms, aws logs log groups, aws events rules, alarm is red: read the log, react to it" src="kroki-generated-a5886af3-4e64-3208-a5c9-f09cb3bef597.svg" /></p>
+<h2 id="alarms">Alarms<a class="headerlink" href="#alarms" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># What's red now?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarms<span class="w"> </span>--state-value<span class="w"> </span>ALARM<span class="w"> </span>--query<span class="w"> </span><span class="s1">'MetricAlarms[].[AlarmName,StateUpdatedTimestamp,StateReason]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># What happened last night?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarm-history<span class="w"> </span>--history-item-type<span class="w"> </span>StateUpdate<span class="w"> </span>--start-date<span class="w"> </span>&lt;start&gt;<span class="w"> </span>--end-date<span class="w"> </span>&lt;end&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'AlarmHistoryItems[].[Timestamp,AlarmName,HistorySummary]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Without data, or turned off</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarms<span class="w"> </span>--state-value<span class="w"> </span>INSUFFICIENT_DATA<span class="w"> </span>--query<span class="w"> </span><span class="s1">'MetricAlarms[].AlarmName'</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>describe-alarms<span class="w"> </span>--query<span class="w"> </span><span class="s1">'MetricAlarms[?ActionsEnabled==`false`].AlarmName'</span>
+</code></pre></div>
+<h2 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Exact name and dimensions</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>list-metrics<span class="w"> </span>--namespace<span class="w"> </span>CWAgent<span class="w"> </span>--metric-name<span class="w"> </span>disk_used_percent<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Metrics[].Dimensions'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># The last hour. Linux:</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">START</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'1 hour ago'</span><span class="w"> </span>+%FT%TZ<span class="k">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># macOS:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nv">START</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-1H<span class="w"> </span>+%FT%TZ<span class="k">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span>--namespace<span class="w"> </span>AWS/EC2<span class="w"> </span>--metric-name<span class="w"> </span>CPUUtilization<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>InstanceId,Value<span class="o">=</span>&lt;instance-id&gt;<span class="w"> </span>--start-time<span class="w"> </span><span class="nv">$START</span><span class="w"> </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistics<span class="w"> </span>Average<span class="w"> </span>Maximum<span class="w"> </span>--query<span class="w"> </span><span class="s1">'sort_by(Datapoints,&amp;Timestamp)[].[Timestamp,Average,Maximum]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>An empty answer mostly means that a dimension is missing or the period is too short.</p>
+<h2 id="send-your-own-value">Send your own value<a class="headerlink" href="#send-your-own-value" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-data<span class="w"> </span>--namespace<span class="w"> </span>Shop<span class="w"> </span>--metric-name<span class="w"> </span>OpenOrders<span class="w"> </span>--value<span class="w"> </span><span class="m">42</span><span class="w"> </span>--dimensions<span class="w"> </span><span class="nv">environment</span><span class="o">=</span>prod
+</code></pre></div>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/app/shop<span class="w"> </span>--since<span class="w"> </span>30m<span class="w"> </span>--follow
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/app/shop<span class="w"> </span>--since<span class="w"> </span>1d<span class="w"> </span>--filter-pattern<span class="w"> </span><span class="s1">'"timeout"'</span><span class="w"> </span>--format<span class="w"> </span>short
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Search with Logs Insights</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">Q</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>logs<span class="w"> </span>start-query<span class="w"> </span>--log-group-name<span class="w"> </span>/app/shop<span class="w"> </span>--start-time<span class="w"> </span>&lt;unix-time&gt;<span class="w"> </span>--end-time<span class="w"> </span>&lt;unix-time&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--query-string<span class="w"> </span><span class="s1">'filter @message like /ERROR/ | stats count(*) by bin(1h)'</span><span class="w"> </span>--query<span class="w"> </span>queryId<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>sleep<span class="w"> </span><span class="m">5</span><span class="p">;</span><span class="w"> </span>aws<span class="w"> </span>logs<span class="w"> </span>get-query-results<span class="w"> </span>--query-id<span class="w"> </span><span class="s2">"</span><span class="nv">$Q</span><span class="s2">"</span>
+</code></pre></div>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidParameterCombination … exceeds the limit of 1440</code></td>
+<td>Too many points. Choose a longer period or a shorter time</td>
+</tr>
+<tr>
+<td><code>ResourceNotFoundException</code> for logs</td>
+<td>Wrong name or Region. Names begin with <code>/</code> in many cases</td>
+</tr>
+<tr>
+<td><code>Throttling</code></td>
+<td>Too many calls. Use <code>get-metric-data</code> for many metrics at once</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/">aws cloudwatch</a></li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/logs/">aws logs</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">AWS CLI Reference</a></li>
-<li><a href="../../monitoring/">AWS Monitoring</a></li>
-<li><a href="../../operations/">AWS Operations</a></li>
+<li><a href="../../monitoring/cloudwatch-alarms/">CloudWatch alarms</a></li>
+<li><a href="../../monitoring/cloudwatch-logs/">CloudWatch Logs</a></li>
 </ul>
 
 
@@ -8603,7 +8668,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8640,7 +8705,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
     
     <a href="../cloudformation/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">CloudFormation</span>
+      <span class="kb-topnav__title">CloudFormation with the AWS CLI</span>
     </a>
     
 
@@ -8651,7 +8716,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
 
     
     <a href="../ec2-instances/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">EC2 — Instances</span>
+      <span class="kb-topnav__title">EC2 Instances with the AWS CLI</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8660,7 +8725,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../cloudformation/" class="kb-mobile-nav__btn" title="Previous: CloudFormation">
+    <a href="../cloudformation/" class="kb-mobile-nav__btn" title="Previous: CloudFormation with the AWS CLI">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8670,7 +8735,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
     </a>
 
     
-    <a href="../ec2-instances/" class="kb-mobile-nav__btn" title="Next: EC2 — Instances">
+    <a href="../ec2-instances/" class="kb-mobile-nav__btn" title="Next: EC2 Instances with the AWS CLI">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8698,7 +8763,7 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../cloudformation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CloudFormation">
+          <a href="../cloudformation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CloudFormation with the AWS CLI">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8708,20 +8773,20 @@ AWS CloudWatch CLI reference — metrics queries, alarm management, log group op
                 Previous
               </span>
               <div class="md-ellipsis">
-                CloudFormation
+                CloudFormation with the AWS CLI
               </div>
             </div>
           </a>
         
         
           
-          <a href="../ec2-instances/" class="md-footer__link md-footer__link--next" aria-label="Next: EC2 — Instances">
+          <a href="../ec2-instances/" class="md-footer__link md-footer__link--next" aria-label="Next: EC2 Instances with the AWS CLI">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                EC2 — Instances
+                EC2 Instances with the AWS CLI
               </div>
             </div>
             <div class="md-footer__button md-icon">

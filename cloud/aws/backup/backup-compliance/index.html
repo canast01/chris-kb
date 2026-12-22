@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="AWS Backup Audit Manager: controls that find unprotected resources, daily reports to S3, what it needs, and what it doesn't check.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Compliance", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-compliance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Backup Compliance", "url": "https://chrisanastasiadis.com/cloud/aws/backup/backup-compliance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS Backup Audit Manager: controls that find unprotected resources, daily reports to S3, what it needs, and what it doesn't check.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS Backup Compliance - Chris KB" />
-<meta property="og:description" content="AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="AWS Backup Audit Manager: controls that find unprotected resources, daily reports to S3, what it needs, and what it doesn't check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-compliance/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/backup/backup-compliance/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS Backup Compliance - Chris KB" />
-<meta property="twitter:description" content="AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="AWS Backup Audit Manager: controls that find unprotected resources, daily reports to S3, what it needs, and what it doesn't check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/backup/backup-compliance/index.png" />
 </head>
   
@@ -8231,7 +8231,7 @@
     
     <a href="../aws-backup/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS AWS Backup</span>
+      <span class="kb-topnav__title">AWS Backup: Basics and Setup</span>
     </a>
     
 
@@ -8269,119 +8269,116 @@
 
 <h1 id="aws-backup-compliance">AWS Backup Compliance<a class="headerlink" href="#aws-backup-compliance" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+AWS Backup Audit Manager checks your rules all the time: is everything backed up, long enough, encrypted and protected from deletion? It writes a report every day.
 
-*Applies to: AWS*
+*Applies to: AWS Backup Audit Manager · AWS Config*
 </div>
 
-<p><img alt="AWS Backup Compliance diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS Backup Compliance notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="AWS Backup Compliance diagram: AWS Config records resources, Framework your controls, Compliant or non-compliant, Daily report in S3, Ticket for each gap" src="kroki-generated-45f253c9-16b6-3b5b-b67c-f140a5329c1b.svg" /></p>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
+<p>Resource tracking with <strong>AWS Config</strong> has to be on in every Region that you want to check. It costs money for each recorded change. See <a href="../../governance/aws-config/">AWS Config</a>.</p>
+<h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Control</th>
+<th>Question</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
+<td>Backup resources are included in at least one backup plan</td>
+<td>Has something been forgotten?</td>
 </tr>
 <tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
+<td>Backup plan has minimum frequency and minimum retention</td>
+<td>Often enough, long enough? (Default: 1 day, 35 days)</td>
 </tr>
 <tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
+<td>Last recovery point was created</td>
+<td>Is there really a recent backup?</td>
 </tr>
 <tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
+<td>Vaults prevent manual deletion of recovery points</td>
+<td>Can somebody delete them?</td>
+</tr>
+<tr>
+<td>Recovery points are encrypted</td>
+<td>Encrypted?</td>
+</tr>
+<tr>
+<td>Resources are in a backup plan with an AWS Backup Vault Lock</td>
+<td>Locked?</td>
+</tr>
+<tr>
+<td>Cross-Region / cross-account backup copy is scheduled</td>
+<td>Is there a second copy?</td>
+</tr>
+<tr>
+<td>Restore time for resources meet target</td>
+<td>Was the <a href="../restore-testing/">restore test</a> fast enough?</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<p>Start with the first and the third. They find the most dangerous gaps: a resource without a plan, and a plan that doesn't work.</p>
+<p>Create a framework in the console under <strong>Backup Audit Manager &gt; Frameworks</strong>. Limit a control to a tag such as <code>environment=production</code>, otherwise test systems fill the list.</p>
+<div class="admonition note">
+<p class="admonition-title">Stopped resources aren't checked</p>
+<p>Only active resources count. A stopped EC2 instance doesn't appear, even if it has no backup.</p>
+</div>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-frameworks<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Frameworks[].[FrameworkName,DeploymentStatus]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>describe-framework<span class="w"> </span>--framework-name<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>In the console, open a control to see each non-compliant resource in AWS Config.</p>
+<h2 id="reports">Reports<a class="headerlink" href="#reports" title="Permanent link">&para;</a></h2>
+<p>A report plan writes a file to an S3 bucket every 24 hours. There are two kinds: <strong>jobs</strong> (backup, copy, restore) and <strong>compliance</strong> (controls and resources). From the management account, one report can cover all accounts and Regions.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>backup<span class="w"> </span>list-report-plans<span class="w"> </span>--query<span class="w"> </span><span class="s1">'ReportPlans[].[ReportPlanName,DeploymentStatus,LastSuccessfulExecutionTime]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>backup<span class="w"> </span>start-report-job<span class="w"> </span>--report-plan-name<span class="w"> </span>&lt;name&gt;
+</code></pre></div>
+<p>The bucket needs a policy that allows AWS Backup to write. For auditors, use a bucket in another account with versioning and Object Lock, so nobody can change reports later.</p>
+<h2 id="what-to-show-an-auditor">What to show an auditor<a class="headerlink" href="#what-to-show-an-auditor" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Question</th>
+<th>Evidence</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Are all important systems backed up?</td>
+<td>Compliance report</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>Did the backups work?</td>
+<td>Job report, and tickets for the failures</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Can you restore them?</td>
+<td>Restore tests with a validation result</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Can an administrator delete them?</td>
+<td>Vault lock, and access policy of the backup account</td>
+</tr>
+<tr>
+<td>Who changed the rules?</td>
+<td><a href="../../monitoring/cloudtrail/">CloudTrail</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
+<p>A framework that's completely green only proves your <strong>own</strong> rules. It doesn't replace the question of whether these rules fit the law and the business.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html">AWS Backup Audit Manager</a></li>
+<li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/choosing-controls.html">Choosing your controls</a></li>
 </ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
-</tr>
-<tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
-</tr>
-<tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
-</tr>
-<tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-vaults/">Backup vaults</a></li>
+<li><a href="../../governance/compliance-review/">Compliance review</a></li>
+</ul>
 
 
 
@@ -8404,7 +8401,7 @@ AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
@@ -8441,7 +8438,7 @@ AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, 
     
     <a href="../aws-backup/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AWS AWS Backup</span>
+      <span class="kb-topnav__title">AWS Backup: Basics and Setup</span>
     </a>
     
 
@@ -8461,7 +8458,7 @@ AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../aws-backup/" class="kb-mobile-nav__btn" title="Previous: AWS AWS Backup">
+    <a href="../aws-backup/" class="kb-mobile-nav__btn" title="Previous: AWS Backup: Basics and Setup">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8499,7 +8496,7 @@ AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../aws-backup/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS AWS Backup">
+          <a href="../aws-backup/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AWS Backup: Basics and Setup">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8509,7 +8506,7 @@ AWS Backup Compliance reference covering Overview, Where It Fits, Daily Checks, 
                 Previous
               </span>
               <div class="md-ellipsis">
-                AWS AWS Backup
+                AWS Backup: Basics and Setup
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.">
+        <meta name="description" content="Amazon GuardDuty: turn it on for all accounts, understand findings, react to a stolen key or a server that was taken over, and reduce noise.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS GuardDuty", "url": "https://chrisanastasiadis.com/cloud/aws/security/guardduty/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS GuardDuty", "url": "https://chrisanastasiadis.com/cloud/aws/security/guardduty/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Amazon GuardDuty: turn it on for all accounts, understand findings, react to a stolen key or a server that was taken over, and reduce noise.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AWS GuardDuty - Chris KB" />
-<meta property="og:description" content="AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="og:description" content="Amazon GuardDuty: turn it on for all accounts, understand findings, react to a stolen key or a server that was taken over, and reduce noise." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/guardduty/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/aws/security/guardduty/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AWS GuardDuty - Chris KB" />
-<meta property="twitter:description" content="AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections." />
+<meta property="twitter:description" content="Amazon GuardDuty: turn it on for all accounts, understand findings, react to a stolen key or a server that was taken over, and reduce noise." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/aws/security/guardduty/index.png" />
 </head>
   
@@ -8516,127 +8516,132 @@
 
 <h1 id="aws-guardduty">AWS GuardDuty<a class="headerlink" href="#aws-guardduty" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+GuardDuty watches logs and reports attacks, such as stolen keys or servers that mine cryptocurrency. It doesn't block anything. A finding only helps if somebody gets the message and knows what to do.
 
-*Applies to: AWS*
+*Applies to: Amazon GuardDuty · AWS CLI v2*
 </div>
 
-<p><img alt="AWS GuardDuty diagram: Where It Fits, Daily Checks, Health Commands, Common Issues, Operational Tasks, Upgrade Notes" src="kroki-generated-2f25c049-cd60-3fa9-8764-b24f347036f0.svg" /></p>
+<p><img alt="AWS GuardDuty diagram: CloudTrail, Network traffic and DNS, Optional: S3, EKS, RDS, Lambda, malware, runtime, GuardDuty, Finding with severity, EventBridge" src="kroki-generated-a9450e35-1d8e-3e68-9d9c-dd6ce4b3e09c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Choose an account for security that manages GuardDuty for the whole organization.</li>
+<li>You don't have to turn on flow logs or CloudTrail for it. GuardDuty reads its own copy.</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>AWS GuardDuty notes for day-to-day infrastructure operations.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
-<p>Use this page for build work, support checks, troubleshooting, standards, and operational review.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm service health.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review alerts.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check recent changes.</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm capacity and performance are within normal range.</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add environment-specific commands here</span>
+<h2 id="turn-it-on">Turn it on<a class="headerlink" href="#turn-it-on" title="Permanent link">&para;</a></h2>
+<p>In the management account, name the security account as the <em>delegated administrator</em>, in <strong>each</strong> Region. Then turn on <em>auto-enable</em> for all accounts there.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>list-detectors
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>get-detector<span class="w"> </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[Status,Features[].[Name,Status]]'</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Misconfiguration after change work.</li>
-<li>Missing access or permissions.</li>
-<li>Alert noise without clear ownership.</li>
-<li>Drift from documented standards.</li>
-</ul>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Also turn it on in Regions that you don't use. Attackers like them.</p>
+<p><strong>Extended Threat Detection</strong> is part of it and costs nothing extra. It connects several small signs to one attack. The more protection plans are on, the more it sees. S3 Protection and Runtime Monitoring are the most useful ones at the start.</p>
+<h2 id="severity">Severity<a class="headerlink" href="#severity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Level</th>
+<th>Value</th>
+<th>Reaction</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review current configuration.</td>
-<td></td>
+<td>Critical</td>
+<td>9.0 and higher</td>
+<td>Immediately, also at night</td>
 </tr>
 <tr>
-<td>Validate dependencies.</td>
-<td></td>
+<td>High</td>
+<td>7.0 to 8.9</td>
+<td>Immediately</td>
 </tr>
 <tr>
-<td>Record changes.</td>
-<td></td>
+<td>Medium</td>
+<td>4.0 to 6.9</td>
+<td>On the same day</td>
 </tr>
 <tr>
-<td>Confirm monitoring coverage.</td>
-<td></td>
+<td>Low</td>
+<td>Below 4.0</td>
+<td>Weekly review</td>
 </tr>
 </tbody>
 </table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Check release notes before upgrades.</li>
-<li>Validate backup or rollback options.</li>
-<li>Confirm maintenance window and communication plan.</li>
-<li>Test after the change.</li>
-</ul>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>list-findings<span class="w"> </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--finding-criteria<span class="w"> </span><span class="s1">'{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}'</span><span class="w"> </span>--query<span class="w"> </span>FindingIds<span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>get-findings<span class="w"> </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;<span class="w"> </span>--finding-ids<span class="w"> </span>&lt;finding-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Findings[].[Severity,Type,Title,Resource.ResourceType,Service.EventLastSeen]'</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Create a rule for messages with <a href="../../monitoring/eventbridge/#other-useful-patterns">EventBridge</a>.</p>
+<h2 id="read-the-type">Read the type<a class="headerlink" href="#read-the-type" title="Permanent link">&para;</a></h2>
+<p><code>UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS</code> means: unwanted access, by an identity, with keys of a server that are used outside AWS.</p>
 <table>
 <thead>
 <tr>
-<th>Recommendation</th>
-<th>Detail</th>
+<th>Begins with</th>
+<th>Usually means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keep naming consistent.</td>
-<td>Keep naming consistent.</td>
+<td><code>CryptoCurrency:EC2</code></td>
+<td>A server mines coins</td>
 </tr>
 <tr>
-<td>Document ownership.</td>
-<td>Document ownership.</td>
+<td><code>Backdoor:EC2</code></td>
+<td>A server talks to an attacker or attacks others</td>
 </tr>
 <tr>
-<td>Use least privilege access.</td>
-<td>Use least privilege access.</td>
+<td><code>UnauthorizedAccess:IAMUser</code></td>
+<td>A key or role was stolen</td>
 </tr>
 <tr>
-<td>Validate changes after implementation.</td>
-<td>Validate changes after implementation.</td>
+<td><code>Recon:</code></td>
+<td>Somebody looks around</td>
+</tr>
+<tr>
+<td><code>Stealth:IAMUser</code></td>
+<td>Somebody turned off a log</td>
+</tr>
+<tr>
+<td><code>AttackSequence:</code></td>
+<td>Several steps that belong together. Critical</td>
 </tr>
 </tbody>
 </table>
+<h2 id="a-server-was-taken-over">A server was taken over<a class="headerlink" href="#a-server-was-taken-over" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Don't stop or delete it.</strong> The memory contains evidence.</li>
+<li>Create a security group without any rule, also without the outgoing one, and make it the only group of the server.</li>
+<li>Existing connections can stay open. Block the attacker's address with a <a href="../../networking/network-acls/">network ACL</a> too.</li>
+<li>Take it out of the load balancer and the Auto Scaling group, otherwise it's deleted there.</li>
+<li>Create snapshots of all volumes, and copy them to the security account.</li>
+<li>Block the role of the server: <em>Revoke active sessions</em> in IAM.</li>
+<li>Build a <strong>new</strong> server from a clean image. Don't repair the old one.</li>
+<li>Find the way in, and close it. Change all passwords that were on the server.</li>
+</ol>
+<p>For stolen keys, see <a href="../../identity/access-keys/#a-key-was-published">Access keys</a>.</p>
+<h2 id="too-many-findings">Too many findings<a class="headerlink" href="#too-many-findings" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Find the reason first. A port open to the internet causes many <code>Recon</code> findings. Close it.</li>
+<li>For known things, such as your own security scanner, create a <em>suppression rule</em> that's as <strong>narrow</strong> as possible, with the finding type <strong>and</strong> the address.</li>
+<li>Never suppress a whole type. Suppressed findings are also missing for the detection of longer attacks.</li>
+</ul>
+<p>Findings are kept for 90 days. Export them to S3 for longer.</p>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>guardduty<span class="w"> </span>create-sample-findings<span class="w"> </span>--detector-id<span class="w"> </span>&lt;detector-id&gt;<span class="w"> </span>--finding-types<span class="w"> </span>Backdoor:EC2/DenialOfService.Tcp
+</code></pre></div>
+<p>Did the message reach the right people? Tell them before that it's a test.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html">Severity</a></li>
+<li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html">Server taken over</a></li>
+<li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html">Extended Threat Detection</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../security-hub/">Security Hub</a></li>
+<li><a href="../../monitoring/cloudtrail/">CloudTrail</a></li>
+</ul>
 
 
 
@@ -8659,7 +8664,7 @@ AWS GuardDuty reference covering Overview, Where It Fits, Daily Checks, Health C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 17:00:59 UTC"><span class="timeago" datetime="2026-12-22T17:00:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 17:00:59 UTC">2026-12-22</span>
   </span>
 
     
