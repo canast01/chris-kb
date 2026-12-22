@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, Access Tiers, Lifecycle Rules, SAS Tokens and 2 more sections.">
+        <meta name="description" content="Azure Blob Storage: hot, cool, cold and archive compared, protect blobs from deletion, copy a lot of data with AzCopy, and bring files back from archive.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Blob Storage", "url": "https://chrisanastasiadis.com/cloud/azure/storage/blob-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, Access Tiers, Lifecycle Rules, SAS Tokens and 2 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Blob Storage", "url": "https://chrisanastasiadis.com/cloud/azure/storage/blob-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Blob Storage: hot, cool, cold and archive compared, protect blobs from deletion, copy a lot of data with AzCopy, and bring files back from archive.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Blob Storage - Chris KB" />
-<meta property="og:description" content="Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, Access Tiers, Lifecycle Rules, SAS Tokens and 2 more sections." />
+<meta property="og:description" content="Azure Blob Storage: hot, cool, cold and archive compared, protect blobs from deletion, copy a lot of data with AzCopy, and bring files back from archive." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/blob-storage/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/blob-storage/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Blob Storage - Chris KB" />
-<meta property="twitter:description" content="Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, Access Tiers, Lifecycle Rules, SAS Tokens and 2 more sections." />
+<meta property="twitter:description" content="Azure Blob Storage: hot, cool, cold and archive compared, protect blobs from deletion, copy a lot of data with AzCopy, and bring files back from archive." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/blob-storage/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,187 +8414,181 @@
 
 <h1 id="azure-blob-storage">Azure Blob Storage<a class="headerlink" href="#azure-blob-storage" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, Access Tiers, Lifecycle Rules, SAS Tokens and 2 more sections.
+Blob storage keeps files of any kind and size, and you reach them over HTTPS. It's cheap and nearly unlimited, but it isn't a drive.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Azure Blob Storage is Microsoft's object store for unstructured data. Blobs are organised into containers within Storage Accounts. Four access tiers (Hot, Cool, Cold, Archive) control cost versus retrieval latency. Blob versioning, soft delete, and lifecycle management provide data protection and cost control.</p>
-<h2 id="blob-lifecycle-management-flow">Blob Lifecycle Management Flow<a class="headerlink" href="#blob-lifecycle-management-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Blob Lifecycle Management Flow diagram: Hot, Cool keep at least 30 days, Cold keep at least 90 days, Archive offline, keep at least 180 days" src="kroki-generated-c3072311-1c24-3279-9693-a8f616188934.svg" /></p>
-<h2 id="access-tiers">Access Tiers<a class="headerlink" href="#access-tiers" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Blob Storage diagram: Hot, Cool (30 days), Cold (90 days), Archive (180 days), cheaper to keep, more expensive to read, takes hours" src="kroki-generated-27306ba4-7c23-3ae1-bc44-af8c8d361e1b.svg" /></p>
+<h2 id="tiers">Tiers<a class="headerlink" href="#tiers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tier</th>
-<th>Access Latency</th>
-<th>Storage Cost</th>
-<th>Access Cost</th>
-<th>Best For</th>
+<th>For</th>
+<th>Minimum time</th>
+<th>Read</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Hot</td>
-<td>Milliseconds</td>
-<td>Highest</td>
-<td>Lowest</td>
-<td>Frequently accessed data</td>
+<td>Used often</td>
+<td>None</td>
+<td>At once</td>
 </tr>
 <tr>
 <td>Cool</td>
-<td>Milliseconds</td>
-<td>Lower</td>
-<td>Higher</td>
-<td>Infrequently accessed (&gt;30 days)</td>
+<td>Once a month or less</td>
+<td>30 days</td>
+<td>At once</td>
 </tr>
 <tr>
 <td>Cold</td>
-<td>Milliseconds</td>
-<td>Lower still</td>
-<td>Higher</td>
-<td>Rarely accessed (&gt;90 days)</td>
+<td>A few times a year</td>
+<td>90 days</td>
+<td>At once</td>
 </tr>
 <tr>
 <td>Archive</td>
-<td>Hours (rehydrate first)</td>
-<td>Lowest</td>
-<td>Highest</td>
-<td>Long-term retention (&gt;180 days)</td>
+<td>Hopefully never</td>
+<td>180 days</td>
+<td>Only after hours</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Set the default access tier on a storage account</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--access-tier<span class="w"> </span>Cool
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Change access tier on a specific blob</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>set-tier<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--container-name<span class="w"> </span>backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"db-backup-2026-01-01.bak"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--tier<span class="w"> </span>Archive
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Rehydrate an archived blob to Hot tier</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>set-tier<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--container-name<span class="w"> </span>backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"db-backup-2026-01-01.bak"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--tier<span class="w"> </span>Hot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--rehydrate-priority<span class="w"> </span>High
+<ul>
+<li>If you delete or move a file before the minimum time, you pay for the remaining days.</li>
+<li>Reading from cool, cold and archive costs extra. A wrong tier is often <strong>more</strong> expensive than hot.</li>
+<li>Many small files are expensive to move, because each file counts as one operation.</li>
+<li><a href="../lifecycle-management/">Lifecycle Management</a> moves files automatically.</li>
+</ul>
+<h2 id="protect-from-deletion">Protect from deletion<a class="headerlink" href="#protect-from-deletion" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>blob-service-properties<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--enable-delete-retention<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--delete-retention-days<span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--enable-container-delete-retention<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--container-delete-retention-days<span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--enable-versioning<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<h2 id="lifecycle-rules">Lifecycle Rules<a class="headerlink" href="#lifecycle-rules" title="Permanent link">&para;</a></h2>
-<p>Lifecycle management policies automate tier transitions and deletion based on blob age:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># View existing lifecycle policy</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>management-policy<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Apply a lifecycle policy from a JSON file</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>management-policy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--policy<span class="w"> </span>@lifecycle-policy.json
+<table>
+<thead>
+<tr>
+<th>Protection</th>
+<th>Helps if</th>
+<th>Attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft delete for blobs</td>
+<td>A file was deleted</td>
+<td>At least 7 days</td>
+</tr>
+<tr>
+<td>Soft delete for containers</td>
+<td>A whole container was deleted</td>
+<td></td>
+</tr>
+<tr>
+<td>Versions</td>
+<td>A file was overwritten</td>
+<td>Old versions cost money. Delete them with a lifecycle rule. Not for accounts with hierarchical namespace</td>
+</tr>
+<tr>
+<td>Lock on the account</td>
+<td>Somebody deletes the account</td>
+<td>Doesn't protect the files</td>
+</tr>
+<tr>
+<td>Immutable storage (WORM)</td>
+<td>An attacker or administrator wants to delete</td>
+<td>A locked rule can't be shortened. Test with an unlocked one</td>
+</tr>
+<tr>
+<td>Azure Backup with vault</td>
+<td>All of this isn't enough, ransomware</td>
+<td>A copy outside the account</td>
+</tr>
+</tbody>
+</table>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Deleted files. "deleted" shows which ones</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--include<span class="w"> </span>d<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?deleted].{name:name, when:properties.deletedTime}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>undelete<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;file&gt;
 </code></pre></div>
-<p>Example <code>lifecycle-policy.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tiering-and-expiry"</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Lifecycle"</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">"definition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">          </span><span class="nt">"blobTypes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"blockBlob"</span><span class="p">],</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">          </span><span class="nt">"prefixMatch"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"backups/"</span><span class="p">]</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="p">},</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">        </span><span class="nt">"actions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">          </span><span class="nt">"baseBlob"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">            </span><span class="nt">"tierToCool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">},</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">            </span><span class="nt">"tierToArchive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">},</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">            </span><span class="nt">"delete"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">365</span><span class="p">}</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">          </span><span class="p">}</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">}</span>
+<p><strong>With versions turned on</strong>, a deleted file is simply an old version. <code>undelete</code> doesn't bring it back as the current file. In the portal: turn on <strong>Show deleted blobs</strong> → the file → <strong>Versions</strong> → <strong>Make current version</strong>.</p>
+<h2 id="copy-a-lot-of-data">Copy a lot of data<a class="headerlink" href="#copy-a-lot-of-data" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>azcopy<span class="w"> </span>login
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>azcopy<span class="w"> </span>copy<span class="w"> </span><span class="s2">"/data/export"</span><span class="w"> </span><span class="s2">"https://&lt;account&gt;.blob.core.windows.net/&lt;container&gt;/"</span><span class="w"> </span>--recursive<span class="w"> </span>--dry-run
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>azcopy<span class="w"> </span>copy<span class="w"> </span><span class="s2">"/data/export"</span><span class="w"> </span><span class="s2">"https://&lt;account&gt;.blob.core.windows.net/&lt;container&gt;/"</span><span class="w"> </span>--recursive<span class="w"> </span>--put-md5
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>azcopy<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>azcopy<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>resume<span class="w"> </span>&lt;job-id&gt;
 </code></pre></div>
-<h2 id="sas-tokens">SAS Tokens<a class="headerlink" href="#sas-tokens" title="Permanent link">&para;</a></h2>
-<p>Shared Access Signatures (SAS) delegate limited access to storage resources without exposing account keys.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Generate a SAS token for a container (read-only, 24 hours)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>container<span class="w"> </span>generate-sas<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>uploads<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--permissions<span class="w"> </span>r<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--expiry<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'1 day'</span><span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%MZ'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Generate a SAS token for a single blob</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>generate-sas<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--container-name<span class="w"> </span>reports<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"monthly-report-2026-04.pdf"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--permissions<span class="w"> </span>r<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--expiry<span class="w"> </span><span class="s2">"2026-05-14T00:00Z"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Generate an account-level SAS (broader scope)</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>generate-sas<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span>--services<span class="w"> </span>b<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span>--resource-types<span class="w"> </span>co<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">  </span>--permissions<span class="w"> </span>rwdlacupx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span>--expiry<span class="w"> </span><span class="s2">"2026-05-08T00:00Z"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">  </span>--output<span class="w"> </span>tsv
+<ul>
+<li><code>--dry-run</code> only shows what would happen.</li>
+<li><code>--put-md5</code> stores a checksum. AzCopy compares it when you download the file.</li>
+<li><code>azcopy sync</code> with <code>--delete-destination=true</code> <strong>deletes</strong> files at the destination. Always try it with <code>--dry-run</code> first.</li>
+<li>Limit the speed during the day: <code>--cap-mbps 200</code>.</li>
+</ul>
+<h2 id="bring-back-from-archive">Bring back from archive<a class="headerlink" href="#bring-back-from-archive" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>set-tier<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--name<span class="w"> </span>&lt;file&gt;<span class="w"> </span>--tier<span class="w"> </span>Hot<span class="w"> </span>--rehydrate-priority<span class="w"> </span>Standard
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>show<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;file&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{tier:properties.blobTier, status:properties.rehydrationStatus}"</span>
 </code></pre></div>
-<h2 id="blob-versioning">Blob Versioning<a class="headerlink" href="#blob-versioning" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable versioning on a storage account</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>blob-service-properties<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--enable-versioning<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># List versions of a specific blob</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--container-name<span class="w"> </span>documents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--include<span class="w"> </span>v<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?name=='report.docx']"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Restore a previous version</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>copy<span class="w"> </span>start<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--destination-container<span class="w"> </span>documents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--destination-blob<span class="w"> </span><span class="s2">"report.docx"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--source-uri<span class="w"> </span><span class="s2">"https://stprodblobs01.blob.core.windows.net/documents/report.docx?versionId=&lt;version-id&gt;"</span>
-</code></pre></div>
-<h2 id="soft-delete-and-recovery">Soft Delete and Recovery<a class="headerlink" href="#soft-delete-and-recovery" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Enable soft delete for blobs (retain for 14 days)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>blob-service-properties<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--enable-delete-retention<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--delete-retention-days<span class="w"> </span><span class="m">14</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># List soft-deleted blobs</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--container-name<span class="w"> </span>documents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--include<span class="w"> </span>d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?deleted==\`true\`]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Undelete a soft-deleted blob</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>undelete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span>--container-name<span class="w"> </span>documents<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deleted-file.txt"</span>
-</code></pre></div>
+<p>"Standard" takes up to 15 hours. "High" can finish in less than an hour for files under 10 GB and costs more. If you want to keep the original in the archive, copy it to a new file in the hot tier.</p>
+<p>A lifecycle rule can send the file back to the archive right away. See <a href="../lifecycle-management/#typical-mistakes">Lifecycle Management</a>.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>409 BlobArchived</code></td>
+<td>File is in the archive</td>
+<td>Bring it back first</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>Role or network</td>
+<td><a href="../storage-accounts/#common-problems">Storage Accounts</a></td>
+</tr>
+<tr>
+<td><code>503 ServerBusy</code></td>
+<td>Too many requests at the same time</td>
+<td>Fewer at once, wait longer between attempts, spread the names</td>
+</tr>
+<tr>
+<td><code>409 PublicAccessNotPermitted</code></td>
+<td>Public access is turned off for the account</td>
+<td>That's how it should be. Use a SAS link</td>
+</tr>
+<tr>
+<td>Bill grows although nothing new arrives</td>
+<td>Old versions, soft-deleted files</td>
+<td><a href="../capacity/">Capacity</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview">Access tiers</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/data-protection-overview">Data protection</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/archive-rehydrate-overview">Bring blobs back from the archive</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10">AzCopy</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/storage/">Storage commands</a></li>
+<li><a href="../lifecycle-management/">Lifecycle Management</a></li>
+</ul>
 
 
 
@@ -8610,7 +8611,7 @@ Azure Blob Storage reference covering Overview, Blob Lifecycle Management Flow, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Entra ID (Azure AD) groups are the primary mechanism for managing access at scale.">
+        <meta name="description" content="Entra ID groups for Azure access: naming, assigned and dynamic membership, nested groups, groups for admin roles, and removing a group safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Groups", "url": "https://chrisanastasiadis.com/cloud/azure/identity/groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Entra ID (Azure AD) groups are the primary mechanism for managing access at scale.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Groups", "url": "https://chrisanastasiadis.com/cloud/azure/identity/groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Entra ID groups for Azure access: naming, assigned and dynamic membership, nested groups, groups for admin roles, and removing a group safely.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Groups - Chris KB" />
-<meta property="og:description" content="Entra ID (Azure AD) groups are the primary mechanism for managing access at scale." />
+<meta property="og:description" content="Entra ID groups for Azure access: naming, assigned and dynamic membership, nested groups, groups for admin roles, and removing a group safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/groups/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/groups/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Groups - Chris KB" />
-<meta property="twitter:description" content="Entra ID (Azure AD) groups are the primary mechanism for managing access at scale." />
+<meta property="twitter:description" content="Entra ID groups for Azure access: naming, assigned and dynamic membership, nested groups, groups for admin roles, and removing a group safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/groups/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8347,102 +8354,143 @@
 
 <h1 id="azure-groups">Azure — Groups<a class="headerlink" href="#azure-groups" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Entra ID (Azure AD) groups are the primary mechanism for managing access at scale.
+Give access to groups, never to single people. Then you see at once who has access, and somebody who changes teams loses the old rights.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID*
 </div>
 
-<p><img alt="Azure — Groups diagram: PowerShell, Dynamic Membership Rules, Nested Groups, Common Issues" src="kroki-generated-51d0671d-174b-337b-b6ad-605a265da407.svg" /></p>
-<h2 id="powershell">PowerShell<a class="headerlink" href="#powershell" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># List groups</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-AzADGroup</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">SecurityEnabled</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Create group</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">New-AzADGroup</span> <span class="n">-DisplayName</span> <span class="s2">"storage-prod-readers"</span> <span class="n">-MailNickname</span> <span class="s2">"storage-prod-readers"</span> <span class="n">-SecurityEnabled</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Add member</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Add-AzADGroupMember</span> <span class="n">-TargetGroupObjectId</span> <span class="p">&lt;</span><span class="nb">group-id</span><span class="p">&gt;</span> <span class="n">-MemberObjectId</span> <span class="p">&lt;</span><span class="n">user-id</span><span class="p">&gt;</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># List members</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-AzADGroupMember</span> <span class="n">-GroupObjectId</span> <span class="p">&lt;</span><span class="nb">group-id</span><span class="p">&gt;</span>
-</code></pre></div>
-<h2 id="dynamic-membership-rules">Dynamic Membership Rules<a class="headerlink" href="#dynamic-membership-rules" title="Permanent link">&para;</a></h2>
-<p>Dynamic groups evaluate rules against user attributes and update membership automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># All users in a department</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="o">(</span>user.department<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"Engineering"</span><span class="o">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Users by job title</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="o">(</span>user.jobTitle<span class="w"> </span>-contains<span class="w"> </span><span class="s2">"Engineer"</span><span class="o">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Country + company</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="o">(</span>user.country<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"AU"</span><span class="o">)</span><span class="w"> </span>and<span class="w"> </span><span class="o">(</span>user.companyName<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"Contoso"</span><span class="o">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Custom extension attribute</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="o">(</span>user.extensionAttribute1<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"prod-access"</span><span class="o">)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># All guest users</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="o">(</span>user.userType<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"Guest"</span><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a dynamic security group (Microsoft Graph; needs Entra ID P1 licenses)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/groups"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">    "displayName": "dynamic-engineers",</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">    "mailNickname": "dynamic-engineers",</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    "mailEnabled": false,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">    "securityEnabled": true,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">    "groupTypes": ["DynamicMembership"],</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">    "membershipRule": "(user.department -eq \"Engineering\")",</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">    "membershipRuleProcessingState": "On"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://learn.microsoft.com/en-us/graph/api/group-post-groups
-</code></pre></div>
-<p>Dynamic group updates can take up to 24 hours after a rule or attribute change.</p>
-<h2 id="nested-groups">Nested Groups<a class="headerlink" href="#nested-groups" title="Permanent link">&para;</a></h2>
-<p>Security groups can be nested — a group can be a member of another group. Azure RBAC honours transitive membership.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Add group-B as a member of group-A</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--group<span class="w"> </span>&lt;group-A-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--member-id<span class="w"> </span>&lt;group-B-object-id&gt;
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure — Groups diagram: People, Group: shop team, Group: shop-prod-reader, Role Reader on rg-shop-prod" src="kroki-generated-0b194f84-7904-398e-a031-8c1153ee53b3.svg" /></p>
+<h2 id="which-kind-of-group">Which kind of group?<a class="headerlink" href="#which-kind-of-group" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th>Kind</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>User not receiving access after being added</td>
-<td>RBAC propagation delay (up to 10 min)</td>
-<td>Wait; verify with <code>az ad group member check</code></td>
+<td>Security group</td>
+<td>Access to Azure. Use this one</td>
 </tr>
 <tr>
-<td>Dynamic group not updating</td>
-<td>Rule evaluation delay or invalid rule syntax</td>
-<td>Test rule in Entra Portal → Groups → Dynamic membership rules → Validate rules</td>
+<td>Microsoft 365 group</td>
+<td>A team with mailbox and files. The members often add people themselves, so be careful with rights</td>
 </tr>
 <tr>
-<td>Cannot assign group to Azure role</td>
-<td>Group is not a security group (e.g., M365 group)</td>
-<td>Recreate as security group</td>
+<td>Assigned members</td>
+<td>Somebody adds each person</td>
 </tr>
 <tr>
-<td>Transitive access not working</td>
-<td>PIM eligible group memberships are not transitive</td>
-<td>Activate eligible membership before relying on nested access</td>
-</tr>
-<tr>
-<td>Group deletion didn't remove access immediately</td>
-<td>Token caching — existing tokens remain valid until expiry</td>
-<td>Wait for token TTL (typically 1 hour)</td>
+<td>Dynamic members</td>
+<td>A rule adds them, for example by department. Needs P1</td>
 </tr>
 </tbody>
 </table>
+<p>Put the purpose into the name: <code>az-shop-prod-reader</code> tells you subscription, environment and role. Give each group <strong>two owners</strong>.</p>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span>--display-name<span class="w"> </span>az-shop-prod-reader<span class="w"> </span>--mail-nickname<span class="w"> </span>az-shop-prod-reader<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Reader on rg-shop-prod. Owner: shop team"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>owner<span class="w"> </span>add<span class="w"> </span>--group<span class="w"> </span>az-shop-prod-reader<span class="w"> </span>--owner-object-id<span class="w"> </span>&lt;object-id&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>add<span class="w"> </span>--group<span class="w"> </span>az-shop-prod-reader<span class="w"> </span>--member-id<span class="w"> </span>&lt;object-id&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span>--group<span class="w"> </span>az-shop-prod-reader<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:displayName, mail:mail}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><code>member list</code> shows only direct members. To see the people in nested groups too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/groups/&lt;group-id&gt;/transitiveMembers/microsoft.graph.user"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].displayName"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+</code></pre></div>
+<p>Long lists come in pages of 100. The answer then has an <code>@odata.nextLink</code>.</p>
+<h2 id="dynamic-groups">Dynamic groups<a class="headerlink" href="#dynamic-groups" title="Permanent link">&para;</a></h2>
+<p>Examples of rules:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>(user.department -eq "Finance") and (user.accountEnabled -eq true)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>(user.userType -eq "Guest")
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>(user.jobTitle -startsWith "Engineer")
+</code></pre></div>
+<ul>
+<li>Use <strong>Validate rules</strong> in the portal with some people before you save.</li>
+<li>You can't add or remove anybody by hand.</li>
+<li>It's usually updated within some hours. In large directories or with many changes, it can take more than 24 hours. So don't use it to take away rights urgently.</li>
+<li><strong>Who may change the attribute decides who gets in.</strong> If people can edit their own department in Active Directory, they can give themselves access.</li>
+<li>Complicated rules with <code>-contains</code> or <code>-match</code> slow down all groups. Use <code>-eq</code> or <code>-startsWith</code>.</li>
+<li>The old preview of <code>memberOf</code> ended on November 3, 2026. The new version needs an Entra ID Governance license.</li>
+</ul>
+<h2 id="nested-groups">Nested groups<a class="headerlink" href="#nested-groups" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Works with nested groups</th>
+<th>Doesn't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure roles</td>
+<td>Entra roles: a group for these can't contain groups</td>
+</tr>
+<tr>
+<td>Conditional Access</td>
+<td>Assigning people to enterprise applications</td>
+</tr>
+<tr>
+<td></td>
+<td>Licenses for groups</td>
+</tr>
+</tbody>
+</table>
+<p>One level is enough. With more, nobody can say who has access.</p>
+<h2 id="groups-for-entra-roles">Groups for Entra roles<a class="headerlink" href="#groups-for-entra-roles" title="Permanent link">&para;</a></h2>
+<p>A group can get a role such as "User Administrator" only if you chose this <strong>when you created it</strong> (<code>isAssignableToRole</code>). You can't change it later. Only Privileged Role Administrators and the owners of the group can change its members. Dynamic members aren't possible.</p>
+<h2 id="delete-a-group">Delete a group<a class="headerlink" href="#delete-a-group" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check where it's used: roles in <strong>all</strong> subscriptions, Conditional Access, applications, licenses, Teams.</li>
+<li>Pay special attention to Conditional Access. If the group is <strong>excluded</strong> from a rule or is the only one <strong>in</strong> it, deleting it changes who's protected.</li>
+<li>Write down the members and the ID.</li>
+<li>Remove the rights first and wait a week. Nobody complains? Then delete it.</li>
+</ol>
+<p>Security groups and Microsoft 365 groups in the cloud can be restored <strong>for 30 days</strong>. A new group with the same name has a new ID and gets none of the old rights.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New member still has no access</td>
+<td>Old sign-in</td>
+<td>Sign out and in again. Azure needs some minutes</td>
+</tr>
+<tr>
+<td>Removed member still has access</td>
+<td>The token is still valid, usually up to about an hour, sometimes longer</td>
+<td>If it's urgent, revoke the sessions</td>
+</tr>
+<tr>
+<td>Dynamic group stays empty</td>
+<td>Rule or attribute is wrong</td>
+<td><strong>Validate rules</strong>, and check the attribute of the user</td>
+</tr>
+<tr>
+<td>Members can't be changed</td>
+<td>The group comes from Active Directory</td>
+<td>Change it there</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership">Rules for dynamic groups</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/role-based-access-control/groups-concept">Groups for Entra roles</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/users/groups-restore-deleted">Restore a deleted group</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../rbac/">RBAC</a></li>
+<li><a href="../conditional-access/">Conditional Access</a></li>
+</ul>
 
 
 
@@ -8465,7 +8513,7 @@ Entra ID (Azure AD) groups are the primary mechanism for managing access at scal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

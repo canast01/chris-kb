@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure backup CLI: az backup vault create, az backup policy set, az backup job list, az backup restore restore-disks, and Recovery Services vault...">
+        <meta name="description" content="Azure CLI commands for Azure Backup: failed jobs, VMs without backup, backup now, recovery points, and restoring disks to a new resource group.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Backup & Recovery - Chris KB</title>
+        <title>Azure CLI — Backup & Recovery - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backup &amp; Recovery", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/backup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure backup CLI: az backup vault create, az backup policy set, az backup job list, az backup restore restore-disks, and Recovery Services vault...", "dateModified": "2026-07-13", "datePublished": "2026-06-01"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI — Backup &amp; Recovery", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/backup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for Azure Backup: failed jobs, VMs without backup, backup now, recovery points, and restoring disks to a new resource group.", "dateModified": "2026-12-22", "datePublished": "2026-06-01"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Backup &amp; Recovery - Chris KB" />
-<meta property="og:description" content="Azure backup CLI: az backup vault create, az backup policy set, az backup job list, az backup restore restore-disks, and Recovery Services vault..." />
+<meta property="og:title" content="Azure CLI — Backup &amp; Recovery - Chris KB" />
+<meta property="og:description" content="Azure CLI commands for Azure Backup: failed jobs, VMs without backup, backup now, recovery points, and restoring disks to a new resource group." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/backup/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/backup/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Backup &amp; Recovery - Chris KB" />
-<meta property="twitter:description" content="Azure backup CLI: az backup vault create, az backup policy set, az backup job list, az backup restore restore-disks, and Recovery Services vault..." />
+<meta property="twitter:title" content="Azure CLI — Backup &amp; Recovery - Chris KB" />
+<meta property="twitter:description" content="Azure CLI commands for Azure Backup: failed jobs, VMs without backup, backup now, recovery points, and restoring disks to a new resource group." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/backup/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#backup-recovery" class="md-skip">
+        <a href="#azure-cli-backup-recovery" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Backup &amp; Recovery
+              Azure CLI — Backup &amp; Recovery
             
           </span>
         </div>
@@ -8429,7 +8429,7 @@
     
     <a href="../aks/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AKS</span>
+      <span class="kb-topnav__title">Azure CLI — AKS</span>
     </a>
     
 
@@ -8458,6 +8458,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
   </nav>
 
 
@@ -8465,37 +8479,76 @@
   
 
 
-<h1 id="backup-recovery">Backup &amp; Recovery<a class="headerlink" href="#backup-recovery" title="Permanent link">&para;</a></h1>
+<h1 id="azure-cli-backup-recovery">Azure CLI — Backup &amp; Recovery<a class="headerlink" href="#azure-cli-backup-recovery" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup job list`, `az backup restore restore-disks`, and Recovery Services vault management.
+Check that backups run, start one by hand, and restore a VM next to the old one. A restore to a new place is always safer than over the original.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Recovery Services vaults</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Backup items</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Jobs</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;job_id&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># On-demand backup</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>backup-now<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;item&gt;<span class="w"> </span>--retain-until<span class="w"> </span>&lt;date&gt;
+<p><img alt="Azure CLI — Backup &amp; Recovery diagram: Snapshot (fast, some days), Recovery Services vault, New disks in a test group, daily, restore" src="kroki-generated-57066106-7e7f-3843-b94a-ab7e21a8eca5.svg" /></p>
+<h2 id="did-the-backups-work">Did the backups work?<a class="headerlink" href="#did-the-backups-work" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, group:resourceGroup}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--status<span class="w"> </span>Failed<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{vm:properties.entityFriendlyName, what:properties.operation, start:properties.startTime}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--workload-type<span class="w"> </span>VM<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{vm:properties.friendlyName, state:properties.protectionState, last:properties.lastBackupTime, result:properties.lastBackupStatus}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><img alt="Backup &amp; Recovery diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p>Also look at the time of the last backup. A backup that was never started doesn't show up as failed.</p>
+<p>Does this VM have a backup at all? No output means <strong>no</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>check-vm<span class="w"> </span>--vm<span class="w"> </span>&lt;vm-resource-id&gt;
+</code></pre></div>
+<h2 id="turn-on-backup-for-a-vm">Turn on backup for a VM<a class="headerlink" href="#turn-on-backup-for-a-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].name"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>enable-for-vm<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--vm<span class="w"> </span>&lt;vm-resource-id&gt;<span class="w"> </span>--policy-name<span class="w"> </span>&lt;policy&gt;
+</code></pre></div>
+<p>The vault has to be in the same region as the VM.</p>
+<h2 id="back-up-now">Back up now<a class="headerlink" href="#back-up-now" title="Permanent link">&para;</a></h2>
+<p>Do this before a risky change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>backup-now<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--workload-type<span class="w"> </span>VM<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--retain-until<span class="w"> </span><span class="m">31</span>-01-2027
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--status<span class="w"> </span>InProgress<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>The date is <strong>day-month-year</strong>. The snapshot is there after some minutes. The copy into the vault can take hours.</p>
+<h2 id="restore-a-vm">Restore a VM<a class="headerlink" href="#restore-a-vm" title="Permanent link">&para;</a></h2>
+<p><strong>Step 1: choose the time.</strong> Before an attack or a mistake, not after it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>backup<span class="w"> </span>recoverypoint<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--workload-type<span class="w"> </span>VM<span class="w"> </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, time:properties.recoveryPointTime, type:properties.recoveryPointType}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><strong>Step 2: restore the disks into an empty test group.</strong> This changes nothing on the original:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--rp-name<span class="w"> </span>&lt;recovery-point&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--target-resource-group<span class="w"> </span>rg-restore-test
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--operation<span class="w"> </span>Restore<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>The storage account has to be in the same region as the vault. It gets the settings of the VM and a template.</p>
+<p><strong>Step 3: create a VM from the disks</strong>, in a network <strong>without</strong> a connection to production. Two servers with the same name confuse Active Directory and applications.</p>
+<p><strong>Step 4: check the data with the owner.</strong> Only then switch over.</p>
+<div class="admonition danger">
+<p class="admonition-title">OriginalLocation replaces the disks</p>
+<p><code>--restore-mode OriginalLocation</code> puts the restored disks into the existing VM. Use it only if the owner agrees and a restore elsewhere has worked.</p>
+</div>
+<p>To get only some files back, use "File Recovery" in the portal. It's faster than a complete restore.</p>
+<h2 id="protect-the-backups">Protect the backups<a class="headerlink" href="#protect-the-backups" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"properties.{security:securitySettings, redundancy:redundancySettings}"</span>
+</code></pre></div>
+<p>Turn on immutability and multi-user authorization for important vaults. Then one stolen account can't delete the backups. Never stop protection together with deleting the data to "clean up" an error.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/tutorial-restore-disk">Restore a VM with the Azure CLI</a></li>
+<li><a href="https://learn.microsoft.com/cli/azure/backup">az backup</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/security-overview">Security of backups</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Azure CLI Reference</a></li>
-<li><a href="../../storage/">Azure Storage</a></li>
+<li><a href="../../backup-dr/azure-backup/">Azure Backup</a></li>
+<li><a href="../../backup-dr/restore-testing/">Restore testing</a></li>
 </ul>
 
 
@@ -8519,7 +8572,7 @@ Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup j
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     
@@ -8556,7 +8609,7 @@ Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup j
     
     <a href="../aks/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">AKS</span>
+      <span class="kb-topnav__title">Azure CLI — AKS</span>
     </a>
     
 
@@ -8576,7 +8629,7 @@ Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup j
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../aks/" class="kb-mobile-nav__btn" title="Previous: AKS">
+    <a href="../aks/" class="kb-mobile-nav__btn" title="Previous: Azure CLI — AKS">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8614,7 +8667,7 @@ Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup j
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../aks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: AKS">
+          <a href="../aks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure CLI — AKS">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8624,7 +8677,7 @@ Azure backup CLI: `az backup vault create`, `az backup policy set`, `az backup j
                 Previous
               </span>
               <div class="md-ellipsis">
-                AKS
+                Azure CLI — AKS
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and...">
+        <meta name="description" content="Azure disk snapshots: incremental or full, data that belongs together, restore a file or a whole server, copy to another region, and clean up safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Disk Snapshots", "url": "https://chrisanastasiadis.com/cloud/azure/storage/disk-snapshots/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Disk Snapshots", "url": "https://chrisanastasiadis.com/cloud/azure/storage/disk-snapshots/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure disk snapshots: incremental or full, data that belongs together, restore a file or a whole server, copy to another region, and clean up safely.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Disk Snapshots - Chris KB" />
-<meta property="og:description" content="Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and..." />
+<meta property="og:description" content="Azure disk snapshots: incremental or full, data that belongs together, restore a file or a whole server, copy to another region, and clean up safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/disk-snapshots/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/disk-snapshots/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Disk Snapshots - Chris KB" />
-<meta property="twitter:description" content="Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and..." />
+<meta property="twitter:description" content="Azure disk snapshots: incremental or full, data that belongs together, restore a file or a whole server, copy to another region, and clean up safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/disk-snapshots/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,172 +8414,127 @@
 
 <h1 id="azure-disk-snapshots">Azure Disk Snapshots<a class="headerlink" href="#azure-disk-snapshots" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and 3 more sections.
+A snapshot is a copy of a disk at one moment. It's good before a change. It's no replacement for a backup, because it's easy to delete.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Azure managed disk snapshots capture the full state of a managed disk at a point in time. Incremental snapshots store only changed blocks since the last snapshot, significantly reducing storage costs and copy time. Snapshots are stored as page blobs in Azure Storage and can be used to restore disks or copy across regions.</p>
-<h2 id="snapshot-lifecycle">Snapshot Lifecycle<a class="headerlink" href="#snapshot-lifecycle" title="Permanent link">&para;</a></h2>
-<p><img alt="Snapshot Lifecycle" src="../../../../assets/cloud-azure-storage-disk-snapshots-mermaid-svg.svg" /></p>
-<h2 id="creating-snapshots">Creating Snapshots<a class="headerlink" href="#creating-snapshots" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Full snapshot of a managed disk</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--source<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_LRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Incremental snapshot (recommended — much lower cost)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507-incr"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--source<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--incremental<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_LRS
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># List all snapshots in a resource group</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>snapshot<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Show snapshot details including size and incremental chain</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>az<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507-incr"</span>
-</code></pre></div>
-<h2 id="snapshot-vs-full-backup-comparison">Snapshot vs Full Backup Comparison<a class="headerlink" href="#snapshot-vs-full-backup-comparison" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Disk Snapshots diagram: Disk, Snapshot, New disk, before the change, if it went wrong, attach, or swap the system disk" src="kroki-generated-51e1407f-6375-330f-87d8-58d45a444c14.svg" /></p>
+<h2 id="snapshot-or-backup">Snapshot or backup?<a class="headerlink" href="#snapshot-or-backup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Property</th>
-<th>Full Snapshot</th>
-<th>Incremental Snapshot</th>
+<th></th>
+<th>Snapshot</th>
+<th>Azure Backup</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>First snapshot size</td>
-<td>Full disk size</td>
-<td>Full disk size</td>
+<td>For</td>
+<td>A change today</td>
+<td>Every day, for years</td>
 </tr>
 <tr>
-<td>Subsequent sizes</td>
-<td>Full disk size again</td>
-<td>Changed blocks only</td>
+<td>Several disks at the same moment</td>
+<td>Only with a restore point</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Copy speed</td>
-<td>Slower (full copy)</td>
-<td>Faster (delta only)</td>
+<td>Protected from deletion</td>
+<td>No</td>
+<td>Yes, soft delete and immutable vault</td>
 </tr>
 <tr>
-<td>Storage cost</td>
-<td>Higher</td>
-<td>Lower</td>
-</tr>
-<tr>
-<td>Restore capability</td>
-<td>From single object</td>
-<td>Requires snapshot chain</td>
-</tr>
-<tr>
-<td>Cross-region copy</td>
-<td>Supported</td>
-<td>Supported</td>
+<td>Cleans up by itself</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="restoring-from-snapshot">Restoring from Snapshot<a class="headerlink" href="#restoring-from-snapshot" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a new managed disk from a snapshot</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>disk<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"vm01-osdisk-restored"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--source<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/snapshots/snap-vm01-osdisk-20260507"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--sku<span class="w"> </span>Premium_LRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Swap the OS disk of a stopped VM to the restored disk</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>az<span class="w"> </span>vm<span class="w"> </span>stop<span class="w"> </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span>--name<span class="w"> </span>vm01
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--name<span class="w"> </span>vm01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--os-disk<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk-restored"</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>az<span class="w"> </span>vm<span class="w"> </span>start<span class="w"> </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span>--name<span class="w"> </span>vm01
+<p>For a VM with several disks, use a <a href="https://learn.microsoft.com/azure/virtual-machines/virtual-machines-create-restore-points">restore point</a> or a backup. Single snapshots of several disks don't match each other, and a database can then be damaged.</p>
+<h2 id="take-a-snapshot">Take a snapshot<a class="headerlink" href="#take-a-snapshot" title="Permanent link">&para;</a></h2>
+<p>If possible, stop the application or the VM first. Otherwise the copy is like after a power cut.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">DISK</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span>storageProfile.osDisk.managedDisk.id<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>snap-&lt;vm&gt;-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="w"> </span>--source<span class="w"> </span><span class="s2">"</span><span class="nv">$DISK</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--incremental<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--tags<span class="w"> </span><span class="nv">owner</span><span class="o">=</span>&lt;team&gt;<span class="w"> </span><span class="nv">reason</span><span class="o">=</span>&lt;ticket&gt;<span class="w"> </span>delete-after<span class="o">=</span>&lt;date&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;snapshot&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{state:provisioningState, percent:completionPercent, incremental:incremental}"</span>
 </code></pre></div>
-<h2 id="cross-region-snapshot-copy">Cross-Region Snapshot Copy<a class="headerlink" href="#cross-region-snapshot-copy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Copy a snapshot to another region</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-dr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507-westus"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--source<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/snapshots/snap-vm01-osdisk-20260507"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--location<span class="w"> </span>westus2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_LRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--copy-start<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Check copy status</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>az<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-dr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507-westus"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"completionPercent"</span>
-</code></pre></div>
-<h2 id="snapshot-retention-and-cleanup">Snapshot Retention and Cleanup<a class="headerlink" href="#snapshot-retention-and-cleanup" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Snapshot delete commands removed</p>
-<p>The old block listed snapshots more than 30 days old. It then deleted one named snapshot, and <strong>every snapshot in the resource group created before a fixed date, without asking</strong>. That could include some the check never listed. <strong>If someone used it, check the Azure activity log with the cloud and backup teams straight away.</strong> If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List snapshots only. This doesn't show whether one is safe to delete</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>snapshot<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;resource-group&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, created:timeCreated}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before anyone deletes a snapshot:</strong></p>
+<p><strong>Always take incremental ones.</strong> They store only changes and are kept in several zones where possible. Each one can still be restored alone, and you can delete older ones.</p>
+<p>For <strong>Premium SSD v2 and Ultra</strong>, Azure copies the data in the background. You can use the snapshot only when it reaches 100%, unless you turned on <a href="https://learn.microsoft.com/azure/virtual-machines/disks-instant-access-snapshots">instant access</a> when creating it. Wait for 100% before you begin a risky change.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<p><strong>Some files:</strong> create a disk from the snapshot, attach it as an additional disk, copy the files.</p>
+<p><strong>The whole system disk:</strong></p>
 <ol>
-<li>Check its exact ID, subscription, resource group and source disk with its owner <strong>and a second person</strong>. <strong>An old date, or a missing source disk, doesn't make it safe to delete.</strong></li>
-<li>Check backups, restore points, copies, images, automation, locks and legal holds. If a backup service made it, have the backup team manage it there.</li>
-<li>Check for another good copy that doesn't depend on it. Have the backup team test a restore in a safe, separate place.</li>
-<li>If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow Microsoft's current guide for <strong>one snapshot at a time</strong>. Never use a loop or skip the confirmation.</li>
+<li>Take a snapshot of the broken state too. You may need it.</li>
+<li>Create a new disk in the <strong>same zone</strong> as the VM.</li>
+<li>Stop the VM and swap the disk.</li>
 </ol>
-<h2 id="snapshot-costs">Snapshot Costs<a class="headerlink" href="#snapshot-costs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Get snapshot storage used (bytes)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-compute-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"snap-vm01-osdisk-20260507-incr"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{name:name, diskSize:diskSizeGB, incrementalSizeGB:incrementalSnapshotFamilyId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--output<span class="w"> </span>json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>disk<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;new-disk&gt;<span class="w"> </span>--source<span class="w"> </span>&lt;snapshot&gt;<span class="w"> </span>--sku<span class="w"> </span>Premium_LRS<span class="w"> </span>--zone<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--os-disk<span class="w"> </span>&lt;new-disk&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>az<span class="w"> </span>vm<span class="w"> </span>start<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
-<p>Snapshot storage pricing reference:</p>
+<ol>
+<li>Test. Keep the old disk for some days.</li>
+</ol>
+<p>The new disk is slower at first, because its data arrives in the background.</p>
+<p>A domain controller or a member of a cluster database must not simply be put back. Follow the instructions of the manufacturer.</p>
+<h2 id="copy-to-another-region">Copy to another region<a class="headerlink" href="#copy-to-another-region" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;target-rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;copy&gt;<span class="w"> </span>--location<span class="w"> </span>&lt;target-region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--source<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span>--incremental<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--copy-start<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;target-rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;copy&gt;<span class="w"> </span>--query<span class="w"> </span>completionPercent
+</code></pre></div>
+<p>This works only with incremental snapshots.</p>
+<h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>snapshot<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"sort_by([].{created:timeCreated, name:name, group:resourceGroup, reason:tags.reason, until:tags.\"delete-after\"}, &amp;created)"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Look at the list and ask the owners. <strong>Don't delete by age with a script:</strong> snapshots from Azure Backup are in this list too, usually in groups named <code>AzureBackupRG_…</code>. Leave them alone.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>SKU</th>
-<th>Price Tier</th>
-<th>Notes</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standard_LRS</td>
-<td>Low</td>
-<td>Locally redundant; suitable for backups</td>
+<td>Too many snapshots</td>
+<td>At most 500 incremental ones for each disk</td>
+<td>Use Azure Backup</td>
 </tr>
 <tr>
-<td>Standard_ZRS</td>
-<td>Medium</td>
-<td>Zone-redundant; higher availability</td>
+<td>Too many at once</td>
+<td>At most 7 in 5 minutes for each disk</td>
+<td>Wait</td>
 </tr>
 <tr>
-<td>Premium_LRS</td>
-<td>Higher</td>
-<td>Required if source disk is Premium</td>
+<td>Snapshot can't be moved to another group</td>
+<td>Not possible for incremental ones</td>
+<td>Copy it</td>
+</tr>
+<tr>
+<td>Disk doesn't fit the VM</td>
+<td>Other zone</td>
+<td>Create the disk in the right zone</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/disks-incremental-snapshots">Incremental snapshots</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/linux/os-disk-swap">Swap the system disk</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions">Copy to another region</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/disks/">Disk commands</a></li>
+<li><a href="../../backup-dr/">Azure Backup and DR</a></li>
+</ul>
 
 
 
@@ -8595,7 +8557,7 @@ Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating S
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

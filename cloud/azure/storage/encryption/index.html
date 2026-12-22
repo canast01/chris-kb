@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling...">
+        <meta name="description" content="Azure storage encryption: Microsoft or customer-managed keys, set up your own key, rotate it safely, encryption at host, and what to do if the key is gone.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Encryption", "url": "https://chrisanastasiadis.com/cloud/azure/storage/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Encryption", "url": "https://chrisanastasiadis.com/cloud/azure/storage/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure storage encryption: Microsoft or customer-managed keys, set up your own key, rotate it safely, encryption at host, and what to do if the key is gone.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Storage Encryption - Chris KB" />
-<meta property="og:description" content="Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling..." />
+<meta property="og:description" content="Azure storage encryption: Microsoft or customer-managed keys, set up your own key, rotate it safely, encryption at host, and what to do if the key is gone." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Storage Encryption - Chris KB" />
-<meta property="twitter:description" content="Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling..." />
+<meta property="twitter:description" content="Azure storage encryption: Microsoft or customer-managed keys, set up your own key, rotate it safely, encryption at host, and what to do if the key is gone." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/encryption/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,175 +8414,134 @@
 
 <h1 id="azure-storage-encryption">Azure Storage Encryption<a class="headerlink" href="#azure-storage-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling Customer-Managed Keys (CMK) and 3 more sections.
+Azure encrypts everything it stores, without a setting. Your decision is only who controls the key.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure Storage Encryption diagram: Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling Customer-Managed Keys (CMK)" src="kroki-generated-12340f4f-7858-3eee-a085-a1fce0d86eca.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>All Azure Storage data is encrypted at rest by default using Storage Service Encryption (SSE). Encryption uses AES-256 and is transparent to applications. Key management options include Platform-Managed Keys (PMK), Customer-Managed Keys (CMK) via Azure Key Vault, and Customer-Provided Keys (CPK) for per-request encryption.</p>
-<h2 id="storage-encryption-key-model">Storage Encryption Key Model<a class="headerlink" href="#storage-encryption-key-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Encryption Key Model" src="../../../../assets/cloud-azure-storage-encryption-mermaid-svg.svg" /></p>
-<h2 id="encryption-key-options">Encryption Key Options<a class="headerlink" href="#encryption-key-options" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Storage Encryption diagram: Your data, Data key, Main key, Key Vault, encrypted with, protected by, yours, if you want" src="kroki-generated-b2b5b796-83f6-3a14-b969-32027371cb4b.svg" /></p>
+<h2 id="which-key">Which key?<a class="headerlink" href="#which-key" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Key Storage</th>
-<th>Key Rotation</th>
-<th>Use Case</th>
+<th></th>
+<th>Microsoft's key</th>
+<th>Your own key in Key Vault</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Platform-Managed Keys (PMK)</td>
-<td>Microsoft-managed</td>
-<td>Automatic</td>
-<td>Default; lowest operational overhead</td>
+<td>Work</td>
+<td>None</td>
+<td>Rotation, rights, monitoring</td>
 </tr>
 <tr>
-<td>Customer-Managed Keys (CMK)</td>
-<td>Azure Key Vault</td>
-<td>Manual or auto (Key Vault policy)</td>
-<td>Compliance requirements, key ownership</td>
+<td>Protection</td>
+<td>The same strength (AES-256)</td>
+<td>The same strength</td>
 </tr>
 <tr>
-<td>Customer-Provided Keys (CPK)</td>
-<td>Client application</td>
-<td>Client-managed</td>
-<td>Per-request; keys never stored in Azure</td>
+<td>You can block all access</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Infrastructure Encryption</td>
-<td>Double encryption layer</td>
-<td>Managed by Microsoft</td>
-<td>Highest security posture</td>
+<td>Risk</td>
+<td>None</td>
+<td><strong>Key gone, data gone</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="checking-encryption-status">Checking Encryption Status<a class="headerlink" href="#checking-encryption-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check encryption settings for a storage account</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"encryption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check if infrastructure encryption is enabled</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"encryption.requireInfrastructureEncryption"</span>
+<p>Take your own key only if a rule or contract asks for it.</p>
+<h2 id="what-encryption-doesnt-do">What encryption doesn't do<a class="headerlink" href="#what-encryption-doesnt-do" title="Permanent link">&para;</a></h2>
+<p>Whoever may read the file, gets it readable. Encryption helps if somebody steals a disk from the data center. Roles, network rules and backups protect from stolen accounts and ransomware.</p>
+<h2 id="set-up-your-own-key">Set up your own key<a class="headerlink" href="#set-up-your-own-key" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a vault with <strong>purge protection</strong>. Without it, Azure doesn't accept the vault.</li>
+<li>Create the key, with automatic rotation.</li>
+<li>Give the storage account an identity, and the identity the role "Key Vault Crypto Service Encryption User".</li>
+<li>Wait some minutes, then connect the key <strong>without a version</strong>. Azure then takes new versions by itself.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--assign-identity
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">PRINCIPAL</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--query<span class="w"> </span>identity.principalId<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span>--assignee-object-id<span class="w"> </span><span class="s2">"</span><span class="nv">$PRINCIPAL</span><span class="s2">"</span><span class="w"> </span>--assignee-principal-type<span class="w"> </span>ServicePrincipal<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Key Vault Crypto Service Encryption User"</span><span class="w"> </span>--scope<span class="w"> </span>&lt;key-vault-resource-id&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--encryption-key-source<span class="w"> </span>Microsoft.Keyvault<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--encryption-key-vault<span class="w"> </span>https://&lt;vault&gt;.vault.azure.net<span class="w"> </span>--encryption-key-name<span class="w"> </span>&lt;key&gt;
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--query<span class="w"> </span>encryption
 </code></pre></div>
-<h2 id="enabling-customer-managed-keys-cmk">Enabling Customer-Managed Keys (CMK)<a class="headerlink" href="#enabling-customer-managed-keys-cmk" title="Permanent link">&para;</a></h2>
-<p>CMK requires an Azure Key Vault with soft delete and purge protection enabled.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Step 1: Create or verify Key Vault with required settings</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>kv-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--enable-purge-protection<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Step 2: Create an RSA key in Key Vault</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--vault-name<span class="w"> </span>kv-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--name<span class="w"> </span>storage-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--kty<span class="w"> </span>RSA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--size<span class="w"> </span><span class="m">4096</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Step 3: Assign managed identity to the storage account</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--assign-identity
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># Step 4: Get the managed identity principal ID</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="nv">PRINCIPAL</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"identity.principalId"</span><span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="c1"># Step 5: Grant Key Vault access to the managed identity</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>az<span class="w"> </span>keyvault<span class="w"> </span>set-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">  </span>--name<span class="w"> </span>kv-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="w">  </span>--object-id<span class="w"> </span><span class="nv">$PRINCIPAL</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="w">  </span>--key-permissions<span class="w"> </span>get<span class="w"> </span>wrapKey<span class="w"> </span>unwrapKey
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="c1"># Step 6: Get the Key Vault key URI</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="nv">KEY_URI</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="w">  </span>--vault-name<span class="w"> </span>kv-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="w">  </span>--name<span class="w"> </span>storage-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"key.kid"</span><span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="c1"># Step 7: Configure CMK on the storage account</span>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a><span class="w">  </span>--encryption-key-source<span class="w"> </span>Microsoft.Keyvault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="w">  </span>--encryption-key-vault<span class="w"> </span><span class="s2">"https://kv-storage-prod.vault.azure.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="w">  </span>--encryption-key-name<span class="w"> </span>storage-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a><span class="w">  </span>--encryption-key-version<span class="w"> </span><span class="s2">""</span>
+<p>There's no interruption, and the data isn't written again: only the data key gets a new protection.</p>
+<h2 id="rotate">Rotate<a class="headerlink" href="#rotate" title="Permanent link">&para;</a></h2>
+<p>Azure looks for a new version <strong>once a day</strong>. After a rotation, wait at least 24 hours before you turn off the old version. Never delete old versions: backups and snapshots can still need them.</p>
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Encrypts</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard</td>
+<td>Data in storage</td>
+<td>Always on</td>
+</tr>
+<tr>
+<td>Disk encryption set</td>
+<td>The same, with your key</td>
+<td>For many disks at once</td>
+</tr>
+<tr>
+<td><strong>Encryption at host</strong></td>
+<td>Also temporary disk and cache</td>
+<td>Recommended addition</td>
+</tr>
+<tr>
+<td>Azure Disk Encryption (BitLocker, dm-crypt)</td>
+<td>Inside the VM</td>
+<td>Ends on September 15, 2028</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Azure Disk Encryption: move before September 15, 2028</p>
+<p>After that date, disks with Azure Disk Encryption <strong>can't be unlocked after a restart</strong>. The change to encryption at host needs new disks and a new VM, so <a href="https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate">plan it early</a>.</p>
+</div>
+<p>Encryption at host must be allowed once for the subscription, and the VM must be stopped to turn it on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>feature<span class="w"> </span>register<span class="w"> </span>--namespace<span class="w"> </span>Microsoft.Compute<span class="w"> </span>--name<span class="w"> </span>EncryptionAtHost
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--set<span class="w"> </span>securityProfile.encryptionAtHost<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>az<span class="w"> </span>vm<span class="w"> </span>start<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
-<h2 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Rotate to a new key version in Key Vault</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--vault-name<span class="w"> </span>kv-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>storage-cmk<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--kty<span class="w"> </span>RSA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--size<span class="w"> </span><span class="m">4096</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Update storage account to use latest key version (empty version = auto-rotate)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--encryption-key-version<span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Verify current key version in use</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"encryption.keyVaultProperties"</span>
+<h2 id="on-the-way">On the way<a class="headerlink" href="#on-the-way" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Accounts that still allow old TLS versions or HTTP</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?minimumTlsVersion!='TLS1_2' &amp;&amp; minimumTlsVersion!='TLS1_3' || enableHttpsTrafficOnly!=\`true\`].{name:name, tls:minimumTlsVersion, httpsOnly:enableHttpsTrafficOnly}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="infrastructure-encryption">Infrastructure Encryption<a class="headerlink" href="#infrastructure-encryption" title="Permanent link">&para;</a></h2>
-<p>Infrastructure encryption adds a second independent encryption layer using a different algorithm at the storage infrastructure level.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Infrastructure encryption must be set at account creation — cannot be changed after</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>stprodinfraenc01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_GRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--kind<span class="w"> </span>StorageV2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--require-infrastructure-encryption<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Verify infrastructure encryption is active</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span>stprodinfraenc01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"encryption.requireInfrastructureEncryption"</span>
-</code></pre></div>
-<h2 id="transport-encryption-tls">Transport Encryption (TLS)<a class="headerlink" href="#transport-encryption-tls" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enforce HTTPS-only access (disable HTTP)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--https-only<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Set minimum TLS version to 1.2</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--min-tls-version<span class="w"> </span>TLS1_2
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Verify settings</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{https:supportsHttpsTrafficOnly, tls:minimumTlsVersion}"</span>
-</code></pre></div>
+<p>NFS shares and SMB shares have their own settings for encryption in transit. See <a href="../azure-files/">Azure Files</a>.</p>
+<h2 id="everything-returns-403-since-the-key-was-changed">Everything returns 403 since the key was changed<a class="headerlink" href="#everything-returns-403-since-the-key-was-changed" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the key turned on and not expired? Look in the vault.</li>
+<li>Was it deleted? With soft delete you can recover it: <code>az keyvault key recover --vault-name &lt;vault&gt; --name &lt;key&gt;</code>.</li>
+<li>Does the identity of the account still have its role?</li>
+<li>Does the firewall of the vault allow trusted Microsoft services?</li>
+</ol>
+<p>As soon as the key is reachable, access returns after some time. <strong>If the key is finally gone, nobody can read the data, not even Microsoft.</strong></p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-service-encryption">Encryption of data at rest</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview">Customer-managed keys</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview">Encryption for disks</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../">Azure — Overview</a></li>
+<li><a href="../../security/key-vault/">Key Vault</a></li>
+<li><a href="../storage-accounts/">Storage Accounts</a></li>
 </ul>
 
 
@@ -8599,7 +8565,7 @@ Azure Storage Encryption reference covering Overview, Storage Encryption Key Mod
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

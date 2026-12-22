@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Identity articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure identity: Entra ID, groups, roles, managed identities, Conditional Access and time-limited admin rights, with a list of what to set up first.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Identity", "url": "https://chrisanastasiadis.com/cloud/azure/identity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Identity articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Identity", "url": "https://chrisanastasiadis.com/cloud/azure/identity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure identity: Entra ID, groups, roles, managed identities, Conditional Access and time-limited admin rights, with a list of what to set up first.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Identity - Chris KB" />
-<meta property="og:description" content="Azure Identity articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure identity: Entra ID, groups, roles, managed identities, Conditional Access and time-limited admin rights, with a list of what to set up first." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Identity - Chris KB" />
-<meta property="twitter:description" content="Azure Identity articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure identity: Entra ID, groups, roles, managed identities, Conditional Access and time-limited admin rights, with a list of what to set up first." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/index.png" />
 </head>
   
@@ -8306,6 +8306,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8315,53 +8322,75 @@
 
 <h1 id="azure-identity">Azure Identity<a class="headerlink" href="#azure-identity" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Identity articles, operational checks, troubleshooting notes, and references.
+Who may do what in Azure. People and applications sign in through Microsoft Entra ID, and roles decide what they can do.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Identity diagram: Person or app, Entra ID (who are you?), Conditional Access (from where, with what?), Role (what may you do?), Azure resource" src="kroki-generated-fa4c6530-3979-3d36-85b5-5152d6ab07c9.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="app-registrations/">
-  <strong>App Registrations</strong>
-  <span>Service principal registration in Entra ID for application authentication and API access.</span>
-</a>
-
-<a class="kb-card" href="conditional-access/">
-  <strong>Conditional Access</strong>
-  <span>Policy-based access controls enforcing MFA, device compliance, and location restrictions.</span>
-</a>
-
-<a class="kb-card" href="enterprise-applications/">
-  <strong>Enterprise Applications</strong>
-  <span>Gallery and custom app integrations for SSO, provisioning, and access reviews.</span>
-</a>
 
 <a class="kb-card" href="entra-id/">
   <strong>Entra ID</strong>
-  <span>Microsoft's cloud identity platform (formerly Azure AD) for users, groups, and directory management.</span>
+  <span>The directory: users, guests, licenses, synchronization</span>
 </a>
 
 <a class="kb-card" href="groups/">
   <strong>Groups</strong>
-  <span>Security and Microsoft 365 groups for RBAC assignments, licensing, and access governance.</span>
-</a>
-
-<a class="kb-card" href="managed-identities/">
-  <strong>Managed Identities</strong>
-  <span>System- and user-assigned identities for Azure resources to authenticate without credentials.</span>
-</a>
-
-<a class="kb-card" href="privileged-identity-management/">
-  <strong>Privileged Identity Management</strong>
-  <span>Just-in-time privileged role activation with approval workflows and access reviews.</span>
+  <span>Give access to groups, not to single people</span>
 </a>
 
 <a class="kb-card" href="rbac/">
   <strong>RBAC</strong>
-  <span>Role-based access control for Azure resources using built-in and custom role assignments.</span>
+  <span>Roles, scopes and who has access</span>
 </a>
+
+<a class="kb-card" href="privileged-identity-management/">
+  <strong>Privileged Identity Management</strong>
+  <span>Admin rights for some hours only</span>
+</a>
+
+<a class="kb-card" href="conditional-access/">
+  <strong>Conditional Access</strong>
+  <span>Second factor, devices, places, old protocols</span>
+</a>
+
+<a class="kb-card" href="managed-identities/">
+  <strong>Managed Identities</strong>
+  <span>Applications in Azure without a password</span>
+</a>
+
+<a class="kb-card" href="app-registrations/">
+  <strong>App Registrations</strong>
+  <span>Applications outside Azure, secrets, permissions</span>
+</a>
+
+<a class="kb-card" href="enterprise-applications/">
+  <strong>Enterprise Applications</strong>
+  <span>Single sign-on for software from other companies</span>
+</a>
+
 </div>
+
+<h2 id="what-to-set-up-first">What to set up first<a class="headerlink" href="#what-to-set-up-first" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Two emergency accounts</strong>, so that you never lock yourself out. See <a href="entra-id/#emergency-accounts">Entra ID</a>.</li>
+<li><strong>A second factor for everybody</strong>, and a method that resists phishing for administrators.</li>
+<li><strong>Block old sign-in protocols.</strong> They don't know a second factor.</li>
+<li><strong>Few administrators.</strong> Microsoft recommends fewer than five Global Administrators.</li>
+<li><strong>Groups for every access</strong>, and admin rights only for some hours.</li>
+<li><strong>Managed identities</strong> instead of passwords for applications.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices">Best practices for Entra roles</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/best-practices">Best practices for Azure roles</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../security/">Azure Security</a></li>
+<li><a href="../cli-reference/identity/">Identity commands</a></li>
+</ul>
 
 
 
@@ -8384,7 +8413,7 @@ Azure Identity articles, operational checks, troubleshooting notes, and referenc
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

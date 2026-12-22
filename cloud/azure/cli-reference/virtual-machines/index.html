@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure CLI commands for VM management — create, resize, deallocate, managed disks, extensions, and snapshot operations.">
+        <meta name="description" content="Azure CLI commands for virtual machines: status, start, deallocate, resize, run-command, boot log and creating a VM without a public address.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI — Virtual Machines", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/virtual-machines/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for VM management — create, resize, deallocate, managed disks, extensions, and snapshot operations.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI — Virtual Machines", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/virtual-machines/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for virtual machines: status, start, deallocate, resize, run-command, boot log and creating a VM without a public address.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure CLI — Virtual Machines - Chris KB" />
-<meta property="og:description" content="Azure CLI commands for VM management — create, resize, deallocate, managed disks, extensions, and snapshot operations." />
+<meta property="og:description" content="Azure CLI commands for virtual machines: status, start, deallocate, resize, run-command, boot log and creating a VM without a public address." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/virtual-machines/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/virtual-machines/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure CLI — Virtual Machines - Chris KB" />
-<meta property="twitter:description" content="Azure CLI commands for VM management — create, resize, deallocate, managed disks, extensions, and snapshot operations." />
+<meta property="twitter:description" content="Azure CLI commands for virtual machines: status, start, deallocate, resize, run-command, boot log and creating a VM without a public address." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/virtual-machines/index.png" />
 </head>
   
@@ -8458,6 +8458,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8467,50 +8481,107 @@
 
 <h1 id="azure-cli-virtual-machines">Azure CLI — Virtual Machines<a class="headerlink" href="#azure-cli-virtual-machines" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure CLI commands for VM management — create, resize, deallocate, managed disks, extensions, and snapshot operations.
+Look at VMs, start and stop them, change the size, and run a command without a network connection. Stop and deallocate are different: only one of them stops the costs.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--show-details<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Start / stop / restart</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>vm<span class="w"> </span>start<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>vm<span class="w"> </span>stop<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>vm<span class="w"> </span>restart<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Details</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Create</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span>--ssh-key-values<span class="w"> </span>~/.ssh/id_rsa.pub
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Resize</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>az<span class="w"> </span>vm<span class="w"> </span>resize<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--size<span class="w"> </span>Standard_D4s_v3
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Run command</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"uptime"</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># Open port</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>az<span class="w"> </span>vm<span class="w"> </span>open-port<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--port<span class="w"> </span><span class="m">22</span>
+<p><img alt="Azure CLI — Virtual Machines diagram: Running (you pay), Stopped (you still pay), Deallocated (only disks cost), az vm stop, or shutdown inside the VM" src="kroki-generated-07294422-15f9-3553-b615-576d77da750b.svg" /></p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># All VMs with their state and addresses</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--show-details<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, group:resourceGroup, state:powerState, size:hardwareProfile.vmSize, ip:privateIps}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># One VM: state, agent, extensions</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{state:instanceView.statuses[-1].displayStatus, agent:instanceView.vmAgent.statuses[0].displayStatus}"</span>
 </code></pre></div>
-<p><img alt="Azure CLI — Virtual Machines diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p>VMs that are stopped but still cost money:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--show-details<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?powerState=='VM stopped'].{name:name, group:resourceGroup}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="start-and-stop">Start and stop<a class="headerlink" href="#start-and-stop" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td><code>az vm start -g &lt;rg&gt; -n &lt;vm&gt;</code></td>
+<td>Can fail if Azure has no space for this size</td>
+</tr>
+<tr>
+<td>Restart</td>
+<td><code>az vm restart -g &lt;rg&gt; -n &lt;vm&gt;</code></td>
+<td>Users lose the connection</td>
+</tr>
+<tr>
+<td>Stop and stop paying</td>
+<td><code>az vm deallocate -g &lt;rg&gt; -n &lt;vm&gt;</code></td>
+<td>The temporary disk is emptied, a dynamic public address is lost</td>
+</tr>
+<tr>
+<td>Power off</td>
+<td><code>az vm stop -g &lt;rg&gt; -n &lt;vm&gt;</code></td>
+<td>You <strong>still pay</strong></td>
+</tr>
+<tr>
+<td>Move to another server</td>
+<td><code>az vm redeploy -g &lt;rg&gt; -n &lt;vm&gt;</code></td>
+<td>Helps if the VM can't be reached. The temporary disk is emptied</td>
+</tr>
+</tbody>
+</table>
+<h2 id="change-the-size">Change the size<a class="headerlink" href="#change-the-size" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Which sizes are possible for this VM right now?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list-vm-resize-options<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>az<span class="w"> </span>vm<span class="w"> </span>resize<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--size<span class="w"> </span>Standard_D4s_v5
+</code></pre></div>
+<p>A resize <strong>restarts</strong> the VM. If the new size isn't in the list, deallocate the VM first. Then there are often more choices. Check that the new size also has a temporary disk if the old one had one, and enough data disks.</p>
+<h2 id="run-a-command-without-a-connection">Run a command without a connection<a class="headerlink" href="#run-a-command-without-a-connection" title="Permanent link">&para;</a></h2>
+<p>This works through the agent, also when SSH or RDP is closed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span>--scripts<span class="w"> </span><span class="s2">"df -h; systemctl --failed"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--command-id<span class="w"> </span>RunPowerShellScript<span class="w"> </span>--scripts<span class="w"> </span><span class="s2">"Get-Service | Where-Object Status -ne Running | Select-Object -First 20"</span>
+</code></pre></div>
+<p>It runs as root or SYSTEM. So the right to use it is as strong as the administrator password. You see only the end of long output.</p>
+<h2 id="when-a-vm-doesnt-start">When a VM doesn't start<a class="headerlink" href="#when-a-vm-doesnt-start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>repair<span class="w"> </span>--help<span class="w">       </span><span class="c1"># extension: attaches a copy of the disk to a repair VM</span>
+</code></pre></div>
+<p>See <a href="../../compute/boot-diagnostics/">Boot diagnostics</a> and <a href="../../compute/serial-console/">Serial console</a>.</p>
+<h2 id="create-a-vm">Create a VM<a class="headerlink" href="#create-a-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list<span class="w"> </span>--publisher<span class="w"> </span>Canonical<span class="w"> </span>--offer<span class="w"> </span>ubuntu-24_04-lts<span class="w"> </span>--sku<span class="w"> </span>server<span class="w"> </span>--all<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>vm-shop-01<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2404<span class="w"> </span>--size<span class="w"> </span>Standard_D2s_v5<span class="w"> </span>--zone<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--public-ip-address<span class="w"> </span><span class="s2">""</span><span class="w"> </span>--nsg<span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--assign-identity<span class="w"> </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--ssh-key-values<span class="w"> </span>~/.ssh/id_ed25519.pub
+</code></pre></div>
+<ul>
+<li><code>--public-ip-address ""</code> means no public address. Use Azure Bastion or a VPN to reach it.</li>
+<li><code>--nsg ""</code> means no own firewall for the VM. The one of the subnet has to protect it.</li>
+<li>Without a public address, the VM needs a <a href="../networking/#new-networks-have-no-internet-access">way to the internet</a> for updates.</li>
+</ul>
+<p><strong>Don't</strong> open port 22 or 3389 to the whole internet with <code>az vm open-port</code>. Attackers find it within minutes.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/states-billing">States and billing</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/sizes/resize-vm">Resize a VM</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/run-command-overview">Run Command</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Azure CLI Reference</a></li>
+<li><a href="../disks/">Disks &amp; Snapshots</a></li>
 <li><a href="../../compute/">Azure Compute</a></li>
-<li><a href="../../operations/">Azure Operations</a></li>
 </ul>
 
 
@@ -8534,7 +8605,7 @@ Azure CLI commands for VM management — create, resize, deallocate, managed dis
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

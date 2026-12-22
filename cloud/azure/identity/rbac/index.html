@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)...">
+        <meta name="description" content="Azure role-based access control: scopes, the most useful roles, management and data rights, custom roles, conditions, and a review of who is Owner.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>RBAC - Chris KB</title>
+        <title>Azure — RBAC - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/identity/rbac/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/identity/rbac/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure role-based access control: scopes, the most useful roles, management and data rights, custom roles, conditions, and a review of who is Owner.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="RBAC - Chris KB" />
-<meta property="og:description" content="Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)..." />
+<meta property="og:title" content="Azure — RBAC - Chris KB" />
+<meta property="og:description" content="Azure role-based access control: scopes, the most useful roles, management and data rights, custom roles, conditions, and a review of who is Owner." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/rbac/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/rbac/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="RBAC - Chris KB" />
-<meta property="twitter:description" content="Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)..." />
+<meta property="twitter:title" content="Azure — RBAC - Chris KB" />
+<meta property="twitter:description" content="Azure role-based access control: scopes, the most useful roles, management and data rights, custom roles, conditions, and a review of who is Owner." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/rbac/index.png" />
 </head>
   
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              RBAC
+              Azure — RBAC
             
           </span>
         </div>
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8347,200 +8354,181 @@
 
 <h1 id="azure-rbac">Azure — RBAC<a class="headerlink" href="#azure-rbac" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: **who** (principal) has **what** (role) on **which** (scope).
+A role assignment says: this group may do this, here. Rights add up and are inherited downwards. You can't take away on a resource group what was given on the subscription.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="rbac-model">RBAC Model<a class="headerlink" href="#rbac-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure — RBAC — Diagram" src="../../../../assets/cloud-azure-identity-rbac-diagram.svg" /></p>
-<p>A role assignment at a broader scope is inherited by all narrower scopes beneath it.</p>
-<h2 id="key-concepts">Key Concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Security principal</strong></td>
-<td>User, group, service principal, or managed identity receiving access</td>
-</tr>
-<tr>
-<td><strong>Role definition</strong></td>
-<td>Named collection of permissions (actions, dataActions, notActions)</td>
-</tr>
-<tr>
-<td><strong>Scope</strong></td>
-<td>The boundary at which the role applies</td>
-</tr>
-<tr>
-<td><strong>Role assignment</strong></td>
-<td>The binding of principal + role + scope</td>
-</tr>
-</tbody>
-</table>
-<h2 id="built-in-roles-common-ones">Built-in Roles — Common Ones<a class="headerlink" href="#built-in-roles-common-ones" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure — RBAC diagram: Management group, Subscription, Resource group, Resource, inherits" src="kroki-generated-d662e6e5-4fc9-3b13-a980-b4f9df986ea9.svg" /></p>
+<h2 id="the-important-roles">The important roles<a class="headerlink" href="#the-important-roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>What it grants</th>
+<th>May</th>
+<th>Attention</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Owner</strong></td>
-<td>Full control including the ability to delegate access</td>
+<td>Reader</td>
+<td>See everything</td>
+<td>Doesn't see secrets or data in blobs</td>
 </tr>
 <tr>
-<td><strong>Contributor</strong></td>
-<td>Create/modify resources; cannot manage access</td>
+<td>Contributor</td>
+<td>Change and delete everything</td>
+<td>Can fetch storage keys, and run commands as administrator in VMs</td>
 </tr>
 <tr>
-<td><strong>Reader</strong></td>
-<td>Read-only across all resource types</td>
+<td>Owner</td>
+<td>Everything, also give rights</td>
+<td>At most three for each subscription</td>
 </tr>
 <tr>
-<td><strong>User Access Administrator</strong></td>
-<td>Can manage role assignments; cannot modify resources</td>
+<td>User Access Administrator</td>
+<td>Only give rights</td>
+<td>As strong as Owner: they can make themselves Owner</td>
 </tr>
 <tr>
-<td><strong>Storage Blob Data Contributor</strong></td>
-<td>Read/write/delete blob containers and data</td>
-</tr>
-<tr>
-<td><strong>Key Vault Secrets User</strong></td>
-<td>Read secrets from Key Vault (data plane)</td>
-</tr>
-<tr>
-<td><strong>Virtual Machine Contributor</strong></td>
-<td>Manage VMs; no network or storage access</td>
-</tr>
-<tr>
-<td><strong>Network Contributor</strong></td>
-<td>Manage networking; no resource access</td>
-</tr>
-<tr>
-<td><strong>Monitoring Reader</strong></td>
-<td>Read monitoring data, metrics, logs</td>
+<td>Role Based Access Control Administrator</td>
+<td>Give rights, can be limited with conditions</td>
+<td>Better than User Access Administrator</td>
 </tr>
 </tbody>
 </table>
-<h2 id="managing-role-assignments">Managing Role Assignments<a class="headerlink" href="#managing-role-assignments" title="Permanent link">&para;</a></h2>
-<h3 id="azure-cli">Azure CLI<a class="headerlink" href="#azure-cli" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed users, apps or access removed</p>
-<p>The old block listed access, then gave access to users and apps and <strong>removed</strong> it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List role assignments, then one user's or app's access</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--assignee<span class="w"> </span>&lt;object-id&gt;<span class="w"> </span>--all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h3 id="powershell">PowerShell<a class="headerlink" href="#powershell" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands that gave and removed access removed</p>
-<p>The old block listed a user's access, then gave an account Contributor access and <strong>removed</strong> it. If anyone used it, ask the identity, security and app teams to check what access the account has now and before the change. <strong>Don't just add or remove access to undo it.</strong> Before changing a role, find <strong>every</strong> place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. <strong>An error isn't a reason to remove access.</strong> Use Microsoft's guide, and make one change at a time. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Show one user's access (this only shows information)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-AzRoleAssignment</span> <span class="n">-SignInName</span> <span class="s2">"&lt;user&gt;"</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-</code></pre></div>
-<h2 id="custom-role-definitions">Custom Role Definitions<a class="headerlink" href="#custom-role-definitions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"Name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"VM Operator (Read + Start/Stop)"</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"Description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Can read VMs and start or stop them"</span><span class="p">,</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"Actions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/read"</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/start/action"</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/deallocate/action"</span><span class="p">,</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/restart/action"</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="s2">"Microsoft.Resources/subscriptions/resourceGroups/read"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="p">],</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="nt">"NotActions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="nt">"DataActions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="nt">"NotDataActions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="nt">"AssignableScopes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/subscriptions/&lt;sub-id&gt;"</span><span class="p">]</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">}</span>
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that created, changed and deleted a custom role removed</p>
-<p>The old block created, changed, then <strong>deleted</strong> the same role. If anyone used it, ask the identity, security and app teams to check the role, who had it and what's affected. <strong>Don't recreate the role or give everyone access again</strong> until they've checked.</p>
-<p>Before changing a role, find <strong>every</strong> place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. <strong>An error isn't a reason to remove access.</strong> Use Microsoft's guide, and make one change at a time. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show one custom role</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span><span class="s2">"&lt;role&gt;"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show where a role is used (check every subscription and management group)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--role<span class="w"> </span><span class="s2">"&lt;role&gt;"</span><span class="w"> </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>A blank list doesn't prove that the role isn't used.</strong> Check every scope.</p>
-<h2 id="data-plane-vs-control-plane">Data Plane vs Control Plane<a class="headerlink" href="#data-plane-vs-control-plane" title="Permanent link">&para;</a></h2>
-<p>Control plane (management) and data plane (data) are separate in Azure RBAC.</p>
+<p>Small roles are nearly always better: "Virtual Machine Contributor", "Network Contributor", "Backup Operator", "Monitoring Reader".</p>
+<h2 id="management-and-data">Management and data<a class="headerlink" href="#management-and-data" title="Permanent link">&para;</a></h2>
+<p>Many services have two kinds of rights:</p>
 <table>
 <thead>
 <tr>
-<th>Action type</th>
+<th></th>
 <th>Example</th>
-<th>Role needed</th>
+<th>Role</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Control plane</td>
-<td>Create/delete storage account</td>
+<td>Manage</td>
+<td>Create a storage account</td>
 <td>Storage Account Contributor</td>
 </tr>
 <tr>
-<td>Data plane</td>
-<td>Read blob data</td>
+<td>Use the data</td>
+<td>Read a blob</td>
 <td>Storage Blob Data Reader</td>
+</tr>
+<tr>
+<td>Manage</td>
+<td>Create a key vault</td>
+<td>Key Vault Contributor</td>
+</tr>
+<tr>
+<td>Use the data</td>
+<td>Read a secret</td>
+<td>Key Vault Secrets User</td>
 </tr>
 </tbody>
 </table>
-<p>A user with Storage Account Contributor cannot read blob data without an explicit data-plane role assignment.</p>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>An Owner who gets <code>403</code> when reading a blob needs a data role.</p>
+<h2 id="give-access">Give access<a class="headerlink" href="#give-access" title="Permanent link">&para;</a></h2>
+<p>Always to a group, with the smallest role, on the smallest scope. The commands are in <a href="../../cli-reference/identity/#give-access">Identity &amp; RBAC</a>.</p>
+<p>For administrators, use <a href="../privileged-identity-management/">Privileged Identity Management</a>, so that the right is active only for some hours.</p>
+<h2 id="let-others-give-access-but-only-a-little">Let others give access, but only a little<a class="headerlink" href="#let-others-give-access-but-only-a-little" title="Permanent link">&para;</a></h2>
+<p>With a <strong>condition</strong>, a team can give rights, but only certain roles to certain people. In the portal: <strong>Access control (IAM)</strong> → <strong>Add role assignment</strong> → <strong>Role Based Access Control Administrator</strong> → <strong>Conditions</strong> → "Allow user to only assign selected roles to selected principals". Leave out Owner and the two administrator roles.</p>
+<h2 id="custom-roles">Custom roles<a class="headerlink" href="#custom-roles" title="Permanent link">&para;</a></h2>
+<p>Use one only if no built-in role fits. You have to maintain it yourself.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"Name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"VM Operator"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"IsCustom"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"Description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"See, start, restart and deallocate VMs"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"Actions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/read"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/instanceView/read"</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/start/action"</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/restart/action"</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="s2">"Microsoft.Compute/virtualMachines/deallocate/action"</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="s2">"Microsoft.Resources/subscriptions/resourceGroups/read"</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">"NotActions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">"AssignableScopes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="p">]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>create<span class="w"> </span>--role-definition<span class="w"> </span>@vm-operator.json
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--custom-role-only<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<ul>
+<li><code>NotActions</code> <strong>doesn't forbid anything</strong>. It only leaves something out of this role. Another role can still allow it.</li>
+<li>Avoid <code>*</code>. New functions of Azure would be included automatically.</li>
+<li>Before you change a role, look in <strong>every</strong> scope for who uses it.</li>
+</ul>
+<h2 id="quarterly-review">Quarterly review<a class="headerlink" href="#quarterly-review" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Who is Owner or User Access Administrator? Fewer than four people for each subscription?</li>
+<li>Which rights belong to single people instead of groups?</li>
+<li>Which entries say "Identity not found"? The account was deleted.</li>
+<li>Which guests have access?</li>
+<li>Which applications are Contributor on a whole subscription?</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Rights that were given to single people</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?principalType=='User'].{who:principalName, role:roleDefinitionName, where:scope}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Before you remove anything, ask the owner and find out what uses it. Remove one entry at a time, and keep a second administrator who can sign in.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>AuthorizationFailed</code> despite role assignment</td>
-<td>Assignment propagation delay (up to 10 min)</td>
-<td>Wait; verify with <code>az role assignment list --assignee</code></td>
+<td><code>AuthorizationFailed</code> right after giving access</td>
+<td>It takes up to 10 minutes</td>
+<td>Wait, then sign in again</td>
 </tr>
 <tr>
-<td>Resource inaccessible despite subscription-level role</td>
-<td>Resource has deny assignment (for example, from a deployment stack)</td>
-<td>Check: the resource's <strong>Access control (IAM) → Deny assignments</strong> tab in the portal</td>
+<td>Role is there, still no access</td>
+<td>A <strong>deny assignment</strong>, for example from a deployment stack or a managed application</td>
+<td><strong>Access control (IAM)</strong> → <strong>Deny assignments</strong></td>
 </tr>
 <tr>
-<td>Data access denied despite control-plane role</td>
-<td>Control and data planes are separate</td>
-<td>Assign the matching data-plane role</td>
+<td>Portal shows it, blob gives <code>403</code></td>
+<td>Data role missing, or the firewall of the account</td>
+<td>See above</td>
 </tr>
 <tr>
-<td>Custom role not visible in portal</td>
-<td>Assignable scopes doesn't include target subscription</td>
-<td>Update <code>AssignableScopes</code> in the role definition</td>
+<td>Application has no access</td>
+<td>Wrong ID used</td>
+<td>Take the object ID of the <strong>service principal</strong>: <code>az ad sp show --id &lt;app-id&gt; --query id</code></td>
 </tr>
 <tr>
-<td>Service principal lacks access after role assignment</td>
-<td>Assignment targets wrong object ID (use SP object ID, not app ID)</td>
-<td>Verify: <code>az ad sp show --id &lt;app-id&gt; --query id</code></td>
+<td><code>RoleAssignmentExists</code></td>
+<td>It's already there</td>
+<td>Nothing to do</td>
+</tr>
+<tr>
+<td><code>RoleAssignmentLimitExceeded</code></td>
+<td>At most 4,000 in a subscription</td>
+<td>Use groups, and give rights higher up</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/overview">What is Azure RBAC?</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/best-practices">Best practices</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview">Delegate with conditions</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/troubleshooting">Troubleshoot Azure RBAC</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../groups/">Groups</a></li>
+<li><a href="../../security/access-control/">Access control</a></li>
+</ul>
 
 
 
@@ -8563,7 +8551,7 @@ Azure Role-Based Access Control (RBAC) is the authorisation system for Azure res
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 11:45:28 UTC"><span class="timeago" datetime="2026-12-01T11:45:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 11:45:28 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

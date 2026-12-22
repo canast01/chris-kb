@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AKS CLI reference — az aks commands for cluster list and show, credential retrieval, node pool management, node count scaling, Kubernetes version...">
+        <meta name="description" content="Azure CLI commands for AKS: status, access with Entra ID, scaling node pools, upgrading the control plane and nodes step by step, and errors.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>AKS - Chris KB</title>
+        <title>Azure CLI — AKS - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AKS", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/aks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AKS CLI reference — az aks commands for cluster list and show, credential retrieval, node pool management, node count scaling, Kubernetes version...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI — AKS", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/aks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for AKS: status, access with Entra ID, scaling node pools, upgrading the control plane and nodes step by step, and errors.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AKS - Chris KB" />
-<meta property="og:description" content="AKS CLI reference — az aks commands for cluster list and show, credential retrieval, node pool management, node count scaling, Kubernetes version..." />
+<meta property="og:title" content="Azure CLI — AKS - Chris KB" />
+<meta property="og:description" content="Azure CLI commands for AKS: status, access with Entra ID, scaling node pools, upgrading the control plane and nodes step by step, and errors." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/aks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/aks/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="AKS - Chris KB" />
-<meta property="twitter:description" content="AKS CLI reference — az aks commands for cluster list and show, credential retrieval, node pool management, node count scaling, Kubernetes version..." />
+<meta property="twitter:title" content="Azure CLI — AKS - Chris KB" />
+<meta property="twitter:description" content="Azure CLI commands for AKS: status, access with Entra ID, scaling node pools, upgrading the control plane and nodes step by step, and errors." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/aks/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#aks" class="md-skip">
+        <a href="#azure-cli-aks" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              AKS
+              Azure CLI — AKS
             
           </span>
         </div>
@@ -8440,7 +8440,7 @@
 
     
     <a href="../backup/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Backup &amp; Recovery</span>
+      <span class="kb-topnav__title">Azure CLI — Backup &amp; Recovery</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8458,6 +8458,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">kubernetes</span>
+      
+    
   </nav>
 
 
@@ -8465,40 +8479,120 @@
   
 
 
-<h1 id="aks">AKS<a class="headerlink" href="#aks" title="Permanent link">&para;</a></h1>
+<h1 id="azure-cli-aks">Azure CLI — AKS<a class="headerlink" href="#azure-cli-aks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AKS CLI reference — az aks commands for cluster list and show, credential retrieval, node pool management, node count scaling, Kubernetes version upgrades, and cluster diagnostics.
+Manage Kubernetes clusters in Azure: access, node pools and upgrades. Microsoft runs the control plane, and you decide when the versions change.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Clusters</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>aks<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>aks<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Credentials</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>aks<span class="w"> </span>get-credentials<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>aks<span class="w"> </span>get-credentials<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--admin
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Scale</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>aks<span class="w"> </span>scale<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--node-count<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Upgrade</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>aks<span class="w"> </span>get-upgrades<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>aks<span class="w"> </span>upgrade<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span>&lt;version&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Node pools</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;
+<p><img alt="Azure CLI — AKS diagram: 1. Check versions and quota, 2. Control plane, 3. Test node pool, 4. Other node pools, 5. Check apps" src="kroki-generated-800858c5-aacb-3042-a2ff-7403c3fdbcfe.svg" /></p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>aks<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, group:resourceGroup, version:currentKubernetesVersion, state:powerState.code, result:provisioningState}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, mode:mode, count:count, auto:enableAutoScaling, min:minCount, max:maxCount, version:currentOrchestratorVersion, image:nodeImageVersion}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><img alt="AKS diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<h2 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>aks<span class="w"> </span>get-credentials<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>kubelogin<span class="w"> </span>convert-kubeconfig<span class="w"> </span>-l<span class="w"> </span>azurecli<span class="w">     </span><span class="c1"># clusters with Entra ID</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>kubectl<span class="w"> </span>config<span class="w"> </span>current-context
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+</code></pre></div>
+<p><strong>Don't use <code>--admin</code></strong> for daily work. It goes around your sign-in and all roles, and the log doesn't show who it was. You can turn it off with <code>az aks update --disable-local-accounts</code> if the cluster uses Entra ID.</p>
+<p>If the cluster is private and you have no network connection:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>aks<span class="w"> </span><span class="nb">command</span><span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--command<span class="w"> </span><span class="s2">"kubectl get pods -A"</span>
+</code></pre></div>
+<h2 id="scale">Scale<a class="headerlink" href="#scale" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>scale<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>--node-count<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--enable-cluster-autoscaler<span class="w"> </span>--min-count<span class="w"> </span><span class="m">3</span><span class="w"> </span>--max-count<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p>With the autoscaler on, manual scaling doesn't work. Change <code>--min-count</code> and <code>--max-count</code> with <code>--update-cluster-autoscaler</code>.</p>
+<h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
+<p><strong>Before:</strong></p>
+<ul>
+<li>Read the <a href="https://github.com/Azure/AKS/releases">release notes</a> and look for removed Kubernetes APIs.</li>
+<li>Check that the quota has space for additional nodes, and the subnet for additional addresses.</li>
+<li>Look for PodDisruptionBudgets that allow no pod to be away: <code>kubectl get pdb -A</code>. They block the upgrade.</li>
+<li>Back up the applications with their volumes. <strong>There's no way back to the old version.</strong></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>aks<span class="w"> </span>get-upgrades<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># 1. Control plane</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>az<span class="w"> </span>aks<span class="w"> </span>upgrade<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span>&lt;version&gt;<span class="w"> </span>--control-plane-only
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 2. One node pool, then check, then the next</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>upgrade<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span>&lt;version&gt;
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># 3. Check</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, version:currentOrchestratorVersion, result:provisioningState}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="o">=</span>status.phase!<span class="o">=</span>Running,status.phase!<span class="o">=</span>Succeeded
+</code></pre></div>
+<ul>
+<li>The control plane goes first, one minor version at a time.</li>
+<li><code>az aks upgrade</code> <strong>without</strong> <code>--control-plane-only</code> upgrades all node pools too.</li>
+<li><code>--control-plane-only</code> doesn't work if automatic cluster upgrades are on.</li>
+</ul>
+<p>By default, one additional node at a time replaces the old ones. For large pools, Microsoft recommends a third: <code>az aks nodepool update … --max-surge 33%</code>.</p>
+<p><strong>Security updates for the nodes</strong> come with a new image, without a new Kubernetes version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>aks<span class="w"> </span>nodepool<span class="w"> </span>upgrade<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>--node-image-only
+</code></pre></div>
+<p>Better, let AKS do it in a planned maintenance window: <code>--node-os-upgrade-channel NodeImage</code>, and <code>az aks maintenanceconfiguration --help</code>.</p>
+<h2 id="common-errors">Common errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PodDrainFailure</code></td>
+<td>A PodDisruptionBudget blocks</td>
+<td>Change it with the owner of the application</td>
+</tr>
+<tr>
+<td><code>QuotaExceeded</code></td>
+<td>No space for the additional node</td>
+<td>Ask for more, or a smaller surge</td>
+</tr>
+<tr>
+<td><code>SubnetIsFull</code></td>
+<td>No free addresses</td>
+<td>Smaller surge, or a pool in another subnet</td>
+</tr>
+<tr>
+<td><code>K8sVersionNotSupported</code></td>
+<td>The version is no longer offered</td>
+<td><code>az aks get-versions --location &lt;region&gt; --output table</code></td>
+</tr>
+<tr>
+<td><code>Forbidden</code> in kubectl</td>
+<td>Role missing</td>
+<td>Role "Azure Kubernetes Service RBAC Reader" or Writer</td>
+</tr>
+<tr>
+<td>Cluster is in state <code>Failed</code></td>
+<td>The last change stopped halfway</td>
+<td>Read the activity log. Solve the cause, then start the same change again</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Don't delete a node pool</strong> to solve an error. Data on local disks would be lost.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/aks/upgrade-aks-control-plane">Upgrade the control plane</a></li>
+<li><a href="https://learn.microsoft.com/azure/aks/upgrade-aks-node-pools-rolling">Rolling upgrades of node pools</a></li>
+<li><a href="https://learn.microsoft.com/azure/aks/upgrade-node-image">Upgrade node images</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Azure CLI Reference</a></li>
 <li><a href="../../compute/">Azure Compute</a></li>
+<li><a href="../">Azure CLI Reference</a></li>
 </ul>
 
 
@@ -8522,7 +8616,7 @@ AKS CLI reference — az aks commands for cluster list and show, credential retr
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     
@@ -8570,7 +8664,7 @@ AKS CLI reference — az aks commands for cluster list and show, credential retr
 
     
     <a href="../backup/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Backup &amp; Recovery</span>
+      <span class="kb-topnav__title">Azure CLI — Backup &amp; Recovery</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8589,7 +8683,7 @@ AKS CLI reference — az aks commands for cluster list and show, credential retr
     </a>
 
     
-    <a href="../backup/" class="kb-mobile-nav__btn" title="Next: Backup &amp; Recovery">
+    <a href="../backup/" class="kb-mobile-nav__btn" title="Next: Azure CLI — Backup &amp; Recovery">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8634,13 +8728,13 @@ AKS CLI reference — az aks commands for cluster list and show, credential retr
         
         
           
-          <a href="../backup/" class="md-footer__link md-footer__link--next" aria-label="Next: Backup &amp;amp; Recovery">
+          <a href="../backup/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure CLI — Backup &amp;amp; Recovery">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Backup &amp; Recovery
+                Azure CLI — Backup &amp; Recovery
               </div>
             </div>
             <div class="md-footer__button md-icon">

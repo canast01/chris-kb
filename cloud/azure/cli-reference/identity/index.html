@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure identity CLI: az ad user/group/sp, az role assignment create, az policy definition create, az keyvault set-policy, and managed identity assignment.">
+        <meta name="description" content="Azure CLI commands for identity: check who has access, assign roles to groups, managed identities, app registrations, and secrets that expire soon.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Identity &amp; RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/identity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure identity CLI: az ad user/group/sp, az role assignment create, az policy definition create, az keyvault set-policy, and managed identity assignment.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Identity &amp; RBAC", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/identity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for identity: check who has access, assign roles to groups, managed identities, app registrations, and secrets that expire soon.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Identity &amp; RBAC - Chris KB" />
-<meta property="og:description" content="Azure identity CLI: az ad user/group/sp, az role assignment create, az policy definition create, az keyvault set-policy, and managed identity assignment." />
+<meta property="og:description" content="Azure CLI commands for identity: check who has access, assign roles to groups, managed identities, app registrations, and secrets that expire soon." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/identity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/identity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Identity &amp; RBAC - Chris KB" />
-<meta property="twitter:description" content="Azure identity CLI: az ad user/group/sp, az role assignment create, az policy definition create, az keyvault set-policy, and managed identity assignment." />
+<meta property="twitter:description" content="Azure CLI commands for identity: check who has access, assign roles to groups, managed identities, app registrations, and secrets that expire soon." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/identity/index.png" />
 </head>
   
@@ -8440,7 +8440,7 @@
 
     
     <a href="../key-vault/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Key Vault</span>
+      <span class="kb-topnav__title">Azure CLI — Key Vault</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8458,6 +8458,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8467,52 +8481,98 @@
 
 <h1 id="identity-rbac">Identity &amp; RBAC<a class="headerlink" href="#identity-rbac" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure identity CLI: `az ad user/group/sp`, `az role assignment create`, `az policy definition create`, `az keyvault set-policy`, and managed identity assignment.
+See who has access to what, and give rights to groups instead of single people. Roles in Azure and roles in Entra ID are two different things.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Users</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;user_upn&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>create<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Name"</span><span class="w"> </span>--user-principal-name<span class="w"> </span>user@domain.com<span class="w"> </span>--password<span class="w"> </span>&lt;pass&gt;
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Groups</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>--group<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span>--group<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Service principals</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;app_id&gt;
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>create-for-rbac<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--role<span class="w"> </span>Contributor<span class="w"> </span>--scopes<span class="w"> </span>/subscriptions/&lt;sub_id&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># App registrations</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;app_id&gt;
+<p><img alt="Identity &amp; RBAC diagram: Person, Group, Role (what), Scope (where), Role assignment" src="kroki-generated-467341fc-0e73-3102-9f87-6c559bd1a103.svg" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Azure roles</th>
+<th>Entra ID roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>For</td>
+<td>VMs, networks, storage</td>
+<td>Users, groups, apps</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Owner, Contributor, Reader</td>
+<td>User Administrator</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>az role assignment</code></td>
+<td>Entra admin center, or <code>az rest</code> with Microsoft Graph</td>
+</tr>
+</tbody>
+</table>
+<h2 id="who-has-access">Who has access?<a class="headerlink" href="#who-has-access" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Everybody with rights on a resource group, also inherited ones</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--include-inherited<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{who:principalName, type:principalType, role:roleDefinitionName, where:scope}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Everything that one person has, also through groups</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--assignee<span class="w"> </span>&lt;user@example.com&gt;<span class="w"> </span>--include-groups<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{role:roleDefinitionName, where:scope}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Who are the owners of the subscription?</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--role<span class="w"> </span>Owner<span class="w"> </span>--scope<span class="w"> </span>/subscriptions/&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{who:principalName, type:principalType}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed users, apps or access removed</p>
-<p>The old block listed access, then gave an account access and <strong>removed</strong> it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List one user's or app's access</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--assignee<span class="w"> </span>&lt;object-id&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Show what a role allows</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span><span class="s2">"&lt;role&gt;"</span>
+<p><code>--all</code> means the current subscription, not all of them. Rights that a person can turn on for some hours with Privileged Identity Management aren't in these lists.</p>
+<h2 id="what-does-a-role-allow">What does a role allow?<a class="headerlink" href="#what-does-a-role-allow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>role<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span><span class="s2">"Virtual Machine Contributor"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].permissions[0].{actions:actions, notActions:notActions, dataActions:dataActions}"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<p>Rights for <strong>data</strong> are under <code>dataActions</code>. "Owner" has none. That's why an owner can't read blobs without another role.</p>
+<h2 id="give-access">Give access<a class="headerlink" href="#give-access" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">GROUP_ID</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>--group<span class="w"> </span><span class="s2">"team-shop"</span><span class="w"> </span>--query<span class="w"> </span>id<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span>--assignee-object-id<span class="w"> </span><span class="s2">"</span><span class="nv">$GROUP_ID</span><span class="s2">"</span><span class="w"> </span>--assignee-principal-type<span class="w"> </span>Group<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Virtual Machine Contributor"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--scope<span class="w"> </span>/subscriptions/&lt;subscription-id&gt;/resourceGroups/rg-shop-prod
 </code></pre></div>
-<p><img alt="Identity &amp; RBAC diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<ul>
+<li>Take the smallest role and the smallest scope.</li>
+<li>Avoid Owner and "User Access Administrator". They can give themselves everything.</li>
+<li>It can take up to 10 minutes until it works. People may have to sign in again.</li>
+</ul>
+<p>To remove access, look up the exact assignment first. Check what uses it, and that a second administrator can still sign in. Then remove that <strong>one</strong> assignment by its ID, not by a filter.</p>
+<h2 id="users-and-groups">Users and groups<a class="headerlink" href="#users-and-groups" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>ad<span class="w"> </span>signed-in-user<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{name:displayName, id:id}"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;user@example.com&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{name:displayName, id:id}"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>list<span class="w"> </span>--group<span class="w"> </span><span class="s2">"team-shop"</span><span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].displayName"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>az<span class="w"> </span>ad<span class="w"> </span>group<span class="w"> </span>member<span class="w"> </span>check<span class="w"> </span>--group<span class="w"> </span><span class="s2">"team-shop"</span><span class="w"> </span>--member-id<span class="w"> </span>&lt;object-id&gt;
+</code></pre></div>
+<p>Create users in the directory they come from, not here. <code>az ad user create</code> needs a password in the command, and that's visible in the history.</p>
+<h2 id="managed-identity">Managed identity<a class="headerlink" href="#managed-identity" title="Permanent link">&para;</a></h2>
+<p>The best way for an application in Azure. There's no password that can leak or expire.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>vm<span class="w"> </span>identity<span class="w"> </span>assign<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>identity<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span>principalId<span class="w"> </span>--output<span class="w"> </span>tsv
+</code></pre></div>
+<p>Then give this ID a role, as above, with <code>--assignee-principal-type ServicePrincipal</code>.</p>
+<h2 id="apps-with-secrets">Apps with secrets<a class="headerlink" href="#apps-with-secrets" title="Permanent link">&para;</a></h2>
+<p>Which secrets expire soon?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?passwordCredentials].{name:displayName, appId:appId, ends:passwordCredentials[].endDateTime | join(', ', @)}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p><code>az ad sp create-for-rbac</code> shows a password on the screen, and some examples on the web give it the role Contributor for the whole subscription. Use federated credentials instead: <code>az ad app federated-credential --help</code>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/role-assignments-list-cli">List role assignments</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/role-assignments-cli">Assign roles</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/rbac-and-directory-admin-roles">Azure roles and Entra roles</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Azure CLI Reference</a></li>
-<li><a href="../../security/">Azure Security</a></li>
 <li><a href="../../identity/">Azure Identity</a></li>
+<li><a href="../../identity/rbac/">RBAC</a></li>
 </ul>
 
 
@@ -8536,7 +8596,7 @@ Azure identity CLI: `az ad user/group/sp`, `az role assignment create`, `az poli
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     
@@ -8584,7 +8644,7 @@ Azure identity CLI: `az ad user/group/sp`, `az role assignment create`, `az poli
 
     
     <a href="../key-vault/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Key Vault</span>
+      <span class="kb-topnav__title">Azure CLI — Key Vault</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8603,7 +8663,7 @@ Azure identity CLI: `az ad user/group/sp`, `az role assignment create`, `az poli
     </a>
 
     
-    <a href="../key-vault/" class="kb-mobile-nav__btn" title="Next: Key Vault">
+    <a href="../key-vault/" class="kb-mobile-nav__btn" title="Next: Azure CLI — Key Vault">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8648,13 +8708,13 @@ Azure identity CLI: `az ad user/group/sp`, `az role assignment create`, `az poli
         
         
           
-          <a href="../key-vault/" class="md-footer__link md-footer__link--next" aria-label="Next: Key Vault">
+          <a href="../key-vault/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure CLI — Key Vault">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Key Vault
+                Azure CLI — Key Vault
               </div>
             </div>
             <div class="md-footer__button md-icon">

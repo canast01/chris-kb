@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)...">
+        <meta name="description" content="Conditional Access: the five rules to begin with, a safe introduction with report-only mode, how rules work together, and finding out why sign-in failed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Conditional Access", "url": "https://chrisanastasiadis.com/cloud/azure/identity/conditional-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Conditional Access", "url": "https://chrisanastasiadis.com/cloud/azure/identity/conditional-access/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Conditional Access: the five rules to begin with, a safe introduction with report-only mode, how rules work together, and finding out why sign-in failed.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Conditional Access - Chris KB" />
-<meta property="og:description" content="Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)..." />
+<meta property="og:description" content="Conditional Access: the five rules to begin with, a safe introduction with report-only mode, how rules work together, and finding out why sign-in failed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/conditional-access/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/conditional-access/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Conditional Access - Chris KB" />
-<meta property="twitter:description" content="Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)..." />
+<meta property="twitter:description" content="Conditional Access: the five rules to begin with, a safe introduction with report-only mode, how rules work together, and finding out why sign-in failed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/conditional-access/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8347,250 +8354,145 @@
 
 <h1 id="conditional-access">Conditional Access<a class="headerlink" href="#conditional-access" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk) and grant, block, or require additional controls (MFA, compliant device) before granting access.
+Conditional Access rules say when somebody may sign in: with a second factor, from a known device, or not at all. One wrong rule can lock out the whole company, so always test first.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID P1 or P2*
 </div>
 
-<h2 id="conditional-access-evaluation-flow">Conditional Access Evaluation Flow<a class="headerlink" href="#conditional-access-evaluation-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Conditional Access Evaluation Flow diagram: Sign-in starts, Phase 2: check every enabled policy that applies, Does any of them block access?, Access is blocked" src="kroki-generated-387a077c-0c2b-37f3-960b-f7f798be6431.svg" /></p>
-<p><em>Simplified. Report-only policies are checked in phase 1 but aren't enforced. Every policy that applies must be satisfied. Source: <a href="https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies">Microsoft: build a Conditional Access policy</a>.</em></p>
-<h2 id="ca-policy-creation">CA Policy Creation<a class="headerlink" href="#ca-policy-creation" title="Permanent link">&para;</a></h2>
-<p>Conditional Access policies are primarily managed through the Entra ID portal or Microsoft Graph API. The <code>az</code> CLI covers some operations via the <code>az ad</code> extension and <code>az rest</code>.</p>
-<div class="admonition danger">
-<p class="admonition-title">These policies can lock everyone out</p>
-<p>The example below applies to <strong>all users</strong>, and the command after it turns a policy on. Before you turn one on, exclude your emergency access accounts and test that they can sign in. Check the report-only results, test with a small group, and have an approved way to undo the change. This is a general safety rule.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all Conditional Access policies via Microsoft Graph</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:displayName, State:state, ID:id}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Get details of a specific CA policy</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/&lt;policy-id&gt;"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Create a CA policy (require MFA for all users)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">    "displayName": "Require MFA for all users",</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">    "state": "enabledForReportingButNotEnforced",</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">    "conditions": {</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">      "users": {"includeUsers": ["All"]},</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">      "applications": {"includeApplications": ["All"]}</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s1">    },</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s1">    "grantControls": {</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">      "operator": "OR",</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s1">      "builtInControls": ["mfa"]</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="s1">    }</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># Enable a CA policy (change state to enabled)</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span>--method<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/&lt;policy-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"state": "enabled"}'</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="c1"># Delete a CA policy</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">  </span>--method<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/&lt;policy-id&gt;"</span>
-</code></pre></div>
-<h2 id="conditions">Conditions<a class="headerlink" href="#conditions" title="Permanent link">&para;</a></h2>
-<p>Conditions define the context in which a policy applies. Multiple conditions can be combined with AND logic.</p>
+<p><img alt="Conditional Access diagram: Sign-in, All matching rules are collected, One blocks?, All requirements met?, No access, Access, yes" src="kroki-generated-5e369e42-7a28-3737-8e06-174978652e13.svg" /></p>
+<h2 id="how-rules-work-together">How rules work together<a class="headerlink" href="#how-rules-work-together" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>All</strong> matching rules apply. There's no order.</li>
+<li>A rule that blocks always wins.</li>
+<li>An <strong>exclusion</strong> in a rule wins over an inclusion in the same rule.</li>
+<li>The rules apply <strong>after</strong> the password is right. They don't replace protection against guessing passwords.</li>
+</ul>
+<h2 id="the-first-five-rules">The first five rules<a class="headerlink" href="#the-first-five-rules" title="Permanent link">&para;</a></h2>
+<p>Microsoft has templates for all of them: <strong>Conditional Access</strong> → <strong>New policy from template</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Condition</th>
-<th>Options</th>
-<th>Example Use</th>
+<th>Rule</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Users and groups</td>
-<td>Include/exclude users, groups, roles, guests</td>
-<td>Exclude break-glass accounts</td>
+<td>Second factor for all users</td>
+<td>Stops most stolen passwords</td>
 </tr>
 <tr>
-<td>Cloud apps</td>
-<td>Include/exclude specific apps or all apps</td>
-<td>Target Office 365 only</td>
+<td>Phishing-resistant method for administrators</td>
+<td>Codes and push messages can be stolen with fake sites</td>
 </tr>
 <tr>
-<td>Locations</td>
-<td>Named locations, trusted IPs, countries</td>
-<td>Block access from outside approved countries</td>
+<td>Block old protocols</td>
+<td>They can't ask for a second factor</td>
 </tr>
 <tr>
-<td>Device platforms</td>
-<td>Windows, iOS, Android, macOS, Linux</td>
-<td>Require compliant device for mobile</td>
+<td>Protect registering a second factor</td>
+<td>Otherwise a thief registers their own</td>
 </tr>
 <tr>
-<td>Client apps</td>
-<td>Browser, mobile/desktop apps, legacy auth</td>
-<td>Block legacy authentication clients</td>
-</tr>
-<tr>
-<td>Sign-in risk</td>
-<td>Low, medium, high (requires Entra ID P2)</td>
-<td>Require MFA when sign-in risk is high</td>
-</tr>
-<tr>
-<td>User risk</td>
-<td>Low, medium, high (requires Entra ID P2)</td>
-<td>Block sign-in when user risk is high</td>
+<td>Second factor if the sign-in is risky (P2)</td>
+<td>Reacts to stolen sessions and strange places</td>
 </tr>
 </tbody>
 </table>
-<h2 id="grant-controls">Grant Controls<a class="headerlink" href="#grant-controls" title="Permanent link">&para;</a></h2>
-<p>Grant controls define what is required for access to be granted when conditions are met.</p>
+<p>Then: only managed devices for important applications, and blocking the "device code flow" where nobody needs it. Attackers use it for phishing. If your administrators use <code>az login --use-device-code</code>, make an exception for them.</p>
+<h2 id="introduce-a-rule-safely">Introduce a rule safely<a class="headerlink" href="#introduce-a-rule-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that both <a href="../entra-id/#emergency-accounts">emergency accounts</a> can sign in. <strong>Exclude them</strong> from the rule.</li>
+<li>Create the rule as <strong>Report-only</strong>.</li>
+<li>Wait at least a week, including the end of a month. Look at <strong>Insights and reporting</strong> or the sign-in logs.</li>
+<li>Test single people with <strong>What If</strong>.</li>
+<li>Look for applications and scripts that sign in as a user. They'll fail. Change them to a managed identity.</li>
+<li>Turn the rule on for a small group first.</li>
+<li><strong>Keep a second administrator session open</strong> and test from a private browser window.</li>
+<li>Turn it on for everybody, and watch the failed sign-ins.</li>
+</ol>
+<p>Report-only rules that need a managed device can still ask people on Mac, iOS, Android and Linux for a certificate. Exclude these systems while you test.</p>
+<h2 id="see-all-rules">See all rules<a class="headerlink" href="#see-all-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>GET<span class="w"> </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{name:displayName, state:state, id:id}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>If this gives <code>403</code>, the Azure CLI doesn't have the right to read these rules in your directory. Use the Entra admin center, or PowerShell with <code>Connect-MgGraph -Scopes Policy.Read.All</code> and <code>Get-MgIdentityConditionalAccessPolicy</code>.</p>
+<p>Save the rules regularly as a file. A rule that somebody deleted can be restored for 30 days, but a file also shows you what changed.</p>
+<h2 id="why-was-sign-in-blocked">Why was sign-in blocked?<a class="headerlink" href="#why-was-sign-in-blocked" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Entra admin center → <strong>Monitoring &amp; health</strong> → <strong>Sign-in logs</strong> → the failed entry.</li>
+<li><strong>Conditional Access</strong> shows each rule: success, failure, or not applied.</li>
+<li>Click on the rule. You see which condition matched.</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Description</th>
+<th>Code</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Require MFA</td>
-<td>User must complete multi-factor authentication</td>
+<td>53003</td>
+<td>A rule blocked it</td>
 </tr>
 <tr>
-<td>Require compliant device</td>
-<td>Device must be Intune-compliant</td>
+<td>50076, 50079</td>
+<td>Second factor needed, or not registered yet</td>
 </tr>
 <tr>
-<td>Require hybrid Azure AD joined device</td>
-<td>Device must be hybrid joined</td>
+<td>53000</td>
+<td>Device isn't compliant</td>
 </tr>
 <tr>
-<td>Require approved client app</td>
-<td>App must be on the approved list</td>
-</tr>
-<tr>
-<td>Require app protection policy</td>
-<td>App must have Intune MAM policy</td>
-</tr>
-<tr>
-<td>Block access</td>
-<td>Deny all access when conditions match</td>
+<td>53001</td>
+<td>Device isn't joined to the domain</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a policy to block legacy authentication</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">    "displayName": "Block legacy authentication",</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    "state": "enabled",</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">    "conditions": {</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">      "users": {"includeUsers": ["All"]},</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">      "applications": {"includeApplications": ["All"]},</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">      "clientAppTypes": ["exchangeActiveSync", "other"]</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">    },</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s1">    "grantControls": {</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s1">      "operator": "OR",</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s1">      "builtInControls": ["block"]</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s1">    }</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="named-locations">Named Locations<a class="headerlink" href="#named-locations" title="Permanent link">&para;</a></h2>
-<p>Named locations represent trusted IP ranges or countries/regions used in Conditional Access conditions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a named location (IP range)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">    "@odata.type": "#microsoft.graph.ipNamedLocation",</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    "displayName": "Office Network",</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">    "isTrusted": true,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">    "ipRanges": [</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">      {"@odata.type": "#microsoft.graph.iPv4CidrRange", "cidrAddress": "203.0.113.0/24"}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">    ]</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">  }'</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># List named locations</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Name:displayName, Type:\"@odata.type\", ID:id}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="report-only-mode">Report-Only Mode<a class="headerlink" href="#report-only-mode" title="Permanent link">&para;</a></h2>
-<p>Always deploy new policies in <code>enabledForReportingButNotEnforced</code> (report-only) state first. This allows you to see sign-in impact in logs before enforcing.</p>
+<h2 id="common-mistakes">Common mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Description</th>
+<th>Mistake</th>
+<th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>enabled</code></td>
-<td>Policy is enforced</td>
+<td>No emergency accounts</td>
+<td>Everybody is locked out, and only Microsoft Support can help. That can take days</td>
 </tr>
 <tr>
-<td><code>disabled</code></td>
-<td>Policy is inactive</td>
+<td>"All users" and "All resources" with a block</td>
+<td>The same</td>
 </tr>
 <tr>
-<td><code>enabledForReportingButNotEnforced</code></td>
-<td>Policy evaluates but does not enforce; logs impact</td>
+<td>Excluding a whole country, office or team for ever</td>
+<td>That's where the attack comes from</td>
+</tr>
+<tr>
+<td>Trusting the office network instead of asking for a second factor</td>
+<td>One infected PC in the office is enough</td>
+</tr>
+<tr>
+<td>Exclusion groups that nobody checks</td>
+<td>They get bigger every year. Review them every three months</td>
 </tr>
 </tbody>
 </table>
-<h3 id="sign-in-log-review">Sign-in Log Review<a class="headerlink" href="#sign-in-log-review" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check CA policy impact in sign-in logs via Graph</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=createdDateTime ge 2026-05-01T00:00:00Z&amp;\$select=userPrincipalName,appDisplayName,conditionalAccessStatus,appliedConditionalAccessPolicies"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?conditionalAccessStatus != 'notApplied'][].{User:userPrincipalName, App:appDisplayName, Status:conditionalAccessStatus}"</span>
-</code></pre></div>
-<h2 id="ca-policy-deployment-checklist">CA Policy Deployment Checklist<a class="headerlink" href="#ca-policy-deployment-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Identify break-glass accounts and exclude from all CA policies</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Create policy in report-only mode</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Review sign-in logs for 48–72 hours</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Confirm no legitimate access is blocked</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Switch policy to <code>enabled</code></td>
-</tr>
-<tr>
-<td>6</td>
-<td>Monitor sign-in failure rates for 24 hours post-enable</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access">Plan Conditional Access</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-common">Templates</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only">Report-only mode</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows">Block the device code flow</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../entra-id/">Entra ID</a></li>
+<li><a href="../../security/authentication/">Authentication</a></li>
+</ul>
 
 
 
@@ -8613,7 +8515,7 @@ Conditional Access (CA) policies are the enforcement engine of Zero Trust in Mic
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

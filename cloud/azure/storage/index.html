@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Storage articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure storage: which kind for what, where it can fail, how to protect it from deletion, and links to disks, blobs, file shares, encryption and network.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage", "url": "https://chrisanastasiadis.com/cloud/azure/storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage", "url": "https://chrisanastasiadis.com/cloud/azure/storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure storage: which kind for what, where it can fail, how to protect it from deletion, and links to disks, blobs, file shares, encryption and network.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Storage - Chris KB" />
-<meta property="og:description" content="Azure Storage articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure storage: which kind for what, where it can fail, how to protect it from deletion, and links to disks, blobs, file shares, encryption and network." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Storage - Chris KB" />
-<meta property="twitter:description" content="Azure Storage articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure storage: which kind for what, where it can fail, how to protect it from deletion, and links to disks, blobs, file shares, encryption and network." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/index.png" />
 </head>
   
@@ -8366,6 +8366,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8375,58 +8382,100 @@
 
 <h1 id="azure-storage">Azure Storage<a class="headerlink" href="#azure-storage" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Storage articles, operational checks, troubleshooting notes, and references.
+Where data lives in Azure: disks for servers, blobs for files and backups, and file shares. Each kind has its own limits, price and protection.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Storage diagram: Application, Several servers and PCs, Managed disk, Storage account, Blobs, File shares, one server, HTTPS" src="kroki-generated-584702ba-add3-3f97-b163-34c0e077033a.svg" /></p>
+<h2 id="which-kind">Which kind?<a class="headerlink" href="#which-kind" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A drive for one server</td>
+<td><a href="managed-disks/">Managed disk</a></td>
+</tr>
+<tr>
+<td>Backups, pictures, logs, data for analysis</td>
+<td><a href="blob-storage/">Blob storage</a></td>
+</tr>
+<tr>
+<td>A shared folder for several servers</td>
+<td><a href="azure-files/">Azure Files</a></td>
+</tr>
+<tr>
+<td>A shared folder with very high speed, or NetApp functions</td>
+<td><a href="https://learn.microsoft.com/azure/storage/files/storage-files-netapp-comparison">Azure NetApp Files</a></td>
+</tr>
+</tbody>
+</table>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="azure-files/">
-  <strong>Azure Files</strong>
-  <span>Managed SMB and NFS file shares mountable from Windows, Linux, and macOS.</span>
+
+<a class="kb-card" href="storage-accounts/">
+  <strong>Storage Accounts</strong>
+  <span>Safe settings, copies, keys and sign-in</span>
 </a>
 
 <a class="kb-card" href="blob-storage/">
   <strong>Blob Storage</strong>
-  <span>Scalable object storage for unstructured data with hot, cool, cold, and archive tiers.</span>
+  <span>Tiers, copying, protection from deletion</span>
 </a>
 
-<a class="kb-card" href="capacity/">
-  <strong>Capacity</strong>
-  <span>Storage account capacity monitoring, quota review, and growth trend analysis.</span>
-</a>
-
-<a class="kb-card" href="disk-snapshots/">
-  <strong>Disk Snapshots</strong>
-  <span>Point-in-time copies of managed disks for backup, DR, and golden image capture.</span>
-</a>
-
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>Server-side encryption with platform or customer-managed keys, and encryption at rest validation.</span>
-</a>
-
-<a class="kb-card" href="lifecycle-management/">
-  <strong>Lifecycle Management</strong>
-  <span>Automated blob tier transitions and deletion policies based on last access or creation date.</span>
+<a class="kb-card" href="azure-files/">
+  <strong>Azure Files</strong>
+  <span>File shares for Windows and Linux</span>
 </a>
 
 <a class="kb-card" href="managed-disks/">
   <strong>Managed Disks</strong>
-  <span>Azure-managed block storage for VMs including Premium SSD, Standard SSD, Ultra Disk, and HDD.</span>
+  <span>Types, speed, making a disk bigger</span>
+</a>
+
+<a class="kb-card" href="disk-snapshots/">
+  <strong>Disk Snapshots</strong>
+  <span>A quick copy before a change</span>
+</a>
+
+<a class="kb-card" href="lifecycle-management/">
+  <strong>Lifecycle Management</strong>
+  <span>Move old data to cheaper tiers</span>
+</a>
+
+<a class="kb-card" href="encryption/">
+  <strong>Encryption</strong>
+  <span>Microsoft's keys or your own</span>
 </a>
 
 <a class="kb-card" href="private-endpoints/">
   <strong>Private Endpoints</strong>
-  <span>Private IP access to storage accounts within the VNet, eliminating public internet exposure.</span>
+  <span>Access only from your network</span>
 </a>
 
-<a class="kb-card" href="storage-accounts/">
-  <strong>Storage Accounts</strong>
-  <span>Storage account creation, configuration, networking, and access key and SAS management.</span>
+<a class="kb-card" href="capacity/">
+  <strong>Capacity</strong>
+  <span>How full, how fast it grows, limits</span>
 </a>
+
 </div>
+
+<h2 id="copies-arent-a-backup">Copies aren't a backup<a class="headerlink" href="#copies-arent-a-backup" title="Permanent link">&para;</a></h2>
+<p>Azure keeps at least three copies of everything. That helps if hardware fails. It doesn't help if somebody deletes a file or an attacker encrypts it: the change goes to all copies. For that you need soft delete, versions and a real <a href="../backup-dr/">backup</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-introduction">Introduction to Azure Storage</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-redundancy">Storage redundancy</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cli-reference/storage/">Storage commands</a></li>
+<li><a href="../backup-dr/">Azure Backup and DR</a></li>
+</ul>
 
 
 
@@ -8449,7 +8498,7 @@ Azure Storage articles, operational checks, troubleshooting notes, and reference
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

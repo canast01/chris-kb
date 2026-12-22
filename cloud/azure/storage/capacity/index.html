@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1...">
+        <meta name="description" content="Azure storage capacity: how much is used by account and tier, find the largest containers, full file shares and disks, alerts, and a monthly routine.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage — Capacity Monitoring", "url": "https://chrisanastasiadis.com/cloud/azure/storage/capacity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage — Capacity Monitoring", "url": "https://chrisanastasiadis.com/cloud/azure/storage/capacity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure storage capacity: how much is used by account and tier, find the largest containers, full file shares and disks, alerts, and a monthly routine.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Storage — Capacity Monitoring - Chris KB" />
-<meta property="og:description" content="Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1..." />
+<meta property="og:description" content="Azure storage capacity: how much is used by account and tier, find the largest containers, full file shares and disks, alerts, and a monthly routine." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/capacity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/capacity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Storage — Capacity Monitoring - Chris KB" />
-<meta property="twitter:description" content="Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1..." />
+<meta property="twitter:description" content="Azure storage capacity: how much is used by account and tier, find the largest containers, full file shares and disks, alerts, and a monthly routine." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/capacity/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,192 +8414,124 @@
 
 <h1 id="azure-storage-capacity-monitoring">Azure Storage — Capacity Monitoring<a class="headerlink" href="#azure-storage-capacity-monitoring" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1 more sections.
+A storage account doesn't fill up like a disk, but the bill grows. File shares and disks can really be full.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure Storage — Capacity Monitoring diagram: Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis" src="kroki-generated-9cad391c-90b8-37cb-839c-ac188a46acc8.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Monitoring storage capacity in Azure involves tracking used capacity at the account and container level, setting metric alerts before quotas are hit, and projecting growth to plan ahead. Azure Monitor provides built-in storage metrics with 93-day retention.</p>
-<h2 id="storage-account-metrics">Storage Account Metrics<a class="headerlink" href="#storage-account-metrics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get current used capacity for a storage account (bytes)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"UsedCapacity"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--interval<span class="w"> </span>PT1H<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Get blob service used capacity</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"BlobCapacity"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--interval<span class="w"> </span>P1D<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Get file share used capacity</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodfiles01/fileServices/default"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"FileCapacity"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--interval<span class="w"> </span>P1D<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><img alt="Azure Storage — Capacity Monitoring diagram: Blobs: pay for what is used, File share: fixed size, Disk: fixed size, Watch the cost, Alert at 80%" src="kroki-generated-575568f1-0e69-3ad5-b980-46ff9202e204.svg" /></p>
+<h2 id="how-much-is-used">How much is used?<a class="headerlink" href="#how-much-is-used" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ID</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--query<span class="w"> </span>id<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Whole account, in GiB</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span><span class="s2">"</span><span class="nv">$ID</span><span class="s2">"</span><span class="w"> </span>--metric<span class="w"> </span>UsedCapacity<span class="w"> </span>--interval<span class="w"> </span>PT1H<span class="w"> </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[0].timeseries[0].data[?average!=null] | [-1].average"</span><span class="w"> </span>--output<span class="w"> </span>tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{printf "%.1f GiB\n", $1/1024/1024/1024}'</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Blobs, one line for each tier</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span><span class="s2">"</span><span class="nv">$ID</span><span class="s2">/blobServices/default"</span><span class="w"> </span>--metric<span class="w"> </span>BlobCapacity<span class="w"> </span>--interval<span class="w"> </span>PT1H<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"Tier eq '*'"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[0].timeseries[].{tier:metadatavalues[0].value, bytes:(data[?average!=null] | [-1].average)}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p>Key storage capacity metrics:</p>
+<ul>
+<li>Azure measures this only every hour, and new accounts show nothing for up to a day.</li>
+<li>Metrics are kept for 93 days. To see a longer time, look at the cost analysis or send the metrics to a Log Analytics workspace.</li>
+<li>All accounts together: <strong>Monitor</strong> → <strong>Storage accounts</strong> → <strong>Capacity</strong>.</li>
+</ul>
+<h2 id="where-is-the-space">Where is the space?<a class="headerlink" href="#where-is-the-space" title="Permanent link">&para;</a></h2>
+<p>Listing every file is slow and costs money. Use <strong>Blob inventory</strong>: Azure writes a list with size, date, tier and version every day or week. In the portal: the account → <strong>Blob inventory</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Metric Name</th>
-<th>Scope</th>
-<th>Description</th>
+<th>Often found</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>UsedCapacity</code></td>
-<td>Storage Account</td>
-<td>Total bytes used across all services</td>
+<td>Old versions and snapshots</td>
+<td>Lifecycle rule with <code>version</code> and <code>snapshot</code></td>
 </tr>
 <tr>
-<td><code>BlobCapacity</code></td>
-<td>Blob service</td>
-<td>Bytes used by blobs (by tier)</td>
+<td>Soft-deleted files</td>
+<td>Shorter time, but at least 7 days</td>
 </tr>
 <tr>
-<td><code>FileCapacity</code></td>
-<td>File service</td>
-<td>Bytes used by file shares</td>
+<td>Logs and diagnostics</td>
+<td>Lifecycle rule</td>
 </tr>
 <tr>
-<td><code>TableCapacity</code></td>
-<td>Table service</td>
-<td>Bytes used by table storage</td>
+<td>Old copies of databases</td>
+<td>Ask the owner</td>
 </tr>
 <tr>
-<td><code>QueueCapacity</code></td>
-<td>Queue service</td>
-<td>Bytes used by queues</td>
-</tr>
-<tr>
-<td><code>BlobCount</code></td>
-<td>Blob service</td>
-<td>Number of blobs in the account</td>
+<td>Uploads that were never finished</td>
+<td>Azure removes them after 7 days</td>
 </tr>
 </tbody>
 </table>
-<h2 id="capacity-alerts">Capacity Alerts<a class="headerlink" href="#capacity-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a metric alert for blob storage capacity (alert at 80% of 1 TiB)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"blob-capacity-80pct"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--scopes<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"avg BlobCapacity &gt; 858993459200"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--window-size<span class="w"> </span>1h<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--evaluation-frequency<span class="w"> </span>1h<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--action<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/microsoft.insights/actionGroups/ag-storage-ops"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Blob storage exceeds 80% of 1 TiB"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># List existing metric alerts for storage</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Disable an alert</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"blob-capacity-80pct"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--enabled<span class="w"> </span><span class="nb">false</span>
+<h2 id="file-shares-and-disks">File shares and disks<a class="headerlink" href="#file-shares-and-disks" title="Permanent link">&para;</a></h2>
+<p>These can be full. Then applications stop.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>storage<span class="w"> </span>share-rm<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--storage-account<span class="w"> </span>&lt;account&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, quotaGiB:shareQuota}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>storage<span class="w"> </span>share-rm<span class="w"> </span>stats<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--storage-account<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;share&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>az<span class="w"> </span>storage<span class="w"> </span>share-rm<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--storage-account<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;share&gt;<span class="w"> </span>--quota<span class="w"> </span>&lt;GiB&gt;
 </code></pre></div>
-<h2 id="container-level-capacity">Container-Level Capacity<a class="headerlink" href="#container-level-capacity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List containers with their approximate sizes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>storage<span class="w"> </span>container<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Get container blob count and total size using az CLI stats</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--container-name<span class="w"> </span>backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"length(@)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Calculate total size of all blobs in a container</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--container-name<span class="w"> </span>backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"sum([].properties.contentLength)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># List blobs sorted by size (largest first)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--account-name<span class="w"> </span>stprodblobs01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--container-name<span class="w"> </span>backups<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"sort_by(@, &amp;properties.contentLength) | reverse(@)[].{name:name, size:properties.contentLength}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="forecasting-and-trend-analysis">Forecasting and Trend Analysis<a class="headerlink" href="#forecasting-and-trend-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Pull 30 days of daily capacity data for trend analysis</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"BlobCapacity"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--interval<span class="w"> </span>P1D<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-d<span class="w"> </span><span class="s1">'30 days ago'</span><span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%MZ'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%MZ'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>capacity-trend.json
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Convert bytes to GiB in output for readability</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>cat<span class="w"> </span>capacity-trend.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s2">data = json.load(sys.stdin)</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s2">for ts in data['value'][0]['timeseries'][0]['data']:</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s2">    gib = (ts.get('average') or 0) / 1073741824</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="s2">    print(f\"{ts['timeStamp']}: {gib:.2f} GiB\")</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="s2">"</span>
-</code></pre></div>
-<h2 id="storage-account-limits-reference">Storage Account Limits Reference<a class="headerlink" href="#storage-account-limits-reference" title="Permanent link">&para;</a></h2>
+<p>Azure <strong>can't see how full a disk is inside the VM</strong>. For that you need the Azure Monitor agent, or you look in the server with <code>df -h</code> or <code>Get-Volume</code>.</p>
+<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Resource</th>
+<th>Alert</th>
 <th>Limit</th>
-<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Max storage account capacity</td>
-<td>5 PiB</td>
-<td>Default; can request increase</td>
+<td>File share: <code>FileCapacity</code></td>
+<td>80% of the size</td>
 </tr>
 <tr>
-<td>Max ingress bandwidth (LRS)</td>
-<td>10 Gbps</td>
-<td>Region-dependent</td>
+<td>Disk inside the VM: "Logical Disk % Free Space"</td>
+<td>Under 20%</td>
 </tr>
 <tr>
-<td>Max egress bandwidth (LRS)</td>
-<td>50 Gbps</td>
-<td>Region-dependent</td>
+<td>Account: <code>UsedCapacity</code></td>
+<td>Much more than last month</td>
 </tr>
 <tr>
-<td>Max IOPS (block blobs)</td>
-<td>20,000 per account</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Max containers per account</td>
-<td>Unlimited</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Max blob size (block blob)</td>
-<td>190.7 TiB</td>
-<td>50,000 blocks x 4 GiB</td>
+<td>Cost</td>
+<td><a href="../../cost/">Budget</a></td>
 </tr>
 </tbody>
 </table>
+<p>How to create an alert: <a href="../../cli-reference/monitor/">Monitor &amp; Alerts</a>.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A storage account can have several petabytes. You reach the number of requests per second earlier. You see that as <code>503 ServerBusy</code>, or in <strong>Transactions</strong> with the response type <code>ServerBusyError</code>.</li>
+<li>250 storage accounts in a region for each subscription. You can ask for up to 500.</li>
+<li>For the newest numbers, see Sources.</li>
+</ul>
+<h2 id="every-month">Every month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The ten accounts with the most data, and the ten that grew most.</li>
+<li>File shares and disks over 80%.</li>
+<li>Accounts without any requests for 90 days. Ask the owner.</li>
+<li><a href="../managed-disks/#unused-disks">Unused disks</a> and <a href="../disk-snapshots/#clean-up">old snapshots</a>.</li>
+<li>Did the lifecycle rules do their work?</li>
+<li>When will it be full? Free space divided by the growth in a month.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage">Monitor Blob Storage</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage-reference">Metrics</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/blob-inventory">Blob inventory</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account">Limits of storage accounts</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../lifecycle-management/">Lifecycle Management</a></li>
+<li><a href="../../cost/">Azure cost</a></li>
+</ul>
 
 
 
@@ -8615,7 +8554,7 @@ Capacity Monitoring reference covering Overview, Storage Account Metrics, Capaci
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

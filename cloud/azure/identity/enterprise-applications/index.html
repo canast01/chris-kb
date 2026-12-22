@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when...">
+        <meta name="description" content="Enterprise applications in Entra ID: set up single sign-on with SAML, who may use the app, automatic accounts, certificate renewal, and error codes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Enterprise Applications", "url": "https://chrisanastasiadis.com/cloud/azure/identity/enterprise-applications/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Enterprise Applications", "url": "https://chrisanastasiadis.com/cloud/azure/identity/enterprise-applications/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enterprise applications in Entra ID: set up single sign-on with SAML, who may use the app, automatic accounts, certificate renewal, and error codes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Enterprise Applications - Chris KB" />
-<meta property="og:description" content="Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when..." />
+<meta property="og:description" content="Enterprise applications in Entra ID: set up single sign-on with SAML, who may use the app, automatic accounts, certificate renewal, and error codes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/enterprise-applications/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/enterprise-applications/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Enterprise Applications - Chris KB" />
-<meta property="twitter:description" content="Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when..." />
+<meta property="twitter:description" content="Enterprise applications in Entra ID: set up single sign-on with SAML, who may use the app, automatic accounts, certificate renewal, and error codes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/enterprise-applications/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8347,148 +8354,127 @@
 
 <h1 id="enterprise-applications">Enterprise Applications<a class="headerlink" href="#enterprise-applications" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when an app registration is made or when a third-party SaaS app is added from the gallery.
+Here you connect software from other companies to your sign-in. People need no extra password, and lose access when they leave.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID*
 </div>
 
-<h2 id="enterprise-application-sso-flow">Enterprise Application SSO Flow<a class="headerlink" href="#enterprise-application-sso-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Enterprise Application SSO Flow diagram" src="kroki-generated-d7c87137-bb7d-303d-8caa-4ed2d05c7463.svg" /></p>
-<h2 id="viewing-and-managing-enterprise-applications">Viewing and Managing Enterprise Applications<a class="headerlink" href="#viewing-and-managing-enterprise-applications" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed users, apps or access removed</p>
-<p>The old block listed enterprise applications, but also changed and <strong>deleted</strong> them. Deleting one could stop people or systems signing in. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. <strong>Don't delete, recreate or reset anything to undo it.</strong> Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show one enterprise application</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>show<span class="w"> </span>--id<span class="w"> </span>&lt;app-id&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h2 id="sso-configuration">SSO Configuration<a class="headerlink" href="#sso-configuration" title="Permanent link">&para;</a></h2>
-<p>Single Sign-On (SSO) for enterprise applications can be configured as SAML, OIDC, or password-based. SAML SSO and OIDC are managed through the portal or Microsoft Graph.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Get the SSO configuration for an enterprise application</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/servicePrincipals/&lt;sp-object-id&gt;?</span><span class="nv">$select</span><span class="s2">=preferredSingleSignOnMode,samlSingleSignOnSettings,replyUrls"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Set preferred SSO mode to SAML</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--method<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/servicePrincipals/&lt;sp-object-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"preferredSingleSignOnMode": "saml"}'</span>
-</code></pre></div>
-<h3 id="sso-mode-comparison">SSO Mode Comparison<a class="headerlink" href="#sso-mode-comparison" title="Permanent link">&para;</a></h3>
+<p><img alt="Enterprise Applications diagram: Person, Application, Entra ID, 1. opens, 2. who is this?, 3. signs in, second factor, 4. signed answer" src="kroki-generated-9cecdc87-84e1-3df7-a0eb-bccc390a9f87.svg" /></p>
+<h2 id="which-method">Which method?<a class="headerlink" href="#which-method" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>SSO Mode</th>
-<th>Protocol</th>
-<th>Typical Use</th>
+<th>Method</th>
+<th>When</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>OIDC (OpenID Connect)</td>
-<td>OAuth 2.0 / OIDC</td>
-<td>Modern apps, first-party integrations</td>
+<td>OpenID Connect</td>
+<td>Modern apps. First choice</td>
 </tr>
 <tr>
 <td>SAML</td>
-<td>SAML 2.0</td>
-<td>Legacy enterprise SaaS apps</td>
+<td>Many business applications</td>
 </tr>
 <tr>
 <td>Password-based</td>
-<td>Form fill</td>
-<td>Apps without federated SSO support</td>
+<td>Only if the app can do nothing else. Entra ID fills in a saved password</td>
 </tr>
 <tr>
 <td>Linked</td>
-<td>Redirect to existing SSO URL</td>
-<td>Apps already SSO-configured elsewhere</td>
+<td>Only a tile with a link</td>
+</tr>
+<tr>
+<td>Application Proxy</td>
+<td>Web applications in your own network, without opening a port</td>
 </tr>
 </tbody>
 </table>
-<h2 id="user-assignment">User Assignment<a class="headerlink" href="#user-assignment" title="Permanent link">&para;</a></h2>
-<p>User assignment to enterprise applications controls who can sign in or access the application. When <code>assignmentRequired</code> is true, only assigned users and groups can use the app.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Require user assignment for an enterprise application</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--id<span class="w"> </span>&lt;app-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--set<span class="w"> </span><span class="nv">appRoleAssignmentRequired</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Assign a user to an enterprise application (default role)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/servicePrincipals/&lt;sp-object-id&gt;/appRoleAssignments"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">    "principalId": "&lt;user-object-id&gt;",</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s1">    "resourceId": "&lt;sp-object-id&gt;",</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s1">    "appRoleId": "00000000-0000-0000-0000-000000000000"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s1">  }'</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># List users assigned to an enterprise application</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/servicePrincipals/&lt;sp-object-id&gt;/appRoleAssignedTo"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{User:principalDisplayName, Role:appRoleId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span>--output<span class="w"> </span>table
+<h2 id="set-up-saml">Set up SAML<a class="headerlink" href="#set-up-saml" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Enterprise applications</strong> → <strong>New application</strong>. Search in the gallery first: it has instructions for thousands of apps.</li>
+<li><strong>Single sign-on</strong> → <strong>SAML</strong>.</li>
+<li>Enter the <strong>Identifier</strong> and the <strong>Reply URL</strong> that the application's manufacturer gives you, exactly.</li>
+<li>Decide what identifies a person. An email address can change, for example after a marriage. An unchangeable ID is safer.</li>
+<li>Give the application the <strong>metadata address</strong> of Entra ID. Then it can fetch new certificates itself, if it supports that.</li>
+<li>Assign a test group, and use <strong>Test</strong>.</li>
+<li><strong>Keep one local administrator in the application</strong>, with the password in a safe place. Otherwise you can't get in if single sign-on is broken.</li>
+</ol>
+<h2 id="who-may-use-it">Who may use it?<a class="headerlink" href="#who-may-use-it" title="Permanent link">&para;</a></h2>
+<p><strong>Properties</strong> → <strong>Assignment required: Yes</strong>. Otherwise everybody in your directory can sign in, including guests.</p>
+<p>Then assign <strong>groups</strong> under <strong>Users and groups</strong>. That needs P1. Nested groups don't work here: only direct members get access.</p>
+<h2 id="create-accounts-automatically">Create accounts automatically<a class="headerlink" href="#create-accounts-automatically" title="Permanent link">&para;</a></h2>
+<p>With <strong>Provisioning</strong>, Entra ID creates, changes and turns off accounts in the application. That matters most when somebody leaves.</p>
+<ol>
+<li>Begin with <strong>Provision on demand</strong> for one person.</li>
+<li>Check the mapping of the fields.</li>
+<li>Set the scope to "only assigned users and groups".</li>
+<li>Turn on the protection against accidental deletions, with a low number.</li>
+<li>Turn it on, and read the <strong>Provisioning logs</strong> after the first run.</li>
+</ol>
+<p>After that, it runs about every 40 minutes. If there are too many errors, it goes into <strong>quarantine</strong> and runs rarely. So enter an email address for errors.</p>
+<h2 id="the-certificate-expires">The certificate expires<a class="headerlink" href="#the-certificate-expires" title="Permanent link">&para;</a></h2>
+<p>The SAML certificate is valid for <strong>three years</strong>. If it expires, nobody can sign in.</p>
+<ol>
+<li>Enter a <strong>group address</strong> as the notification email, not a single person. Entra ID writes 60, 30 and 7 days before.</li>
+<li>Create a new certificate. It stays <strong>inactive</strong>.</li>
+<li>Agree on a time with the team of the application.</li>
+<li>Upload it in the application, then make it active in Entra ID straight away. If the application can hold two certificates, there's no interruption.</li>
+<li>Test in a private window.</li>
+</ol>
+<p>Don't create the new certificate long after the old one has expired, and don't leave it lying around. If the active certificate has expired and an inactive valid one exists, Entra ID <strong>uses the new one by itself</strong>. An application that doesn't know it yet then refuses every sign-in.</p>
+<p>All apps whose certificates end soon:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?preferredSingleSignOnMode=='saml'].{name:displayName, ends:keyCredentials[].endDateTime | join(', ', @)}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="provisioning">Provisioning<a class="headerlink" href="#provisioning" title="Permanent link">&para;</a></h2>
-<p>Entra ID supports automatic user provisioning (SCIM) to SaaS applications. Provisioning configuration is managed through the portal but can be monitored via CLI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get provisioning job status for an application</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/servicePrincipals/&lt;sp-object-id&gt;/synchronization/jobs"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{ID:id, Status:status.code, LastSync:status.lastSuccessfulExecution.activityIdentifier}"</span>
-</code></pre></div>
-<h3 id="provisioning-modes">Provisioning Modes<a class="headerlink" href="#provisioning-modes" title="Permanent link">&para;</a></h3>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>Description</th>
+<th>Code</th>
+<th>Meaning</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Automatic</td>
-<td>Azure creates/updates/deletes users in the target app via SCIM</td>
+<td><code>AADSTS50105</code></td>
+<td>Person isn't assigned</td>
+<td>Add them to the group. Is the group nested?</td>
 </tr>
 <tr>
-<td>Manual</td>
-<td>Admins manage user accounts in the target app directly</td>
+<td><code>AADSTS700016</code></td>
+<td>Identifier doesn't match</td>
+<td>Compare both sides, also <code>/</code> at the end</td>
+</tr>
+<tr>
+<td><code>AADSTS50011</code></td>
+<td>Reply URL doesn't match</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><code>AADSTS75011</code></td>
+<td>The application asks for a password sign-in, but the person used something else</td>
+<td>The application should leave out <code>RequestedAuthnContext</code></td>
+</tr>
+<tr>
+<td>Entra ID says OK, the application doesn't</td>
+<td>Wrong certificate, name or clock</td>
+<td>Read the log of the application</td>
 </tr>
 </tbody>
 </table>
-<h2 id="app-roles">App Roles<a class="headerlink" href="#app-roles" title="Permanent link">&para;</a></h2>
-<p>App roles define the roles that can be assigned to users, groups, or other applications for a given enterprise application.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List app roles defined on a service principal</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--id<span class="w"> </span>&lt;app-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"appRoles[].{ID:id, DisplayName:displayName, Value:value, Enabled:isEnabled}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Add an app role via manifest update</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--id<span class="w"> </span>&lt;app-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--set<span class="w"> </span><span class="nv">appRoles</span><span class="o">=</span>@app-roles.json
-</code></pre></div>
-<h2 id="audit-logs">Audit Logs<a class="headerlink" href="#audit-logs" title="Permanent link">&para;</a></h2>
-<p>All sign-in and provisioning activity for enterprise applications is recorded in Entra ID audit logs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Get audit log entries for a specific application</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/auditLogs/directoryAudits?\$filter=targetResources/any(t:t/id eq '&lt;sp-object-id&gt;')"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Date:activityDateTime, Operation:activityDisplayName, Status:result, Actor:initiatedBy.user.userPrincipalName}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Get sign-in logs for an application</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--method<span class="w"> </span>GET<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=appId eq '&lt;app-id&gt;'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[].{Date:createdDateTime, User:userPrincipalName, Status:status.errorCode, IP:ipAddress}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/identity/enterprise-apps/what-is-single-sign-on">Single sign-on</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on">Manage SAML certificates</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/app-provisioning/user-provisioning">Automatic accounts</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../app-registrations/">App Registrations</a></li>
+<li><a href="../groups/">Groups</a></li>
+</ul>
 
 
 
@@ -8511,7 +8497,7 @@ Enterprise applications in Microsoft Entra ID represent the service principal fo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

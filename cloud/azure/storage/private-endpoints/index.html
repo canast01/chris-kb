@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network...">
+        <meta name="description" content="Private endpoints for Azure Storage: which ones you need, set up DNS, test from every network, close public access in the right order, and solve problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Private Endpoints", "url": "https://chrisanastasiadis.com/cloud/azure/storage/private-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Private Endpoints", "url": "https://chrisanastasiadis.com/cloud/azure/storage/private-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Private endpoints for Azure Storage: which ones you need, set up DNS, test from every network, close public access in the right order, and solve problems.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Storage Private Endpoints - Chris KB" />
-<meta property="og:description" content="Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network..." />
+<meta property="og:description" content="Private endpoints for Azure Storage: which ones you need, set up DNS, test from every network, close public access in the right order, and solve problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/private-endpoints/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/private-endpoints/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Storage Private Endpoints - Chris KB" />
-<meta property="twitter:description" content="Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network..." />
+<meta property="twitter:description" content="Private endpoints for Azure Storage: which ones you need, set up DNS, test from every network, close public access in the right order, and solve problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/private-endpoints/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,242 +8414,141 @@
 
 <h1 id="azure-storage-private-endpoints">Azure Storage Private Endpoints<a class="headerlink" href="#azure-storage-private-endpoints" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network Isolation Configuration and 1 more sections.
+A private endpoint gives the storage account an address in your own network. Then you can close the door to the internet.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure Storage Private Endpoints diagram: Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network Isolation Configuration" src="kroki-generated-b262d250-e652-30e5-b4f9-1ef6cd68948b.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Private endpoints assign a private IP address from your VNet to an Azure Storage service, routing all traffic over the Microsoft backbone rather than the public internet. This eliminates the need for public IP access and enables granular network isolation via NSGs and UDRs.</p>
-<h2 id="creating-a-private-endpoint-for-storage">Creating a Private Endpoint for Storage<a class="headerlink" href="#creating-a-private-endpoint-for-storage" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Step that could cut off storage access removed</p>
-<p>The old block turned off public access <strong>before</strong> it created the private connection. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. <strong>Don't turn off public access until everything has been tested.</strong> This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">RG</span><span class="o">=</span><span class="s2">"rg-storage-prod"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">SA</span><span class="o">=</span><span class="s2">"stprodblobs01"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">VNET</span><span class="o">=</span><span class="s2">"vnet-prod-eastus"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">SUBNET</span><span class="o">=</span><span class="s2">"snet-private-endpoints"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">PE_NAME</span><span class="o">=</span><span class="s2">"pe-stprodblobs01-blob"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Get the storage account resource ID</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">SA_ID</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"id"</span><span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Get the subnet resource ID</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nv">SUBNET_ID</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--vnet-name<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$SUBNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"id"</span><span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Create the private endpoint</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$PE_NAME</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--vnet-name<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--subnet<span class="w"> </span><span class="nv">$SUBNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--private-connection-resource-id<span class="w"> </span><span class="nv">$SA_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--group-ids<span class="w"> </span>blob<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--connection-name<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PE_NAME</span><span class="si">}</span><span class="s2">-conn"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<p>Sub-resources (group IDs) per storage service:</p>
+<p><img alt="Azure Storage Private Endpoints diagram: VM or office, Private DNS zone privatelink.blob..., Private endpoint 10.0.5.4, Storage account, Internet" src="kroki-generated-724ed5aa-38a9-3ed8-bf4e-8ea22eb7d39e.svg" /></p>
+<h2 id="which-ones-do-you-need">Which ones do you need?<a class="headerlink" href="#which-ones-do-you-need" title="Permanent link">&para;</a></h2>
+<p>One for <strong>each service</strong> that you use:</p>
 <table>
 <thead>
 <tr>
-<th>Storage Service</th>
-<th>Group ID</th>
+<th>Service</th>
+<th><code>--group-id</code></th>
+<th>DNS zone</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Blob storage</td>
+<td>Blob</td>
 <td><code>blob</code></td>
+<td><code>privatelink.blob.core.windows.net</code></td>
 </tr>
 <tr>
-<td>Azure Files (SMB)</td>
-<td><code>file</code></td>
-</tr>
-<tr>
-<td>Queue storage</td>
-<td><code>queue</code></td>
-</tr>
-<tr>
-<td>Table storage</td>
-<td><code>table</code></td>
-</tr>
-<tr>
-<td>Data Lake Gen2</td>
+<td>Data Lake</td>
 <td><code>dfs</code></td>
+<td><code>privatelink.dfs.core.windows.net</code></td>
 </tr>
 <tr>
-<td>Static website</td>
-<td><code>web</code></td>
+<td>Files</td>
+<td><code>file</code></td>
+<td><code>privatelink.file.core.windows.net</code></td>
+</tr>
+<tr>
+<td>Queue</td>
+<td><code>queue</code></td>
+<td><code>privatelink.queue.core.windows.net</code></td>
+</tr>
+<tr>
+<td>Table</td>
+<td><code>table</code></td>
+<td><code>privatelink.table.core.windows.net</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="dns-configuration">DNS Configuration<a class="headerlink" href="#dns-configuration" title="Permanent link">&para;</a></h2>
-<p>Private endpoints require DNS resolution to return the private IP, not the public IP.</p>
-<div class="admonition danger">
-<p class="admonition-title">Linking a private DNS zone can stop other systems connecting</p>
-<p><a href="https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution">Microsoft's DNS guide</a> says that a linked <code>privatelink</code> zone answers for <strong>every</strong> name in that zone. <strong>If a name has no record there, DNS can say it doesn't exist</strong>, even if that system uses public access. The old steps linked the zone <strong>before</strong> adding the new record. <strong>If systems stopped connecting, contact the network team, app owners and Microsoft support.</strong> Check the records, links, fallback setting and custom DNS servers. <strong>Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.</strong> If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.</p>
-</div>
-<p><strong>Before you run any of these commands:</strong> check whether the zone already exists, and what's already linked to it. <strong>If it's already linked, changing a record can affect systems straight away.</strong> Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a Private DNS Zone for blob storage</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"privatelink.blob.core.windows.net"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Create DNS zone group (auto-registers private endpoint DNS records)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>dns-zone-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--endpoint-name<span class="w"> </span><span class="nv">$PE_NAME</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"dzg-</span><span class="si">${</span><span class="nv">PE_NAME</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--private-dns-zone<span class="w"> </span><span class="s2">"privatelink.blob.core.windows.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"blob"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Check the DNS result now and again after linking (run this in the VNet)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>nslookup<span class="w"> </span>stprodblobs01.blob.core.windows.net
+<p>For Data Lake you need <code>dfs</code> <strong>and</strong> <code>blob</code>. Each endpoint costs money by the hour and by the amount of data.</p>
+<h2 id="set-it-up">Set it up<a class="headerlink" href="#set-it-up" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ACCOUNT</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--query<span class="w"> </span>id<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>pe-&lt;account&gt;-blob<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span>--private-connection-resource-id<span class="w"> </span><span class="s2">"</span><span class="nv">$ACCOUNT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--group-id<span class="w"> </span>blob<span class="w"> </span>--connection-name<span class="w"> </span>&lt;account&gt;-blob
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;dns-rg&gt;<span class="w"> </span>--name<span class="w"> </span>privatelink.blob.core.windows.net
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;dns-rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>privatelink.blob.core.windows.net<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--name<span class="w"> </span>link-&lt;vnet&gt;<span class="w"> </span>--virtual-network<span class="w"> </span>&lt;vnet-id&gt;<span class="w"> </span>--registration-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>dns-zone-group<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--endpoint-name<span class="w"> </span>pe-&lt;account&gt;-blob<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span>default<span class="w"> </span>--zone-name<span class="w"> </span>blob<span class="w"> </span>--private-dns-zone<span class="w"> </span>&lt;dns-zone-id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<p>Have <strong>one</strong> zone of each kind for the whole company, linked to all networks. Several zones with the same name are the most frequent reason for problems. The last command writes the address into the zone, and removes it again if you delete the endpoint.</p>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<p>Do this from <strong>every</strong> network that needs access: each VNet, the office, the VPN.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nslookup<span class="w"> </span>&lt;account&gt;.blob.core.windows.net<span class="w">      </span><span class="c1"># must show a private address</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code} %{remote_ip}\n'</span><span class="w"> </span>https://&lt;account&gt;.blob.core.windows.net/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>list<span class="w"> </span>--auth-mode<span class="w"> </span>login<span class="w"> </span>--account-name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--num-results<span class="w"> </span><span class="m">1</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><strong>Before you link the zone:</strong></p>
+<p>For <code>curl</code>, an error number such as 400 is fine: the service answered. Only the address counts. The last command shows that sign-in and rights work too.</p>
+<p>Applications keep using the <strong>normal name</strong>, never <code>privatelink</code> and never the IP address. Otherwise the certificate doesn't match.</p>
+<h2 id="then-close-public-access">Then close public access<a class="headerlink" href="#then-close-public-access" title="Permanent link">&para;</a></h2>
 <ol>
-<li>List every name in this zone that <strong>each</strong> network uses, <strong>including systems without private connections</strong>.</li>
-<li>Check that every private connection is approved, and that its record has the right address.</li>
-<li>Decide how names without records will work. Azure has a fallback setting for each link. <strong>Turning it on is a change</strong>, so review Microsoft's guide and get approval.</li>
-<li>Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.</li>
-<li>Get separate approval to link <strong>one network at a time</strong>. Afterwards, test <strong>every</strong> name and app from that network. <strong>"Approved" doesn't prove that apps can connect.</strong></li>
+<li>Who still comes over the internet? Turn on resource logs, and look at <code>CallerIpAddress</code> for some weeks.</li>
+<li>Think of backup, monitoring, build servers, partners and the portal on your PC.</li>
+<li>Close it:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Link the Private DNS Zone to the VNet</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"privatelink.blob.core.windows.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"dns-link-vnet-prod"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--virtual-network<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--registration-enabled<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--public-network-access<span class="w"> </span>Disabled
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<ol>
+<li>Test all applications. To go back, set it to <code>Enabled</code>.</li>
+</ol>
+<p>The network rules of the account apply <strong>only to the public address</strong>, not to private endpoints. For those, use network security groups on the subnet.</p>
+<h2 id="from-the-office">From the office<a class="headerlink" href="#from-the-office" title="Permanent link">&para;</a></h2>
+<p>Your DNS server must ask Azure for these names. Send requests for <code>blob.core.windows.net</code> to an <a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview">Azure DNS Private Resolver</a> or a DNS server in Azure. The address 168.63.129.16 works <strong>only inside</strong> Azure.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net' under resource group 'rg-prod-eastus' was not found.</code></td>
-<td><strong>Don't create another zone yet.</strong> Check every subscription and resource group for an existing one, and check what's linked to it. If there isn't one, get the network team's approval and follow Microsoft's guide.</td>
+<td>Name shows a public address</td>
+<td>Zone isn't linked, or another DNS server is used</td>
+<td>Check link and DNS settings of the VNet</td>
 </tr>
 <tr>
-<td><code>InvalidResourceReference: The private endpoint 'pe-blob-prod' does not exist in resource group 'rg-prod-eastus'.</code></td>
-<td>Ensure the private endpoint name and resource group are correct; list existing endpoints with <code>az network private-endpoint list -g &lt;rg&gt; -o table</code>.</td>
+<td>"Name doesn't exist" for an account <strong>of another company</strong></td>
+<td>Your zone doesn't know it, and doesn't ask further</td>
+<td>Turn on "fallback to internet" for the link: <code>--resolution-policy NxDomainRedirect</code></td>
+</tr>
+<tr>
+<td><code>403</code> although the address is private</td>
+<td>Rights missing</td>
+<td>Data role</td>
+</tr>
+<tr>
+<td>Connection is "Pending"</td>
+<td>The owner must agree</td>
+<td><strong>Networking</strong> → <strong>Private endpoints</strong> → <strong>Approve</strong></td>
+</tr>
+<tr>
+<td>Works from VNet A, not from B</td>
+<td>No peering, or zone not linked to B</td>
+<td>Check both</td>
+</tr>
+<tr>
+<td>Data Lake: creating folders fails</td>
+<td>Endpoint for <code>dfs</code> missing</td>
+<td>Create it</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="verifying-connectivity">Verifying Connectivity<a class="headerlink" href="#verifying-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/stprodblobs01-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Get the private endpoint NIC and its private IP</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$PE_NAME</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"customDnsConfigs[].{fqdn:fqdn, ip:ipAddresses}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Test connectivity from a VM in the VNet</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># SSH or bastion to a VM in the peered VNet, then:</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-I<span class="w"> </span><span class="s2">"https://stprodblobs01.blob.core.windows.net"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Should succeed without CORS/firewall block</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># List all private endpoints in the resource group</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, state:provisioningState, subnet:subnet.id}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address, DNS and any network proxy with the network and security teams. Only trust the right certificate.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="network-isolation-configuration">Network Isolation Configuration<a class="headerlink" href="#network-isolation-configuration" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Steps that could cut off storage access removed</p>
-<p>The old block <strong>blocked other traffic</strong> without first testing the allowed networks. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. <strong>Don't block other traffic until everything has been tested.</strong> This is general safety guidance. The old block also added a private-looking address range. Check Microsoft's current guide to see which addresses the firewall accepts.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Allow access only from selected VNets (service endpoints as fallback)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>network-rule<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--account-name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--vnet-name<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--subnet<span class="w"> </span><span class="nv">$SUBNET</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Verify network rules</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"networkRuleSet"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span>--output<span class="w"> </span>json
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Resolution</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DNS returns public IP from inside VNet</td>
-<td>DNS zone not linked to VNet</td>
-<td><strong>Don't link a zone just to clear this error.</strong> It affects <strong>every</strong> name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link.</td>
-</tr>
-<tr>
-<td><code>403 AuthorizationFailure</code></td>
-<td>Network rule blocking access</td>
-<td>Add client IP or VNet to network rules</td>
-</tr>
-<tr>
-<td><code>Connection refused</code> on private IP</td>
-<td>Private endpoint provisioning incomplete</td>
-<td>Check endpoint state; allow 5 minutes</td>
-</tr>
-<tr>
-<td>Works from VM but not from on-prem</td>
-<td>DNS forwarding not configured</td>
-<td>Configure on-prem DNS to forward <code>*.blob.core.windows.net</code> to Azure DNS</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-private-endpoints">Private endpoints for storage</a></li>
+<li><a href="https://learn.microsoft.com/azure/private-link/private-endpoint-dns">DNS zones</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/private-dns-fallback">Fallback to internet</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../networking/">Azure networking</a></li>
+<li><a href="../storage-accounts/">Storage Accounts</a></li>
+</ul>
 
 
 
@@ -8665,7 +8571,7 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

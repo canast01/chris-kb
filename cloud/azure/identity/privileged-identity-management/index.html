@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit...">
+        <meta name="description" content="Privileged Identity Management: eligible and active rights, recommended settings, turn on a role step by step, introduce PIM, and common problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Privileged Identity Management (PIM)", "url": "https://chrisanastasiadis.com/cloud/azure/identity/privileged-identity-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Privileged Identity Management (PIM)", "url": "https://chrisanastasiadis.com/cloud/azure/identity/privileged-identity-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Privileged Identity Management: eligible and active rights, recommended settings, turn on a role step by step, introduce PIM, and common problems.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Privileged Identity Management (PIM) - Chris KB" />
-<meta property="og:description" content="PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit..." />
+<meta property="og:description" content="Privileged Identity Management: eligible and active rights, recommended settings, turn on a role step by step, introduce PIM, and common problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/privileged-identity-management/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/identity/privileged-identity-management/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Privileged Identity Management (PIM) - Chris KB" />
-<meta property="twitter:description" content="PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit..." />
+<meta property="twitter:description" content="Privileged Identity Management: eligible and active rights, recommended settings, turn on a role step by step, introduce PIM, and common problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/identity/privileged-identity-management/index.png" />
 </head>
   
@@ -8320,7 +8320,7 @@
 
     
     <a href="../rbac/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">RBAC</span>
+      <span class="kb-topnav__title">Azure — RBAC</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">identity</span>
+      
+    
   </nav>
 
 
@@ -8347,151 +8354,157 @@
 
 <h1 id="azure-privileged-identity-management-pim">Azure — Privileged Identity Management (PIM)<a class="headerlink" href="#azure-privileged-identity-management-pim" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit logging. Requires **Entra ID P2**.
+With PIM, nobody is an administrator all the time. People turn on the right when they need it, for some hours, and with a reason. A stolen account is then much less useful.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID P2 or Entra ID Governance*
 </div>
 
-<h2 id="access-model">Access Model<a class="headerlink" href="#access-model" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Without PIM:  Principal → [Permanent assignment] → Role → Resource
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>With PIM:     Principal → [Eligible assignment] → Activate (JIT, time-limited) → Role → Resource
-</code></pre></div>
-<p><strong>Eligible</strong> — user can request the role but must activate it (MFA + justification + optional approval).<br />
-<strong>Active</strong> — user currently holds the role. Can be permanent or time-limited.</p>
-<h2 id="pim-scope">PIM Scope<a class="headerlink" href="#pim-scope" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure — Privileged Identity Management (PIM) diagram: Eligible (may turn it on), Request: second factor, reason, approval, Active (some hours)" src="kroki-generated-344dbdb4-d9cb-3f9a-b9cf-19c42cc599a8.svg" /></p>
+<h2 id="what-it-covers">What it covers<a class="headerlink" href="#what-it-covers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Domain</th>
-<th>Roles managed</th>
+<th>Area</th>
+<th>Examples</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Entra ID roles</strong></td>
-<td>Global Administrator, User Administrator, etc.</td>
+<td>Entra roles</td>
+<td>Global Administrator, User Administrator</td>
 </tr>
 <tr>
-<td><strong>Azure resources</strong></td>
-<td>Owner, Contributor, custom roles at subscription/RG/resource scope</td>
+<td>Azure roles</td>
+<td>Owner, Contributor on a subscription or resource group</td>
+</tr>
+<tr>
+<td>Groups</td>
+<td>Membership for some hours. This way, one request can turn on several rights</td>
 </tr>
 </tbody>
 </table>
-<h2 id="activation-workflow">Activation Workflow<a class="headerlink" href="#activation-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Activation Workflow diagram" src="kroki-generated-caadec92-3282-39a5-b47d-dfc2836c94e9.svg" /></p>
-<h2 id="managing-eligible-assignments">Managing Eligible Assignments<a class="headerlink" href="#managing-eligible-assignments" title="Permanent link">&para;</a></h2>
-<h3 id="portal">Portal<a class="headerlink" href="#portal" title="Permanent link">&para;</a></h3>
-<p><img alt="Azure — Privileged Identity Management (PIM) — Diagram" src="../../../../assets/cloud-azure-identity-privileged-identity-management-diagram.svg" /></p>
-<h3 id="powershell">PowerShell<a class="headerlink" href="#powershell" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Connect-AzAccount</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># List eligible assignments at a subscription</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Get-AzRoleEligibilitySchedule</span> <span class="n">-Scope</span> <span class="p">/</span><span class="n">subscriptions</span><span class="p">/&lt;</span><span class="n">sub-id</span><span class="p">&gt;</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Activate an eligible role (self-activation)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nv">$expiration</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Azure</span><span class="p">.</span><span class="n">Commands</span><span class="p">.</span><span class="n">Resources</span><span class="p">.</span><span class="n">Models</span><span class="p">.</span><span class="n">Authorization</span><span class="p">.</span><span class="n">ExpirationInfo</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nv">$expiration</span><span class="p">.</span><span class="nb">Type </span><span class="p">=</span> <span class="s2">"AfterDuration"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nv">$expiration</span><span class="p">.</span><span class="n">Duration</span> <span class="p">=</span> <span class="s2">"PT4H"</span>   <span class="c"># 4 hours</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nv">$schedule</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Azure</span><span class="p">.</span><span class="n">Commands</span><span class="p">.</span><span class="n">Resources</span><span class="p">.</span><span class="n">Models</span><span class="p">.</span><span class="n">Authorization</span><span class="p">.</span><span class="n">ScheduleInfo</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nv">$schedule</span><span class="p">.</span><span class="n">StartDateTime</span> <span class="p">=</span> <span class="nb">Get-Date</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nv">$schedule</span><span class="p">.</span><span class="n">Expiration</span> <span class="p">=</span> <span class="nv">$expiration</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nb">New-AzRoleAssignmentScheduleRequest</span> <span class="p">`</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  <span class="n">-Name</span> <span class="p">(</span><span class="nb">New-Guid</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  <span class="n">-Scope</span> <span class="p">/</span><span class="n">subscriptions</span><span class="p">/&lt;</span><span class="n">sub-id</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  <span class="n">-PrincipalId</span> <span class="p">&lt;</span><span class="n">your-object-id</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  <span class="n">-RoleDefinitionId</span> <span class="p">/</span><span class="n">subscriptions</span><span class="p">/&lt;</span><span class="n">sub-id</span><span class="p">&gt;/</span><span class="n">providers</span><span class="p">/</span><span class="n">Microsoft</span><span class="p">.</span><span class="n">Authorization</span><span class="p">/</span><span class="n">roleDefinitions</span><span class="p">/&lt;</span><span class="n">role-id</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  <span class="n">-RequestType</span> <span class="n">SelfActivate</span> <span class="p">`</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  <span class="n">-ScheduleInfo</span> <span class="nv">$schedule</span> <span class="p">`</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  <span class="n">-Justification</span> <span class="s2">"Maintenance window — patching prod servers"</span>
-</code></pre></div>
-<h2 id="pim-role-settings-per-role">PIM Role Settings (per role)<a class="headerlink" href="#pim-role-settings-per-role" title="Permanent link">&para;</a></h2>
-<p>Configure via: <strong>PIM → Azure resources → scope → Settings → select role → Edit</strong></p>
+<p>Every person who can use, approve or review these rights needs an Entra ID P2 or Entra ID Governance license.</p>
+<h2 id="recommended-settings">Recommended settings<a class="headerlink" href="#recommended-settings" title="Permanent link">&para;</a></h2>
+<p>You set this for each role: PIM → the area → <strong>Settings</strong> → the role.</p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Recommendation</th>
+<th>Global Administrator, Owner</th>
+<th>Other admin roles</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Maximum activation duration</td>
-<td>4–8 h for Contributor; 1–2 h for Owner</td>
+<td>Active for at most</td>
+<td>1–2 hours</td>
+<td>4–8 hours</td>
 </tr>
 <tr>
-<td>Require MFA on activation</td>
-<td>Always enable</td>
+<td>Second factor</td>
+<td>Phishing-resistant, through a Conditional Access authentication context</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Require justification</td>
-<td>Always enable</td>
+<td>Reason and ticket</td>
+<td>Yes</td>
+<td>Reason</td>
 </tr>
 <tr>
-<td>Require approval</td>
-<td>Enable for Owner and high-privilege roles</td>
+<td>Approval</td>
+<td>Yes, at least two approvers</td>
+<td>Usually no</td>
 </tr>
 <tr>
-<td>Notification on activation</td>
-<td>Enable — alerts security team</td>
+<td>Permanently active</td>
+<td>Only emergency accounts</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Eligible assignment expiry</td>
-<td>12 months (force annual review)</td>
+<td>Eligible ends after</td>
+<td>6–12 months</td>
+<td>12 months</td>
 </tr>
 <tr>
-<td>Prevent permanent active assignments</td>
-<td>Enable for privileged roles</td>
+<td>Email when somebody turns it on</td>
+<td>Yes, to the security team</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="pim-for-groups">PIM for Groups<a class="headerlink" href="#pim-for-groups" title="Permanent link">&para;</a></h2>
-<p>PIM can manage group membership using the same JIT model. Assign users as eligible for group membership — useful when group membership controls access to non-Azure systems.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>PIM → Groups → select group → Manage → Assignments → Add assignments → Eligible member
+<p>"Require multifactor authentication" doesn't ask again if the person already used the second factor in this session. To force a new sign-in every time, use an authentication context, and set the sign-in frequency to <strong>Every time</strong> in its Conditional Access rule.</p>
+<h2 id="turn-on-a-role">Turn on a role<a class="headerlink" href="#turn-on-a-role" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Entra admin center → <strong>ID Governance</strong> → <strong>Privileged Identity Management</strong> → <strong>My roles</strong>.</li>
+<li>Choose <strong>Microsoft Entra roles</strong>, <strong>Groups</strong> or <strong>Azure resources</strong>.</li>
+<li><strong>Activate</strong> → as short as you need, with a real reason or ticket number.</li>
+<li>Wait some minutes. Then load the portal again. For the command line, sign out and in: <code>az logout</code>, <code>az login</code>.</li>
+<li>Finished early? <strong>Deactivate</strong>.</li>
+</ol>
+<h2 id="introduce-it">Introduce it<a class="headerlink" href="#introduce-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create and test the <a href="../entra-id/#emergency-accounts">emergency accounts</a>.</li>
+<li>List everybody with permanent rights.</li>
+<li>Remove rights that nobody needs.</li>
+<li>Begin with a small group of administrators and one role.</li>
+<li>Set up approvers in different time zones or on call. Otherwise nobody can work at night.</li>
+<li>Change permanent to eligible, role by role. <strong>Keep a second session with an active administrator open</strong> while you do it.</li>
+<li>Create an <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-create-roles-and-resource-roles-review">access review</a> every three months.</li>
+</ol>
+<p>Applications can't turn on a role by themselves. Give them a small permanent role.</p>
+<h2 id="with-powershell">With PowerShell<a class="headerlink" href="#with-powershell" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># What am I eligible for in this subscription?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-AzRoleEligibilityScheduleInstance</span> <span class="n">-Scope</span> <span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span> <span class="n">-Filter</span> <span class="s2">"asTarget()"</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Select-Object</span> <span class="n">RoleDefinitionDisplayName</span><span class="p">,</span> <span class="n">ScopeDisplayName</span><span class="p">,</span> <span class="n">EndDateTime</span>
 </code></pre></div>
-<h2 id="audit-and-access-reviews">Audit and Access Reviews<a class="headerlink" href="#audit-and-access-reviews" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>PIM → Audit history — all activations, approvals, and denials with timestamps and IP addresses
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>PIM → Access reviews → New access review → scope eligible/active assignments for periodic review
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Activation button greyed out</td>
-<td>No eligible assignment at this scope</td>
-<td>Check: PIM → My roles → Azure resources</td>
+<td>Role isn't in the list</td>
+<td>Not eligible, expired, or wrong area chosen</td>
+<td>Check all three areas under <strong>My roles</strong></td>
 </tr>
 <tr>
-<td>Activation fails with MFA error</td>
-<td>MFA not registered or Conditional Access blocking</td>
-<td>Complete MFA registration; check CA policies targeting PIM</td>
+<td>Active, but no access</td>
+<td>Old sign-in</td>
+<td>Load again, or sign out and in</td>
 </tr>
 <tr>
-<td>Approval notification not received</td>
-<td>Approver email not configured or inbox filtering</td>
-<td>Check PIM role settings → Approvers; check spam; use Portal notifications</td>
+<td>Request waits</td>
+<td>Nobody approves</td>
+<td>It expires after 24 hours. Name more approvers</td>
 </tr>
 <tr>
-<td>Role not visible after activation</td>
-<td>RBAC propagation delay</td>
-<td>Wait up to 5 minutes; log out and back in to refresh token</td>
+<td>"Policy validation failed"</td>
+<td>Reason, ticket or second factor missing</td>
+<td>Read the settings of the role</td>
 </tr>
 <tr>
-<td>Eligible assignment expired unexpectedly</td>
-<td>No expiry notification configured</td>
-<td>Enable expiry notification in PIM role settings</td>
+<td>Long task stops</td>
+<td>The time ended</td>
+<td>Extend before it ends, or plan more hours</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure">What is PIM?</a></li>
+<li><a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-deployment-plan">Plan the introduction</a></li>
+<li><a href="https://learn.microsoft.com/entra/id-governance/licensing-fundamentals">Licenses</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../rbac/">RBAC</a></li>
+<li><a href="../entra-id/">Entra ID</a></li>
+</ul>
 
 
 
@@ -8514,7 +8527,7 @@ PIM provides just-in-time (JIT) privileged access to Azure resources and Entra I
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     
@@ -8562,7 +8575,7 @@ PIM provides just-in-time (JIT) privileged access to Azure resources and Entra I
 
     
     <a href="../rbac/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">RBAC</span>
+      <span class="kb-topnav__title">Azure — RBAC</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8581,7 +8594,7 @@ PIM provides just-in-time (JIT) privileged access to Azure resources and Entra I
     </a>
 
     
-    <a href="../rbac/" class="kb-mobile-nav__btn" title="Next: RBAC">
+    <a href="../rbac/" class="kb-mobile-nav__btn" title="Next: Azure — RBAC">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8626,13 +8639,13 @@ PIM provides just-in-time (JIT) privileged access to Azure resources and Entra I
         
         
           
-          <a href="../rbac/" class="md-footer__link md-footer__link--next" aria-label="Next: RBAC">
+          <a href="../rbac/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure — RBAC">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                RBAC
+                Azure — RBAC
               </div>
             </div>
             <div class="md-footer__button md-icon">

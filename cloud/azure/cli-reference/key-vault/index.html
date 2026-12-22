@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates via az keyvault commands.">
+        <meta name="description" content="Azure CLI commands for Key Vault: list secrets and end dates, set a secret without showing it, roles, soft delete, and restoring a deleted secret.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Key Vault - Chris KB</title>
+        <title>Azure CLI — Key Vault - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Key Vault", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/key-vault/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates via az keyvault commands.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure CLI — Key Vault", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/key-vault/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands for Key Vault: list secrets and end dates, set a secret without showing it, roles, soft delete, and restoring a deleted secret.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Key Vault - Chris KB" />
-<meta property="og:description" content="Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates via az keyvault commands." />
+<meta property="og:title" content="Azure CLI — Key Vault - Chris KB" />
+<meta property="og:description" content="Azure CLI commands for Key Vault: list secrets and end dates, set a secret without showing it, roles, soft delete, and restoring a deleted secret." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/key-vault/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/key-vault/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Key Vault - Chris KB" />
-<meta property="twitter:description" content="Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates via az keyvault commands." />
+<meta property="twitter:title" content="Azure CLI — Key Vault - Chris KB" />
+<meta property="twitter:description" content="Azure CLI commands for Key Vault: list secrets and end dates, set a secret without showing it, roles, soft delete, and restoring a deleted secret." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/key-vault/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#key-vault" class="md-skip">
+        <a href="#azure-cli-key-vault" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Key Vault
+              Azure CLI — Key Vault
             
           </span>
         </div>
@@ -8458,6 +8458,20 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">security</span>
+      
+    
   </nav>
 
 
@@ -8465,40 +8479,133 @@
   
 
 
-<h1 id="key-vault">Key Vault<a class="headerlink" href="#key-vault" title="Permanent link">&para;</a></h1>
+<h1 id="azure-cli-key-vault">Azure CLI — Key Vault<a class="headerlink" href="#azure-cli-key-vault" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates via az keyvault commands.
+Passwords, keys and certificates for applications. Look at names and dates as often as you like, but show a value only when you really need it.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Vaults</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Secrets</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret&gt;
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--value<span class="w"> </span>&lt;value&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>delete<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Keys</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;key&gt;
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Certificates</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>az<span class="w"> </span>keyvault<span class="w"> </span>certificate<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>keyvault<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;cert&gt;
+<p><img alt="Azure CLI — Key Vault diagram: Secret, Deleted (90 days), Gone forever, delete, recover, after 90 days, or purge" src="kroki-generated-c1e751bd-0453-3c20-86dc-6cb65f18ee1e.svg" /></p>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>keyvault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"properties.{rbac:enableRbacAuthorization, purgeProtection:enablePurgeProtection, days:softDeleteRetentionInDays, public:publicNetworkAccess}"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Names and end dates, no values</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"sort_by([].{name:name, ends:attributes.expires, on:attributes.enabled}, &amp;name)"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>keyvault<span class="w"> </span>certificate<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, ends:attributes.expires}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><img alt="Key Vault diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<h2 id="use-a-secret-in-a-script">Use a secret in a script<a class="headerlink" href="#use-a-secret-in-a-script" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">DB_PASSWORD</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>db-password<span class="w"> </span>--query<span class="w"> </span>value<span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
+</code></pre></div>
+<p>Don't use <code>echo</code> with it, and don't use <code>set -x</code>. Without <code>$(…)</code>, the value appears on the screen and in the log of your pipeline. Applications should read the secret themselves with a managed identity.</p>
+<h2 id="save-a-secret">Save a secret<a class="headerlink" href="#save-a-secret" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>VALUE<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$VALUE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>./secret.tmp<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">unset</span><span class="w"> </span>VALUE
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>db-password<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--file<span class="w"> </span>./secret.tmp<span class="w"> </span>--encoding<span class="w"> </span>utf-8<span class="w"> </span>--expires<span class="w"> </span><span class="m">2027</span>-06-30T00:00:00Z<span class="w"> </span>--output<span class="w"> </span>none
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>rm<span class="w"> </span>./secret.tmp
+</code></pre></div>
+<p><code>--value</code> is shorter, but the secret stays in the shell history. <code>--output none</code> is important too: otherwise the command shows the value.</p>
+<p>Saving creates a new version. The old one stays, and applications with a fixed version keep using it.</p>
+<h2 id="create-a-vault">Create a vault<a class="headerlink" href="#create-a-vault" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>keyvault<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--location<span class="w"> </span>westeurope<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--enable-rbac-authorization<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--enable-purge-protection<span class="w"> </span><span class="nb">true</span><span class="w"> </span>--retention-days<span class="w"> </span><span class="m">90</span>
+</code></pre></div>
+<ul>
+<li><strong>Purge protection can't be turned off again</strong>, and that's good. It isn't on by default. Without it, an attacker can delete your keys forever.</li>
+<li><code>--retention-days</code> can't be changed later.</li>
+<li>The name has to be free in all of Azure. A deleted vault keeps its name until its time is over.</li>
+</ul>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key Vault Reader</td>
+<td>See names and settings, not values</td>
+</tr>
+<tr>
+<td>Key Vault Secrets User</td>
+<td>Read secrets: applications</td>
+</tr>
+<tr>
+<td>Key Vault Secrets Officer</td>
+<td>Create and change secrets</td>
+</tr>
+<tr>
+<td>Key Vault Certificates Officer</td>
+<td>Certificates</td>
+</tr>
+<tr>
+<td>Key Vault Administrator</td>
+<td>Everything in the vault</td>
+</tr>
+</tbody>
+</table>
+<p>The role "Owner" of the vault can't read secrets, but it can give itself the role. Older vaults use <strong>access policies</strong> instead of roles. New vaults use roles since API version 2026-02-01, which Azure CLI 2.90.0 and later use.</p>
+<p>Changing an existing vault from policies to roles makes all policies ineffective <strong>at once</strong>. Give the roles first. See <a href="https://learn.microsoft.com/azure/key-vault/general/rbac-migration">Microsoft's steps</a>.</p>
+<h2 id="restore-something-deleted">Restore something deleted<a class="headerlink" href="#restore-something-deleted" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>list-deleted<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>recover<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>az<span class="w"> </span>keyvault<span class="w"> </span>list-deleted<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>az<span class="w"> </span>keyvault<span class="w"> </span>recover<span class="w"> </span>--name<span class="w"> </span>&lt;vault&gt;
+</code></pre></div>
+<p>After you restore a <strong>vault</strong>, its role assignments and event subscriptions are missing. Create them again.</p>
+<h2 id="common-errors">Common errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ForbiddenByRbac</code></td>
+<td>Role missing, or not active yet</td>
+<td>Check the role. Wait some minutes</td>
+</tr>
+<tr>
+<td><code>ForbiddenByFirewall</code></td>
+<td>Your address isn't allowed</td>
+<td>Use the private endpoint</td>
+</tr>
+<tr>
+<td><code>SecretNotFound</code></td>
+<td>Deleted, or wrong vault</td>
+<td><code>list-deleted</code></td>
+</tr>
+<tr>
+<td><code>ObjectIsDeletedButRecoverable</code></td>
+<td>The name is still used by a deleted secret</td>
+<td>Restore it instead</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Too many requests</td>
+<td>The application should keep the value for a while</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/key-vault/general/rbac-guide">Roles for Key Vault</a></li>
+<li><a href="https://learn.microsoft.com/azure/key-vault/general/access-control-default">Roles as the default</a></li>
+<li><a href="https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview">Soft delete</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Azure CLI Reference</a></li>
-<li><a href="../../security/">Azure Security</a></li>
+<li><a href="../../security/key-vault/">Key Vault</a></li>
+<li><a href="../../security/secrets/">Secrets</a></li>
 </ul>
 
 
@@ -8522,7 +8629,7 @@ Azure Key Vault CLI reference — manage vaults, secrets, keys, and certificates
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

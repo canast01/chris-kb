@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3...">
+        <meta name="description" content="Azure storage accounts: safe settings for a new account, LRS, ZRS and GRS compared, stop using account keys, SAS links, and failover.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Accounts", "url": "https://chrisanastasiadis.com/cloud/azure/storage/storage-accounts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Accounts", "url": "https://chrisanastasiadis.com/cloud/azure/storage/storage-accounts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure storage accounts: safe settings for a new account, LRS, ZRS and GRS compared, stop using account keys, SAS links, and failover.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Storage Accounts - Chris KB" />
-<meta property="og:description" content="Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3..." />
+<meta property="og:description" content="Azure storage accounts: safe settings for a new account, LRS, ZRS and GRS compared, stop using account keys, SAS links, and failover." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/storage-accounts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/storage/storage-accounts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Storage Accounts - Chris KB" />
-<meta property="twitter:description" content="Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3..." />
+<meta property="twitter:description" content="Azure storage accounts: safe settings for a new account, LRS, ZRS and GRS compared, stop using account keys, SAS links, and failover." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/storage/storage-accounts/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">storage</span>
+      
+    
   </nav>
 
 
@@ -8407,200 +8414,159 @@
 
 <h1 id="azure-storage-accounts">Azure Storage Accounts<a class="headerlink" href="#azure-storage-accounts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3 more sections.
+A storage account holds blobs, file shares, queues and tables. Its settings decide who gets in, from where, and how many copies there are.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A Storage Account is the top-level namespace for all Azure Storage services (Blobs, Files, Queues, Tables). The account type, replication option, and access tier are set at creation and determine cost, durability, and available features.</p>
-<h2 id="storage-account-service-hierarchy">Storage Account Service Hierarchy<a class="headerlink" href="#storage-account-service-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Account Service Hierarchy" src="../../../../assets/cloud-azure-storage-storage-accounts-mermaid-svg.svg" /></p>
-<h2 id="account-types">Account Types<a class="headerlink" href="#account-types" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Storage Accounts diagram: User or app with a role, Somebody with the account key, Network rules, Storage account, only what the role allows, everything" src="kroki-generated-f5e395df-7d43-3e56-964a-e2eae348cae9.svg" /></p>
+<h2 id="create-a-safe-account">Create a safe account<a class="headerlink" href="#create-a-safe-account" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--kind<span class="w"> </span>StorageV2<span class="w"> </span>--sku<span class="w"> </span>Standard_ZRS<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--min-tls-version<span class="w"> </span>TLS1_2<span class="w"> </span>--https-only<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--allow-blob-public-access<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--allow-shared-key-access<span class="w"> </span><span class="nb">false</span>
+</code></pre></div>
+<p>The name is unique in the world: 3 to 24 small letters and numbers. It can't be changed later. Then turn on <a href="../blob-storage/#protect-from-deletion">protection from deletion</a> and set the <a href="../private-endpoints/">network rules</a>.</p>
+<h2 id="how-many-copies">How many copies?<a class="headerlink" href="#how-many-copies" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Copies</th>
+<th>Survives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LRS</td>
+<td>3 in one data center</td>
+<td>A broken disk or rack</td>
+</tr>
+<tr>
+<td>ZRS</td>
+<td>3 in different zones</td>
+<td>Also the loss of a data center</td>
+</tr>
+<tr>
+<td>GRS</td>
+<td>LRS here and LRS in a second region</td>
+<td>Also the loss of a region, but only after failover</td>
+</tr>
+<tr>
+<td>GZRS</td>
+<td>ZRS here and LRS in a second region</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>RA-GRS, RA-GZRS</td>
+<td>The same</td>
+<td>You can also read the second region at any time</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The copy in the second region is <strong>always a bit behind</strong>. After an unplanned failover, the newest data can be missing.</li>
+<li>The archive tier doesn't work with ZRS, GZRS and RA-GZRS.</li>
+</ul>
+<p>How far is it behind?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--expand<span class="w"> </span>geoReplicationStats<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span>geoReplicationStats<span class="w"> </span>--output<span class="w"> </span>json
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Failover isn't a test button</p>
+<p>After an unplanned failover, everything written after <code>lastSyncTime</code> is <strong>lost</strong>, and the account has only LRS in the new region. Read <a href="https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance">the guide for failover</a> before you need it. For tests there's a planned failover, which doesn't lose data.</p>
+</div>
+<h2 id="stop-using-account-keys">Stop using account keys<a class="headerlink" href="#stop-using-account-keys" title="Permanent link">&para;</a></h2>
+<p>A key opens the whole account and doesn't say who used it. Use Entra ID with roles.</p>
+<ol>
+<li>Find out who still uses keys: <strong>Metrics</strong> → <strong>Transactions</strong> → split by <strong>Authentication</strong>. Look at a whole month.</li>
+<li>For names and addresses, turn on resource logs for a while. The field is <code>AuthenticationType</code>.</li>
+<li>Change the applications to a <a href="../../identity/managed-identities/">managed identity</a>.</li>
+<li>Turn off keys:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;account&gt;<span class="w"> </span>--allow-shared-key-access<span class="w"> </span><span class="nb">false</span>
+</code></pre></div>
+<ol>
+<li>If something stops working, set it back to <code>true</code>, and look for the application you missed.</li>
+</ol>
+<p>This also blocks links (SAS) that were signed with the key, and mounting file shares with the key. Which accounts still allow keys?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?allowSharedKeyAccess!=\`false\`].{name:name, group:resourceGroup}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>An empty value also means "allowed". That's why the query asks for "not false".</p>
+<p><strong>You can't turn them off yet?</strong> Then rotate the keys: move all applications to <code>key2</code>, renew <code>key1</code>, and next time the other way round. Links that were signed with the old key stop working at once.</p>
+<h2 id="links-for-others-sas">Links for others (SAS)<a class="headerlink" href="#links-for-others-sas" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Kind</th>
-<th>SKU Options</th>
-<th>Services</th>
-<th>Use Case</th>
+<th>Signed with</th>
+<th>Assessment</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>StorageV2 (GPv2)</td>
-<td>Standard, Premium</td>
-<td>Blobs, Files, Queues, Tables</td>
-<td>General purpose — recommended default</td>
+<td>User delegation SAS</td>
+<td>Your Entra ID sign-in</td>
+<td>Use this. Valid for at most 7 days</td>
 </tr>
 <tr>
-<td>BlobStorage</td>
-<td>Standard only</td>
-<td>Blobs only</td>
-<td>Legacy; prefer GPv2</td>
-</tr>
-<tr>
-<td>BlockBlobStorage</td>
-<td>Premium only</td>
-<td>Block blobs, Append blobs</td>
-<td>High-throughput blob workloads</td>
-</tr>
-<tr>
-<td>FileStorage</td>
-<td>Premium only</td>
-<td>Files only</td>
-<td>Premium file shares (NFS/SMB)</td>
+<td>Service SAS, account SAS</td>
+<td>Account key</td>
+<td>Avoid. To take one back, you often have to renew the key</td>
 </tr>
 </tbody>
 </table>
-<h2 id="replication-options">Replication Options<a class="headerlink" href="#replication-options" title="Permanent link">&para;</a></h2>
+<p>Give only <code>r</code>, for one file, for a few hours. How to do it: <a href="../../cli-reference/storage/">Storage commands</a>.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Replication</th>
-<th>Copies</th>
-<th>Scope</th>
-<th>RPO</th>
-<th>Use Case</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LRS (Locally Redundant)</td>
-<td>3</td>
-<td>Single datacenter</td>
-<td>0 (sync)</td>
-<td>Dev/test, non-critical</td>
+<td><code>AuthorizationPermissionMismatch</code></td>
+<td>Data role missing</td>
+<td>Role "Storage Blob Data Reader" or "Contributor". Wait up to 10 minutes</td>
 </tr>
 <tr>
-<td>ZRS (Zone Redundant)</td>
-<td>3</td>
-<td>3 AZs in one region</td>
-<td>0 (sync)</td>
-<td>HA within a region</td>
+<td><code>AuthorizationFailure</code></td>
+<td>Network rules</td>
+<td>Check your address and the private endpoint</td>
 </tr>
 <tr>
-<td>GRS (Geo-Redundant)</td>
-<td>6</td>
-<td>Primary + secondary region</td>
-<td>~15 min async</td>
-<td>DR to paired region</td>
+<td><code>KeyBasedAuthenticationNotPermitted</code></td>
+<td>Keys are turned off</td>
+<td>Sign in with <code>--auth-mode login</code></td>
 </tr>
 <tr>
-<td>GZRS (Geo-Zone Redundant)</td>
-<td>6</td>
-<td>3 AZs primary + secondary</td>
-<td>~15 min async</td>
-<td>Highest durability</td>
+<td><code>StorageAccountAlreadyTaken</code></td>
+<td>Somebody in the world has this name</td>
+<td>Choose another</td>
 </tr>
 <tr>
-<td>RA-GRS / RA-GZRS</td>
-<td>Same as above</td>
-<td>Same as above</td>
-<td>Same</td>
-<td>GRS/GZRS + read access to secondary</td>
+<td>Account was deleted</td>
+<td></td>
+<td>It can often be restored within 14 days: <strong>Storage accounts</strong> → <strong>Restore</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="creating-storage-accounts">Creating Storage Accounts<a class="headerlink" href="#creating-storage-accounts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a standard GPv2 storage account with ZRS replication</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_ZRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--kind<span class="w"> </span>StorageV2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--access-tier<span class="w"> </span>Hot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--https-only<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--min-tls-version<span class="w"> </span>TLS1_2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--allow-blob-public-access<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Create a Premium BlockBlobStorage account</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--name<span class="w"> </span>stprodpremblob01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--sku<span class="w"> </span>Premium_LRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--kind<span class="w"> </span>BlockBlobStorage<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--https-only<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Create a Premium FileStorage account</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--name<span class="w"> </span>stprodpremfiles01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--sku<span class="w"> </span>Premium_LRS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--kind<span class="w"> </span>FileStorage<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--https-only<span class="w"> </span><span class="nb">true</span>
-</code></pre></div>
-<h2 id="firewall-and-network-rules">Firewall and Network Rules<a class="headerlink" href="#firewall-and-network-rules" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Step that could cut off storage access removed</p>
-<p>The old block <strong>blocked other traffic</strong> without first testing the allowed networks. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. <strong>Don't block other traffic until everything has been tested.</strong> This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Allow access from a specific VNet subnet</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>network-rule<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--account-name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--vnet-name<span class="w"> </span>vnet-prod-eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--subnet<span class="w"> </span>snet-app
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Allow access from a specific IP range</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>network-rule<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--account-name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--ip-address<span class="w"> </span><span class="s2">"203.0.113.0/24"</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># View current network rules</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"networkRuleSet"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--output<span class="w"> </span>json
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<h2 id="access-keys-and-key-management">Access Keys and Key Management<a class="headerlink" href="#access-keys-and-key-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List access keys</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>keys<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--account-name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Rotate key 1</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>keys<span class="w"> </span>renew<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--account-name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--key<span class="w"> </span>key1
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Disable shared key access (force Azure AD auth only)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-storage-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--name<span class="w"> </span>stproddata01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span>--allow-shared-key-access<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<h2 id="listing-and-auditing">Listing and Auditing<a class="headerlink" href="#listing-and-auditing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all storage accounts in a subscription</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, rg:resourceGroup, sku:sku.name, kind:kind, location:location}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Find accounts with public blob access enabled (security audit)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?allowBlobPublicAccess==\`true\`].{name:name, rg:resourceGroup}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Find accounts still using TLS &lt; 1.2</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?minimumTlsVersion!='TLS1_2'].{name:name, tls:minimumTlsVersion}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Find accounts with shared key access enabled</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?allowSharedKeyAccess==\`true\`].name"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-</code></pre></div>
+<p>Prevent the last one with a lock: <code>az lock create --lock-type CanNotDelete</code>. It protects the account, <strong>not the files in it</strong>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/security-recommendations">Security recommendations</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-redundancy">Redundancy</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent">Prevent access with keys</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-account-recover">Restore a deleted account</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/storage/">Storage commands</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+</ul>
 
 
 
@@ -8623,7 +8589,7 @@ Azure Storage Accounts reference covering Overview, Storage Account Service Hier
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     

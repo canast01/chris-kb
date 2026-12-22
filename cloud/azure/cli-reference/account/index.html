@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management.">
+        <meta name="description" content="Azure CLI commands to sign in, switch subscriptions, list and create resource groups, protect them with locks, and delete a group safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account, Subscriptions &amp; Resource Groups", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/account/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account, Subscriptions &amp; Resource Groups", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/account/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure CLI commands to sign in, switch subscriptions, list and create resource groups, protect them with locks, and delete a group safely.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Account, Subscriptions &amp; Resource Groups - Chris KB" />
-<meta property="og:description" content="Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management." />
+<meta property="og:description" content="Azure CLI commands to sign in, switch subscriptions, list and create resource groups, protect them with locks, and delete a group safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/account/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cli-reference/account/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Account, Subscriptions &amp; Resource Groups - Chris KB" />
-<meta property="twitter:description" content="Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management." />
+<meta property="twitter:description" content="Azure CLI commands to sign in, switch subscriptions, list and create resource groups, protect them with locks, and delete a group safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cli-reference/account/index.png" />
 </head>
   
@@ -8440,7 +8440,7 @@
 
     
     <a href="../aks/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">AKS</span>
+      <span class="kb-topnav__title">Azure CLI — AKS</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8458,6 +8458,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cli</span>
+      
+    
   </nav>
 
 
@@ -8467,46 +8474,80 @@
 
 <h1 id="account-subscriptions-resource-groups">Account, Subscriptions &amp; Resource Groups<a class="headerlink" href="#account-subscriptions-resource-groups" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure account CLI: `az account set`, `az group create/list/delete`, `az account list`, `az policy assignment create`, and resource lock management.
+Sign in, choose the right subscription, and look at resource groups. Deleting a resource group deletes everything in it, so locks are here too.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Part of the Azure CLI Reference.</p>
-</blockquote>
-<hr />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Login</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>login
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>login<span class="w"> </span>--service-principal<span class="w"> </span>-u<span class="w"> </span>&lt;app_id&gt;<span class="w"> </span>-p<span class="w"> </span>&lt;password&gt;<span class="w"> </span>--tenant<span class="w"> </span>&lt;tenant&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>login<span class="w"> </span>--identity<span class="w">   </span><span class="c1"># Managed identity</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Subscriptions</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>account<span class="w"> </span>show
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--subscription<span class="w"> </span>&lt;id_or_name&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Identity</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>ad<span class="w"> </span>signed-in-user<span class="w"> </span>show
+<p><img alt="Account, Subscriptions &amp; Resource Groups diagram: Tenant (your directory), Subscription (bill and limits), Resource group (things that live together)" src="kroki-generated-2f542461-c536-3643-bc53-24a5890ae627.svg" /></p>
+<h2 id="sign-in">Sign in<a class="headerlink" href="#sign-in" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>login<span class="w">                          </span><span class="c1"># opens the browser</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>login<span class="w"> </span>--use-device-code<span class="w">        </span><span class="c1"># on a server without a browser</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>login<span class="w"> </span>--tenant<span class="w"> </span>&lt;tenant-id&gt;<span class="w">     </span><span class="c1"># if you have several directories</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>login<span class="w"> </span>--identity<span class="w">               </span><span class="c1"># on an Azure VM with a managed identity</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span><span class="nb">logout</span>
 </code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Resource group delete and create commands removed</p>
-<p>Deleting a resource group <strong>asks Azure to delete the resources in it</strong>. The old block used the same placeholder to create and then <strong>delete</strong> a group <strong>without asking</strong>. If someone filled in the name of an existing group, that group could have been deleted. <strong>If someone may have deleted a resource group, contact the cloud, backup and app teams and Microsoft support immediately.</strong> Say which subscription and group, and when it happened. Ask support whether the delete can be stopped or anything recovered. <strong>Don't recreate the group, reuse its names, or delete, move or redeploy anything else</strong> until support says it's safe. Check the activity log and protect any separate backups. Keep the logs, and treat any outage or data loss as an emergency. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List groups and their contents only. Some resources may not be listed</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><code>az login -u &lt;user&gt; -p &lt;password&gt;</code> doesn't work with a second factor. For scripts outside Azure, use a service principal with <strong>federated credentials</strong>, so that there's no password at all. GitHub Actions and Azure DevOps support this.</p>
+<h2 id="subscriptions">Subscriptions<a class="headerlink" href="#subscriptions" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, id:id, state:state, default:isDefault}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--subscription<span class="w"> </span><span class="s2">"&lt;name-or-id&gt;"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{name:name, id:id, user:user.name}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<h2 id="resource-groups">Resource groups<a class="headerlink" href="#resource-groups" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>rg-shop-prod<span class="w"> </span>--location<span class="w"> </span>westeurope<span class="w"> </span>--tags<span class="w"> </span><span class="nv">owner</span><span class="o">=</span>shop<span class="w"> </span><span class="nv">environment</span><span class="o">=</span>prod
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>rg-shop-prod<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>az<span class="w"> </span>group<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>rg-shop-prod<span class="w"> </span>--set<span class="w"> </span>tags.costcenter<span class="o">=</span><span class="m">4711</span>
 </code></pre></div>
-<p><strong>Before anyone deletes a resource group:</strong> check the exact subscription and group with every owner <strong>and a second person</strong>. Check everything in it, what depends on it, locks, backups and legal holds. Test a restore from a backup <strong>outside</strong> the group. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow Microsoft's current guide. <strong>Never remove a lock or skip the confirmation to save time.</strong></p>
-<p><img alt="Account, Subscriptions &amp; Resource Groups diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><code>--set tags.&lt;name&gt;</code> adds one tag. <code>--tags</code> replaces <strong>all</strong> tags.</p>
+<h2 id="locks">Locks<a class="headerlink" href="#locks" title="Permanent link">&para;</a></h2>
+<p>A lock stops accidents, also by administrators.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>lock<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>dont-delete<span class="w"> </span>--lock-type<span class="w"> </span>CanNotDelete<span class="w"> </span>--resource-group<span class="w"> </span>rg-shop-prod<span class="w"> </span>--notes<span class="w"> </span><span class="s2">"Production. Owner: shop team"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>lock<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>rg-shop-prod<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CanNotDelete</code></td>
+<td>You can change things, but not delete them</td>
+</tr>
+<tr>
+<td><code>ReadOnly</code></td>
+<td>No changes. It has side effects: for example, listing storage keys and starting VMs stop working</td>
+</tr>
+</tbody>
+</table>
+<p><code>CanNotDelete</code> is right nearly always. It protects the resource, <strong>not the data in it</strong>: blobs can still be deleted.</p>
+<h2 id="delete-a-resource-group">Delete a resource group<a class="headerlink" href="#delete-a-resource-group" title="Permanent link">&para;</a></h2>
+<p>There's no undo. Some services keep deleted things for a while, but not VMs, networks and disks.</p>
+<ol>
+<li>Check the subscription: <code>az account show</code>.</li>
+<li>
+<p>List <strong>everything</strong> in the group, and save the list:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, type:type}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+</li>
+<li>
+<p>Ask the owner. Look for things that others use: networks, DNS zones, key vaults, backup vaults.</p>
+</li>
+<li>Restore a backup of important data elsewhere, as a test.</li>
+<li>Have a second person compare the name. Then use <code>az group delete --name &lt;group&gt;</code> <strong>without</strong> <code>--yes</code>, and read the question.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/cli/azure/authenticate-azure-cli">Sign in with the Azure CLI</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources">Locks</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/delete-resource-group">Delete resource groups</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Azure CLI Reference</a></li>
-<li><a href="../../identity/">Azure Identity</a></li>
 <li><a href="../../governance/">Azure Governance</a></li>
 </ul>
 
@@ -8531,7 +8572,7 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 19:02:12 UTC"><span class="timeago" datetime="2026-12-22T19:02:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 19:02:12 UTC">2026-12-22</span>
   </span>
 
     
@@ -8579,7 +8620,7 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
 
     
     <a href="../aks/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">AKS</span>
+      <span class="kb-topnav__title">Azure CLI — AKS</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8598,7 +8639,7 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
     </a>
 
     
-    <a href="../aks/" class="kb-mobile-nav__btn" title="Next: AKS">
+    <a href="../aks/" class="kb-mobile-nav__btn" title="Next: Azure CLI — AKS">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8643,13 +8684,13 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
         
         
           
-          <a href="../aks/" class="md-footer__link md-footer__link--next" aria-label="Next: AKS">
+          <a href="../aks/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure CLI — AKS">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                AKS
+                Azure CLI — AKS
               </div>
             </div>
             <div class="md-footer__button md-icon">
