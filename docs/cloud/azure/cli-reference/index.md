@@ -1,245 +1,149 @@
 ---
 tags:
   - azure
-description: "Commonly used Azure CLI (az) commands for managing compute, storage, networking, identity, and monitoring. The Azure CLI is a cross-platform tool that..."
+  - cli
+description: "How to work with the Azure CLI: sign in, choose the right subscription, format output, find commands, and pages with commands for each service."
 ---
 # Azure CLI Reference
 
 <div class="kb-summary">
-Commonly used Azure CLI (`az`) commands for managing compute, storage, networking, identity, and monitoring. The Azure CLI is a cross-platform tool that talks directly to Azure APIs — everything you can do in the portal, you can automate with `az`.
+The Azure CLI (`az`) does nearly everything that the portal does, and you can repeat it. This page shows how to work safely with it. The commands are on the pages below.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-> Requires `az login` or service principal credentials. Use `az account set --subscription <id>` to target a specific subscription.
+```d2
+direction: right
 
-![Azure CLI Reference — Diagram](../../../assets/cloud-azure-cli-reference-diagram.svg)
+you: "You\n(with second factor)"
+app: "Script\n(managed identity)"
+az: "az"
+arm: "Azure Resource Manager"
+data: "Data: blobs,\nsecrets"
+
+you -> az
+app -> az
+az -> arm: "create, change, list"
+az -> data: "needs its own role"
+```
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="account/">
   <strong>Account</strong>
-  <span>Login, subscription management, and service principal commands.</span>
+  <span>Sign in, subscriptions, resource groups, locks</span>
 </a>
 
 <a class="kb-card" href="virtual-machines/">
   <strong>Virtual Machines</strong>
-  <span>VM lifecycle, resize, run-command, and AKS credentials.</span>
-</a>
-
-<a class="kb-card" href="storage/">
-  <strong>Storage</strong>
-  <span>Storage accounts, containers, and blob upload/download.</span>
+  <span>List, start, stop, resize, run a command</span>
 </a>
 
 <a class="kb-card" href="disks/">
   <strong>Disks</strong>
-  <span>Managed disk and snapshot management commands.</span>
+  <span>Disks, snapshots, unused disks</span>
+</a>
+
+<a class="kb-card" href="storage/">
+  <strong>Storage</strong>
+  <span>Accounts, containers, blobs, temporary links</span>
 </a>
 
 <a class="kb-card" href="networking/">
   <strong>Networking</strong>
-  <span>VNet, subnets, NSGs, public IPs, and load balancers.</span>
+  <span>Networks, firewall rules, routes, tests</span>
 </a>
 
 <a class="kb-card" href="identity/">
   <strong>Identity & RBAC</strong>
-  <span>Users, groups, service principals, and role assignments.</span>
-</a>
-
-<a class="kb-card" href="monitor/">
-  <strong>Monitor & Alerts</strong>
-  <span>Activity log, metrics, alerts, and diagnostic settings.</span>
+  <span>Users, groups, apps, roles</span>
 </a>
 
 <a class="kb-card" href="key-vault/">
   <strong>Key Vault</strong>
-  <span>Secrets, keys, and certificate management commands.</span>
+  <span>Secrets, keys, certificates</span>
+</a>
+
+<a class="kb-card" href="monitor/">
+  <strong>Monitor & Alerts</strong>
+  <span>Who changed what, metrics, alerts</span>
 </a>
 
 <a class="kb-card" href="aks/">
   <strong>AKS</strong>
-  <span>Cluster management, node pools, and upgrade commands.</span>
+  <span>Clusters, node pools, upgrades</span>
 </a>
 
 <a class="kb-card" href="backup/">
   <strong>Backup & Recovery</strong>
-  <span>Recovery Services vault, backup items, and job commands.</span>
+  <span>Vaults, jobs, restore a VM</span>
 </a>
 
 </div>
 
----
-
-## Storage Accounts & Blobs
-
-Azure Blob Storage stores unstructured data (files, backups, images) in containers within a storage account. SAS tokens grant time-limited access without sharing account keys.
-
-
-!!! danger "Storage account delete and access token commands removed"
-    The old block mixed checks with creating and **deleting** a storage account **without asking**. It could also delete a blob, and create a token that let anyone holding it **read, change, delete and list data**. Creating one can **show it on screen or save it in logs**. **If one may have been created or shared, contact the security team straight away and let them lead.** Don't share it, or suddenly replace account keys, because that could stop apps. **If data may have been deleted, contact its owner, the backup team and Microsoft support immediately.** Say what happened and when. Don't sync, copy over, recreate or delete anything else, and **don't reuse the name**. Protect any versions and backups. Pause related syncs and clean-up jobs only with their owners and support. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+## Before every change
 
 ```bash
-# View only
-az storage account list --output table
-az storage account show --resource-group <rg> --name <account> --output table
+az version                       # is it current?
+az account show --output table   # the right subscription?
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+Most accidents happen in the wrong subscription. So write `--subscription <id>` into scripts, and don't rely on the default.
 
-**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
+## Output
 
----
-
-## Networking
-
-Manage virtual networks, subnets, network security groups (NSGs), public IPs, and load balancers. VNets are the private network space in Azure — subnets segment them further.
+| Option | Good for |
+|---|---|
+| `--output table` | Reading. It hides many fields |
+| `--output json` | Everything (default) |
+| `--output tsv` | Scripts: only the value, without quotes |
+| `--query '<JMESPath>'` | Only the fields that you need |
 
 ```bash
-# VNets
-az network vnet list --output table
-az network vnet show --resource-group <rg> --name <vnet>
-az network vnet create --resource-group <rg> --name <vnet> --address-prefixes 10.0.0.0/16
-
-# Subnets
-az network vnet subnet list --resource-group <rg> --vnet-name <vnet> --output table
-az network vnet subnet create --resource-group <rg> --vnet-name <vnet> \
-  --name <subnet> --address-prefixes 10.0.1.0/24
-
-# Network Security Groups (NSGs — virtual firewalls)
-az network nsg list --resource-group <rg> --output table
-az network nsg create --resource-group <rg> --name <nsg>
-az network nsg rule create --resource-group <rg> --nsg-name <nsg> --name Allow-SSH \
-  --priority 100 --protocol Tcp --destination-port-ranges 22 --access Allow
-
-# Public IPs
-az network public-ip list --output table
-az network public-ip create --resource-group <rg> --name <pip> --allocation-method Static
-
-# Load balancer
-az network lb list --output table
+az vm list --query "[?location=='westeurope'].{name:name, size:hardwareProfile.vmSize}" --output table
 ```
 
----
-
-## Identity & RBAC
-
-Manage Azure Active Directory users, groups, service principals, and role-based access control. Service principals are non-human identities used by apps and automation.
-
-
-!!! danger "Commands that changed users, apps or access removed"
-    The old block listed accounts and access, but also created a user with a **password in the command**. It created an automation account, which can **show a secret**, then gave access to accounts and **removed** it. If a real password or secret was used or shown, tell the security team. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+`az` lists only what's in the current subscription. To search all subscriptions, use Resource Graph:
 
 ```bash
-# List users, groups, apps and role assignments
-az ad user list --output table
-az ad group list --output table
-az ad app list --output table
-az role assignment list --all --output table
+az graph query -q "Resources | where type =~ 'microsoft.compute/virtualmachines' | project name, resourceGroup, subscriptionId, location"
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+The first use installs the extension `resource-graph`.
 
----
-
-## Monitor & Alerts
-
-Query the activity log (who did what), pull resource metrics (CPU, network), and manage alerts and diagnostic settings.
+## Find a command
 
 ```bash
-# Activity log (audit trail of all operations)
-az monitor activity-log list --max-events 50
-az monitor activity-log list --resource-group <rg> --offset 24h
-
-# Metrics (CPU, network, disk IOPS, etc.)
-az monitor metrics list --resource <resource_id> --metric "Percentage CPU"
-az monitor metrics list-definitions --resource <resource_id>
-
-# Alerts
-az monitor metrics alert list --resource-group <rg>
-az monitor action-group list
-
-# Diagnostic settings (route logs and metrics to Log Analytics, storage, or Event Hub)
-az monitor diagnostic-settings list --resource <resource_id>
-az monitor diagnostic-settings create --name <name> --resource <resource_id> \
-  --workspace <workspace_id> --metrics '[{"category":"AllMetrics","enabled":true}]'
+az vm --help
+az vm resize --help
 ```
 
----
+## In scripts
 
-## Key Vault
+- Use a managed identity: `az login --identity`. Since October 2025, Microsoft has been requiring a second factor from **user accounts** for changes with `az`. A script can't answer that.
+- Don't write passwords into commands. They stay in the shell history and in logs.
+- Stop at the first error with `set -euo pipefail`.
+- Long tasks: `--no-wait`, then `az <service> wait` or look again later.
+- Avoid `--yes` for deletions. The question is there for a reason.
 
-Azure Key Vault stores secrets (passwords, connection strings), cryptographic keys, and certificates centrally — applications retrieve them at runtime instead of embedding them in code.
+## Common errors
 
-```bash
-# Vaults
-az keyvault list --output table
-az keyvault show --name <vault>
+| Problem | Cause | Solution |
+|---|---|---|
+| `AADSTS50076` | A second factor is needed | Sign in with the browser. For scripts, use a managed identity |
+| `AuthorizationFailed` | Your role lacks the right, or a new role isn't active yet | [Check the role](identity/index.md#who-has-access). New roles can take some minutes |
+| `ResourceNotFound` although it's there | Wrong subscription | `az account show` |
+| `SubscriptionNotRegistered` or `MissingSubscriptionRegistration` | The service isn't turned on for the subscription | `az provider register --namespace <name>`, for example `Microsoft.Compute` |
+| `ScopeLocked` | A lock protects it | Ask who set the lock and why |
+| `is misspelled or not recognized` | Old version | `az upgrade` |
 
-# Secrets
-az keyvault secret list --vault-name <vault>
-az keyvault secret show --vault-name <vault> --name <secret>
-az keyvault secret set --vault-name <vault> --name <secret> --value <value>
-az keyvault secret delete --vault-name <vault> --name <secret>
+## Sources
 
-# Keys
-az keyvault key list --vault-name <vault>
-az keyvault key show --vault-name <vault> --name <key>
+- [Azure CLI commands](https://learn.microsoft.com/cli/azure/reference-index)
+- [Second factor and automation](https://learn.microsoft.com/cli/azure/authenticate-azure-cli-mfa)
+- [Output formats](https://learn.microsoft.com/cli/azure/format-output-azure-cli)
 
-# Certificates
-az keyvault certificate list --vault-name <vault>
-az keyvault certificate show --vault-name <vault> --name <cert>
-```
+## See also
 
----
-
-## AKS
-
-Azure Kubernetes Service (AKS) is Azure's managed Kubernetes offering. It manages the control plane — you manage workloads with `kubectl` after fetching credentials with `az aks get-credentials`.
-
-```bash
-# Clusters
-az aks list --output table
-az aks show --resource-group <rg> --name <cluster>
-
-# Credentials (configures kubectl to point to this cluster)
-az aks get-credentials --resource-group <rg> --name <cluster>
-az aks get-credentials --resource-group <rg> --name <cluster> --admin
-
-# Scale node pool
-az aks scale --resource-group <rg> --name <cluster> --node-count 5
-
-# Upgrade
-az aks get-upgrades --resource-group <rg> --name <cluster>
-az aks upgrade --resource-group <rg> --name <cluster> --kubernetes-version <version>
-
-# Node pools
-az aks nodepool list --resource-group <rg> --cluster-name <cluster>
-```
-
----
-
-## Backup & Recovery
-
-Azure Backup stores recovery points in Recovery Services vaults. Use these commands to check backup status, review jobs, and trigger on-demand backups.
-
-```bash
-# Recovery Services vaults
-az backup vault list --output table
-az backup vault show --resource-group <rg> --name <vault>
-
-# Backup items (protected resources)
-az backup item list --resource-group <rg> --vault-name <vault> --output table
-
-# Jobs
-az backup job list --resource-group <rg> --vault-name <vault> --output table
-az backup job wait --resource-group <rg> --vault-name <vault> --name <job_id>
-
-# On-demand backup
-az backup protection backup-now --resource-group <rg> --vault-name <vault> \
-  --container-name <container> --item-name <item> --retain-until <date>
-```
+- [Azure Operations](../operations/index.md)
+- [Azure Troubleshooting](../troubleshooting/index.md)

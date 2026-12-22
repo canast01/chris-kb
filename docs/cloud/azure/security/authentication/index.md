@@ -76,10 +76,10 @@ az account set --subscription <sub-id>
 MFA should be enforced for all users via Conditional Access — not via per-user MFA (legacy setting).
 
 ```bash
-# Check per-user MFA status (legacy — should be migrated to Conditional Access)
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/users?$select=displayName,userPrincipalName,strongAuthenticationRequirements"
+# Who has not registered a method for MFA yet? Needs the right AuditLog.Read.All
+az rest --method GET \
+  --url 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails?$filter=isMfaRegistered eq false' \
+  --query "value[].{user:userPrincipalName, admin:isAdmin}" --output table
 ```
 
 **MFA methods (in order of security preference):**

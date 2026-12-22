@@ -1,143 +1,115 @@
 ---
 tags:
   - azure
-description: "Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and..."
+  - storage
+description: "Azure disk snapshots: incremental or full, data that belongs together, restore a file or a whole server, copy to another region, and clean up safely."
 ---
 # Azure Disk Snapshots
 
 <div class="kb-summary">
-Azure Disk Snapshots reference covering Overview, Snapshot Lifecycle, Creating Snapshots, Snapshot vs Full Backup Comparison, Restoring from Snapshot and 3 more sections.
+A snapshot is a copy of a disk at one moment. It's good before a change. It's no replacement for a backup, because it's easy to delete.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Overview
+```d2
+direction: right
 
-Azure managed disk snapshots capture the full state of a managed disk at a point in time. Incremental snapshots store only changed blocks since the last snapshot, significantly reducing storage costs and copy time. Snapshots are stored as page blobs in Azure Storage and can be used to restore disks or copy across regions.
+d: "Disk"
+s: "Snapshot"
+n: "New disk"
+vm: "VM"
 
-## Snapshot Lifecycle
-
-![Snapshot Lifecycle](../../../../assets/cloud-azure-storage-disk-snapshots-mermaid-svg.svg)
-
-## Creating Snapshots
-
-```bash
-# Full snapshot of a managed disk
-az snapshot create \
-  --resource-group rg-compute-prod \
-  --name "snap-vm01-osdisk-20260507" \
-  --source "/subscriptions/<sub-id>/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk" \
-  --sku Standard_LRS \
-  --location eastus
-
-# Incremental snapshot (recommended — much lower cost)
-az snapshot create \
-  --resource-group rg-compute-prod \
-  --name "snap-vm01-osdisk-20260507-incr" \
-  --source "/subscriptions/<sub-id>/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk" \
-  --incremental true \
-  --sku Standard_LRS
-
-# List all snapshots in a resource group
-az snapshot list \
-  --resource-group rg-compute-prod \
-  --output table
-
-# Show snapshot details including size and incremental chain
-az snapshot show \
-  --resource-group rg-compute-prod \
-  --name "snap-vm01-osdisk-20260507-incr"
+d -> s: "before the change"
+s -> n: "if it went wrong"
+n -> vm: "attach, or swap\nthe system disk"
 ```
 
-## Snapshot vs Full Backup Comparison
+## Snapshot or backup?
 
-| Property | Full Snapshot | Incremental Snapshot |
+| | Snapshot | Azure Backup |
 |---|---|---|
-| First snapshot size | Full disk size | Full disk size |
-| Subsequent sizes | Full disk size again | Changed blocks only |
-| Copy speed | Slower (full copy) | Faster (delta only) |
-| Storage cost | Higher | Lower |
-| Restore capability | From single object | Requires snapshot chain |
-| Cross-region copy | Supported | Supported |
+| For | A change today | Every day, for years |
+| Several disks at the same moment | Only with a restore point | Yes |
+| Protected from deletion | No | Yes, soft delete and immutable vault |
+| Cleans up by itself | No | Yes |
 
-## Restoring from Snapshot
+For a VM with several disks, use a [restore point](https://learn.microsoft.com/azure/virtual-machines/virtual-machines-create-restore-points) or a backup. Single snapshots of several disks don't match each other, and a database can then be damaged.
 
-```bash
-# Create a new managed disk from a snapshot
-az disk create \
-  --resource-group rg-compute-prod \
-  --name "vm01-osdisk-restored" \
-  --source "/subscriptions/<sub-id>/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/snapshots/snap-vm01-osdisk-20260507" \
-  --sku Premium_LRS \
-  --location eastus
+## Take a snapshot
 
-# Swap the OS disk of a stopped VM to the restored disk
-az vm stop --resource-group rg-compute-prod --name vm01
-az vm update \
-  --resource-group rg-compute-prod \
-  --name vm01 \
-  --os-disk "/subscriptions/<sub-id>/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/disks/vm01-osdisk-restored"
-az vm start --resource-group rg-compute-prod --name vm01
-```
-
-## Cross-Region Snapshot Copy
+If possible, stop the application or the VM first. Otherwise the copy is like after a power cut.
 
 ```bash
-# Copy a snapshot to another region
-az snapshot create \
-  --resource-group rg-compute-dr \
-  --name "snap-vm01-osdisk-20260507-westus" \
-  --source "/subscriptions/<sub-id>/resourceGroups/rg-compute-prod/providers/Microsoft.Compute/snapshots/snap-vm01-osdisk-20260507" \
-  --location westus2 \
-  --sku Standard_LRS \
-  --copy-start true
+DISK=$(az vm show --resource-group <rg> --name <vm> --query storageProfile.osDisk.managedDisk.id --output tsv)
+az snapshot create --resource-group <rg> --name snap-<vm>-$(date +%Y%m%d) --source "$DISK" \
+  --incremental true --tags owner=<team> reason=<ticket> delete-after=<date>
 
-# Check copy status
-az snapshot show \
-  --resource-group rg-compute-dr \
-  --name "snap-vm01-osdisk-20260507-westus" \
-  --query "completionPercent"
+az snapshot show --resource-group <rg> --name <snapshot> \
+  --query "{state:provisioningState, percent:completionPercent, incremental:incremental}"
 ```
 
-## Snapshot Retention and Cleanup
+**Always take incremental ones.** They store only changes and are kept in several zones where possible. Each one can still be restored alone, and you can delete older ones.
 
-!!! danger "Snapshot delete commands removed"
-    The old block listed snapshots more than 30 days old. It then deleted one named snapshot, and **every snapshot in the resource group created before a fixed date, without asking**. That could include some the check never listed. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+For **Premium SSD v2 and Ultra**, Azure copies the data in the background. You can use the snapshot only when it reaches 100%, unless you turned on [instant access](https://learn.microsoft.com/azure/virtual-machines/disks-instant-access-snapshots) when creating it. Wait for 100% before you begin a risky change.
+
+## Restore
+
+**Some files:** create a disk from the snapshot, attach it as an additional disk, copy the files.
+
+**The whole system disk:**
+
+1. Take a snapshot of the broken state too. You may need it.
+2. Create a new disk in the **same zone** as the VM.
+3. Stop the VM and swap the disk.
 
 ```bash
-# List snapshots only. This doesn't show whether one is safe to delete
-az snapshot list \
-  --resource-group <resource-group> \
-  --query "[].{name:name, created:timeCreated}" \
-  --output table
+az disk create --resource-group <rg> --name <new-disk> --source <snapshot> --sku Premium_LRS --zone 1
+az vm deallocate --resource-group <rg> --name <vm>
+az vm update --resource-group <rg> --name <vm> --os-disk <new-disk>
+az vm start --resource-group <rg> --name <vm>
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+4. Test. Keep the old disk for some days.
 
-**Before anyone deletes a snapshot:**
+The new disk is slower at first, because its data arrives in the background.
 
-1. Check its exact ID, subscription, resource group and source disk with its owner **and a second person**. **An old date, or a missing source disk, doesn't make it safe to delete.**
-2. Check backups, restore points, copies, images, automation, locks and legal holds. If a backup service made it, have the backup team manage it there.
-3. Check for another good copy that doesn't depend on it. Have the backup team test a restore in a safe, separate place.
-4. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow Microsoft's current guide for **one snapshot at a time**. Never use a loop or skip the confirmation.
+A domain controller or a member of a cluster database must not simply be put back. Follow the instructions of the manufacturer.
 
-## Snapshot Costs
+## Copy to another region
 
 ```bash
-# Get snapshot storage used (bytes)
-az snapshot show \
-  --resource-group rg-compute-prod \
-  --name "snap-vm01-osdisk-20260507-incr" \
-  --query "{name:name, diskSize:diskSizeGB, incrementalSizeGB:incrementalSnapshotFamilyId}" \
-  --output json
+az snapshot create --resource-group <target-rg> --name <copy> --location <target-region> \
+  --source <snapshot-id> --incremental true --copy-start true
+az snapshot show --resource-group <target-rg> --name <copy> --query completionPercent
 ```
 
-Snapshot storage pricing reference:
+This works only with incremental snapshots.
 
-| SKU | Price Tier | Notes |
+## Clean up
+
+```bash
+az snapshot list --query "sort_by([].{created:timeCreated, name:name, group:resourceGroup, reason:tags.reason, until:tags.\"delete-after\"}, &created)" --output table
+```
+
+Look at the list and ask the owners. **Don't delete by age with a script:** snapshots from Azure Backup are in this list too, usually in groups named `AzureBackupRG_…`. Leave them alone.
+
+## Common problems
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Standard_LRS | Low | Locally redundant; suitable for backups |
-| Standard_ZRS | Medium | Zone-redundant; higher availability |
-| Premium_LRS | Higher | Required if source disk is Premium |
+| Too many snapshots | At most 500 incremental ones for each disk | Use Azure Backup |
+| Too many at once | At most 7 in 5 minutes for each disk | Wait |
+| Snapshot can't be moved to another group | Not possible for incremental ones | Copy it |
+| Disk doesn't fit the VM | Other zone | Create the disk in the right zone |
+
+## Sources
+
+- [Incremental snapshots](https://learn.microsoft.com/azure/virtual-machines/disks-incremental-snapshots)
+- [Swap the system disk](https://learn.microsoft.com/azure/virtual-machines/linux/os-disk-swap)
+- [Copy to another region](https://learn.microsoft.com/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions)
+
+## See also
+
+- [Disk commands](../../cli-reference/disks/index.md)
+- [Azure Backup and DR](../../backup-dr/index.md)

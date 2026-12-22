@@ -1,87 +1,57 @@
 ---
 tags:
   - azure
-description: "Azure Storage Lifecycle Management reference covering Overview, Lifecycle Policy Evaluation, Policy Structure, Tier Transitions, Filter Sets and 3 more..."
+  - storage
+description: "Azure lifecycle rules: a complete example with versions, test it safely, how long it takes, typical mistakes with archive, and how to stop a rule."
 ---
 # Azure Storage Lifecycle Management
 
 <div class="kb-summary">
-Azure Storage Lifecycle Management reference covering Overview, Lifecycle Policy Evaluation, Policy Structure, Tier Transitions, Filter Sets and 3 more sections.
+A lifecycle rule moves old blobs to a cheaper tier or deletes them. Azure runs it by itself. A wrong rule deletes data without asking.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Overview
+```d2
+direction: right
 
-Azure Storage lifecycle management policies automate blob tier transitions and deletion based on object age and conditions. Policies run daily and evaluate blobs against defined rules, applying transitions from Hot to Cool, Cold, or Archive, and deleting objects after a configured number of days.
+n: "New blob\n(hot)"
+c: "Cool\nafter 30 days"
+co: "Cold\nafter 90 days"
+x: "Deleted\nafter 365 days"
 
-## Lifecycle Policy Evaluation
-
-![Lifecycle Policy Evaluation](../../../../assets/cloud-azure-storage-lifecycle-management-mermaid-svg.svg)
-
-## Policy Structure
-
-A lifecycle policy is a JSON document containing one or more rules. Each rule has a filter (which blobs it applies to) and an action set (what to do).
-
-```bash
-# View existing lifecycle policy
-az storage account management-policy show \
-  --resource-group rg-storage-prod \
-  --account-name stprodblobs01
-
-# Create or replace a policy from JSON file
-az storage account management-policy create \
-  --resource-group rg-storage-prod \
-  --account-name stprodblobs01 \
-  --policy @lifecycle-policy.json
-
-# Delete a policy
-az storage account management-policy delete \
-  --resource-group rg-storage-prod \
-  --account-name stprodblobs01
+n -> c -> co -> x
 ```
 
-## Tier Transitions
+## Before you begin
 
-Example policy with full tier transition and deletion chain:
+- Does somebody have to keep the data by law or contract? Ask first.
+- Turn on [soft delete](../blob-storage/index.md#protect-from-deletion). It's your only way back.
+- Look at the files: how old are they, how big, and how often are they read?
+- Are they small? Moving a million files of 10 KB can cost more than it saves.
 
-```json
+## An example
+
+```json title="policy.json"
 {
   "rules": [
     {
-      "name": "archive-and-expire-backups",
+      "name": "logs",
       "enabled": true,
       "type": "Lifecycle",
       "definition": {
         "filters": {
           "blobTypes": ["blockBlob"],
-          "prefixMatch": ["backups/"]
+          "prefixMatch": ["logs/app-"]
         },
         "actions": {
           "baseBlob": {
-            "tierToCool": {
-              "daysAfterModificationGreaterThan": 30
-            },
-            "tierToCold": {
-              "daysAfterModificationGreaterThan": 60
-            },
-            "tierToArchive": {
-              "daysAfterModificationGreaterThan": 90
-            },
-            "delete": {
-              "daysAfterModificationGreaterThan": 365
-            }
+            "tierToCool": {"daysAfterModificationGreaterThan": 30},
+            "tierToCold": {"daysAfterModificationGreaterThan": 90},
+            "delete": {"daysAfterModificationGreaterThan": 365}
           },
-          "snapshot": {
-            "delete": {
-              "daysAfterCreationGreaterThan": 90
-            }
-          },
-          "version": {
-            "delete": {
-              "daysAfterCreationGreaterThan": 90
-            }
-          }
+          "version": {"delete": {"daysAfterCreationGreaterThan": 60}},
+          "snapshot": {"delete": {"daysAfterCreationGreaterThan": 60}}
         }
       }
     }
@@ -89,87 +59,61 @@ Example policy with full tier transition and deletion chain:
 }
 ```
 
-## Filter Sets
+- `prefixMatch` begins with the **name of the container**, and capital letters matter. Here: container `logs`, files that begin with `app-`.
+- Without `prefixMatch`, the rule applies to the **whole account**.
+- Without `version`, old versions stay for ever.
 
-Filters control which blobs a rule applies to:
+## Test and turn on
 
-| Filter Field | Type | Example |
-|---|---|---|
-| `blobTypes` | Array | `["blockBlob"]`, `["appendBlob"]` |
-| `prefixMatch` | Array of strings | `["logs/", "backups/2025"]` |
-| `blobIndexMatch` | Tag-based filter | `{"name": "env", "op": "==", "value": "prod"}` |
+1. Save the present rules. A new policy **replaces all of them**.
+2. Test with a container that has only copies, and with a small number of days.
+3. Show which files would be affected.
+4. Turn it on, and look at the result after two days.
 
 ```bash
-# Create a policy targeting blobs with a specific index tag
-az storage account management-policy create \
-  --resource-group rg-storage-prod \
-  --account-name stprodblobs01 \
-  --policy '{
-    "rules": [{
-      "name": "archive-archived-tagged",
-      "enabled": true,
-      "type": "Lifecycle",
-      "definition": {
-        "filters": {
-          "blobTypes": ["blockBlob"],
-          "blobIndexMatch": [{"name": "lifecycle", "op": "==", "value": "archive"}]
-        },
-        "actions": {
-          "baseBlob": {
-            "tierToArchive": {"daysAfterModificationGreaterThan": 1}
-          }
-        }
-      }
-    }]
-  }'
+az storage account management-policy show --resource-group <rg> --account-name <account> > policy-before.json
+
+# Which files are older than one year? Only shows them
+az storage blob list --auth-mode login --account-name <account> --container-name logs --prefix app- \
+  --num-results "*" --query "[?properties.lastModified<'2025-12-01'].{name:name, date:properties.lastModified}" --output table
+
+az storage account management-policy create --resource-group <rg> --account-name <account> --policy @policy.json
 ```
 
-## Deletion Rules
+The first command gives an error if there are no rules yet. That's fine.
 
-```json
-{
-  "name": "delete-temp-objects",
-  "enabled": true,
-  "type": "Lifecycle",
-  "definition": {
-    "filters": {
-      "blobTypes": ["blockBlob"],
-      "prefixMatch": ["temp/", "staging/"]
-    },
-    "actions": {
-      "baseBlob": {
-        "delete": {"daysAfterModificationGreaterThan": 7}
-      }
-    }
-  }
-}
-```
+A new or changed rule needs **up to 24 hours** until it starts. With many files, one run isn't enough.
 
-## Lifecycle Policy Limitations
+## Typical mistakes
 
-| Constraint | Value |
+| Mistake | What happens |
 |---|---|
-| Max rules per policy | 100 |
-| Max prefix filters per rule | 10 |
-| Max blob index match filters | 10 |
-| Policy evaluation frequency | Once per day |
-| Minimum Cool tier retention | 30 days (penalties apply if deleted earlier) |
-| Minimum Archive tier retention | 180 days (early deletion fee applies) |
+| `tierToArchive` with ZRS, GZRS or RA-GZRS | Not supported |
+| File was brought back from the archive | Its old date still counts, so the rule archives it again. Add `daysAfterLastTierChangeGreaterThan` |
+| Delete after 60 days, but in archive since day 30 | You pay for the full 180 days |
+| Rule by last access without access tracking | It doesn't work. Turn on tracking first |
+| Expecting free space at once | Soft delete and versions still keep the data |
+| Container with a legal hold | Deleting doesn't work there. That's correct |
+| Premium block blob account | Can delete, but has no tiers |
 
-## Monitoring Policy Execution
+## Did it work?
 
-```bash
-# Check storage account activity logs for lifecycle policy runs
-az monitor activity-log list \
-  --resource-group rg-storage-prod \
-  --namespace "Microsoft.Storage" \
-  --query "[?operationName.value=='Microsoft.Storage/storageAccounts/managementPolicies/write']" \
-  --output table
+- **Metrics** → **Blob Capacity** → split by **Blob tier**.
+- An event `LifecyclePolicyCompleted` in Event Grid tells you how many files were changed and how many failed.
+- Resource logs show single files.
 
-# Get blob lifecycle events via storage diagnostics logs
-az storage logging update \
-  --account-name stprodblobs01 \
-  --log rwd \
-  --services b \
-  --retention 7
-```
+## Stop a rule
+
+In the portal: **Lifecycle management** → the rule → **Disable**. A run that has already started can continue for a while. Then restore files with soft delete.
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview)
+- [Structure of a policy](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure)
+- [Set up a policy](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-configure)
+- [Questions and answers](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-faq)
+
+## See also
+
+- [Blob Storage](../blob-storage/index.md)
+- [Capacity](../capacity/index.md)

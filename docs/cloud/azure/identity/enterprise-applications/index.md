@@ -1,155 +1,103 @@
 ---
 tags:
   - azure
-description: "Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when..."
+  - identity
+description: "Enterprise applications in Entra ID: set up single sign-on with SAML, who may use the app, automatic accounts, certificate renewal, and error codes."
 ---
 # Enterprise Applications
 
 <div class="kb-summary">
-Enterprise applications in Microsoft Entra ID represent the service principal for an application within your tenant. They are created automatically when an app registration is made or when a third-party SaaS app is added from the gallery.
+Here you connect software from other companies to your sign-in. People need no extra password, and lose access when they leave.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID*
 </div>
 
-## Enterprise Application SSO Flow
+```d2
+direction: right
 
-```mermaid
-sequenceDiagram
-    participant user as User
-    participant browser as Browser
-    participant entra as Entra ID
-    participant app as Enterprise Application (SaaS)
+u: "Person"
+a: "Application"
+e: "Entra ID"
 
-    user->>browser: Access SaaS app URL
-    browser->>app: SAML / OIDC redirect
-    app->>entra: Authentication request
-    entra->>entra: Evaluate CA policies + MFA
-    entra-->>browser: SAML Assertion / OIDC token
-    browser->>app: Submit assertion / token
-    app-->>user: Logged in (SSO)
+u -> a: "1. opens"
+a -> e: "2. who is this?"
+e -> u: "3. signs in,\nsecond factor"
+e -> a: "4. signed answer"
 ```
 
-## Viewing and Managing Enterprise Applications
+## Which method?
 
-
-!!! danger "Commands that changed users, apps or access removed"
-    The old block listed enterprise applications, but also changed and **deleted** them. Deleting one could stop people or systems signing in. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
-
-```bash
-# Show one enterprise application
-az ad sp show --id <app-id>
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## SSO Configuration
-
-Single Sign-On (SSO) for enterprise applications can be configured as SAML, OIDC, or password-based. SAML SSO and OIDC are managed through the portal or Microsoft Graph.
-
-```bash
-# Get the SSO configuration for an enterprise application
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/servicePrincipals/<sp-object-id>?$select=preferredSingleSignOnMode,samlSingleSignOnSettings,replyUrls"
-
-# Set preferred SSO mode to SAML
-az rest \
-  --method PATCH \
-  --url "https://graph.microsoft.com/v1.0/servicePrincipals/<sp-object-id>" \
-  --body '{"preferredSingleSignOnMode": "saml"}'
-```
-
-### SSO Mode Comparison
-
-| SSO Mode | Protocol | Typical Use |
-|---|---|---|
-| OIDC (OpenID Connect) | OAuth 2.0 / OIDC | Modern apps, first-party integrations |
-| SAML | SAML 2.0 | Legacy enterprise SaaS apps |
-| Password-based | Form fill | Apps without federated SSO support |
-| Linked | Redirect to existing SSO URL | Apps already SSO-configured elsewhere |
-
-## User Assignment
-
-User assignment to enterprise applications controls who can sign in or access the application. When `assignmentRequired` is true, only assigned users and groups can use the app.
-
-```bash
-# Require user assignment for an enterprise application
-az ad sp update \
-  --id <app-id> \
-  --set appRoleAssignmentRequired=true
-
-# Assign a user to an enterprise application (default role)
-az rest \
-  --method POST \
-  --url "https://graph.microsoft.com/v1.0/servicePrincipals/<sp-object-id>/appRoleAssignments" \
-  --body '{
-    "principalId": "<user-object-id>",
-    "resourceId": "<sp-object-id>",
-    "appRoleId": "00000000-0000-0000-0000-000000000000"
-  }'
-
-# List users assigned to an enterprise application
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/servicePrincipals/<sp-object-id>/appRoleAssignedTo" \
-  --query "value[].{User:principalDisplayName, Role:appRoleId}" \
-  --output table
-```
-
-## Provisioning
-
-Entra ID supports automatic user provisioning (SCIM) to SaaS applications. Provisioning configuration is managed through the portal but can be monitored via CLI.
-
-```bash
-# Get provisioning job status for an application
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/servicePrincipals/<sp-object-id>/synchronization/jobs" \
-  --query "value[].{ID:id, Status:status.code, LastSync:status.lastSuccessfulExecution.activityIdentifier}"
-```
-
-### Provisioning Modes
-
-| Mode | Description |
+| Method | When |
 |---|---|
-| Automatic | Azure creates/updates/deletes users in the target app via SCIM |
-| Manual | Admins manage user accounts in the target app directly |
+| OpenID Connect | Modern apps. First choice |
+| SAML | Many business applications |
+| Password-based | Only if the app can do nothing else. Entra ID fills in a saved password |
+| Linked | Only a tile with a link |
+| Application Proxy | Web applications in your own network, without opening a port |
 
-## App Roles
+## Set up SAML
 
-App roles define the roles that can be assigned to users, groups, or other applications for a given enterprise application.
+1. **Enterprise applications** → **New application**. Search in the gallery first: it has instructions for thousands of apps.
+2. **Single sign-on** → **SAML**.
+3. Enter the **Identifier** and the **Reply URL** that the application's manufacturer gives you, exactly.
+4. Decide what identifies a person. An email address can change, for example after a marriage. An unchangeable ID is safer.
+5. Give the application the **metadata address** of Entra ID. Then it can fetch new certificates itself, if it supports that.
+6. Assign a test group, and use **Test**.
+7. **Keep one local administrator in the application**, with the password in a safe place. Otherwise you can't get in if single sign-on is broken.
+
+## Who may use it?
+
+**Properties** → **Assignment required: Yes**. Otherwise everybody in your directory can sign in, including guests.
+
+Then assign **groups** under **Users and groups**. That needs P1. Nested groups don't work here: only direct members get access.
+
+## Create accounts automatically
+
+With **Provisioning**, Entra ID creates, changes and turns off accounts in the application. That matters most when somebody leaves.
+
+1. Begin with **Provision on demand** for one person.
+2. Check the mapping of the fields.
+3. Set the scope to "only assigned users and groups".
+4. Turn on the protection against accidental deletions, with a low number.
+5. Turn it on, and read the **Provisioning logs** after the first run.
+
+After that, it runs about every 40 minutes. If there are too many errors, it goes into **quarantine** and runs rarely. So enter an email address for errors.
+
+## The certificate expires
+
+The SAML certificate is valid for **three years**. If it expires, nobody can sign in.
+
+1. Enter a **group address** as the notification email, not a single person. Entra ID writes 60, 30 and 7 days before.
+2. Create a new certificate. It stays **inactive**.
+3. Agree on a time with the team of the application.
+4. Upload it in the application, then make it active in Entra ID straight away. If the application can hold two certificates, there's no interruption.
+5. Test in a private window.
+
+Don't create the new certificate long after the old one has expired, and don't leave it lying around. If the active certificate has expired and an inactive valid one exists, Entra ID **uses the new one by itself**. An application that doesn't know it yet then refuses every sign-in.
+
+All apps whose certificates end soon:
 
 ```bash
-# List app roles defined on a service principal
-az ad sp show \
-  --id <app-id> \
-  --query "appRoles[].{ID:id, DisplayName:displayName, Value:value, Enabled:isEnabled}" \
-  --output table
-
-# Add an app role via manifest update
-az ad app update \
-  --id <app-id> \
-  --set appRoles=@app-roles.json
+az ad sp list --all --query "[?preferredSingleSignOnMode=='saml'].{name:displayName, ends:keyCredentials[].endDateTime | join(', ', @)}" --output table
 ```
 
-## Audit Logs
+## Common problems
 
-All sign-in and provisioning activity for enterprise applications is recorded in Entra ID audit logs.
+| Code | Meaning | Solution |
+|---|---|---|
+| `AADSTS50105` | Person isn't assigned | Add them to the group. Is the group nested? |
+| `AADSTS700016` | Identifier doesn't match | Compare both sides, also `/` at the end |
+| `AADSTS50011` | Reply URL doesn't match | The same |
+| `AADSTS75011` | The application asks for a password sign-in, but the person used something else | The application should leave out `RequestedAuthnContext` |
+| Entra ID says OK, the application doesn't | Wrong certificate, name or clock | Read the log of the application |
 
-```bash
-# Get audit log entries for a specific application
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/auditLogs/directoryAudits?\$filter=targetResources/any(t:t/id eq '<sp-object-id>')" \
-  --query "value[].{Date:activityDateTime, Operation:activityDisplayName, Status:result, Actor:initiatedBy.user.userPrincipalName}" \
-  --output table
+## Sources
 
-# Get sign-in logs for an application
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=appId eq '<app-id>'" \
-  --query "value[].{Date:createdDateTime, User:userPrincipalName, Status:status.errorCode, IP:ipAddress}" \
-  --output table
-```
+- [Single sign-on](https://learn.microsoft.com/entra/identity/enterprise-apps/what-is-single-sign-on)
+- [Manage SAML certificates](https://learn.microsoft.com/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on)
+- [Automatic accounts](https://learn.microsoft.com/entra/identity/app-provisioning/user-provisioning)
+
+## See also
+
+- [App Registrations](../app-registrations/index.md)
+- [Groups](../groups/index.md)

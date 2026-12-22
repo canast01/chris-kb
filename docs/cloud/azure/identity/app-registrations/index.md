@@ -1,183 +1,126 @@
 ---
 tags:
   - azure
-description: "An app registration in Microsoft Entra ID creates an identity for an application that needs to authenticate with Azure AD or access Azure resources and..."
+  - identity
+description: "App registrations: when you need one, federated credentials instead of secrets, change a secret without downtime, permissions and admin consent, clean-up."
 ---
 # App Registrations
 
 <div class="kb-summary">
-An app registration in Microsoft Entra ID creates an identity for an application that needs to authenticate with Azure AD or access Azure resources and APIs. It is the foundation for service principals, OAuth2 flows, and API permissions.
+An app registration is the account of an application that runs outside Azure, or that signs in people. If the application runs in Azure and only needs access itself, use a managed identity instead.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID*
 </div>
 
-## App Registration to Service Principal Model
-
 ```d2
-direction: down
+direction: right
 
-a: "App registration\none, in the home tenant" {shape: rectangle}
-s: "Service principal\none in each tenant that uses it" {shape: rectangle}
-f: "Federated credential\nno stored secret, preferred" {shape: rectangle}
-c: "Certificate or client secret" {shape: rectangle}
-t: "Access token from Entra ID" {shape: rectangle}
-r: "Microsoft Graph, Azure\nor your own API" {shape: rectangle}
+r: "App registration\n(what the app is)"
+sp: "Service principal\n(the app in your tenant)"
+ro: "Azure roles"
+p: "Permissions,\nfor example Graph"
 
-a -> s: "represented by"
-f -> a: "added to"
-c -> a: "added to"
-s -> t: "signs in, gets"
-t -> r
+r -> sp
+sp -> ro
+sp -> p
 ```
 
-## Creating an App Registration
+## Two things with similar names
 
-
-!!! danger "Commands that changed users, apps or access removed"
-    The old block listed apps, but also created, changed and **deleted** them. Deleting one could stop people or systems signing in. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
-
-```bash
-# List app registrations, then show one
-az ad app list --output table
-az ad app show --id <app-id>
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## Client Secrets
-
-Client secrets are password credentials used by confidential clients (server-side applications) to authenticate.
-
-```bash
-# Add a client secret to an app registration
-az ad app credential reset \
-  --id <app-id> \
-  --years 1 \
-  --append
-
-# List credentials on an app (shows key IDs and expiry — not secret values)
-az ad app credential list \
-  --id <app-id> \
-  --output table
-
-# Delete a specific credential
-az ad app credential delete \
-  --id <app-id> \
-  --key-id <key-id>
-```
-
-### Secret Rotation Checklist
-
-| Step | Action |
-|---|---|
-| 1 | Create a new secret on the app registration |
-| 2 | Update all consuming services with the new secret |
-| 3 | Validate authentication works with the new secret |
-| 4 | Delete the old secret |
-
-## Certificates
-
-Certificates are preferred over client secrets for production workloads — they are harder to leak and support key rotation without value exposure.
-
-```bash
-# Upload a certificate to an app registration
-az ad app credential reset \
-  --id <app-id> \
-  --cert "@/path/to/certificate.pem" \
-  --append
-
-# Generate a self-signed cert and upload in one step
-az ad app credential reset \
-  --id <app-id> \
-  --create-cert \
-  --cert "my-app-cert" \
-  --keyvault <keyvault-name> \
-  --append
-```
-
-## API Permissions
-
-App registrations request permissions to other APIs (Microsoft Graph, Azure Resource Manager, custom APIs) through the `requiredResourceAccess` manifest field.
-
-```bash
-# Add Microsoft Graph User.Read permission (delegated)
-az ad app permission add \
-  --id <app-id> \
-  --api 00000003-0000-0000-c000-000000000000 \
-  --api-permissions e1fe6dd8-ba31-4d61-89e7-88639da4683d=Scope
-
-# Add Microsoft Graph Directory.Read.All (application, requires admin consent)
-az ad app permission add \
-  --id <app-id> \
-  --api 00000003-0000-0000-c000-000000000000 \
-  --api-permissions 7ab1d382-f21e-4acd-a863-ba3e13f7da61=Role
-
-# Grant admin consent for all permissions on the app
-az ad app permission admin-consent \
-  --id <app-id>
-
-# List permissions on an app
-az ad app permission list \
-  --id <app-id> \
-  --output table
-```
-
-### Common API Permission Types
-
-| Permission Type | Description | Consent |
+| | App registration | Enterprise application (service principal) |
 |---|---|---|
-| Delegated (Scope) | App acts on behalf of a signed-in user | User or admin |
-| Application (Role) | App acts as itself, no user context | Admin only |
+| Is | The description of the app | The app in your directory |
+| Has | Secrets, permissions, addresses for the answer | Roles, assigned people, sign-in logs |
+| ID | Application (client) ID | The same client ID, but its own **object ID** |
 
-## Application Manifest
+Azure roles need the object ID of the **enterprise application**.
 
-The manifest is the full JSON representation of the app registration. Edit it for advanced configuration (app roles, optional claims, token configuration).
+## How does the app prove who it is?
 
-```bash
-# Export the manifest to a file
-az ad app show \
-  --id <app-id> \
-  --query "@" \
-  --output json > app-manifest.json
-
-# Update the app using a modified manifest
-az ad app update \
-  --id <app-id> \
-  --set appRoles=@app-roles.json
-```
-
-## Service Principal
-
-Every app registration has an associated service principal (enterprise application) in the tenant. Use the service principal for role assignments.
-
-```bash
-# Create service principal for an existing app registration
-az ad sp create \
-  --id <app-id>
-
-# Show the service principal
-az ad sp show \
-  --id <app-id>
-
-# Assign Contributor role to the service principal on a subscription
-az role assignment create \
-  --assignee <app-id> \
-  --role Contributor \
-  --scope "/subscriptions/<subscription-id>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The role assignment already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-## Common App Registration Patterns
-
-| Pattern | Description |
+| Method | Assessment |
 |---|---|
-| Server-to-server daemon | Client credentials flow with certificate auth |
-| Web app with user sign-in | Auth code flow with redirect URI |
-| API exposing scopes | Defines `oauth2Permissions` for consuming apps |
-| Automation service principal | App registration + role assignment to resource group |
+| **Managed identity** | Best, if the app runs in Azure |
+| **Federated credential** | Best outside Azure: GitHub Actions, Azure DevOps, Kubernetes, AWS, Google Cloud. No secret |
+| Certificate | Good, if the private key is well protected |
+| Client secret | Only if nothing else works. At most 6 months, and stored in Key Vault |
+
+Example for GitHub Actions:
+
+```bash
+APP_ID=$(az ad app create --display-name github-shop-deploy --query appId --output tsv)
+az ad sp create --id "$APP_ID"
+
+cat > credential.json <<'EOF'
+{
+  "name": "github-main",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:<organization>/<repository>:environment:production",
+  "audiences": ["api://AzureADTokenExchange"]
+}
+EOF
+az ad app federated-credential create --id "$APP_ID" --parameters credential.json
+```
+
+Then give the service principal a role on **one resource group**. In GitHub, protect the environment `production` with approvals. Otherwise everybody who can push can deploy.
+
+## Which secrets expire?
+
+```bash
+az ad app list --all --query "[?passwordCredentials].{name:displayName, appId:appId, ends:passwordCredentials[].endDateTime | join(', ', @)}" --output table
+```
+
+An expired secret is one of the most frequent reasons for "suddenly nothing works". Create a reminder 30 days before.
+
+## Change a secret without downtime
+
+An app can have two secrets at the same time.
+
+1. Create a **second** one in the portal: **Certificates & secrets** → **New client secret**. Put it straight into Key Vault. You see it only once.
+2. Change the application, and restart it.
+3. Look in the sign-in logs of the service principal. They show the **key ID** that was used.
+4. Only when the old key ID hasn't appeared for some days, delete the old secret.
+
+!!! danger "`az ad app credential reset` deletes the others"
+    Without `--append`, this command **removes all existing secrets**, and the application stops at once. It also shows the new secret on the screen.
+
+If a secret has leaked, don't wait: create a new one, delete the old one, and check the sign-in logs.
+
+## Permissions
+
+| Kind | The app acts | Example |
+|---|---|---|
+| Delegated | For the signed-in person, with at most their rights | Read my calendar |
+| Application | By itself, for **everybody** | Read all mailboxes |
+
+- Application permissions need an administrator to agree (**admin consent**).
+- Read what you agree to. `RoleManagement.ReadWrite.Directory` or `AppRoleAssignment.ReadWrite.All` make the app as strong as a Global Administrator.
+- Let users agree only to harmless permissions of verified publishers, and turn on the request process for administrators. Attackers send links to apps that ask for access to the mailbox.
+
+## Clean up
+
+Which apps haven't been used? Entra admin center → **Usage & insights** → **Service principal sign-in activity**.
+
+Before you delete an app: ask the owner, turn off sign-in of the enterprise application (**Properties** → **Enabled for users to sign-in: No**), wait some weeks, then delete it. A deleted app registration can be restored for 30 days.
+
+## Common problems
+
+| Code | Meaning | Solution |
+|---|---|---|
+| `AADSTS7000222` | Secret has expired | See above |
+| `AADSTS7000215` | Wrong secret | Often the **ID** of the secret was copied instead of the value |
+| `AADSTS700016` | App isn't in this directory | Wrong tenant or client ID |
+| `AADSTS50011` | Address for the answer doesn't match | Enter exactly the same address under **Authentication** |
+| `AADSTS65001` | Nobody has agreed | Admin consent |
+| `AADSTS700213` | Subject of the federated credential doesn't match | Compare it letter by letter |
+
+## Sources
+
+- [Apps and service principals](https://learn.microsoft.com/entra/identity-platform/app-objects-and-service-principals)
+- [Federated credentials](https://learn.microsoft.com/entra/workload-id/workload-identity-federation)
+- [GitHub Actions and Azure](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
+- [Error codes](https://learn.microsoft.com/entra/identity-platform/reference-error-codes)
+
+## See also
+
+- [Managed Identities](../managed-identities/index.md)
+- [Enterprise Applications](../enterprise-applications/index.md)

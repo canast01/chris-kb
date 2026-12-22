@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Azure commands, identity and storage pages
+
+- 30 Azure pages are rewritten from Microsoft's documentation: [commands](cloud/azure/cli-reference/index.md), [identity](cloud/azure/identity/index.md) and [storage](cloud/azure/storage/index.md).
+- Dangerous examples are gone: account keys in mount commands, links with all rights, passwords on the command line, and a Conditional Access rule for everybody without an emergency account.
+- New dates to know: [Entra Connect Sync](cloud/azure/identity/entra-id/index.md) needs version 2.6.84.0 by April 7, 2027. [System disks on Standard HDD](cloud/azure/storage/managed-disks/index.md) end on September 8, 2028, and [Azure Disk Encryption](cloud/azure/storage/encryption/index.md) on September 15, 2028.
+
 ### 2026-12-22 — Amazon EVS pages rewritten
 
 - All 27 pages about [Amazon EVS](cloud/aws/evs/index.md), VMware Cloud Foundation on AWS, are rewritten: [how it works](cloud/aws/evs/architecture/how-it-works.md), [deploy](cloud/aws/evs/deploy/index.md), [replace a host](cloud/aws/evs/operations/procedures.md), [upgrades](cloud/aws/evs/operations/install-upgrade.md) and [common issues](cloud/aws/evs/troubleshooting/common-issues.md).

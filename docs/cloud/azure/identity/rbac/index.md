@@ -1,130 +1,130 @@
 ---
-title: RBAC
 tags:
   - azure
-description: "Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: who (principal) has what (role)..."
+  - identity
+description: "Azure role-based access control: scopes, the most useful roles, management and data rights, custom roles, conditions, and a review of who is Owner."
 ---
-
 # Azure — RBAC
 
 <div class="kb-summary">
-Azure Role-Based Access Control (RBAC) is the authorisation system for Azure resources. Every access decision evaluates: **who** (principal) has **what** (role) on **which** (scope).
+A role assignment says: this group may do this, here. Rights add up and are inherited downwards. You can't take away on a resource group what was given on the subscription.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## RBAC Model
+```d2
+direction: down
 
-![Azure — RBAC — Diagram](../../../../assets/cloud-azure-identity-rbac-diagram.svg)
+m: "Management group"
+s: "Subscription"
+g: "Resource group"
+r: "Resource"
 
-A role assignment at a broader scope is inherited by all narrower scopes beneath it.
-
-## Key Concepts
-
-| Term | Definition |
-|---|---|
-| **Security principal** | User, group, service principal, or managed identity receiving access |
-| **Role definition** | Named collection of permissions (actions, dataActions, notActions) |
-| **Scope** | The boundary at which the role applies |
-| **Role assignment** | The binding of principal + role + scope |
-
-## Built-in Roles — Common Ones
-
-| Role | What it grants |
-|---|---|
-| **Owner** | Full control including the ability to delegate access |
-| **Contributor** | Create/modify resources; cannot manage access |
-| **Reader** | Read-only across all resource types |
-| **User Access Administrator** | Can manage role assignments; cannot modify resources |
-| **Storage Blob Data Contributor** | Read/write/delete blob containers and data |
-| **Key Vault Secrets User** | Read secrets from Key Vault (data plane) |
-| **Virtual Machine Contributor** | Manage VMs; no network or storage access |
-| **Network Contributor** | Manage networking; no resource access |
-| **Monitoring Reader** | Read monitoring data, metrics, logs |
-
-## Managing Role Assignments
-
-### Azure CLI
-
-
-!!! danger "Commands that changed users, apps or access removed"
-    The old block listed access, then gave access to users and apps and **removed** it. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
-
-```bash
-# List role assignments, then one user's or app's access
-az role assignment list --all --output table
-az role assignment list --assignee <object-id> --all
+m -> s: "inherits"
+s -> g: "inherits"
+g -> r: "inherits"
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+## The important roles
 
-### PowerShell
+| Role | May | Attention |
+|---|---|---|
+| Reader | See everything | Doesn't see secrets or data in blobs |
+| Contributor | Change and delete everything | Can fetch storage keys, and run commands as administrator in VMs |
+| Owner | Everything, also give rights | At most three for each subscription |
+| User Access Administrator | Only give rights | As strong as Owner: they can make themselves Owner |
+| Role Based Access Control Administrator | Give rights, can be limited with conditions | Better than User Access Administrator |
 
-!!! danger "Commands that gave and removed access removed"
-    The old block listed a user's access, then gave an account Contributor access and **removed** it. If anyone used it, ask the identity, security and app teams to check what access the account has now and before the change. **Don't just add or remove access to undo it.** Before changing a role, find **every** place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. **An error isn't a reason to remove access.** Use Microsoft's guide, and make one change at a time. This is general safety guidance.
+Small roles are nearly always better: "Virtual Machine Contributor", "Network Contributor", "Backup Operator", "Monitoring Reader".
 
-```powershell
-# Show one user's access (this only shows information)
-Get-AzRoleAssignment -SignInName "<user>" -ErrorAction Stop
-```
+## Management and data
 
-## Custom Role Definitions
+Many services have two kinds of rights:
+
+| | Example | Role |
+|---|---|---|
+| Manage | Create a storage account | Storage Account Contributor |
+| Use the data | Read a blob | Storage Blob Data Reader |
+| Manage | Create a key vault | Key Vault Contributor |
+| Use the data | Read a secret | Key Vault Secrets User |
+
+An Owner who gets `403` when reading a blob needs a data role.
+
+## Give access
+
+Always to a group, with the smallest role, on the smallest scope. The commands are in [Identity & RBAC](../../cli-reference/identity/index.md#give-access).
+
+For administrators, use [Privileged Identity Management](../privileged-identity-management/index.md), so that the right is active only for some hours.
+
+## Let others give access, but only a little
+
+With a **condition**, a team can give rights, but only certain roles to certain people. In the portal: **Access control (IAM)** → **Add role assignment** → **Role Based Access Control Administrator** → **Conditions** → "Allow user to only assign selected roles to selected principals". Leave out Owner and the two administrator roles.
+
+## Custom roles
+
+Use one only if no built-in role fits. You have to maintain it yourself.
 
 ```json
 {
-  "Name": "VM Operator (Read + Start/Stop)",
-  "Description": "Can read VMs and start or stop them",
+  "Name": "VM Operator",
+  "IsCustom": true,
+  "Description": "See, start, restart and deallocate VMs",
   "Actions": [
     "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/instanceView/read",
     "Microsoft.Compute/virtualMachines/start/action",
-    "Microsoft.Compute/virtualMachines/deallocate/action",
     "Microsoft.Compute/virtualMachines/restart/action",
+    "Microsoft.Compute/virtualMachines/deallocate/action",
     "Microsoft.Resources/subscriptions/resourceGroups/read"
   ],
   "NotActions": [],
-  "DataActions": [],
-  "NotDataActions": [],
-  "AssignableScopes": ["/subscriptions/<sub-id>"]
+  "AssignableScopes": ["/subscriptions/<subscription-id>"]
 }
 ```
 
-!!! danger "Commands that created, changed and deleted a custom role removed"
-    The old block created, changed, then **deleted** the same role. If anyone used it, ask the identity, security and app teams to check the role, who had it and what's affected. **Don't recreate the role or give everyone access again** until they've checked.
+```bash
+az role definition create --role-definition @vm-operator.json
+az role definition list --custom-role-only true --output table
+```
 
-    Before changing a role, find **every** place it's used, and save its current settings. Then get approval from the owners, and make sure another administrator can sign in. Test the new role with a test account. **An error isn't a reason to remove access.** Use Microsoft's guide, and make one change at a time. This is general safety guidance.
+- `NotActions` **doesn't forbid anything**. It only leaves something out of this role. Another role can still allow it.
+- Avoid `*`. New functions of Azure would be included automatically.
+- Before you change a role, look in **every** scope for who uses it.
+
+## Quarterly review
+
+1. Who is Owner or User Access Administrator? Fewer than four people for each subscription?
+2. Which rights belong to single people instead of groups?
+3. Which entries say "Identity not found"? The account was deleted.
+4. Which guests have access?
+5. Which applications are Contributor on a whole subscription?
 
 ```bash
-# Show one custom role
-az role definition list --name "<role>"
-
-# Show where a role is used (check every subscription and management group)
-az role assignment list --all --role "<role>" --output table
+# Rights that were given to single people
+az role assignment list --all --query "[?principalType=='User'].{who:principalName, role:roleDefinitionName, where:scope}" --output table
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+Before you remove anything, ask the owner and find out what uses it. Remove one entry at a time, and keep a second administrator who can sign in.
 
-**A blank list doesn't prove that the role isn't used.** Check every scope.
-## Data Plane vs Control Plane
+## Common problems
 
-Control plane (management) and data plane (data) are separate in Azure RBAC.
-
-| Action type | Example | Role needed |
+| Problem | Cause | Solution |
 |---|---|---|
-| Control plane | Create/delete storage account | Storage Account Contributor |
-| Data plane | Read blob data | Storage Blob Data Reader |
+| `AuthorizationFailed` right after giving access | It takes up to 10 minutes | Wait, then sign in again |
+| Role is there, still no access | A **deny assignment**, for example from a deployment stack or a managed application | **Access control (IAM)** → **Deny assignments** |
+| Portal shows it, blob gives `403` | Data role missing, or the firewall of the account | See above |
+| Application has no access | Wrong ID used | Take the object ID of the **service principal**: `az ad sp show --id <app-id> --query id` |
+| `RoleAssignmentExists` | It's already there | Nothing to do |
+| `RoleAssignmentLimitExceeded` | At most 4,000 in a subscription | Use groups, and give rights higher up |
 
-A user with Storage Account Contributor cannot read blob data without an explicit data-plane role assignment.
+## Sources
 
-## Common Issues
+- [What is Azure RBAC?](https://learn.microsoft.com/azure/role-based-access-control/overview)
+- [Best practices](https://learn.microsoft.com/azure/role-based-access-control/best-practices)
+- [Delegate with conditions](https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview)
+- [Troubleshoot Azure RBAC](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting)
 
-| Symptom | Cause | Resolution |
-|---|---|---|
-| `AuthorizationFailed` despite role assignment | Assignment propagation delay (up to 10 min) | Wait; verify with `az role assignment list --assignee` |
-| Resource inaccessible despite subscription-level role | Resource has deny assignment (for example, from a deployment stack) | Check: the resource's **Access control (IAM) → Deny assignments** tab in the portal |
-| Data access denied despite control-plane role | Control and data planes are separate | Assign the matching data-plane role |
-| Custom role not visible in portal | Assignable scopes doesn't include target subscription | Update `AssignableScopes` in the role definition |
-| Service principal lacks access after role assignment | Assignment targets wrong object ID (use SP object ID, not app ID) | Verify: `az ad sp show --id <app-id> --query id` |
+## See also
+
+- [Groups](../groups/index.md)
+- [Access control](../../security/access-control/index.md)

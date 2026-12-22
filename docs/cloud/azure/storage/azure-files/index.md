@@ -1,153 +1,136 @@
 ---
 tags:
   - azure
-description: "Azure Files reference covering Overview, Azure Files Architecture, Creating File Shares, Mounting on Linux, Mounting on Windows and 3 more sections."
+  - storage
+description: "Azure Files: SSD or HDD, sign in without the account key, connect Windows and Linux, snapshots and restore, port 445, and mount errors 13, 112 and 115."
 ---
 # Azure Files
 
 <div class="kb-summary">
-Azure Files reference covering Overview, Azure Files Architecture, Creating File Shares, Mounting on Linux, Mounting on Windows and 3 more sections.
+Azure Files is a shared folder without a file server. Windows and Linux connect with SMB, Linux also with NFS.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Overview
+```d2
+direction: right
 
-Azure Files provides fully managed cloud file shares accessible via SMB (2.1, 3.0, 3.1.1) and NFS 4.1 protocols. Shares are hosted in Storage Accounts and can be mounted on Windows, Linux, and macOS. Azure File Sync extends Azure Files to on-premises Windows Server environments.
+w: "Windows"
+l: "Linux"
+e: "Active Directory\nor Entra ID"
+s: "File share"
 
-## Azure Files Architecture
-
-![Azure Files Architecture](../../../../assets/cloud-azure-storage-azure-files-mermaid-svg.svg)
-
-## Creating File Shares
-
-```bash
-# Set variables
-RG="rg-storage-prod"
-SA="stprodfiles01"
-SHARE="fileshare01"
-
-# Create a file share (standard tier, 100 GiB quota)
-az storage share create \
-  --account-name $SA \
-  --name $SHARE \
-  --quota 100
-
-# Create a premium file share (SSD, higher IOPS)
-az storage share-rm create \
-  --resource-group $RG \
-  --storage-account $SA \
-  --name "premium-share01" \
-  --quota 1024 \
-  --enabled-protocols SMB
-
-# List shares in a storage account
-az storage share list \
-  --account-name $SA \
-  --output table
-
-# Get share properties including current usage
-az storage share show \
-  --account-name $SA \
-  --name $SHARE
+w -> e: "sign in"
+w -> s: "SMB, port 445"
+l -> s: "SMB 445 or\nNFS 2049"
 ```
 
-## Mounting on Linux
+## Limits
 
-```bash
-# Install CIFS utilities
-sudo apt-get install cifs-utils     # Debian/Ubuntu
-sudo dnf install cifs-utils         # RHEL/Rocky
+For shares with the "provisioned v2" price model. You choose size, IOPS and throughput separately.
 
-# Create mount point
-sudo mkdir -p /mnt/azurefiles
+| | SSD | HDD |
+|---|---|---|
+| Size | 32 GiB–256 TiB | 32 GiB–256 TiB |
+| IOPS | Up to 102,400 | Up to 50,000 |
+| Throughput | Up to 10,340 MiB/s | Up to 5,120 MiB/s |
+| Largest file | 4 TiB | 4 TiB |
+| NFS | Yes | No |
 
-# Get storage account key
-KEY=$(az storage account keys list \
-  --resource-group $RG \
-  --account-name $SA \
-  --query "[0].value" -o tsv)
+A single file reaches much less. One server with one thread also won't reach these numbers.
 
-# Mount the share
-sudo mount -t cifs //$SA.file.core.windows.net/$SHARE /mnt/azurefiles \
-  -o vers=3.0,username=$SA,password=$KEY,serverino,nosharesock,actimeo=30
+## Sign in without the account key
 
-# Add to /etc/fstab for persistence
-echo "//$SA.file.core.windows.net/$SHARE /mnt/azurefiles cifs vers=3.0,username=$SA,password=$KEY,serverino,nosharesock,actimeo=30 0 0" \
-  | sudo tee -a /etc/fstab
-```
+Microsoft recommends signing in with an identity. The account key gives everybody full rights to all files, and you don't see who changed what.
 
-## Mounting on Windows
+| Your situation | Method |
+|---|---|
+| Servers in Active Directory | Active Directory Domain Services |
+| Devices in Entra ID | Entra Kerberos |
+| Domain in Entra Domain Services | Entra Domain Services |
+
+You need rights in **two places**: a role for the share, for example "Storage File Data SMB Share Contributor", and the usual Windows rights (NTFS) for folders. The stricter one wins.
+
+## Windows
 
 ```powershell
-# Mount using drive letter Z:
-$connectTestResult = Test-NetConnection -ComputerName stprodfiles01.file.core.windows.net -Port 445
-if ($connectTestResult.TcpTestSucceeded) {
-    $acctKey = (Get-AzStorageAccountKey -ResourceGroupName "rg-storage-prod" -Name "stprodfiles01")[0].Value
-    net use Z: \\stprodfiles01.file.core.windows.net\fileshare01 /user:Azure\stprodfiles01 $acctKey /persistent:Yes
-}
+Test-NetConnection -ComputerName <account>.file.core.windows.net -Port 445
+New-PSDrive -Name Z -PSProvider FileSystem -Root "\\<account>.file.core.windows.net\<share>" -Persist
+klist get cifs/<account>.file.core.windows.net
 ```
 
-## Azure File Sync
+With identities, you need no password here. `klist` shows whether Windows got a ticket.
 
-Azure File Sync caches Azure Files share content on Windows Server, reducing WAN traffic:
+Many internet providers and companies block port 445. Use a VPN, ExpressRoute and a [private endpoint](../private-endpoints/index.md), not an open port.
+
+## Linux with SMB
+
+If you must use the key, put it into a file that only root can read. **Never** write it into `/etc/fstab` or on the command line: every user can see both.
 
 ```bash
-# First install the agent on the Windows Server and register the server there.
-# Then create a server endpoint in an existing sync group.
-az storagesync sync-group server-endpoint create \
-  --resource-group $RG \
-  --storage-sync-service "sss-prod" \
-  --sync-group-name <sync-group> \
-  --name "server01-endpoint" \
-  --server-id <registered-server-id> \
-  --server-local-path "D:\\SyncedData" \
-  --cloud-tiering on \
-  --volume-free-space-percent 20
+sudo install -d -m 700 /etc/smbcredentials
+sudo install -m 600 /dev/null /etc/smbcredentials/<account>.cred
+sudoedit /etc/smbcredentials/<account>.cred      # username=<account>  and  password=<key>
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-deployment-guide
+```text title="/etc/fstab"
+//<account>.file.core.windows.net/<share> /mnt/share cifs _netdev,nofail,credentials=/etc/smbcredentials/<account>.cred,serverino,nosharesock,actimeo=30,mfsymlinks,dir_mode=0750,file_mode=0640,uid=<user>,gid=<group> 0 0
 ```
-
-## Share Types and Tiers
-
-| Tier | Protocol | Min Size | Max IOPS | Use Case |
-|---|---|---|---|---|
-| Standard (Transaction Optimized) | SMB, NFS | 1 GiB | 1,000 baseline | General file shares |
-| Standard (Hot) | SMB, NFS | 1 GiB | 1,000 baseline | Frequently accessed |
-| Standard (Cool) | SMB | 1 GiB | 1,000 baseline | Archival, lower cost |
-| Premium (SSD) | SMB, NFS | 100 GiB | 100 + 1/GiB | Databases, high IOPS |
-
-## Backup and Snapshot
 
 ```bash
-# Enable backup on a file share via Azure Backup
-az backup protection enable-for-azurefileshare \
-  --resource-group $RG \
-  --vault-name "rsv-prod" \
-  --storage-account $SA \
-  --azure-file-share $SHARE \
-  --policy-name "DailyBackupPolicy"
-
-# List share snapshots
-az storage share list \
-  --account-name $SA \
-  --include-snapshots \
-  --output table
-
-# Create a manual snapshot
-az storage share snapshot \
-  --account-name $SA \
-  --name $SHARE
-
-# Restore a file from snapshot
-az storage file copy start \
-  --account-name $SA \
-  --source-share $SHARE \
-  --source-snapshot "<snapshot-datetime>" \
-  --source-path "folder/file.txt" \
-  --destination-share $SHARE \
-  --destination-path "folder/file-restored.txt"
+sudo mkdir -p /mnt/share
+sudo findmnt --verify
+sudo mount /mnt/share
+df -h /mnt/share
 ```
+
+`nofail` lets the server start even if the share is missing.
+
+## Linux with NFS
+
+- Only with SSD, and only from your network: private endpoint or service endpoint.
+- NFS 4.1. There's no sign-in: whoever reaches the share from the allowed network gets in.
+- Root squash decides what `root` may do on the share.
+- To encrypt the traffic, use the AZNFS mount helper. See the guide under Sources.
+
+## Snapshots and restore
+
+- Take up to 200 snapshots for each share. Azure Backup does it on a schedule. Do that instead of a script.
+- Windows users restore files themselves: right-click → **Restore previous versions**.
+- **Soft delete** protects a whole deleted share, not single files. Set at least 14 days.
+- Snapshots are in the same account. Against ransomware you also need a [backup in a vault](../../backup-dr/index.md).
+
+```bash
+az storage account file-service-properties update --resource-group <rg> --account-name <account> \
+  --enable-delete-retention true --delete-retention-days 14
+az storage share-rm list --resource-group <rg> --storage-account <account> \
+  --query "[].{name:name, quotaGiB:shareQuota, protocol:enabledProtocols}" --output table
+```
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Windows error 53, 67 | Port 445 is blocked, or wrong name | `Test-NetConnection`, `nslookup` |
+| Windows error 5 | Rights, or keys are turned off | Check role and NTFS |
+| Windows error 1326 | Wrong key or old saved password | `cmdkey /list` |
+| Linux `mount error(13)` | Encryption, firewall, keys turned off | Try SMB 3.1.1. Check the network rules |
+| Linux `mount error(115)` | Port 445, or client without SMB 3 encryption | `nc -zv <account>.file.core.windows.net 445` |
+| Linux `mount error(112)` "Host is down" | Connection was idle, network problem | Newer kernel. Mount again |
+| File can't be deleted | Somebody has it open | `az storage share list-handle` |
+| Slow with many small files | Every file needs several requests | SSD, more threads, pack files together |
+
+Microsoft has a test program for Windows and Linux: [AzFileDiagnostics](https://learn.microsoft.com/troubleshoot/azure/azure-storage/files/connectivity/files-troubleshoot-smb-connectivity).
+
+## Sources
+
+- [Plan Azure Files](https://learn.microsoft.com/azure/storage/files/storage-files-planning)
+- [Limits](https://learn.microsoft.com/azure/storage/files/storage-files-scale-targets)
+- [Sign in with identities](https://learn.microsoft.com/azure/storage/files/storage-files-active-directory-overview)
+- [Linux with SMB](https://learn.microsoft.com/azure/storage/files/storage-how-to-use-files-linux)
+- [Linux with NFS](https://learn.microsoft.com/azure/storage/files/storage-files-how-to-mount-nfs-shares)
+
+## See also
+
+- [Storage Accounts](../storage-accounts/index.md)
+- [Private Endpoints](../private-endpoints/index.md)

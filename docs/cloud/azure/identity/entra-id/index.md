@@ -1,139 +1,122 @@
 ---
 tags:
   - azure
-description: "Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity and access management service. It provides authentication, authorisation..."
+  - identity
+description: "Microsoft Entra ID in practice: user types, emergency accounts, synchronization with Active Directory, licenses, deleted users, and the 2027 deadline."
 ---
 # Microsoft Entra ID
 
 <div class="kb-summary">
-Microsoft Entra ID (formerly Azure Active Directory) is the cloud-based identity and access management service. It provides authentication, authorisation, and directory services for Azure resources, Microsoft 365, and integrated SaaS applications.
+Entra ID is the directory for Azure and Microsoft 365. It was called Azure Active Directory. It isn't Active Directory in the cloud: there are no domain controllers, no group policies and no LDAP.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID*
 </div>
 
-## Entra ID Identity Architecture
-
 ```d2
-direction: down
+direction: right
 
-ad: "On-premises AD\nSource of truth for synced users" {shape: rectangle}
-sync: "Entra Connect Sync\nEvery 30 minutes by default" {shape: rectangle}
-id: "Microsoft Entra ID\nCloud identity" {shape: rectangle}
-ca: "Conditional Access\nuser, device, location, risk" {shape: rectangle}
-pim: "PIM\nTime-limited admin roles" {shape: rectangle}
-mfa: "MFA\nAuthenticator, FIDO2" {shape: rectangle}
-apps: "Microsoft 365, SaaS\nand Azure" {shape: rectangle}
+ad: "Active Directory\n(your data center)"
+s: "Cloud Sync or\nConnect Sync"
+e: "Entra ID tenant"
+g: "Guests"
+az: "Azure subscriptions"
+m: "Microsoft 365\nand other apps"
 
-ad -> sync
-sync -> id
-id -> ca: "sign-in"
-id -> pim: "admin roles"
-ca -> mfa: "can require"
-ca -> apps: "access allowed"
+ad -> s -> e
+g -> e
+e -> az
+e -> m
 ```
 
-## Tenant Overview
+!!! warning "Deadline: April 7, 2027"
+    Entra Connect Sync **stops synchronizing** on that date if it's older than version **2.6.84.0** or doesn't use application-based authentication. Check your version now. The installer is only in the [Entra admin center](https://entra.microsoft.com).
 
-```bash
-# Show current tenant details
-az account show \
-  --query "{TenantID:tenantId, SubscriptionID:id, Name:name}"
+## Kinds of accounts
 
-# List all tenants accessible to the logged-in account
-az account tenant list \
-  --output table
+| Kind | For | Attention |
+|---|---|---|
+| Member | Your own people | |
+| Guest | People from other companies | They stay until somebody removes them |
+| Service principal | An application | It can have secrets that expire |
+| Managed identity | An application in Azure | No password. The best choice |
 
-# Show Entra ID tenant configuration
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/organization" \
-  --query "value[0].{TenantID:id, DisplayName:displayName, Domain:verifiedDomains[0].name}"
-```
+## Emergency accounts
 
-## User Management
+If a wrong rule or a broken second factor locks out all administrators, only these accounts help. You need **at least two**:
 
+- Only in the cloud, with the domain `*.onmicrosoft.com`, not synchronized.
+- Role Global Administrator, always active, **not** only on request.
+- A passkey (FIDO2 key) or certificate. The second factor that Microsoft requires for the admin portals also applies to these accounts, so a password alone isn't enough.
+- Different from the normal administrators, and not tied to one person's phone.
+- **Excluded from Conditional Access rules** that block or limit sign-in.
+- Keys in two different safe places.
+- An alert for every sign-in. A test at least every 90 days.
 
-!!! danger "Commands that changed users, apps or access removed"
-    The old block created a user with a **password in the command**. It then changed, turned off and **deleted** the user. Never use the password from the old example. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+## Synchronization with Active Directory
 
-```bash
-# List users, then show one
-az ad user list --output table
-az ad user show --id <user>
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-### User Types
-
-| User Type | Description |
+| Tool | When |
 |---|---|
-| Member | Internal users created in the tenant |
-| Guest (B2B) | External users invited via Azure AD B2B |
-| Service Principal | Application identity, not a human user |
-| Managed Identity | Azure-managed service identity |
+| **Cloud Sync** | Microsoft's recommendation if it supports what you need. Small agents, several for reliability |
+| **Connect Sync** | For cases that Cloud Sync can't do yet. One active server, and one in staging mode |
 
-## Group Management
+And how people sign in:
 
+| Method | Password check | If your data center is down |
+|---|---|---|
+| Password hash synchronization | In the cloud | Sign-in works |
+| Pass-through authentication | On your domain controllers | Sign-in fails |
+| Federation (AD FS) | On your AD FS servers | Sign-in fails |
 
-!!! danger "Commands that changed users, apps or access removed"
-    The old block created a group, then added and **removed** a member. If anyone used it, ask the identity, security and app teams to check the affected users, apps, groups, roles and sign-in logs. **Don't delete, recreate or reset anything to undo it.** Use Microsoft's guide, and make one approved change at a time. Find out what uses each account or app first, and make sure another administrator can sign in. This is general safety guidance.
+Password hash synchronization is the best choice for most companies. It also tells you when passwords have leaked. Turn it on even if you use another method.
 
-```bash
-# List groups, then show the members of one
-az ad group list --output table
-az ad group member list --group <group> --output table
-```
+Protect the synchronization server like a domain controller. Whoever controls it can control accounts in the cloud. Don't synchronize administrators of the cloud from Active Directory.
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## Hybrid Identity and Connect Sync
-
-For organisations with on-premises Active Directory, Azure AD Connect or Entra Connect Sync synchronises identities to Entra ID.
-
-| Hybrid Component | Purpose |
-|---|---|
-| Entra Connect Sync | Sync on-prem AD objects to Entra ID |
-| Entra Connect Cloud Sync | Lightweight agent-based sync (replaces Connect for most scenarios) |
-| Password Hash Sync (PHS) | Sync password hashes for cloud authentication |
-| Pass-Through Authentication (PTA) | Authenticate against on-prem AD directly |
-| Federation (ADFS) | On-prem STS issues tokens; Entra ID trusts federation |
+When did it last synchronize?
 
 ```bash
-# View sync status (on-prem Entra Connect server — PowerShell)
-# Get-ADSyncScheduler
-# Start-ADSyncSyncCycle -PolicyType Delta
-
-# Verify last directory sync time via Graph
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/organization?$select=onPremisesLastSyncDateTime,onPremisesSyncEnabled" \
-  --query "value[0].{LastSync:onPremisesLastSyncDateTime, SyncEnabled:onPremisesSyncEnabled}"
+az rest --method GET --url 'https://graph.microsoft.com/v1.0/organization?$select=displayName,onPremisesSyncEnabled,onPremisesLastSyncDateTime' \
+  --query "value[0]"
 ```
 
-## Domain Management
+Write the address in **single** quotes. In double quotes, the shell replaces `$select` with nothing. On the Connect Sync server itself: `Get-ADSyncScheduler`.
 
-```bash
-# List verified domains in the tenant
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/domains" \
-  --query "value[].{Domain:id, IsDefault:isDefault, IsVerified:isVerified}" \
-  --output table
-```
+## Somebody leaves
 
-## Entra ID Licence Tiers
+1. Turn the account off, and don't delete it yet.
+2. Revoke the sessions: Entra admin center → the user → **Revoke sessions**. Otherwise some sessions keep working for a while.
+3. Check what belongs to them: applications, groups, subscriptions, automation.
+4. For synchronized accounts, do this in Active Directory. Otherwise the next synchronization can undo it.
+5. Delete the account later. You can restore it **for 30 days**.
 
-| Feature | Free | P1 | P2 |
+## Licenses
+
+| | Free | P1 | P2 |
 |---|---|---|---|
-| Basic user/group management | Yes | Yes | Yes |
-| Conditional Access | No | Yes | Yes |
-| MFA | Basic | Yes | Yes |
-| Identity Protection | No | No | Yes |
+| Users, groups, single sign-on | Yes | Yes | Yes |
+| Second factor | Yes, with security defaults | Yes | Yes |
+| Conditional Access, dynamic groups | No | Yes | Yes |
+| Rules based on risk | No | No | Yes |
 | Privileged Identity Management | No | No | Yes |
-| Access Reviews | No | No | Yes |
-| Risk-based Conditional Access | No | No | Yes |
+
+Without P1, turn on **security defaults**. They require a second factor and block old protocols.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| New user isn't in the cloud | Not in a synchronized OU, or a duplicate address | Read the errors in Entra Connect Health |
+| Change in the cloud isn't possible | The account comes from Active Directory | Change it there |
+| "You don't have access" | Conditional Access | **Sign-in logs** → the entry → **Conditional Access** |
+| All administrators are locked out | Wrong rule | Use an emergency account |
+
+## Sources
+
+- [Emergency access accounts](https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access)
+- [Entra Connect: version required by April 2027](https://learn.microsoft.com/entra/identity/hybrid/connect/harden-update-ad-fs-pingfederate)
+- [Choose the authentication method](https://learn.microsoft.com/entra/identity/hybrid/connect/choose-ad-authn)
+- [Second factor is required for admin portals](https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication)
+
+## See also
+
+- [Conditional Access](../conditional-access/index.md)
+- [Groups](../groups/index.md)

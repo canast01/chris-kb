@@ -1,194 +1,110 @@
 ---
 tags:
   - azure
-description: "Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk)..."
+  - identity
+description: "Conditional Access: the five rules to begin with, a safe introduction with report-only mode, how rules work together, and finding out why sign-in failed."
 ---
 # Conditional Access
 
 <div class="kb-summary">
-Conditional Access (CA) policies are the enforcement engine of Zero Trust in Microsoft Entra ID. They evaluate signals (user, location, device, app, risk) and grant, block, or require additional controls (MFA, compliant device) before granting access.
+Conditional Access rules say when somebody may sign in: with a second factor, from a known device, or not at all. One wrong rule can lock out the whole company, so always test first.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID P1 or P2*
 </div>
 
-## Conditional Access Evaluation Flow
-
 ```d2
-direction: down
+direction: right
 
-signin: "Sign-in starts" {shape: rectangle}
-collect: "Phase 1: collect session details\nsuch as network location and device identity" {shape: rectangle}
-enforce: "Phase 2: check every enabled policy that applies" {shape: rectangle}
-block: "Does any of them block access?" {shape: diamond}
-blocked: "Access is blocked" {shape: rectangle}
-met: "Are all required grant controls met?" {shape: diamond}
-prompt: "Ask for what's missing\nsuch as MFA or a compliant device" {shape: rectangle}
-done: "Are they all met now?" {shape: diamond}
-refused: "Access isn't granted" {shape: rectangle}
-session: "Apply session controls\nand grant access" {shape: rectangle}
+s: "Sign-in"
+c: "All matching rules\nare collected"
+b: "One blocks?"
+g: "All requirements\nmet?"
+no: "No access"
+ok: "Access"
 
-signin -> collect -> enforce -> block
-block -> blocked: "Yes"
-block -> met: "No"
-met -> session: "Yes"
-met -> prompt: "No"
-prompt -> done
-done -> session: "Yes"
-done -> refused: "No"
+s -> c -> b
+b -> no: "yes"
+b -> g: "no"
+g -> ok: "yes"
+g -> no: "no"
 ```
 
-*Simplified. Report-only policies are checked in phase 1 but aren't enforced. Every policy that applies must be satisfied. Source: [Microsoft: build a Conditional Access policy](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies).*
+## How rules work together
 
+- **All** matching rules apply. There's no order.
+- A rule that blocks always wins.
+- An **exclusion** in a rule wins over an inclusion in the same rule.
+- The rules apply **after** the password is right. They don't replace protection against guessing passwords.
 
-## CA Policy Creation
+## The first five rules
 
-Conditional Access policies are primarily managed through the Entra ID portal or Microsoft Graph API. The `az` CLI covers some operations via the `az ad` extension and `az rest`.
+Microsoft has templates for all of them: **Conditional Access** → **New policy from template**.
 
-!!! danger "These policies can lock everyone out"
-    The example below applies to **all users**, and the command after it turns a policy on. Before you turn one on, exclude your emergency access accounts and test that they can sign in. Check the report-only results, test with a small group, and have an approved way to undo the change. This is a general safety rule.
-
-```bash
-# List all Conditional Access policies via Microsoft Graph
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" \
-  --query "value[].{Name:displayName, State:state, ID:id}" \
-  --output table
-
-# Get details of a specific CA policy
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/<policy-id>"
-
-# Create a CA policy (require MFA for all users)
-az rest \
-  --method POST \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" \
-  --body '{
-    "displayName": "Require MFA for all users",
-    "state": "enabledForReportingButNotEnforced",
-    "conditions": {
-      "users": {"includeUsers": ["All"]},
-      "applications": {"includeApplications": ["All"]}
-    },
-    "grantControls": {
-      "operator": "OR",
-      "builtInControls": ["mfa"]
-    }
-  }'
-
-# Enable a CA policy (change state to enabled)
-az rest \
-  --method PATCH \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/<policy-id>" \
-  --body '{"state": "enabled"}'
-
-# Delete a CA policy
-az rest \
-  --method DELETE \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/<policy-id>"
-```
-
-## Conditions
-
-Conditions define the context in which a policy applies. Multiple conditions can be combined with AND logic.
-
-| Condition | Options | Example Use |
-|---|---|---|
-| Users and groups | Include/exclude users, groups, roles, guests | Exclude break-glass accounts |
-| Cloud apps | Include/exclude specific apps or all apps | Target Office 365 only |
-| Locations | Named locations, trusted IPs, countries | Block access from outside approved countries |
-| Device platforms | Windows, iOS, Android, macOS, Linux | Require compliant device for mobile |
-| Client apps | Browser, mobile/desktop apps, legacy auth | Block legacy authentication clients |
-| Sign-in risk | Low, medium, high (requires Entra ID P2) | Require MFA when sign-in risk is high |
-| User risk | Low, medium, high (requires Entra ID P2) | Block sign-in when user risk is high |
-
-## Grant Controls
-
-Grant controls define what is required for access to be granted when conditions are met.
-
-| Control | Description |
+| Rule | Why |
 |---|---|
-| Require MFA | User must complete multi-factor authentication |
-| Require compliant device | Device must be Intune-compliant |
-| Require hybrid Azure AD joined device | Device must be hybrid joined |
-| Require approved client app | App must be on the approved list |
-| Require app protection policy | App must have Intune MAM policy |
-| Block access | Deny all access when conditions match |
+| Second factor for all users | Stops most stolen passwords |
+| Phishing-resistant method for administrators | Codes and push messages can be stolen with fake sites |
+| Block old protocols | They can't ask for a second factor |
+| Protect registering a second factor | Otherwise a thief registers their own |
+| Second factor if the sign-in is risky (P2) | Reacts to stolen sessions and strange places |
+
+Then: only managed devices for important applications, and blocking the "device code flow" where nobody needs it. Attackers use it for phishing. If your administrators use `az login --use-device-code`, make an exception for them.
+
+## Introduce a rule safely
+
+1. Check that both [emergency accounts](../entra-id/index.md#emergency-accounts) can sign in. **Exclude them** from the rule.
+2. Create the rule as **Report-only**.
+3. Wait at least a week, including the end of a month. Look at **Insights and reporting** or the sign-in logs.
+4. Test single people with **What If**.
+5. Look for applications and scripts that sign in as a user. They'll fail. Change them to a managed identity.
+6. Turn the rule on for a small group first.
+7. **Keep a second administrator session open** and test from a private browser window.
+8. Turn it on for everybody, and watch the failed sign-ins.
+
+Report-only rules that need a managed device can still ask people on Mac, iOS, Android and Linux for a certificate. Exclude these systems while you test.
+
+## See all rules
 
 ```bash
-# Create a policy to block legacy authentication
-az rest \
-  --method POST \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" \
-  --body '{
-    "displayName": "Block legacy authentication",
-    "state": "enabled",
-    "conditions": {
-      "users": {"includeUsers": ["All"]},
-      "applications": {"includeApplications": ["All"]},
-      "clientAppTypes": ["exchangeActiveSync", "other"]
-    },
-    "grantControls": {
-      "operator": "OR",
-      "builtInControls": ["block"]
-    }
-  }'
+az rest --method GET --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" \
+  --query "value[].{name:displayName, state:state, id:id}" --output table
 ```
 
-## Named Locations
+If this gives `403`, the Azure CLI doesn't have the right to read these rules in your directory. Use the Entra admin center, or PowerShell with `Connect-MgGraph -Scopes Policy.Read.All` and `Get-MgIdentityConditionalAccessPolicy`.
 
-Named locations represent trusted IP ranges or countries/regions used in Conditional Access conditions.
+Save the rules regularly as a file. A rule that somebody deleted can be restored for 30 days, but a file also shows you what changed.
 
-```bash
-# Create a named location (IP range)
-az rest \
-  --method POST \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations" \
-  --body '{
-    "@odata.type": "#microsoft.graph.ipNamedLocation",
-    "displayName": "Office Network",
-    "isTrusted": true,
-    "ipRanges": [
-      {"@odata.type": "#microsoft.graph.iPv4CidrRange", "cidrAddress": "203.0.113.0/24"}
-    ]
-  }'
+## Why was sign-in blocked?
 
-# List named locations
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/namedLocations" \
-  --query "value[].{Name:displayName, Type:\"@odata.type\", ID:id}" \
-  --output table
-```
+1. Entra admin center → **Monitoring & health** → **Sign-in logs** → the failed entry.
+2. **Conditional Access** shows each rule: success, failure, or not applied.
+3. Click on the rule. You see which condition matched.
 
-## Report-Only Mode
-
-Always deploy new policies in `enabledForReportingButNotEnforced` (report-only) state first. This allows you to see sign-in impact in logs before enforcing.
-
-| State | Description |
+| Code | Meaning |
 |---|---|
-| `enabled` | Policy is enforced |
-| `disabled` | Policy is inactive |
-| `enabledForReportingButNotEnforced` | Policy evaluates but does not enforce; logs impact |
+| 53003 | A rule blocked it |
+| 50076, 50079 | Second factor needed, or not registered yet |
+| 53000 | Device isn't compliant |
+| 53001 | Device isn't joined to the domain |
 
-### Sign-in Log Review
+## Common mistakes
 
-```bash
-# Check CA policy impact in sign-in logs via Graph
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=createdDateTime ge 2026-05-01T00:00:00Z&\$select=userPrincipalName,appDisplayName,conditionalAccessStatus,appliedConditionalAccessPolicies" \
-  --query "value[?conditionalAccessStatus != 'notApplied'][].{User:userPrincipalName, App:appDisplayName, Status:conditionalAccessStatus}"
-```
-
-## CA Policy Deployment Checklist
-
-| Step | Action |
+| Mistake | Result |
 |---|---|
-| 1 | Identify break-glass accounts and exclude from all CA policies |
-| 2 | Create policy in report-only mode |
-| 3 | Review sign-in logs for 48–72 hours |
-| 4 | Confirm no legitimate access is blocked |
-| 5 | Switch policy to `enabled` |
-| 6 | Monitor sign-in failure rates for 24 hours post-enable |
+| No emergency accounts | Everybody is locked out, and only Microsoft Support can help. That can take days |
+| "All users" and "All resources" with a block | The same |
+| Excluding a whole country, office or team for ever | That's where the attack comes from |
+| Trusting the office network instead of asking for a second factor | One infected PC in the office is enough |
+| Exclusion groups that nobody checks | They get bigger every year. Review them every three months |
+
+## Sources
+
+- [Plan Conditional Access](https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access)
+- [Templates](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-common)
+- [Report-only mode](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only)
+- [Block the device code flow](https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows)
+
+## See also
+
+- [Entra ID](../entra-id/index.md)
+- [Authentication](../../security/authentication/index.md)

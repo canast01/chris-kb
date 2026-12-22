@@ -1,159 +1,109 @@
 ---
 tags:
   - azure
-description: "Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1..."
+  - storage
+description: "Azure storage capacity: how much is used by account and tier, find the largest containers, full file shares and disks, alerts, and a monthly routine."
 ---
 # Azure Storage — Capacity Monitoring
 
 <div class="kb-summary">
-Capacity Monitoring reference covering Overview, Storage Account Metrics, Capacity Alerts, Container-Level Capacity, Forecasting and Trend Analysis and 1 more sections.
+A storage account doesn't fill up like a disk, but the bill grows. File shares and disks can really be full.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-storage_account_metrics: "Storage Account Metrics" {shape: rectangle}
-capacity_alerts: "Capacity Alerts" {shape: rectangle}
-containerlevel_capacity: "Container-Level Capacity" {shape: rectangle}
-forecasting_and_trend_analysis: "Forecasting and Trend Analysis" {shape: rectangle}
-storage_account_limits_reference: "Storage Account Limits Reference" {shape: rectangle}
+b: "Blobs:\npay for what is used"
+f: "File share:\nfixed size"
+d: "Disk:\nfixed size"
+c: "Watch the cost"
+a: "Alert at 80%"
 
-storage_account_metrics -> capacity_alerts: uses
-capacity_alerts -> containerlevel_capacity: uses
-containerlevel_capacity -> forecasting_and_trend_analysis: uses
-forecasting_and_trend_analysis -> storage_account_limits_reference: uses
+b -> c
+f -> a
+d -> a
 ```
 
-## Overview
-
-Monitoring storage capacity in Azure involves tracking used capacity at the account and container level, setting metric alerts before quotas are hit, and projecting growth to plan ahead. Azure Monitor provides built-in storage metrics with 93-day retention.
-
-## Storage Account Metrics
+## How much is used?
 
 ```bash
-# Get current used capacity for a storage account (bytes)
-az monitor metrics list \
-  --resource "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01" \
-  --metric "UsedCapacity" \
-  --interval PT1H \
-  --output table
+ID=$(az storage account show --resource-group <rg> --name <account> --query id --output tsv)
 
-# Get blob service used capacity
-az monitor metrics list \
-  --resource "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default" \
-  --metric "BlobCapacity" \
-  --aggregation Average \
-  --interval P1D \
-  --output table
+# Whole account, in GiB
+az monitor metrics list --resource "$ID" --metric UsedCapacity --interval PT1H --aggregation Average \
+  --query "value[0].timeseries[0].data[?average!=null] | [-1].average" --output tsv | awk '{printf "%.1f GiB\n", $1/1024/1024/1024}'
 
-# Get file share used capacity
-az monitor metrics list \
-  --resource "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodfiles01/fileServices/default" \
-  --metric "FileCapacity" \
-  --aggregation Average \
-  --interval P1D \
-  --output table
+# Blobs, one line for each tier
+az monitor metrics list --resource "$ID/blobServices/default" --metric BlobCapacity --interval PT1H \
+  --aggregation Average --filter "Tier eq '*'" \
+  --query "value[0].timeseries[].{tier:metadatavalues[0].value, bytes:(data[?average!=null] | [-1].average)}" --output table
 ```
 
-Key storage capacity metrics:
+- Azure measures this only every hour, and new accounts show nothing for up to a day.
+- Metrics are kept for 93 days. To see a longer time, look at the cost analysis or send the metrics to a Log Analytics workspace.
+- All accounts together: **Monitor** → **Storage accounts** → **Capacity**.
 
-| Metric Name | Scope | Description |
-|---|---|---|
-| `UsedCapacity` | Storage Account | Total bytes used across all services |
-| `BlobCapacity` | Blob service | Bytes used by blobs (by tier) |
-| `FileCapacity` | File service | Bytes used by file shares |
-| `TableCapacity` | Table service | Bytes used by table storage |
-| `QueueCapacity` | Queue service | Bytes used by queues |
-| `BlobCount` | Blob service | Number of blobs in the account |
+## Where is the space?
 
-## Capacity Alerts
+Listing every file is slow and costs money. Use **Blob inventory**: Azure writes a list with size, date, tier and version every day or week. In the portal: the account → **Blob inventory**.
+
+| Often found | Solution |
+|---|---|
+| Old versions and snapshots | Lifecycle rule with `version` and `snapshot` |
+| Soft-deleted files | Shorter time, but at least 7 days |
+| Logs and diagnostics | Lifecycle rule |
+| Old copies of databases | Ask the owner |
+| Uploads that were never finished | Azure removes them after 7 days |
+
+## File shares and disks
+
+These can be full. Then applications stop.
 
 ```bash
-# Create a metric alert for blob storage capacity (alert at 80% of 1 TiB)
-az monitor metrics alert create \
-  --name "blob-capacity-80pct" \
-  --resource-group rg-storage-prod \
-  --scopes "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default" \
-  --condition "avg BlobCapacity > 858993459200" \
-  --window-size 1h \
-  --evaluation-frequency 1h \
-  --action "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/microsoft.insights/actionGroups/ag-storage-ops" \
-  --description "Blob storage exceeds 80% of 1 TiB"
-
-# List existing metric alerts for storage
-az monitor metrics alert list \
-  --resource-group rg-storage-prod \
-  --output table
-
-# Disable an alert
-az monitor metrics alert update \
-  --name "blob-capacity-80pct" \
-  --resource-group rg-storage-prod \
-  --enabled false
+az storage share-rm list --resource-group <rg> --storage-account <account> \
+  --query "[].{name:name, quotaGiB:shareQuota}" --output table
+az storage share-rm stats --resource-group <rg> --storage-account <account> --name <share>
+az storage share-rm update --resource-group <rg> --storage-account <account> --name <share> --quota <GiB>
 ```
 
-## Container-Level Capacity
+Azure **can't see how full a disk is inside the VM**. For that you need the Azure Monitor agent, or you look in the server with `df -h` or `Get-Volume`.
 
-```bash
-# List containers with their approximate sizes
-az storage container list \
-  --account-name stprodblobs01 \
-  --output table
+## Alerts
 
-# Get container blob count and total size using az CLI stats
-az storage blob list \
-  --account-name stprodblobs01 \
-  --container-name backups \
-  --query "length(@)" \
-  --output tsv
+| Alert | Limit |
+|---|---|
+| File share: `FileCapacity` | 80% of the size |
+| Disk inside the VM: "Logical Disk % Free Space" | Under 20% |
+| Account: `UsedCapacity` | Much more than last month |
+| Cost | [Budget](../../cost/index.md) |
 
-# Calculate total size of all blobs in a container
-az storage blob list \
-  --account-name stprodblobs01 \
-  --container-name backups \
-  --query "sum([].properties.contentLength)" \
-  --output tsv
+How to create an alert: [Monitor & Alerts](../../cli-reference/monitor/index.md).
 
-# List blobs sorted by size (largest first)
-az storage blob list \
-  --account-name stprodblobs01 \
-  --container-name backups \
-  --query "sort_by(@, &properties.contentLength) | reverse(@)[].{name:name, size:properties.contentLength}" \
-  --output table
-```
+## Limits
 
-## Forecasting and Trend Analysis
+- A storage account can have several petabytes. You reach the number of requests per second earlier. You see that as `503 ServerBusy`, or in **Transactions** with the response type `ServerBusyError`.
+- 250 storage accounts in a region for each subscription. You can ask for up to 500.
+- For the newest numbers, see Sources.
 
-```bash
-# Pull 30 days of daily capacity data for trend analysis
-az monitor metrics list \
-  --resource "/subscriptions/<sub-id>/resourceGroups/rg-storage-prod/providers/Microsoft.Storage/storageAccounts/stprodblobs01/blobServices/default" \
-  --metric "BlobCapacity" \
-  --aggregation Average \
-  --interval P1D \
-  --start-time "$(date -u -d '30 days ago' '+%Y-%m-%dT%H:%MZ')" \
-  --end-time "$(date -u '+%Y-%m-%dT%H:%MZ')" \
-  --output json > capacity-trend.json
+## Every month
 
-# Convert bytes to GiB in output for readability
-cat capacity-trend.json | python3 -c "
-import json,sys
-data = json.load(sys.stdin)
-for ts in data['value'][0]['timeseries'][0]['data']:
-    gib = (ts.get('average') or 0) / 1073741824
-    print(f\"{ts['timeStamp']}: {gib:.2f} GiB\")
-"
-```
+1. The ten accounts with the most data, and the ten that grew most.
+2. File shares and disks over 80%.
+3. Accounts without any requests for 90 days. Ask the owner.
+4. [Unused disks](../managed-disks/index.md#unused-disks) and [old snapshots](../disk-snapshots/index.md#clean-up).
+5. Did the lifecycle rules do their work?
+6. When will it be full? Free space divided by the growth in a month.
 
-## Storage Account Limits Reference
+## Sources
 
-| Resource | Limit | Notes |
-|---|---|---|
-| Max storage account capacity | 5 PiB | Default; can request increase |
-| Max ingress bandwidth (LRS) | 10 Gbps | Region-dependent |
-| Max egress bandwidth (LRS) | 50 Gbps | Region-dependent |
-| Max IOPS (block blobs) | 20,000 per account | — |
-| Max containers per account | Unlimited | — |
-| Max blob size (block blob) | 190.7 TiB | 50,000 blocks x 4 GiB |
+- [Monitor Blob Storage](https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage)
+- [Metrics](https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage-reference)
+- [Blob inventory](https://learn.microsoft.com/azure/storage/blobs/blob-inventory)
+- [Limits of storage accounts](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)
+
+## See also
+
+- [Lifecycle Management](../lifecycle-management/index.md)
+- [Azure cost](../../cost/index.md)

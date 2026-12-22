@@ -1,56 +1,88 @@
 ---
 tags:
   - azure
-description: "Azure Identity articles, operational checks, troubleshooting notes, and references."
+  - identity
+description: "Azure identity: Entra ID, groups, roles, managed identities, Conditional Access and time-limited admin rights, with a list of what to set up first."
 ---
 # Azure Identity
 
 <div class="kb-summary">
-Azure Identity articles, operational checks, troubleshooting notes, and references.
+Who may do what in Azure. People and applications sign in through Microsoft Entra ID, and roles decide what they can do.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Articles
+```d2
+direction: right
+
+who: "Person or app"
+e: "Entra ID\n(who are you?)"
+ca: "Conditional Access\n(from where, with what?)"
+r: "Role\n(what may you do?)"
+a: "Azure resource"
+
+who -> e -> ca -> r -> a
+```
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="app-registrations/">
-  <strong>App Registrations</strong>
-  <span>Service principal registration in Entra ID for application authentication and API access.</span>
-</a>
-
-<a class="kb-card" href="conditional-access/">
-  <strong>Conditional Access</strong>
-  <span>Policy-based access controls enforcing MFA, device compliance, and location restrictions.</span>
-</a>
-
-<a class="kb-card" href="enterprise-applications/">
-  <strong>Enterprise Applications</strong>
-  <span>Gallery and custom app integrations for SSO, provisioning, and access reviews.</span>
-</a>
 
 <a class="kb-card" href="entra-id/">
   <strong>Entra ID</strong>
-  <span>Microsoft's cloud identity platform (formerly Azure AD) for users, groups, and directory management.</span>
+  <span>The directory: users, guests, licenses, synchronization</span>
 </a>
 
 <a class="kb-card" href="groups/">
   <strong>Groups</strong>
-  <span>Security and Microsoft 365 groups for RBAC assignments, licensing, and access governance.</span>
-</a>
-
-<a class="kb-card" href="managed-identities/">
-  <strong>Managed Identities</strong>
-  <span>System- and user-assigned identities for Azure resources to authenticate without credentials.</span>
-</a>
-
-<a class="kb-card" href="privileged-identity-management/">
-  <strong>Privileged Identity Management</strong>
-  <span>Just-in-time privileged role activation with approval workflows and access reviews.</span>
+  <span>Give access to groups, not to single people</span>
 </a>
 
 <a class="kb-card" href="rbac/">
   <strong>RBAC</strong>
-  <span>Role-based access control for Azure resources using built-in and custom role assignments.</span>
+  <span>Roles, scopes and who has access</span>
 </a>
+
+<a class="kb-card" href="privileged-identity-management/">
+  <strong>Privileged Identity Management</strong>
+  <span>Admin rights for some hours only</span>
+</a>
+
+<a class="kb-card" href="conditional-access/">
+  <strong>Conditional Access</strong>
+  <span>Second factor, devices, places, old protocols</span>
+</a>
+
+<a class="kb-card" href="managed-identities/">
+  <strong>Managed Identities</strong>
+  <span>Applications in Azure without a password</span>
+</a>
+
+<a class="kb-card" href="app-registrations/">
+  <strong>App Registrations</strong>
+  <span>Applications outside Azure, secrets, permissions</span>
+</a>
+
+<a class="kb-card" href="enterprise-applications/">
+  <strong>Enterprise Applications</strong>
+  <span>Single sign-on for software from other companies</span>
+</a>
+
 </div>
+
+## What to set up first
+
+1. **Two emergency accounts**, so that you never lock yourself out. See [Entra ID](entra-id/index.md#emergency-accounts).
+2. **A second factor for everybody**, and a method that resists phishing for administrators.
+3. **Block old sign-in protocols.** They don't know a second factor.
+4. **Few administrators.** Microsoft recommends fewer than five Global Administrators.
+5. **Groups for every access**, and admin rights only for some hours.
+6. **Managed identities** instead of passwords for applications.
+
+## Sources
+
+- [Best practices for Entra roles](https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices)
+- [Best practices for Azure roles](https://learn.microsoft.com/azure/role-based-access-control/best-practices)
+
+## See also
+
+- [Azure Security](../security/index.md)
+- [Identity commands](../cli-reference/identity/index.md)

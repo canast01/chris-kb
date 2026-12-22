@@ -1,123 +1,100 @@
 ---
 tags:
   - azure
-description: "PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit..."
+  - identity
+description: "Privileged Identity Management: eligible and active rights, recommended settings, turn on a role step by step, introduce PIM, and common problems."
 ---
 # Azure — Privileged Identity Management (PIM)
 
 <div class="kb-summary">
-PIM provides just-in-time (JIT) privileged access to Azure resources and Entra ID roles, with time-bound activation, approval workflows, and audit logging. Requires **Entra ID P2**.
+With PIM, nobody is an administrator all the time. People turn on the right when they need it, for some hours, and with a reason. A stolen account is then much less useful.
 
-*Applies to: Azure*
+*Applies to: Microsoft Entra ID P2 or Entra ID Governance*
 </div>
 
-## Access Model
+```d2
+direction: right
 
-```text
-Without PIM:  Principal → [Permanent assignment] → Role → Resource
-With PIM:     Principal → [Eligible assignment] → Activate (JIT, time-limited) → Role → Resource
+e: "Eligible\n(may turn it on)"
+q: "Request: second factor,\nreason, approval"
+a: "Active\n(some hours)"
+x: "Expires by itself"
+
+e -> q -> a -> x
+x -> e
 ```
 
-**Eligible** — user can request the role but must activate it (MFA + justification + optional approval).  
-**Active** — user currently holds the role. Can be permanent or time-limited.
+## What it covers
 
-## PIM Scope
-
-| Domain | Roles managed |
+| Area | Examples |
 |---|---|
-| **Entra ID roles** | Global Administrator, User Administrator, etc. |
-| **Azure resources** | Owner, Contributor, custom roles at subscription/RG/resource scope |
+| Entra roles | Global Administrator, User Administrator |
+| Azure roles | Owner, Contributor on a subscription or resource group |
+| Groups | Membership for some hours. This way, one request can turn on several rights |
 
-## Activation Workflow
+Every person who can use, approve or review these rights needs an Entra ID P2 or Entra ID Governance license.
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant PIM
-    participant Approver
-    participant AzureRBAC
+## Recommended settings
 
-    User->>PIM: Request activation (justification + duration)
-    PIM->>User: MFA challenge
-    User->>PIM: MFA satisfied
-    alt Approval required
-        PIM->>Approver: Approval request (email + Portal)
-        Approver->>PIM: Approve / Deny
-    end
-    PIM->>AzureRBAC: Create time-limited active assignment
-    PIM->>User: Activation confirmed
-    Note over AzureRBAC: Role expires automatically after configured duration
-```
+You set this for each role: PIM → the area → **Settings** → the role.
 
-## Managing Eligible Assignments
+| Setting | Global Administrator, Owner | Other admin roles |
+|---|---|---|
+| Active for at most | 1–2 hours | 4–8 hours |
+| Second factor | Phishing-resistant, through a Conditional Access authentication context | Yes |
+| Reason and ticket | Yes | Reason |
+| Approval | Yes, at least two approvers | Usually no |
+| Permanently active | Only emergency accounts | No |
+| Eligible ends after | 6–12 months | 12 months |
+| Email when somebody turns it on | Yes, to the security team | Yes |
 
-### Portal
+"Require multifactor authentication" doesn't ask again if the person already used the second factor in this session. To force a new sign-in every time, use an authentication context, and set the sign-in frequency to **Every time** in its Conditional Access rule.
 
-![Azure — Privileged Identity Management (PIM) — Diagram](../../../../assets/cloud-azure-identity-privileged-identity-management-diagram.svg)
+## Turn on a role
 
-### PowerShell
+1. Entra admin center → **ID Governance** → **Privileged Identity Management** → **My roles**.
+2. Choose **Microsoft Entra roles**, **Groups** or **Azure resources**.
+3. **Activate** → as short as you need, with a real reason or ticket number.
+4. Wait some minutes. Then load the portal again. For the command line, sign out and in: `az logout`, `az login`.
+5. Finished early? **Deactivate**.
+
+## Introduce it
+
+1. Create and test the [emergency accounts](../entra-id/index.md#emergency-accounts).
+2. List everybody with permanent rights.
+3. Remove rights that nobody needs.
+4. Begin with a small group of administrators and one role.
+5. Set up approvers in different time zones or on call. Otherwise nobody can work at night.
+6. Change permanent to eligible, role by role. **Keep a second session with an active administrator open** while you do it.
+7. Create an [access review](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-create-roles-and-resource-roles-review) every three months.
+
+Applications can't turn on a role by themselves. Give them a small permanent role.
+
+## With PowerShell
 
 ```powershell
-Connect-AzAccount
-
-# List eligible assignments at a subscription
-Get-AzRoleEligibilitySchedule -Scope /subscriptions/<sub-id>
-
-# Activate an eligible role (self-activation)
-$expiration = New-Object Microsoft.Azure.Commands.Resources.Models.Authorization.ExpirationInfo
-$expiration.Type = "AfterDuration"
-$expiration.Duration = "PT4H"   # 4 hours
-
-$schedule = New-Object Microsoft.Azure.Commands.Resources.Models.Authorization.ScheduleInfo
-$schedule.StartDateTime = Get-Date
-$schedule.Expiration = $expiration
-
-New-AzRoleAssignmentScheduleRequest `
-  -Name (New-Guid) `
-  -Scope /subscriptions/<sub-id> `
-  -PrincipalId <your-object-id> `
-  -RoleDefinitionId /subscriptions/<sub-id>/providers/Microsoft.Authorization/roleDefinitions/<role-id> `
-  -RequestType SelfActivate `
-  -ScheduleInfo $schedule `
-  -Justification "Maintenance window — patching prod servers"
+# What am I eligible for in this subscription?
+Get-AzRoleEligibilityScheduleInstance -Scope "/subscriptions/<subscription-id>" -Filter "asTarget()" |
+  Select-Object RoleDefinitionDisplayName, ScopeDisplayName, EndDateTime
 ```
 
-## PIM Role Settings (per role)
+## Common problems
 
-Configure via: **PIM → Azure resources → scope → Settings → select role → Edit**
-
-| Setting | Recommendation |
-|---|---|
-| Maximum activation duration | 4–8 h for Contributor; 1–2 h for Owner |
-| Require MFA on activation | Always enable |
-| Require justification | Always enable |
-| Require approval | Enable for Owner and high-privilege roles |
-| Notification on activation | Enable — alerts security team |
-| Eligible assignment expiry | 12 months (force annual review) |
-| Prevent permanent active assignments | Enable for privileged roles |
-
-## PIM for Groups
-
-PIM can manage group membership using the same JIT model. Assign users as eligible for group membership — useful when group membership controls access to non-Azure systems.
-
-```text
-PIM → Groups → select group → Manage → Assignments → Add assignments → Eligible member
-```
-
-## Audit and Access Reviews
-
-```text
-PIM → Audit history — all activations, approvals, and denials with timestamps and IP addresses
-
-PIM → Access reviews → New access review → scope eligible/active assignments for periodic review
-```
-
-## Common Issues
-
-| Symptom | Cause | Resolution |
+| Problem | Cause | Solution |
 |---|---|---|
-| Activation button greyed out | No eligible assignment at this scope | Check: PIM → My roles → Azure resources |
-| Activation fails with MFA error | MFA not registered or Conditional Access blocking | Complete MFA registration; check CA policies targeting PIM |
-| Approval notification not received | Approver email not configured or inbox filtering | Check PIM role settings → Approvers; check spam; use Portal notifications |
-| Role not visible after activation | RBAC propagation delay | Wait up to 5 minutes; log out and back in to refresh token |
-| Eligible assignment expired unexpectedly | No expiry notification configured | Enable expiry notification in PIM role settings |
+| Role isn't in the list | Not eligible, expired, or wrong area chosen | Check all three areas under **My roles** |
+| Active, but no access | Old sign-in | Load again, or sign out and in |
+| Request waits | Nobody approves | It expires after 24 hours. Name more approvers |
+| "Policy validation failed" | Reason, ticket or second factor missing | Read the settings of the role |
+| Long task stops | The time ended | Extend before it ends, or plan more hours |
+
+## Sources
+
+- [What is PIM?](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure)
+- [Plan the introduction](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-deployment-plan)
+- [Licenses](https://learn.microsoft.com/entra/id-governance/licensing-fundamentals)
+
+## See also
+
+- [RBAC](../rbac/index.md)
+- [Entra ID](../entra-id/index.md)

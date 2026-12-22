@@ -1,186 +1,118 @@
 ---
 tags:
   - azure
-description: "Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling..."
+  - storage
+description: "Azure storage encryption: Microsoft or customer-managed keys, set up your own key, rotate it safely, encryption at host, and what to do if the key is gone."
 ---
 # Azure Storage Encryption
 
 <div class="kb-summary">
-Azure Storage Encryption reference covering Overview, Storage Encryption Key Model, Encryption Key Options, Checking Encryption Status, Enabling Customer-Managed Keys (CMK) and 3 more sections.
+Azure encrypts everything it stores, without a setting. Your decision is only who controls the key.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-storage_encryption_key_model: "Storage Encryption Key Model" {shape: rectangle}
-encryption_key_options: "Encryption Key Options" {shape: rectangle}
-checking_encryption_status: "Checking Encryption Status" {shape: rectangle}
-enabling_customermanaged_keys_cmk: "Enabling Customer-Managed Keys (CMK)" {shape: rectangle}
-key_rotation: "Key Rotation" {shape: rectangle}
-infrastructure_encryption: "Infrastructure Encryption" {shape: rectangle}
+d: "Your data"
+k: "Data key"
+r: "Main key"
+kv: "Key Vault"
 
-storage_encryption_key_model -> encryption_key_options: hardens
-encryption_key_options -> checking_encryption_status: hardens
-checking_encryption_status -> enabling_customermanaged_keys_cmk: hardens
-enabling_customermanaged_keys_cmk -> key_rotation: hardens
-key_rotation -> infrastructure_encryption: hardens
+d -> k: "encrypted with"
+k -> r: "protected by"
+r -> kv: "yours, if you want"
 ```
 
-## Overview
+## Which key?
 
-All Azure Storage data is encrypted at rest by default using Storage Service Encryption (SSE). Encryption uses AES-256 and is transparent to applications. Key management options include Platform-Managed Keys (PMK), Customer-Managed Keys (CMK) via Azure Key Vault, and Customer-Provided Keys (CPK) for per-request encryption.
+| | Microsoft's key | Your own key in Key Vault |
+|---|---|---|
+| Work | None | Rotation, rights, monitoring |
+| Protection | The same strength (AES-256) | The same strength |
+| You can block all access | No | Yes |
+| Risk | None | **Key gone, data gone** |
 
-## Storage Encryption Key Model
+Take your own key only if a rule or contract asks for it.
 
-![Storage Encryption Key Model](../../../../assets/cloud-azure-storage-encryption-mermaid-svg.svg)
+## What encryption doesn't do
 
-## Encryption Key Options
+Whoever may read the file, gets it readable. Encryption helps if somebody steals a disk from the data center. Roles, network rules and backups protect from stolen accounts and ransomware.
 
-| Option | Key Storage | Key Rotation | Use Case |
-|---|---|---|---|
-| Platform-Managed Keys (PMK) | Microsoft-managed | Automatic | Default; lowest operational overhead |
-| Customer-Managed Keys (CMK) | Azure Key Vault | Manual or auto (Key Vault policy) | Compliance requirements, key ownership |
-| Customer-Provided Keys (CPK) | Client application | Client-managed | Per-request; keys never stored in Azure |
-| Infrastructure Encryption | Double encryption layer | Managed by Microsoft | Highest security posture |
+## Set up your own key
 
-## Checking Encryption Status
-
-```bash
-# Check encryption settings for a storage account
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --query "encryption" \
-  --output json
-
-# Check if infrastructure encryption is enabled
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --query "encryption.requireInfrastructureEncryption"
-```
-
-## Enabling Customer-Managed Keys (CMK)
-
-CMK requires an Azure Key Vault with soft delete and purge protection enabled.
+1. Create a vault with **purge protection**. Without it, Azure doesn't accept the vault.
+2. Create the key, with automatic rotation.
+3. Give the storage account an identity, and the identity the role "Key Vault Crypto Service Encryption User".
+4. Wait some minutes, then connect the key **without a version**. Azure then takes new versions by itself.
 
 ```bash
-# Step 1: Create or verify Key Vault with required settings
-az keyvault create \
-  --resource-group rg-storage-prod \
-  --name kv-storage-prod \
-  --location eastus \
-  --enable-purge-protection true
+az storage account update --resource-group <rg> --name <account> --assign-identity
+PRINCIPAL=$(az storage account show --resource-group <rg> --name <account> --query identity.principalId --output tsv)
 
-# Step 2: Create an RSA key in Key Vault
-az keyvault key create \
-  --vault-name kv-storage-prod \
-  --name storage-cmk \
-  --kty RSA \
-  --size 4096
+az role assignment create --assignee-object-id "$PRINCIPAL" --assignee-principal-type ServicePrincipal \
+  --role "Key Vault Crypto Service Encryption User" --scope <key-vault-resource-id>
 
-# Step 3: Assign managed identity to the storage account
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --assign-identity
-
-# Step 4: Get the managed identity principal ID
-PRINCIPAL=$(az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --query "identity.principalId" -o tsv)
-
-# Step 5: Grant Key Vault access to the managed identity
-az keyvault set-policy \
-  --name kv-storage-prod \
-  --object-id $PRINCIPAL \
-  --key-permissions get wrapKey unwrapKey
-
-# Step 6: Get the Key Vault key URI
-KEY_URI=$(az keyvault key show \
-  --vault-name kv-storage-prod \
-  --name storage-cmk \
-  --query "key.kid" -o tsv)
-
-# Step 7: Configure CMK on the storage account
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
+az storage account update --resource-group <rg> --name <account> \
   --encryption-key-source Microsoft.Keyvault \
-  --encryption-key-vault "https://kv-storage-prod.vault.azure.net" \
-  --encryption-key-name storage-cmk \
-  --encryption-key-version ""
+  --encryption-key-vault https://<vault>.vault.azure.net --encryption-key-name <key>
+
+az storage account show --resource-group <rg> --name <account> --query encryption
 ```
 
-## Key Rotation
+There's no interruption, and the data isn't written again: only the data key gets a new protection.
+
+## Rotate
+
+Azure looks for a new version **once a day**. After a rotation, wait at least 24 hours before you turn off the old version. Never delete old versions: backups and snapshots can still need them.
+
+## Disks
+
+| Method | Encrypts | Remark |
+|---|---|---|
+| Standard | Data in storage | Always on |
+| Disk encryption set | The same, with your key | For many disks at once |
+| **Encryption at host** | Also temporary disk and cache | Recommended addition |
+| Azure Disk Encryption (BitLocker, dm-crypt) | Inside the VM | Ends on September 15, 2028 |
+
+!!! danger "Azure Disk Encryption: move before September 15, 2028"
+    After that date, disks with Azure Disk Encryption **can't be unlocked after a restart**. The change to encryption at host needs new disks and a new VM, so [plan it early](https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate).
+
+Encryption at host must be allowed once for the subscription, and the VM must be stopped to turn it on:
 
 ```bash
-# Rotate to a new key version in Key Vault
-az keyvault key create \
-  --vault-name kv-storage-prod \
-  --name storage-cmk \
-  --kty RSA \
-  --size 4096
-
-# Update storage account to use latest key version (empty version = auto-rotate)
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --encryption-key-version ""
-
-# Verify current key version in use
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --query "encryption.keyVaultProperties"
+az feature register --namespace Microsoft.Compute --name EncryptionAtHost
+az vm deallocate --resource-group <rg> --name <vm>
+az vm update --resource-group <rg> --name <vm> --set securityProfile.encryptionAtHost=true
+az vm start --resource-group <rg> --name <vm>
 ```
 
-## Infrastructure Encryption
-
-Infrastructure encryption adds a second independent encryption layer using a different algorithm at the storage infrastructure level.
+## On the way
 
 ```bash
-# Infrastructure encryption must be set at account creation — cannot be changed after
-az storage account create \
-  --resource-group rg-storage-prod \
-  --name stprodinfraenc01 \
-  --location eastus \
-  --sku Standard_GRS \
-  --kind StorageV2 \
-  --require-infrastructure-encryption true
-
-# Verify infrastructure encryption is active
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodinfraenc01 \
-  --query "encryption.requireInfrastructureEncryption"
+# Accounts that still allow old TLS versions or HTTP
+az storage account list --query "[?minimumTlsVersion!='TLS1_2' && minimumTlsVersion!='TLS1_3' || enableHttpsTrafficOnly!=\`true\`].{name:name, tls:minimumTlsVersion, httpsOnly:enableHttpsTrafficOnly}" --output table
 ```
 
-## Transport Encryption (TLS)
+NFS shares and SMB shares have their own settings for encryption in transit. See [Azure Files](../azure-files/index.md).
 
-```bash
-# Enforce HTTPS-only access (disable HTTP)
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --https-only true
+## Everything returns 403 since the key was changed
 
-# Set minimum TLS version to 1.2
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --min-tls-version TLS1_2
+1. Is the key turned on and not expired? Look in the vault.
+2. Was it deleted? With soft delete you can recover it: `az keyvault key recover --vault-name <vault> --name <key>`.
+3. Does the identity of the account still have its role?
+4. Does the firewall of the vault allow trusted Microsoft services?
 
-# Verify settings
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stprodblobs01 \
-  --query "{https:supportsHttpsTrafficOnly, tls:minimumTlsVersion}"
-```
+As soon as the key is reachable, access returns after some time. **If the key is finally gone, nobody can read the data, not even Microsoft.**
+
+## Sources
+
+- [Encryption of data at rest](https://learn.microsoft.com/azure/storage/common/storage-service-encryption)
+- [Customer-managed keys](https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview)
+- [Encryption for disks](https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview)
 
 ## See also
 
-- [Azure — Overview](../../)
+- [Key Vault](../../security/key-vault/index.md)
+- [Storage Accounts](../storage-accounts/index.md)

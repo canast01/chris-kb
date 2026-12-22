@@ -1,153 +1,118 @@
 ---
 tags:
   - azure
-description: "Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3..."
+  - storage
+description: "Azure storage accounts: safe settings for a new account, LRS, ZRS and GRS compared, stop using account keys, SAS links, and failover."
 ---
 # Azure Storage Accounts
 
 <div class="kb-summary">
-Azure Storage Accounts reference covering Overview, Storage Account Service Hierarchy, Account Types, Replication Options, Creating Storage Accounts and 3 more sections.
+A storage account holds blobs, file shares, queues and tables. Its settings decide who gets in, from where, and how many copies there are.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Overview
+```d2
+direction: right
 
-A Storage Account is the top-level namespace for all Azure Storage services (Blobs, Files, Queues, Tables). The account type, replication option, and access tier are set at creation and determine cost, durability, and available features.
+u: "User or app\nwith a role"
+k: "Somebody with\nthe account key"
+fw: "Network rules"
+sa: "Storage account"
 
-## Storage Account Service Hierarchy
+u -> fw: "only what the\nrole allows"
+k -> fw: "everything"
+fw -> sa
+```
 
-![Storage Account Service Hierarchy](../../../../assets/cloud-azure-storage-storage-accounts-mermaid-svg.svg)
-
-## Account Types
-
-| Kind | SKU Options | Services | Use Case |
-|---|---|---|---|
-| StorageV2 (GPv2) | Standard, Premium | Blobs, Files, Queues, Tables | General purpose — recommended default |
-| BlobStorage | Standard only | Blobs only | Legacy; prefer GPv2 |
-| BlockBlobStorage | Premium only | Block blobs, Append blobs | High-throughput blob workloads |
-| FileStorage | Premium only | Files only | Premium file shares (NFS/SMB) |
-
-## Replication Options
-
-| Replication | Copies | Scope | RPO | Use Case |
-|---|---|---|---|---|
-| LRS (Locally Redundant) | 3 | Single datacenter | 0 (sync) | Dev/test, non-critical |
-| ZRS (Zone Redundant) | 3 | 3 AZs in one region | 0 (sync) | HA within a region |
-| GRS (Geo-Redundant) | 6 | Primary + secondary region | ~15 min async | DR to paired region |
-| GZRS (Geo-Zone Redundant) | 6 | 3 AZs primary + secondary | ~15 min async | Highest durability |
-| RA-GRS / RA-GZRS | Same as above | Same as above | Same | GRS/GZRS + read access to secondary |
-
-## Creating Storage Accounts
+## Create a safe account
 
 ```bash
-# Create a standard GPv2 storage account with ZRS replication
-az storage account create \
-  --resource-group rg-storage-prod \
-  --name stproddata01 \
-  --location eastus \
-  --sku Standard_ZRS \
-  --kind StorageV2 \
-  --access-tier Hot \
-  --https-only true \
-  --min-tls-version TLS1_2 \
-  --allow-blob-public-access false
-
-# Create a Premium BlockBlobStorage account
-az storage account create \
-  --resource-group rg-storage-prod \
-  --name stprodpremblob01 \
-  --location eastus \
-  --sku Premium_LRS \
-  --kind BlockBlobStorage \
-  --https-only true
-
-# Create a Premium FileStorage account
-az storage account create \
-  --resource-group rg-storage-prod \
-  --name stprodpremfiles01 \
-  --location eastus \
-  --sku Premium_LRS \
-  --kind FileStorage \
-  --https-only true
+az storage account create --resource-group <rg> --name <account> --location <region> \
+  --kind StorageV2 --sku Standard_ZRS \
+  --min-tls-version TLS1_2 --https-only true \
+  --allow-blob-public-access false --allow-shared-key-access false
 ```
 
-## Firewall and Network Rules
+The name is unique in the world: 3 to 24 small letters and numbers. It can't be changed later. Then turn on [protection from deletion](../blob-storage/index.md#protect-from-deletion) and set the [network rules](../private-endpoints/index.md).
 
+## How many copies?
 
-!!! danger "Step that could cut off storage access removed"
-    The old block **blocked other traffic** without first testing the allowed networks. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. **Don't block other traffic until everything has been tested.** This is general safety guidance.
+| Type | Copies | Survives |
+|---|---|---|
+| LRS | 3 in one data center | A broken disk or rack |
+| ZRS | 3 in different zones | Also the loss of a data center |
+| GRS | LRS here and LRS in a second region | Also the loss of a region, but only after failover |
+| GZRS | ZRS here and LRS in a second region | Both |
+| RA-GRS, RA-GZRS | The same | You can also read the second region at any time |
+
+- The copy in the second region is **always a bit behind**. After an unplanned failover, the newest data can be missing.
+- The archive tier doesn't work with ZRS, GZRS and RA-GZRS.
+
+How far is it behind?
 
 ```bash
-# Allow access from a specific VNet subnet
-az storage account network-rule add \
-  --resource-group rg-storage-prod \
-  --account-name stproddata01 \
-  --vnet-name vnet-prod-eastus \
-  --subnet snet-app
-
-# Allow access from a specific IP range
-az storage account network-rule add \
-  --resource-group rg-storage-prod \
-  --account-name stproddata01 \
-  --ip-address "203.0.113.0/24"
-
-# View current network rules
-az storage account show \
-  --resource-group rg-storage-prod \
-  --name stproddata01 \
-  --query "networkRuleSet" \
-  --output json
+az storage account show --resource-group <rg> --name <account> --expand geoReplicationStats \
+  --query geoReplicationStats --output json
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+!!! danger "Failover isn't a test button"
+    After an unplanned failover, everything written after `lastSyncTime` is **lost**, and the account has only LRS in the new region. Read [the guide for failover](https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance) before you need it. For tests there's a planned failover, which doesn't lose data.
 
-**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
+## Stop using account keys
 
-## Access Keys and Key Management
+A key opens the whole account and doesn't say who used it. Use Entra ID with roles.
+
+1. Find out who still uses keys: **Metrics** → **Transactions** → split by **Authentication**. Look at a whole month.
+2. For names and addresses, turn on resource logs for a while. The field is `AuthenticationType`.
+3. Change the applications to a [managed identity](../../identity/managed-identities/index.md).
+4. Turn off keys:
 
 ```bash
-# List access keys
-az storage account keys list \
-  --resource-group rg-storage-prod \
-  --account-name stproddata01 \
-  --output table
-
-# Rotate key 1
-az storage account keys renew \
-  --resource-group rg-storage-prod \
-  --account-name stproddata01 \
-  --key key1
-
-# Disable shared key access (force Azure AD auth only)
-az storage account update \
-  --resource-group rg-storage-prod \
-  --name stproddata01 \
-  --allow-shared-key-access false
+az storage account update --resource-group <rg> --name <account> --allow-shared-key-access false
 ```
 
-## Listing and Auditing
+5. If something stops working, set it back to `true`, and look for the application you missed.
+
+This also blocks links (SAS) that were signed with the key, and mounting file shares with the key. Which accounts still allow keys?
 
 ```bash
-# List all storage accounts in a subscription
-az storage account list \
-  --query "[].{name:name, rg:resourceGroup, sku:sku.name, kind:kind, location:location}" \
-  --output table
-
-# Find accounts with public blob access enabled (security audit)
-az storage account list \
-  --query "[?allowBlobPublicAccess==\`true\`].{name:name, rg:resourceGroup}" \
-  --output table
-
-# Find accounts still using TLS < 1.2
-az storage account list \
-  --query "[?minimumTlsVersion!='TLS1_2'].{name:name, tls:minimumTlsVersion}" \
-  --output table
-
-# Find accounts with shared key access enabled
-az storage account list \
-  --query "[?allowSharedKeyAccess==\`true\`].name" \
-  --output tsv
+az storage account list --query "[?allowSharedKeyAccess!=\`false\`].{name:name, group:resourceGroup}" --output table
 ```
+
+An empty value also means "allowed". That's why the query asks for "not false".
+
+**You can't turn them off yet?** Then rotate the keys: move all applications to `key2`, renew `key1`, and next time the other way round. Links that were signed with the old key stop working at once.
+
+## Links for others (SAS)
+
+| Kind | Signed with | Assessment |
+|---|---|---|
+| User delegation SAS | Your Entra ID sign-in | Use this. Valid for at most 7 days |
+| Service SAS, account SAS | Account key | Avoid. To take one back, you often have to renew the key |
+
+Give only `r`, for one file, for a few hours. How to do it: [Storage commands](../../cli-reference/storage/index.md).
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `AuthorizationPermissionMismatch` | Data role missing | Role "Storage Blob Data Reader" or "Contributor". Wait up to 10 minutes |
+| `AuthorizationFailure` | Network rules | Check your address and the private endpoint |
+| `KeyBasedAuthenticationNotPermitted` | Keys are turned off | Sign in with `--auth-mode login` |
+| `StorageAccountAlreadyTaken` | Somebody in the world has this name | Choose another |
+| Account was deleted | | It can often be restored within 14 days: **Storage accounts** → **Restore** |
+
+Prevent the last one with a lock: `az lock create --lock-type CanNotDelete`. It protects the account, **not the files in it**.
+
+## Sources
+
+- [Security recommendations](https://learn.microsoft.com/azure/storage/blobs/security-recommendations)
+- [Redundancy](https://learn.microsoft.com/azure/storage/common/storage-redundancy)
+- [Prevent access with keys](https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent)
+- [Restore a deleted account](https://learn.microsoft.com/azure/storage/common/storage-account-recover)
+
+## See also
+
+- [Storage commands](../../cli-reference/storage/index.md)
+- [Encryption](../encryption/index.md)

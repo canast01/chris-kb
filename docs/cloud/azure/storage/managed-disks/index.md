@@ -1,167 +1,129 @@
 ---
 tags:
   - azure
-description: "Azure Managed Disks reference covering Overview, Managed Disk Architecture, Disk Types, Creating and Attaching Disks, Resizing Disks and 3 more sections."
+  - storage
+description: "Azure managed disks: Ultra, Premium v2, Premium, Standard SSD and HDD compared, find out what limits the speed, make a disk bigger, and find unused disks."
 ---
 # Azure Managed Disks
 
 <div class="kb-summary">
-Azure Managed Disks reference covering Overview, Managed Disk Architecture, Disk Types, Creating and Attaching Disks, Resizing Disks and 3 more sections.
+A managed disk is the drive of a VM. Type and size decide the speed, and the VM has its own limit too.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Overview
+```d2
+direction: right
 
-Azure Managed Disks are block-level storage volumes managed by Azure and attached to Azure VMs. They abstract the underlying Storage Account and provide high availability through replication. The disk type determines IOPS, throughput, and cost.
+app: "Application"
+vm: "VM limit"
+d: "Disk limit"
+s: "Storage"
 
-## Managed Disk Architecture
+app -> vm -> d -> s
+```
 
-![Managed Disk Architecture](../../../../assets/cloud-azure-storage-managed-disks-mermaid-svg.svg)
+The smaller limit counts. A fast disk on a small VM isn't fast.
 
-## Disk Types
+## Types
 
-| Type | SKU | Max IOPS | Max Throughput | Max Size | Use Case |
-|---|---|---|---|---|---|
-| Standard HDD | Standard_LRS | 2,000 | 500 MB/s | 32 TiB | Dev/test, low priority |
-| Standard SSD | StandardSSD_LRS | 6,000 | 750 MB/s | 32 TiB | Web servers, light workloads |
-| Premium SSD v1 | Premium_LRS | 20,000 | 900 MB/s | 32 TiB | Production databases, enterprise apps |
-| Premium SSD v2 | PremiumV2_LRS | 80,000 | 1,200 MB/s | 64 TiB | High-throughput databases (configurable IOPS) |
-| Ultra Disk | UltraSSD_LRS | 160,000 | 4,000 MB/s | 64 TiB | Latency-sensitive, SAP HANA, top-tier SQL |
+| Type | Largest size | IOPS up to | MB/s up to | For |
+|---|---|---|---|---|
+| Ultra | 64 TiB | 400,000 | 10,000 | The largest databases |
+| Premium SSD v2 | 64 TiB | 80,000 | 2,000 | Databases. You choose size and speed separately |
+| Premium SSD | 32 TiB | 20,000 | 900 | Production, system disks |
+| Standard SSD | 32 TiB | 6,000 | 750 | Test, web servers |
+| Standard HDD | 32 TiB | 2,000 | 500 | Rarely used data |
 
-## Creating and Attaching Disks
+- Premium SSD, Standard SSD and HDD get faster with size. A larger disk is sometimes the cheapest way to more speed.
+- **Premium SSD v2 and Ultra** can't be a system disk, and have no host cache. Not every VM and region supports them.
+- Premium SSD v2 includes 3,000 IOPS and 125 MB/s.
+
+!!! warning "System disks on Standard HDD end on September 8, 2028"
+    Azure then changes them to Standard SSD. Do it yourself earlier, at a time that suits you.
 
 ```bash
-# Create a Premium SSD managed disk
-az disk create \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk01" \
-  --size-gb 512 \
-  --sku Premium_LRS \
-  --location eastus \
-  --zone 1
-
-# Create a Premium SSD v2 disk with custom IOPS and throughput
-az disk create \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk02" \
-  --size-gb 1024 \
-  --sku PremiumV2_LRS \
-  --location eastus \
-  --zone 1 \
-  --disk-iops-read-write 40000 \
-  --disk-mbps-read-write 600
-
-# Attach a disk to a running VM
-az vm disk attach \
-  --resource-group rg-compute-prod \
-  --vm-name vm01 \
-  --name "vm01-datadisk01"
-
-# Attach as read-only (e.g., for shared access)
-az vm disk attach \
-  --resource-group rg-compute-prod \
-  --vm-name vm01 \
-  --name "vm01-datadisk01" \
-  --caching ReadOnly
+az disk list --query "[?sku.name=='Standard_LRS' && osType!=null].{name:name, group:resourceGroup, vm:managedBy}" --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `InvalidDiskSize` | Confirm the disk size in GB is within the limits for the chosen disk SKU and is not smaller than the current size (managed disks can only grow). |
-
-## Resizing Disks
+## What limits the speed?
 
 ```bash
-# Stop the VM before resizing the OS disk (required)
-az vm deallocate --resource-group rg-compute-prod --name vm01
-
-# Resize a disk (must be stopped for OS disk; data disk can be hot-resized on some SKUs)
-az disk update \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk01" \
-  --size-gb 1024
-
-# Start the VM after resize
-az vm start --resource-group rg-compute-prod --name vm01
-
-# Extend the filesystem inside the OS after disk resize (Linux)
-# Run on the VM:
-sudo growpart /dev/sda 1
-sudo resize2fs /dev/sda1          # ext4
-# or: sudo xfs_growfs /mount/point  # XFS
+VM=$(az vm show --resource-group <rg> --name <vm> --query id --output tsv)
+az monitor metrics list --resource "$VM" --interval PT5M --aggregation Average \
+  --metric "Data Disk IOPS Consumed Percentage" "Data Disk Bandwidth Consumed Percentage" \
+           "VM Uncached IOPS Consumed Percentage" "VM Uncached Bandwidth Consumed Percentage" \
+  --query "value[].{metric:name.value, highest:max(timeseries[0].data[?average!=null].average)}" --output table
 ```
 
-## SKU Comparison and Selection
+This shows the last hour. With several data disks, the value is the average of all of them. In the portal, split it by **LUN** to see each disk.
+
+| Near 100% | Solution |
+|---|---|
+| Disk | Faster or larger disk, or several disks together |
+| VM | Larger VM. A faster disk doesn't help |
+| Neither, still slow | Look inside the server: waiting time, memory, the application |
+
+**Cache:** "ReadOnly" for data that's read a lot. "None" for database logs. "ReadWrite" only for the system disk, because written data can be lost if the server fails. Changing the cache of a disk interrupts the access to it for a moment.
+
+## Make a disk bigger
+
+1. **Take a [snapshot](../disk-snapshots/index.md)** or check the last backup.
+2. Is a stop necessary? Yes for system disks, for shared disks, and if a Premium SSD, Standard SSD or HDD disk of at most 4 TiB grows beyond 4 TiB. Otherwise it often works while the VM is running.
+3. Make it bigger. **It can't be made smaller again.**
 
 ```bash
-# List available disk SKUs for a region and zone
-az vm list-skus \
-  --location eastus \
-  --resource-type disks \
-  --output table
-
-# Show current disk configuration
-az disk show \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk01" \
-  --query "{sku:sku.name, sizeGB:diskSizeGb, iops:diskIOPSReadWrite, mbps:diskMBpsReadWrite}"
-
-# Change disk SKU (VM must be stopped)
-az disk update \
-  --resource-group rg-compute-prod \
-  --name "vm01-datadisk01" \
-  --sku StandardSSD_LRS
+az disk update --resource-group <rg> --name <disk> --size-gb 512
 ```
 
-## Shared Disks
-
-Premium SSD, Premium SSD v2, and Ultra Disk support shared access for clustered workloads:
+4. In the server, make the partition and the file system bigger.
 
 ```bash
-# Create a shared Premium SSD disk (max 3 shares)
-az disk create \
-  --resource-group rg-compute-prod \
-  --name "shared-disk-cluster01" \
-  --size-gb 256 \
-  --sku Premium_LRS \
-  --max-shares 2 \
-  --location eastus
-
-# Attach to first cluster node
-az vm disk attach \
-  --resource-group rg-compute-prod \
-  --vm-name cluster-node01 \
-  --name "shared-disk-cluster01"
-
-# Attach to second cluster node
-az vm disk attach \
-  --resource-group rg-compute-prod \
-  --vm-name cluster-node02 \
-  --name "shared-disk-cluster01"
+# Linux. Look first which disk and which file system it is
+lsblk -f
+sudo growpart /dev/sdc 1         # only if there's a partition
+sudo xfs_growfs /data            # XFS: the folder
+sudo resize2fs /dev/sdc1         # ext4: the device
 ```
 
-## Disk Management Operations
+```powershell
+# Windows
+Update-HostStorageCache
+$max = (Get-PartitionSupportedSize -DriveLetter F).SizeMax
+Resize-Partition -DriveLetter F -Size $max
+```
 
-!!! danger "Disk delete command removed"
-    The old block listed disks, then tried to delete one **without asking**. **An unattached disk may still be needed**, for example for recovery, another system or an investigation. **If someone used it, check the Azure activity log with the cloud and backup teams straight away.** If anything is missing, contact Microsoft support immediately. Don't delete the original disks, other snapshots or backups, or try to undo it yourself. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+Names such as `/dev/sdc` can change after a restart. Use the UUID in `/etc/fstab`, with `nofail`.
+
+## Unused disks
+
+If you delete a VM, its disks can remain and cost money.
 
 ```bash
-# List disks only. "Unattached" doesn't mean a disk is safe to delete
-az disk list \
-  --resource-group <resource-group> \
-  --query "[].{name:name, state:diskState}" \
-  --output table
+az disk list --query "[?diskState=='Unattached'].{name:name, group:resourceGroup, GB:diskSizeGB, since:lastOwnershipUpdateTime || LastOwnershipUpdateTime}" --output table
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+Unattached doesn't mean useless. Ask the owner, take a snapshot, wait some weeks, and only then delete the disk.
 
-**Before anyone deletes a disk:**
+## Common problems
 
-1. Check its exact ID and what uses it with its owner **and a second person**.
-2. Check other VMs, backups, replication, automation, legal holds and recovery plans.
-3. Test a restore from a separate backup. If anything still needs the disk or you aren't sure, **keep it**.
-4. If not, get approval and follow Microsoft's current guide for **one disk**. Never skip the confirmation.
+| Problem | Cause | Solution |
+|---|---|---|
+| New size isn't visible in the server | Not read again yet | Windows: `Update-HostStorageCache`. Linux: `sudo sh -c 'echo 1 > /sys/class/block/sdc/device/rescan'` |
+| Azure refuses the new size | Stop needed | `az vm deallocate` |
+| Disk can't be attached | Different zone, or the VM has no more places | Check zone and VM size |
+| Fast at first, then slow | Burst credit is used up | Larger disk |
+| VM doesn't start after detaching a disk | Entry in `/etc/fstab` without `nofail` | Serial console |
+
+## Sources
+
+- [Disk types](https://learn.microsoft.com/azure/virtual-machines/disks-types)
+- [Disk metrics](https://learn.microsoft.com/azure/virtual-machines/disks-metrics)
+- [Make disks bigger: Linux](https://learn.microsoft.com/azure/virtual-machines/linux/expand-disks)
+- [Make disks bigger: Windows](https://learn.microsoft.com/azure/virtual-machines/windows/expand-os-disk)
+- [End of HDD system disks](https://learn.microsoft.com/azure/virtual-machines/disks-hdd-os-retirement)
+
+## See also
+
+- [Disk commands](../../cli-reference/disks/index.md)
+- [Disk Snapshots](../disk-snapshots/index.md)
