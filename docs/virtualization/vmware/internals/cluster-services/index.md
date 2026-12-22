@@ -16,7 +16,7 @@ vSphere cluster services are the group of features that collectively make a clus
 | HA | Host or VM failure | Minutes (VM restart) | Brief outage |
 | DRS | Resource imbalance | None (live vMotion) | Zero (fully automated) |
 | FT | Continuous availability | Zero (instant failover) | Small overhead always |
-| vCLS | vCenter unavailability | N/A (preventive) | Minimal (agent VMs) |
+| vCLS | Keeps DRS working in vSphere 7 and 8 | N/A | Minimal (small system VMs) |
 
 > **VCP-DCV Exam Note:** HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is on by default from vSphere 7.0 Update 1. An administrator can remove its VMs with retreat mode.
 
@@ -30,20 +30,16 @@ vSphere HA monitors ESXi hosts and VMs in a cluster and automatically restarts V
 
 HA uses two heartbeat mechanisms to determine whether a host has failed:
 
-**Network heartbeats** — HA master host sends and receives heartbeats to/from slave hosts every second on the management network. If a slave misses heartbeats for a configurable period (default 10 seconds), the master declares it unreachable.
+**Network heartbeats:** the primary host and the secondary hosts contact each other every second over the management network.
 
-**Datastore heartbeats** — HA writes heartbeat data to datastores shared between hosts. This secondary mechanism differentiates between a host that is truly down and one that has lost its management network connection (isolation). HA selects up to two datastores automatically but you can pin specific datastores.
+**Datastore heartbeats:** if the network heartbeats stop, the primary host also checks shared datastores. That shows whether the host has really failed or has only lost its network. HA picks two datastores by default.
 
-```text
-Master Host
-    │
-    ├── Network heartbeat (every 1s) ──► Slave Host A  ✓ alive
-    ├── Network heartbeat            ──► Slave Host B  ✗ no response
-    │                                        │
-    └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-            If no datastore HB either → Host declared FAILED
-            If datastore HB present   → Host ISOLATED (not failed)
-```
+| What the primary host sees | What it means |
+|---|---|
+| No network heartbeats, no ping reply, no datastore heartbeats | The host has **failed**. Its VMs restart on other hosts |
+| No network heartbeats, but datastore heartbeats continue | The host is **isolated** or **partitioned**. It's still running |
+
+**How long it takes:** by default, a host counts as failed after about 15 seconds without heartbeats or a ping reply. The VMs then still have to start, so expect an outage of a few minutes. See [Failure Detection and Host Network Isolation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/web-services-sdk-programming-guide/resource-management/managing-ha-clusters/failure-detection-and-host-network-isolation.html).
 
 ### Admission Control
 
@@ -53,14 +49,14 @@ Admission control reserves cluster capacity to guarantee that HA can restart VMs
 
 | Policy | How it works | Best for |
 |---|---|---|
-| Host failures cluster tolerates | Reserves capacity equivalent to N hosts | Homogeneous clusters |
-| Percentage of cluster resources | Reserves X% of total CPU and memory | Mixed-size host clusters |
+| Cluster resource percentage | Reserves a share of the total CPU and memory | Most clusters |
+| Slot policy | Reserves enough slots to cover the failure of N hosts | Clusters where VMs have similar reservations |
 | Dedicated failover hosts | Named hosts held in reserve, not used for VMs | Regulatory requirements |
 
-**Slot-based calculation (legacy, still tested):**
+**Slot-based calculation:**
 
-A slot = the worst-case VM resource demand in the cluster:
-- Slot CPU = highest VM CPU reservation (or 256 MHz default)
+A slot is big enough for any powered-on VM in the cluster:
+- Slot CPU = highest VM CPU reservation (32 MHz if a VM has none)
 - Slot Memory = highest VM memory reservation + memory overhead
 
 Total slots = sum of slots available on all hosts. HA admission control uses this to enforce a minimum number of free slots.
@@ -81,25 +77,25 @@ Total slots = sum of slots available on all hosts. HA admission control uses thi
 
 ### Network Partitions and Isolation Response
 
-**Partition** — the cluster splits into two groups that cannot communicate with each other. Each partition elects its own master. VMs are managed by the master of their partition. This is not a failure state — it is a degraded state.
+**Partition** — the cluster splits into two groups that cannot communicate with each other. Each partition elects its own primary host, which looks after the VMs in that partition. This is not a failure state — it is a degraded state.
 
-**Isolation** — a host can reach the datastore but not the management network. The host is alive but cut off.
+**Isolation** — a host is still running, but it can't reach any other host or its isolation addresses over the management network.
 
 **Isolation response** options:
 
 | Setting | Behavior |
 |---|---|
-| Power off and restart VMs | VMs powered off immediately; master restarts them on other hosts |
+| Power off and restart VMs | VMs powered off immediately; HA restarts them on other hosts |
 | Shut down and restart VMs | Clean guest OS shutdown; takes longer |
-| Leave powered on | VMs stay running on isolated host; risk of split-brain |
+| Disabled (leave powered on) | VMs keep running on the isolated host |
 
-> **VCP-DCV Exam Note:** The default isolation response is "Leave powered on". This avoids unnecessary downtime if it is a transient network blip, but can cause split-brain if VMs are also restarted elsewhere. Change this to "Power off" or "Shut down" in environments where split-brain is unacceptable.
+> **VCP-DCV Exam Note:** By default, the isolated host leaves its VMs running. If that host also loses its storage, two copies of a VM can end up running (split-brain), although only one can write to the disks. VM Component Protection helps prevent that. See [Determining Responses to Host Issues](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html).
 
 ---
 
 ## vSphere DRS
 
-DRS balances CPU and memory load across the hosts in a cluster by live-migrating (vMotion) VMs to less-loaded hosts. DRS runs every five minutes by default and applies a migration recommendation if the cluster imbalance exceeds the configured threshold.
+DRS balances CPU and memory load across the hosts in a cluster by live-migrating (vMotion) VMs to less-loaded hosts. Since vSphere 7, DRS runs every minute and checks how well each VM runs on its host. It moves a VM, or suggests a move, when the benefit is big enough for the migration threshold.
 
 ### Automation Levels
 
@@ -119,7 +115,7 @@ DRS balances CPU and memory load across the hosts in a cluster by live-migrating
 - DRS tries to maximise the cluster score with each migration decision
 
 **Migration threshold** — a slider from 1 (Conservative) to 5 (Aggressive):
-- Conservative → DRS only moves VMs when the imbalance is severe (large benefit)
+- Conservative → DRS only makes moves that must happen, such as following rules or emptying a host for maintenance
 - Aggressive → DRS moves VMs for smaller improvements
 
 ```d2
@@ -191,40 +187,36 @@ Requires:
 
 FT provides zero-downtime protection for individual VMs by running a live shadow copy (secondary VM) on a separate host. If the primary host fails, the secondary takes over instantly with no VM restart.
 
-### How vLockstep Works
+### How FT Works
 
-```text
-Primary Host                          Secondary Host
-┌───────────────────────────────────────── ┐                 ┌ ─────────────────────────────────────────┐
-│  Primary VM       │  FT Logging NIC │  Secondary VM                                                   │
-│  (runs normally)  │ ─────────────── │  (mirrors primary)                                              │
-│                   │ All CPU instr.  │                                                                 │
-│  Executes + logs  │ + I/O + DMA     │  Replays log;                                                   │
-│  all non-determ.  │ ──────────────► │  stays in sync                                                  │
-│  events           │                 │                                                                 │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-        │                                      │
-        │  Primary host fails                  │
-        ▼                                      ▼
-  Secondary promoted instantly         New secondary found
-  (zero restart, no data loss)         by HA on another host
-```
+Since vSphere 6.0, FT uses **Fast Checkpointing**. The older vLockstep method, which replayed every CPU event, is gone.
 
-vLockstep records all non-deterministic CPU events (timer interrupts, I/O completions) on the primary and replays them on the secondary, keeping both VMs in lock-step.
+1. The primary VM does the work.
+2. Its changes are sent to the secondary VM on another host many times a second, over the FT logging network.
+3. Each VM has its own copy of the disks. Disk writes go to both.
+4. If the primary's host fails, the secondary takes over at once, with the same network identity.
+5. FT then creates a new secondary on another host.
+
+**FT doesn't protect against problems inside the VM.** A crash, a bad update or a deleted file affects both copies.
+
+Sources: [How Fault Tolerance Works](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/how-fault-tolerance-works.html) and [VMware's FT architecture paper](https://www.vmware.com/docs/vmware-vsphere6-ft-arch-perf).
 
 ### FT Requirements and Limitations
 
 | Requirement | Detail |
 |---|---|
-| Maximum vCPUs | 4 vCPUs per FT-protected VM |
+| Maximum vCPUs | 8 per VM with Enterprise Plus, 2 with Standard ([vSphere 7 licensing](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-requirements-limits-and-licensing.html)) |
+| Default limits per host | 4 FT VMs and 8 FT vCPUs. You can raise both |
 | Maximum memory | 128 GB per FT-protected VM |
-| Snapshots | Not supported on FT-protected VMs |
+| Snapshots | Not supported, except the disk-only snapshots that backup software takes |
+| Storage vMotion | Not supported. Turn FT off first |
+| Memory reservation | Set to the VM's full memory size |
 | Dedicated NIC | A dedicated 10 Gb NIC for FT logging traffic is strongly recommended |
 | Storage | VM must not use physical RDMs |
 | vSphere replication | Cannot be used alongside FT |
 | vSAN | Supported |
 
-> **VCP-DCV Exam Note:** FT does not support snapshots. If you need a snapshot, you must first disable FT, take the snapshot, then re-enable FT. This is a common exam distractor — FT and snapshots are mutually exclusive.
+> **VCP-DCV Exam Note:** FT does not support snapshots. If you need a snapshot, you must first disable FT, take the snapshot, then re-enable FT. This is a common exam distractor — Backup software that uses disk-only snapshots (VADP) still works. See [unsupported features](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-interoperability/vsphere-features-not-supported-with-fault-tolerance.html).
 
 ### FT vs HA — When to Use Each
 
@@ -232,8 +224,8 @@ vLockstep records all non-deterministic CPU events (timer interrupts, I/O comple
 |---|---|---|
 | Most production VMs | Yes | No (too much overhead) |
 | Stateful transaction processing (payments, PBX) | No | Yes |
-| Small, well-defined critical VM (≤4 vCPU) | No | Yes |
-| Large VM (>4 vCPU or >128 GB RAM) | Yes | Cannot use FT |
+| Small, well-defined critical VM (up to 8 vCPU) | No | Yes |
+| Large VM (more than 8 vCPU or 128 GB RAM) | Yes | Cannot use FT |
 | VMs requiring snapshots | Yes | No |
 | Application-level clustering (Oracle RAC, WSFC) | Yes | Not needed |
 
@@ -364,7 +356,7 @@ Always monitor the cluster memory utilization metric `mem.usage.average` and the
 | VM OS crashes or hangs | VM Monitoring restarts VM | No action | No action (secondary also in same state) |
 | Host hardware degrades (PSU failure) | Reacts after failure | Proactive HA evacuates before failure | Secondary takes over if primary fails |
 | Need zero RPO and zero RTO | Not sufficient | Not applicable | Yes, this is FT's purpose |
-| Application uses multiple large VMs | Yes | Yes | Cannot (max 4 vCPU per FT VM) |
+| Application uses multiple large VMs | Yes | Yes | Cannot (max 8 vCPU per FT VM) |
 | vCenter goes offline | Still restarts VMs; you can't change its settings | Stops until vCenter is back | Continues independently |
 
 ---
@@ -374,11 +366,11 @@ Always monitor the cluster memory utilization metric `mem.usage.average` and the
 | Setting | Default | Location |
 |---|---|---|
 | HA heartbeat interval | 1 second | Fixed |
-| HA host failure declaration time | 10 seconds | `das.failureDetectionTime` advanced option |
+| Time until HA treats a host as failed | About 15 seconds | Built in |
 | DRS run interval | 1 minute (vSphere 7.0 and later) | Fixed |
 | DRS migration threshold | 3 (middle) | Cluster DRS settings |
-| FT max vCPU | 4 | Fixed (product limit) |
+| FT max vCPU | 8 (Enterprise Plus) | Depends on the license |
 | FT max RAM | 128 GB | Fixed (product limit) |
 | vCLS agent VMs per cluster | Up to 3 | Automatic |
-| HA isolation response default | Leave powered on | Cluster HA settings |
-| Admission control default policy | Host failures cluster tolerates: 1 | Cluster HA settings |
+| HA isolation response default | Disabled (VMs stay powered on) | Cluster HA settings |
+| Admission control default | Cluster resource percentage, 1 host failure | Cluster HA settings |

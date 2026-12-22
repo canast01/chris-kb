@@ -47,40 +47,44 @@ n -> z: "No"
 | Vendor add-ons | Integrated as versioned components in image | Separate extension baselines; harder to coordinate |
 | Drift detection | Per-host diff against desired image | Compliance scan against baseline attach |
 | Air-gap support | UMDS or manual depot import | UMDS or manual download |
-| Migration path | One-way: switch cluster to image management; cannot revert to baselines | Available in all vSphere versions |
+| Support | All current versions, and the only choice from vSphere 9.0 | Deprecated in vSphere 8.0, removed in 9.0 |
+| Migration path | One-way: switch cluster to image management; cannot revert to baselines | You can switch a cluster to images at any time |
 
 A cluster can be managed by vLCM image OR VUM baselines — not both simultaneously. Switching to image management is done at the cluster level in **Cluster → Updates → Image**.
 
 ## Cluster Image Components
 
-A vLCM cluster image has four layers:
+An image can have four parts. Only the first is required:
 
-| Layer | Description | Example |
-|-------|-------------|---------|
-| Base image | VMware ESXi ISO; specifies exact ESXi version and build number | ESXi 8.0 Update 2 build 23305546 |
-| Add-ons | OEM vendor bundles containing multiple VIBs | Dell VxRail add-on 8.0.212, HPE OEM add-on |
-| Vendor add-ons | Additional OEM-specific drivers or firmware tools | Dell OpenManage, HPE AMS/CIM provider |
-| Components | Individual VIBs, drivers, or NSX/vSAN VIBs | a network driver, an NSX component |
+| Part | What it is | Who provides it |
+|------|------------|-----------------|
+| ESXi base image | A complete, bootable ESXi version | VMware |
+| Vendor add-on | Drivers, patches and tools for the server brand | Server maker, such as Dell or HPE |
+| Firmware and drivers add-on | Firmware for a server type, with matching drivers | Server maker. It needs their hardware support manager plug-in |
+| Independent components | Single extra drivers or adapters | Other software vendors |
 
-The image is a declarative specification. vLCM resolves compatibility between all layers before allowing remediation.
+Before you save the image, use **Validate** to check that the parts work together.
+
+Source: [Baselines and Images](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/managing-host-and-cluster-lifecycle/about-vsphere-lifecycle-manager-new/vlcm-baselines-and-images.html).
 
 ## Depot Configuration
 
-vLCM downloads image content from configured depots.
+vCenter gets its updates in one of these ways:
 
-| Depot type | Configuration | Use case |
-|-----------|--------------|----------|
-| Remote depot (My VMware) | Default; requires outbound HTTPS to vmwaresaas.com | Internet-connected environments |
-| UMDS (Update Manager Download Service) | On-prem proxy downloads from VMware, exposes local depot | Partially air-gapped; single external connection |
-| Local depot | Admin uploads content manually (ZIP/depot bundles) | Fully air-gapped environments |
-| OEM depot | Vendor-hosted; added as custom depot URL | Dell, HPE, Cisco add-on bundles |
+| Source | When to use it |
+|--------|----------------|
+| VMware online depot (default) | vCenter can reach the internet |
+| Extra online depots | Add-ons from server makers and other vendors |
+| UMDS shared repository | vCenter has no internet access. Another machine downloads the updates |
+| Offline bundle (ZIP file) | You import single updates by hand |
 
-```powershell
-# PowerCLI: list configured depots
-Get-DeployRuleSet  # not applicable; use vCenter UI or REST API for depot management
-```
+- **You need your own download address.** Since 2025, VMware's online depot addresses are different for each customer and contain a download token. See [Broadcom KB 390121](https://knowledge.broadcom.com/external/article/390121) for vCenter and [KB 390098](https://knowledge.broadcom.com/external/article/390098) for UMDS.
+- You can use the internet **or** a UMDS repository, not both at the same time.
+- After you change the source, start a sync yourself. It doesn't run at once.
 
-Depot configuration: **vCenter → Lifecycle Manager → Settings → Patch Setup → Add depot**.
+Set this up under **Lifecycle Manager → Settings → Patch Setup**.
+
+Sources: [The vSphere Lifecycle Manager Depot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/working-with-vsphere-lifecycle-manager-depots.html) and [download sources](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/working-with-vsphere-lifecycle-manager-depots/configuring-the-vsphere-lifecycle-manager-download-sources-1.html).
 
 ## Compliance Scan and Drift Detection
 
@@ -92,68 +96,62 @@ A compliance scan compares the installed software on each host against the clust
 |--------|---------|
 | Compliant | Host matches cluster image exactly |
 | Non-compliant | One or more components differ from image (version mismatch, missing component, extra component) |
-| Incompatible | Host hardware does not support the image (driver missing, HW not on HCL) |
+| Incompatible | The image can't be applied, for example because the host runs a newer ESXi version, has too little memory, or has unsupported hardware |
 | Unknown | Scan has not run or host is not connected |
 
 Scans run automatically on a schedule (default daily) and on-demand. Force a scan: **Cluster → Updates → Hosts → Check Compliance**.
 
-## Remediation Coordination with DRS
+## Remediation Step by Step
 
-vLCM uses DRS to evacuate VMs before putting a host into maintenance mode:
+For each host, vLCM:
 
-1. vLCM signals DRS to evacuate the target host.
-2. DRS vMotions all running VMs to other cluster hosts (respects DRS rules, reservations, and anti-affinity constraints).
-3. Host enters maintenance mode; vSAN resync (if applicable) completes or is deferred.
-4. vLCM stages and applies the image.
-5. Host reboots.
-6. Host exits maintenance mode; DRS may rebalance VMs back.
+1. Puts the host in maintenance mode. **With DRS fully automated, running VMs move off by themselves.** Otherwise you move them yourself.
+2. Applies the image and restarts the host if needed.
+3. Takes the host out of maintenance mode and starts the next one.
 
-**Failure during remediation:**
-If DRS cannot evacuate all VMs (e.g., anti-affinity prevents it, admission control violation), vLCM pauses and reports the error. Admin must resolve the blocking condition before retrying.
+**If one host fails, remediation stops for the whole cluster.** Fix that host, then start again.
 
-## Rolling Remediation
+**HA admission control can block the moves.** vLCM can turn it off during remediation and turn it back on afterwards. While it's off, there's less spare capacity if a host fails.
 
-By default, vLCM remediates one host at a time (sequential). Parallelism is configurable:
+Sources: [Remediating a Cluster](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/using-images-to-install-and-update-esxi-hosts-and-clusters/remediating-a-cluster-or-a-standalone-host-against-a-single-image.html) and [remediation settings](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/configuring-vlcm-remediation-settings-1.html).
 
-| Setting | Behavior | Risk |
-|---------|----------|------|
-| 1 (default) | Sequential; safest | Longer total window |
-| 2–3 | Parallel; faster | Less cluster capacity during remediation |
-| All at once | Entire cluster simultaneously | Not recommended; HA cannot protect if cluster is in MM |
+## One Host at a Time or in Parallel
 
-HA admission control limits parallelism automatically: if putting N hosts into maintenance would violate admission control, vLCM will not proceed beyond N−1 hosts concurrently.
+| Mode | How it works |
+|------|--------------|
+| One at a time (default) | vLCM puts each host in and out of maintenance mode for you |
+| Parallel | vLCM updates several hosts at once, but **only hosts that you already put in maintenance mode** |
+
+With parallel remediation:
+
+- You put hosts in maintenance mode and take them out again yourself. vLCM skips all other hosts.
+- You can set the highest number of hosts to update at once.
+- **Check that the remaining hosts can run all VMs.** On vSAN, also check that the data stays available while those hosts are out.
+
+Source: [Remediating a Cluster](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/using-images-to-install-and-update-esxi-hosts-and-clusters/remediating-a-cluster-or-a-standalone-host-against-a-single-image.html).
 
 ## Staging
 
-Staging downloads the image to the host's local storage before the maintenance window. During the actual maintenance window, only installation and reboot occur — no download needed.
+Staging downloads the update to the hosts **without installing it**. Hosts then spend less time in maintenance mode.
 
-```bash
-# Staging reduces maintenance window duration
-# Stage: downloads ESXi image bits to /scratch on host
-# Apply: installs staged image; much faster
-```
+- With images, you can stage separately from vSphere 8.0.
+- Hosts don't need to be in maintenance mode for it. By default, vLCM stages to all hosts in the cluster at the same time.
+- If you don't stage first, remediation does it for you.
 
-Staging is optional but strongly recommended for large base image updates (full ESXi ISO). Incremental updates (patch-only) are small enough that staging provides minimal benefit.
+Start it from the cluster's **Updates → Image** page with **Stage**.
 
-**Configure staging:**
-Enable **Pre-stage image** toggle in the remediation wizard, or set it as a cluster default in **Cluster → Updates → Settings → Remediation → Stage patches/extensions before remediation**.
+Source: [Staging Images to ESXi Hosts](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/using-images-to-install-and-update-esxi-hosts-and-clusters/staging-vlcm-images-to-esxi-hosts-in-a-cluster.html).
 
-## Dry Run: Check Remediation
+## Run the Pre-Check First
 
-Before applying changes, run a dry-run check: **Cluster → Updates → Hosts → Check Remediation**.
+On the cluster's **Updates → Image** page, choose **Run Pre-Check**. It looks for problems that would stop remediation, on the cluster and on each host. Fix everything it reports before you start.
 
-The check validates:
+Also check these yourself:
 
-| Check | What it verifies |
-|-------|----------------|
-| Hardware compatibility | All host hardware is on HCL for the target image version |
-| VIB acceptance level | No VIBs in the image below cluster's minimum acceptance level |
-| DRS adequacy | DRS can evacuate each host without violating admission control |
-| vSAN compliance | vSAN configuration will remain valid post-upgrade |
-| Cluster resource headroom | Enough CPU/memory to absorb evacuated VMs |
-| NSX compatibility | NSX version compatible with the new ESXi version |
-
-Fix all issues reported by Check Remediation before starting the actual remediation.
+- vCenter is **already** on the same version as the new ESXi version, or a newer one.
+- Your backup, NSX and storage products support the new ESXi version.
+- On vSAN, all objects are healthy and nothing is still copying.
+- You have a recent vCenter backup.
 
 ## Vendor Add-On Compatibility
 
@@ -175,10 +173,10 @@ Dell VxRail clusters use the VxRail Manager to compose the cluster image — do 
 | Cluster image | Desired software state for the cluster | N/A (no cluster-level concept in VUM) |
 | Base image | ESXi installer ISO version | ESXi patch baseline |
 | Add-on | OEM bundle (multiple VIBs + metadata) | Host extension baseline |
-| Component | Individual VIB | Individual patch/bulletin |
+| Component | A package of one or more VIBs | Individual patch/bulletin |
 | Depot | Content repository | VUM download source |
 | Staging | Pre-download to host | Patch download stage in VUM |
 | Compliance scan | Check against cluster image | Scan against attached baselines |
 | Remediation | Apply image to host | Remediate against baselines |
-| Dry run | Check Remediation pre-flight | Pre-check in VUM remediation wizard |
+| Pre-check | Run Pre-Check on the image page | Remediation pre-check |
 | UMDS | Update Manager Download Service | Update Manager Download Service (same concept) |

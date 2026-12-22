@@ -31,55 +31,40 @@ v -> t
 
 ## VMCA: VMware Certificate Authority
 
-VMCA is embedded in vCenter Server (7.0+; in 6.x it was part of the PSC). It acts as an internal CA:
+VMCA is embedded in vCenter Server (before vSphere 7 it could also run on a separate Platform Services Controller). It acts as an internal CA:
 
 - Issues all machine SSL certificates (vCenter FQDN cert used for port 443/636/8443).
 - Issues solution user certificates (service-to-service authentication within the vCenter stack).
 - Issues per-ESXi-host machine certificates (pushed by vCenter when host is added to inventory).
 - Has its own self-signed root by default; this root must be added to browser trust stores for SSL to be trusted.
 
-**VMCA root certificate location:**
+**See which certificates vCenter holds** (read-only, as root on vCenter):
 
 ```bash
-# On vCenter (SSH or bash shell via appliance)
-/var/lib/vmware/vmca/ca.crt          # VMCA root cert
-/var/lib/vmware/vmca/ca.key          # VMCA root key (protect carefully)
-
-# List all certs in VECS
+# List the certificate stores
 /usr/lib/vmware-vmafd/bin/vecs-cli store list
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT
+
+# Show the certificate that browsers see
+/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT --text
 ```
 
-
-```text title="Expected output"
-/var/lib/vmware/vmca/ca.crt
-/var/lib/vmware/vmca/ca.key
-
-Store : MACHINE_SSL_CERT
-Store : TRUSTED_ROOT_CRTS
-Store : TRUSTED_MGMT_CRTS
-Store : VSPHERE_LOGIN_BANNER
-
-Entry [1]:
-	Alias: __MACHINE_CERT
-	Certificate DN: CN=vcenter-01.lab.local,O=lab,C=US
-	Not Before: Jan 15 10:23:45 2024 GMT
-	Not After: Jan 15 10:23:45 2027 GMT
-	Fingerprint: A1:B2:C3:D4:E5:F6:7A:8B:9C:0D:1E:2F:3A:4B:5C:6D:7E:8F
-
-Entry [2]:
-	Alias: __MACHINE_CERT_CA
-	Certificate DN: CN=VMware-VMCA,O=VMware,C=US
-	Not Before: Jan 10 08:15:30 2023 GMT
-	Not After: Jan 10 08:15:30 2033 GMT
-	Fingerprint: F1:E2:D3:C4:B5:A6:97:88:79:6A:5B:4C:3D:2E:1F:0G:AH:BI
+```text title="Default stores (Broadcom KB 376720)"
+MACHINE_SSL_CERT
+TRUSTED_ROOTS
+TRUSTED_ROOT_CRLS
+machine
+vsphere-webclient
+vpxd
+vpxd-extension
+hvc
+data-encipherment
+APPLMGMT_PASSWORD
+SMS
+wcp
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Could not connect to VMware Certificate Store. Error code: 1` | Ensure the vmafd service is running with `systemctl status vmware-vmafd` and restart if needed. |
-    | `Error: Permission denied` | Run the vecs-cli commands with root privileges using `sudo` or from a root shell session. |
+Source: [vCenter Server certificate store guide](https://knowledge.broadcom.com/external/article/376720/vcenter-server-certificate-store-guide.html).
+
 ## Trust Hierarchy
 
 | Mode | VMCA role | Enterprise CA role | Use case |
@@ -92,189 +77,117 @@ In custom CA mode, browsers trust the enterprise CA root, so vCenter's machine S
 
 ## Certificate Stores (VECS)
 
-VMware Endpoint Certificate Store (VECS) is the local certificate database on vCenter.
+VMware Endpoint Certificate Store (VECS) is the local certificate store on vCenter.
 
-| Store name | Contents | Renewal command |
-|-----------|---------|----------------|
-| `MACHINE_SSL_CERT` | Machine SSL cert + private key | `certificate-manager` option 3 or `certool` |
-| `TRUSTED_ROOTS` | Trusted CA roots (VMCA root + any enterprise CA root) | Add via `certool --rootca` or cert-manager UI |
-| `machine` | Machine solution user cert | `certificate-manager` option 6 |
-| `vpxd` | vpxd solution user cert | `certificate-manager` option 6 |
-| `vpxd-extension` | vpxd-extension solution user cert | `certificate-manager` option 6 |
-| `vsphere-webclient` | vsphere-webclient solution user cert | `certificate-manager` option 6 |
-| `wcp` | Workload control plane cert (if Tanzu enabled) | Tanzu cert manager |
+| Store | What it's for | How to renew it |
+|-------|---------------|-----------------|
+| `MACHINE_SSL_CERT` | HTTPS on port 443, and the VMware Directory Service | vSphere Client, vCert, or `certificate-manager` option 3 (VMCA) or 1 (your own CA) |
+| `TRUSTED_ROOTS` | The root certificates vCenter trusts | Add your CA's root here when you use your own CA |
+| `machine` | License server and logging service | vCert or `certificate-manager` option 6 |
+| `vpxd` | The main vCenter service | Same |
+| `vpxd-extension` | Auto Deploy and other extensions | Same |
+| `vsphere-webclient` | vSphere Client | Same |
+| `wcp` | vSphere with Tanzu and vSphere Cluster Services | Same |
 
-STS signing certificates are **not** in VECS — they are stored in the embedded LDAP (vmdir) under the PSC/STS configuration node.
+- The `machine` store and the **machine SSL** certificate are different things, even though the names look alike.
+- **The STS signing certificate isn't in VECS.** It's kept in the VMware Directory Service, so checks that only read VECS or port 443 miss it.
+
+Source: [vecs-cli Command Reference](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/managing-certificates-and-services-with-cli-commands/vecs-cli-command-reference.html).
 
 ## STS (Security Token Service) Certificate
 
-STS issues SAML tokens for SSO authentication. Every login to vSphere Client, vCenter API, or any integrated product uses an STS-signed SAML token.
+STS signs the token that every vCenter sign-in uses. **If its certificate expires, nobody can sign in**, including `administrator@vsphere.local`. Products that sign in through vCenter fail too.
 
-**STS cert characteristics:**
-- Separate X.509 cert from machine SSL; different key pair.
-- Default validity: 10 years (created during vCenter deployment).
-- Stored in vmdir LDAP, not VECS.
-- Not visible in normal cert monitoring tools that scan VECS or port 443.
+**How long it lasts:** 10 years on a fresh install of vSphere 7.0 Update 1 or later. **Older or upgraded systems can have a much shorter one, often two years**, so check the real date.
 
-**STS expiry impact:**
-When the STS signing cert expires, all SAML token validation fails. Symptoms:
-- vSphere Client shows "503 Service Unavailable" or login loops.
-- All SSO-integrated products (Aria, NSX, Horizon) lose authentication.
-- REST API calls return 401 Unauthorized.
-- Local `administrator@vsphere.local` login also fails (uses SSO).
+**Check the date:** in the vSphere Client, go to **Administration → Certificates → Certificate Management** and read **Valid until** on the STS signing certificate card. vCenter also raises an alarm, weekly from 90 days before it expires and daily in the last week. Broadcom recommends replacing it when it has less than six months left.
 
-**Recovery when STS is expired:**
+### Renew it before it expires
 
-```bash
-# SSH to vCenter as root (DCUI or direct SSH — SSO login is broken)
-# Navigate to STS renewal script
-cd /usr/lib/vmware-vmca/bin/
+1. Take a snapshot of vCenter. With Enhanced Linked Mode, shut down **all** linked vCenters first and take a snapshot of each one.
+2. Go to **Administration → Certificates → Certificate Management**.
+3. On the STS signing certificate card, choose **Actions → Refresh with vCenter certificate**.
+4. If the client asks for a restart, restart every vCenter in the sign-in domain.
 
-# Run the STS renewal script (vSphere 7.x)
-python /usr/lib/vmware-vmca/bin/certificate_manager.py
-# Select option 8: Reset all certificates (or specific STS renewal option)
+**Refresh replaces a custom STS certificate with one from vCenter.** If your company needs its own, use **Import and Replace** instead.
 
-# Alternative: use the STS renewal script directly
-/usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh
-```
+### Fix it after it has expired
 
+The usual signs are "Signing certificate is not valid", "No healthy upstream" or "503 Service Unavailable". You can't use the vSphere Client, so work over SSH as root:
 
-```text title="Expected output"
-root@vcenter-01 [ ~ ]# cd /usr/lib/vmware-vmca/bin/
-root@vcenter-01 [ /usr/lib/vmware-vmca/bin ]# python /usr/lib/vmware-vmca/bin/certificate_manager.py
+1. Take the snapshots described above. **Remove vCenter HA first** if you use it.
+2. Download **vCert** from [Broadcom KB 385107](https://knowledge.broadcom.com/external/article/385107/vcert-scripted-vcenter-expired-certific.html) and install it on vCenter.
+3. Check which certificates have expired: menu 2 (**View Certificate Info**), then option 8 (**STS signing certificates**).
+4. Replace the STS certificate: menu 3 (**Manage Certificates**), then option 8.
+5. Restart the services from vCert, then test a sign-in.
 
-	 *** Welcome to the vSphere Certificate Manager ***
+**Don't use "Reset all certificates" just to fix STS.** It replaces every vCenter certificate and overwrites your custom ones.
 
-	 1. Replace Machine SSL certificate with Custom Certificate
-	 2. Replace VMCA Root certificate with Custom Signing Certificate
-	 3. Replace Machine SSL certificate with VMCA-signed certificate
-	 4. Regenerate a new VMCA Root certificate and replace all certificates
-	 5. Replace Solution user certificates
-	 6. Replace Machine SSL certificate with Custom Certificate (API)
-	 7. Regenerate all certificates
-	 8. Reset all certificates
-	 9. Exit
+Newer vCert versions warn that scheduled tasks must be removed and created again. Read that message before you confirm.
 
-	 Select an option [1 to 9]: 8
+Sources: [Broadcom KB 318968](https://knowledge.broadcom.com/external/article/318968), [KB 318197](https://knowledge.broadcom.com/external/article/318197/sts-signing-certificates-are-about-to-ex.html), [KB 344201](https://knowledge.broadcom.com/external/article/344201/verify-and-resolve-expired-vcenter-serve.html), [KB 394899](https://knowledge.broadcom.com/external/article/394899/vcert-tool-reports-tenantcredential-sign.html) and [Managing the vCenter Security Token Service](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on/security-token-service-sts.html).
 
-	 Retrieving VMCA certificates...
-	 Stopping services...
-	 Backing up certificates to /etc/vmware-vpx/ssl-backup-20240115-143022/
-	 Regenerating STS certificate...
-	 Regenerating Machine SSL certificate...
-	 Restarting services...
-	 Certificate reset completed successfully.
-	 All services are running.
+## Renewing vCenter Certificates
 
-root@vcenter-01 [ /usr/lib/vmware-vmca/bin ]# /usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh
-Renewing STS certificate...
-STS certificate renewal completed. Service restart required.
-Restarting vmware-stsd service...
-Service restarted successfully.
-```
+1. **Find out what has expired first.** vCert menu 2 shows every certificate.
+2. **Take snapshots**, as described for STS above.
+3. **Replace only what needs replacing.** If STS has expired, fix it first, because the other tools need a working sign-in.
+4. **Plan a maintenance window.** Services restart, and users are signed out.
+5. **Check afterwards:** sign in, and make sure backup, monitoring and other connected products still work. Some need you to accept the new certificate.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `python: command not found` | Use `python3` instead, or check PATH with `which python3` and create a symlink if needed. |
-    | `/usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh: No such file or directory` | Verify the vSphere version and correct path with `find /usr/lib/vmware-sso -name "*renew*"` before running. |
-    | `ERROR: Failed to stop service vmware-vpxd` | Ensure no active vCenter tasks are running and retry, or manually stop services with `service vmware-vpxd stop` before certificate renewal. |
-## Certificate Renewal Order (Critical)
-
-Renewal must follow this strict order to prevent breaking service-to-service authentication:
-
-1. **STS signing certificate** — renew first; all other services authenticate via STS tokens.
-2. **Machine SSL certificate** — after STS is valid; replaces the vCenter TLS/HTTPS cert.
-3. **Solution user certificates** — after machine SSL; vpxd, vpxd-extension, vsphere-webclient, wcp.
-4. **ESXi host certificates** — last; pushed from vCenter to hosts via `Renew Certificate` in vCenter UI or `certmgr`.
-
-Renewing out of order can leave services unable to authenticate mid-renewal. Always plan a maintenance window.
-
-**Renew machine SSL using certificate-manager:**
+The older built-in tool is still there:
 
 ```bash
-# SSH to vCenter
-/usr/lib/vmware-vmca/bin/certificate_manager
-
-# Option 3: Replace Machine SSL cert with VMCA cert (VMCA-signed renewal)
-# Option 1: Replace Machine SSL cert with Custom CA cert (enterprise CA path)
+/usr/lib/vmware-vmca/bin/certificate-manager
 ```
 
-
-```text title="Expected output"
-vCenter Certificate Manager
-
-1. Replace Machine SSL certificate with VMCA certificate
-2. Replace Machine SSL certificate with Custom CA certificate
-3. Replace VMCA certificate
-4. Replace Solution user certificates
-5. Replace ELM certificate
-6. Regenerate a new VMCA certificate
-7. Reset all certificates to defaults
-8. View/Export certificate details
-
-Select an option [1-8]:
+```text title="What to look for"
+A menu with options 1 to 8. The table below explains them.
+Check the text on your screen before you choose, because versions can differ.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /usr/lib/vmware-vmca/bin/certificate_manager: No such file or directory` | Verify the vCenter version and ensure the certificate_manager utility exists at that path; on newer versions it may be located at `/usr/lib/vmware-vmafd/bin/certificate_manager`. |
-    | `Error: Unable to connect to local service` | Ensure the vCenter services (vmafd, vmca) are running with `systemctl status vmware-vmafd` and restart if needed. |
-    | `Permission denied` | Run the command with `sudo` or as root since certificate operations require elevated privileges. |
+| Option | What it does |
+|--------|--------------|
+| 1 | Replace the machine SSL certificate with one from your own CA |
+| 2 | Replace the VMCA root with a signing certificate from your own CA, and replace all certificates |
+| 3 | Replace the machine SSL certificate with one from VMCA |
+| 4 | Create a new VMCA root and replace all certificates |
+| 5 | Replace the solution user certificates with ones from your own CA |
+| 6 | Replace the solution user certificates with ones from VMCA |
+| 7 | Undo the last operation |
+| 8 | Reset **all** certificates to VMCA ones. **This overwrites custom certificates** |
+
+Sources: [Certificate Manager utility](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-security-certificates-authentication/managing-certificates-with-the-vsphere-certificate-manager-utility-authentication.html), [Broadcom KB 318946](https://knowledge.broadcom.com/external/article/318946/how-to-use-vsphere-certificate-manager-t.html) and [Reset All Certificates](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-security-certificates/managing-certificates-with-the-vsphere-certificate-manager-utility/reset-all-certificates.html).
+
 ## ESXi Certificate Management
 
-By default, VMCA issues a unique certificate per ESXi host when the host is added to vCenter inventory.
+VMCA gives each ESXi host its own certificate when you add the host to vCenter. It lasts 1,825 days (5 years), but **never longer than the root certificate**.
 
-| Method | How | When to use |
-|--------|-----|------------|
-| VMCA-signed (default) | vCenter pushes VMCA-issued cert on host add | Standard; browser warns unless VMCA root is trusted |
-| Custom CA | Enterprise CA issues per-host cert; admin pushes via vCenter | Enterprise PKI requirement |
-| Thumbprint mode (legacy) | Host generates self-signed cert; vCenter trusts by thumbprint | Migration from pre-6.0; not recommended |
+| Mode (`vpxd.certmgmt.mode`) | How it works | When to use it |
+|------|--------------|----------------|
+| `vmca` (default) | VMCA issues and renews the certificates | Most environments |
+| `custom` | You get certificates from your own CA and renew them yourself | Company rules require it |
+| `thumbprint` | vCenter only checks that a certificate exists and has the right format | A fallback for troubleshooting only |
 
-```bash
-# Renew ESXi host cert via vCenter push (PowerCLI)
-$hosts = Get-VMHost
-foreach ($h in $hosts) {
-    $h | Set-VMHost -CertificateOperation Refresh
-}
+**To renew a host's certificate (`vmca` mode):**
 
-# Or from ESXi host CLI
-esxcli system security certificatestore refresh
-```
+1. Check that the host is connected and **not in maintenance mode**.
+2. Select the host, then **Configure → System → Certificate**.
+3. On vCenter 8.0 Update 3 or later, choose **Manage with VMCA → Renew**. On earlier versions, click **Renew**.
+4. Check the new **valid to** date.
 
+**Refresh CA Certificates** is different: it only sends the trusted root certificates to the host. **In `vmca` mode, Renew can replace a custom certificate**, so set the mode to `custom` first if you use your own.
 
-```text title="Expected output"
-Connecting to vCenter server vcenter.lab.local...
-Connected to vCenter 7.0.3 (Build 19480866)
+vCenter warns you 240 days before a host certificate expires and raises a red alarm at 30 days.
 
-Processing host: esx-prod-01.lab.local
-Certificate refresh initiated for esx-prod-01.lab.local
-Refresh completed successfully. New cert valid until: 2026-03-15
+Sources: [Renew or Refresh ESXi Certificates](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/certificate-management-for-esxi-hosts/renew-esxi-certificates.html), [default settings](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/certificate-management-for-esxi-hosts/esxi-certificate-default-settings.html), [Broadcom KB 374032](https://knowledge.broadcom.com/external/article/374032) and [KB 426775](https://knowledge.broadcom.com/external/article/426775/difference-between-renew-and-refresh-ca.html).
 
-Processing host: esx-prod-02.lab.local
-Certificate refresh initiated for esx-prod-02.lab.local
-Refresh completed successfully. New cert valid until: 2026-03-15
-
-Processing host: esx-prod-03.lab.local
-Certificate refresh initiated for esx-prod-03.lab.local
-Refresh completed successfully. New cert valid until: 2026-03-15
-
-Certificate refresh operation completed for 3 hosts.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | Verify vCenter SSL certificate is valid and the FQDN matches the certificate CN; if using self-signed certs, add `-WarningAction SilentlyContinue` or update your certificate. |
-    | `esxcli system security certificatestore refresh: Error: Certificate refresh failed - unable to contact vCenter` | Ensure the ESXi host can reach vCenter on port 443 and that the host is registered with vCenter. |
-    | `Set-VMHost : The operation is not supported on the object.` | Confirm the ESXi host is in a connected state (not disconnected or in maintenance mode) and that you have Administrator privileges in vCenter. |
 ## Common Certificate Failure Scenarios
 
 | Failure | Root cause | Resolution |
 |---------|-----------|-----------|
-| STS cert expired | Default 10-year cert passed unnoticed | SSH root login, run STS renewal script |
+| STS certificate expired | Nobody checked the date | Take snapshots, then replace it with vCert (see above) |
 | Browser SSL warning | VMCA root not in OS/browser trust store | Distribute VMCA root via GPO or manual import |
 | Solution user auth failing | vpxd cert expired or wrong CA in TRUSTED_ROOTS | Renew solution user certs; re-add CA to TRUSTED_ROOTS |
-| ESXi host not trusted by vCenter | Host cert thumbprint mismatch after cert change | Reconnect host; accept new thumbprint; push new cert |
+| ESXi host not trusted by vCenter | The host certificate expired or changed | Disconnect and reconnect the host; in `vmca` mode vCenter then renews the certificate |
 | Horizon/NSX SSO broken | STS cert or machine SSL renewal broke SAML trust | Re-register the product with vCenter SSO after renewal |
