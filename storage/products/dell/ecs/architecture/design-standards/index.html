@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more...">
+        <meta name="description" content="ObjectScale (formerly ECS) design decisions to make before go-live.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Dell ECS — Standards - Chris KB</title>
+        <title>ObjectScale (formerly ECS) — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell ECS — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/ecs/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ObjectScale (formerly ECS) — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/ecs/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ObjectScale (formerly ECS) design decisions to make before go-live.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Dell ECS — Standards - Chris KB" />
-<meta property="og:description" content="Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more..." />
+<meta property="og:title" content="ObjectScale (formerly ECS) — Design Standards - Chris KB" />
+<meta property="og:description" content="ObjectScale (formerly ECS) design decisions to make before go-live." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/ecs/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/ecs/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Dell ECS — Standards - Chris KB" />
-<meta property="twitter:description" content="Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more..." />
+<meta property="twitter:title" content="ObjectScale (formerly ECS) — Design Standards - Chris KB" />
+<meta property="twitter:description" content="ObjectScale (formerly ECS) design decisions to make before go-live." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/ecs/architecture/design-standards.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dell-ecs-standards" class="md-skip">
+        <a href="#objectscale-formerly-ecs-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Dell ECS — Standards
+              ObjectScale (formerly ECS) — Design Standards
             
           </span>
         </div>
@@ -1985,7 +1985,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — Release Notes
+    ObjectScale (formerly ECS) — Release Notes
   
 
     
@@ -2101,7 +2101,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — Standards
+    ObjectScale (formerly ECS) — Design Standards
   
 
     
@@ -2119,7 +2119,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — Standards
+    ObjectScale (formerly ECS) — Design Standards
   
 
     
@@ -2145,10 +2145,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sizing-and-capacity-model" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing and Capacity Model
+        Before you begin
       
     </span>
   </a>
@@ -2156,10 +2156,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-by-workload" class="md-nav__link">
+  <a href="#decide-before-creating-a-namespace" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing by Workload
+        Decide Before Creating a Namespace
       
     </span>
   </a>
@@ -2167,10 +2167,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#network-sizing" class="md-nav__link">
+  <a href="#decide-per-bucket" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Sizing
+        Decide Per Bucket
       
     </span>
   </a>
@@ -2178,65 +2178,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-and-deployment-baseline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build and Deployment Baseline
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replication-group-design" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replication Group Design
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#iam-design-principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        IAM Design Principles
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#change-management-standards" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Change Management Standards
+        Users
       
     </span>
   </a>
@@ -2277,7 +2222,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — How It Works
+    ObjectScale (formerly ECS) — How It Works
   
 
     
@@ -2305,7 +2250,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — Integrations
+    ObjectScale (formerly ECS) — Integrations
   
 
     
@@ -2333,7 +2278,7 @@
   <span class="md-ellipsis">
     
   
-    Dell ECS — Ports and Network Requirements
+    ObjectScale (formerly ECS) — Ports
   
 
     
@@ -8953,7 +8898,7 @@
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Dell ECS — How It Works</span>
+      <span class="kb-topnav__title">ObjectScale (formerly ECS) — How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8985,338 +8930,60 @@
   
 
 
-<h1 id="dell-ecs-standards">Dell ECS — Standards<a class="headerlink" href="#dell-ecs-standards" title="Permanent link">&para;</a></h1>
+<h1 id="objectscale-formerly-ecs-design-standards">ObjectScale (formerly ECS) — Design Standards<a class="headerlink" href="#objectscale-formerly-ecs-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more sections.
+Design rules for ObjectScale (formerly ECS) that the Data Access Guide makes hard to change later: compliance is set when a namespace is created, IAM needs every VDC upgraded, and file system buckets lose S3 features.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-<p><img alt="Dell ECS — Standards" src="../../../../../../assets/storage-dell-ecs-architecture-design-standards.svg" /></p>
-<h2 id="sizing-and-capacity-model">Sizing and Capacity Model<a class="headerlink" href="#sizing-and-capacity-model" title="Permanent link">&para;</a></h2>
-<p>ECS nodes are standardised appliance configurations (ECS U-Series, CX-Series). Raw capacity is converted to usable capacity after erasure coding overhead (approximately 1.33× raw for 12+4 EC) and a 30% overhead reservation for metadata, journals, and rebuild workspace.</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Guideline</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Minimum cluster size</td>
-<td>4 nodes per VDC for production (required for 12+4 EC)</td>
-</tr>
-<tr>
-<td>Target utilisation threshold</td>
-<td>70% of usable capacity — plan expansion before this point</td>
-</tr>
-<tr>
-<td>Hard-limit concern</td>
-<td>ECS performance degrades significantly above 85% utilisation</td>
-</tr>
-<tr>
-<td>Geo-replication node count</td>
-<td>Each VDC must independently satisfy minimum node requirements</td>
-</tr>
-<tr>
-<td>Storage per node</td>
-<td>Typically 60–90 × 8 TB, 12 TB, or 20 TB HDDs per node in dense configurations</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Usable capacity formula:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Raw capacity = nodes × disks_per_node × disk_size_TB
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>EC overhead factor = 1.33 (for 12+4); 1.20 (for 10+2)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Metadata/journal reservation = 30% of raw after EC
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Usable capacity ≈ (Raw × (1 / EC_overhead_factor)) × 0.70
-</code></pre></div>
-<p>Example: 8-node cluster, 60 × 12 TB disks per node, 12+4 EC:
-- Raw: 8 × 60 × 12 = 5,760 TB
-- After EC: 5,760 / 1.33 ≈ 4,331 TB
-- After 30% reservation: 4,331 × 0.70 ≈ 3,032 TB usable</p>
-<p>Plan node additions in increments of at least one full row (4 nodes minimum) to maintain erasure coding stripe width and avoid rebalancing penalties.</p>
-<h2 id="sizing-by-workload">Sizing by Workload<a class="headerlink" href="#sizing-by-workload" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Workload Type</th>
-<th>Key Sizing Driver</th>
-<th>Guidance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup target (Veeam, Commvault)</td>
-<td>Ingest bandwidth and retention period</td>
-<td>Size WAN / network for peak ingest rate; size capacity for daily ingest × retention days</td>
-</tr>
-<tr>
-<td>Analytics data lake</td>
-<td>Random read IOPS and object count</td>
-<td>ECS performs best with objects &gt; 1 MB; avoid large numbers of tiny objects</td>
-</tr>
-<tr>
-<td>Compliance archival</td>
-<td>Capacity and retention period</td>
-<td>Size for total data volume + annual growth; enable Object Lock; no performance SLA required</td>
-</tr>
-<tr>
-<td>Active media / streaming</td>
-<td>Throughput (MB/s)</td>
-<td>Size for concurrent stream count × bitrate; use load balancer for even node distribution</td>
-</tr>
-<tr>
-<td>Multi-tenant (namespaces)</td>
-<td>Per-namespace quota and isolation</td>
-<td>Set hard quotas per namespace; model each team's capacity independently</td>
-</tr>
-</tbody>
-</table>
-<h2 id="network-sizing">Network Sizing<a class="headerlink" href="#network-sizing" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Traffic Type</th>
-<th>Bandwidth Guidance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Intra-cluster EC traffic</td>
-<td>Minimum 10 GbE per node (bonded 2 × 10 GbE for production)</td>
-</tr>
-<tr>
-<td>Client S3 traffic</td>
-<td>Size the load balancer uplink for peak client throughput × node count</td>
-</tr>
-<tr>
-<td>Geo-replication (async)</td>
-<td>Size inter-site WAN for 110% of peak ingest rate to allow replication to keep pace</td>
-</tr>
-<tr>
-<td>Geo-replication (sync)</td>
-<td>Size inter-site WAN for 200%+ of peak ingest rate; synchronous replication doubles the write traffic on the WAN</td>
-</tr>
-<tr>
-<td>Management</td>
-<td>1 GbE per node is sufficient; management traffic is low-volume</td>
-</tr>
-</tbody>
-</table>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Object</th>
-<th>Convention</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VDC name</td>
-<td><code>&lt;site-code&gt;-ecs-vdc&lt;n&gt;</code></td>
-<td><code>lon01-ecs-vdc1</code></td>
-</tr>
-<tr>
-<td>Replication group</td>
-<td><code>&lt;primary-site&gt;-&lt;secondary-site&gt;-rg&lt;n&gt;</code></td>
-<td><code>lon01-ams01-rg1</code></td>
-</tr>
-<tr>
-<td>Namespace</td>
-<td><code>&lt;team&gt;-&lt;env&gt;</code> (lowercase, hyphen-separated)</td>
-<td><code>analytics-prod</code></td>
-</tr>
-<tr>
-<td>Bucket</td>
-<td><code>&lt;namespace&gt;-&lt;purpose&gt;</code> or <code>&lt;namespace&gt;-&lt;purpose&gt;-&lt;tier&gt;</code></td>
-<td><code>analytics-prod-raw</code>, <code>analytics-prod-archive</code></td>
-</tr>
-<tr>
-<td>IAM object user</td>
-<td><code>svc-&lt;app&gt;-&lt;env&gt;</code> (lowercase)</td>
-<td><code>svc-veeam-prod</code>, <code>svc-spark-prod</code></td>
-</tr>
-<tr>
-<td>ECS node hostname</td>
-<td><code>&lt;site&gt;-ecs-n&lt;node-number&gt;</code></td>
-<td><code>lon01-ecs-n01</code>, <code>lon01-ecs-n02</code></td>
-</tr>
-<tr>
-<td>Management service account</td>
-<td><code>svc-ecs-mgmt</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>Replication policy profile</td>
-<td><code>&lt;rpo&gt;-&lt;consistency&gt;</code></td>
-<td><code>15min-async</code>, <code>0min-sync</code></td>
-</tr>
-<tr>
-<td>Lifecycle policy ID</td>
-<td><code>&lt;purpose&gt;-&lt;action&gt;-&lt;days&gt;d</code></td>
-<td><code>versioned-expire-90d</code>, <code>mpu-abort-7d</code></td>
-</tr>
-<tr>
-<td>Audit bucket</td>
-<td><code>&lt;namespace&gt;-access-logs</code></td>
-<td><code>analytics-prod-access-logs</code></td>
-</tr>
-</tbody>
-</table>
-<p>S3 bucket names must comply with S3 naming rules: 3–63 characters, lowercase letters, numbers, and hyphens only. Do not use dots (<code>.</code>) in bucket names — they cause virtual-hosted-style TLS certificate matching issues.</p>
-<h2 id="build-and-deployment-baseline">Build and Deployment Baseline<a class="headerlink" href="#build-and-deployment-baseline" title="Permanent link">&para;</a></h2>
+
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<!-- b1-ecs -->
+<p>Facts come from Dell's <em>ECS 3.8.x Data Access Guide</em> (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.</p>
+<p><img alt="Before you begin diagram: Decide per namespace, Compliance?, Encryption?, ADO and Object Lock?" src="kroki-generated-62367c64-eba6-32cf-b97d-98425d4e0cd9.svg" /></p>
 <ul>
-<li>Deploy ECS via the Dell ECS Installation and Configuration Guide; do not deviate from the supported hardware bill of materials</li>
-<li>Each VDC must have a minimum of 4 nodes for production; 3-node clusters are not supported for the default 12+4 erasure coding scheme</li>
-<li>All nodes in a VDC must run the same ECS software version; mixed-version clusters are unsupported</li>
-<li>Assign a dedicated management IP and data IP per node; separate management and data traffic onto different VLANs or NICs</li>
-<li>Configure NTP on all nodes to a consistent time source — ECS geo-replication consistency depends on clock synchronisation across VDCs; NTP offset should not exceed 100ms between nodes</li>
-<li>Enable syslog forwarding from ECS nodes to a centralised log management platform at deployment</li>
-<li>Create a dedicated management service account (<code>svc-ecs-mgmt</code>) for API automation; never use <code>sysadmin</code> in automation scripts</li>
-<li>Document the replication group topology (VDC names, replication mode, RPO) in the site runbook before go-live</li>
-<li>Configure namespace and bucket quotas from the outset; unconstrained namespaces are a capacity risk</li>
-<li>Replace self-signed TLS certificates on the Management API and S3 endpoint before connecting production applications</li>
-<li>Register all ECS nodes in the Dell Support portal under the active support contract before go-live</li>
+<li>Earlier versions of this page listed a 3.9 release and standards the guide doesn't support.</li>
 </ul>
-<h2 id="replication-group-design">Replication Group Design<a class="headerlink" href="#replication-group-design" title="Permanent link">&para;</a></h2>
-<p><img alt="Replication Group Design" src="../../../../../../assets/storage-dell-ecs-architecture-design-standards-mermaid-svg.svg" /></p>
+<h2 id="decide-before-creating-a-namespace">Decide Before Creating a Namespace<a class="headerlink" href="#decide-before-creating-a-namespace" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Decision</th>
-<th>Guidance</th>
+<th>Why it matters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Number of VDCs per replication group</td>
-<td>Minimum 2 for geo-redundancy; 3 for active-active-active topology</td>
+<td>Compliance</td>
+<td>Only at namespace creation; can't be turned off; every bucket then needs retention greater than zero</td>
 </tr>
 <tr>
-<td>Replication mode</td>
-<td>Async for most workloads; Sync for compliance/financial data where RPO must be zero</td>
+<td>Encryption</td>
+<td>Set per namespace (<code>is_encryption_enabled</code>); see <a href="../../security/encryption/">Encryption</a></td>
 </tr>
 <tr>
-<td>RPO targets</td>
-<td>Document the RPO target per replication group in the runbook; align with business requirements</td>
+<td>Replication group</td>
+<td>The namespace default (<code>default_data_services_vpool</code>) decides where data lives</td>
 </tr>
 <tr>
-<td>Bandwidth throttling</td>
-<td>Configure per-replication-group bandwidth limits to prevent replication from saturating WAN links during business hours</td>
-</tr>
-<tr>
-<td>Temporary Site Failure behaviour</td>
-<td><code>is_stale_allowed: true</code> for HA (reads served from stale local copy during TSF); <code>false</code> for strong consistency (reads may fail during TSF)</td>
+<td>ADO with Object Lock</td>
+<td>Allowed only after an administrator accepts the data-loss risk during a site outage</td>
 </tr>
 </tbody>
 </table>
-<h2 id="iam-design-principles">IAM Design Principles<a class="headerlink" href="#iam-design-principles" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Principle</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>One object user per application</td>
-<td>Never share S3 credentials between applications</td>
-</tr>
-<tr>
-<td>Least-privilege bucket policies</td>
-<td>Grant only the S3 actions required by the application; no <code>Action: "*"</code></td>
-</tr>
-<tr>
-<td>No wildcard bucket resources</td>
-<td>Restrict policy resources to specific buckets, not <code>arn:aws:s3:::*</code></td>
-</tr>
-<tr>
-<td>Separate users for read and write</td>
-<td>Create read-only users for reporting tools; create read-write users for ingest applications</td>
-</tr>
-<tr>
-<td>No shared credentials for humans</td>
-<td>Human access to S3 data should use short-lived presigned URLs, not permanent access keys</td>
-</tr>
-<tr>
-<td>Key rotation schedule</td>
-<td>Rotate all object user access keys every 12 months; document rotation dates in the IAM registry</td>
-</tr>
-</tbody>
-</table>
-<h2 id="configuration-checklist">Configuration Checklist<a class="headerlink" href="#configuration-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="decide-per-bucket">Decide Per Bucket<a class="headerlink" href="#decide-per-bucket" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] All nodes visible in ECS Portal → Hardware with status <code>GOOD</code></li>
-<li>[ ] NTP configured and synchronised on all nodes (<code>date</code> output matches across nodes to within 100ms)</li>
-<li>[ ] Syslog forwarding configured and events visible in the SIEM</li>
-<li>[ ] Management REST API accessible over HTTPS on port 4443; self-signed certificate replaced with a signed certificate</li>
-<li>[ ] S3 API endpoint TLS certificate is signed and trusted by consuming applications</li>
-<li>[ ] Admin service account <code>svc-ecs-mgmt</code> created; default <code>sysadmin</code> password changed</li>
-<li>[ ] HTTP (port 9021 plain HTTP) disabled in production; HTTPS only</li>
-<li>[ ] TLS 1.2 minimum enforced; TLS 1.0 and 1.1 disabled</li>
-<li>[ ] Replication group created and remote VDC connectivity verified (geo-replication lag = 0 at steady state)</li>
-<li>[ ] Each namespace has an assigned replication group and a hard quota</li>
-<li>[ ] Bucket versioning enabled only on buckets with a corresponding lifecycle policy to expire non-current versions</li>
-<li>[ ] Lifecycle policies configured on all versioned buckets (non-current version expiration + MPU abort)</li>
-<li>[ ] Baseline <code>GET /vdc/nodes</code> and <code>GET /vdc/capacity</code> outputs captured and stored in the runbook</li>
-<li>[ ] SNMP or syslog alerting configured for node or disk failure events</li>
-<li>[ ] IAM users created per application with least-privilege bucket policies; no wildcard actions in production bucket policies</li>
-<li>[ ] Geo-replication tested: write an object to one VDC and confirm it is readable from the remote VDC</li>
-<li>[ ] ECS nodes registered in the Dell Support portal under the active support contract</li>
-<li>[ ] CloudIQ connectivity configured (ECS 3.9+) for capacity analytics and proactive alerts</li>
-<li>[ ] Access logging enabled on all buckets with compliance or audit requirements</li>
-<li>[ ] Certificate expiry dates recorded in the monitoring system with 30-day advance alert</li>
+<li>File system access (NFS/HDFS) removes lifecycle, bucket policies and IAM. Keep S3-only data in
+  separate buckets.</li>
+<li>Use versioning with lifecycle expiration to keep deleted data for a period. Lifecycle supports
+  expiration only, and at most 1,000 rules per bucket.</li>
+<li>Retention set by ECS must not be longer than the retention your application sets. A longer ECS
+  retention causes application errors.</li>
 </ul>
-<h2 id="change-management-standards">Change Management Standards<a class="headerlink" href="#change-management-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Change Type</th>
-<th>Required Pre-Conditions</th>
-<th>Approval Level</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Bucket/namespace creation</td>
-<td>Change record; pre-change health check passed</td>
-<td>Standard change (pre-approved)</td>
-</tr>
-<tr>
-<td>IAM user creation or deletion</td>
-<td>Change record; justification documented</td>
-<td>Standard change</td>
-</tr>
-<tr>
-<td>Software upgrade</td>
-<td>Pre-change health check; change window; application team notification</td>
-<td>Normal change</td>
-</tr>
-<tr>
-<td>Node addition</td>
-<td>Pre-change health check; capacity headroom verified</td>
-<td>Normal change</td>
-</tr>
-<tr>
-<td>Replication group modification</td>
-<td>Pre-change health check; impact assessed; approval from storage lead</td>
-<td>Normal change</td>
-</tr>
-<tr>
-<td>Disk replacement</td>
-<td>ECS Portal guided procedure; change record</td>
-<td>Emergency change (if unplanned)</td>
-</tr>
-<tr>
-<td>VDC decommission</td>
-<td>Full data migration verified; all replication groups updated; application teams confirmed</td>
-<td>Major change</td>
-</tr>
-</tbody>
-</table>
+<h2 id="users">Users<a class="headerlink" href="#users" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use IAM users and roles for new S3 applications once every VDC is upgraded. Legacy object users keep working unchanged.</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9345,7 +9012,7 @@ Standards reference covering Sizing and Capacity Model, Sizing by Workload, Netw
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 04:13:23 UTC"><span class="timeago" datetime="2026-12-22T04:13:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 04:13:23 UTC">2026-12-22</span>
   </span>
 
     
@@ -9393,7 +9060,7 @@ Standards reference covering Sizing and Capacity Model, Sizing by Workload, Netw
 
     
     <a href="../how-it-works/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Dell ECS — How It Works</span>
+      <span class="kb-topnav__title">ObjectScale (formerly ECS) — How It Works</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9412,7 +9079,7 @@ Standards reference covering Sizing and Capacity Model, Sizing by Workload, Netw
     </a>
 
     
-    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: Dell ECS — How It Works">
+    <a href="../how-it-works/" class="kb-mobile-nav__btn" title="Next: ObjectScale (formerly ECS) — How It Works">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9457,13 +9124,13 @@ Standards reference covering Sizing and Capacity Model, Sizing by Workload, Netw
         
         
           
-          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: Dell ECS — How It Works">
+          <a href="../how-it-works/" class="md-footer__link md-footer__link--next" aria-label="Next: ObjectScale (formerly ECS) — How It Works">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Dell ECS — How It Works
+                ObjectScale (formerly ECS) — How It Works
               </div>
             </div>
             <div class="md-footer__button md-icon">
