@@ -8681,43 +8681,43 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <p><img alt="Hardening Control Layers" src="../../../../../../assets/storage-netapp-ontap-security-hardening-mermaid-svg.svg" /></p>
 <h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
 <h3 id="authentication-and-access">Authentication and Access<a class="headerlink" href="#authentication-and-access" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] Password authentication disabled for <code>admin</code> account; SSH public key only</li>
-<li>[ ] Built-in <code>diag</code> account locked: <code>security login lock -username diag</code></li>
-<li>[ ] All service/automation accounts use minimum-privilege custom RBAC roles</li>
-<li>[ ] No shared accounts; each administrator has an individual named account</li>
-<li>[ ] SSH idle session timeout configured: <code>system timeout modify -timeout 10</code> (value is in minutes)</li>
-<li>[ ] SSH host key type restricted to Ed25519 or RSA-4096+</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Password authentication disabled for <code>admin</code> account; SSH public key only</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Built-in <code>diag</code> account locked: <code>security login lock -username diag</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All service/automation accounts use minimum-privilege custom RBAC roles</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No shared accounts; each administrator has an individual named account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH idle session timeout configured: <code>system timeout modify -timeout 10</code> (value is in minutes)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH host key type restricted to Ed25519 or RSA-4096+</li>
 </ul>
 <h3 id="protocol-security">Protocol Security<a class="headerlink" href="#protocol-security" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] TLS 1.2 minimum enforced for HTTPS management: <code>security config modify -supported-protocols TLSv1.3,TLSv1.2</code></li>
-<li>[ ] Telnet and RSH disabled: <code>security protocol show</code> confirms both are <code>false</code></li>
-<li>[ ] SNMPv1 and SNMPv2c community strings deleted; SNMPv3 only</li>
-<li>[ ] SMB1 disabled on all CIFS SVMs: <code>vserver cifs options modify -smb1-enabled false</code></li>
-<li>[ ] SSH ciphers restricted to AES-CTR and AES-GCM variants; weak ciphers removed</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TLS 1.2 minimum enforced for HTTPS management: <code>security config modify -supported-protocols TLSv1.3,TLSv1.2</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Telnet and RSH disabled: <code>security protocol show</code> confirms both are <code>false</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SNMPv1 and SNMPv2c community strings deleted; SNMPv3 only</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SMB1 disabled on all CIFS SVMs: <code>vserver cifs options modify -smb1-enabled false</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH ciphers restricted to AES-CTR and AES-GCM variants; weak ciphers removed</li>
 </ul>
 <h3 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] NVE or NAE enabled on all volumes containing sensitive or regulated data</li>
-<li>[ ] External KMIP key manager configured (OKM acceptable for non-regulated environments)</li>
-<li>[ ] AutoSupport configured for HTTPS delivery (not HTTP or SMTP)</li>
-<li>[ ] SnapMirror relationships using TLS encryption (ONTAP 9.6+ default)</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NVE or NAE enabled on all volumes containing sensitive or regulated data</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> External KMIP key manager configured (OKM acceptable for non-regulated environments)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport configured for HTTPS delivery (not HTTP or SMTP)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror relationships using TLS encryption (ONTAP 9.6+ default)</li>
 </ul>
 <h3 id="auditing-and-monitoring">Auditing and Monitoring<a class="headerlink" href="#auditing-and-monitoring" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] Admin action audit logging enabled and confirmed active: <code>security audit log show</code></li>
-<li>[ ] EMS log forwarding to SIEM configured</li>
-<li>[ ] AutoSupport delivering successfully to NetApp; proxy configured if required</li>
-<li>[ ] FPolicy configured on production NAS SVMs for file access auditing if required by compliance</li>
-<li>[ ] EMS email alerts configured for CRITICAL and ERROR severity events</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Admin action audit logging enabled and confirmed active: <code>security audit log show</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> EMS log forwarding to SIEM configured</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport delivering successfully to NetApp; proxy configured if required</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> FPolicy configured on production NAS SVMs for file access auditing if required by compliance</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> EMS email alerts configured for CRITICAL and ERROR severity events</li>
 </ul>
 <h3 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h3>
-<ul>
-<li>[ ] Cluster management LIF on a dedicated management VLAN; not reachable from untrusted networks</li>
-<li>[ ] Firewall rules restrict cluster management LIF access to authorized management hosts only</li>
-<li>[ ] Intercluster LIFs are on a dedicated VLAN separate from data LIFs</li>
-<li>[ ] No data LIFs on the management VLAN</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster management LIF on a dedicated management VLAN; not reachable from untrusted networks</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Firewall rules restrict cluster management LIF access to authorized management hosts only</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Intercluster LIFs are on a dedicated VLAN separate from data LIFs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No data LIFs on the management VLAN</li>
 </ul>
 <hr />
 <h2 id="authentication-hardening">Authentication Hardening<a class="headerlink" href="#authentication-hardening" title="Permanent link">&para;</a></h2>

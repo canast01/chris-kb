@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Subnets segment a Virtual Network address space into smaller ranges.">
+        <meta name="description" content="Azure subnets: how many addresses you really get, sizes for special subnets, delegation, count free addresses, and change or delete a subnet.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Subnets", "url": "https://chrisanastasiadis.com/cloud/azure/networking/subnets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Subnets segment a Virtual Network address space into smaller ranges.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Subnets", "url": "https://chrisanastasiadis.com/cloud/azure/networking/subnets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure subnets: how many addresses you really get, sizes for special subnets, delegation, count free addresses, and change or delete a subnet.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Subnets - Chris KB" />
-<meta property="og:description" content="Subnets segment a Virtual Network address space into smaller ranges." />
+<meta property="og:description" content="Azure subnets: how many addresses you really get, sizes for special subnets, delegation, count free addresses, and change or delete a subnet." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/subnets/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/subnets/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Subnets - Chris KB" />
-<meta property="twitter:description" content="Subnets segment a Virtual Network address space into smaller ranges." />
+<meta property="twitter:description" content="Azure subnets: how many addresses you really get, sizes for special subnets, delegation, count free addresses, and change or delete a subnet." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/subnets/index.png" />
 </head>
   
@@ -8534,89 +8534,189 @@
 
 <h1 id="subnets">Subnets<a class="headerlink" href="#subnets" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Subnets segment a Virtual Network address space into smaller ranges.
+A subnet is a part of a virtual network. You give each group of servers its own, because rules and routes belong to the subnet.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Subnets diagram: Service Endpoints, Subnet Delegation, NSG and Route Table Association, Private Endpoint Network Policies" src="kroki-generated-04a71640-1024-3b54-a9d9-92b44e5d4eb5.svg" /></p>
-<h2 id="service-endpoints">Service Endpoints<a class="headerlink" href="#service-endpoints" title="Permanent link">&para;</a></h2>
-<p>Service endpoints extend VNet identity to Azure PaaS services, ensuring traffic flows over the Azure backbone rather than the public internet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Enable service endpoints for Storage and Key Vault on a subnet</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--service-endpoints<span class="w"> </span>Microsoft.Storage<span class="w"> </span>Microsoft.KeyVault
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># List service endpoints on a subnet</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--query<span class="w"> </span>serviceEndpoints<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--output<span class="w"> </span>json
+<p><img alt="Subnets diagram: Virtual network 10.100.8.0/22, web 10.100.8.0/24, database 10.100.9.0/24, endpoints 10.100.10.0/26, Security rules, Routes" src="kroki-generated-c11d0568-10d1-34b6-8bd7-cf5a5aafcd8b.svg" /></p>
+<h2 id="how-many-addresses">How many addresses?<a class="headerlink" href="#how-many-addresses" title="Permanent link">&para;</a></h2>
+<p>Azure keeps <strong>five</strong> in every subnet: the first four and the last.</p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Addresses</th>
+<th>For you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/29</code> (smallest)</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>/28</code></td>
+<td>16</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>/27</code></td>
+<td>32</td>
+<td>27</td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td>64</td>
+<td>59</td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td>256</td>
+<td>251</td>
+</tr>
+</tbody>
+</table>
+<p>A subnet reaches over all zones of the region. You don't need one for each zone.</p>
+<h2 id="special-subnets">Special subnets<a class="headerlink" href="#special-subnets" title="Permanent link">&para;</a></h2>
+<p>Some services need a subnet for themselves. For these, the <strong>name must be exactly like this</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>For</th>
+<th>At least</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GatewaySubnet</code></td>
+<td>VPN and ExpressRoute gateway</td>
+<td><code>/27</code></td>
+</tr>
+<tr>
+<td><code>AzureBastionSubnet</code></td>
+<td>Bastion</td>
+<td><code>/26</code></td>
+</tr>
+<tr>
+<td><code>AzureFirewallSubnet</code></td>
+<td>Azure Firewall</td>
+<td><code>/26</code></td>
+</tr>
+<tr>
+<td><code>RouteServerSubnet</code></td>
+<td>Route Server</td>
+<td><code>/26</code></td>
+</tr>
+</tbody>
+</table>
+<p>Any name, but also alone in its subnet: <a href="../application-gateway/">Application Gateway</a> (<code>/24</code> recommended), and DNS Private Resolver (<code>/28</code>, one for each direction).</p>
+<p>Kubernetes needs many addresses if every pod gets one from the subnet. Calculate that before you start.</p>
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--name<span class="w"> </span>database<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.100.9.0/24<span class="w"> </span>--network-security-group<span class="w"> </span>&lt;nsg&gt;<span class="w"> </span>--route-table<span class="w"> </span>&lt;routes&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--default-outbound-access<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
-<h2 id="subnet-delegation">Subnet Delegation<a class="headerlink" href="#subnet-delegation" title="Permanent link">&para;</a></h2>
-<p>Delegation allows certain Azure services (e.g., Azure Container Instances, Azure NetApp Files, Azure Databricks) to inject resources directly into a subnet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Delegate a subnet to Azure Container Instances</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--name<span class="w"> </span>aci-subnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--delegations<span class="w"> </span>Microsoft.ContainerInstance/containerGroups
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Delegate to Azure Databricks</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--name<span class="w"> </span>databricks-private<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--delegations<span class="w"> </span>Microsoft.Databricks/workspaces
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Remove a delegation</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--name<span class="w"> </span>aci-subnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--remove<span class="w"> </span>delegations
+<p>With <code>--default-outbound-access false</code>, servers go out only the way you've chosen. That's right for almost all subnets.</p>
+<h2 id="delegation">Delegation<a class="headerlink" href="#delegation" title="Permanent link">&para;</a></h2>
+<p>Some services, for example PostgreSQL or App Service, want a subnet only for themselves. That's called delegation:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--delegations<span class="w"> </span>Microsoft.DBforPostgreSQL/flexibleServers
 </code></pre></div>
-<h2 id="nsg-and-route-table-association">NSG and Route Table Association<a class="headerlink" href="#nsg-and-route-table-association" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Associate an NSG with a subnet</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--network-security-group<span class="w"> </span>myNSG
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Associate a route table with a subnet</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--route-table<span class="w"> </span>myRouteTable
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Disassociate NSG from a subnet</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>--network-security-group<span class="w"> </span><span class="s2">""</span>
+<p>Other things can't be in this subnet then.</p>
+<h2 id="are-there-free-addresses">Are there free addresses?<a class="headerlink" href="#are-there-free-addresses" title="Permanent link">&para;</a></h2>
+<p>In the portal: the virtual network → <strong>Subnets</strong> → column <strong>Available IPs</strong>. The same for a script:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span>--query<span class="w"> </span><span class="s2">"value[].{subnet:id, used:currentValue, limit:limit}"</span><span class="w"> </span>--output<span class="w"> </span>table<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/&lt;vnet-id&gt;/usages?api-version=2024-05-01"</span>
 </code></pre></div>
-<h2 id="private-endpoint-network-policies">Private Endpoint Network Policies<a class="headerlink" href="#private-endpoint-network-policies" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Disable private endpoint network policies (required before creating a private endpoint)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--disable-private-endpoint-network-policies<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Show all subnet properties</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--output<span class="w"> </span>json
+<p><code>&lt;vnet-id&gt;</code> is the whole ID, without the first <code>/</code>. Look for more space at 80 percent. Scale sets and Kubernetes stop growing if there are none left.</p>
+<h2 id="change-it">Change it<a class="headerlink" href="#change-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Larger or smaller:</strong> only if the subnet is empty. If it isn't, you can add a second range to many subnets: <a href="https://learn.microsoft.com/azure/virtual-network/how-to-multiple-prefixes-subnet">Several ranges</a>.</li>
+<li><strong>Move a VM:</strong> possible within the same virtual network. Change the subnet at its network card; the VM restarts. Into another virtual network, you must create the VM again.</li>
+<li><strong>Delete:</strong> first everything in it must be gone. This shows what's there:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{devices:ipConfigurations[].id, endpoints:privateEndpoints[].id, links:serviceAssociationLinks[].linkedResourceType, delegation:delegations[].serviceName}"</span>
 </code></pre></div>
+<h2 id="service-endpoint-or-private-endpoint">Service endpoint or private endpoint?<a class="headerlink" href="#service-endpoint-or-private-endpoint" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Service endpoint</th>
+<th>Private endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address of the service</td>
+<td>Stays public</td>
+<td>Private, in your subnet</td>
+</tr>
+<tr>
+<td>Works from the office</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Costs</td>
+<td>Nothing</td>
+<td>Per hour and data</td>
+</tr>
+<tr>
+<td>Recommended</td>
+<td>For simple cases</td>
+<td>For important data</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SubnetIsFull</code></td>
+<td>No free addresses</td>
+<td>Second range or new subnet</td>
+</tr>
+<tr>
+<td><code>InUseSubnetCannotBeDeleted</code></td>
+<td>Something is still in it, often a load balancer or an endpoint</td>
+<td>Command above</td>
+</tr>
+<tr>
+<td><code>NetcfgSubnetRangesOverlap</code></td>
+<td>Range is used in another subnet</td>
+<td>Other range</td>
+</tr>
+<tr>
+<td>Can't be changed: "delegated"</td>
+<td>A service owns it</td>
+<td>First remove the service</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-subnet">Subnets</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq">Reserved addresses</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/subnet-delegation-overview">Delegation</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/virtual-network-for-azure-services">Services that need a subnet</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../network-security-groups/">Network Security Groups</a></li>
+<li><a href="../private-endpoints/">Private Endpoints</a></li>
+</ul>
 
 
 
@@ -8639,7 +8739,7 @@ Subnets segment a Virtual Network address space into smaller ranges.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

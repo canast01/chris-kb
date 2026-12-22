@@ -8911,14 +8911,14 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 <h2 id="svm-volume-lun-hierarchy">SVM / Volume / LUN Hierarchy<a class="headerlink" href="#svm-volume-lun-hierarchy" title="Permanent link">&para;</a></h2>
 <p><img alt="SVM / Volume / LUN Hierarchy diagram: Cluster, Node A, Node B, Aggregate (aggr1), Aggregate (aggr2), SVM: svm-nas, SVM: svm-san" src="kroki-generated-268335e8-c603-3d49-871f-12a06a52165c.svg" /></p>
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] All aggregates have at least 15% free capacity to absorb workload shifts during the change</li>
-<li>[ ] HA failover is operational on both nodes (<code>storage failover show</code> shows <code>true</code> for takeover-enabled)</li>
-<li>[ ] SnapMirror lag is within RPO on all critical relationships before quiescing</li>
-<li>[ ] No active volume move or aggregate rebalance jobs: <code>volume move show</code> and <code>storage aggregate relocation show</code></li>
-<li>[ ] AutoSupport is working — send a start-of-maintenance message: <code>system node autosupport invoke -node * -type all -message "Starting maintenance"</code></li>
-<li>[ ] No open disk rebuild operations: <code>storage disk show -broken</code> is clean</li>
-<li>[ ] Snapshots taken of affected volumes before change: <code>volume snapshot create -vserver &lt;svm&gt; -volume &lt;vol&gt; -snapshot pre-change</code></li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All aggregates have at least 15% free capacity to absorb workload shifts during the change</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA failover is operational on both nodes (<code>storage failover show</code> shows <code>true</code> for takeover-enabled)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror lag is within RPO on all critical relationships before quiescing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No active volume move or aggregate rebalance jobs: <code>volume move show</code> and <code>storage aggregate relocation show</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport is working — send a start-of-maintenance message: <code>system node autosupport invoke -node * -type all -message "Starting maintenance"</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No open disk rebuild operations: <code>storage disk show -broken</code> is clean</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshots taken of affected volumes before change: <code>volume snapshot create -vserver &lt;svm&gt; -volume &lt;vol&gt; -snapshot pre-change</code></li>
 </ul>
 <table>
 <thead>
@@ -8970,25 +8970,25 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 <li>Send AutoSupport close-of-maintenance: <code>system node autosupport invoke -node * -type all -message "Maintenance window complete"</code></li>
 </ol>
 <h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] <code>cluster show</code> — all nodes healthy, HA pairs intact</li>
-<li>[ ] <code>storage failover show</code> — all nodes show giveback-enabled true, no takeover active</li>
-<li>[ ] <code>storage disk show -broken</code> — no new disk failures introduced during maintenance</li>
-<li>[ ] <code>snapmirror show -fields lag-time,healthy</code> — all relationships resumed and healthy</li>
-<li>[ ] <code>volume show -fields state,percent-used</code> — all volumes online, no state changes</li>
-<li>[ ] <code>network interface show -status-oper down</code> — no LIFs went offline during the change</li>
-<li>[ ] <code>system health alert show</code> — no new alerts generated</li>
-<li>[ ] Confirm storage is serving I/O to applications — verify from host side or application monitoring</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>cluster show</code> — all nodes healthy, HA pairs intact</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>storage failover show</code> — all nodes show giveback-enabled true, no takeover active</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>storage disk show -broken</code> — no new disk failures introduced during maintenance</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>snapmirror show -fields lag-time,healthy</code> — all relationships resumed and healthy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>volume show -fields state,percent-used</code> — all volumes online, no state changes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>network interface show -status-oper down</code> — no LIFs went offline during the change</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>system health alert show</code> — no new alerts generated</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm storage is serving I/O to applications — verify from host side or application monitoring</li>
 </ul>
 <h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Run <code>cluster show</code> first — identify any nodes in degraded or removed state</li>
-<li>[ ] Run <code>system health alert show</code> — review all active alerts for severity and subsystem</li>
-<li>[ ] Run <code>storage disk show -broken</code> — identify any disk failures driving the incident</li>
-<li>[ ] Run <code>storage failover show</code> — check whether any HA takeover has occurred</li>
-<li>[ ] Run <code>snapmirror show -fields lag-time,healthy</code> — check if replication is healthy or contributing to the symptom</li>
-<li>[ ] Check specific protocol: <code>network interface show</code>, <code>vserver iscsi session show</code>, or <code>vserver fcp initiator show</code></li>
-<li>[ ] Review recent EMS events for the affected node: <code>event log show -node &lt;nodename&gt; -severity error</code></li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>cluster show</code> first — identify any nodes in degraded or removed state</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>system health alert show</code> — review all active alerts for severity and subsystem</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>storage disk show -broken</code> — identify any disk failures driving the incident</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>storage failover show</code> — check whether any HA takeover has occurred</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>snapmirror show -fields lag-time,healthy</code> — check if replication is healthy or contributing to the symptom</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check specific protocol: <code>network interface show</code>, <code>vserver iscsi session show</code>, or <code>vserver fcp initiator show</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review recent EMS events for the affected node: <code>event log show -node &lt;nodename&gt; -severity error</code></li>
 </ul>
 <table>
 <thead>

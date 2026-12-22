@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Reference for creating, managing, sizing, and operating Azure Virtual Machines using the az vm CLI commands.">
+        <meta name="description" content="Azure virtual machines: create a safe VM without a public address, read size names, resize, stop without paying, and what to do when a VM is not reachable.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtual Machines", "url": "https://chrisanastasiadis.com/cloud/azure/compute/virtual-machines/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for creating, managing, sizing, and operating Azure Virtual Machines using the az vm CLI commands.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtual Machines", "url": "https://chrisanastasiadis.com/cloud/azure/compute/virtual-machines/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure virtual machines: create a safe VM without a public address, read size names, resize, stop without paying, and what to do when a VM is not reachable.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Virtual Machines - Chris KB" />
-<meta property="og:description" content="Reference for creating, managing, sizing, and operating Azure Virtual Machines using the az vm CLI commands." />
+<meta property="og:description" content="Azure virtual machines: create a safe VM without a public address, read size names, resize, stop without paying, and what to do when a VM is not reachable." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/virtual-machines/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/virtual-machines/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Virtual Machines - Chris KB" />
-<meta property="twitter:description" content="Reference for creating, managing, sizing, and operating Azure Virtual Machines using the az vm CLI commands." />
+<meta property="twitter:description" content="Azure virtual machines: create a safe VM without a public address, read size names, resize, stop without paying, and what to do when a VM is not reachable." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/virtual-machines/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,220 +8414,161 @@
 
 <h1 id="virtual-machines">Virtual Machines<a class="headerlink" href="#virtual-machines" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Reference for creating, managing, sizing, and operating Azure Virtual Machines using the `az vm` CLI commands.
+A VM is a server in Azure. You choose the size, and you look after the operating system, the updates and the backup yourself.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="azure-vm-architecture">Azure VM Architecture<a class="headerlink" href="#azure-vm-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure VM Architecture" src="../../../../assets/cloud-azure-compute-virtual-machines-mermaid-svg.svg" /></p>
-<h2 id="azure-vm-deployment-flow">Azure VM Deployment Flow<a class="headerlink" href="#azure-vm-deployment-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure VM Deployment Flow" src="../../../../assets/cloud-azure-compute-virtual-machines-mermaid-svg-1.svg" /></p>
-<h2 id="creating-vms">Creating VMs<a class="headerlink" href="#creating-vms" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a Linux VM with defaults</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--generate-ssh-keys
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Create a Windows VM</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--image<span class="w"> </span>Win2022Datacenter<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--admin-password<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Create a VM in a specific zone with a static private IP</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D4s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--zone<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--subnet<span class="w"> </span>&lt;subnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--private-ip-address<span class="w"> </span><span class="m">10</span>.0.1.10<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--public-ip-sku<span class="w"> </span>Standard<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>--generate-ssh-keys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">role</span><span class="o">=</span>webserver
+<p><img alt="Virtual Machines diagram: Administrator, Bastion, System disk, Data disk, NAT gateway, Internet, HTTPS, SSH or RDP" src="kroki-generated-7ad638bb-283f-328b-bb5e-26db11f3db3a.svg" /></p>
+<h2 id="create-a-safe-vm">Create a safe VM<a class="headerlink" href="#create-a-safe-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--image<span class="w"> </span>Ubuntu2404<span class="w"> </span>--size<span class="w"> </span>Standard_D2s_v5<span class="w"> </span>--zone<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span>--nsg<span class="w"> </span><span class="s2">""</span><span class="w"> </span>--public-ip-address<span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--admin-username<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--ssh-key-values<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--assign-identity<span class="w"> </span>--os-disk-delete-option<span class="w"> </span>Detach<span class="w"> </span>--data-disk-delete-option<span class="w"> </span>Detach
 </code></pre></div>
-<hr />
-<h2 id="vm-sizing">VM Sizing<a class="headerlink" href="#vm-sizing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List available VM sizes in a region</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list-sizes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># List sizes available for a VM (before resize)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>az<span class="w"> </span>vm<span class="w"> </span>list-vm-resize-options<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Resize an existing VM</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>vm<span class="w"> </span>resize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D4s_v3
-</code></pre></div>
-<p>Common VM size families:</p>
+<ul>
+<li><code>--public-ip-address ""</code>: no address on the internet. Connect with <a href="https://learn.microsoft.com/azure/bastion/bastion-overview">Bastion</a> or VPN.</li>
+<li><code>--nsg ""</code>: the rules of the subnet apply. Check that the subnet has some.</li>
+<li><code>--assign-identity</code>: the server can sign in to Azure without a password.</li>
+<li><code>Detach</code>: if somebody deletes the VM, its disks stay.</li>
+<li><strong>The way out to the internet:</strong> in new networks, a VM without a public address reaches the internet only through a NAT gateway, firewall or load balancer. Without one, updates fail.</li>
+</ul>
+<p>New VMs get <strong>Trusted Launch</strong> (Secure Boot and virtual TPM) if size and image support it. Leave it on.</p>
+<h2 id="read-a-size-name">Read a size name<a class="headerlink" href="#read-a-size-name" title="Permanent link">&para;</a></h2>
+<p><code>Standard_D4ads_v5</code> means:</p>
 <table>
 <thead>
 <tr>
-<th>Family</th>
-<th>Use Case</th>
-<th>Example SKUs</th>
+<th>Part</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Dsv5 / Dsv4</td>
-<td>General purpose (balanced)</td>
-<td>Standard_D2s_v5, D4s_v5</td>
+<td><code>D</code></td>
+<td>Family. B = cheap with credits, D = general, E = much memory, F = much CPU, L = fast local disk, N = graphics card</td>
 </tr>
 <tr>
-<td>Esv5 / Esv4</td>
-<td>Memory-optimised</td>
-<td>Standard_E4s_v5, E8s_v5</td>
+<td><code>4</code></td>
+<td>Number of virtual CPUs</td>
 </tr>
 <tr>
-<td>Fsv2</td>
-<td>Compute-optimised</td>
-<td>Standard_F4s_v2, F8s_v2</td>
+<td><code>a</code></td>
+<td>AMD. <code>p</code> = ARM. Neither = Intel</td>
 </tr>
 <tr>
-<td>Lsv3</td>
-<td>Storage-optimised (NVMe)</td>
-<td>Standard_L8s_v3</td>
+<td><code>d</code></td>
+<td>Has a temporary local disk</td>
 </tr>
 <tr>
-<td>Msv3</td>
-<td>Large memory (SAP)</td>
-<td>Standard_M8ms</td>
+<td><code>s</code></td>
+<td>Can use Premium disks</td>
 </tr>
 <tr>
-<td>NCasT4_v3</td>
-<td>GPU (inference)</td>
-<td>Standard_NC4as_T4_v3</td>
+<td><code>v5</code></td>
+<td>Generation</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="power-state-operations">Power State Operations<a class="headerlink" href="#power-state-operations" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">VM power and delete commands removed</p>
-<p>The old block could start, stop and restart a VM, then <strong>force-delete it without asking</strong>. It could also start <strong>every VM in the group</strong>. <strong>If someone used it, check every VM in the group with its app owner straight away.</strong> Don't stop, start, resize or recreate anything else until they agree it's safe. If a VM or disk is missing, contact Microsoft support and the backup team immediately. Protect the remaining disks and backups. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View only</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--show-details<span class="w"> </span>--output<span class="w"> </span>table
+<p>The <strong>temporary disk</strong> (<code>/mnt</code> or <code>D:</code>) is empty after a stop. Never store anything important there.</p>
+<h2 id="change-the-size">Change the size<a class="headerlink" href="#change-the-size" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>vm<span class="w"> </span>list-vm-resize-options<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>resize<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--size<span class="w"> </span>Standard_D4s_v5
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<p>The VM <strong>restarts</strong>. If the size isn't in the list, stop the VM with <code>deallocate</code> first; then more are possible. <strong>Windows</strong> can't change between sizes with and without a temporary disk (<code>d</code> in the name). Linux can, but check <code>/etc/fstab</code> first.</p>
+<h2 id="stop-and-pay-nothing">Stop and pay nothing<a class="headerlink" href="#stop-and-pay-nothing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>How</th>
+<th>State</th>
+<th>You pay for the server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shut down inside the system</td>
+<td>Stopped</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>az vm stop</code></td>
+<td>Stopped</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>az vm deallocate</code>, or <strong>Stop</strong> in the portal</td>
+<td>Stopped (deallocated)</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Disks and fixed IP addresses cost money in all cases. After <code>deallocate</code> there's no guarantee that Azure has room for the VM when you start it. If you need that, use a capacity reservation.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--show-details<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?powerState=='VM stopped'].{name:name, group:resourceGroup}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p><strong>Change one VM at a time.</strong> Before you stop or restart one, check with its app owner and a second person. Check backups, cluster roles, what else uses the VM and how you'll get back in. Get approval, and follow Microsoft's current guide. <strong>Never start or stop every VM in a group at once.</strong></p>
-<p><strong>Before anyone deletes data:</strong> check the exact account, location and item with its owner <strong>and a second person</strong>. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.</p>
-<hr />
-<h2 id="disk-operations">Disk Operations<a class="headerlink" href="#disk-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Add a new managed data disk to a running VM</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>disk<span class="w"> </span>attach<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--name<span class="w"> </span>&lt;new-disk-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--new<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--size-gb<span class="w"> </span><span class="m">256</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--sku<span class="w"> </span>Premium_LRS
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Attach an existing managed disk</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>az<span class="w"> </span>vm<span class="w"> </span>disk<span class="w"> </span>attach<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--name<span class="w"> </span>&lt;existing-disk-name&gt;
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Detach a data disk</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>az<span class="w"> </span>vm<span class="w"> </span>disk<span class="w"> </span>detach<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--name<span class="w"> </span>&lt;disk-name&gt;
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># List disks attached to a VM</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"storageProfile.dataDisks[].{Name:name, Lun:lun, SizeGB:diskSizeGb, Sku:managedDisk.storageAccountType}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>This shows servers that are off but still cost money.</p>
+<h2 id="run-a-command-without-a-connection">Run a command without a connection<a class="headerlink" href="#run-a-command-without-a-connection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span>--scripts<span class="w"> </span><span class="s2">"systemctl --failed; df -h"</span>
 </code></pre></div>
-<hr />
-<h2 id="networking">Networking<a class="headerlink" href="#networking" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List NICs attached to a VM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"networkProfile.networkInterfaces[].id"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Add a public IP to an existing NIC</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>ip-config<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--nic-name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--name<span class="w"> </span>ipconfig1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span>--public-ip-address<span class="w"> </span>&lt;pip-name&gt;
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># Open a port in the NSG (quick rule for testing)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>az<span class="w"> </span>vm<span class="w"> </span>open-port<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span>--port<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="c1"># Get the public IP of a VM</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>az<span class="w"> </span>vm<span class="w"> </span>list-ip-addresses<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="running-commands-on-a-vm">Running Commands on a VM<a class="headerlink" href="#running-commands-on-a-vm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run a shell command on a Linux VM without SSH</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"df -h &amp;&amp; free -m &amp;&amp; uptime"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Run a PowerShell command on a Windows VM</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>--command-id<span class="w"> </span>RunPowerShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"Get-Process | Sort-Object CPU -Descending | Select-Object -First 10"</span>
-</code></pre></div>
-<hr />
-<h2 id="monitoring-and-health">Monitoring and Health<a class="headerlink" href="#monitoring-and-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show VM power state and provisioning state</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--show-details<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{PowerState:powerState, ProvisioningState:provisioningState}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Get instance view (agent status, extension status, disk statuses)</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"instanceView.{Agent:vmAgent.statuses[0].displayStatus, Disks:disks[].statuses[0].displayStatus}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># List all VMs across all resource groups in a subscription</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--show-details<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Name:name, RG:resourceGroup, Size:hardwareProfile.vmSize, State:powerState, Location:location}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
+<p>It runs as <strong>root or SYSTEM</strong>. Whoever has the role "Virtual Machine Contributor" can do that. So treat this role like an administrator account of the server.</p>
+<h2 id="not-reachable">Not reachable?<a class="headerlink" href="#not-reachable" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is it running? <code>az vm get-instance-view</code>.</li>
+<li>Is something wrong in Azure? <strong>Help</strong> → <strong>Resource health</strong>.</li>
+<li>What's on the screen? <a href="../boot-diagnostics/">Boot Diagnostics</a>.</li>
+<li>Is the network open? <a href="../../networking/network-watcher/">Network Watcher</a>.</li>
+<li>Sign in with the <a href="../serial-console/">Serial Console</a>.</li>
+<li><strong>Help</strong> → <strong>Redeploy</strong> moves the VM to other hardware. The temporary disk is lost.</li>
+</ol>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SkuNotAvailable</code>, <code>ZonalAllocationFailed</code></td>
+<td>Azure has no room for this size</td>
+<td>Another size, zone or region</td>
+</tr>
+<tr>
+<td><code>QuotaExceeded</code></td>
+<td>Limit of your subscription</td>
+<td><code>az vm list-usage --location &lt;region&gt;</code>, then ask for more</td>
+</tr>
+<tr>
+<td>Updates fail, no internet</td>
+<td>No way out</td>
+<td>NAT gateway</td>
+</tr>
+<tr>
+<td>Slow after some hours, B size</td>
+<td>Credits are used up</td>
+<td>D size</td>
+</tr>
+<tr>
+<td>VM was restarted at night</td>
+<td>Maintenance or broken hardware</td>
+<td>Activity log and Resource health</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/vm-naming-conventions">Size names</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/states-billing">States and billing</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/trusted-launch">Trusted Launch</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access">Way out to the internet</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../cli-reference/virtual-machines/">VM commands</a></li>
+<li><a href="../patching/">Patching</a></li>
+</ul>
 
 
 
@@ -8643,7 +8591,7 @@ Reference for creating, managing, sizing, and operating Azure Virtual Machines u
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

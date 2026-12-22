@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains...">
+        <meta name="description" content="Azure availability sets: fault domains and update domains, when they still make sense, check the distribution, and move to a flexible scale set.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Availability Sets", "url": "https://chrisanastasiadis.com/cloud/azure/compute/availability-sets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Availability Sets", "url": "https://chrisanastasiadis.com/cloud/azure/compute/availability-sets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure availability sets: fault domains and update domains, when they still make sense, check the distribution, and move to a flexible scale set.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Availability Sets - Chris KB" />
-<meta property="og:description" content="Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains..." />
+<meta property="og:description" content="Azure availability sets: fault domains and update domains, when they still make sense, check the distribution, and move to a flexible scale set." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/availability-sets/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/availability-sets/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Availability Sets - Chris KB" />
-<meta property="twitter:description" content="Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains..." />
+<meta property="twitter:description" content="Azure availability sets: fault domains and update domains, when they still make sense, check the distribution, and move to a flexible scale set." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/availability-sets/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,204 +8414,110 @@
 
 <h1 id="availability-sets">Availability Sets<a class="headerlink" href="#availability-sets" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains (staggered maintenance windows). They protect against both hardware failures and planned maintenance events.
+An availability set spreads VMs over different racks in one data center. It's the older way. For new systems, use zones or a scale set.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Availability Sets diagram: Core Concepts, Creating an Availability Set, Deploying VMs into an Availability Set, Fault Domain and Update Domain Distribution" src="kroki-generated-79f269e4-9a8d-3000-af88-55b92b2e343f.svg" /></p>
-<h2 id="core-concepts">Core Concepts<a class="headerlink" href="#core-concepts" title="Permanent link">&para;</a></h2>
+<p><img alt="Availability Sets diagram: Load balancer, Rack 0, VM 1, Rack 1, VM 2" src="kroki-generated-dffc0023-df7d-3d1e-a768-3083b764f051.svg" /></p>
+<h2 id="do-you-still-need-it">Do you still need it?<a class="headerlink" href="#do-you-still-need-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Concept</th>
-<th>Description</th>
+<th>Situation</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Fault Domain (FD)</td>
-<td>Group of VMs sharing the same power source and network switch — max 3 FDs</td>
+<td>New system, region has zones</td>
+<td><a href="../availability-zones/">Availability Zones</a></td>
 </tr>
 <tr>
-<td>Update Domain (UD)</td>
-<td>Group of VMs rebooted together during planned maintenance — max 20 UDs</td>
+<td>New system, region has no zones</td>
+<td><a href="../vm-scale-sets/">Scale set</a> with flexible orchestration</td>
 </tr>
 <tr>
-<td>Managed Availability Set</td>
-<td>Uses managed disks; Azure aligns disks with fault domains automatically</td>
+<td>Existing availability set that works</td>
+<td>Leave it</td>
 </tr>
 <tr>
-<td>Aligned</td>
-<td>Managed disk fault domain alignment — always use for new deployments</td>
+<td>VMs must be very close to each other</td>
+<td>Availability set or proximity placement group</td>
 </tr>
 </tbody>
 </table>
-<p><strong>SLA:</strong> 99.95% uptime when 2+ VMs are deployed across an Availability Set.</p>
-<hr />
-<h2 id="creating-an-availability-set">Creating an Availability Set<a class="headerlink" href="#creating-an-availability-set" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a managed Availability Set with 3 fault domains and 5 update domains</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;avset-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--platform-fault-domain-count<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--platform-update-domain-count<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Create with tags</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span>&lt;avset-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--platform-fault-domain-count<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--platform-update-domain-count<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">tier</span><span class="o">=</span>web
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># List all availability sets in a resource group</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Show availability set details including fault/update domain counts</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--name<span class="w"> </span>&lt;avset-name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AvailabilitySetAlreadyExists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="deploying-vms-into-an-availability-set">Deploying VMs into an Availability Set<a class="headerlink" href="#deploying-vms-into-an-availability-set" title="Permanent link">&para;</a></h2>
-<p>VMs must be assigned to an Availability Set at creation time. You cannot move an existing VM into a set.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create VM 1 in the availability set</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name-1&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--availability-set<span class="w"> </span>&lt;avset-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--generate-ssh-keys
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Create VM 2 in the same availability set</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name-2&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--availability-set<span class="w"> </span>&lt;avset-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--generate-ssh-keys
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># List VMs and their fault/update domain assignments</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--name<span class="w"> </span>&lt;avset-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"virtualMachines[].id"</span><span class="w"> </span>--output<span class="w"> </span>tsv
-</code></pre></div>
-<hr />
-<h2 id="fault-domain-and-update-domain-distribution">Fault Domain and Update Domain Distribution<a class="headerlink" href="#fault-domain-and-update-domain-distribution" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View the fault and update domain placement for each VM in the set</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{Name:name, FaultDomain:instanceView.platformFaultDomain, UpdateDomain:instanceView.platformUpdateDomain}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check all VMs in a set with their domains</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--show-details<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?availabilitySet.id!=null].{Name:name, FD:instanceView.platformFaultDomain, UD:instanceView.platformUpdateDomain}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="availability-sets-vs-availability-zones-vs-vmss">Availability Sets vs Availability Zones vs VMSS<a class="headerlink" href="#availability-sets-vs-availability-zones-vs-vmss" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Availability Sets</th>
-<th>Availability Zones</th>
-<th>VM Scale Sets</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Scope</td>
-<td>Single datacenter</td>
-<td>Zone-level (AZ1/AZ2/AZ3)</td>
-<td>Single zone or multi-zone</td>
-</tr>
-<tr>
-<td>Fault isolation</td>
-<td>Rack-level</td>
-<td>Datacenter-level</td>
-<td>Depends on mode</td>
-</tr>
-<tr>
-<td>SLA</td>
-<td>99.95%</td>
-<td>99.99%</td>
-<td>99.95% or 99.99%</td>
-</tr>
-<tr>
-<td>Managed disk alignment</td>
-<td>Yes (aligned)</td>
-<td>Automatic</td>
-<td>Automatic</td>
-</tr>
-<tr>
-<td>Supports autoscale</td>
-<td>No</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Best for</td>
-<td>Lift-and-shift HA</td>
-<td>Greenfield zonal HA</td>
-<td>Scalable workloads</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
+<p>Microsoft recommends flexible scale sets instead of availability sets.</p>
+<h2 id="two-words">Two words<a class="headerlink" href="#two-words" title="Permanent link">&para;</a></h2>
 <ul>
-<li>VMs cannot be moved between Availability Sets after creation.</li>
-<li>Maximum 3 fault domains (2 in some regions — verify with <code>az vm list-skus</code>).</li>
-<li>Availability Sets do not protect against region-level outages — use ASR for cross-region DR.</li>
-<li>Availability Sets and Availability Zones are mutually exclusive for a given VM.</li>
+<li><strong>Fault domain:</strong> servers that share power and a network switch. At most 3, in some regions 2. If a rack fails, only the VMs in this domain fail.</li>
+<li><strong>Update domain:</strong> VMs that Azure may restart at the same time for maintenance. At most 20. Azure restarts only one update domain at a time.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check supported fault domain counts for a region and VM size</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list-skus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-type<span class="w"> </span>availabilitySets<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Name:name, MaxFaultDomains:capabilities[?name=='MaximumPlatformFaultDomainCount'].value | [0]}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--output<span class="w"> </span>table
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;set&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--platform-fault-domain-count<span class="w"> </span><span class="m">2</span><span class="w"> </span>--platform-update-domain-count<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--availability-set<span class="w"> </span>&lt;set&gt;<span class="w"> </span>--image<span class="w"> </span>Ubuntu2404<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v5<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span>--nsg<span class="w"> </span><span class="s2">""</span><span class="w"> </span>--public-ip-address<span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--admin-username<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--ssh-key-values<span class="w"> </span>~/.ssh/id_ed25519.pub
 </code></pre></div>
-<hr />
-<h2 id="deleting-an-availability-set">Deleting an Availability Set<a class="headerlink" href="#deleting-an-availability-set" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># An availability set must be empty before deletion</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>availability-set<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;avset-name&gt;
+<ul>
+<li>A VM joins the set <strong>only when it's created</strong>. Later it isn't possible.</li>
+<li>One set for each role: web servers in one, database servers in another. Otherwise all web servers could be in the same rack.</li>
+<li>A set and a zone together aren't possible.</li>
+<li>With a single VM in the set, you gain nothing.</li>
+</ul>
+<h2 id="who-is-where">Who is where?<a class="headerlink" href="#who-is-where" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">for</span><span class="w"> </span>vm<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?availabilitySet!=null].name"</span><span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"</span><span class="nv">$vm</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s2">"{name:name, faultDomain:instanceView.platformFaultDomain, updateDomain:instanceView.platformUpdateDomain}"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">done</span>
 </code></pre></div>
+<p>If both database servers have the same number, one broken rack stops both.</p>
+<h2 id="change-to-a-scale-set-or-zones">Change to a scale set or zones<a class="headerlink" href="#change-to-a-scale-set-or-zones" title="Permanent link">&para;</a></h2>
+<p>There's no button for it. Two ways:</p>
+<ol>
+<li><strong>Side by side (better):</strong> build new VMs in the scale set or in zones, move the data, change the load balancer, and later delete the old ones.</li>
+<li><strong>Build again from the same disks:</strong> delete the VM, keep disks and network card, and create a new VM with them. The VM is off meanwhile. First check that the disks and the network card have the delete option "Detach", and take a <a href="../../storage/disk-snapshots/">snapshot</a>.</li>
+</ol>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AllocationFailed</code> when starting or resizing</td>
+<td>The set is tied to certain hardware</td>
+<td>Stop <strong>all</strong> VMs in the set with <code>deallocate</code>, then resize and start</td>
+</tr>
+<tr>
+<td>Size isn't offered</td>
+<td>Same cause</td>
+<td>Same solution</td>
+</tr>
+<tr>
+<td>VM can't be added</td>
+<td>Only possible when creating</td>
+<td>Create the VM again</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/availability-set-overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machine-scale-sets/flexible-virtual-machine-scale-sets-migration-resources">Change to flexible scale sets</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/allocation-failure">Allocation failures</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../availability-zones/">Availability Zones</a></li>
+<li><a href="../vm-scale-sets/">VM Scale Sets</a></li>
+</ul>
 
 
 
@@ -8627,7 +8540,7 @@ Availability Sets provide high availability for Azure VMs by distributing them a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

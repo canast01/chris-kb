@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM...">
+        <meta name="description" content="Azure VM extensions: see what is installed, monitoring agent, run your own script safely, retired extensions to remove, and find out why one fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM Extensions", "url": "https://chrisanastasiadis.com/cloud/azure/compute/extensions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM Extensions", "url": "https://chrisanastasiadis.com/cloud/azure/compute/extensions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VM extensions: see what is installed, monitoring agent, run your own script safely, retired extensions to remove, and find out why one fails.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VM Extensions - Chris KB" />
-<meta property="og:description" content="Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM..." />
+<meta property="og:description" content="Azure VM extensions: see what is installed, monitoring agent, run your own script safely, retired extensions to remove, and find out why one fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/extensions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/extensions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VM Extensions - Chris KB" />
-<meta property="twitter:description" content="Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM..." />
+<meta property="twitter:description" content="Azure VM extensions: see what is installed, monitoring agent, run your own script safely, retired extensions to remove, and find out why one fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/extensions/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,248 +8414,128 @@
 
 <h1 id="vm-extensions">VM Extensions<a class="headerlink" href="#vm-extensions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM Agent and can be deployed at VM creation time or added afterward.
+An extension is a small program that Azure installs in a VM: for monitoring, sign-in, security or your own script. It runs with full rights.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="vm-extension-deployment-model">VM Extension Deployment Model<a class="headerlink" href="#vm-extension-deployment-model" title="Permanent link">&para;</a></h2>
-<p><img alt="VM Extension Deployment Model" src="../../../../assets/cloud-azure-compute-extensions-mermaid-svg.svg" /></p>
-<h2 id="extension-architecture">Extension Architecture<a class="headerlink" href="#extension-architecture" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Azure VM Agent</td>
-<td>Installed on every Azure VM; manages extension lifecycle</td>
-</tr>
-<tr>
-<td>Extension Handler</td>
-<td>Each extension has its own handler binary on the VM</td>
-</tr>
-<tr>
-<td>Status File</td>
-<td>Extensions report status back to the Azure fabric via JSON status files</td>
-</tr>
-<tr>
-<td>Provisioning State</td>
-<td>Succeeds / Failed / Transitioning</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check VM agent status and installed extensions</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{AgentStatus:instanceView.vmAgent.statuses[0].displayStatus, Extensions:instanceView.extensions[].{Name:name, Status:statuses[0].displayStatus}}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--output<span class="w"> </span>json
+<p><img alt="VM Extensions diagram: Azure, VM agent, Monitoring, Sign-in with Entra ID, Your script, please install" src="kroki-generated-ef60a6b5-6d0c-363f-9c51-3d7ca2c30e4a.svg" /></p>
+<h2 id="whats-installed">What's installed?<a class="headerlink" href="#whats-installed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, publisher:publisher, type:typePropertiesType, state:provisioningState}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"instanceView.vmAgent.statuses[0].displayStatus"</span>
 </code></pre></div>
-<hr />
-<h2 id="listing-extensions">Listing Extensions<a class="headerlink" href="#listing-extensions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all extensions installed on a VM</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Show details of a specific extension</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;extension-name&gt;
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># List extensions available in Azure Marketplace for a given publisher</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>image<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Diagnostics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The client '&lt;client-id&gt;' with object id '&lt;object-id&gt;' does not have authorization to perform action 'Microsoft.Compute/virtualMachines/extensions/read' over scope '/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;'.</code></td>
-<td>Ensure your Azure account has at least Reader role on the VM or resource group using <code>az role assignment list --scope /subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt; --assignee &lt;user&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="custom-script-extension">Custom Script Extension<a class="headerlink" href="#custom-script-extension" title="Permanent link">&para;</a></h2>
-<p>Runs arbitrary shell or PowerShell scripts on a VM after deployment. Useful for bootstrapping, configuration management, and one-time tasks.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Run an inline script on a Linux VM</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--name<span class="w"> </span>CustomScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Extensions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--version<span class="w"> </span><span class="m">2</span>.1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--settings<span class="w"> </span><span class="s1">'{"commandToExecute": "apt-get update &amp;&amp; apt-get install -y nginx"}'</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Run a script from a storage blob on a Linux VM</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--name<span class="w"> </span>CustomScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Extensions<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--version<span class="w"> </span><span class="m">2</span>.1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--settings<span class="w"> </span><span class="s1">'{"fileUris": ["https://&lt;storage&gt;.blob.core.windows.net/scripts/setup.sh"]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--protected-settings<span class="w"> </span><span class="s1">'{"commandToExecute": "bash setup.sh"}'</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Run a PowerShell script on a Windows VM</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--name<span class="w"> </span>CustomScriptExtension<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>--settings<span class="w"> </span><span class="s1">'{"fileUris":["https://&lt;storage&gt;.blob.core.windows.net/scripts/setup.ps1"],"commandToExecute":"powershell.exe -ExecutionPolicy Unrestricted -File setup.ps1"}'</span>
-</code></pre></div>
-<hr />
-<h2 id="azure-monitor-agent-ama-extension">Azure Monitor Agent (AMA) Extension<a class="headerlink" href="#azure-monitor-agent-ama-extension" title="Permanent link">&para;</a></h2>
-<p>Replaces the legacy MMA/OMS agent for log and metric collection.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Install Azure Monitor Agent on a Linux VM</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--name<span class="w"> </span>AzureMonitorLinuxAgent<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--version<span class="w"> </span><span class="m">1</span>.28
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Install Azure Monitor Agent on a Windows VM</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span>AzureMonitorWindowsAgent<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--version<span class="w"> </span><span class="m">1</span>.22
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ExtensionAlreadyExists : Extension 'AzureMonitorLinuxAgent' already exists on virtual machine '&lt;vm-name&gt;'.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="diagnostic-extension-lad-wad">Diagnostic Extension (LAD / WAD)<a class="headerlink" href="#diagnostic-extension-lad-wad" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Install Linux Diagnostic Extension (LAD 4.x)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--name<span class="w"> </span>LinuxDiagnostic<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Diagnostics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--version<span class="w"> </span><span class="m">4</span>.0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--settings<span class="w"> </span>@lad-settings.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--protected-settings<span class="w"> </span>@lad-protected.json
-</code></pre></div>
-<hr />
-<h2 id="common-extension-reference">Common Extension Reference<a class="headerlink" href="#common-extension-reference" title="Permanent link">&para;</a></h2>
+<p>Nothing works without the VM agent. It must say <code>Ready</code>.</p>
+<h2 id="useful-extensions">Useful extensions<a class="headerlink" href="#useful-extensions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Extension</th>
 <th>Publisher</th>
-<th>OS</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CustomScript</td>
-<td>Microsoft.Azure.Extensions</td>
-<td>Linux</td>
-<td>Run scripts post-deploy</td>
+<td><code>AzureMonitorLinuxAgent</code>, <code>AzureMonitorWindowsAgent</code></td>
+<td><code>Microsoft.Azure.Monitor</code></td>
+<td>Logs and metrics</td>
 </tr>
 <tr>
-<td>CustomScriptExtension</td>
-<td>Microsoft.Compute</td>
-<td>Windows</td>
-<td>Run scripts post-deploy</td>
+<td><code>AADSSHLoginForLinux</code>, <code>AADLoginForWindows</code></td>
+<td><code>Microsoft.Azure.ActiveDirectory</code></td>
+<td>Sign in with Entra ID</td>
 </tr>
 <tr>
-<td>AzureMonitorLinuxAgent</td>
-<td>Microsoft.Azure.Monitor</td>
-<td>Linux</td>
-<td>Metrics and log collection</td>
+<td><code>CustomScript</code>, <code>CustomScriptExtension</code></td>
+<td><code>Microsoft.Azure.Extensions</code>, <code>Microsoft.Compute</code></td>
+<td>Your own script, once</td>
 </tr>
 <tr>
-<td>AzureMonitorWindowsAgent</td>
-<td>Microsoft.Azure.Monitor</td>
-<td>Windows</td>
-<td>Metrics and log collection</td>
-</tr>
-<tr>
-<td>AADSSHLoginForLinux</td>
-<td>Microsoft.Azure.ActiveDirectory</td>
-<td>Linux</td>
-<td>SSH with Entra ID credentials</td>
-</tr>
-<tr>
-<td>JsonADDomainExtension</td>
-<td>Microsoft.Compute</td>
-<td>Windows</td>
-<td>Domain join</td>
-</tr>
-<tr>
-<td>DependencyAgentLinux</td>
-<td>Microsoft.Azure.Monitoring.DependencyAgent</td>
-<td>Linux</td>
-<td>VM Insights, service map</td>
+<td><code>ApplicationHealthLinux</code>, <code>ApplicationHealthWindows</code></td>
+<td><code>Microsoft.ManagedServices</code></td>
+<td>Health of a scale set</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="removing-an-extension">Removing an Extension<a class="headerlink" href="#removing-an-extension" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Remove an extension from a VM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--name<span class="w"> </span>&lt;extension-name&gt;
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Force-delete a stuck extension</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;extension-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--no-wait
+<div class="admonition warning">
+<p class="admonition-title">Remove: Azure Diagnostics (WAD and LAD)</p>
+<p>These were retired on <strong>March 31, 2026</strong> and get no support. The older Log Analytics agent (<code>MicrosoftMonitoringAgent</code>, <code>OmsAgentForLinux</code>) is retired too. Use the Azure Monitor agent.</p>
+</div>
+<p>Find them on all servers, in <strong>Resource Graph Explorer</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">resources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.compute/virtualmachines/extensions"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">publisher</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">publisher</span><span class="p">),</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">type</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">publisher</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Microsoft.Azure.Diagnostics"</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="s">"MicrosoftMonitoringAgent"</span><span class="p">,</span><span class="w"> </span><span class="s">"OmsAgentForLinux"</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">vm</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="s">"/"</span><span class="p">)[</span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">publisher</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span>
 </code></pre></div>
-<hr />
-<h2 id="troubleshooting-extensions">Troubleshooting Extensions<a class="headerlink" href="#troubleshooting-extensions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># View extension provisioning state and status messages</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"instanceView.extensions[].{Name:name, State:statuses[0].displayStatus, Message:statuses[0].message}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Extension logs on Linux VM</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># /var/log/azure/&lt;ExtensionName&gt;/&lt;version&gt;/extension.log</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Extension logs on Windows VM</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># C:\WindowsAzure\Logs\Plugins\&lt;ExtensionName&gt;\&lt;version&gt;\</span>
+<p>First check that the new agent sends the same data. Then remove the old one.</p>
+<h2 id="install-the-monitoring-agent">Install the monitoring agent<a class="headerlink" href="#install-the-monitoring-agent" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--name<span class="w"> </span>AzureMonitorLinuxAgent<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Monitor<span class="w"> </span>--enable-auto-upgrade<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
+<p>The VM needs a managed identity. And without a <strong>data collection rule</strong> the agent sends nothing. For many servers, use Azure Policy instead of single commands.</p>
+<h2 id="run-your-own-script">Run your own script<a class="headerlink" href="#run-your-own-script" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--name<span class="w"> </span>CustomScript<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--publisher<span class="w"> </span>Microsoft.Azure.Extensions<span class="w"> </span>--version<span class="w"> </span><span class="m">2</span>.1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--settings<span class="w"> </span><span class="s1">'{"fileUris":["https://&lt;account&gt;.blob.core.windows.net/scripts/setup.sh"]}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--protected-settings<span class="w"> </span><span class="s1">'{"commandToExecute":"bash setup.sh", "managedIdentity":{}}'</span>
+</code></pre></div>
+<ul>
+<li>The script runs as <strong>root or SYSTEM</strong>. Take it only from a place where nobody else can change it.</li>
+<li>Everybody with read rights can see <code>--settings</code>. Put anything secret into <code>--protected-settings</code>, better still into Key Vault.</li>
+<li>With <code>managedIdentity</code>, the VM reads the file with its own identity. It needs the role "Storage Blob Data Reader".</li>
+<li>It runs once. A second time only happens if the settings change, or with <code>--force-update</code>.</li>
+<li>It may take at most 90 minutes, and must not restart the server.</li>
+<li>There can be only <strong>one</strong> CustomScript for each VM. For several scripts, use <a href="https://learn.microsoft.com/azure/virtual-machines/run-command-overview">managed Run Command</a>.</li>
+</ul>
+<h2 id="an-extension-fails">An extension fails<a class="headerlink" href="#an-extension-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read the message:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"instanceView.extensions[].{name:name, status:statuses[0].displayStatus, message:statuses[0].message}"</span>
+</code></pre></div>
+<ol>
+<li>Read the log inside the VM:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>/var/log/azure/</code>, <code>/var/log/waagent.log</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>C:\WindowsAzure\Logs\Plugins\</code>, <code>C:\WindowsAzure\Logs\WaAppAgent.log</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Can the VM reach <code>168.63.129.16</code> on ports 80 and 32526? The agent needs it. A firewall in the VM must not block it.</li>
+<li>Can it reach the internet or the storage account?</li>
+<li>Is the disk full?</li>
+</ol>
+<p>If one extension hangs, the others wait. Remove the one that failed with <code>az vm extension delete</code> and install it again. What that means depends on the extension: without the sign-in extension, nobody can sign in with Entra ID.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/extensions/overview">Extensions</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview">End of the diagnostics extension</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/extensions/custom-script-linux">Script on Linux</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16">168.63.129.16</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../monitoring/">Azure monitoring</a></li>
+<li><a href="../virtual-machines/">Virtual Machines</a></li>
+</ul>
 
 
 
@@ -8671,7 +8558,7 @@ Azure VM Extensions are small applications that perform post-deployment configur
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

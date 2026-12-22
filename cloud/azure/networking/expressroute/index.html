@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable...">
+        <meta name="description" content="Azure ExpressRoute: how it is built, survive the loss of a location, order and connect a circuit, encrypt it, prepare for maintenance, and check both paths.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ExpressRoute", "url": "https://chrisanastasiadis.com/cloud/azure/networking/expressroute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ExpressRoute", "url": "https://chrisanastasiadis.com/cloud/azure/networking/expressroute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure ExpressRoute: how it is built, survive the loss of a location, order and connect a circuit, encrypt it, prepare for maintenance, and check both paths.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ExpressRoute - Chris KB" />
-<meta property="og:description" content="Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable..." />
+<meta property="og:description" content="Azure ExpressRoute: how it is built, survive the loss of a location, order and connect a circuit, encrypt it, prepare for maintenance, and check both paths." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/expressroute/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/expressroute/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ExpressRoute - Chris KB" />
-<meta property="twitter:description" content="Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable..." />
+<meta property="twitter:description" content="Azure ExpressRoute: how it is built, survive the loss of a location, order and connect a circuit, encrypt it, prepare for maintenance, and check both paths." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/expressroute/index.png" />
 </head>
   
@@ -8534,190 +8534,196 @@
 
 <h1 id="expressroute">ExpressRoute<a class="headerlink" href="#expressroute" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable latency, higher bandwidth options, and built-in redundancy through dual circuits.
+ExpressRoute is a private line between your data center and Azure. It doesn't go over the internet, but it isn't encrypted by itself.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="expressroute-connectivity-model">ExpressRoute Connectivity Model<a class="headerlink" href="#expressroute-connectivity-model" title="Permanent link">&para;</a></h2>
-<p><img alt="ExpressRoute Connectivity Model" src="../../../../assets/cloud-azure-networking-expressroute-mermaid-svg.svg" /></p>
-<h2 id="circuit-creation">Circuit Creation<a class="headerlink" href="#circuit-creation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create an ExpressRoute circuit</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--bandwidth<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--peering-location<span class="w"> </span><span class="s2">"Washington DC"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--provider<span class="w"> </span><span class="s2">"Equinix"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--sku-family<span class="w"> </span>MeteredData<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--sku-tier<span class="w"> </span>Standard
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Show circuit state (provisioning status)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># List all ExpressRoute circuits</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<p>After creation, share the <code>ServiceKey</code> with your connectivity provider so they can configure the physical circuit. The <code>CircuitProvisioningState</code> moves from <code>NotProvisioned</code> to <code>Provisioned</code> when the provider completes their side.</p>
-<h2 id="peering-types">Peering Types<a class="headerlink" href="#peering-types" title="Permanent link">&para;</a></h2>
+<p><img alt="ExpressRoute diagram: Your data center, Location 1, Circuit 1: two connections, Location 2, Circuit 2: two connections, Gateway (all zones), Virtual network" src="kroki-generated-8a5b8ca2-5692-397c-af04-49f8122fa891.svg" /></p>
+<h2 id="expressroute-or-vpn">ExpressRoute or VPN?<a class="headerlink" href="#expressroute-or-vpn" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Peering Type</th>
-<th>Purpose</th>
+<th></th>
+<th>ExpressRoute</th>
+<th><a href="../vpn-gateway/">VPN</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Azure Private</td>
-<td>Reach Azure VNets (VMs, internal load balancers)</td>
+<td>Way</td>
+<td>Private line of a provider</td>
+<td>Internet</td>
 </tr>
 <tr>
-<td>Azure Microsoft</td>
-<td>Reach Azure public services (Storage, SQL, M365) via private path</td>
+<td>Speed</td>
+<td>50 Mbps to 10 Gbps, with <em>Direct</em> up to 400 Gbps</td>
+<td>Up to some Gbps</td>
 </tr>
 <tr>
-<td>Azure Public (legacy)</td>
-<td>Deprecated — replaced by Microsoft peering</td>
+<td>Delay</td>
+<td>Even</td>
+<td>Changes</td>
+</tr>
+<tr>
+<td>Encrypted</td>
+<td><strong>No</strong>, you must add it</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Ready after</td>
+<td>Weeks</td>
+<td>One day</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Configure Azure Private Peering</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--circuit-name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--peering-type<span class="w"> </span>AzurePrivatePeering<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--peer-asn<span class="w"> </span><span class="m">65001</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--primary-peer-subnet<span class="w"> </span><span class="m">10</span>.100.0.0/30<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--secondary-peer-subnet<span class="w"> </span><span class="m">10</span>.100.0.4/30<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--vlan-id<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Configure Microsoft Peering</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--circuit-name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--peering-type<span class="w"> </span>MicrosoftPeering<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--peer-asn<span class="w"> </span><span class="m">65001</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--primary-peer-subnet<span class="w"> </span><span class="m">203</span>.0.113.0/30<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--secondary-peer-subnet<span class="w"> </span><span class="m">203</span>.0.113.4/30<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--vlan-id<span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--advertised-public-prefixes<span class="w"> </span><span class="m">203</span>.0.113.0/24
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># Show peering details</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>peering<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--circuit-name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--name<span class="w"> </span>AzurePrivatePeering
+<h2 id="one-circuit-isnt-enough">One circuit isn't enough<a class="headerlink" href="#one-circuit-isnt-enough" title="Permanent link">&para;</a></h2>
+<p>A circuit has two connections, but both end <strong>in the same building</strong>. If this location fails, both are gone.</p>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Protects from</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard: one circuit, one location</td>
+<td>One broken router</td>
+<td>Tests</td>
+</tr>
+<tr>
+<td>High (<em>Metro</em>): one circuit, two locations in one city</td>
+<td>Loss of one location</td>
+<td>Normal use</td>
+</tr>
+<tr>
+<td>Maximum: two circuits in two locations</td>
+<td>Loss of a location and a circuit</td>
+<td>Important systems</td>
+</tr>
+</tbody>
+</table>
+<p>A VPN as a reserve is cheaper than a second circuit. But it's slower: test whether your applications can live with that.</p>
+<h2 id="order-and-connect">Order and connect<a class="headerlink" href="#order-and-connect" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Choose location and provider: <a href="https://learn.microsoft.com/azure/expressroute/expressroute-locations">list</a>.</li>
+<li>Create the circuit:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--provider<span class="w"> </span><span class="s2">"&lt;provider&gt;"</span><span class="w"> </span>--peering-location<span class="w"> </span><span class="s2">"&lt;location&gt;"</span><span class="w"> </span>--bandwidth<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--sku-tier<span class="w"> </span>Standard<span class="w"> </span>--sku-family<span class="w"> </span>MeteredData
 </code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.Network/expressRouteCircuits/myERCircuit' under resource group 'myRG' was not found.</code></td>
-<td>Verify the circuit name and resource group exist by running <code>az network express-route list --resource-group myRG</code>.</td>
-</tr>
-<tr>
-<td><code>BadRequest: Peering AzurePrivatePeering already exists on circuit myERCircuit.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">It costs money from this moment</p>
+<p>Azure charges as soon as the service key exists, even if the line isn't ready yet. Create the circuit only when the provider can start.</p>
 </div>
-<h2 id="connecting-to-a-virtual-network-gateway">Connecting to a Virtual Network Gateway<a class="headerlink" href="#connecting-to-a-virtual-network-gateway" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an ExpressRoute Virtual Network Gateway</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span>myERGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--vnet<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--gateway-type<span class="w"> </span>ExpressRoute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--sku<span class="w"> </span>ErGw1AZ<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--public-ip-address<span class="w"> </span>er-gw-pip
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Create the connection between the gateway and the circuit</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--name<span class="w"> </span>myERConnection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--vnet-gateway1<span class="w"> </span>myERGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--express-route-circuit2<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--routing-weight<span class="w"> </span><span class="m">0</span>
+<ol>
+<li>Give the service key to the provider. Treat it like a password.</li>
+<li>Wait until the provider is ready:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{azure:circuitProvisioningState, provider:serviceProviderProvisioningState}"</span>
 </code></pre></div>
-<h2 id="redundancy">Redundancy<a class="headerlink" href="#redundancy" title="Permanent link">&para;</a></h2>
-<p>ExpressRoute requires two physical links (primary and secondary) for redundancy. Always configure both peers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check circuit redundancy state</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"circuitProvisioningState"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--output<span class="w"> </span>tsv
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Monitor circuit metrics (BitsInPerSecond, BitsOutPerSecond)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/expressRouteCircuits/myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"BitsInPerSecond"</span><span class="w"> </span><span class="s2">"BitsOutPerSecond"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--aggregation<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><code>Provisioned</code> must be there for the provider. Then set up the peering, often the provider does that:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--circuit-name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--peering-type<span class="w"> </span>AzurePrivatePeering<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--peer-asn<span class="w"> </span><span class="m">65020</span><span class="w"> </span>--vlan-id<span class="w"> </span><span class="m">100</span><span class="w"> </span>--primary-peer-subnet<span class="w"> </span><span class="m">192</span>.168.15.16/30<span class="w"> </span>--secondary-peer-subnet<span class="w"> </span><span class="m">192</span>.168.15.20/30
 </code></pre></div>
-<h2 id="sku-and-bandwidth-options">SKU and Bandwidth Options<a class="headerlink" href="#sku-and-bandwidth-options" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a gateway (<code>ErGw1AZ</code> or larger, in <code>GatewaySubnet</code>), and connect it:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>to-dc<span class="w"> </span>--vnet-gateway1<span class="w"> </span>&lt;gw&gt;<span class="w"> </span>--express-route-circuit2<span class="w"> </span>&lt;circuit-id&gt;
+</code></pre></div>
+<p><strong>Speed:</strong> you can make it larger while it's running, but not smaller. For less you need a new circuit. The gateway has its own limit too.</p>
+<h2 id="encrypt-it">Encrypt it<a class="headerlink" href="#encrypt-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>SKU Tier</th>
-<th>Geographic Scope</th>
+<th>Way</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standard</td>
-<td>Geopolitical region (e.g., Americas)</td>
+<td>TLS in the application</td>
+<td>Always</td>
 </tr>
 <tr>
-<td>Premium</td>
-<td>Global (cross-geopolitical access)</td>
+<td>VPN tunnel over the private peering</td>
+<td>If everything must be encrypted</td>
+</tr>
+<tr>
+<td>MACsec</td>
+<td>Only with ExpressRoute Direct</td>
 </tr>
 </tbody>
 </table>
+<h2 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h2>
+<p>Microsoft works on its routers from time to time, one side after the other. You get a message at least 14 days before, in <strong>Service Health</strong>. Set an alert there. So that nobody notices the maintenance:</p>
+<ul>
+<li><strong>Both</strong> connections must be active, not only one.</li>
+<li>Your routers must accept longer BGP paths (AS path prepending). That's how Azure moves the traffic away.</li>
+<li>Firewalls must be able to handle that the answer comes over the other connection.</li>
+<li>Turn on BFD on your routers. Then they notice a failure in less than a second instead of up to three minutes.</li>
+</ul>
+<h2 id="check-it-every-month">Check it every month<a class="headerlink" href="#check-it-every-month" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>get-stats<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>list-route-tables<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--path<span class="w"> </span>primary<span class="w"> </span>--peering-name<span class="w"> </span>AzurePrivatePeering<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>list-route-tables<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--path<span class="w"> </span>secondary<span class="w"> </span>--peering-name<span class="w"> </span>AzurePrivatePeering<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Both paths must show the same routes. If the second one has been empty for months, nobody notices until the first one fails. Once a year, test a real failure with <a href="https://learn.microsoft.com/azure/expressroute/resiliency-validation">Resiliency Validation</a>.</p>
+<p>Alerts for: BGP availability under 100 percent, bandwidth over 80 percent, and load of the gateway.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Family</th>
-<th>Billing</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>MeteredData</td>
-<td>Charged per GB outbound</td>
+<td>Provider state is <code>NotProvisioned</code></td>
+<td>Provider isn't finished</td>
+<td>Ask them, with the service key</td>
 </tr>
 <tr>
-<td>UnlimitedData</td>
-<td>Flat rate regardless of egress</td>
+<td>BGP doesn't start</td>
+<td>VLAN, addresses or AS number are different</td>
+<td>Compare both sides</td>
+</tr>
+<tr>
+<td>Some networks are missing</td>
+<td>More routes than allowed, or not announced</td>
+<td>Combine routes. Over 4,000 (Premium 10,000), Azure ends the BGP session</td>
+</tr>
+<tr>
+<td>Everything goes to the internet over the office</td>
+<td>Office announces <code>0.0.0.0/0</code></td>
+<td>Is it wanted? If not, filter it</td>
+</tr>
+<tr>
+<td>Slow</td>
+<td>Gateway too small, or one single connection</td>
+<td>Larger gateway, several connections at once</td>
 </tr>
 </tbody>
 </table>
-<h2 id="monitoring-expressroute">Monitoring ExpressRoute<a class="headerlink" href="#monitoring-expressroute" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable diagnostic settings on the circuit</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"er-diag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/expressRouteCircuits/myERCircuit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--workspace<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--logs<span class="w"> </span><span class="s1">'[{"category":"PeeringRouteLog","enabled":true}]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--metrics<span class="w"> </span><span class="s1">'[{"category":"AllMetrics","enabled":true}]'</span>
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-introduction">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/design-architecture-for-resiliency">Build it safe from failure</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/planned-maintenance">Maintenance</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption">Encryption</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-bfd">BFD</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-faqs">Questions and limits</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vpn-gateway/">VPN Gateway</a></li>
+<li><a href="../virtual-network/">Virtual Network</a></li>
+</ul>
 
 
 
@@ -8740,7 +8746,7 @@ Azure ExpressRoute provides dedicated private connectivity between on-premises n
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

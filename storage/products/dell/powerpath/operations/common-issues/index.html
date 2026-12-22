@@ -9159,15 +9159,15 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 <p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
 </div>
 <p>When a host reports I/O errors, elevated latency, or a block device is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.</p>
-<ul>
-<li>[ ] Run <code>powermt display dev=all</code> on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each</li>
-<li>[ ] Check the PowerPath policy: <code>powermt display options</code> — if policy shows <code>BasicFailover</code>, PowerPath may be unlicensed (bf is the unlicensed default for Dell arrays); investigate license and run <code>powermt config</code></li>
-<li>[ ] Run <code>powermt restore</code> to instruct PowerPath to retry all paths currently marked dead — this alone resolves transient path losses caused by brief fabric events</li>
-<li>[ ] Check HBA port states: <code>powermt display ports class=all</code> — a port in <code>dead</code> state indicates the HBA itself has lost fabric connectivity, not just individual paths</li>
-<li>[ ] Review host OS logs for the path failure timestamp: <code>grep -i "powermt\|path\|dead" /var/log/messages</code> — correlate with fabric switch events</li>
-<li>[ ] Check the SAN fabric switch: confirm the affected HBA WWN and storage array port are still zoned and active; look for CRC errors or port login/logout events on the switch</li>
-<li>[ ] If paths are dead and <code>powermt restore</code> does not recover them, confirm the array-side LUN masking is intact — check the masking view or storage view on the array</li>
-<li>[ ] Run <code>powermt check_registration</code> if paths show <code>unlic</code> state — a license issue will cause PowerPath to drop management of devices after a license check failure</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>powermt display dev=all</code> on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check the PowerPath policy: <code>powermt display options</code> — if policy shows <code>BasicFailover</code>, PowerPath may be unlicensed (bf is the unlicensed default for Dell arrays); investigate license and run <code>powermt config</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>powermt restore</code> to instruct PowerPath to retry all paths currently marked dead — this alone resolves transient path losses caused by brief fabric events</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check HBA port states: <code>powermt display ports class=all</code> — a port in <code>dead</code> state indicates the HBA itself has lost fabric connectivity, not just individual paths</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review host OS logs for the path failure timestamp: <code>grep -i "powermt\|path\|dead" /var/log/messages</code> — correlate with fabric switch events</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check the SAN fabric switch: confirm the affected HBA WWN and storage array port are still zoned and active; look for CRC errors or port login/logout events on the switch</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If paths are dead and <code>powermt restore</code> does not recover them, confirm the array-side LUN masking is intact — check the masking view or storage view on the array</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>powermt check_registration</code> if paths show <code>unlic</code> state — a license issue will cause PowerPath to drop management of devices after a license check failure</li>
 </ul>
 <table>
 <thead>

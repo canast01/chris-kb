@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Network Security Groups (NSGs) are stateful packet filters that control inbound and outbound traffic to Azure resources. They can be associated with...">
+        <meta name="description" content="Azure network security groups: order of the rules, built-in rules, write good rules with tags and groups, block traffic between servers, and find the rule that blocks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Security Groups", "url": "https://chrisanastasiadis.com/cloud/azure/networking/network-security-groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network Security Groups (NSGs) are stateful packet filters that control inbound and outbound traffic to Azure resources. They can be associated with...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Security Groups", "url": "https://chrisanastasiadis.com/cloud/azure/networking/network-security-groups/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure network security groups: order of the rules, built-in rules, write good rules with tags and groups, block traffic between servers, and find the rule that blocks.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Network Security Groups - Chris KB" />
-<meta property="og:description" content="Network Security Groups (NSGs) are stateful packet filters that control inbound and outbound traffic to Azure resources. They can be associated with..." />
+<meta property="og:description" content="Azure network security groups: order of the rules, built-in rules, write good rules with tags and groups, block traffic between servers, and find the rule that blocks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/network-security-groups/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/network-security-groups/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Network Security Groups - Chris KB" />
-<meta property="twitter:description" content="Network Security Groups (NSGs) are stateful packet filters that control inbound and outbound traffic to Azure resources. They can be associated with..." />
+<meta property="twitter:description" content="Azure network security groups: order of the rules, built-in rules, write good rules with tags and groups, block traffic between servers, and find the rule that blocks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/network-security-groups/index.png" />
 </head>
   
@@ -8534,222 +8534,122 @@
 
 <h1 id="network-security-groups">Network Security Groups<a class="headerlink" href="#network-security-groups" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Network Security Groups (NSGs) are stateful packet filters that control inbound and outbound traffic to Azure resources. They can be associated with subnets or individual network interfaces. Rules are evaluated by priority — the lowest number wins.
+A network security group (NSG) is a list of rules: who may talk to whom, on which port. It belongs to a subnet or a network card.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="nsg-rule-evaluation">NSG Rule Evaluation<a class="headerlink" href="#nsg-rule-evaluation" title="Permanent link">&para;</a></h2>
-<p><img alt="NSG Rule Evaluation diagram: New connection, Does the next rule match? lowest number first, Rule action?, Allowed, Blocked" src="kroki-generated-9417977b-670c-3539-a83c-04e183cf7864.svg" /></p>
-<h2 id="creating-and-managing-nsgs">Creating and Managing NSGs<a class="headerlink" href="#creating-and-managing-nsgs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create an NSG</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List NSGs in a resource group</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Show all rules in an NSG</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--output<span class="w"> </span>json
-</code></pre></div>
-<h2 id="inbound-and-outbound-rules">Inbound and Outbound Rules<a class="headerlink" href="#inbound-and-outbound-rules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Allow HTTPS inbound from the internet</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--nsg-name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--name<span class="w"> </span>Allow-HTTPS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--access<span class="w"> </span>Allow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span>Internet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--source-port-ranges<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--destination-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Allow SSH inbound from a specific management IP range</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--nsg-name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--name<span class="w"> </span>Allow-SSH-Management<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">110</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--access<span class="w"> </span>Allow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="m">10</span>.0.0.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--source-port-ranges<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--destination-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">22</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="c1"># Deny all other inbound traffic explicitly</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="w">  </span>--nsg-name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="w">  </span>--name<span class="w"> </span>Deny-All-Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">4000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="w">  </span>--access<span class="w"> </span>Deny<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="w">  </span>--protocol<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="w">  </span>--source-port-ranges<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="w">  </span>--destination-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="s1">'*'</span>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a><span class="c1"># Allow outbound to Azure Monitor endpoints</span>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="w">  </span>--nsg-name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a><span class="w">  </span>--name<span class="w"> </span>Allow-AzureMonitor-Out<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a><span class="w">  </span>--direction<span class="w"> </span>Outbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a><span class="w">  </span>--access<span class="w"> </span>Allow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a><span class="w">  </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span>VirtualNetwork<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a><span class="w">  </span>--source-port-ranges<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a><span class="w">  </span>--destination-address-prefixes<span class="w"> </span>AzureMonitor<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">443</span>
-</code></pre></div>
-<h2 id="rule-priority-and-default-rules">Rule Priority and Default Rules<a class="headerlink" href="#rule-priority-and-default-rules" title="Permanent link">&para;</a></h2>
+<p><img alt="Network Security Groups diagram: Internet, Rules of the subnet, Rules of the network card, allowed" src="kroki-generated-2ccab891-7f79-3131-a206-50bc8cecd106.svg" /></p>
+<h2 id="how-it-decides">How it decides<a class="headerlink" href="#how-it-decides" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Rules are read from the <strong>smallest number to the largest</strong>. The first one that fits counts; the rest is ignored.</li>
+<li>Inbound: first the subnet, then the network card. <strong>Both must allow it.</strong> Outbound the other way round.</li>
+<li>Answers are always allowed. You don't need a rule for the way back.</li>
+<li>Rules apply only to <strong>new</strong> connections. An open one stays open if you change a rule.</li>
+</ol>
+<h2 id="built-in-rules">Built-in rules<a class="headerlink" href="#built-in-rules" title="Permanent link">&para;</a></h2>
+<p>You can't delete them, but your own rules come first.</p>
 <table>
 <thead>
 <tr>
-<th>Priority Range</th>
-<th>Guideline</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>100–999</td>
-<td>Critical allow rules (specific sources)</td>
-</tr>
-<tr>
-<td>1000–3999</td>
-<td>Broader allow rules</td>
-</tr>
-<tr>
-<td>4000–4096</td>
-<td>Explicit deny rules</td>
-</tr>
-<tr>
-<td>65000–65500</td>
-<td>Azure default rules (cannot be deleted)</td>
-</tr>
-</tbody>
-</table>
-<p>Default rules that exist in every NSG:</p>
-<table>
-<thead>
-<tr>
-<th>Rule Name</th>
+<th>Number</th>
 <th>Direction</th>
-<th>Action</th>
-<th>Notes</th>
+<th>What</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AllowVNetInBound</td>
-<td>Inbound</td>
-<td>Allow</td>
-<td>Allow traffic from same VNet/peered VNets</td>
+<td>65000</td>
+<td>In and out</td>
+<td>Everything inside the virtual network is <strong>allowed</strong></td>
 </tr>
 <tr>
-<td>AllowAzureLoadBalancerInBound</td>
-<td>Inbound</td>
-<td>Allow</td>
-<td>Allow load balancer health probes</td>
+<td>65001</td>
+<td>In</td>
+<td>Azure load balancer is allowed</td>
 </tr>
 <tr>
-<td>DenyAllInBound</td>
-<td>Inbound</td>
-<td>Deny</td>
-<td>Block everything else</td>
+<td>65001</td>
+<td>Out</td>
+<td>Everything to the internet is <strong>allowed</strong></td>
 </tr>
 <tr>
-<td>AllowVNetOutBound</td>
-<td>Outbound</td>
-<td>Allow</td>
-<td>Allow traffic to same VNet</td>
-</tr>
-<tr>
-<td>AllowInternetOutBound</td>
-<td>Outbound</td>
-<td>Allow</td>
-<td>Allow outbound to internet</td>
-</tr>
-<tr>
-<td>DenyAllOutBound</td>
-<td>Outbound</td>
-<td>Deny</td>
-<td>Block everything else</td>
+<td>65500</td>
+<td>In and out</td>
+<td>All the rest is blocked</td>
 </tr>
 </tbody>
 </table>
-<h2 id="application-security-groups-asgs">Application Security Groups (ASGs)<a class="headerlink" href="#application-security-groups-asgs" title="Permanent link">&para;</a></h2>
-<p>ASGs group VMs logically so NSG rules can reference the group name instead of IP ranges, simplifying rule management as VMs scale.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an ASG for web servers</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>asg<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>web-servers-asg
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Associate a NIC IP configuration with an ASG</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>ip-config<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--nic-name<span class="w"> </span>myVM-nic<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span>ipconfig1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--application-security-groups<span class="w"> </span>web-servers-asg
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Allow HTTPS inbound to the ASG</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--nsg-name<span class="w"> </span>myNSG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--name<span class="w"> </span>Allow-HTTPS-to-WebServers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">120</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>--access<span class="w"> </span>Allow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span>Internet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--source-port-ranges<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--destination-asgs<span class="w"> </span>web-servers-asg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">443</span>
+<p>Two things surprise many people:</p>
+<ul>
+<li><strong>All servers may talk to each other</strong>, also over connected networks and VPN.</li>
+<li><strong>All servers may send anything to the internet.</strong></li>
+</ul>
+<p>If you don't want that, add your own rule.</p>
+<h2 id="write-rules">Write rules<a class="headerlink" href="#write-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>nsg-database
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>asg<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>asg-web
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>network<span class="w"> </span>asg<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>asg-database
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--nsg-name<span class="w"> </span>nsg-database<span class="w"> </span>--name<span class="w"> </span>allow-web-to-sql<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">200</span><span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--access<span class="w"> </span>Allow<span class="w"> </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--source-asgs<span class="w"> </span>asg-web<span class="w"> </span>--destination-asgs<span class="w"> </span>asg-database<span class="w"> </span>--destination-port-ranges<span class="w"> </span><span class="m">1433</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--nsg-name<span class="w"> </span>nsg-database<span class="w"> </span>--name<span class="w"> </span>allow-loadbalancer<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">4000</span><span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--access<span class="w"> </span>Allow<span class="w"> </span>--protocol<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span>AzureLoadBalancer<span class="w"> </span>--destination-port-ranges<span class="w"> </span><span class="s1">'*'</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--nsg-name<span class="w"> </span>nsg-database<span class="w"> </span>--name<span class="w"> </span>deny-all-in<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">4096</span><span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--access<span class="w"> </span>Deny<span class="w"> </span>--protocol<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span>--destination-port-ranges<span class="w"> </span><span class="s1">'*'</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--name<span class="w"> </span>database<span class="w"> </span>--network-security-group<span class="w"> </span>nsg-database
 </code></pre></div>
-<h2 id="virtual-network-flow-logs">Virtual Network Flow Logs<a class="headerlink" href="#virtual-network-flow-logs" title="Permanent link">&para;</a></h2>
-<p>NSG flow logs retire on September 30, 2027, and new ones can no longer be created. Use virtual network flow logs. See the <a href="https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview">NSG flow logs overview</a>.</p>
-<p>Flow logs record accepted and denied traffic for compliance analysis and troubleshooting.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enable virtual network flow logs with traffic analytics</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>flow-log<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>myFlowLog<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--vnet<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--storage-account<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--workspace<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--interval<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--traffic-analytics<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG
+<p>The last rule blocks everything that you haven't allowed. <strong>First look at the flow logs</strong> to see what's needed, otherwise you stop the application.</p>
+<h2 id="good-habits">Good habits<a class="headerlink" href="#good-habits" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Groups instead of addresses:</strong> an application security group (ASG) contains servers. If a new server joins, no rule has to change.</li>
+<li><strong>Tags instead of lists:</strong> <code>Storage.WestEurope</code>, <code>AzureMonitor</code>, <code>Sql</code>. Microsoft keeps the addresses up to date. But a tag means the service of <strong>all</strong> customers, not only yours.</li>
+<li><strong>One NSG for each subnet.</strong> Avoid a second one at the network card. It makes searching for mistakes difficult.</li>
+<li><strong>Leave gaps</strong> between the numbers: 200, 210, 220.</li>
+<li><strong>Never</strong> open port 22 or 3389 to the internet. Use <a href="https://learn.microsoft.com/azure/bastion/bastion-overview">Bastion</a> or <a href="https://learn.microsoft.com/azure/defender-for-cloud/just-in-time-access-overview">just-in-time access</a>.</li>
+</ul>
+<p>Which rules are open to everybody? In <strong>Resource Graph Explorer</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">resources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.network/networksecuritygroups"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">mv-expand</span><span class="w"> </span><span class="n">rule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">securityRules</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rule</span><span class="p">.</span><span class="n">properties</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">direction</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Inbound"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">access</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Allow"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">sourceAddressPrefix</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="s">"*"</span><span class="p">,</span><span class="w"> </span><span class="s">"Internet"</span><span class="p">,</span><span class="w"> </span><span class="s">"0.0.0.0/0"</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">rule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rule</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">destinationPortRange</span><span class="p">,</span><span class="w"> </span><span class="n">ports</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">destinationPortRanges</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/network/watcher/flow-log
+<p>For rules for the whole company that nobody can override, there's <a href="https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins">Azure Virtual Network Manager</a>.</p>
+<h2 id="which-rule-blocks">Which rule blocks?<a class="headerlink" href="#which-rule-blocks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-ip-flow<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--protocol<span class="w"> </span>TCP<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--local<span class="w"> </span><span class="m">10</span>.100.9.4:1433<span class="w"> </span>--remote<span class="w"> </span><span class="m">10</span>.100.8.5:50000
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;nic&gt;
 </code></pre></div>
-<h2 id="associating-nsgs">Associating NSGs<a class="headerlink" href="#associating-nsgs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Associate NSG with a subnet</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--vnet-name<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--name<span class="w"> </span>mySubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--network-security-group<span class="w"> </span>myNSG
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Associate NSG with a NIC</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--name<span class="w"> </span>myVM-nic<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--network-security-group<span class="w"> </span>myNSG
-</code></pre></div>
+<p>The first command answers <code>Allow</code> or <code>Deny</code> and names the rule. The VM must be running.</p>
+<p>If the answer is <code>Allow</code> and it still doesn't work, it's not the NSG. Look at the firewall inside the VM, <a href="../route-tables/">routes</a> and whether the program listens at all.</p>
+<h2 id="where-an-nsg-doesnt-work">Where an NSG doesn't work<a class="headerlink" href="#where-an-nsg-doesnt-work" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Not on <code>GatewaySubnet</code>. It's not supported there.</li>
+<li>For <a href="../private-endpoints/">private endpoints</a> only after you've turned it on for the subnet.</li>
+<li>Application Gateway, Bastion and others need certain ports. If you forget them, the service fails.</li>
+<li>It knows addresses and ports, but not names like <code>github.com</code>. For that you need Azure Firewall.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview">Network security groups</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works">How rules are evaluated</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/service-tags-overview">Service tags</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/application-security-groups">Application security groups</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../network-watcher/">Network Watcher</a></li>
+<li><a href="../subnets/">Subnets</a></li>
+</ul>
 
 
 
@@ -8772,7 +8672,7 @@ Network Security Groups (NSGs) are stateful packet filters that control inbound 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

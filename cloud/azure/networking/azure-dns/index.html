@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS...">
+        <meta name="description" content="Azure DNS: host a public domain and move it without downtime, private zones for your networks, names between office and Azure, and protection from mistakes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure DNS", "url": "https://chrisanastasiadis.com/cloud/azure/networking/azure-dns/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure DNS", "url": "https://chrisanastasiadis.com/cloud/azure/networking/azure-dns/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure DNS: host a public domain and move it without downtime, private zones for your networks, names between office and Azure, and protection from mistakes.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure DNS - Chris KB" />
-<meta property="og:description" content="Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS..." />
+<meta property="og:description" content="Azure DNS: host a public domain and move it without downtime, private zones for your networks, names between office and Azure, and protection from mistakes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/azure-dns/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/azure-dns/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure DNS - Chris KB" />
-<meta property="twitter:description" content="Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS..." />
+<meta property="twitter:description" content="Azure DNS: host a public domain and move it without downtime, private zones for your networks, names between office and Azure, and protection from mistakes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/azure-dns/index.png" />
 </head>
   
@@ -8534,200 +8534,123 @@
 
 <h1 id="azure-dns">Azure DNS<a class="headerlink" href="#azure-dns" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS zones (resolution within VNets). Azure DNS offers high availability with a 100% SLA for authoritative name resolution.
+Azure DNS keeps your names: public ones for the internet, and private ones that only your networks can see.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="azure-dns-resolution-flow">Azure DNS Resolution Flow<a class="headerlink" href="#azure-dns-resolution-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure DNS Resolution Flow" src="../../../../assets/cloud-azure-networking-azure-dns-mermaid-svg.svg" /></p>
-<h2 id="public-dns-zones">Public DNS Zones<a class="headerlink" href="#public-dns-zones" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a public DNS zone</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>example.com
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># List DNS zones</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Show zone details (includes NS and SOA records)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--output<span class="w"> </span>json
+<p><img alt="Azure DNS diagram: Server in the office, Office DNS, DNS Private Resolver, Private zone corp.example.internal, VM in Azure, forwards, asks directly" src="kroki-generated-c4e3b9fa-71aa-391f-8621-d1ecf211708f.svg" /></p>
+<h2 id="public-domain">Public domain<a class="headerlink" href="#public-domain" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>add-record<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span>--record-set-name<span class="w"> </span>www<span class="w"> </span>--ipv4-address<span class="w"> </span><span class="m">203</span>.0.113.10
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>cname<span class="w"> </span>set-record<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span>--record-set-name<span class="w"> </span>shop<span class="w"> </span>--cname<span class="w"> </span>shop.azurefd.net
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>txt<span class="w"> </span>add-record<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span>--record-set-name<span class="w"> </span>@<span class="w"> </span>--value<span class="w"> </span><span class="s2">"v=spf1 -all"</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>DnsZoneAlreadyExists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After creation, delegate the zone by updating the registrar's NS records with the four nameservers Azure assigns.</p>
-<h2 id="record-types-and-cli-commands">Record Types and CLI Commands<a class="headerlink" href="#record-types-and-cli-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create an A record</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>add-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--record-set-name<span class="w"> </span>www<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--ipv4-address<span class="w"> </span><span class="m">20</span>.10.5.100
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Create a CNAME record</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>cname<span class="w"> </span>set-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--record-set-name<span class="w"> </span>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--cname<span class="w"> </span>api-backend.azurewebsites.net
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Create an MX record</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>mx<span class="w"> </span>add-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--record-set-name<span class="w"> </span><span class="s2">"@"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--exchange<span class="w"> </span>mail.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--preference<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># Create a TXT record (for SPF or domain verification)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>txt<span class="w"> </span>add-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--record-set-name<span class="w"> </span><span class="s2">"@"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span>--value<span class="w"> </span><span class="s2">"v=spf1 include:spf.protection.outlook.com -all"</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="c1"># List all record sets in a zone</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="alias-records">Alias Records<a class="headerlink" href="#alias-records" title="Permanent link">&para;</a></h2>
-<p>Alias records are Azure-native and allow a DNS record to point to an Azure resource (e.g., Public IP, Traffic Manager, Front Door) rather than a static IP. The alias resolves the current IP of the target resource automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an alias A record pointing to a public IP</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"@"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--ttl<span class="w"> </span><span class="m">300</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--target-resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/publicIPAddresses/myPIP
-</code></pre></div>
-<h2 id="supported-record-types">Supported Record Types<a class="headerlink" href="#supported-record-types" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Record Type</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A</td>
-<td>Maps hostname to IPv4 address</td>
-</tr>
-<tr>
-<td>AAAA</td>
-<td>Maps hostname to IPv6 address</td>
-</tr>
-<tr>
-<td>CNAME</td>
-<td>Canonical name alias</td>
-</tr>
-<tr>
-<td>MX</td>
-<td>Mail exchange</td>
-</tr>
-<tr>
-<td>NS</td>
-<td>Nameserver delegation</td>
-</tr>
-<tr>
-<td>PTR</td>
-<td>Reverse DNS lookup</td>
-</tr>
-<tr>
-<td>SOA</td>
-<td>Start of Authority (auto-managed)</td>
-</tr>
-<tr>
-<td>SRV</td>
-<td>Service location</td>
-</tr>
-<tr>
-<td>TXT</td>
-<td>Arbitrary text (SPF, DKIM, domain verification)</td>
-</tr>
-<tr>
-<td>CAA</td>
-<td>Certification Authority Authorization</td>
-</tr>
-</tbody>
-</table>
-<h2 id="private-dns-zones">Private DNS Zones<a class="headerlink" href="#private-dns-zones" title="Permanent link">&para;</a></h2>
-<p>Private DNS zones provide name resolution within VNets without exposing records on the internet.</p>
-<div class="admonition danger">
-<p class="admonition-title">Linking a private DNS zone can stop other systems connecting</p>
-<p><a href="https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution">Microsoft's DNS guide</a> says that a linked <code>privatelink</code> zone answers for <strong>every</strong> name in that zone. <strong>If a name has no record there, DNS can say it doesn't exist</strong>, even if that system uses public access. The old steps linked the zone <strong>before</strong> adding the new record. <strong>If systems stopped connecting, contact the network team, app owners and Microsoft support.</strong> Check the records, links, fallback setting and custom DNS servers. <strong>Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.</strong> If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.</p>
-</div>
-<p><strong>Before you run any of these commands:</strong> check whether the zone already exists, and what's already linked to it. <strong>If it's already linked, changing a record can affect systems straight away.</strong> Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create a private DNS zone</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>privatelink.blob.core.windows.net
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Add an A record in the private zone (used with private endpoints)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>add-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--zone-name<span class="w"> </span>privatelink.blob.core.windows.net<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--record-set-name<span class="w"> </span>mystorageaccount<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--ipv4-address<span class="w"> </span><span class="m">10</span>.0.1.10
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># List VNet links for a private zone</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--zone-name<span class="w"> </span>privatelink.blob.core.windows.net<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you link the zone:</strong></p>
+<p>Azure isn't a shop for domains here: you buy the name somewhere else, and point it to Azure.</p>
+<h3 id="move-a-domain-without-downtime">Move a domain without downtime<a class="headerlink" href="#move-a-domain-without-downtime" title="Permanent link">&para;</a></h3>
 <ol>
-<li>List every name in this zone that <strong>each</strong> network uses, <strong>including systems without private connections</strong>.</li>
-<li>Check that every private connection is approved, and that its record has the right address.</li>
-<li>Decide how names without records will work. Azure has a fallback setting for each link. <strong>Turning it on is a change</strong>, so review Microsoft's guide and get approval.</li>
-<li>Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.</li>
-<li>Get separate approval to link <strong>one network at a time</strong>. Afterwards, test <strong>every</strong> name and app from that network. <strong>"Approved" doesn't prove that apps can connect.</strong></li>
+<li>Create the zone in Azure and copy <strong>all</strong> records. Mail is often forgotten: MX, SPF, DKIM, DMARC. A zone file can be imported: <code>az network dns zone import</code>.</li>
+<li>Test directly with a server of Azure, before anybody else uses it:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Link a VNet to the private DNS zone (automatic VM registration is off)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--zone-name<span class="w"> </span>privatelink.blob.core.windows.net<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--name<span class="w"> </span>myVNetLink<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--virtual-network<span class="w"> </span>myVNet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--registration-enabled<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>example.com<span class="w"> </span>--query<span class="w"> </span>nameServers<span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dig<span class="w"> </span>@ns1-01.azure-dns.com<span class="w"> </span>www.example.com
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<ol>
+<li>Is DNSSEC on at the old provider? Turn it off first, and wait until the DS record has disappeared everywhere. Otherwise the domain fails.</li>
+<li>Enter <strong>all four</strong> name servers at the company where you bought the domain.</li>
+<li>Leave the old zone for at least two more days.</li>
+</ol>
+<h3 id="names-without-a-target">Names without a target<a class="headerlink" href="#names-without-a-target" title="Permanent link">&para;</a></h3>
+<p>If you delete a website but leave its CNAME, a stranger can take over the name in Azure and show their own page under your domain. <strong>Always delete the DNS record first.</strong> For Azure addresses, use alias records. They point to the resource and not to its address:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>example.com<span class="w"> </span>--name<span class="w"> </span>app<span class="w"> </span>--target-resource<span class="w"> </span>&lt;public-ip-id&gt;
 </code></pre></div>
-<h2 id="dns-delegation">DNS Delegation<a class="headerlink" href="#dns-delegation" title="Permanent link">&para;</a></h2>
-<p>To delegate a subdomain to Azure DNS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Get the NS records assigned to the zone</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>network<span class="w"> </span>dns<span class="w"> </span>zone<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--name<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--query<span class="w"> </span>nameServers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--output<span class="w"> </span>tsv
+<h2 id="private-zone">Private zone<a class="headerlink" href="#private-zone" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>corp.example.internal
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>corp.example.internal<span class="w"> </span>--name<span class="w"> </span>link-app<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--virtual-network<span class="w"> </span>&lt;vnet-id&gt;<span class="w"> </span>--registration-enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>add-record<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>corp.example.internal<span class="w"> </span>--record-set-name<span class="w"> </span>db<span class="w"> </span>--ipv4-address<span class="w"> </span><span class="m">10</span>.100.9.4
 </code></pre></div>
-<p>Update the parent domain's registrar (e.g., Namecheap, GoDaddy) with these NS records to complete delegation.</p>
+<ul>
+<li>Only networks with a <strong>link</strong> see the zone. A connection between networks (peering) isn't enough.</li>
+<li>With <code>--registration-enabled true</code>, VMs enter themselves. A network can do that in only one zone.</li>
+<li>Don't use names ending in <code>.local</code>; they make trouble with Mac and Linux.</li>
+</ul>
+<h2 id="office-and-azure">Office and Azure<a class="headerlink" href="#office-and-azure" title="Permanent link">&para;</a></h2>
+<p>Servers in the office can't ask <code>168.63.129.16</code>. You need an <strong>Azure DNS Private Resolver</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Office asks for names in Azure</td>
+<td>Inbound endpoint. The office DNS forwards to its address</td>
+</tr>
+<tr>
+<td>Azure asks for names in the office</td>
+<td>Outbound endpoint and a list of rules</td>
+</tr>
+</tbody>
+</table>
+<p>Each endpoint needs its own subnet, at least <code>/28</code>. In the office, forward the <strong>public</strong> name, for example <code>blob.core.windows.net</code>, and not <code>privatelink.blob.core.windows.net</code>.</p>
+<h2 id="protect-it">Protect it<a class="headerlink" href="#protect-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A lock prevents that somebody deletes the zone: <code>az lock create --name keep --lock-type CanNotDelete --resource &lt;zone-id&gt;</code>. With this lock, single records can't be deleted either.</li>
+<li>Give the role "DNS Zone Contributor" only for the zone, and not for the subscription.</li>
+<li>Keep a copy: <code>az network dns zone export --resource-group &lt;rg&gt; --name example.com --file-name example.com.zone</code>.</li>
+</ul>
+<h2 id="a-name-doesnt-work">A name doesn't work<a class="headerlink" href="#a-name-doesnt-work" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dig<span class="w"> </span>www.example.com<span class="w"> </span>+short<span class="w">              </span><span class="c1"># what do I get?</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dig<span class="w"> </span>@ns1-01.azure-dns.com<span class="w"> </span>www.example.com<span class="w">   </span><span class="c1"># what does Azure say?</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>dig<span class="w"> </span>NS<span class="w"> </span>example.com<span class="w"> </span>+short<span class="w">               </span><span class="c1"># who is responsible?</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>nslookup<span class="w"> </span>db.corp.example.internal<span class="w"> </span><span class="m">168</span>.63.129.16<span class="w">   </span><span class="c1"># private: only inside a VM</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure is right, others not</td>
+<td>Old answer is still stored</td>
+<td>Wait until the TTL has passed. Set it to 300 the day before a change</td>
+</tr>
+<tr>
+<td>Name servers are different</td>
+<td>Domain points somewhere else</td>
+<td>Correct it where you bought the domain</td>
+</tr>
+<tr>
+<td>Private name isn't found</td>
+<td>No link, or own DNS server doesn't forward</td>
+<td>Link, or forward to <code>168.63.129.16</code></td>
+</tr>
+<tr>
+<td>Private zone exists, some public names no longer work</td>
+<td>A zone with the same name hides the public one</td>
+<td>Enter the missing names there too</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/dns/dns-delegate-domain-azure-dns">Move a domain</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/private-dns-overview">Private zones</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview">Private Resolver</a></li>
+<li><a href="https://learn.microsoft.com/azure/security/fundamentals/subdomain-takeover">Prevent takeover of names</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../private-endpoints/">Private Endpoints</a></li>
+<li><a href="../virtual-network/">Virtual Network</a></li>
+</ul>
 
 
 
@@ -8750,7 +8673,7 @@ Azure DNS hosts DNS zones and provides name resolution using the Azure infrastru
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

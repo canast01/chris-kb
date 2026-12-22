@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Update Manager (the successor to Azure Automation Update Management) provides centralised OS patch management for Azure VMs, Arc-connected servers...">
+        <meta name="description" content="Azure Update Manager: the right patch setting, a monthly schedule in groups, install one update now, check the result, and why a schedule does nothing.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Patching", "url": "https://chrisanastasiadis.com/cloud/azure/compute/patching/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Update Manager (the successor to Azure Automation Update Management) provides centralised OS patch management for Azure VMs, Arc-connected servers...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Patching", "url": "https://chrisanastasiadis.com/cloud/azure/compute/patching/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Update Manager: the right patch setting, a monthly schedule in groups, install one update now, check the result, and why a schedule does nothing.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Patching - Chris KB" />
-<meta property="og:description" content="Azure Update Manager (the successor to Azure Automation Update Management) provides centralised OS patch management for Azure VMs, Arc-connected servers..." />
+<meta property="og:description" content="Azure Update Manager: the right patch setting, a monthly schedule in groups, install one update now, check the result, and why a schedule does nothing." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/patching/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/patching/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Patching - Chris KB" />
-<meta property="twitter:description" content="Azure Update Manager (the successor to Azure Automation Update Management) provides centralised OS patch management for Azure VMs, Arc-connected servers..." />
+<meta property="twitter:description" content="Azure Update Manager: the right patch setting, a monthly schedule in groups, install one update now, check the result, and why a schedule does nothing." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/patching/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,238 +8414,141 @@
 
 <h1 id="patching">Patching<a class="headerlink" href="#patching" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Update Manager (the successor to Azure Automation Update Management) provides centralised OS patch management for Azure VMs, Arc-connected servers, and on-premises machines. This page covers assessments, maintenance windows, and compliance reporting.
+Azure Update Manager installs updates on Windows and Linux on a schedule. You choose when, on which servers, and whether they may restart.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="azure-update-manager-flow">Azure Update Manager Flow<a class="headerlink" href="#azure-update-manager-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure Update Manager Flow diagram: Assess find missing updates, Maintenance configuration schedule, scope, reboot setting" src="kroki-generated-c529921e-1506-3403-b5c1-0c55dc313e6e.svg" /></p>
-<h2 id="azure-update-manager-overview">Azure Update Manager Overview<a class="headerlink" href="#azure-update-manager-overview" title="Permanent link">&para;</a></h2>
+<p><img alt="Patching diagram: Schedule: Saturday 22:00, Test servers week 1, Production A week 2, Production B week 2, later" src="kroki-generated-792ffb50-52e1-3f9a-9659-521fc928e04b.svg" /></p>
+<h2 id="the-right-setting">The right setting<a class="headerlink" href="#the-right-setting" title="Permanent link">&para;</a></h2>
+<p>A schedule works only if the VM has the setting <strong>Customer Managed Schedules</strong>. Otherwise <strong>nothing happens</strong>, or Azure installs updates when it likes.</p>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>Description</th>
+<th>Setting</th>
+<th>Who decides when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Patch Assessment</td>
-<td>On-demand or periodic scan to identify available OS updates</td>
+<td><strong>Customer Managed Schedules</strong></td>
+<td>You, with a schedule</td>
 </tr>
 <tr>
-<td>Patch Orchestration</td>
-<td>Azure-managed or customer-managed scheduling</td>
+<td>Azure Managed - Safe Deployment</td>
+<td>Azure, every month outside busy hours</td>
 </tr>
 <tr>
-<td>Maintenance Configuration</td>
-<td>Defines patching schedule, reboot policy, and scope</td>
+<td>Windows Automatic Updates</td>
+<td>Windows</td>
 </tr>
 <tr>
-<td>Compliance View</td>
-<td>Aggregated patch status across all machines</td>
+<td>Image Default</td>
+<td>Linux itself</td>
 </tr>
 <tr>
-<td>Hotpatch</td>
-<td>In-place kernel patching without reboot (Windows Server Datacenter Azure Edition)</td>
+<td>Manual updates</td>
+<td>Nobody. You do it by hand</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="checking-update-status">Checking Update Status<a class="headerlink" href="#checking-update-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check patch assessment for a single VM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>maintenance<span class="w"> </span>update<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--resource-type<span class="w"> </span>virtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--provider-name<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Trigger an on-demand patch assessment</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>vm<span class="w"> </span>assess-patches<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List all VMs and their patch assessment status</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Name:name, OSType:storageProfile.osDisk.osType, PatchMode:osProfile.linuxConfiguration.patchSettings.patchMode}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>In the portal: <strong>Azure Update Manager</strong> → <strong>Settings</strong> → <strong>Update settings</strong>. For all servers at once there's a policy: "Set prerequisite for Scheduling recurring updates on Azure virtual machines."</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--set<span class="w"> </span>osProfile.linuxConfiguration.patchSettings.patchMode<span class="o">=</span>AutomaticByPlatform<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span>osProfile.linuxConfiguration.patchSettings.automaticByPlatformSettings.bypassPlatformSafetyChecksOnUserSchedule<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
-<hr />
-<h2 id="patch-modes">Patch Modes<a class="headerlink" href="#patch-modes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Set patch mode to AutomaticByPlatform (Azure-managed patching)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--set<span class="w"> </span>osProfile.linuxConfiguration.patchSettings.patchMode<span class="o">=</span>AutomaticByPlatform
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Set patch mode to ImageDefault (use image's built-in update mechanism)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--set<span class="w"> </span>osProfile.linuxConfiguration.patchSettings.patchMode<span class="o">=</span>ImageDefault
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Set Windows VM to AutomaticByPlatform</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--set<span class="w"> </span>osProfile.windowsConfiguration.patchSettings.patchMode<span class="o">=</span>AutomaticByPlatform
+<p>For Windows, write <code>windowsConfiguration</code> instead of <code>linuxConfiguration</code>. With this setting and <strong>without</strong> a schedule, no updates are installed.</p>
+<h2 id="whats-missing">What's missing?<a class="headerlink" href="#whats-missing" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>vm<span class="w"> </span>assess-patches<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
+<p>Turn on <strong>Periodic assessment</strong>. Then Azure looks every 24 hours. All servers together, in <strong>Resource Graph Explorer</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">patchassessmentresources</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="k">has</span><span class="w"> </span><span class="s">"/patchassessmentresults"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="k">!has</span><span class="w"> </span><span class="s">"softwarepatches"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">availablePatchCountByClassification</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">vm</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="s">"/"</span><span class="p">)[</span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="n">os</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">osType</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">lastModifiedDateTime</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">          </span><span class="n">critical</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">toint</span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="n">critical</span><span class="p">),</span><span class="w"> </span><span class="n">security</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">toint</span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="n">security</span><span class="p">),</span><span class="w"> </span><span class="n">restart</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">rebootPending</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">critical</span><span class="w"> </span><span class="n">desc</span><span class="p">,</span><span class="w"> </span><span class="n">security</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<h2 id="make-a-schedule">Make a schedule<a class="headerlink" href="#make-a-schedule" title="Permanent link">&para;</a></h2>
+<p>In the portal: <strong>Azure Update Manager</strong> → <strong>Schedule updates</strong>. Think about this first:</p>
+<ol>
+<li><strong>Groups.</strong> Test servers first, production a week later. Never all servers of a cluster at the same time.</li>
+<li><strong>Which servers?</strong> With a <em>dynamic scope</em>, Azure takes all servers with a tag, for example <code>patch=group-a</code>. New servers are then included by themselves.</li>
+<li><strong>How long?</strong> At most 3 hours 55 minutes. If time runs out, no further updates start.</li>
+<li><strong>Restart:</strong> "If required" is right for most. With "Never", many updates aren't active.</li>
+<li><strong>Which updates?</strong> At least critical and security updates.</li>
+</ol>
+<p>The same with commands:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>maintenance<span class="w"> </span>configuration<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--resource-name<span class="w"> </span>patch-group-a<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--maintenance-scope<span class="w"> </span>InGuestPatch<span class="w"> </span>--extension-properties<span class="w"> </span><span class="nv">InGuestPatchMode</span><span class="o">=</span>User<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--maintenance-window-start-date-time<span class="w"> </span><span class="s2">"2027-01-16 22:00"</span><span class="w"> </span>--maintenance-window-duration<span class="w"> </span><span class="s2">"03:00"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--maintenance-window-time-zone<span class="w"> </span><span class="s2">"W. Europe Standard Time"</span><span class="w"> </span>--maintenance-window-recur-every<span class="w"> </span><span class="s2">"Month Third Saturday"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--reboot-setting<span class="w"> </span>IfRequired<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--install-patches-linux-parameters<span class="w"> </span><span class="s2">"classifications-to-include=[Critical,Security]"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--install-patches-windows-parameters<span class="w"> </span><span class="s2">"classifications-to-include=[Critical,Security]"</span>
+</code></pre></div>
+<h2 id="install-at-once">Install at once<a class="headerlink" href="#install-at-once" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>vm<span class="w"> </span>install-patches<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--maximum-duration<span class="w"> </span>PT2H<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--reboot-setting<span class="w"> </span>IfRequired<span class="w"> </span>--classifications-to-include-linux<span class="w"> </span>Critical<span class="w"> </span>Security
+</code></pre></div>
+<p>This can <strong>restart the server</strong>. Before that: is there a backup, does the application know, and is a second server running?</p>
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>History</strong> in Update Manager: which servers failed?</li>
+<li>Does the application work? A successful update says nothing about that.</li>
+<li>Which servers still need a restart?</li>
+<li>Servers that were off during the time get nothing. Look for them.</li>
+</ol>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Patch Mode</th>
-<th>Who Controls Schedule</th>
-<th>Reboot</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>AutomaticByOS</code></td>
-<td>Windows Update (Windows only)</td>
-<td>Automatic</td>
+<td>Schedule runs, but nothing is installed</td>
+<td>Wrong setting of the VM</td>
+<td>Customer Managed Schedules</td>
 </tr>
 <tr>
-<td><code>AutomaticByPlatform</code></td>
-<td>Azure Update Manager</td>
-<td>Controlled</td>
+<td>Schedule doesn't run after a move</td>
+<td>VM is in another group or subscription</td>
+<td>Assign the schedule again</td>
 </tr>
 <tr>
-<td><code>ImageDefault</code></td>
-<td>Image's own mechanism</td>
-<td>As configured</td>
+<td>"Maintenance window exceeded"</td>
+<td>Too many updates or slow restart</td>
+<td>Longer time, or more often</td>
 </tr>
 <tr>
-<td><code>Manual</code></td>
-<td>Operator</td>
-<td>Manual</td>
+<td>Error on Linux</td>
+<td>Another program uses <code>apt</code> or <code>dnf</code>, or the server can't reach its sources</td>
+<td>Run the package manager in the VM and read the message</td>
+</tr>
+<tr>
+<td>Error on Windows</td>
+<td>Windows Update itself</td>
+<td><code>Get-WindowsUpdateLog</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="maintenance-configurations">Maintenance Configurations<a class="headerlink" href="#maintenance-configurations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a maintenance configuration (patching schedule)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>maintenance<span class="w"> </span>configuration<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;config-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--maintenance-scope<span class="w"> </span>InGuestPatch<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--start-date-time<span class="w"> </span><span class="s2">"2026-05-10 02:00"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--duration<span class="w"> </span><span class="s2">"02:00"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--recur-every<span class="w"> </span><span class="s2">"Week Saturday"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--time-zone<span class="w"> </span><span class="s2">"UTC"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--reboot-setting<span class="w"> </span>IfRequired<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--extension-properties<span class="w"> </span><span class="s1">'{"InGuestPatchMode":"User"}'</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># List all maintenance configurations</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>az<span class="w"> </span>maintenance<span class="w"> </span>configuration<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Show details of a maintenance configuration</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>az<span class="w"> </span>maintenance<span class="w"> </span>configuration<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--name<span class="w"> </span>&lt;config-name&gt;
-</code></pre></div>
-<hr />
-<h2 id="assigning-vms-to-maintenance-configurations">Assigning VMs to Maintenance Configurations<a class="headerlink" href="#assigning-vms-to-maintenance-configurations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Assign a VM to a maintenance configuration</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>maintenance<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--resource-type<span class="w"> </span>virtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--provider-name<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--configuration-assignment-name<span class="w"> </span>&lt;assignment-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--maintenance-configuration-id<span class="w"> </span>&lt;config-resource-id&gt;
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># List maintenance assignments for a VM</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>az<span class="w"> </span>maintenance<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--resource-type<span class="w"> </span>virtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--provider-name<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Remove a maintenance assignment</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>az<span class="w"> </span>maintenance<span class="w"> </span>assignment<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span>--resource-type<span class="w"> </span>virtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">  </span>--provider-name<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span>--configuration-assignment-name<span class="w"> </span>&lt;assignment-name&gt;
-</code></pre></div>
-<hr />
-<h2 id="on-demand-patching">On-Demand Patching<a class="headerlink" href="#on-demand-patching" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Apply patches immediately on a Linux VM</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>install-patches<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--maximum-duration<span class="w"> </span>PT2H<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--reboot-setting<span class="w"> </span>IfRequired<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--classifications-to-include-linux<span class="w"> </span>Critical<span class="w"> </span>Security
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Apply patches on a Windows VM with specific KB exclusions</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>az<span class="w"> </span>vm<span class="w"> </span>install-patches<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--maximum-duration<span class="w"> </span>PT1H<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--reboot-setting<span class="w"> </span>IfRequired<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--classifications-to-include-win<span class="w"> </span>Critical<span class="w"> </span>Security<span class="w"> </span>UpdateRollUp
-</code></pre></div>
-<hr />
-<h2 id="compliance-and-reporting">Compliance and Reporting<a class="headerlink" href="#compliance-and-reporting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Query patch compliance via Log Analytics (requires AMA + DCR configured)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>log-analytics<span class="w"> </span>query<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--workspace<span class="w"> </span>&lt;workspace-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--analytics-query<span class="w"> </span><span class="s2">"Update | where TimeGenerated &gt; ago(7d) | summarize count() by UpdateState, Classification, Computer | order by UpdateState"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># List updates pending on a specific VM</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>az<span class="w"> </span>maintenance<span class="w"> </span>update<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--resource-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span>--resource-type<span class="w"> </span>virtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--provider-name<span class="w"> </span>Microsoft.Compute<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?properties.status!='Installed'].{KB:properties.kbId, Classification:properties.classifications[0], Title:properties.title}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Classification</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Critical</td>
-<td>Vulnerabilities exploitable without user interaction</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>CVE-rated fixes</td>
-</tr>
-<tr>
-<td>UpdateRollup</td>
-<td>Cumulative monthly rollup (Windows)</td>
-</tr>
-<tr>
-<td>FeaturePack</td>
-<td>New functionality bundled in an update</td>
-</tr>
-<tr>
-<td>ServicePack</td>
-<td>Cumulative application updates</td>
-</tr>
-<tr>
-<td>Definition</td>
-<td>Antivirus / Defender signature updates</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/update-manager/manage-update-settings">Settings</a></li>
+<li><a href="https://learn.microsoft.com/azure/update-manager/scheduled-patching">Schedules</a></li>
+<li><a href="https://learn.microsoft.com/azure/update-manager/dynamic-scope-overview">Dynamic scopes</a></li>
+<li><a href="https://learn.microsoft.com/azure/update-manager/troubleshoot">Known problems</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../virtual-machines/">Virtual Machines</a></li>
+<li><a href="../boot-diagnostics/">Boot Diagnostics</a></li>
+</ul>
 
 
 
@@ -8661,7 +8571,7 @@ Azure Update Manager (the successor to Azure Automation Update Management) provi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

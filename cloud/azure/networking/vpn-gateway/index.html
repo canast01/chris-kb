@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels.">
+        <meta name="description" content="Azure VPN Gateway: create a zone-redundant gateway, connect an office with safe settings, connect users with Entra ID, and find out why the tunnel is down.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPN Gateway", "url": "https://chrisanastasiadis.com/cloud/azure/networking/vpn-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VPN Gateway", "url": "https://chrisanastasiadis.com/cloud/azure/networking/vpn-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VPN Gateway: create a zone-redundant gateway, connect an office with safe settings, connect users with Entra ID, and find out why the tunnel is down.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VPN Gateway - Chris KB" />
-<meta property="og:description" content="Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels." />
+<meta property="og:description" content="Azure VPN Gateway: create a zone-redundant gateway, connect an office with safe settings, connect users with Entra ID, and find out why the tunnel is down." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/vpn-gateway/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/vpn-gateway/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VPN Gateway - Chris KB" />
-<meta property="twitter:description" content="Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels." />
+<meta property="twitter:description" content="Azure VPN Gateway: create a zone-redundant gateway, connect an office with safe settings, connect users with Entra ID, and find out why the tunnel is down." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/vpn-gateway/index.png" />
 </head>
   
@@ -8534,107 +8534,133 @@
 
 <h1 id="vpn-gateway">VPN Gateway<a class="headerlink" href="#vpn-gateway" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels.
+A VPN gateway connects your office with Azure through an encrypted tunnel over the internet. Single users can connect too.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="VPN Gateway diagram: Site-to-Site Connection, Point-to-Site Configuration, BGP Configuration, Active-Active Configuration, Monitoring" src="kroki-generated-1cc38d76-cce3-3ae9-95e6-9bd776f2e4ad.svg" /></p>
-<h2 id="site-to-site-connection">Site-to-Site Connection<a class="headerlink" href="#site-to-site-connection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a local network gateway (represents on-prem)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>local-gateway<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>onprem-lgw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--gateway-ip-address<span class="w"> </span><span class="m">203</span>.0.113.1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--address-prefixes<span class="w"> </span><span class="m">192</span>.168.0.0/16<span class="w"> </span><span class="m">192</span>.168.10.0/24
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Create the S2S connection</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--name<span class="w"> </span>s2s-connection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--vnet-gateway1<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--local-gateway2<span class="w"> </span>onprem-lgw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--shared-key<span class="w"> </span><span class="s2">"Sup3rSecr3tKey!"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Check connection status</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--name<span class="w"> </span>s2s-connection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--query<span class="w"> </span>connectionStatus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--output<span class="w"> </span>tsv
+<p><img alt="VPN Gateway diagram: Office, Firewall 1, Firewall 2, VPN Gateway, Instance 1, Instance 2, Virtual network, tunnel" src="kroki-generated-08e49949-2e48-345f-a46c-aedce949a9bf.svg" /></p>
+<h2 id="which-size">Which size?<a class="headerlink" href="#which-size" title="Permanent link">&para;</a></h2>
+<p>Only sizes with <strong>AZ</strong> can be created now: <code>VpnGw1AZ</code> to <code>VpnGw5AZ</code>. They're spread over the zones. The ones without AZ were retired on September 30, 2026. Microsoft changes them by itself, except when there's still a Basic address or too little room in the subnet. <strong>Check yours:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, size:sku.name, state:provisioningState, activeActive:activeActive}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="point-to-site-configuration">Point-to-Site Configuration<a class="headerlink" href="#point-to-site-configuration" title="Permanent link">&para;</a></h2>
-<p>P2S allows individual clients to connect to Azure without a VPN device.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Configure P2S on the gateway with certificate auth</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--address-prefixes<span class="w"> </span><span class="m">172</span>.16.0.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--client-protocol<span class="w"> </span>SSTP<span class="w"> </span>OpenVPN<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--vpn-auth-type<span class="w"> </span>Certificate
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Add a root certificate for P2S auth</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>root-cert<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--gateway-name<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--name<span class="w"> </span>MyRootCert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--public-cert-data<span class="w"> </span>&lt;base64-encoded-cert-data&gt;
+<p><code>Basic</code> is only for tests: no BGP, no IKEv2 for users, little speed.</p>
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<p>The subnet must be called <code>GatewaySubnet</code> and be at least <code>/27</code>. No network security group on it, and no route for <code>0.0.0.0/0</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--name<span class="w"> </span>GatewaySubnet<span class="w"> </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.100.0.64/27
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>public-ip<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>gw-ip1<span class="w"> </span>--sku<span class="w"> </span>Standard<span class="w"> </span>--zone<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>network<span class="w"> </span>public-ip<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>gw-ip2<span class="w"> </span>--sku<span class="w"> </span>Standard<span class="w"> </span>--zone<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;gw&gt;<span class="w"> </span>--vnet<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--gateway-type<span class="w"> </span>Vpn<span class="w"> </span>--vpn-type<span class="w"> </span>RouteBased<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--sku<span class="w"> </span>VpnGw2AZ<span class="w"> </span>--vpn-gateway-generation<span class="w"> </span>Generation2<span class="w"> </span>--public-ip-addresses<span class="w"> </span>gw-ip1<span class="w"> </span>gw-ip2<span class="w"> </span>--asn<span class="w"> </span><span class="m">65010</span><span class="w"> </span>--no-wait
 </code></pre></div>
-<h2 id="bgp-configuration">BGP Configuration<a class="headerlink" href="#bgp-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable BGP on the gateway with a custom ASN</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--name<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--asn<span class="w"> </span><span class="m">65515</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Enable BGP on the local network gateway</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>network<span class="w"> </span>local-gateway<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span>onprem-lgw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--asn<span class="w"> </span><span class="m">65001</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--bgp-peering-address<span class="w"> </span><span class="m">192</span>.168.10.254
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Update the VPN connection to use BGP</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--name<span class="w"> </span>s2s-connection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--enable-bgp<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Show BGP peers</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>list-bgp-peer-status<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--name<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>It takes 45 minutes or more. With two addresses, both instances are active. Then build a tunnel to <strong>each</strong> of them.</p>
+<h2 id="connect-the-office">Connect the office<a class="headerlink" href="#connect-the-office" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>network<span class="w"> </span>local-gateway<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>office<span class="w"> </span>--gateway-ip-address<span class="w"> </span><span class="m">198</span>.51.100.1<span class="w"> </span>--local-address-prefixes<span class="w"> </span><span class="m">192</span>.168.0.0/16
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>PSK<span class="w">      </span><span class="c1"># type the key, it isn't shown</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>to-office<span class="w"> </span>--vnet-gateway1<span class="w"> </span>&lt;gw&gt;<span class="w"> </span>--local-gateway2<span class="w"> </span>office<span class="w"> </span>--shared-key<span class="w"> </span><span class="s2">"</span><span class="nv">$PSK</span><span class="s2">"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">unset</span><span class="w"> </span>PSK
 </code></pre></div>
-<h2 id="active-active-configuration">Active-Active Configuration<a class="headerlink" href="#active-active-configuration" title="Permanent link">&para;</a></h2>
-<p>Active-active mode uses two public IPs and two BGP sessions to provide higher availability.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create a second public IP for active-active</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>public-ip<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>vpn-gw-pip2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--sku<span class="w"> </span>Standard<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--allocation-method<span class="w"> </span>Static
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Enable active-active mode (two public IPs = active-active)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--name<span class="w"> </span>myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--public-ip-addresses<span class="w"> </span>vpn-gw-pip<span class="w"> </span>vpn-gw-pip2
+<p>Choose strong settings, and the same on both sides. The default also accepts old methods:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>ipsec-policy<span class="w"> </span>add<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--connection-name<span class="w"> </span>to-office<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--ike-encryption<span class="w"> </span>AES256<span class="w"> </span>--ike-integrity<span class="w"> </span>SHA384<span class="w"> </span>--dh-group<span class="w"> </span>ECP384<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--ipsec-encryption<span class="w"> </span>GCMAES256<span class="w"> </span>--ipsec-integrity<span class="w"> </span>GCMAES256<span class="w"> </span>--pfs-group<span class="w"> </span>ECP384<span class="w"> </span>--sa-lifetime<span class="w"> </span><span class="m">27000</span><span class="w"> </span>--sa-max-size<span class="w"> </span><span class="m">102400000</span>
 </code></pre></div>
-<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List gateway connections and their states</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Get VPN gateway metrics (tunnel bandwidth)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--resource<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworkGateways/myVpnGateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--metric<span class="w"> </span><span class="s2">"TunnelIngressBytes"</span><span class="w"> </span><span class="s2">"TunnelEgressBytes"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--interval<span class="w"> </span>PT5M<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--aggregation<span class="w"> </span>Total<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--output<span class="w"> </span>table
+<ul>
+<li>The tunnel is down for a moment while you change this.</li>
+<li>With <strong>BGP</strong> both sides learn new networks by themselves, and change to the second tunnel by themselves. Use it if your firewall can do it.</li>
+<li>Azure limits the size of TCP packets (MSS) to 1360 bytes by itself. If your office firewall adds another tunnel or header, limit it there too. Otherwise small packets work and large ones hang.</li>
+</ul>
+<h2 id="single-users">Single users<a class="headerlink" href="#single-users" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sign-in</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entra ID</td>
+<td>Recommended. Also with a second factor and <a href="../../identity/conditional-access/">conditional access</a></td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>Computers without a user</td>
+</tr>
+<tr>
+<td>RADIUS</td>
+<td>If you already have it</td>
+</tr>
+</tbody>
+</table>
+<p>Entra ID needs the protocol OpenVPN and the program "Azure VPN Client". If you add a network later, users must download the settings again.</p>
+<h2 id="tunnel-is-down">Tunnel is down<a class="headerlink" href="#tunnel-is-down" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>network<span class="w"> </span>vpn-connection<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>to-office<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{status:connectionStatus, in:ingressBytesTransferred, out:egressBytesTransferred}"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>network<span class="w"> </span>vnet-gateway<span class="w"> </span>list-bgp-peer-status<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;gw&gt;<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnected</code></td>
+<td>Different key</td>
+<td>Enter it again on both sides</td>
+</tr>
+<tr>
+<td><code>NotConnected</code>, key is right</td>
+<td>Different encryption settings</td>
+<td>Compare every value</td>
+</tr>
+<tr>
+<td><code>NotConnected</code> after a change in the office</td>
+<td>New public address</td>
+<td>Correct the local gateway</td>
+</tr>
+<tr>
+<td><code>Connected</code>, <code>out</code> grows, <code>in</code> stays 0</td>
+<td>Office doesn't answer</td>
+<td>Firewall rule or route in the office</td>
+</tr>
+<tr>
+<td><code>Connected</code>, only some networks work</td>
+<td>Address ranges are missing</td>
+<td>Local gateway, or BGP</td>
+</tr>
+<tr>
+<td>Large files hang, ping works</td>
+<td>Packets too large</td>
+<td>Limit the MSS in the office firewall, for example to 1350</td>
+</tr>
+<tr>
+<td>Breaks every few hours</td>
+<td>Different lifetimes</td>
+<td>Same values on both sides</td>
+</tr>
+</tbody>
+</table>
+<p>The log <code>IKEDiagnosticLog</code> shows the reason in detail. Turn on the diagnostic logs <strong>before</strong> you need them.</p>
+<p>If all settings are right and it still doesn't work, restart the gateway: <code>az network vnet-gateway reset --resource-group &lt;rg&gt; --name &lt;gw&gt;</code>. That interrupts <strong>all</strong> tunnels for a short time. The address stays the same.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings">Settings</a></li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/gateway-sku-consolidation">Change of the sizes</a></li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-highlyavailable">Two active instances</a></li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto">Encryption settings</a></li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-devices">Devices and MSS</a></li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/reset-gateway">Reset</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../expressroute/">ExpressRoute</a></li>
+<li><a href="../route-tables/">Route Tables</a></li>
+</ul>
 
 
 
@@ -8657,7 +8683,7 @@ Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-pre
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

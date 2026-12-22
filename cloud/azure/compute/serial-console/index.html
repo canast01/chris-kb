@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Serial Console provides out-of-band terminal access to a VM's serial port.">
+        <meta name="description" content="Azure Serial Console: prepare it before you need it, repair fstab, firewall and SSH on Linux, use SAC on Windows, and who should have access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Serial Console", "url": "https://chrisanastasiadis.com/cloud/azure/compute/serial-console/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Serial Console provides out-of-band terminal access to a VM's serial port.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Serial Console", "url": "https://chrisanastasiadis.com/cloud/azure/compute/serial-console/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Serial Console: prepare it before you need it, repair fstab, firewall and SSH on Linux, use SAC on Windows, and who should have access.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Serial Console - Chris KB" />
-<meta property="og:description" content="Azure Serial Console provides out-of-band terminal access to a VM's serial port." />
+<meta property="og:description" content="Azure Serial Console: prepare it before you need it, repair fstab, firewall and SSH on Linux, use SAC on Windows, and who should have access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/serial-console/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/serial-console/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Serial Console - Chris KB" />
-<meta property="twitter:description" content="Azure Serial Console provides out-of-band terminal access to a VM's serial port." />
+<meta property="twitter:description" content="Azure Serial Console: prepare it before you need it, repair fstab, firewall and SSH on Linux, use SAC on Windows, and who should have access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/serial-console/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,165 +8414,135 @@
 
 <h1 id="serial-console">Serial Console<a class="headerlink" href="#serial-console" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Serial Console provides out-of-band terminal access to a VM's serial port.
+The Serial Console is like a keyboard and screen directly at the server. It works even if network, firewall or SSH in the VM are broken.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Serial Console diagram: Accessing the Serial Console, Linux Serial Console, Windows Serial Console — SAC, Enabling SAC on Windows (if not pre-enabled)" src="kroki-generated-86e3c9aa-1bbd-3a8b-a62f-4ee83f075051.svg" /></p>
-<h2 id="accessing-the-serial-console">Accessing the Serial Console<a class="headerlink" href="#accessing-the-serial-console" title="Permanent link">&para;</a></h2>
-<p>Serial Console is accessed exclusively through the Azure portal:</p>
-<ol>
-<li>Navigate to <strong>Virtual Machines</strong> &gt; select VM &gt; <strong>Help</strong> &gt; <strong>Serial console</strong></li>
-<li>The portal connects to the VM's serial port and displays the current output buffer</li>
-<li>Press <strong>Enter</strong> to send input if the prompt is idle</li>
-</ol>
-<p>There is no <code>az</code> CLI command to directly open an interactive serial console session. However, you can verify readiness and collect the serial log programmatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get the serial log (non-interactive, last N KB of serial output)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Get URIs for both the log and screenshot</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log-uris<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--output<span class="w"> </span>json
+<p><img alt="Serial Console diagram: Your browser, Azure portal, Serial port of the VM, Sign-in" src="kroki-generated-5d5a25c8-1b13-3fb1-b7de-25f982585f9a.svg" /></p>
+<h2 id="prepare-it-now">Prepare it now<a class="headerlink" href="#prepare-it-now" title="Permanent link">&para;</a></h2>
+<p>On the day of the problem it's too late for some of this.</p>
+<ul>
+<li><a href="../boot-diagnostics/">Boot diagnostics</a> is turned on.</li>
+<li>There's a <strong>local user with a password</strong>. An SSH key isn't enough here. Keep the password in a vault, one for each server.</li>
+<li>Your role is at least "Virtual Machine Contributor".</li>
+<li>Your company's firewall allows <code>*.serialconsole.azure.com</code>.</li>
+<li>You've tried it once.</li>
+</ul>
+<h2 id="open-it">Open it<a class="headerlink" href="#open-it" title="Permanent link">&para;</a></h2>
+<p>In the portal: the VM → <strong>Help</strong> → <strong>Serial console</strong>. Then press <strong>Enter</strong>. Or:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>extension<span class="w"> </span>add<span class="w"> </span>--name<span class="w"> </span>serial-console
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>serial-console<span class="w"> </span>connect<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
-<hr />
-<h2 id="linux-serial-console">Linux Serial Console<a class="headerlink" href="#linux-serial-console" title="Permanent link">&para;</a></h2>
-<p>On Linux VMs, the serial console presents a login prompt on <code>ttyS0</code>. Common use cases:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># After logging in via the serial console (in-console commands):</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Check filesystem for errors (run from single-user mode)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>fsck<span class="w"> </span>-y<span class="w"> </span>/dev/sda1
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Edit fstab if the VM won't boot due to bad mount entry</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>mount<span class="w"> </span>-o<span class="w"> </span>remount,rw<span class="w"> </span>/
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>vi<span class="w"> </span>/etc/fstab
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Unlock an SSH user (if locked out)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>passwd<span class="w"> </span>azureuser
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Check network configuration</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>cat<span class="w"> </span>/etc/netplan/*.yaml
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Restart networking</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-networkd
+<p>The VM must be running. You see what the server writes, and others can see what you do if they open the console too.</p>
+<h2 id="linux-wrong-line-in-etcfstab">Linux: wrong line in /etc/fstab<a class="headerlink" href="#linux-wrong-line-in-etcfstab" title="Permanent link">&para;</a></h2>
+<p>The server stops with <code>emergency mode</code>. Give the root password, or sign in, and then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mount<span class="w"> </span>-o<span class="w"> </span>remount,rw<span class="w"> </span>/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cp<span class="w"> </span>/etc/fstab<span class="w"> </span>/etc/fstab.bak
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>vi<span class="w"> </span>/etc/fstab<span class="w">          </span><span class="c1"># put # in front of the wrong line, or add nofail</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>reboot
 </code></pre></div>
-<p>To access GRUB on Linux via serial console, the VM must have <code>console=ttyS0</code> in its kernel command line. Most Azure marketplace images include this by default.</p>
-<hr />
-<h2 id="windows-serial-console-sac">Windows Serial Console — SAC<a class="headerlink" href="#windows-serial-console-sac" title="Permanent link">&para;</a></h2>
-<p>On Windows VMs, the Serial Console connects to the Special Administration Console (SAC). SAC requires EMS (Emergency Management Services) to be enabled.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># From within SAC (entered after connecting via portal Serial Console):
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a># List running processes
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cmd
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a># After 'cmd', switch to the command prompt channel
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ch -si 1
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a># Inside the SAC cmd channel:
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a># Check disk
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>chkdsk C: /f
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a># View event logs
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>wevtutil qe System /c:20 /f:text
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a># Reset admin password
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>net user Administrator &lt;NewPassword&gt;
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a># Check network
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>ipconfig /all
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>netsh advfirewall show allprofiles
+<p>If root has no password, use a <a href="../boot-diagnostics/#repair-the-disk">repair VM</a>.</p>
+<h2 id="linux-ssh-or-firewall">Linux: SSH or firewall<a class="headerlink" href="#linux-ssh-or-firewall" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>sshd<span class="w"> </span>ssh<span class="w"> </span>--no-pager
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sshd<span class="w"> </span>-t<span class="w">                         </span><span class="c1"># shows mistakes in the settings</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ssh<span class="w"> </span>-u<span class="w"> </span>sshd<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>--no-pager
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">':22'</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ip<span class="w"> </span>-br<span class="w"> </span>address<span class="p">;</span><span class="w"> </span>ip<span class="w"> </span>route
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>firewall-cmd<span class="w"> </span>--list-all<span class="w">         </span><span class="c1"># Red Hat</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ufw<span class="w"> </span>status<span class="w"> </span>verbose<span class="w">              </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
+<p>Correct the rule that's wrong. Don't turn off the whole firewall.</p>
+<h2 id="windows-sac">Windows: SAC<a class="headerlink" href="#windows-sac" title="Permanent link">&para;</a></h2>
+<p>You see <code>SAC&gt;</code>. That's a small program for emergencies.</p>
 <table>
 <thead>
 <tr>
-<th>SAC Command</th>
-<th>Function</th>
+<th>Command</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cmd</code></td>
-<td>Open a new cmd.exe channel</td>
+<td>Opens a command window as a new channel</td>
 </tr>
 <tr>
-<td><code>ch</code></td>
-<td>List active channels</td>
-</tr>
-<tr>
-<td><code>ch -si &lt;n&gt;</code></td>
-<td>Switch to channel n</td>
-</tr>
-<tr>
-<td><code>d</code></td>
-<td>Show system info</td>
+<td><code>ch -si 1</code></td>
+<td>Changes to channel 1. Then sign in</td>
 </tr>
 <tr>
 <td><code>i</code></td>
-<td>Show network config</td>
+<td>Shows IP addresses</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>Lists programs</td>
 </tr>
 <tr>
 <td><code>restart</code></td>
-<td>Reboot the machine</td>
+<td>Restarts</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="enabling-sac-on-windows-if-not-pre-enabled">Enabling SAC on Windows (if not pre-enabled)<a class="headerlink" href="#enabling-sac-on-windows-if-not-pre-enabled" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Run via az vm run-command if the VM is still reachable via RDP/PowerShell</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;win-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--command-id<span class="w"> </span>RunPowerShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"bcdedit /ems {current} on; bcdedit /emssettings EMSPORT:1 EMSBAUDRATE:115200; bcdedit /bootems {current} on"</span>
+<p>In the command window, <code>powershell</code> starts PowerShell:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Service</span> <span class="n">TermService</span><span class="p">,</span> <span class="n">WinRM</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">Profile</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Enable-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">Get-NetIPAddress</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">renew</span>
 </code></pre></div>
-<hr />
-<h2 id="troubleshooting-common-scenarios">Troubleshooting Common Scenarios<a class="headerlink" href="#troubleshooting-common-scenarios" title="Permanent link">&para;</a></h2>
+<p>The IP address in the VM should come from DHCP. If somebody set a fixed one by hand that's different from the one in Azure, the VM isn't reachable. Set fixed addresses only in Azure, at the network card.</p>
+<p><strong>No <code>SAC&gt;</code>?</strong> Turn it on while the server still works, then restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">bcdedit</span> <span class="p">/</span><span class="n">ems</span> <span class="s1">'{current}'</span> <span class="n">on</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">bcdedit</span> <span class="p">/</span><span class="n">emssettings</span> <span class="n">EMSPORT</span><span class="p">:</span><span class="n">1</span> <span class="n">EMSBAUDRATE</span><span class="p">:</span><span class="n">115200</span>
+</code></pre></div>
+<h2 id="password-forgotten">Password forgotten<a class="headerlink" href="#password-forgotten" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>vm<span class="w"> </span>user<span class="w"> </span>reset-ssh<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w">     </span><span class="c1"># Linux: SSH settings back to default</span>
+</code></pre></div>
+<p>For a new password, use <strong>Help</strong> → <strong>Reset password</strong> in the portal. This needs a working VM agent. It doesn't work on domain controllers.</p>
+<h2 id="who-may-use-it">Who may use it?<a class="headerlink" href="#who-may-use-it" title="Permanent link">&para;</a></h2>
+<p>Whoever has the role can restart the server, but still needs a user and password of the server. To turn it off for a whole subscription, see the guide under Sources. Think twice: you'll miss it in an emergency.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Approach</th>
+<th>Problem</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VM stuck at GRUB (Linux)</td>
-<td>Use serial console to select kernel or enter single-user mode</td>
+<td>"Web socket is closed"</td>
+<td>Allow <code>*.serialconsole.azure.com</code> in your firewall</td>
 </tr>
 <tr>
-<td><code>fstab</code> error on boot (Linux)</td>
-<td>Boot to emergency shell, fix <code>/etc/fstab</code>, remount, reboot</td>
+<td>"requires a virtual machine to be running"</td>
+<td>Start the VM</td>
 </tr>
 <tr>
-<td>Windows BSOD loop</td>
-<td>SAC cmd channel — run <code>chkdsk</code>, check MBR/BCD</td>
+<td>Nothing appears</td>
+<td>Press <strong>Enter</strong>. On Linux check <code>console=ttyS0</code> and <code>systemctl status serial-getty@ttyS0</code></td>
 </tr>
 <tr>
-<td>Password locked (Linux)</td>
-<td>Single-user mode, <code>passwd</code> command</td>
-</tr>
-<tr>
-<td>SSH daemon not starting</td>
-<td>Serial console, <code>systemctl status sshd</code>, check port/config</td>
-</tr>
-<tr>
-<td>Network misconfiguration</td>
-<td>Serial console, fix netplan/ifcfg, restart networking</td>
+<td>"not enabled for this subscription"</td>
+<td>Ask the administrator of the subscription</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># After fixing the issue remotely, force VM restart</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>restart<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/linux/serial-console-linux">Linux</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-windows">Windows</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-errors">Errors</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-enable-disable">Turn on and off, rights</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../boot-diagnostics/">Boot Diagnostics</a></li>
+<li><a href="../virtual-machines/">Virtual Machines</a></li>
+</ul>
 
 
 
@@ -8588,7 +8565,7 @@ Azure Serial Console provides out-of-band terminal access to a VM's serial port.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

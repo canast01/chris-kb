@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Compute articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure compute: when to use a VM, a scale set or something else, what one VM, zones and scale sets guarantee, and links to all compute pages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Compute", "url": "https://chrisanastasiadis.com/cloud/azure/compute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Compute articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Compute", "url": "https://chrisanastasiadis.com/cloud/azure/compute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure compute: when to use a VM, a scale set or something else, what one VM, zones and scale sets guarantee, and links to all compute pages.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Compute - Chris KB" />
-<meta property="og:description" content="Azure Compute articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure compute: when to use a VM, a scale set or something else, what one VM, zones and scale sets guarantee, and links to all compute pages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Compute - Chris KB" />
-<meta property="twitter:description" content="Azure Compute articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure compute: when to use a VM, a scale set or something else, what one VM, zones and scale sets guarantee, and links to all compute pages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/index.png" />
 </head>
   
@@ -8366,6 +8366,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8375,58 +8382,126 @@
 
 <h1 id="azure-compute">Azure Compute<a class="headerlink" href="#azure-compute" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Compute articles, operational checks, troubleshooting notes, and references.
+Servers in Azure: create them, keep them running if a data center fails, update them, and help yourself when one doesn't start.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Compute diagram: Load balancer, Zone 1, Zone 2, Zone 3" src="kroki-generated-24cf39db-9d60-34e3-aea9-afc2f95aabf3.svg" /></p>
+<h2 id="which-one">Which one?<a class="headerlink" href="#which-one" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One server, for example for bought software</td>
+<td><a href="virtual-machines/">Virtual machine</a></td>
+</tr>
+<tr>
+<td>Several equal servers, more or fewer as needed</td>
+<td><a href="vm-scale-sets/">Scale set</a></td>
+</tr>
+<tr>
+<td>A website or an API without looking after a server</td>
+<td>App Service or Container Apps</td>
+</tr>
+<tr>
+<td>Containers with Kubernetes</td>
+<td><a href="../cli-reference/aks/">AKS</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-azure-promises">What Azure promises<a class="headerlink" href="#what-azure-promises" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Availability of the VMs</th>
+<th>Protects from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One VM with Premium SSD</td>
+<td>99.9%</td>
+<td>A broken disk</td>
+</tr>
+<tr>
+<td>Two or more in an availability set</td>
+<td>99.95%</td>
+<td>Also a broken rack</td>
+</tr>
+<tr>
+<td>Two or more in different zones</td>
+<td>99.99%</td>
+<td>Also the loss of a data center</td>
+</tr>
+</tbody>
+</table>
+<p>The promise is about the VM, not about your application. And it only means money back, not that nothing fails. Read the present <a href="https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services">agreement</a>.</p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="availability-sets/">
-  <strong>Availability Sets</strong>
-  <span>Fault domain and update domain grouping to protect VMs from planned and unplanned downtime.</span>
-</a>
-
-<a class="kb-card" href="availability-zones/">
-  <strong>Availability Zones</strong>
-  <span>Physically separate datacenter zones within an Azure region for high-availability deployments.</span>
-</a>
-
-<a class="kb-card" href="boot-diagnostics/">
-  <strong>Boot Diagnostics</strong>
-  <span>Screenshot and serial log capture for diagnosing VMs that won't boot or are unresponsive.</span>
-</a>
-
-<a class="kb-card" href="extensions/">
-  <strong>Extensions</strong>
-  <span>VM agent extensions for monitoring, antimalware, DSC, custom scripts, and diagnostics.</span>
-</a>
-
-<a class="kb-card" href="images/">
-  <strong>Images</strong>
-  <span>Custom and marketplace VM images, shared image gallery, and image lifecycle management.</span>
-</a>
-
-<a class="kb-card" href="patching/">
-  <strong>Patching</strong>
-  <span>Azure Update Manager and maintenance configurations for OS patch scheduling and compliance.</span>
-</a>
-
-<a class="kb-card" href="serial-console/">
-  <strong>Serial Console</strong>
-  <span>Out-of-band text console access to VMs and VMSS without needing network connectivity.</span>
-</a>
 
 <a class="kb-card" href="virtual-machines/">
   <strong>Virtual Machines</strong>
-  <span>VM lifecycle management, sizing, availability, monitoring, and operational runbooks.</span>
+  <span>Create, resize, stop, connect safely</span>
 </a>
 
 <a class="kb-card" href="vm-scale-sets/">
   <strong>VM Scale Sets</strong>
-  <span>Auto-scaling VM groups with uniform or flexible orchestration for stateless workloads.</span>
+  <span>Many equal servers, repair and scale by themselves</span>
 </a>
+
+<a class="kb-card" href="availability-zones/">
+  <strong>Availability Zones</strong>
+  <span>Survive the loss of a data center</span>
+</a>
+
+<a class="kb-card" href="availability-sets/">
+  <strong>Availability Sets</strong>
+  <span>The older way, for regions without zones</span>
+</a>
+
+<a class="kb-card" href="images/">
+  <strong>VM Images</strong>
+  <span>Build your own template for new servers</span>
+</a>
+
+<a class="kb-card" href="extensions/">
+  <strong>VM Extensions</strong>
+  <span>Small programs that Azure puts into a VM</span>
+</a>
+
+<a class="kb-card" href="patching/">
+  <strong>Patching</strong>
+  <span>Updates on a schedule</span>
+</a>
+
+<a class="kb-card" href="boot-diagnostics/">
+  <strong>Boot Diagnostics</strong>
+  <span>See the screen of a VM that doesn't start</span>
+</a>
+
+<a class="kb-card" href="serial-console/">
+  <strong>Serial Console</strong>
+  <span>Sign in when the network is broken</span>
+</a>
+
 </div>
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree">Choose a compute service</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/availability">Availability options for VMs</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cli-reference/virtual-machines/">VM commands</a></li>
+<li><a href="../storage/managed-disks/">Managed Disks</a></li>
+</ul>
 
 
 
@@ -8449,7 +8524,7 @@ Azure Compute articles, operational checks, troubleshooting notes, and reference
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

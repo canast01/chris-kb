@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Networking articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure networking: how the parts fit together, which service for which task, what was retired, and links to all networking pages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Networking", "url": "https://chrisanastasiadis.com/cloud/azure/networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Networking articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Networking", "url": "https://chrisanastasiadis.com/cloud/azure/networking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure networking: how the parts fit together, which service for which task, what was retired, and links to all networking pages.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Networking - Chris KB" />
-<meta property="og:description" content="Azure Networking articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure networking: how the parts fit together, which service for which task, what was retired, and links to all networking pages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/networking/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Networking - Chris KB" />
-<meta property="twitter:description" content="Azure Networking articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure networking: how the parts fit together, which service for which task, what was retired, and links to all networking pages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/networking/index.png" />
 </head>
   
@@ -8502,68 +8502,171 @@
 
 <h1 id="azure-networking">Azure Networking<a class="headerlink" href="#azure-networking" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Networking articles, operational checks, troubleshooting notes, and references.
+The network in Azure: address ranges, rules for who may talk to whom, ways to the internet and connections to your own data center.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Networking diagram: Your office, Hub network, VPN or ExpressRoute, Firewall, Application network, Subnet: web, Subnet: database, User" src="kroki-generated-c8bc9c02-c02a-3b38-b8ce-a711c9b6abd4.svg" /></p>
+<h2 id="which-one-do-i-need">Which one do I need?<a class="headerlink" href="#which-one-do-i-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A private network for your servers</td>
+<td><a href="virtual-network/">Virtual Network</a> with <a href="subnets/">subnets</a></td>
+</tr>
+<tr>
+<td>Allow or block traffic between servers</td>
+<td><a href="network-security-groups/">Network Security Groups</a></td>
+</tr>
+<tr>
+<td>Send traffic through a firewall</td>
+<td><a href="route-tables/">Route Tables</a></td>
+</tr>
+<tr>
+<td>Spread web requests, with HTTPS and web protection</td>
+<td><a href="application-gateway/">Application Gateway</a></td>
+</tr>
+<tr>
+<td>Spread any other TCP or UDP traffic</td>
+<td><a href="load-balancer/">Load Balancer</a></td>
+</tr>
+<tr>
+<td>Users all over the world</td>
+<td><a href="https://learn.microsoft.com/azure/frontdoor/front-door-overview">Azure Front Door</a></td>
+</tr>
+<tr>
+<td>Connect the office over the internet</td>
+<td><a href="vpn-gateway/">VPN Gateway</a></td>
+</tr>
+<tr>
+<td>Connect the office with a private line</td>
+<td><a href="expressroute/">ExpressRoute</a></td>
+</tr>
+<tr>
+<td>Reach storage or a database without the internet</td>
+<td><a href="private-endpoints/">Private Endpoints</a></td>
+</tr>
+<tr>
+<td>Let servers go out to the internet</td>
+<td><a href="https://learn.microsoft.com/azure/nat-gateway/nat-overview">NAT Gateway</a></td>
+</tr>
+<tr>
+<td>Find out why something isn't reachable</td>
+<td><a href="network-watcher/">Network Watcher</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="check-these-in-your-subscription">Check these in your subscription<a class="headerlink" href="#check-these-in-your-subscription" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic load balancer, Basic public IP address</td>
+<td>Retired on September 30, 2025. Change to Standard</td>
+</tr>
+<tr>
+<td>Application Gateway v1</td>
+<td>Retired on April 28, 2026. No support, can stop at any time</td>
+</tr>
+<tr>
+<td>VPN gateways <code>VpnGw1</code> to <code>VpnGw5</code> without <code>AZ</code></td>
+<td>Retired on September 30, 2026. Check that yours were changed</td>
+</tr>
+<tr>
+<td>Flow logs of network security groups</td>
+<td>No new ones. They end on September 30, 2027. Use flow logs of the virtual network</td>
+</tr>
+<tr>
+<td>Internet for VMs without any setting</td>
+<td>New networks don't have it any more. Add a NAT gateway</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>public-ip<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?sku.name=='Basic'].{name:name, group:resourceGroup, ip:ipAddress}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>lb<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?sku.name=='Basic'].{name:name, group:resourceGroup}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>network<span class="w"> </span>application-gateway<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?!ends_with(sku.tier, '_v2')].{name:name, tier:sku.tier}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="application-gateway/">
-  <strong>Application Gateway</strong>
-  <span>Layer 7 load balancer with WAF, SSL termination, URL routing, and session affinity.</span>
-</a>
 
-<a class="kb-card" href="azure-dns/">
-  <strong>Azure DNS</strong>
-  <span>Managed DNS hosting for public and private zones with Azure-integrated resolution.</span>
-</a>
-
-<a class="kb-card" href="expressroute/">
-  <strong>ExpressRoute</strong>
-  <span>Dedicated private connectivity from on-premises to Azure, bypassing the public internet.</span>
-</a>
-
-<a class="kb-card" href="load-balancer/">
-  <strong>Load Balancer</strong>
-  <span>Layer 4 load balancer for inbound and outbound traffic distribution across VM backends.</span>
-</a>
-
-<a class="kb-card" href="network-security-groups/">
-  <strong>Network Security Groups</strong>
-  <span>Stateful firewall rules applied to subnets or NICs to control inbound and outbound traffic.</span>
-</a>
-
-<a class="kb-card" href="network-watcher/">
-  <strong>Network Watcher</strong>
-  <span>Network diagnostics including connection troubleshoot, packet capture, and flow logs.</span>
-</a>
-
-<a class="kb-card" href="private-endpoints/">
-  <strong>Private Endpoints</strong>
-  <span>Private IP access to Azure PaaS services (Storage, Key Vault, SQL) within the VNet.</span>
-</a>
-
-<a class="kb-card" href="route-tables/">
-  <strong>Route Tables</strong>
-  <span>User-defined routes to override Azure default routing and direct traffic through NVAs or VPN.</span>
+<a class="kb-card" href="virtual-network/">
+  <strong>Virtual Network</strong>
+  <span>Plan addresses, connect networks</span>
 </a>
 
 <a class="kb-card" href="subnets/">
   <strong>Subnets</strong>
-  <span>VNet address space segmentation for workload isolation, NSG scope, and service delegation.</span>
+  <span>Sizes, special names, delegation</span>
 </a>
 
-<a class="kb-card" href="virtual-network/">
-  <strong>Virtual Network</strong>
-  <span>Core private network in Azure for resource connectivity, peering, DNS, and security boundaries.</span>
+<a class="kb-card" href="network-security-groups/">
+  <strong>Network Security Groups</strong>
+  <span>Who may talk to whom</span>
+</a>
+
+<a class="kb-card" href="route-tables/">
+  <strong>Route Tables</strong>
+  <span>Which way traffic takes</span>
+</a>
+
+<a class="kb-card" href="load-balancer/">
+  <strong>Load Balancer</strong>
+  <span>Spread TCP and UDP</span>
+</a>
+
+<a class="kb-card" href="application-gateway/">
+  <strong>Application Gateway</strong>
+  <span>Spread web requests, HTTPS, WAF</span>
+</a>
+
+<a class="kb-card" href="azure-dns/">
+  <strong>Azure DNS</strong>
+  <span>Public and private names</span>
+</a>
+
+<a class="kb-card" href="private-endpoints/">
+  <strong>Private Endpoints</strong>
+  <span>Azure services with a private address</span>
 </a>
 
 <a class="kb-card" href="vpn-gateway/">
   <strong>VPN Gateway</strong>
-  <span>IPsec/IKE VPN tunnel between Azure VNet and on-premises or other Azure regions.</span>
+  <span>Encrypted tunnel to the office</span>
 </a>
+
+<a class="kb-card" href="expressroute/">
+  <strong>ExpressRoute</strong>
+  <span>Private line to Azure</span>
+</a>
+
+<a class="kb-card" href="network-watcher/">
+  <strong>Network Watcher</strong>
+  <span>Find network problems</span>
+</a>
+
 </div>
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/networking/fundamentals/networking-overview">Networking services</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke">Hub and spoke</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cli-reference/networking/">Networking commands</a></li>
+<li><a href="../compute/">Azure Compute</a></li>
+</ul>
 
 
 
@@ -8586,7 +8689,7 @@ Azure Networking articles, operational checks, troubleshooting notes, and refere
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     

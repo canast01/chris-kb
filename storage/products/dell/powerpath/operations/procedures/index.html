@@ -9133,15 +9133,15 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <hr />
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
 <p>Verify these items before performing any SAN fabric maintenance, array-side masking change, or PowerPath upgrade on a host.</p>
-<ul>
-<li>[ ] <code>powermt display dev=all</code> confirms all paths are alive and path count matches the site baseline — do not start a SAN change with dead paths already present</li>
-<li>[ ] Save current PowerPath configuration before any change: <code>powermt save</code> — this persists the policy and path state so it can be reviewed or restored if the change causes issues</li>
-<li>[ ] <code>powermt check_registration</code> confirms the license is valid — an expired license will degrade paths to <code>unlic</code> state after a reboot</li>
-<li>[ ] Confirm the expected post-change path count per device — for a single SAN port maintenance event, each device should retain at least half its paths</li>
-<li>[ ] If this is a PowerPath version upgrade: confirm OS and kernel version compatibility against the Dell PowerPath support matrix before installing</li>
-<li>[ ] Quiesce or verify host I/O is healthy before the change — confirm the application is not in a high-latency state that would be worsened by temporarily reduced path count</li>
-<li>[ ] Notify the application team that SAN maintenance will temporarily reduce available paths; confirm their application can tolerate this</li>
-<li>[ ] Document the current <code>powermt display dev=all</code> output as the pre-change baseline for post-change comparison</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt display dev=all</code> confirms all paths are alive and path count matches the site baseline — do not start a SAN change with dead paths already present</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Save current PowerPath configuration before any change: <code>powermt save</code> — this persists the policy and path state so it can be reviewed or restored if the change causes issues</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt check_registration</code> confirms the license is valid — an expired license will degrade paths to <code>unlic</code> state after a reboot</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm the expected post-change path count per device — for a single SAN port maintenance event, each device should retain at least half its paths</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If this is a PowerPath version upgrade: confirm OS and kernel version compatibility against the Dell PowerPath support matrix before installing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Quiesce or verify host I/O is healthy before the change — confirm the application is not in a high-latency state that would be worsened by temporarily reduced path count</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify the application team that SAN maintenance will temporarily reduce available paths; confirm their application can tolerate this</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Document the current <code>powermt display dev=all</code> output as the pre-change baseline for post-change comparison</li>
 </ul>
 <table>
 <thead>
@@ -9193,14 +9193,14 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 </ol>
 <h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
 <p>Run these checks after any SAN, fabric, or PowerPath change to confirm multipath health is fully restored.</p>
-<ul>
-<li>[ ] <code>powermt display dev=all</code> — all paths are alive and path count per device matches the pre-change baseline; no dead paths remain</li>
-<li>[ ] <code>powermt display ports class=all</code> — all HBA ports show <code>alive</code>; no ports stuck in <code>dead</code> state</li>
-<li>[ ] <code>powermt display options</code> — Each array class has its default policy (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix); no policy drift occurred during the change</li>
-<li>[ ] <code>powermt check_registration</code> — license remains valid post-change</li>
-<li>[ ] No path flap entries in host OS logs in the 30 minutes following the maintenance window</li>
-<li>[ ] Application owners confirm I/O has resumed normally and no elevated latency is observed</li>
-<li>[ ] <code>powermt save</code> run after the change to persist the restored configuration state</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt display dev=all</code> — all paths are alive and path count per device matches the pre-change baseline; no dead paths remain</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt display ports class=all</code> — all HBA ports show <code>alive</code>; no ports stuck in <code>dead</code> state</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt display options</code> — Each array class has its default policy (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix); no policy drift occurred during the change</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt check_registration</code> — license remains valid post-change</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No path flap entries in host OS logs in the 30 minutes following the maintenance window</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application owners confirm I/O has resumed normally and no elevated latency is observed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>powermt save</code> run after the change to persist the restored configuration state</li>
 </ul>
 <hr />
 <h2 id="verify-all-paths-are-active">Verify All Paths Are Active<a class="headerlink" href="#verify-all-paths-are-active" title="Permanent link">&para;</a></h2>

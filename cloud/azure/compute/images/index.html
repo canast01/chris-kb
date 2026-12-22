@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery...">
+        <meta name="description" content="Azure VM images: find a marketplace image, build your own in a Compute Gallery, generalized or specialized, versions and replication, and safe clean-up.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM Images", "url": "https://chrisanastasiadis.com/cloud/azure/compute/images/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM Images", "url": "https://chrisanastasiadis.com/cloud/azure/compute/images/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure VM images: find a marketplace image, build your own in a Compute Gallery, generalized or specialized, versions and replication, and safe clean-up.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VM Images - Chris KB" />
-<meta property="og:description" content="Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery..." />
+<meta property="og:description" content="Azure VM images: find a marketplace image, build your own in a Compute Gallery, generalized or specialized, versions and replication, and safe clean-up." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/images/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/compute/images/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VM Images - Chris KB" />
-<meta property="twitter:description" content="Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery..." />
+<meta property="twitter:description" content="Azure VM images: find a marketplace image, build your own in a Compute Gallery, generalized or specialized, versions and replication, and safe clean-up." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/compute/images/index.png" />
 </head>
   
@@ -8398,6 +8398,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">compute</span>
+      
+    
   </nav>
 
 
@@ -8407,227 +8414,136 @@
 
 <h1 id="vm-images">VM Images<a class="headerlink" href="#vm-images" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery (ACG), and image versioning.
+An image is a template for new servers. With your own, every new server starts with your settings, updates and programs.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<h2 id="azure-image-lifecycle">Azure Image Lifecycle<a class="headerlink" href="#azure-image-lifecycle" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure Image Lifecycle diagram: Azure Marketplace image, Customise a build VM install software, harden, Capture the image" src="kroki-generated-1446b1a9-667f-3f87-a5c9-94d65939c9f9.svg" /></p>
-<h2 id="marketplace-images">Marketplace Images<a class="headerlink" href="#marketplace-images" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all publishers in a region</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list-publishers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--output<span class="w"> </span>table<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># List offers from a specific publisher</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list-offers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--publisher<span class="w"> </span>Canonical<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># List SKUs for an offer</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list-skus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--publisher<span class="w"> </span>Canonical<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--offer<span class="w"> </span><span class="m">0001</span>-com-ubuntu-server-jammy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Get the latest version of a specific SKU</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--publisher<span class="w"> </span>Canonical<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--offer<span class="w"> </span><span class="m">0001</span>-com-ubuntu-server-jammy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--sku<span class="w"> </span>22_04-lts-gen2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[-1]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Use a marketplace image URN to create a VM</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span>--image<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span>--generate-ssh-keys
+<p><img alt="VM Images diagram: Image from Microsoft, Build VM: updates, settings, Compute Gallery version 1.4.0, New servers, again every month" src="kroki-generated-d9b67f1d-c63b-394c-8b40-dfc9f53d6070.svg" /></p>
+<h2 id="images-from-the-marketplace">Images from the marketplace<a class="headerlink" href="#images-from-the-marketplace" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list<span class="w"> </span>--offer<span class="w"> </span><span class="m">0001</span>-com-ubuntu-server<span class="w"> </span>--publisher<span class="w"> </span>Canonical<span class="w"> </span>--all<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>list-skus<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--publisher<span class="w"> </span>MicrosoftWindowsServer<span class="w"> </span>--offer<span class="w"> </span>WindowsServer<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>vm<span class="w"> </span>image<span class="w"> </span>show<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--urn<span class="w"> </span>Canonical:ubuntu-24_04-lts:server:latest
 </code></pre></div>
-<p>Common image aliases:</p>
+<p>An address has four parts: <code>publisher:offer:sku:version</code>. <code>latest</code> is convenient for tests. In production, write down the exact version, so that all servers are the same.</p>
+<p>Look at the <strong>publisher</strong>. Everybody can offer images, also with a familiar name. For images from third parties you must accept terms, and they can cost extra.</p>
+<h2 id="your-own-image">Your own image<a class="headerlink" href="#your-own-image" title="Permanent link">&para;</a></h2>
+<p>Use an <strong>Azure Compute Gallery</strong>. The older "managed images" don't support Trusted Launch, ARM and other new functions.</p>
+<p><strong>Generalized or specialized?</strong></p>
 <table>
 <thead>
 <tr>
-<th>Alias</th>
-<th>Full URN</th>
+<th></th>
+<th>Generalized</th>
+<th>Specialized</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Ubuntu2204</code></td>
-<td>Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest</td>
+<td>Computer name, users</td>
+<td>Removed. Each new VM gets its own</td>
+<td>Stay as they are</td>
 </tr>
 <tr>
-<td><code>Ubuntu2404</code></td>
-<td>Canonical:ubuntu-24_04-lts:server:latest</td>
+<td>For</td>
+<td>Templates for many servers</td>
+<td>A copy of one server</td>
 </tr>
 <tr>
-<td><code>Win2022Datacenter</code></td>
-<td>MicrosoftWindowsServer:WindowsServer:2022-datacenter-g2:latest</td>
-</tr>
-<tr>
-<td><code>Win2019Datacenter</code></td>
-<td>MicrosoftWindowsServer:WindowsServer:2019-datacenter-gensecond:latest</td>
-</tr>
-<tr>
-<td><code>RHEL94</code></td>
-<td>RedHat:RHEL:9_4:latest</td>
-</tr>
-<tr>
-<td><code>Debian12</code></td>
-<td>Debian:debian-12:12:latest</td>
+<td>The build VM afterwards</td>
+<td>Can't be used any more</td>
+<td>Still works</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="creating-custom-images">Creating Custom Images<a class="headerlink" href="#creating-custom-images" title="Permanent link">&para;</a></h2>
-<p>Before creating a custom image, the VM must be generalised (sysprep on Windows, waagent deprovision on Linux).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Step 1: Generalise a Linux VM</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"sudo waagent -deprovision+user -force"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Step 2: Deallocate and generalise</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>az<span class="w"> </span>vm<span class="w"> </span>generalize<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Step 3: Create an image from the generalised VM</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>image<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--name<span class="w"> </span>&lt;image-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--source<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># List custom images in a resource group</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>az<span class="w"> </span>image<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># Deploy a VM from a custom image</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--name<span class="w"> </span>&lt;new-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--image<span class="w"> </span>&lt;image-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">  </span>--generate-ssh-keys
+<h3 id="1-create-the-gallery-and-the-definition">1. Create the gallery and the definition<a class="headerlink" href="#1-create-the-gallery-and-the-definition" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>sig<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--gallery-name<span class="w"> </span>&lt;gallery&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>sig<span class="w"> </span>image-definition<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--gallery-name<span class="w"> </span>&lt;gallery&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>ubuntu-web<span class="w"> </span>--publisher<span class="w"> </span>&lt;company&gt;<span class="w"> </span>--offer<span class="w"> </span>ubuntu<span class="w"> </span>--sku<span class="w"> </span>web-2404<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--os-type<span class="w"> </span>Linux<span class="w"> </span>--os-state<span class="w"> </span>Generalized<span class="w"> </span>--hyper-v-generation<span class="w"> </span>V2<span class="w"> </span>--features<span class="w"> </span><span class="nv">SecurityType</span><span class="o">=</span>TrustedLaunch
 </code></pre></div>
-<hr />
-<h2 id="azure-compute-gallery-acg">Azure Compute Gallery (ACG)<a class="headerlink" href="#azure-compute-gallery-acg" title="Permanent link">&para;</a></h2>
-<p>ACG (formerly Shared Image Gallery) provides enterprise-grade image management with versioning, replication, and RBAC.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an Azure Compute Gallery</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>sig<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--gallery-name<span class="w"> </span>&lt;gallery-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Create an image definition in the gallery</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>sig<span class="w"> </span>image-definition<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--gallery-name<span class="w"> </span>&lt;gallery-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>&lt;image-def-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--publisher<span class="w"> </span>MyOrg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--offer<span class="w"> </span>WebServer<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--sku<span class="w"> </span>Ubuntu2204<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--os-type<span class="w"> </span>Linux<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--os-state<span class="w"> </span>Generalized<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--hyper-v-generation<span class="w"> </span>V2
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Create an image version from a managed image or VM</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>az<span class="w"> </span>sig<span class="w"> </span>image-version<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--gallery-name<span class="w"> </span>&lt;gallery-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>&lt;image-def-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--gallery-image-version<span class="w"> </span><span class="m">1</span>.0.0<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--managed-image<span class="w"> </span>&lt;image-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>--target-regions<span class="w"> </span><span class="nv">eastus</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">westeurope</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span>--replica-count<span class="w"> </span><span class="m">1</span>
+<h3 id="2-prepare-the-build-vm">2. Prepare the build VM<a class="headerlink" href="#2-prepare-the-build-vm" title="Permanent link">&para;</a></h3>
+<p>Take a new VM only for this purpose. <strong>Never generalize a server that you still need.</strong> Install updates and programs. Remove keys, passwords, logs and the shell history.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux, inside the VM. Removes the last created user too</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>waagent<span class="w"> </span>-deprovision+user<span class="w"> </span>-force
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Windows, inside the VM. It shuts down afterwards</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">&amp;</span> <span class="s2">"$env:SystemRoot\System32\Sysprep\sysprep.exe"</span> <span class="p">/</span><span class="n">generalize</span> <span class="p">/</span><span class="n">oobe</span> <span class="p">/</span><span class="n">mode</span><span class="p">:</span><span class="n">vm</span> <span class="p">/</span><span class="n">shutdown</span>
+</code></pre></div>
+<h3 id="3-create-the-version">3. Create the version<a class="headerlink" href="#3-create-the-version" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>vm<span class="w"> </span>deallocate<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;build-vm&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>generalize<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;build-vm&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>az<span class="w"> </span>sig<span class="w"> </span>image-version<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--gallery-name<span class="w"> </span>&lt;gallery&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>ubuntu-web<span class="w"> </span>--gallery-image-version<span class="w"> </span><span class="m">1</span>.4.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--virtual-machine<span class="w"> </span>&lt;build-vm-id&gt;<span class="w"> </span>--target-regions<span class="w"> </span><span class="s2">"westeurope=2=standard_zrs"</span><span class="w"> </span><span class="s2">"northeurope=1"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--exclude-from-latest<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>With <code>--exclude-from-latest true</code>, nobody gets the new version by accident. Test it first, and then allow it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>sig<span class="w"> </span>image-version<span class="w"> </span>update<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--gallery-name<span class="w"> </span>&lt;gallery&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>ubuntu-web<span class="w"> </span>--gallery-image-version<span class="w"> </span><span class="m">1</span>.4.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--set<span class="w"> </span>publishingProfile.excludeFromLatest<span class="o">=</span><span class="nb">false</span>
+</code></pre></div>
+<h3 id="4-use-it">4. Use it<a class="headerlink" href="#4-use-it" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--image<span class="w"> </span>&lt;image-definition-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--security-type<span class="w"> </span>TrustedLaunch<span class="w"> </span>--vnet-name<span class="w"> </span>&lt;vnet&gt;<span class="w"> </span>--subnet<span class="w"> </span>&lt;subnet&gt;<span class="w"> </span>--nsg<span class="w"> </span><span class="s2">""</span><span class="w"> </span>--public-ip-address<span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--admin-username<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--ssh-key-values<span class="w"> </span>~/.ssh/id_ed25519.pub
+</code></pre></div>
+<p>The ID of the definition means the newest version. The ID of a version means exactly that one. For a specialized image, add <code>--specialized</code>.</p>
+<h2 id="every-month">Every month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Build a new version with the newest updates. Better with a tool than by hand: <a href="https://learn.microsoft.com/azure/virtual-machines/image-builder-overview">Azure VM Image Builder</a> or Packer.</li>
+<li>Is the operating system still supported?</li>
+<li>Mark old versions with an end date. It's <strong>only information</strong>; the image still works afterwards.</li>
+<li>Before you delete a version: does a scale set or a Terraform file still use it? Existing VMs don't need it, but a scale set can't create new ones without it.</li>
+</ul>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>GalleryImageVersionAlreadyExists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
+<td>New VM doesn't finish starting</td>
+<td><code>generalized</code> was chosen, but the VM wasn't prepared</td>
+<td>Repeat step 2</td>
+</tr>
+<tr>
+<td>Two servers with the same name</td>
+<td>Specialized image</td>
+<td>Rename, or use a generalized one</td>
+</tr>
+<tr>
+<td>Image isn't available in the region</td>
+<td>Not replicated</td>
+<td>Add the region</td>
+</tr>
+<tr>
+<td>"Security type" doesn't match</td>
+<td>Definition without Trusted Launch</td>
+<td>New definition</td>
+</tr>
+<tr>
+<td>Sysprep fails</td>
+<td>A Store app was installed for one user only</td>
+<td><code>C:\Windows\System32\Sysprep\Panther\setupact.log</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="image-versioning-and-replication">Image Versioning and Replication<a class="headerlink" href="#image-versioning-and-replication" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gallery Image Version</td>
-<td>Semantic version, e.g. <code>1.0.0</code>, <code>2.1.3</code></td>
-</tr>
-<tr>
-<td>Target Regions</td>
-<td>Regions where the version is replicated</td>
-</tr>
-<tr>
-<td>Replica Count</td>
-<td>Number of replicas per region (1–10)</td>
-</tr>
-<tr>
-<td>End-of-Life Date</td>
-<td>Date after which the version is hidden from <code>latest</code></td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List all image versions for a definition</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>sig<span class="w"> </span>image-version<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--gallery-name<span class="w"> </span>&lt;gallery-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--gallery-image-definition<span class="w"> </span>&lt;image-def-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Deploy a VM from a gallery image version</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>vm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--image<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/galleries/&lt;gallery&gt;/images/&lt;image-def&gt;/versions/1.0.0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--size<span class="w"> </span>Standard_D2s_v3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--admin-username<span class="w"> </span>azureuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--generate-ssh-keys
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># End-of-life dates: see https://learn.microsoft.com/en-us/cli/azure/sig/image-version</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sig/image-version
-</code></pre></div>
-<hr />
-<h2 id="sharing-gallery-images">Sharing Gallery Images<a class="headerlink" href="#sharing-gallery-images" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Share the gallery with another subscription (RBAC)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;principal-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Reader"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/galleries/&lt;gallery-name&gt;"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># List all galleries accessible in the subscription</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>az<span class="w"> </span>sig<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/shared-image-galleries">Compute Gallery</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/image-version">Create definition and version</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/generalize">Generalize a VM</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vm-scale-sets/">VM Scale Sets</a></li>
+<li><a href="../virtual-machines/">Virtual Machines</a></li>
+</ul>
 
 
 
@@ -8650,7 +8566,7 @@ Azure VM images are the base OS configurations used to create virtual machines. 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 22:31:05 UTC"><span class="timeago" datetime="2026-12-22T22:31:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 22:31:05 UTC">2026-12-22</span>
   </span>
 
     
