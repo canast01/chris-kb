@@ -1654,13 +1654,16 @@ except ImportError:
 # diagrams whose arrows/dividers cross text. Detector: svg_edge_crossing.py
 issues = check(69, 'SVG connector line runs through text')
 try:
-    from svg_edge_crossing import find_text_crossings as _tx69, find_child_overflow as _co70
+    from svg_edge_crossing import find_text_crossings as _tx69, find_child_overflow as _co70, find_text_on_text as _tt69
     if os.path.isdir(ASSETS):
         for fname in sorted(os.listdir(ASSETS)):
             if fname.endswith('.svg'):
                 _h69 = _tx69(os.path.join(ASSETS, fname))
                 if _h69:
                     warn(issues, f'assets/{fname}: {len(_h69)} line(s) through text')
+                # Found 2026-12-22: two lines of text printed on each other in san-diagram.svg
+                for _a69, _b69 in _tt69(os.path.join(ASSETS, fname)):
+                    warn(issues, f'assets/{fname}: text overlaps: "{_a69[:40]}" / "{_b69[:40]}"')
 except ImportError:
     _co70 = None
 

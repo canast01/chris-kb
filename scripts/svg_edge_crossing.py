@@ -284,6 +284,80 @@ def find_text_crossings(path):
     return out
 
 
+# ── Text printed on top of other text (audit Check 69) ──────────────────────
+# Found 2026-12-22: san-diagram.svg had two lines printed on each other. The checks
+# above skip files with transform=, so this one works out real positions.
+_SKIP_TAGS = {'defs', 'marker', 'style', 'clipPath', 'mask', 'foreignObject'}
+
+
+def _num(v, d=0.0):
+    m = re.match(r'\s*[-+]?\d*\.?\d+', v or '')
+    return float(m.group(0)) if m else d
+
+
+def _shift(v, fs):
+    return _num(v) * (fs if 'em' in (v or '') else 1)
+
+
+def _collect_text(el, ox, oy, sc, fs, anchor, out):
+    tag = str(el.tag).split('}')[-1]
+    if tag in _SKIP_TAGS:
+        return
+    for name, args in re.findall(r'(\w+)\(([^)]*)\)', el.get('transform') or ''):
+        v = [float(z) for z in re.split(r'[\s,]+', args.strip()) if z]
+        if name == 'translate':
+            ox, oy = ox + sc * v[0], oy + sc * (v[1] if len(v) > 1 else 0)
+        elif name == 'scale' and len(set(v)) == 1:
+            sc *= v[0]
+        else:
+            return  # rotated or skewed text: position can't be compared
+    st = dict(p.split(':', 1) for p in (el.get('style') or '').replace(' ', '').split(';') if ':' in p)
+    fs = _num(st.get('font-size') or el.get('font-size'), fs)
+    anchor = st.get('text-anchor') or el.get('text-anchor') or anchor
+    if tag == 'svg':
+        ox, oy = ox + sc * _num(el.get('x')), oy + sc * _num(el.get('y'))
+    if tag != 'text':
+        for c in el:
+            _collect_text(c, ox, oy, sc, fs, anchor, out)
+        return
+    x, y = _num(el.get('x')), _num(el.get('y')) + _shift(el.get('dy'), fs)
+    rows = [[x, y, el.text or '']]
+    for c in el:
+        y2 = (_num(c.get('y')) if c.get('y') else y) + _shift(c.get('dy'), fs)
+        txt = ''.join(c.itertext()) + (c.tail or '')
+        if c.get('x') is None and abs(y2 - y) < 0.1:
+            rows[-1][2] += txt
+        else:
+            rows.append([_num(c.get('x'), x), y2, txt])
+        y = y2
+    bold = (el.get('font-weight') or '') in ('bold', '600', '700', '800', '900')
+    for rx, ry, txt in rows:
+        if txt.strip():
+            w = _text_width(txt, fs, bold)
+            rx -= w / 2 if anchor == 'middle' else w if anchor == 'end' else 0
+            out.append((oy + sc * ry, ox + sc * rx, sc * w, sc * fs, ' '.join(txt.split())))
+
+
+def find_text_on_text(path):
+    """List of (text, text) pairs that overlap, or sit less than about one line apart."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return []
+    t, out = [], []
+    _collect_text(root, 0.0, 0.0, 1.0, 12.0, 'start', t)
+    t.sort()
+    for i, p in enumerate(t):
+        for q in t[i + 1:]:
+            if q[0] - p[0] > 1.02 * min(p[3], q[3]):
+                break
+            wide = min(p[1] + p[2], q[1] + q[2]) - max(p[1], q[1])
+            if wide > 6 and wide > 0.12 * min(p[2], q[2]):
+                out.append((p[4], q[4]))
+    return out
+
+
 DEEP = 6.0  # px from every edge = "inside" a box, not on its border
 
 

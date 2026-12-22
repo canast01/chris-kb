@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Diagrams that are easier to read
+
+- Tap a diagram on a phone to open it large, then scroll around it. Tap again to close it. Before, it opened no bigger than on the page.
+- The [SAN overview](san/index.md) diagram is redrawn with larger text, and its key terms are now a table on the page.
+- Text no longer overlaps in the Windows Server, SnapMirror, Data Domain and Venafi diagrams.
+
 ### 2026-12-22 — Azure backup, recovery and monitoring pages
 
 - 20 Azure pages are rewritten from Microsoft's documentation: [backup and recovery](cloud/azure/backup-dr/index.md) and [monitoring](cloud/azure/monitoring/index.md).
