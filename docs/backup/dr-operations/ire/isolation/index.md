@@ -1,60 +1,88 @@
 ---
 tags:
   - dr
-description: "The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks..."
+  - security
+description: "Isolate a recovery environment from production: separate network, identity, management and backups, with a table of checks to run regularly."
 ---
 # IRE — Isolation
 
 <div class="kb-summary">
-The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks. Network isolation must be established before any backup retrieval or restore operations; confirm daily that all air-gap controls are active when the IRE is in standby.
+Assume that the attacker is an administrator in production. Then nothing in the recovery environment may depend on production, and nothing in production may reach it.
 </div>
 
- Isolation is the foundational control: the IRE must never share network paths, credentials, or management planes with the production environment.
+---
 
-## Why Isolation Matters
+## What must be separate
 
-Ransomware that has compromised a production environment may still be active during a recovery attempt. If the IRE shares any network connectivity with production, the threat actor can:
-- Detect and destroy clean recovery copies.
-- Pivot from production into the IRE.
-- Re-encrypt or corrupt systems being restored.
-
-Isolation eliminates these lateral movement paths.
-
-## Network Isolation Architecture
+| Part | In the IRE |
+|---|---|
+| **Sign-in** | Its own accounts and directory. No trust with the production domain |
+| **Network** | No route from production. Internet is blocked by default |
+| **DNS, DHCP, time** | Its own |
+| **Virtualization and storage management** | Its own, with other passwords |
+| **Backups** | A copy that nobody can change or delete before its end date, administrators included |
+| **Workstations** | Clean computers used only for this. An infected laptop breaks the isolation |
+| **Documents** | Runbook, contacts, software and license keys, available offline |
 
 ```d2
-direction: down
+direction: right
 
-a: "Recovery team" {shape: rectangle}
-j: "Jump host\nMFA required" {shape: rectangle}
-f: "Firewall\nblocks everything by default" {shape: rectangle}
-i: "Isolated recovery environment" {shape: rectangle}
-s: "Immutable backup copy" {shape: cylinder}
-p: "Production\nmay be compromised" {shape: rectangle}
+p: "Production\nassume it's compromised"
+c: "Protected backup copy\ncan't be changed" {shape: cylinder}
+i: "Recovery environment" {
+  j: "Jump host\nmultifactor sign-in"
+  s: "Restore area"
+  r: "Clean room"
+}
+t: "Recovery team\nclean workstations"
 
-a -> j
-j -> f
-f -> i: "approved access only"
-s -> i: "restore"
-p -> f: "blocked"
+p -> c: "one way, only while copying"
+c -> i.s: "read only"
+t -> i.j
+i.j -> i.s
+i.s -> i.r: "after scanning"
 ```
 
-## Isolation Verification Checklist
+**"Air gap"** means there's no connection. Many products only open the network for the copy, or rely on locked storage. That's good protection, but it isn't a real gap. Know which one you have.
 
-| Check | Command / Test | Pass condition |
+---
+
+## Check the isolation
+
+Do this when you build it, after every network change, and before each use.
+
+| Check | From | Good result |
 |---|---|---|
-| No network route from IRE to production | `traceroute <prod-host>` from IRE | Route fails or hits default deny |
-| No route from production to IRE | `ping <ire-host>` from prod | No response |
-| No shared AD | `nltest /dsgetdc:<prod-domain>` from IRE | Returns error |
-| No shared credentials | Verify IRE accounts do not exist in prod AD | Enumeration returns nothing |
-| Immutable backups | Check immutability lock state | Locked, cannot be deleted |
-| Firewall ACL | Review firewall ruleset | Default deny between prod and IRE |
+| Reach IRE hosts: ping, and ports 22, 443, 445, 3389 | Production | Everything is blocked |
+| Reach production hosts on the same ports | IRE | Everything is blocked |
+| Find the production domain: `nltest /dsgetdc:<prod-domain>` | IRE | An error |
+| Sign in to the IRE with a production account | Jump host | Refused |
+| Open a website | IRE | Blocked |
+| Delete a protected backup **test** copy as an administrator | Backup system | Refused |
+| Look for forgotten links: VPN, remote support, management ports, shared switches | Network team | None |
 
-## Common Issues
+A failed ping alone doesn't prove isolation, because many firewalls only block ping. Test the real ports, and read the firewall rules too.
 
-| Symptom | Cause | Resolution |
-|---|---|---|
-| IRE VM can ping production host | Missing ACL or VLAN trunk leak | Check firewall ACLs and switch port VLAN configuration |
-| Restore fails because backup store is unreachable | Backup store IP not whitelisted in IRE firewall | Add firewall rule: IRE → backup store IP, port 443 only |
-| Cannot manage IRE systems remotely | Jump host not in allowed source list | Update IRE NSG/firewall to allow traffic from jump host subnet only |
-| AD join required for IRE workloads | App requires domain membership | Build dedicated IRE domain; never join production domain |
+---
+
+## Common problems
+
+| Problem | Solution |
+|---|---|
+| A restored server looks for the production domain | Restore Active Directory in the IRE first. See [Restore](../restore/index.md) |
+| Security updates or scanner signatures are missing | Bring them in on checked media, or through one tightly limited proxy |
+| Someone adds a "temporary" rule to production | Every rule needs two approvals and an end date |
+| The backup server is a member of the production domain | Take it out of the domain, and give it its own accounts |
+
+---
+
+## Sources
+
+- [NCSC: ransomware-resistant backups on premises](https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-on-premises-backups) and [in the cloud](https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-cloud-backups)
+- [NIST IR 8374: ransomware risk management](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8374r1.pdf)
+- [Google: isolated recovery environments](https://cloud.google.com/blog/topics/threat-intelligence/isolated-recovery-environments-modern-cyber-resilience)
+
+## See also
+
+- [IRE — Security](../security/index.md)
+- [IRE — Restore](../restore/index.md)

@@ -1,88 +1,122 @@
 ---
 tags:
   - dr
-description: "Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve..."
+description: "Restore after ransomware: before you start, how to choose a recovery point, the order of systems, Active Directory, a SQL Server example, and the return to production."
 ---
 # IRE — Restore
 
 <div class="kb-summary">
-Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve and mount it in isolation, restore to isolated staging, validate in the clean room, then reintroduce to production only after sign-off. Retention windows of 30–90 days are typical for ransomware scenarios.
+Restore into the isolated environment, never straight into production. The security team must first know how the attacker got in, or it will happen again.
 </div>
 
-## Restore Workflow
+---
+
+## Before you start
+
+!!! danger "Protect the evidence and the backups first"
+    Don't delete or reinstall the affected systems until the security team has what it needs. Stop **backup expiry and pruning** now: the only clean copy may be about to expire. Then disconnect the protected copy from everything except the recovery environment.
+
+- [ ] The incident lead has decided to recover, and the insurer, legal team and authorities are informed as needed
+- [ ] The [isolation](../isolation/index.md) was checked today
+- [ ] The likely date of the first intrusion is known, even if only roughly
+
+---
+
+## Choose the recovery point
+
+1. Ask the security team for the **earliest sign** of the attacker, not the time of the encryption.
+2. For **systems**, use a copy from before that date, or rebuild them.
+3. For **data**, use the newest copy that isn't encrypted or changed. Data from after the intrusion can be fine. Its owner has to check it.
+4. If no copy is old enough, rebuild the system and import only the data.
+
+So system and data may come from different dates. Write both down for each system.
+
+---
+
+## Order
 
 ```d2
-direction: down
+direction: right
 
-a: "IRE activation declared" {shape: rectangle}
-b: "Choose a recovery point" {shape: rectangle}
-c: "Restore it to the\nisolated environment" {shape: rectangle}
-s: "Malware scan\nclean?" {shape: diamond}
-x: "Quarantine it\nChoose an earlier point" {shape: rectangle}
-v: "Do the application\nteams approve?" {shape: diamond}
-g: "Does the DR lead\nsign off?" {shape: diamond}
-h: "Stop and settle\nthe open issues" {shape: rectangle}
-p: "Return to production\nKeep isolation until complete" {shape: rectangle}
-z: "Stand down" {shape: rectangle}
+a: "1. Network,\nDNS, time"
+b: "2. Active Directory,\nnew administrators"
+c: "3. Management,\nbackup, security tools"
+d: "4. Databases,\nfile services"
+e: "5. Applications,\nmost important first"
+f: "6. Users'\ncomputers"
 
-a -> b
-b -> c
-c -> s
-s -> x: "No, or not sure"
-x -> b
-s -> v: "Yes"
-v -> x: "No"
-v -> g: "Yes"
-g -> h: "No"
-h -> g
-g -> p: "Yes"
-p -> z
+a -> b -> c -> d -> e -> f
 ```
 
-### Database Restore
+**Active Directory** decides about all other sign-ins, so it's the most critical step. Follow [Microsoft's forest recovery guide](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide) exactly. In short: restore **one** writable domain controller per domain in isolation, reset the administrator passwords and the `krbtgt` password **twice**, clean up the lost domain controllers, then install new ones. Never restore several old domain controllers side by side.
+
+---
+
+## Example: SQL Server
 
 ```sql
--- SQL Server: restore to IRE SQL instance (from backup file on shared storage)
-RESTORE DATABASE [recovered_db]
-FROM DISK = '\\ire-fileserver\backups\prod_db_20260510.bak'
-WITH
-  MOVE 'prod_db'     TO 'D:\Data\recovered_db.mdf',
-  MOVE 'prod_db_log' TO 'D:\Log\recovered_db_ldf',
-  NORECOVERY,    -- leave in restoring state for log restore
-  REPLACE;
+-- What's in the backup? Use the logical names in the next step
+RESTORE FILELISTONLY FROM DISK = N'<path>\<full>.bak';
 
--- Apply transaction logs
-RESTORE LOG [recovered_db]
-FROM DISK = '\\ire-fileserver\backups\prod_db_log_20260510_2300.bak'
-WITH RECOVERY;  -- bring online after final log
+-- Restore under a new name. Without REPLACE, it can't overwrite an existing database
+RESTORE DATABASE [<db>_recovered]
+FROM DISK = N'<path>\<full>.bak'
+WITH MOVE N'<logical_data>' TO N'D:\Data\<db>_recovered.mdf',
+     MOVE N'<logical_log>'  TO N'L:\Log\<db>_recovered.ldf',
+     NORECOVERY, STATS = 10;
+
+-- Then every log backup in order, and stop just before the damage
+RESTORE LOG [<db>_recovered]
+FROM DISK = N'<path>\<log>.trn'
+WITH NORECOVERY, STOPAT = N'<yyyy-mm-ddThh:mm:ss>';
+
+-- Bring it online, then check it
+RESTORE DATABASE [<db>_recovered] WITH RECOVERY;
+DBCC CHECKDB (N'<db>_recovered') WITH NO_INFOMSGS;
 ```
 
-## Reintroduction to Production
+After `RECOVERY`, you can't add more logs. If you stopped too early, start again. Logins, jobs and linked servers aren't in the database. Create them new, and don't copy unknown ones.
 
-Only after clean room sign-off:
+---
 
-1. **Networking** — establish a controlled one-way network path from IRE to production (IRE → prod only; no return path).
-2. **DNS cutover** — update DNS records to point to restored systems.
-3. **Monitoring** — connect restored systems to monitoring before traffic goes live.
-4. **Traffic cutover** — move load balancer / DNS traffic incrementally (canary first if possible).
-5. **IRE decommission** — shut down IRE VMs and revoke all IRE credentials after successful production handover.
+## Back to production
 
-## Restore Time Estimates
+Only after [validation](../validation/index.md):
 
-| Data volume | Backup type | Typical restore time |
-|---|---|---|
-| < 500 GB VM | Azure RSV restore | 1–3 hours |
-| 1 TB database | Full backup + log restore | 2–4 hours |
-| 10 TB NAS volume | Snapshot clone (Pure) | < 30 minutes (metadata only) |
-| 50 TB NAS volume | Tape restore | 8–24 hours |
+1. Production is rebuilt or cleaned, and the way in is closed.
+2. All passwords, keys and certificates are new.
+3. Monitoring and security tools run on the systems **before** users do.
+4. Move systems in small groups, and watch each group before the next.
+5. Start new backups at once, in a **new** chain. Keep the old ones as evidence.
+6. Keep the recovery environment until the incident is closed.
 
-Snapshot-based restores (Pure, Azure snapshot) are near-instant for the clone operation; time is dominated by malware scanning and validation.
+---
 
-## Common Issues
+## How long does it take?
 
-| Symptom | Cause | Resolution |
-|---|---|---|
-| Restore job fails with storage error | Staging storage account not in IRE VNet / inaccessible | Verify storage account network rules include IRE subnet |
-| Restored VM cannot boot | OS volume corrupted in the backup | Try one recovery point earlier; check backup consistency settings |
-| Database restore leaves DB in restoring state | `NORECOVERY` used without subsequent log restore | Apply remaining logs then `RESTORE DATABASE WITH RECOVERY` |
-| Snapshot clone is instant but data appears wrong | Wrong snapshot selected (post-compromise) | Review snapshot timestamps; select from before estimated attack start |
+Measure it in a test. A rough guess: **data size ÷ measured restore speed**. For example, 10 TB at 500 MB/s takes about 5.6 hours. Many restores at once share that speed. Scans, checks and approvals often take longer than the copy.
+
+---
+
+## Common problems
+
+| Problem | Solution |
+|---|---|
+| The backup server itself is encrypted | Install a new one, then import its configuration backup and the protected copy |
+| The backups are encrypted, and the key was in production | Keep a copy of the keys offline. **Check this today** |
+| The database stays in "Restoring" | Apply the missing logs, or finish with `RESTORE DATABASE [<db>] WITH RECOVERY` |
+| Restored servers can't sign in to the domain | Restore Active Directory first. A server's own password may be older than the domain's copy |
+| Restored machines conflict with each other | Use one isolated network for each application |
+
+---
+
+## Sources
+
+- [CISA: StopRansomware guide](https://www.cisa.gov/stopransomware/ransomware-guide)
+- [Microsoft: Active Directory forest recovery, initial recovery](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery)
+- [Microsoft: RESTORE](https://learn.microsoft.com/sql/t-sql/statements/restore-statements-transact-sql)
+
+## See also
+
+- [IRE — Clean Room](../clean-room/index.md)
+- [DR Runbooks](../../runbooks/index.md)

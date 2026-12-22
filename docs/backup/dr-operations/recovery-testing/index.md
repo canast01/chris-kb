@@ -1,181 +1,128 @@
 ---
 tags:
   - dr
-description: "Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism..."
+description: "Plan and run recovery tests: types of test, a yearly plan, five scenarios with success criteria, how to run a test safely, what standards require, and follow-up."
 ---
 # Recovery Testing
 
 <div class="kb-summary">
-Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism that converts documented procedures into verified capability. Untested recovery plans are risk documents, not recovery plans.
+A test shows whether the plan works, how long it really takes, and what's missing. Start small and test often. A test that finds problems is a good test.
 </div>
 
 ---
 
-## Testing Types
+## Types of test
 
-| Test Type | Scope | Frequency | Duration | Disruption | Primary Objective |
-|---|---|---|---|---|---|
-| **Tabletop Exercise** | Process and decision-making only — no systems restored | Quarterly | 2–4 hours | None | Validate runbooks, identify procedural gaps, train responders |
-| **Functional Component Test** | Single system or service restored in isolation (VM, database, file share) | Monthly | 2–8 hours | Low — isolated restore | Prove specific recovery procedures work end-to-end |
-| **Parallel / Pilot DR Test** | Subset of systems restored in DR environment in parallel with production | Semi-annual | 1–2 days | Low — production unaffected | Validate DR environment readiness and replication integrity |
-| **Full DR Failover Test** | Complete failover of all Tier 1 systems to DR site — production suspended or traffic cut | Annual | 1–5 days | High — planned outage window | Full validation of RTO/RPO, network, and application stack |
-| **Ransomware Recovery Test** | Air-gapped restore from immutable backup to isolated environment, full application verify | Annual (or post-incident) | 2–3 days | None (isolated) | Prove recovery from worst-case attack scenario |
-
----
-
-## Annual Testing Calendar
-
-| Month | Test | Scope | Lead |
+| Type | What you do | Risk | Suggested frequency |
 |---|---|---|---|
-| January | Tabletop — ransomware scenario | IT + Security + Management | CISO / DR Lead |
-| February | Functional test — Domain Controller restore | AD + DNS | Infra Engineer |
-| March | Functional test — SQL Server database restore | SQL cluster | DBA |
-| April | Tabletop — site failure scenario | IT + Facilities + Management | DR Lead |
-| May | Functional test — file server restore (Veeam DataLabs) | File services | Backup Admin |
-| June | Parallel DR test — Tier 1 systems | All Tier 1 VMs | DR Team |
-| July | Functional test — Exchange / M365 mailbox restore | Messaging | Messaging team |
-| August | Functional test — accidental deletion recovery | File + DB | Backup Admin |
-| September | Tabletop — accidental data corruption | IT + App Owners | DR Lead |
-| October | Functional test — IntelliSnap application recovery | Oracle / SQL | DBA + Backup Admin |
-| November | **Full DR failover test** | All Tier 1 + selected Tier 2 | DR Team + All IT leads |
-| December | Post-year review and planning | All | CISO + IT Management |
+| **Tabletop** | Talk through a scenario with the runbook | None | Twice a year |
+| **Component** | Restore or fail over one system in isolation | Low | Monthly |
+| **Parallel** | Start a group of systems at the other site while production runs | Low, **if** the network is isolated | Twice a year |
+| **Full failover** | Really run production from the other site, then go back | High | Yearly, if the business agrees |
+| **Ransomware** | Rebuild from the protected copy, in isolation, without the normal domain | Low | Yearly |
 
 ---
 
-## Test Scenario Library
+## Example of a yearly plan
 
-### Scenario 1: VM Failure (Single System)
-- **Trigger**: Hypervisor host failure causes VM corruption
-- **Backup source**: Most recent Veeam or Commvault backup (< 24 hours)
-- **Target**: Restore VM to same or alternate ESXi host
-- **Success criteria**: VM powers on, services running, data loss < 1 hour (RPO), restore complete < 2 hours (RTO)
-- **Validation steps**: Ping, service check, application login, last record timestamp
-
-### Scenario 2: Site Failure
-- **Trigger**: Primary data centre becomes unavailable (power, fire, flood)
-- **Backup source**: Replicated VMs at DR site (Veeam replication) or tape/object backup
-- **Target**: DR site — all Tier 1 systems
-- **Success criteria**: All Tier 1 services available at DR site within RTO (typically 4–8 hours), RPO validated against replication schedule
-- **Validation steps**: DNS failover confirmed, application stack tested, user connectivity from WAN
-
-### Scenario 3: Ransomware Recovery
-- **Trigger**: Ransomware encrypts production storage including recent backups
-- **Backup source**: Air-gapped / immutable repository (Veeam Hardened Repository or WORM tape), minimum 14-day rollback
-- **Target**: Isolated clean environment (no network connectivity to production)
-- **Success criteria**: Systems restored from pre-infection backup, data integrity verified, no re-infection vector present
-- **Validation steps**: Anti-malware scan of restored VMs, data integrity check, confirmation infection vector addressed before reconnection
-
-### Scenario 4: Data Corruption (Silent / Logical)
-- **Trigger**: Application bug or bad transaction corrupts database records
-- **Backup source**: Specific restore point from before corruption event (may require point-in-time transaction log recovery)
-- **Target**: Isolated database instance
-- **Success criteria**: Correct data restored, DBCC CHECKDB passes, row counts validated against known-good snapshot
-- **Validation steps**: Compare restored data with audit log of affected records, DBA sign-off
-
-### Scenario 5: Accidental Deletion
-- **Trigger**: Administrator or user accidentally deletes files or a VM
-- **Backup source**: Most recent backup before deletion; or AD Recycle Bin / SharePoint version history
-- **Success criteria**: All deleted items restored within 1 hour (files) or 2 hours (VM), no additional data loss
-- **Validation steps**: File count / checksum match, user confirmation of restored content
+| Quarter | Tests |
+|---|---|
+| 1 | Tabletop: ransomware. Restore a domain controller and a database |
+| 2 | Parallel test of the most important systems. Restore file services |
+| 3 | Tabletop: loss of a site. Ransomware recovery in isolation |
+| 4 | Full failover and failback. Plan next year from the results |
 
 ---
 
-## Test Execution Procedure
+## Scenarios
+
+| Scenario | Recover from | Success means |
+|---|---|---|
+| **One server is lost** | Latest backup | It runs, its owner confirms the data, and the time is within target |
+| **A site is lost** | Replicas at the other site | Users can work. DNS, sign-in and external access work **without** the main site |
+| **Ransomware** | A protected copy from **before** the attack | Systems are clean, the way in is closed, passwords are changed |
+| **Data is corrupt** | A point in time just before the error | The right records are back, and correct new records aren't lost |
+| **Something was deleted** | Recycle bin, version history or backup | Everything is back, including permissions |
+
+For the ransomware test, assume that the attacker had administrator rights. That rules out the domain, the normal backup console and every online copy that it can delete.
+
+---
+
+## Run a test
 
 ```d2
 direction: down
 
-a: "Schedule the test\n2 weeks notice" {shape: rectangle}
-b: "Prepare, brief the team\nand assign roles" {shape: rectangle}
-e: "Run the next recovery step\nfrom the runbook" {shape: rectangle}
-f: "Step\ncompleted?" {shape: diamond}
-x: "Record the failure\nFix it, or stop the test" {shape: rectangle}
-g: "Record the time\nand the result" {shape: rectangle}
-h: "More\nsteps?" {shape: diamond}
-i: "Check the application\nquery, login, health check" {shape: rectangle}
-j: "All checks\npass?" {shape: diamond}
-k: "Record the failure\nTry to fix it" {shape: rectangle}
-l: "Measure RTO and RPO" {shape: rectangle}
-m: "Save the evidence, then\nclean up the test environment" {shape: rectangle}
-n: "Debrief within 48 hours\nwrite the report" {shape: rectangle}
-q: "Update the runbook\nSign off the report" {shape: rectangle}
+p: "Plan: goal, scope, success criteria, owner"
+s: "Is the test isolated, and can\nyou stop it at any time?" {shape: diamond}
+f: "Fix that first"
+r: "Follow the runbook as written\nRecord the time of every step"
+o: "Owners check the application and data"
+c: "Clean up, and confirm that production\nand replication are normal"
+d: "Review within a few days\nUpdate the runbook"
 
-a -> b
-b -> e
-e -> f
-f -> g: "Yes"
-f -> x: "No"
-x -> e: "fixed: try again"
-x -> m: "test stopped"
-g -> h
-h -> e: "Yes"
-h -> i: "No"
-i -> j
-j -> k: "No"
-k -> i: "check again"
-j -> l: "Yes"
-l -> m
-m -> n
-n -> q
+p -> s
+s -> f: "No"
+f -> s
+s -> r: "Yes"
+r -> o -> c -> d
 ```
 
-DataLabs is ideal for:
-- Testing patches before production deployment against a live copy of the environment
-- Application-level recovery validation (login, query, data verify)
-- Security testing of restored VMs (malware scan before reconnecting to production)
+**Before**
+
+- [ ] The change is approved, and users and support know about it
+- [ ] Production is healthy, with a fresh backup and normal replication
+- [ ] The conditions for stopping the test are clear, and who decides
+- [ ] The test network can't reach production. **Try it from a test machine**
+
+**During**
+
+- Use the written runbook only. If someone needs to remember a step, that's a finding.
+- Let someone run it who didn't write it.
+- Write down problems, but don't fix the runbook in your head.
+
+**After**
+
+- [ ] Test copies are removed, and replication is healthy again
+- [ ] Real recovery time and data loss are compared with the targets
+- [ ] Each problem has an owner and a date
+- [ ] Failed parts are tested again, not only at next year's test
+
+!!! danger "Use the test function of your product"
+    Site Recovery Manager, Zerto, Veeam and storage arrays have a **test** mode that leaves replication running. A real failover, a break or a resync changes data. Check twice which one you're about to start. For a full failover, follow [Failover](../runbooks/failover/index.md) and [Failback](../runbooks/failback/index.md).
 
 ---
 
-## Commvault IntelliSnap — Application-Consistent Recovery Testing
+## What standards ask for
 
-IntelliSnap integrates with array-level snapshots (NetApp SnapVault, PowerMax TimeFinder, Pure FlashArray) for near-instant recovery testing.
+Check the current text with your auditor. Testing once a year is a common minimum, but not every standard says so.
 
-```text
-CommCell Console → Client Computers → <SQL Server> → iDataAgent → Backup Sets
-  → Right-click subclient → Snap Recovery (Test Mount)
+| Standard | What it says about testing |
+|---|---|
+| **ISO 22301:2019**, 8.5 | Exercise at planned intervals and after significant changes, with a written report |
+| **ISO/IEC 27001:2022**, A.5.30 | ICT readiness is planned, implemented, maintained **and tested** |
+| **SOC 2**, A1.3 (availability) | Recovery plan procedures are tested |
+| **PCI DSS 4.0.1**, 12.10.2 | The **security incident response** plan is reviewed and tested at least every 12 months. This isn't a DR test |
+| **DORA** (EU financial sector), Article 11(6) | Test continuity and recovery plans at least yearly and after substantial changes. Most firms must include cyberattacks and switching to backup systems |
 
-Options:
-  Snap copy:      Select most recent IntelliSnap
-  Recovery type:  Test Mount (non-destructive — read-only mount)
-  Target path:    D:\SQLTest\Restore\
-  Application:    Run DB consistency check after mount: YES
-```
-
-For CLI-driven IntelliSnap restores via `qoperation`:
-
-```bash
-qoperation execute -af /opt/commvault/testsnap_template.xml
-# XML template specifies client, subclient, snap copy, and test mount options
-```
+How long you keep the reports depends on your auditor and local law.
 
 ---
 
-## Regulatory Requirements for DR Testing
+## Learn from it
 
-| Standard | Requirement | Frequency | Evidence Required |
-|---|---|---|---|
-| **ISO 22301:2019** (Business Continuity) | Clause 8.5: Test and exercise BCPs at planned intervals | At least annually (more frequently recommended) | Test plan, test report, management review record |
-| **SOC 2 Type II** (Availability Trust Criteria) | CC9.1: Recovery plan tested and results documented | Annually minimum | Test report, evidence of RTO/RPO metrics, auditor review |
-| **PCI DSS v4.0** | Req. 12.10.2: Test incident response plan at least annually | Annually | Test report, participant list, lessons learned |
-| **ISO 27001:2022** | A.5.30: ICT readiness for business continuity — tested | Annually | Test plan, results, corrective actions |
-| **DORA (EU)** (Financial entities) | Art. 26: Threat-led penetration testing + ICT continuity testing | Annually (TLPT every 3 years for significant institutions) | Regulator-facing test report, independent validation |
-| **NHS DSPT / CQC** (Healthcare UK) | Data Security Standard 9: Business continuity plans tested | Annually | Evidence uploaded to DSPT portal |
-
-All test reports must be retained for a minimum of 5 years to support regulatory audit requests.
+Review the test while people still remember it. Ask what went well, what surprised you, and what was missing. Look for gaps in the process, not for someone to blame. Then sort the findings: runbook, technology, training, or a dependency nobody knew.
 
 ---
 
-## Lessons Learned Process
+## Sources
 
-The value of recovery testing is only fully realised when lessons are systematically captured and acted upon.
+- [NIST SP 800-84: test, training and exercise programs](https://csrc.nist.gov/pubs/sp/800/84/final) and [SP 800-184: cybersecurity event recovery](https://csrc.nist.gov/pubs/sp/800/184/final)
+- [DORA, Regulation (EU) 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML?uri=CELEX:32022R2554)
+- [CISA: StopRansomware guide](https://www.cisa.gov/stopransomware/ransomware-guide)
 
-1. **Debrief within 48 hours** — while memory is fresh. Use a structured format: What went well? What went wrong? What was missing from the runbook?
-2. **Root cause, not blame** — frame findings as process gaps, not individual failures.
-3. **Log in GRC** — every lesson is a ticket. Assign owner, priority, and due date.
-4. **Categorise findings**:
-   - Runbook gap — update the runbook
-   - Tool / infrastructure gap — raise infrastructure change
-   - Training gap — schedule training or awareness session
-   - Dependency gap — update dependency map in CMDB
-5. **Track to closure** — lessons are reviewed at the next quarterly governance meeting for completion status.
-6. **Feed into next test design** — lessons from one test become test scenarios for the next cycle.
+## See also
+
+- [Backup Validation](../backup-validation/index.md)
+- [Isolated Recovery Environment](../ire/index.md)
+- [Failure Testing](../failure-testing/index.md)

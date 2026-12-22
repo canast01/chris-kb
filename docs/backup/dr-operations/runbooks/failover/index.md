@@ -11,10 +11,8 @@ What to check before failing over to the DR site, when to stop, and which steps 
 *Applies to: all products with DR replication*
 </div>
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../../../storage/products/dell/srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
+!!! info "This page has no commands that switch data"
+    The commands here only check. The steps for the switch depend on your product and version, so use the linked pages and the vendor's guide.
 
 !!! danger "VM start steps removed: both copies could run at once"
     They started the DR VM without checking that the primary VM was off. If both run, their data can drift apart. If you can't reach the primary site, that **doesn't prove** its VM is off. Make sure it's stopped, or fully cut off from users and storage. This is a general safety rule, not a vendor procedure.
@@ -50,36 +48,38 @@ go -> keep
 !!! danger "If something has already gone wrong, stop"
     Don't run another break, resync, restore, reprotect or cleanup. Don't cancel a running recovery plan without help from support. Keep the data and snapshots at **both** sites. Record what has switched, then contact the storage team, data owners and vendor. This is a general safety rule, not a vendor procedure.
 
-After an approved failover, check the storage and application. If the storage checks fail, don't start the application:
+## After an approved failover
+
+Go from the bottom up: storage, database, application, users. If a check fails, **don't start the next layer**.
 
 ```bash
-# Confirm storage volumes visible to DR hosts
+# 1. Storage: are the volumes visible and mounted?
 multipath -ll
 lsblk
+findmnt <mount-point>
 
-# Confirm filesystems mounted
-df -h | grep <expected-mount>
+# 2. Database: can you connect, and is the newest data as new as expected?
+psql -h <dr-db-host> -U <user> -d <database> -c "SELECT 1;"
 
-# Start application services
-systemctl start <service>
+# 3. Only if all of that is right: start the application
+sudo systemctl start <service>
 systemctl status <service>
 ```
 
 ```bash
-CA=/path/to/dr-app-url-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# HTTP health check
+# 4. Application. Never skip the certificate check with -k
+CA=/path/to/dr-app-url-ca.pem   # the CA that signed the certificate
 curl -v --cacert "$CA" https://<dr-app-url>/health
-
-# DB connectivity
-psql -h <dr-db-host> -U <user> -c "SELECT 1;"
 ```
+
 ```powershell
-# Confirm services started
+# Windows: automatic services that aren't running. Some stop by themselves, and that's normal
 Get-Service | Where-Object { $_.Status -ne 'Running' -and $_.StartType -eq 'Automatic' }
 
-# Test connectivity
 Test-NetConnection -ComputerName <dr-app-server> -Port 443
 ```
+
+Then have the application owner check the data **before** users come back. Set up backups at the DR site on the same day.
 
 ## See also
 

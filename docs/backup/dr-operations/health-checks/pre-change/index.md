@@ -1,113 +1,84 @@
 ---
 tags:
   - dr
-description: "Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more..."
+description: "Checks before a change: timeline, checklist, go or no-go decision, the values to save, and how to be sure of the backup."
 ---
 # Pre-Change Health Check
 
 <div class="kb-summary">
-Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more sections.
+Only change a system that's healthy, and only when you know how to go back. Otherwise you can't tell whether the change caused a problem.
 </div>
 
+---
+
+## Timeline
+
 ```d2
-direction: down
+direction: right
 
-prechange_check_timeline: "Pre-Change Check Timeline" {shape: rectangle}
-prechange_checklist: "Pre-Change Checklist" {shape: rectangle}
-go_nogo_decision: "Go / No-Go Decision" {shape: rectangle}
-baseline_snapshot: "Baseline Snapshot" {shape: rectangle}
-backup_verification: "Backup Verification" {shape: rectangle}
+d: "1 day before\nhealth, backup, notice"
+h: "30 minutes before\ngo or no-go"
+n: "Just before\nsave the values"
+c: "Change"
+p: "Post-change\nchecks"
 
-prechange_check_timeline -> prechange_checklist: uses
-prechange_checklist -> go_nogo_decision: uses
-go_nogo_decision -> baseline_snapshot: uses
-baseline_snapshot -> backup_verification: uses
+d -> h -> n -> c -> p
 ```
 
-## Overview
+---
 
-The pre-change check confirms that the environment is in a stable, known-good state before a change window opens. Implementing a change into an already-degraded environment makes root cause analysis harder, increases risk, and can breach the backout plan assumptions. If the environment is not healthy, the change should not proceed.
+## One day before
+
+- [ ] The change is approved, and everyone affected knows the time
+- [ ] The affected systems are healthy, with no open incident
+- [ ] The way back is written down, with the **time** it takes and the latest moment to start it
+- [ ] It was tried on a test system
+- [ ] A fresh backup exists, and you know how to restore it
+- [ ] You can sign in, also **without** the system you're changing: console, local account
+- [ ] The people you need are available, and the support contract is valid
 
 ---
 
-## Pre-Change Check Timeline
+## Is the backup good enough?
 
-| Activity                           | When                        |
-|------------------------------------|-----------------------------|
-| Full pre-check sweep               | 24 hours before window      |
-| Backup verification                | 24 hours before window      |
-| Stakeholder notification sent      | 24–48 hours before window   |
-| Go/no-go confirmation check        | 30 minutes before window    |
-| Pre-change baseline snapshot       | Immediately before start    |
-
-If the 24-hour sweep identifies issues, decide whether to resolve them or postpone the change before the go/no-go check.
+- Look at the restore point itself: date, size, no warnings. The schedule alone proves nothing.
+- For risky changes, restore something from it first.
+- **A VM snapshot isn't a backup.** It's on the same storage, and it grows. It's useful for a quick way back. Remove it within the time that your platform recommends.
+- Some systems must not be set back with a snapshot, such as members of a cluster. Check the vendor's guide.
+- Databases and applications often change their data format. Then going back needs a restore, and **new data since the change is lost**.
 
 ---
 
-## Pre-Change Checklist
+## Go or no-go
 
-- [ ] All services affected by the change are currently healthy
-- [ ] No active incidents or P1/P2 issues on affected systems
-- [ ] No monitoring alerts currently firing on affected CIs
-- [ ] Recent backup confirmed successful (check backup console, not just schedule)
-- [ ] Rollback / backout plan reviewed and tested in non-production
-- [ ] Change ticket approved and all required approvals in place
-- [ ] Change window confirmed with stakeholders (notification sent)
-- [ ] All team members confirmed available and on the change bridge
-- [ ] Escalation contacts confirmed available (vendor support, on-call lead)
-- [ ] Access to all required systems confirmed (VPN, jump hosts, credentials)
-- [ ] Runbook / implementation plan steps reviewed by the implementing engineer
+| Situation | Decision |
+|---|---|
+| Everything is checked | Go |
+| A small alert that has nothing to do with it | Go, and write it down |
+| No good backup | **No-go** |
+| Open incident on the system or on something it needs | **No-go** |
+| An important person or approval is missing | **No-go** |
+| Something behaves strangely | **No-go** until you know why |
 
----
-
-## Go / No-Go Decision
-
-The go/no-go check happens 30 minutes before the change window opens. Anyone on the bridge can call no-go if they have a valid concern.
-
-| Condition                                       | Decision      |
-|-------------------------------------------------|---------------|
-| All pre-checks passed                           | Go            |
-| Minor alert firing, unrelated to change scope   | Go (document) |
-| Backup failed in last 24 hours                  | No-Go         |
-| Active incident on an affected service          | No-Go         |
-| Required team member unavailable, no backup     | No-Go         |
-| Approval missing from required approver         | No-Go         |
-| Environment behaving differently than expected  | No-Go pending investigation |
-
-A no-go decision must be recorded in the change ticket with the reason. Reschedule promptly and communicate to stakeholders.
+Anyone may say no. Moving a change costs less than an outage.
 
 ---
 
-## Baseline Snapshot
+## Save these values
 
-Immediately before starting the change, record these values. You will compare against them in the post-change check.
+| Value | Before | Time |
+|---|---|---|
+| Error rate | | |
+| Response time, 95th percentile | | |
+| CPU and memory | | |
+| Free disk space | | |
+| Active connections or sessions | | |
+| Version and configuration | | |
 
-| Metric               | Captured Value | Timestamp |
-|----------------------|----------------|-----------|
-| Service error rate   |                |           |
-| Response time (p95)  |                |           |
-| CPU utilisation      |                |           |
-| Memory utilisation   |                |           |
-| Disk usage           |                |           |
-| Active connections   |                |           |
-
-Store the snapshot in the change ticket. This is your baseline for validating success.
-
----
-
-## Backup Verification
-
-Backup verification is not just confirming the backup job ran — it is confirming the backup is restorable.
-
-- [ ] Backup job completed without errors (check logs, not just status)
-- [ ] Backup file is present in the expected location
-- [ ] Backup file size is consistent with previous runs (significant deviation is a warning sign)
-- [ ] For critical changes, perform a test restore of a representative subset to confirm integrity
-- [ ] Record backup timestamp and location in the change ticket
+Take them at a time with similar load, or note the difference.
 
 ## See also
 
-- [Health Checks](../index.md)
 - [Post-Change Checks](../post-change/index.md)
-- [Daily Checks](../daily-checks/index.md)
-- [DR Runbooks](../../runbooks/index.md)
+- [Evidence](../evidence/index.md)
+- [Backup Validation](../../backup-validation/index.md)

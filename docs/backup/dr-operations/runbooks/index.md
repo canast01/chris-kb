@@ -1,29 +1,29 @@
 ---
 tags:
   - dr
-description: "Step-by-step DR runbooks for failover, failback, and full DR activation. Each runbook includes activation criteria, backup schedule verification..."
+description: "Runbooks for disaster recovery: the full activation, failover to the other site, and failback."
 ---
 # DR Runbooks
 
 <div class="kb-summary">
-Step-by-step DR runbooks for failover, failback, and full DR activation. Each runbook includes activation criteria, backup schedule verification, pre-checks, phased procedures, communication trees, and validation checklists. Verify that retention-compliant backups exist before committing to failover or failback.
+Start with the activation runbook. It says who decides, and in which order things happen. Failover and failback explain the most dangerous step: switching the active copy of the data.
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="dr-runbook/">
   <strong>DR Activation Runbook</strong>
-  <span>Full DR site activation — criteria, communication tree, phased recovery, and sign-off checklist.</span>
+  <span>Who decides, whom to tell, five phases and the checks at the end.</span>
 </a>
 
 <a class="kb-card" href="failover/">
   <strong>Failover Procedure</strong>
-  <span>Step-by-step failover to DR site — storage, compute, and network cutover sequence.</span>
+  <span>What must be true before you switch to the other site.</span>
 </a>
 
 <a class="kb-card" href="failback/">
   <strong>Failback Procedure</strong>
-  <span>Return operations to production site after DR event — re-sync, validation, and cutback steps.</span>
+  <span>How to go back without losing the newest data.</span>
 </a>
 
 </div>

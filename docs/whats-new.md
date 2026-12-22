@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Disaster recovery section rewritten
+
+- All 27 [DR operations](backup/dr-operations/index.md) pages are new: [recovery design](backup/dr-operations/dr-design/index.md), [runbooks](backup/dr-operations/runbooks/index.md), [recovery tests](backup/dr-operations/recovery-testing/index.md), and the [isolated recovery environment](backup/dr-operations/ire/index.md) for an attack.
+- The old pages had backup commands that don't exist, and one tip that could damage a file system during a recovery: remounting it as writable. If you printed a page, replace it.
+
 ### 2026-12-22 — Nutanix section rewritten
 
 - All 27 [Nutanix](virtualization/nutanix/index.md) pages are new, written from Nutanix's own guides and support articles for AOS 7.x. The old pages had wrong ports, Controller VM sizes, redundancy rules and many commands that don't exist.

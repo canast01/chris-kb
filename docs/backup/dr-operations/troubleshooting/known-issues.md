@@ -4,66 +4,85 @@ tags:
   - dr-operations
   - backup
   - known-issues
-description: "Catalog of known issues in DR runbook operations covering failover testing, network re-IP, DNS cutover, and application restart sequencing."
+description: "Problems during a failover or DR test, and how to solve them: DNS, sign-in, IP addresses, load balancers, start order, storage and time."
 ---
-# DR Operations — Known Issues and Error Codes
+# DR Operations — Failover Problems
 
 <div class="kb-summary">
-Catalog of known issues in DR runbook operations covering failover testing, network re-IP, DNS cutover, and application restart sequencing.
+Problems that often appear during a failover or a DR test, with the cause and the solution. Most of them come from something that quietly depends on the main site.
 
-*Applies to: DR operations across all platforms*
+*Applies to: all platforms*
 </div>
-![DR Operations — Known Issues and Error Codes](../../../assets/backup-dr-operations-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-failover_testing: "Failover Testing" {shape: rectangle}
-network_reip: "Network Re-IP" {shape: rectangle}
-storage: "Storage" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+s: "The application doesn't work\nat the other site"
+n: "Can you reach the server\nby IP address?" {shape: diamond}
+nf: "Network: routes, firewall,\nVLAN, address"
+d: "Does its name give\nthe new address?" {shape: diamond}
+df: "DNS: record, cache, TTL"
+a: "Can it sign in to\nthe domain and database?" {shape: diamond}
+af: "Domain controller, time,\npasswords, start order"
+q: "Look at the application log"
 
-symptom -> failover_testing: investigate
-symptom -> network_reip: investigate
-symptom -> storage: investigate
-failover_testing -> resolution
-network_reip -> resolution
-storage -> resolution
+s -> n
+n -> nf: "No"
+n -> d: "Yes"
+d -> df: "No"
+d -> a: "Yes"
+a -> af: "No"
+a -> q: "Yes"
 ```
 
 ## Before you begin
 
-- DR test failures are almost always sequencing or network issues, not storage failures.
-- Always verify: DNS cutover, network re-IP, application dependency order, and authentication (AD/LDAP) at DR site before declaring DR success.
+- Decide with the incident lead whether you repair it here or stop.
+- Write down each change. You need the list for the way back.
+- **Don't start the old copy** to compare something. Two active copies can destroy data.
 
-## Failover Testing
+---
 
-| Error / Symptom | Cause | Workaround / Fix |
+## Network and DNS
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Application accessible but returning stale data | Test failover using isolated network; production data not replicated to test environment | Use production replicas for tests; or create a dedicated DR test environment with data clone |
-| DNS not resolving DR site FQDNs | DNS delegation to DR site DNS not configured | Pre-configure DR DNS servers with all application FQDNs before DR test |
-| AD authentication failing at DR site | AD DCs at DR site not reachable or not promoted | Ensure at least one writable DC is at DR site; test AD replication health before failover |
-| Applications start in wrong order (dependency failures) | Runbook sequence incorrect | Document and test startup sequence: DB → middleware → app → load balancer |
+| Users still reach the old address | The old DNS answer is cached | Wait until the TTL ends, or clear the cache on important servers. Use shorter TTLs from now on |
+| Names don't resolve at all | The servers ask DNS servers at the main site | Change the DNS servers in DHCP and on the servers, or in the recovery plan |
+| A server has the right address but no connection | The gateway, VLAN or firewall rule doesn't exist here | Compare it with a working server in the same network |
+| Two machines use the same address | The old machine still runs, or the test network isn't isolated | **Stop at once.** Find out which one is right before you go on |
+| The application has a fixed address in its settings | It was never tested with a new address | Change it now, then use names instead |
+| The load balancer doesn't answer | Its virtual address, certificate or server list wasn't prepared here | Check whether it sees the servers as healthy |
 
-## Network Re-IP
+## Sign-in and time
 
-| Error / Symptom | Cause | Workaround / Fix |
+| Problem | Cause | Solution |
 |---|---|---|
-| Servers have same IP at DR as production (IP conflict) | DR network is a copy of production; L2 extension used | Use L3 re-IP at DR site; or L2 extension with appropriate isolation |
-| Load balancer VIPs not responding at DR | VIP not migrated or physical LB not configured at DR | Configure DR load balancer VIPs in advance; test via DR network before production failover |
+| Nobody can sign in | There's no domain controller at this site, or it's still waiting for its partners | Check `dcdiag` and `repadmin /replsum`. Keep a running domain controller at **each** site |
+| Kerberos errors | The clocks differ by more than five minutes | Correct the time source first, then the rest |
+| The administrators' password safe isn't available | It only runs at the main site | Use the offline emergency accounts |
+
+## Start order and applications
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Services fail after the start | They started before their database | Start in this order: DNS and domain, database, middleware, application. Add checks between the steps |
+| The application shows old data | Replication was behind, or the test uses an old copy | Compare the newest record with the time of the failover. Tell the data owner |
+| A test system sends real mail or orders | The test network can reach the outside | Disconnect it. Block outgoing traffic before the next test |
 
 ## Storage
 
-| Error / Symptom | Cause | Workaround / Fix |
+| Problem | Cause | Solution |
 |---|---|---|
-| DR VM starts but filesystem read-only | Replication-based copy has filesystem journal in unclean state | Mount with recovery: `mount -o remount,rw /dev/<device>` (Linux) or run `chkdsk` (Windows) |
+| The volume isn't visible | It isn't mapped to these hosts, or it's still the read-only target | Check its state in the storage system. Don't break replication outside the [runbook](../runbooks/failover/index.md) |
+| A Linux filesystem is read-only | Linux found errors and protected it, or the volume itself is still read-only | See below |
+| The database wants to recover | The copy looks like after a power failure. That's normal | Let it finish. Don't interrupt it |
+
+!!! danger "Don't force a filesystem to be writable"
+    `mount -o remount,rw` on a damaged filesystem can make the damage worse. First check whether the **volume** is still a read-only replica. If it's writable, take a snapshot, unmount the filesystem, and check it without changes: `fsck -n <device>` for ext4, `xfs_repair -n <device>` for XFS. On Windows, `chkdsk <drive>:` without options only reads. Repair only after that, and only with a copy.
 
 ## See also
 
-- [Veeam — Known Issues](../../products/veeam/troubleshooting/known-issues.md)
+- [Failover](../runbooks/failover/index.md)
+- [Backup Failures](backup-failures/index.md)
 - [VMware SRM — Known Issues](../../../virtualization/vmware/products/srm/troubleshooting/known-issues.md)

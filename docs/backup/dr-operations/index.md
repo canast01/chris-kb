@@ -1,12 +1,12 @@
 ---
 tags:
   - dr
-description: "Cross-product disaster recovery governance and operations — DR design, runbooks, recovery testing, Isolated Recovery Environment, backup validation..."
+description: "Disaster recovery across products: design, runbooks, tests, ransomware recovery, backup checks, health checks and service levels."
 ---
 # DR Operations
 
 <div class="kb-summary">
-Cross-product disaster recovery governance and operations — DR design, runbooks, recovery testing, Isolated Recovery Environment, backup validation, health checks, failure testing, reliability engineering, SLOs, and service availability. Defines backup retention schedules per RTO/RPO tier and governs daily, weekly, and monthly recovery window compliance.
+How to plan, run and test recovery, whichever products you use. In an emergency, go straight to the Runbooks.
 </div>
 
 ## Governance & Design
@@ -15,32 +15,32 @@ Cross-product disaster recovery governance and operations — DR design, runbook
 
 <a class="kb-card" href="dr-design/">
   <strong>DR Design</strong>
-  <span>RTO/RPO tier matrix, replication strategies, site topology, network design, and recovery objective governance.</span>
+  <span>Recovery targets, strategies, network choices and common mistakes.</span>
 </a>
 
 <a class="kb-card" href="service-level-objectives/">
   <strong>Service Level Objectives</strong>
-  <span>Defining SLOs and SLIs for infrastructure services — availability, latency, and error rate targets.</span>
+  <span>Targets, error budgets, and alerts with the right numbers.</span>
 </a>
 
 <a class="kb-card" href="service-availability/">
   <strong>Service Availability</strong>
-  <span>Measuring and reporting service availability — uptime tracking, incident impact, and reporting cadence.</span>
+  <span>Calculate, measure and report downtime.</span>
 </a>
 
 <a class="kb-card" href="reliability-engineering/">
   <strong>Reliability Engineering</strong>
-  <span>SRE principles for infrastructure — error budgets, toil reduction, and chaos engineering.</span>
+  <span>Single points of failure, incident reviews, less manual work.</span>
 </a>
 
 <a class="kb-card" href="backup-validation/">
   <strong>Backup Validation</strong>
-  <span>Automated and manual verification that backups are intact and recoverable within defined objectives.</span>
+  <span>Prove that backups can be restored.</span>
 </a>
 
 <a class="kb-card" href="ire/">
   <strong>Isolated Recovery Environment</strong>
-  <span>Air-gapped clean-room for ransomware recovery — isolation, clean-room restore, and CyberSense validation.</span>
+  <span>Recover after ransomware, when you can't trust production.</span>
 </a>
 
 </div>
@@ -51,27 +51,27 @@ Cross-product disaster recovery governance and operations — DR design, runbook
 
 <a class="kb-card" href="runbooks/">
   <strong>Runbooks</strong>
-  <span>Step-by-step DR procedures — failover, failback, and full DR activation runbook.</span>
+  <span>Activation, failover and failback.</span>
 </a>
 
 <a class="kb-card" href="recovery-testing/">
   <strong>Recovery Testing</strong>
-  <span>Tabletop exercises, functional tests, full DR failover tests, and ransomware recovery validation.</span>
+  <span>Types of test, scenarios, and how to run one safely.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Pre-change, post-change, and DR-readiness health checks across platform layers.</span>
+  <span>Daily checks, and checks before and after a change.</span>
 </a>
 
 <a class="kb-card" href="failure-testing/">
   <strong>Failure Testing</strong>
-  <span>Planned failure injection, chaos testing, and resilience validation procedures.</span>
+  <span>Break one part on purpose, safely.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common DR and backup failures — backup job errors, replication lag, failover issues, and IRE connectivity.</span>
+  <span>Failed backups, and problems during failover.</span>
 </a>
 
 </div>

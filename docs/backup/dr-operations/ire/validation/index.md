@@ -1,61 +1,93 @@
 ---
 tags:
   - dr
-description: "Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and..."
+description: "Validate restored systems before they return to production: four approvals, technical and business checks, what to measure, and common problems."
 ---
 # IRE — Validation
 
 <div class="kb-summary">
-Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and business verification (data completeness, schedule compliance, and retention window confirmation — verify the restored data point is within the approved retention period and predates the compromise eventunctionality).
+Four approvals stand between a restored system and production: security, technical, business, and the recovery lead. Each one can say no.
 </div>
 
-## Validation Gates
+---
+
+## Four approvals
 
 ```d2
 direction: right
 
-SCAN: "Malware Scan\n(IR team" {shape: rectangle}
-TECH: "Technical Validation\n(infra team" {shape: rectangle}
-BIZ: "Business Validation\n(app owners" {shape: rectangle}
-DRTEST: "DR Test\n(simulated failover" {shape: rectangle}
-SIGNOFF: "DR Lead Sign-Off\n(written approval" {shape: rectangle}
-PROD: "Reintroduce to Production" {shape: rectangle}
+s: "Security\nno sign of the attacker"
+t: "Technical\nthe system works"
+b: "Business\nthe data is right"
+l: "Recovery lead\napproves in writing"
+p: "Return to\nproduction"
+x: "Back to the\nclean room"
 
-SCAN -> TECH
-TECH -> BIZ
-BIZ -> DRTEST
-DRTEST -> SIGNOFF
-SIGNOFF -> PROD
+s -> t -> b -> l -> p
+s -> x: "No"
+t -> x: "No"
+b -> x: "No"
+l -> x: "No"
 ```
 
-## RTO / RPO Measurement
-
-Record actual recovery metrics for post-incident review:
-
-| Metric | Definition | Measured value |
+| Approval | Who | Checks |
 |---|---|---|
-| **RTO** | Time from IRE activation to production-ready | ___ hours |
-| **RPO** | Age of data at the chosen recovery point | ___ hours |
-| **MTTR** | Total time from incident declaration to production recovery | ___ hours |
-| **Scan duration** | Time taken for malware scan of all recovered volumes | ___ hours |
-| **Restore duration** | Time taken to restore all systems to IRE | ___ hours |
+| **Security** | Incident response team | Scans, accounts, scheduled tasks, the attacker's known tricks. The way in is closed |
+| **Technical** | System owner | Services run, updates are installed, logs are normal, passwords and keys are new, backup and monitoring are ready |
+| **Business** | Application owner | Recent records exist, totals and counts are plausible, the main tasks work |
+| **Lead** | Recovery lead | All three are signed. The order fits. Known gaps are accepted in writing |
+
+---
+
+## Business check
+
+Give application owners a short list, prepared **before** any incident:
+
+- [ ] The newest record: what date and time does it have?
+- [ ] Known totals: number of customers, open orders, last invoice number
+- [ ] Three typical tasks from start to finish
+- [ ] Interfaces to other systems, without sending anything real
+- [ ] What's missing, and who enters it again?
+
+---
+
+## Measure
+
+| Measure | From | To |
+|---|---|---|
+| Recovery time | Service lost | Users work again |
+| Data loss | Date of the restored data | Service lost |
+| Restore, scan, approval | Start of each step | End of each step |
+
+Write the times down **as they happen**, in one shared log:
 
 ```bash
-# Log timestamps throughout the process
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') IRE activation declared" >> /var/log/ire-timeline.log
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Backup retrieval complete" >> /var/log/ire-timeline.log
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Restore to IRE complete" >> /var/log/ire-timeline.log
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Malware scan complete — clean" >> /var/log/ire-timeline.log
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Business validation complete" >> /var/log/ire-timeline.log
-echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Production cutover complete" >> /var/log/ire-timeline.log
+# A small helper for a shared time line, in UTC
+note() { printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" | tee -a ~/recovery-timeline.log; }
+
+note "Restore of <system> started"
+note "Restore of <system> finished, scan started"
 ```
 
-## Common Issues
+---
 
-| Symptom | Cause | Resolution |
-|---|---|---|
-| App health check passes but business test fails | App started but connected to wrong (production) database endpoint | Verify DB connection string in IRE config points to IRE DB |
-| Data appears complete but timestamps are wrong | Timezone mismatch between IRE and production | Verify NTP source in IRE is IRE-internal; adjust display timezone |
-| Business owner cannot access IRE clean room | IRE account not pre-provisioned | Create app-team accounts in IRE IdP before the next test or incident |
-| Validation takes longer than RTO allows | Too many manual test scenarios | Pre-automate key validation scripts; reduce scenario list to critical paths |
-| DB row count lower than expected | Recovery point predates recent data load | Either accept data loss or select a later recovery point and re-scan |
+## Common problems
+
+| Problem | Solution |
+|---|---|
+| The test works, but with production data or a production address | Check all connection settings before starting. In a well-isolated environment, this fails instead of doing damage |
+| Fewer rows than expected | The recovery point is older. Decide with the owner: accept it, enter it again, or try a later copy with a new scan |
+| Times look wrong | Check the time zone and time server in the recovery environment |
+| Owners can't get in | Create and test their accounts before an incident |
+| Approval takes longer than the restore | Agree on the list and on deputies beforehand, and practise it in a [test](../../recovery-testing/index.md) |
+
+---
+
+## Sources
+
+- [NIST SP 800-184: cybersecurity event recovery](https://csrc.nist.gov/pubs/sp/800/184/final)
+
+## See also
+
+- [IRE — Restore](../restore/index.md)
+- [Recovery Testing](../../recovery-testing/index.md)

@@ -1,110 +1,86 @@
 ---
 tags:
   - dr
-description: "Daily Infrastructure Health Checks reference covering Overview, Morning Check Routine, What to Look For, Escalation Decision Tree, Documentation and..."
+description: "Daily infrastructure checks: alerts, backups, replication, disk space and certificates, with commands, what to look for, and when to raise an incident."
 ---
 # Daily Infrastructure Health Checks
 
 <div class="kb-summary">
-Daily Infrastructure Health Checks reference covering Overview, Morning Check Routine, What to Look For, Escalation Decision Tree, Documentation and Handover and 1 more sections.
+A short morning routine. It doesn't look at everything. It confirms that the most important systems work, and that you could recover them today.
+
+*Applies to: any environment. The commands are for Linux with systemd*
 </div>
+
+---
+
+## The routine
+
+| Check | Question | Typical limit |
+|---|---|---|
+| **Alerts** | Is anything open, silenced or acknowledged but not solved? | None without an owner |
+| **Backups** | Did a job fail? **Is any system missing?** | Newest backup under 24 hours old |
+| **Replication** | How far behind is the other site? | Well below the agreed data loss |
+| **Disk space** | What's above 80%, and how fast does it grow? | 80% warning, 90% act today |
+| **Services** | Is everything important up? | |
+| **Changes** | What changed since yesterday? | |
+| **Certificates** | What expires in the next 30 days? | 30 days. For very short-lived ones, check that automatic renewal works |
+
+The limits are examples. Use the ones that you agreed.
+
+---
+
+## Commands
+
+```bash
+# Filesystems above 80%
+df -hP -x tmpfs -x devtmpfs | awk 'NR==1 || $5+0 > 80'
+
+# Failed services
+systemctl --failed
+
+# Errors since yesterday, most frequent programs first
+journalctl -p err --since yesterday -o short | awk '{print $5}' | sed 's/\[.*//' | sort | uniq -c | sort -rn | head
+
+# When does a certificate expire?
+openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -enddate
+```
+
+If you type the same commands on ten servers each morning, let the monitoring do it.
+
+---
+
+## What alerts don't show
+
+- A value that's still fine but gets worse each day
+- A job that didn't run at all, so it couldn't fail either
+- A backup that succeeded but is much smaller than usual
+- An alert that somebody silenced last month
+
+---
+
+## What to do with a finding
 
 ```d2
 direction: down
 
-morning_check_routine: "Morning Check Routine" {shape: rectangle}
-what_to_look_for: "What to Look For" {shape: rectangle}
-escalation_decision_tree: "Escalation Decision Tree" {shape: rectangle}
-documentation_and_handover: "Documentation and Handover" {shape: rectangle}
-common_daily_check_commands: "Common Daily Check Commands" {shape: rectangle}
+f: "You found something"
+u: "Are users affected,\nor could data be lost?" {shape: diamond}
+i: "Raise an incident now"
+h: "Will it become serious\nwithin hours?" {shape: diamond}
+c: "Tell the person on call now"
+t: "Create a ticket with owner and date"
 
-morning_check_routine -> what_to_look_for: uses
-what_to_look_for -> escalation_decision_tree: uses
-escalation_decision_tree -> documentation_and_handover: uses
-documentation_and_handover -> common_daily_check_commands: uses
+f -> u
+u -> i: "Yes"
+u -> h: "No"
+h -> c: "Yes, or not sure"
+h -> t: "No"
 ```
 
-## Overview
-
-A consistent daily check routine catches issues before they escalate into incidents. The goal is not to review everything — it is to confirm that the most critical systems are healthy, recent changes have not caused drift, and nothing in overnight logs or alerts requires action before business hours begin.
-
----
-
-## Morning Check Routine
-
-Run these checks at the start of each working day, or at handover between on-call shifts.
-
-| Check Area         | What to Review                                  | Tool / Location                 |
-|--------------------|-------------------------------------------------|---------------------------------|
-| Monitoring alerts  | Open and unacknowledged alerts                  | PagerDuty / Alertmanager        |
-| Backup jobs        | Last night's backup success/failure status      | Backup console or email digest  |
-| Disk space         | Filesystems above 80% used                      | Monitoring dashboard            |
-| Service health     | All critical services in `UP` state             | Uptime / health check dashboard |
-| Overnight changes  | Any changes deployed overnight                  | Change management tool          |
-| Certificate expiry | Certs expiring within 30 days                   | Cert monitoring / Vault         |
-| Replication lag    | DB replication lag within threshold             | DB monitoring                   |
-
-Flag anything outside normal thresholds immediately. Do not wait for an alert to escalate it.
-
----
-
-## What to Look For
-
-Beyond raw alerts, use judgment to identify:
-
-- **Creeping degradation** — metrics that are still within threshold but trending the wrong way
-- **Silenced alerts** — alerts that were acknowledged overnight but not resolved
-- **Scheduled job failures** — batch jobs, ETL pipelines, or cron tasks that did not complete
-- **Log spikes** — a sudden increase in error-level log entries even without a firing alert
-- **Capacity warnings** — disk, memory, or connection pools approaching limits
-
----
-
-## Escalation Decision Tree
-
-When a finding requires action, determine urgency before escalating.
-
-- [ ] Is a production service actively degraded or down? → Raise P1/P2 incident immediately
-- [ ] Is the issue growing or likely to cause impact within the hour? → Raise incident, notify on-call lead
-- [ ] Is the issue contained but needs same-day attention? → Create task ticket, assign owner
-- [ ] Is the issue low-risk and can wait until planned maintenance? → Log it, set reminder
-
-Never sit on a finding because you are unsure. If in doubt, raise it.
-
----
-
-## Documentation and Handover
-
-Record the outcome of every daily check, even if everything is healthy.
-
-- Use the daily check log template (date, engineer name, findings, actions taken)
-- For "all clear" checks, a single line confirming each area was checked is sufficient
-- For findings, include: what was found, when, what action was taken, and current status
-- At shift handover, verbally walk the incoming engineer through any open items
-
----
-
-## Common Daily Check Commands
-
-```bash
-# Disk usage — filesystems over 80%
-df -h | awk 'NR>1 && $5+0 > 80 {print}'
-
-# Services that are not running (systemd)
-systemctl list-units --state=failed
-
-# Last backup job exit codes (example: restic)
-journalctl -u restic-backup.service --since "yesterday" | tail -20
-
-# Certificate expiry check (example: openssl)
-echo | openssl s_client -connect hostname:443 2>/dev/null | openssl x509 -noout -enddate
-```
-
-Add environment-specific commands as you test and verify them.
+Write one line even when everything is fine: date, name, "all checked". At a handover, go through open points together.
 
 ## See also
 
-- [Health Checks](../index.md)
-- [Pre-Change Checks](../pre-change/index.md)
-- [Post-Change Checks](../post-change/index.md)
-- [DR Runbooks](../../runbooks/index.md)
+- [Follow-Up](../follow-up/index.md)
+- [Backup Validation](../../backup-validation/index.md)
+- [Service Availability](../../service-availability/index.md)

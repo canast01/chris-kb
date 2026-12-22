@@ -2,47 +2,97 @@
 tags:
   - dr
   - security
-description: "IRE security controls: enforce two-person integrity for all vault access, use IRE-exclusive credentials that expire after each recovery event, enable full..."
+description: "Secure an isolated recovery environment: separate accounts, two-person approval, logs that attackers can't change, evidence, and closing it down safely."
 ---
-# IRE Security
+# IRE — Security
 
 <div class="kb-summary">
-IRE security controls: enforce two-person integrity for all vault access, use IRE-exclusive credentials that expire after each recovery event, enable full audit logging of all sessions in the IRE, and verify that backup retention copies in the vault are immutable and cannot be modified by compromised accounts.
+Who may enter the recovery environment, how two people control the risky steps, and how to keep logs and evidence safe.
 
-*Applies to: IRE (Isolated Recovery Environment)*
+*Applies to: any isolated recovery environment. The commands are for Windows Server and Azure*
 </div>
 
+## Before you begin
+
+- **Access:** use the recovery environment's own accounts, never production accounts
+- **Approval:** two people for every step that opens the isolation or deletes something
+- **Rollback:** write down the current settings before you change them
+- **Testing:** try changes in a recovery test, not for the first time in an incident
+
+---
+
+## How access works
+
+```d2
+direction: right
+
+u: "Named person\nclean workstation"
+m: "Multifactor sign-in\nIRE account"
+a: "Second person\napproves"
+j: "Jump host\nsession is recorded"
+s: "Systems in the IRE"
+l: "Separate log server\nentries can't be changed" {shape: cylinder}
+
+u -> m -> a -> j -> s
+j -> l
+s -> l
+```
+
+| Rule | Why |
+|---|---|
+| Separate accounts, in a separate directory | Stolen production passwords don't work here |
+| One account for each person | The log shows who did what |
+| Accounts are off, and turned on when needed | A forgotten account can't be misused |
+| Backup administrators can't shorten or delete protected copies | One stolen account can't destroy them |
+| Emergency account in a sealed envelope or offline safe, tested twice a year | It must work when nothing else does |
+
+---
+
+## Check for shared accounts
+
+Different names don't prove different passwords, but the same name is a warning sign. Export the list in **each** environment, and compare the two files on a clean computer. Don't connect the environments for this.
+
 ```powershell
-# Verify IRE local admin accounts are not shared with production
-$prodAdmins = (Invoke-Command -ComputerName prod-dc01 { Get-ADGroupMember Administrators }).Name
-$ireAdmins  = (Invoke-Command -ComputerName ire-dc01  { Get-ADGroupMember Administrators }).Name
-Compare-Object $prodAdmins $ireAdmins -IncludeEqual | Where-Object {$_.SideIndicator -eq "=="}
-# Should return empty — no overlapping accounts
+# Run in each environment, with another file name
+Get-ADGroupMember -Identity 'Administrators' -Recursive |
+    Select-Object -ExpandProperty SamAccountName | Sort-Object -Unique |
+    Set-Content .\admins-<environment>.txt
+
+# Names that exist in both. The built-in Administrator is always there
+Compare-Object (Get-Content .\admins-prod.txt) (Get-Content .\admins-ire.txt) -IncludeEqual -ExcludeDifferent
 ```
+
+---
+
+## Keep the logs elsewhere
 
 ```bash
-# Syslog forwarding to isolated log server (IRE-internal only)
-# /etc/rsyslog.d/ire-audit.conf
-*.* @@10.200.254.10:514   # IRE syslog server — no route to production
-
-# Azure: route IRE activity logs to separate Log Analytics workspace
-az monitor diagnostic-settings create \
-  --resource /subscriptions/<ire-sub-id>/resourceGroups/ire-rg \
-  --name "ire-audit" \
-  --workspace <ire-log-analytics-workspace-id> \
-  --logs '[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true}]'
+# Linux: /etc/rsyslog.d/ire-audit.conf sends everything to the IRE's own log server over TCP
+*.*  action(type="omfwd" target="<ire-log-server>" port="514" protocol="tcp")
 ```
 
-!!! danger "VM delete and emergency password reset removed"
-    The old block could start deleting a recovery VM **without asking or waiting**. The VM could hold evidence or the only clean copy of your data. It also tried to reset the emergency account to a random password that was **never shown or saved**. **If someone used it, contact the security and recovery teams straight away.** Keep any PowerShell session that ran it open, along with any other admin sessions. **Don't reset the account again, and don't show, copy or share the password.** Let the security team lead on regaining access and keeping evidence. If a VM delete was started, contact Microsoft support immediately. Don't delete or recreate anything else. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+Plain TCP isn't encrypted. Use TLS if the log server is in another network.
 
 ```bash
-# List recovery VMs only. This doesn't show whether one is safe to delete
-az vm list --resource-group ire-rg --output table
+# Azure: send the activity log of the recovery subscription to its own workspace
+az monitor diagnostic-settings subscription create \
+  --name ire-audit \
+  --subscription <ire-subscription-id> \
+  --location <region> \
+  --workspace <workspace-resource-id> \
+  --logs '[{"category":"Administrative","enabled":true},{"category":"Security","enabled":true},{"category":"Policy","enabled":true}]'
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+---
+
+## Close it down safely
+
+!!! danger "Don't delete recovery systems in a hurry"
+    A recovery VM can hold evidence or the only clean copy of your data. An older version of this page had commands that deleted VMs and reset the emergency account. **If you used them, contact the security team before you do anything else.**
+
+```bash
+# List the recovery VMs. This doesn't show whether one is safe to delete
+az vm list --resource-group <ire-resource-group> --output table
 ```
 
 **Treat emergency access and VM removal as separate tasks:**
@@ -52,28 +102,15 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 3. **Recovery:** have the app and backup teams confirm that the recovered systems work. Test a restore from another clean copy.
 4. **VM removal:** check the exact VM with a second person, get approval, and follow Microsoft's current guide. **Keep it if you aren't sure.**
 
-
-```d2
-direction: down
-
-external: External / Untrusted {shape: rectangle}
-perimeter_controls: "Perimeter Controls" {shape: rectangle}
-identity_access: "Identity & Access" {shape: rectangle}
-audit_logging: "Audit & Logging" {shape: rectangle}
-core: "DR Operations Core" {shape: hexagon}
-
-external -> perimeter_controls: traffic in
-perimeter_controls -> identity_access
-identity_access -> audit_logging
-audit_logging -> core: secured path
-```
-
-## Before you begin
-
-- **Access:** Backup admin role on backup server; target system credentials
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
-
 ---
 
+## Sources
+
+- [NCSC: ransomware-resistant backups](https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-on-premises-backups)
+- [Microsoft: ransomware-resilient backup architecture](https://learn.microsoft.com/azure/architecture/security/ransomware-resilient-backup-architecture)
+- [Azure CLI: subscription diagnostic settings](https://learn.microsoft.com/cli/azure/monitor/diagnostic-settings/subscription)
+
+## See also
+
+- [IRE — Isolation](../isolation/index.md)
+- [IRE — Validation](../validation/index.md)

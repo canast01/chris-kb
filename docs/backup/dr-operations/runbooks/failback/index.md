@@ -44,16 +44,16 @@ go -> keep
 These checks **don't prove** that it's safe to move back.
 
 ```bash
-# Check the primary storage arrays
-# ONTAP
+# NetApp ONTAP
 system health status show
 storage disk show -broken
 
 # Pure FlashArray
-purecli array get
-purecli drive list | grep -v healthy
+purearray list
+puredrive list
+purealert list
 
-# Confirm primary SAN fabric healthy
+# SAN switches
 show interface fc brief           # Cisco MDS
 switchshow                        # Brocade
 ```

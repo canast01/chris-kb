@@ -2,287 +2,201 @@
 tags:
   - dr
   - troubleshooting
+  - backup
 search:
   boost: 1.5
-description: "Backup Failures Troubleshooting reference covering Overview, Failure Classification, Diagnostic Flowchart, Commvault Troubleshooting, NetBackup..."
+description: "Find out why a backup failed: first questions, VMware snapshots and changed block tracking, Windows VSS, repository space and network, plus NetBackup and Commvault commands."
 ---
-# Backup Failures Troubleshooting
+# Backup Failures
 
 <div class="kb-summary">
-Backup Failures Troubleshooting reference covering Overview, Failure Classification, Diagnostic Flowchart, Commvault Troubleshooting, NetBackup Troubleshooting and 4 more sections.
+Find the cause of a failed backup, whichever product you use. Start with the first error in the job log. Later errors are often only consequences.
+
+*Applies to: Veeam Backup & Replication 12 and 13 · NetBackup 10 and 11 · Commvault 11.x · vSphere 8 and 9*
 </div>
 
 ## Before you begin
 
-- **Access:** Backup admin role on backup server; target system credentials
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** the backup console, and the affected server or vCenter
+- **Collect:** the job name, start time, the **first** error, and the last good backup
+- **Ask:** is it one system, one server or everything? What changed?
+- **Remember:** a system without a fresh backup is at risk. Tell its owner if it takes more than a day
+
+!!! danger "Many failures at once can be an attack"
+    Jobs or restore points that someone deleted, retention that suddenly changed, or encrypted files on the repository: **don't try to repair it**. Disconnect the backup storage, stop the pruning, and call the security team.
 
 ---
 
-## Overview
-
-Backup failures directly degrade recovery capability. This guide covers failure classification and deep troubleshooting for Veeam Backup & Replication, Commvault, and Veritas NetBackup in enterprise environments. Address failures within the RTO window defined for each protection tier.
-
----
-
-## Failure Classification
-
-| Failure Type | Typical Symptom | Primary Tool | First Check |
-|---|---|---|---|
-| Network timeout | Job fails after X minutes; "connection reset" in log | ping, Test-NetConnection | MTU, firewall, proxy bypass |
-| Agent error | Guest processing failed; VSS error in job log | Veeam Guest Log; Event Viewer | VSS writers, agent version |
-| Repository full | "Not enough space" error; job aborted | df -h; Get-VBRRepository | Free capacity; maintenance mode |
-| Snapshot failure | "Failed to create VM snapshot"; CBT error | vSphere events; VMware KB | VMware snapshot consolidation |
-| VSS error | "Backup job completed with warnings"; app-consistent fail | vssadmin list writers | VSS writer state; service restart |
-| Authentication failure | "Access denied" to guest or repository | Security event log | Service account credentials / SPNs |
-| Catalog corruption | Restore points missing; import fails | Veeam catalog rebuild | Database consistency check |
-| CBT reset | Full backup unexpectedly triggered | esxcli storage core; CBT flag | Reset CBT flag on VMDK |
-
----
-
-## Diagnostic Flowchart
+## Where to start
 
 ```d2
-direction: right
+direction: down
 
-A: "Backup Job Failed" {shape: rectangle}
-B: "Identify error in job log" {shape: rectangle}
-L: "vSphere client: check VM snapshots\nCheck for delta consolidation needed" {shape: rectangle}
-M: "Consolidate snapshots\nReset CBT if required" {shape: rectangle}
-N: "Check repo free space\ndf -h / Get-VBRRepository" {shape: rectangle}
-O: "Delete expired restore points\nScale-out repo expansion" {shape: rectangle}
-T: "Check service account in job\nTest-ADServiceAccount" {shape: rectangle}
-U: "Reset password\nVerify AD group membership" {shape: rectangle}
-D: "Test-NetConnection to repo\nCheck MTU / proxy" {shape: rectangle}
-F: "Engage network team\nCheck firewall rules" {shape: rectangle}
-G: "Check throughput: iperf3\nVerify backup window" {shape: rectangle}
-H: "vssadmin list writers\nCheck for Failed state" {shape: rectangle}
-J: "Restart VSS writers\nnet stop / net start" {shape: rectangle}
-K: "Check VSS event log\nApplication Log Event 8193/12293" {shape: rectangle}
-P: "Check Veeam agent log\nC:\ProgramData\Veeam\Backup\\" {shape: rectangle}
-R: "Update agent to match VBR version" {shape: rectangle}
-S: "Re-push agent\nCheck firewall port 2500-3300" {shape: rectangle}
+j: "Read the first error in the job log"
+w: "How many systems fail?" {shape: diamond}
+all: "Repository full or offline?\nBackup server, network, password"
+one: "Which step failed?" {shape: diamond}
+sn: "Snapshot\nsee VMware or VSS"
+co: "Connection\nname, port, password"
+rd: "Reading or writing\ndisk or storage errors"
 
-A -> B
-L -> M
-N -> O
-T -> U
+j -> w
+w -> all: "All"
+w -> one: "One"
+one -> sn
+one -> co
+one -> rd
 ```
 
-### VSS Error Investigation
+---
+
+## VMware: snapshots
+
+**"Unable to create snapshot" or "consolidation needed":**
+
+1. In the vSphere Client, open the VM and its **Snapshots** tab.
+2. Check the free space of the datastore. Without space, neither snapshots nor consolidation work.
+3. Make sure no backup of this VM is running. A backup server can hold a lock on the disk files.
+4. If it says that consolidation is needed, click **Consolidate**. A large snapshot takes long and makes the VM slower, so choose a quiet time.
+
+Don't delete snapshot files in the datastore yourself. That can destroy the VM's data.
+
+**Changed block tracking (CBT)** tells the backup which blocks are new. If it's unreliable, the backup reads everything and takes much longer. A single warning isn't a problem. If it keeps coming back, reset CBT with [Broadcom's steps](https://knowledge.broadcom.com/external/article/339974/resetting-changed-block-tracking-for-vmw.html). They need a VM without snapshots. The next backup reads all disks.
+
+---
+
+## Windows: VSS
+
+VSS makes databases and applications consistent for the backup. Each application has a **writer**.
 
 ```cmd
-rem List VSS writers and state
+rem Every writer should say: State: [1] Stable, Last error: No error
 vssadmin list writers
 
-rem Expected healthy output:
-rem Writer name: 'SqlServerWriter'
-rem    Writer Id: {a65faa63-5ea8-4ebc-9dbd-a0c4db26912a}
-rem    Writer Instance Id: {xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}
-rem    State: [1] Stable
-rem    Last error: No error
+rem How much space do shadow copies have?
+vssadmin list shadowstorage
+```
 
-rem A failed writer shows:
-rem    State: [8] Failed
-rem    Last error: Retryable error
+1. Look in the **Application** log for events from `VSS`, and from the application itself, at the time of the backup.
+2. Run the backup again when the server is less busy. Many errors are timeouts.
+3. Still failed? Restart the **service that owns the writer**, or the server.
+
+!!! warning "Restarting a writer's service stops the application"
+    For the SQL Server writer, restart only **SQL Server VSS Writer** (`SQLWriter`). It doesn't stop the databases. The Exchange writer runs inside Exchange, so its restart interrupts mail. Plan that with the owner. Never restart a list of services blindly.
+
+---
+
+## Repository and network
+
+```bash
+# Linux repository: space, inodes, errors, and is it still writable?
+df -h <mount>
+df -i <mount>
+dmesg -T | grep -iE 'error|read-only' | tail
 ```
 
 ```powershell
-# Restart common VSS writers
-$writers = @(
-    'VSS',
-    'SQLWriter',
-    'MSExchangeWriter',
-    'System Writer'
-)
-foreach ($svc in @('VSS','SQLWriter','MSExchangeIS','BITS')) {
-    Restart-Service -Name $svc -Force -ErrorAction SilentlyContinue
-    Write-Host "Restarted $svc"
-}
+# From the backup server: 6162 is the Veeam Data Mover, 6160 the installer service.
+# The backup data itself uses ports from 2500 to 3300
+Test-NetConnection <repository> -Port 6162
+Test-NetConnection <windows-server> -Port 6160
 ```
+
+- **Full:** find out why it grew first. New systems? A full backup outside the plan? Longer retention? Then extend it, or change retention with the owner's approval. **Don't delete backup files by hand.** You can break the whole chain.
+- **Slow:** test the network with `iperf3` between both ends, then compare with the speed of the storage.
+- Ports 2500 to 3300 only answer while a job is running, so a failed test there doesn't mean much.
 
 ---
 
-## Commvault Troubleshooting
+## NetBackup
 
-### Job Status
-
-```bash
-# List recent backup jobs (run on CommServe or via CLI)
-qlist job -t backup -n 20
-
-# Example output:
-# JOBID  TYPE    STATUS     CLIENT          SUBCLIENT   START              END
-# 10234  Backup  Completed  srv-prod-db01   default     05/08 02:00:03     05/08 03:45:11
-# 10235  Backup  Failed     srv-prod-app02  default     05/08 02:00:05     05/08 02:17:33
-
-# Get failure reason for a specific job
-qoperation execscript -sn QS_GetJobFailureReason -si 10235
-
-# List active jobs
-qlist job -t backup -st running
-```
-
-### Log Locations and Analysis
-
-| Component | Log File |
-|---|---|
-| File System Agent | `/var/log/commvault/Log_Files/clBackup.log` |
-| MediaAgent | `/var/log/commvault/Log_Files/CVMA.log` |
-| cvfwd (network) | `/var/log/commvault/Log_Files/cvfwd.log` |
-| CommServe | `C:\Program Files\Commvault\ContentStore\Log Files\cvd.log` |
+The commands are in `/usr/openv/netbackup/bin/admincmd/` on the primary server.
 
 ```bash
-# Check cvfwd log for network errors
-grep -i "error\|fail\|timeout" /var/log/commvault/Log_Files/cvfwd.log | tail -50
+# What does this status mean, and what does the vendor recommend?
+bperror -S <status> -r
 
-# Check connectivity from client to MediaAgent
-telnet mediaagent01.corp.example.com 8400
+# Failed jobs and problems of the last 24 hours
+bperror -U -problems -hoursago 24
+bperror -U -backstat -by_statcode -hoursago 24
+
+# One job
+bpdbjobs -report -jobid <job-id>
+
+# Can the server reach the client?
+bptestbpcd -client <client> -verbose
 ```
 
-### Commvault Job Failure Reason Codes
-
-| Code | Meaning | Fix |
+| Status | Meaning | Look at |
 |---|---|---|
-| 19:65 | Network error between client and MA | Check firewall port 8400; verify cvfwd |
-| 19:70 | MediaAgent offline | Start cvd service on MA |
-| 14:61 | Disk library full | Extend disk library or prune old jobs |
-| 9:77 | VSS snapshot failure | Investigate VSS writers on client |
-| 69:59 | Tape drive offline | Physical check; clean drive |
+| 1 | Partially successful | Files that were open or skipped. Is anything important among them? |
+| 13 | File read failed | Network, disk errors on the client, snapshot |
+| 23, 24, 40 | Socket read or write failed, connection broken | Network, firewall, client process |
+| 41 | Network connection timed out | Slow client, idle timeout of a firewall |
+| 58 | **Can't connect to client** | Name resolution, firewall (port 1556), client service |
+| 59 | Access to the client was not allowed | The server list on the client |
+| 83, 84 | Media open or write error | Disk pool, tape, drive |
+| 96 | No media available | New or expired tapes |
+| 99 | NDMP backup failure | The NAS and its NDMP sign-in |
+| 129 | Disk storage unit is full | Space, retention, cleanup |
+| 156 | Snapshot error | VSS or VMware snapshot |
+| 196 | The backup window closed before it started | Too many jobs, or the window is too short |
 
 ---
 
-## NetBackup Troubleshooting
-
-### Job Status
+## Commvault
 
 ```bash
-# List recent jobs with status
-bpdbjobs -report -all_columns -M master01.corp.example.com
+# Sign in first: qlogin
 
-# Filter failed jobs only
-bpdbjobs -report -M master01 | grep " 1 " | head -20
+# Active jobs that wait or hang
+qlist job -js Pending
+qlist job -js Waiting
 
-# Get detailed job info
-bpdbjobs -jobid 123456 -all_columns
+# One job, with the reason for its failure
+qlist job -j <job-id> -co r
 
-# Query error detail
-bperror -S master01 -jobid 123456 -l
+# Failed backups of one subclient
+qlist jobhistory -c <client> -a <agent> -i <instance> -b <backupset> -s <subclient> -js Failed
 ```
 
-### NetBackup Status Code Reference
-
-| Status Code | Meaning | Fix |
-|---|---|---|
-| 0 | Successful | — |
-| 13 | File read failed | Check permissions on backup path |
-| 23 | Socket read failed | Network issue between client and master |
-| 41 | Network connection timed out | Firewall; NB ports 1556, 13724 |
-| 58 | Client timed out | Slow disk on client; increase CLIENT_READ_TIMEOUT |
-| 83 | Media mount failure | Check robot / tape library |
-| 99 | NDMP backup failure | Check NDMP service on NAS |
-| 196 | Client backup was not attempted | Backup window missed; check schedule |
-
-```bash
-# Check backup client connectivity
-bptestbpcd -client client01.corp.example.com
-
-# Verify NetBackup daemon status on client
-/usr/openv/netbackup/bin/bpps -a
-
-# Check catalog health
-bpdbm -consistency -M master01
-```
+- In the **Job Controller**, show the column **Error Code**. A click on the code opens the matching articles on the support website.
+- Right-click a job, then **View Logs**, to see the log lines for that job only.
+- Commvault uses ports **8400** and **8403** between its servers and clients.
 
 ---
 
-## Repository Capacity Checks
+## When to call the vendor
 
-```bash
-# Linux: disk usage on repository mount
-df -h /backup
-# Filesystem      Size  Used Avail Use% Mounted on
-# /dev/sdb1        20T   18T  2.0T  90% /backup
+- An important system has missed two backups in a row
+- Restore points or parts of the catalog are missing or damaged
+- A restore fails, even if the backup was fine
+- The same error comes back after you removed its cause
 
-# Find largest directories consuming space
-du -sh /backup/* | sort -rh | head -10
-
-# Windows: check backup drive
-Get-PSDrive -Name D | Select-Object Name, Used, Free |
-    ForEach-Object {
-        [PSCustomObject]@{
-            Drive   = $_.Name
-            UsedGB  = [math]::Round($_.Used/1GB, 1)
-            FreeGB  = [math]::Round($_.Free/1GB, 1)
-            UsedPct = [math]::Round($_.Used/($_.Used+$_.Free)*100, 1)
-        }
-    }
-```
-
----
-
-## Network Path Validation to Backup Target
-
-```powershell
-# Test TCP connectivity to backup repository (Veeam default ports 2500-3300)
-Test-NetConnection -ComputerName repo01.corp.example.com -Port 2500
-Test-NetConnection -ComputerName repo01.corp.example.com -Port 2501
-
-# Measure throughput with iperf3 (install on both ends)
-# Server side:
-iperf3 -s -p 5201
-# Client side:
-iperf3 -c repo01.corp.example.com -p 5201 -t 30 -P 4
-
-# Example good output:
-# [SUM]   0.00-30.00  sec  33.8 GBytes  9.69 Gbits/sec    0   sender
-```
-
----
-
-## Top 10 Veeam Error Codes with Fixes
-
-| Error | Message | Fix |
-|---|---|---|
-| Agent failed to process method {DataTransfer.SyncDisk} | CBT error on VMDK | Reset CBT: disable/enable CBT via PowerCLI |
-| Cannot open VDDK transport: VDDK error 2 | VDDK library missing or version mismatch | Reinstall matching VDDK on proxy |
-| Failed to call RPC function 'StartRPCServer' | Guest agent not responding | Re-push Veeam agent; check firewall 6160/6162 |
-| Snapshot creation failed | VMware snapshot error | Consolidate existing snapshots; check VMFS space |
-| Repository <name> is not accessible | Network/auth to repo | Verify share path; credentials; SMB port 445 |
-| Warning: Cannot truncate transaction logs | SQL log truncation failed | Check SQL VSS writer; verify sysadmin on account |
-| GetBackupFiles error — invalid path | Changed proxy or repo path | Rescan backup files; update job config |
-| GFS retention policy conflict | Archival chain broken | Disable GFS temporarily; rebuild chain |
-| Failed to check whether Veeam Installer Service is installed | WMI failure | Restart WMI service on guest |
-| VDDK transport mode: SAN — no LUN access | SAN zoning or iSCSI IQN issue | Switch proxy to NBD mode; fix SAN zoning |
-
----
-
-## Escalation Criteria
-
-Escalate to backup vendor TAC or infrastructure team when:
-
-- Any Tier-1 protected system has missed 2+ consecutive backup cycles
-- Repository is above 85% capacity with no automated pruning available
-- VSS writer failures persist after service restart (possible OS corruption)
-- CBT resets are recurring on the same VM (VMware or storage-level issue)
-- NetBackup master server catalog is reporting consistency errors
-- Backup window is consistently exceeding the defined maintenance window
-- DR test restore fails — RPO/RTO commitments at risk
-- Ransomware suspected: check for mass deletion of restore points
+Have ready: the version, job log, time of the first failure, what changed, and what you've tried.
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- [ ] Run the job again, and check that it ends **without warnings**
+- [ ] Check that the new restore point is there, with a plausible size
+- [ ] Restore one file from it
+- [ ] Check the next scheduled run too
+- [ ] Were other systems affected? Is an alert missing?
+
+---
+
+## Sources
+
+- Microsoft: [VSS writer errors](https://learn.microsoft.com/windows/win32/vss/writer-errors-and-vetoes)
+- Broadcom: [consolidating snapshots](https://knowledge.broadcom.com/external/article/316575)
+- Veeam: [ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)
+- NetBackup: [status codes](https://docs.cohesity.com/docs/pdf/44037985-172150393-1) and [commands](https://docs.cohesity.com/docs/pdf/15263389-170177412-1)
+- Commvault: [qlist job](https://documentation.commvault.com/11.44/commcell-console/qlist_job.html), [job information](https://docs.commvault.com/11.46/commcell-console/viewing_additional_job_information_in_job_controller.html) and [ports](https://documentation.commvault.com/11.40/software/port_requirements_for_commvault.html)
 
 ## See also
 
-- [DR Operations — Known Issues](../known-issues.md)
-- [DR Operations — Troubleshooting Overview](../)
-- [DR Operations — Overview](../../)
+- [Backup Validation](../../backup-validation/index.md)
+- [Failover Problems](../known-issues.md)
+- [Veeam — Known Issues](../../../products/veeam/troubleshooting/known-issues.md)

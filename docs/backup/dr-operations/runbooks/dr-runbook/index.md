@@ -1,12 +1,12 @@
 ---
 tags:
   - dr
-description: "Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more..."
+description: "Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back."
 ---
 # Disaster Recovery Runbook
 
 <div class="kb-summary">
-Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more sections.
+A template for running a disaster recovery, from the decision to the way back. Names, times and limits are **examples**. Replace them with your own, and test them.
 </div>
 
 !!! danger "Before any failover or failback, confirm which copy is correct"
@@ -31,20 +31,22 @@ recover -> check
 
 ## Overview
 
-This runbook defines the activation criteria, phased recovery procedures, communication obligations, and validation requirements for declaring and executing a disaster recovery event. It applies to all infrastructure tiers managed under this platform.
+Use this for the loss of a site or of many systems. For one failed system, use the normal incident process. For ransomware, contain the attack first, then use the [isolated recovery environment](../../ire/index.md). **Failing over can spread it.**
+
+The example times add up to about five hours. If your recovery target is shorter, do steps at the same time or prepare more in advance. Only a [test](../../recovery-testing/index.md) shows the real time.
 
 ---
 
 ## Activation Criteria
 
-A DR event may be declared when one or more of the following conditions are met. The declaring authority varies by severity.
+| Situation | Example | Who decides |
+|---|---|---|
+| **Site lost** | Fire, flood, long power failure, storage that can't be repaired | Head of IT or deputy |
+| **Site cut off** | Network outage with no end in sight | Head of infrastructure |
+| **One service lost** | An application can't be repaired in place | Service owner with the infrastructure lead |
+| **Cyberattack** | Ransomware or an active intruder | Security lead and head of IT **together** |
 
-| Severity | Condition | Declaring Authority | RPO/RTO Target |
-|---|---|---|---|
-| **P1 — Critical** | Full data centre loss, unrecoverable storage failure, ransomware with confirmed data corruption | CTO or VP Infrastructure | RPO ≤ 1 hr / RTO ≤ 4 hr |
-| **P2 — Major** | Site-level network outage > 2 hrs with no restoration ETA, primary vCenter/management plane loss | Infrastructure Director | RPO ≤ 4 hr / RTO ≤ 8 hr |
-| **P3 — Significant** | Single application tier failure unrecoverable in-place, loss of backup target for > 24 hrs | Lead Platform Engineer | RPO ≤ 24 hr / RTO ≤ 24 hr |
-| **Cybersecurity** | Active compromise of production environment confirmed by Security team | CISO + CTO jointly | Isolate first; RTO determined post-containment |
+Use the recovery targets that were agreed for each service, not one target for everything. See [DR Design](../../dr-design/index.md).
 
 > Before declaring a DR event, confirm: (1) the fault is not resolvable within normal incident process, (2) the DR site / backup infrastructure is healthy, and (3) relevant stakeholders have been engaged.
 
@@ -52,14 +54,14 @@ A DR event may be declared when one or more of the following conditions are met.
 
 ## Communication Tree
 
-Notify in the order below at each phase. Do not skip tiers — escalate if a contact is unreachable after two attempts.
+Every role needs a deputy. Keep the list, and a way to talk that **doesn't depend on your own network, mail or sign-in**. During a cyberattack, assume that the attacker reads your mail and chat.
 
 | Phase | Who to Notify | Method | Owner |
 |---|---|---|---|
 | **Declaration** | CTO, CISO, VP Infrastructure | Phone call | Incident Commander |
-| **Declaration** | Platform Engineering team | Incident bridge / Slack #dr-active | Infrastructure Director |
-| **Declaration** | Application owners (P1/P2 only) | Email + phone | Incident Commander |
-| **Execution start** | All staff (P1 only) | Company-wide email from CEO/CTO | Communications lead |
+| **Declaration** | Platform Engineering team | Incident call and agreed chat channel | Infrastructure Director |
+| **Declaration** | Application owners | Email + phone | Incident Commander |
+| **Execution start** | All staff | Prepared message, by a channel that still works | Communications lead |
 | **Execution start** | Key customers / SLA holders | Account Manager outreach | Customer Success lead |
 | **Progress (every 30 min)** | Stakeholder group | Incident bridge status update | Incident Commander |
 | **Recovery complete** | All notified parties | Written update via email | Incident Commander |
@@ -74,7 +76,7 @@ Notify in the order below at each phase. Do not skip tiers — escalate if a con
 | Step | Action | Owner | Est. Time |
 |---|---|---|---|
 | 0.1 | Confirm activation criteria met; declare DR event formally | Incident Commander | 5 min |
-| 0.2 | Open incident bridge (Zoom/Teams war room) and Slack #dr-active channel | Incident Commander | 5 min |
+| 0.2 | Open the incident call and the agreed chat channel | Incident Commander | 5 min |
 | 0.3 | Notify communication tree (Declaration phase — see above) | Incident Commander | 10 min |
 | 0.4 | Confirm DR site / recovery infrastructure is available and healthy | Lead Platform Engineer | 10 min |
 | 0.5 | Assign roles: Network lead, Storage lead, Compute lead, App lead | Infrastructure Director | 5 min |
@@ -85,7 +87,7 @@ Notify in the order below at each phase. Do not skip tiers — escalate if a con
 |---|---|---|---|
 | 1.1 | Confirm DR site network segments are active; verify firewall rules | Network lead | 15 min |
 | 1.2 | Validate DNS resolution at DR site (internal + external) | Network lead | 10 min |
-| 1.3 | Power on / verify management infrastructure: vCenter, NSX Manager, vRO | Compute lead | 20 min |
+| 1.3 | Power on / verify management infrastructure: vCenter and NSX Manager | Compute lead | 20 min |
 | 1.4 | Confirm backup/DR management plane reachable (SRM, Veeam, NetBackup) | Storage lead | 15 min |
 
 ### Phase 2 — Storage and Data Recovery (T+90 to T+180 min)
@@ -94,14 +96,14 @@ Notify in the order below at each phase. Do not skip tiers — escalate if a con
 |---|---|---|---|
 | 2.1 | Confirm that the primary site is **stopped or fully cut off**, and the DR copy is **clean and approved**. Record what data will be lost. **If you aren't sure, stop** | Storage lead + Incident Commander | Until confirmed |
 | 2.2 | After step 2.1 is approved, have two people check the exact plan. Then follow the vendor's steps | Storage lead | Varies |
-| 2.3 | Verify datastore mounts at DR site; confirm no VMFS resignaturing required | Storage lead | 15 min |
+| 2.3 | Verify datastore mounts at DR site; if ESXi sees a volume as a copy, follow the vendor's steps. **Don't force-mount it** while the original could still be reachable | Storage lead | 15 min |
 | 2.4 | Run Veeam / NetBackup restore for any systems not covered by replication | Storage lead | Variable |
 
 ### Phase 3 — Compute and Application Recovery (T+180 to T+300 min)
 
 | Step | Action | Owner | Est. Time |
 |---|---|---|---|
-| 3.1 | Power on VMs in dependency order: domain controllers → middleware → app tier | Compute lead | 30 min |
+| 3.1 | Power on VMs in dependency order: domain controllers and DNS → databases → middleware → applications | Compute lead | 30 min |
 | 3.2 | Confirm AD replication and DNS are functioning at DR site | Network lead | 15 min |
 | 3.3 | Application owners validate each application tier (see Validation Checklist) | App leads | 60 min |
 | 3.4 | Redirect external traffic (DNS failover, load balancer cutover) | Network lead | 15 min |
@@ -125,16 +127,16 @@ Run all checks after Phase 3 is complete. Record pass/fail and the name of the e
 | System / Service | Validation Command / Test | Pass Criteria |
 |---|---|---|
 | Active Directory | `nltest /dsgetdc:<domain> /force` on a domain member | Returns a DC at the DR site; no LDAP errors |
-| DNS resolution | `nslookup <internal-fqdn> <dr-dc-ip>` | Resolves correctly in < 500 ms |
+| DNS resolution | `nslookup <internal-fqdn> <dr-dc-ip>` | Returns the address at the DR site |
 | vCenter availability | Browse `https://<dr-vcenter>/ui` | Login succeeds; all hosts visible and green |
 | NSX Manager | Browse `https://<dr-nsx-manager>` | All transport nodes connected |
 | Storage paths | `esxcli storage nmp device list` on DR ESXi host | All expected LUNs present with Active (I/O) paths |
 | Veeam VBR | VBR console → Home → Jobs | No jobs in error; proxy/repo infrastructure green |
-| NetBackup | `bpps -a` on master server | All core daemons running: bprd, bpdbm, nbsl, nbwmc |
+| NetBackup | `bpps -a` on the primary server | All core daemons running: such as bprd and bpdbm |
 | Primary application | HTTP GET `https://<app-url>/health` | HTTP 200; response body confirms healthy |
-| Database tier | Application-specific query or `SELECT 1` via DBA | Returns result in < 2 s; no replication lag errors |
+| Database tier | Application-specific query or `SELECT 1` via DBA | Returns a result, and the newest record has the expected time |
 | External DNS | `dig @8.8.8.8 <public-fqdn>` | Resolves to DR-site public IP |
-| TLS certificates | `openssl s_client -connect <app-fqdn>:443 </dev/null` | Certificate valid, not expired, chain trusted |
+| TLS certificates | `openssl s_client -connect <app-fqdn>:443 -servername <app-fqdn> </dev/null` | `Verify return code: 0 (ok)` |
 | Monitoring | Grafana / monitoring UI | DR-site dashboards active; alert routing confirmed |
 | Backup jobs | Veeam / NetBackup job history | At least one successful backup since cutover |
 

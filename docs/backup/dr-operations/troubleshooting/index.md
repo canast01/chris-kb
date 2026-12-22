@@ -4,20 +4,15 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Troubleshooting guides for DR failures — backup job errors, replication lag, failover issues, IRE connectivity problems, and backup validation failures."
+description: "Solve disaster recovery problems: failed backup jobs, and problems with DNS, sign-in, networks and storage during a failover."
 ---
 # DR Troubleshooting
 
 <div class="kb-summary">
-Troubleshooting guides for DR failures — backup job errors, replication lag, failover issues, IRE connectivity problems, and backup validation failures.
+Failed backups, and problems that appear during a failover or a test.
 </div>
 
-<div class="kb-grid kb-grid-1">
-
-<a class="kb-card" href="backup-failures/">
-  <strong>Backup Failures</strong>
-  <span>Diagnosing and resolving backup job failures across Veeam, Commvault, and NetBackup — failure classification, diagnostic flowcharts, and resolution steps.</span>
-</a>
-
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="backup-failures/"><strong>Backup Failures</strong><span>Veeam, NetBackup and Commvault: find the cause of a failed job.</span></a>
+<a class="kb-card" href="known-issues/"><strong>Failover Problems</strong><span>DNS, sign-in, addresses, start order and storage at the other site.</span></a>
 </div>
-

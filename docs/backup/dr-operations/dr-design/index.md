@@ -1,153 +1,139 @@
 ---
 tags:
   - dr
-description: "![Disaster Recovery Design Overview](../../../assets/disaster-recovery-design-overview.svg)"
+description: "Design disaster recovery: recovery time and data loss targets, the four strategies, network choices, dependencies, common mistakes and a design checklist."
 ---
 # Disaster Recovery Design
 
 <div class="kb-summary">
-![Disaster Recovery Design Overview](../../../assets/disaster-recovery-design-overview.svg)
+Decide how fast each service must be back, how much data it may lose, and what that costs. Everything else follows from those answers.
 </div>
 
-## Overview
+---
 
-Disaster Recovery (DR) design defines how business services are restored after a major disruptive event — site-level failure, ransomware, catastrophic data corruption, or any scenario that renders the primary environment unusable. DR is the complement to HA: while HA prevents or masks individual component failures, DR handles scenarios where an entire site, facility, or system is lost.
+## Start with two numbers
 
-Effective DR design requires explicit decisions about recovery objectives, replication technology, site topology, network strategy, and testing cadence. A DR plan that has never been tested is not a DR plan — it is a hypothesis.
+- **Recovery time objective (RTO):** how long the service may be down.
+- **Recovery point objective (RPO):** how much recent data you may lose, as time.
+
+The **business** decides both, for each service, because it pays for them. IT says what each choice costs.
+
+**Example of tiers.** Agree your own values:
+
+| Tier | Example | RTO | RPO | Usual strategy |
+|---|---|---|---|---|
+| 1 | Orders, patient data | Minutes | Seconds to minutes | Warm standby or active-active |
+| 2 | ERP, mail | A few hours | Up to 1 hour | Pilot light or warm standby |
+| 3 | Intranet, reports | 1 day | 1 day | Backup and restore |
+| 4 | Test, archive | Several days | 1 week | Backup and restore |
+
+A service can't be better than what it depends on. If a tier 1 application needs a tier 3 database, the application is tier 3.
 
 ---
 
-## RTO / RPO Matrix by Service Tier
+## Choose a strategy
 
-RTO (Recovery Time Objective) is the maximum acceptable downtime. RPO (Recovery Point Objective) is the maximum acceptable data loss expressed as a time window. These must be agreed with the business and documented as Service Level Agreements, not assumed by the infrastructure team.
+```d2
+direction: right
 
-| Tier | Service Examples | Target RTO | Target RPO | DR Strategy | Replication Frequency |
-|------|----------------|-----------|-----------|-------------|----------------------|
-| 0 | Core banking, 911 dispatch, trading | <15 min | 0 (synchronous) | Active-Active | Synchronous (real-time) |
-| 1 | ERP, patient records, e-commerce | <1 hr | <15 min | Warm Standby / Active-Passive | Asynchronous, <15 min lag |
-| 2 | Analytics, internal portals, HR | <4 hr | <1 hr | Pilot Light | Scheduled replication, 1 hr |
-| 3 | Dev/test, batch workloads | <24 hr | <24 hr | Backup-Restore | Daily backup |
-| 4 | Non-critical, archival | Best effort | <1 week | Backup-Restore (tape/cloud) | Weekly |
+a: "Backup and restore\nrebuild, then restore"
+b: "Pilot light\ndata live, servers off"
+c: "Warm standby\nsmall copy is running"
+d: "Active-active\nboth sites in use"
 
-These targets drive technology selection. An RTO of 15 minutes with RPO=0 mandates synchronous replication and pre-provisioned compute at the DR site — not a Veeam restore job.
+a -> b -> c -> d: "faster, more expensive"
+```
 
----
+| Strategy | Typical RPO | Typical RTO | Cost |
+|---|---|---|---|
+| Backup and restore | Hours | Up to a day | Low |
+| Pilot light | Minutes | Tens of minutes | Medium |
+| Warm standby | Seconds to minutes | Minutes | High |
+| Active-active | Near zero | Near zero | Highest |
 
-## DR Strategy Selection
+These figures are from AWS for cloud workloads. In your own data centers, measure them.
 
-Four canonical DR strategies exist, differing in cost, complexity, and recovery speed. Selecting the wrong strategy is the most common DR design error.
+!!! danger "Replication isn't a backup"
+    Replication also copies deleted files, corrupt data and encrypted data, often within seconds. Every strategy, even active-active, also needs backups from earlier points in time, with at least one copy that an administrator account can't change or delete.
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-![Disaster Recovery Design — Diagram](../../../assets/backup-dr-operations-dr-design-diagram.svg)
-
-**Design decisions for DR site topology:**
-
-| Decision | Recommendation |
-|---------|---------------|
-| Bandwidth to DR site | Size for peak replication throughput + 20% headroom; SRDF/A uses WAN optimizer or dedicated dark fiber |
-| Compute pre-provisioning | Tier 0: 100% standby capacity; Tier 1: 50–75%; Tier 2: minimal (pilot light) |
-| Licensing at DR site | Confirm vendor licensing allows DR site activation — VMware, Oracle, and Microsoft all have DR-specific licensing policies |
-| Storage at DR site | Match primary array family for SRDF; mixed arrays require RecoverPoint or Veeam |
-| VLAN / IP addressing | Maintain identical IP scheme where possible; design re-IP playbooks where stretched VLANs are not feasible |
+**Synchronous or asynchronous?** Synchronous replication loses no confirmed data, but every write waits for the other site. That limits the distance. Asynchronous works over any distance, but the last changes are lost.
 
 ---
 
-## Network Considerations for DR
+## Network
 
-### Stretched VLAN vs. Re-IP
+| Approach | Good | Bad |
+|---|---|---|
+| **Same addresses, network stretched over both sites** | Nothing to change in the applications | Network problems can reach both sites. Harder to run |
+| **Same addresses, moved during failover** | No stretched network | The network must not be active at both sites. Moves whole networks only |
+| **New addresses at the other site** | Simple network | DNS, firewall rules and fixed addresses in applications must change |
 
-| Approach | Mechanism | Pros | Cons |
-|---------|-----------|------|------|
-| Stretched VLAN (L2 extension) | VXLAN overlay (NSX), OTV (Cisco), MPLS VPLS | No IP change, no DNS updates required | Spanning tree risk, broadcast domain across WAN, higher complexity |
-| Re-IP at DR | Update IP via DR automation scripts | Simpler WAN; no broadcast stretch | Application configs, firewall rules, and DNS must all update on failover |
-| Hybrid (NSX Stretched + re-IP for some tiers) | NSX Federation for Tier 0/1; manual re-IP for Tier 2 | Balance of complexity and coverage | Requires disciplined IPAM and DNS TTL management |
-
-**Recommendation:** Use VXLAN/NSX stretched networking for Tier 0/1 workloads where re-IP automation is not mature. For Tier 2/3, invest in re-IP automation and test it in every DR drill.
-
-### DNS Cutover
-
-DNS TTL management is critical. Long TTLs prevent fast client failover; short TTLs increase DNS query load.
-
-- Set TTL to 300 seconds (5 min) for all externally resolved A/CNAME records 72 hours before a planned DR test
-- Use split-horizon DNS to serve different A records at primary vs. DR
-- For automated failover, use Route 53 / Azure Traffic Manager health-routed DNS records
-- Validate DNS propagation with `dig +trace` from multiple global vantage points
+**DNS:** clients keep an old address until its time to live (TTL) ends. For names that move, use a short TTL such as 5 minutes **all the time**. A disaster doesn't announce itself, so lowering it only before a test hides the problem.
 
 ---
 
-## DR Runbook Structure
+## Things that must work first
 
-Every DR-protected service must have a documented runbook. Runbooks that live only in engineers' heads fail during actual disasters because the people who know the steps may be unavailable.
+Applications come last. Check that these work at the other site **without** the main site:
 
-A standard DR runbook contains the following sections:
+1. Network, firewall, internet access and VPN
+2. DNS, time, and Active Directory or another sign-in service
+3. The password safe, certificates and license servers
+4. Virtualization management and the backup server, **with its own configuration backup**
+5. Storage, then databases, then applications, then load balancers
 
-1. **Service description** — name, tier, business owner, technical owner
-2. **Dependencies** — upstream services, databases, AD/LDAP, DNS names, load balancer VIPs
-3. **RTO / RPO targets** — agreed figures with business sign-off date
-4. **Failover trigger criteria** — who declares DR, what conditions justify activation
-5. **Pre-failover checklist** — confirm replication lag, notify stakeholders, create incident ticket
-6. **Failover steps** — ordered, numbered, with expected output at each step; no ambiguity
-7. **Validation steps** — how to confirm the service is healthy at DR site before declaring recovery complete
-8. **Failback procedure** — how to return to primary site; this step is often omitted and always critical
-9. **Contact list** — escalation path including vendor support numbers (storage vendor, network vendor, hypervisor support)
-10. **Change log** — date, author, description of each runbook revision
+Also keep the runbook, contact list and emergency accounts somewhere you can reach when everything else is down.
 
 ---
 
-## DR Testing Schedule
+## Decisions to write down
 
-A DR plan that is not tested is not a DR plan.
-
-| Test Type | Scope | Frequency | Impact |
-|-----------|-------|-----------|--------|
-| Tabletop exercise | Review runbooks with all stakeholders; walk through failover steps verbally | Quarterly | None |
-| Component test | Test individual replication failover of a single non-production VM | Monthly | Minimal |
-| Application failover test | Fail over a full application stack (with test traffic) to DR site | Every 6 months | Planned maintenance window |
-| Full site failover (fire drill) | Simulate complete site loss; execute all runbooks; validate RTO/RPO | Annually | Significant; requires business sign-off |
-| Backup restore test | Restore a random selection of VMs and data from backup | Quarterly | None (restore to isolated environment) |
-
-All test results must be documented: actual RTO achieved vs. target, issues encountered, corrective actions, retest dates.
+| Question | Think about |
+|---|---|
+| How much capacity is at the other site? | Enough for tiers 1 and 2 at normal load, not just enough to start them |
+| How much bandwidth does replication need? | The peak rate of changes, plus the first full copy, plus catching up after an outage |
+| Are the licenses valid there? | Ask each vendor in writing |
+| How long can you run there? | Backups, monitoring and security must work there too |
+| How do you go back? | Often harder than failover. Plan and test it |
+| Who may declare a disaster? | At least two people, reachable day and night |
 
 ---
 
-## Common DR Design Pitfalls
+## Common mistakes
 
-| Pitfall | Description | Mitigation |
-|---------|-------------|------------|
-| Untested runbooks | Runbooks written once, never validated in practice | Mandatory test schedule; gate DR sign-off on test results |
-| Forgetting dependencies | Failing over App Tier without failing over the database it depends on | Dependency mapping; failover automation that respects boot order |
-| Short TTL neglect | DNS records with 24-hour TTLs causing extended client impact | Enforce 5-min TTL policy; verify before every drill |
-| Licensing gaps | Production licenses not valid at DR site | Audit vendor licensing clauses; obtain DR/standby license entitlements |
-| Replication lag ignored | Assuming RPO=0 for async replication | Instrument and alert on replication lag; include lag in RTO/RPO SLA calculations |
-| Failback not planned | Runbook covers failover only; failback is improvised | Write and test failback procedure as part of every DR drill |
-| Management plane at primary only | vCenter, Ansible, monitoring all located in the DC being recovered | Deploy management services to DR site or cloud; use vCenter Enhanced Linked Mode |
-| Backup stored on-site only | Ransomware or fire destroys primary backup repository | Enforce 3-2-1 rule: 3 copies, 2 media types, 1 off-site |
-| Insufficient DR bandwidth | Replication queue builds during peak hours; RPO breached | Capacity plan replication bandwidth; configure QoS to protect replication traffic |
+| Mistake | Better |
+|---|---|
+| The runbook was never tested | Test it on a [schedule](../recovery-testing/index.md) |
+| All management tools are at the main site | Put a second set, or a way to rebuild them, at the other site |
+| Databases and their logs are replicated separately | Put them in one consistency group |
+| Nobody watches the replication delay | Alert well before it reaches the RPO |
+| The backup system uses the same domain and passwords | Separate accounts, multifactor sign-in, and a copy that can't be changed |
+| Ransomware isn't planned for | Failover doesn't help there. Plan an [isolated recovery environment](../ire/index.md) |
+| Automatic failover without a third site | If the link between sites breaks, both may become active. Use a witness, or let people decide |
 
 ---
 
-## DR Design Validation Checklist
+## Design checklist
 
-### Replication
-- [ ] Replication configured and healthy for all Tier 0–2 services
-- [ ] Replication lag monitored with alerts set at 50% of RPO threshold
-- [ ] Application consistency groups defined (database VMs replicated together, not independently)
-- [ ] Replication failover tested in isolation (without a full site exercise) in the last 90 days
+- [ ] Every service has an owner, a tier, an RTO and an RPO, agreed by the business
+- [ ] Dependencies are listed, and none has a weaker tier
+- [ ] Replication delay is monitored
+- [ ] Backups exist besides replication, one copy can't be changed, and one is at another place
+- [ ] Capacity, licenses, firewall rules and certificates at the other site are checked
+- [ ] Sign-in and DNS work there alone
+- [ ] Failover **and** failback have a written runbook
+- [ ] The last test is less than a year old, and its problems are solved
 
-### Infrastructure at DR Site
-- [ ] Compute capacity validated for the expected Tier 0/1 VM footprint
-- [ ] Storage target verified accessible and within capacity thresholds
-- [ ] Network VLANs / VXLANs pre-configured at DR site
-- [ ] Firewall rules at DR site mirror primary site (or are dynamically synchronized via Panorama / NSX)
-- [ ] Load balancer VIPs configured and tested at DR site
-- [ ] Domain controllers / DNS servers running at DR site or replicated
+---
 
-### Process
-- [ ] DR runbooks reviewed and updated within the last 6 months
-- [ ] Business owner has signed off on RTO/RPO targets
-- [ ] Escalation contacts verified (including vendor support contracts)
-- [ ] Full DR test conducted and documented within the last 12 months
-- [ ] Backup restore verified within the last 90 days
-- [ ] 3-2-1 backup rule validated: off-site copy confirmed retrievable
+## Sources
+
+- [AWS: disaster recovery options](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) and [recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html)
+- [NIST SP 800-34: contingency planning](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)
+- [CISA: StopRansomware guide](https://www.cisa.gov/stopransomware/ransomware-guide)
+
+## See also
+
+- [DR Runbooks](../runbooks/index.md)
+- [Recovery Testing](../recovery-testing/index.md)
+- [Service Level Objectives](../service-level-objectives/index.md)
