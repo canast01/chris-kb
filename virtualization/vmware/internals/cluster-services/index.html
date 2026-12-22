@@ -8176,9 +8176,9 @@
 </tr>
 <tr>
 <td>vCLS</td>
-<td>vCenter unavailability</td>
-<td>N/A (preventive)</td>
-<td>Minimal (agent VMs)</td>
+<td>Keeps DRS working in vSphere 7 and 8</td>
+<td>N/A</td>
+<td>Minimal (small system VMs)</td>
 </tr>
 </tbody>
 </table>
@@ -8190,17 +8190,27 @@
 <p>vSphere HA monitors ESXi hosts and VMs in a cluster and automatically restarts VMs on surviving hosts when a host fails. It is the foundational resilience feature for any vSphere cluster.</p>
 <h3 id="failure-detection-heartbeats">Failure Detection — Heartbeats<a class="headerlink" href="#failure-detection-heartbeats" title="Permanent link">&para;</a></h3>
 <p>HA uses two heartbeat mechanisms to determine whether a host has failed:</p>
-<p><strong>Network heartbeats</strong> — HA master host sends and receives heartbeats to/from slave hosts every second on the management network. If a slave misses heartbeats for a configurable period (default 10 seconds), the master declares it unreachable.</p>
-<p><strong>Datastore heartbeats</strong> — HA writes heartbeat data to datastores shared between hosts. This secondary mechanism differentiates between a host that is truly down and one that has lost its management network connection (isolation). HA selects up to two datastores automatically but you can pin specific datastores.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Master Host
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    ├── Network heartbeat (every 1s) ──► Slave Host A  ✓ alive
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    ├── Network heartbeat            ──► Slave Host B  ✗ no response
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    │                                        │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            If no datastore HB either → Host declared FAILED
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            If datastore HB present   → Host ISOLATED (not failed)
-</code></pre></div>
+<p><strong>Network heartbeats:</strong> the primary host and the secondary hosts contact each other every second over the management network.</p>
+<p><strong>Datastore heartbeats:</strong> if the network heartbeats stop, the primary host also checks shared datastores. That shows whether the host has really failed or has only lost its network. HA picks two datastores by default.</p>
+<table>
+<thead>
+<tr>
+<th>What the primary host sees</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No network heartbeats, no ping reply, no datastore heartbeats</td>
+<td>The host has <strong>failed</strong>. Its VMs restart on other hosts</td>
+</tr>
+<tr>
+<td>No network heartbeats, but datastore heartbeats continue</td>
+<td>The host is <strong>isolated</strong> or <strong>partitioned</strong>. It's still running</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How long it takes:</strong> by default, a host counts as failed after about 15 seconds without heartbeats or a ping reply. The VMs then still have to start, so expect an outage of a few minutes. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/web-services-sdk-programming-guide/resource-management/managing-ha-clusters/failure-detection-and-host-network-isolation.html">Failure Detection and Host Network Isolation</a>.</p>
 <h3 id="admission-control">Admission Control<a class="headerlink" href="#admission-control" title="Permanent link">&para;</a></h3>
 <p>Admission control reserves cluster capacity to guarantee that HA can restart VMs after a host failure. vCenter will block VM power-ons that would exceed reserved capacity.</p>
 <p><strong>Policy options:</strong></p>
@@ -8214,14 +8224,14 @@
 </thead>
 <tbody>
 <tr>
-<td>Host failures cluster tolerates</td>
-<td>Reserves capacity equivalent to N hosts</td>
-<td>Homogeneous clusters</td>
+<td>Cluster resource percentage</td>
+<td>Reserves a share of the total CPU and memory</td>
+<td>Most clusters</td>
 </tr>
 <tr>
-<td>Percentage of cluster resources</td>
-<td>Reserves X% of total CPU and memory</td>
-<td>Mixed-size host clusters</td>
+<td>Slot policy</td>
+<td>Reserves enough slots to cover the failure of N hosts</td>
+<td>Clusters where VMs have similar reservations</td>
 </tr>
 <tr>
 <td>Dedicated failover hosts</td>
@@ -8230,9 +8240,9 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Slot-based calculation (legacy, still tested):</strong></p>
-<p>A slot = the worst-case VM resource demand in the cluster:
-- Slot CPU = highest VM CPU reservation (or 256 MHz default)
+<p><strong>Slot-based calculation:</strong></p>
+<p>A slot is big enough for any powered-on VM in the cluster:
+- Slot CPU = highest VM CPU reservation (32 MHz if a VM has none)
 - Slot Memory = highest VM memory reservation + memory overhead</p>
 <p>Total slots = sum of slots available on all hosts. HA admission control uses this to enforce a minimum number of free slots.</p>
 <blockquote>
@@ -8249,8 +8259,8 @@
 - If heartbeats stop for a configurable period → VM restart
 - <strong>VM and Application Monitoring</strong> — goes further; custom heartbeats from inside the application</p>
 <h3 id="network-partitions-and-isolation-response">Network Partitions and Isolation Response<a class="headerlink" href="#network-partitions-and-isolation-response" title="Permanent link">&para;</a></h3>
-<p><strong>Partition</strong> — the cluster splits into two groups that cannot communicate with each other. Each partition elects its own master. VMs are managed by the master of their partition. This is not a failure state — it is a degraded state.</p>
-<p><strong>Isolation</strong> — a host can reach the datastore but not the management network. The host is alive but cut off.</p>
+<p><strong>Partition</strong> — the cluster splits into two groups that cannot communicate with each other. Each partition elects its own primary host, which looks after the VMs in that partition. This is not a failure state — it is a degraded state.</p>
+<p><strong>Isolation</strong> — a host is still running, but it can't reach any other host or its isolation addresses over the management network.</p>
 <p><strong>Isolation response</strong> options:</p>
 <table>
 <thead>
@@ -8262,24 +8272,24 @@
 <tbody>
 <tr>
 <td>Power off and restart VMs</td>
-<td>VMs powered off immediately; master restarts them on other hosts</td>
+<td>VMs powered off immediately; HA restarts them on other hosts</td>
 </tr>
 <tr>
 <td>Shut down and restart VMs</td>
 <td>Clean guest OS shutdown; takes longer</td>
 </tr>
 <tr>
-<td>Leave powered on</td>
-<td>VMs stay running on isolated host; risk of split-brain</td>
+<td>Disabled (leave powered on)</td>
+<td>VMs keep running on the isolated host</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> The default isolation response is "Leave powered on". This avoids unnecessary downtime if it is a transient network blip, but can cause split-brain if VMs are also restarted elsewhere. Change this to "Power off" or "Shut down" in environments where split-brain is unacceptable.</p>
+<p><strong>VCP-DCV Exam Note:</strong> By default, the isolated host leaves its VMs running. If that host also loses its storage, two copies of a VM can end up running (split-brain), although only one can write to the disks. VM Component Protection helps prevent that. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html">Determining Responses to Host Issues</a>.</p>
 </blockquote>
 <hr />
 <h2 id="vsphere-drs">vSphere DRS<a class="headerlink" href="#vsphere-drs" title="Permanent link">&para;</a></h2>
-<p>DRS balances CPU and memory load across the hosts in a cluster by live-migrating (vMotion) VMs to less-loaded hosts. DRS runs every five minutes by default and applies a migration recommendation if the cluster imbalance exceeds the configured threshold.</p>
+<p>DRS balances CPU and memory load across the hosts in a cluster by live-migrating (vMotion) VMs to less-loaded hosts. Since vSphere 7, DRS runs every minute and checks how well each VM runs on its host. It moves a VM, or suggests a move, when the benefit is big enough for the migration threshold.</p>
 <h3 id="automation-levels">Automation Levels<a class="headerlink" href="#automation-levels" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8317,7 +8327,7 @@
 <li>DRS tries to maximise the cluster score with each migration decision</li>
 </ul>
 <p><strong>Migration threshold</strong> — a slider from 1 (Conservative) to 5 (Aggressive):
-- Conservative → DRS only moves VMs when the imbalance is severe (large benefit)
+- Conservative → DRS only makes moves that must happen, such as following rules or emptying a host for maintenance
 - Aggressive → DRS moves VMs for smaller improvements</p>
 <p><img alt="DRS Score and Migration Threshold diagram: DRS runs every minute, vSphere 7 and later, Is a move worth it at this threshold?, Leave the VM where it is" src="kroki-generated-c6981525-da05-3a53-b62c-774e3041919d.svg" /></p>
 <h3 id="affinity-and-anti-affinity-rules">Affinity and Anti-Affinity Rules<a class="headerlink" href="#affinity-and-anti-affinity-rules" title="Permanent link">&para;</a></h3>
@@ -8332,14 +8342,14 @@
 </blockquote>
 <h3 id="resource-pool-hierarchy">Resource Pool Hierarchy<a class="headerlink" href="#resource-pool-hierarchy" title="Permanent link">&para;</a></h3>
 <p>Resource pools allow you to partition cluster resources and apply them to groups of VMs. They sit in a tree below the cluster root resource pool.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Root Pool
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── Production Pool  (High shares, 16 GHz reservation)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   ├── Web VMs
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│   └── DB VMs
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── Dev Pool         (Normal shares, no reservation)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   └── Dev VMs
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└── DMZ Pool         (Low shares, 100 MHz limit)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    └── Bastion VMs
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Cluster Root Pool
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── Production Pool  (High shares, 16 GHz reservation)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── Web VMs
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   └── DB VMs
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── Dev Pool         (Normal shares, no reservation)
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   └── Dev VMs
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>└── DMZ Pool         (Low shares, 100 MHz limit)
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    └── Bastion VMs
 </code></pre></div>
 <p><strong>Resource pool attributes:</strong></p>
 <table>
@@ -8379,23 +8389,17 @@
 <hr />
 <h2 id="fault-tolerance-ft">Fault Tolerance (FT)<a class="headerlink" href="#fault-tolerance-ft" title="Permanent link">&para;</a></h2>
 <p>FT provides zero-downtime protection for individual VMs by running a live shadow copy (secondary VM) on a separate host. If the primary host fails, the secondary takes over instantly with no VM restart.</p>
-<h3 id="how-vlockstep-works">How vLockstep Works<a class="headerlink" href="#how-vlockstep-works" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Primary Host                          Secondary Host
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>┌───────────────────────────────────────── ┐                 ┌ ─────────────────────────────────────────┐
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>│  Primary VM       │  FT Logging NIC │  Secondary VM                                                   │
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>│  (runs normally)  │ ─────────────── │  (mirrors primary)                                              │
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>│                   │ All CPU instr.  │                                                                 │
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>│  Executes + logs  │ + I/O + DMA     │  Replays log;                                                   │
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>│  all non-determ.  │ ──────────────► │  stays in sync                                                  │
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>│  events           │                 │                                                                 │
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        │                                      │
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        │  Primary host fails                  │
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        ▼                                      ▼
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  Secondary promoted instantly         New secondary found
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  (zero restart, no data loss)         by HA on another host
-</code></pre></div>
-<p>vLockstep records all non-deterministic CPU events (timer interrupts, I/O completions) on the primary and replays them on the secondary, keeping both VMs in lock-step.</p>
+<h3 id="how-ft-works">How FT Works<a class="headerlink" href="#how-ft-works" title="Permanent link">&para;</a></h3>
+<p>Since vSphere 6.0, FT uses <strong>Fast Checkpointing</strong>. The older vLockstep method, which replayed every CPU event, is gone.</p>
+<ol>
+<li>The primary VM does the work.</li>
+<li>Its changes are sent to the secondary VM on another host many times a second, over the FT logging network.</li>
+<li>Each VM has its own copy of the disks. Disk writes go to both.</li>
+<li>If the primary's host fails, the secondary takes over at once, with the same network identity.</li>
+<li>FT then creates a new secondary on another host.</li>
+</ol>
+<p><strong>FT doesn't protect against problems inside the VM.</strong> A crash, a bad update or a deleted file affects both copies.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/how-fault-tolerance-works.html">How Fault Tolerance Works</a> and <a href="https://www.vmware.com/docs/vmware-vsphere6-ft-arch-perf">VMware's FT architecture paper</a>.</p>
 <h3 id="ft-requirements-and-limitations">FT Requirements and Limitations<a class="headerlink" href="#ft-requirements-and-limitations" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8407,7 +8411,11 @@
 <tbody>
 <tr>
 <td>Maximum vCPUs</td>
-<td>4 vCPUs per FT-protected VM</td>
+<td>8 per VM with Enterprise Plus, 2 with Standard (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-requirements-limits-and-licensing.html">vSphere 7 licensing</a>)</td>
+</tr>
+<tr>
+<td>Default limits per host</td>
+<td>4 FT VMs and 8 FT vCPUs. You can raise both</td>
 </tr>
 <tr>
 <td>Maximum memory</td>
@@ -8415,7 +8423,15 @@
 </tr>
 <tr>
 <td>Snapshots</td>
-<td>Not supported on FT-protected VMs</td>
+<td>Not supported, except the disk-only snapshots that backup software takes</td>
+</tr>
+<tr>
+<td>Storage vMotion</td>
+<td>Not supported. Turn FT off first</td>
+</tr>
+<tr>
+<td>Memory reservation</td>
+<td>Set to the VM's full memory size</td>
 </tr>
 <tr>
 <td>Dedicated NIC</td>
@@ -8436,7 +8452,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> FT does not support snapshots. If you need a snapshot, you must first disable FT, take the snapshot, then re-enable FT. This is a common exam distractor — FT and snapshots are mutually exclusive.</p>
+<p><strong>VCP-DCV Exam Note:</strong> FT does not support snapshots. If you need a snapshot, you must first disable FT, take the snapshot, then re-enable FT. This is a common exam distractor — Backup software that uses disk-only snapshots (VADP) still works. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-interoperability/vsphere-features-not-supported-with-fault-tolerance.html">unsupported features</a>.</p>
 </blockquote>
 <h3 id="ft-vs-ha-when-to-use-each">FT vs HA — When to Use Each<a class="headerlink" href="#ft-vs-ha-when-to-use-each" title="Permanent link">&para;</a></h3>
 <table>
@@ -8459,12 +8475,12 @@
 <td>Yes</td>
 </tr>
 <tr>
-<td>Small, well-defined critical VM (≤4 vCPU)</td>
+<td>Small, well-defined critical VM (up to 8 vCPU)</td>
 <td>No</td>
 <td>Yes</td>
 </tr>
 <tr>
-<td>Large VM (&gt;4 vCPU or &gt;128 GB RAM)</td>
+<td>Large VM (more than 8 vCPU or 128 GB RAM)</td>
 <td>Yes</td>
 <td>Cannot use FT</td>
 </tr>
@@ -8489,22 +8505,22 @@
 - Keep cluster services healthy; in vSphere 7 and 8, DRS doesn't run without them
 - Cannot be managed like normal VMs (they are system VMs)
 - Consume minimal resources (~1 vCPU, 128 MB RAM each)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vCenter Server
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>         │
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>         │  Runs DRS, deploys the vCLS VMs
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>         ▼
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  │           vSphere Cluster            │
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  │                                      │
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  │  ┌──────────┐ ┌──────────┐ ┌──────┐  │
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  │  │ Host A   │ │ Host B   │ │ HostC│  │
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  │  │          │ │          │ │      │  │
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  │  │ [vCLS-1] │ │ [vCLS-2] │ │      │  │
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  │  └──────────┘ └──────────┘ └──────┘  │
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  │                                      │
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  │  vCLS VMs keep cluster services      │
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  │  healthy. DRS still needs vCenter.   │
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vCenter Server
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>         │
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>         │  Runs DRS, deploys the vCLS VMs
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>         ▼
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  │           vSphere Cluster            │
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  │                                      │
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  │  ┌──────────┐ ┌──────────┐ ┌──────┐  │
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  │  │ Host A   │ │ Host B   │ │ HostC│  │
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  │  │          │ │          │ │      │  │
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  │  │ [vCLS-1] │ │ [vCLS-2] │ │      │  │
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  │  └──────────┘ └──────────┘ └──────┘  │
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  │                                      │
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  │  vCLS VMs keep cluster services      │
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  │  healthy. DRS still needs vCenter.   │
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 </code></pre></div>
 <h3 id="retreat-mode">Retreat Mode<a class="headerlink" href="#retreat-mode" title="Permanent link">&para;</a></h3>
 <p>An administrator turns on <strong>retreat mode</strong> to remove the vCLS VMs from a cluster, for example before datastore maintenance. In vSphere 7 and 8, while retreat mode is on:</p>
@@ -8519,9 +8535,9 @@
 </blockquote>
 <h3 id="managing-vcls-agent-vms">Managing vCLS Agent VMs<a class="headerlink" href="#managing-vcls-agent-vms" title="Permanent link">&para;</a></h3>
 <p>You cannot delete vCLS VMs through normal vCenter UI actions — they are automatically re-created. To relocate them (e.g., to a specific datastore):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vSphere Client:
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Cluster → Configure → vSphere Cluster Services → Datastores
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  → Select allowed datastores for vCLS VMs
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vSphere Client:
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Cluster → Configure → vSphere Cluster Services → Datastores
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  → Select allowed datastores for vCLS VMs
 </code></pre></div>
 <p>To remove the vCLS VMs from a cluster, use retreat mode. Follow the steps for your version in <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a>.</p>
 <blockquote>
@@ -8531,39 +8547,39 @@
 <h2 id="resource-pools-detailed-reference">Resource Pools — Detailed Reference<a class="headerlink" href="#resource-pools-detailed-reference" title="Permanent link">&para;</a></h2>
 <h3 id="shares-explained">Shares Explained<a class="headerlink" href="#shares-explained" title="Permanent link">&para;</a></h3>
 <p>Shares only matter during contention. When the cluster has idle resources, all VMs get what they need regardless of shares. When resources are scarce:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Pool A: High shares (4000)   → gets 4000/(4000+2000+1000) = 57% of contested resources
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Pool B: Normal shares (2000) → gets 2000/7000 = 29%
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Pool C: Low shares (1000)    → gets 1000/7000 = 14%
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Pool A: High shares (4000)   → gets 4000/(4000+2000+1000) = 57% of contested resources
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Pool B: Normal shares (2000) → gets 2000/7000 = 29%
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Pool C: Low shares (1000)    → gets 1000/7000 = 14%
 </code></pre></div>
 <h3 id="sample-resource-pool-configuration">Sample Resource Pool Configuration<a class="headerlink" href="#sample-resource-pool-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Cluster: PROD-CLUSTER-01
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Resource Pool: PROD-CRITICAL
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    Shares: High
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    CPU Reservation: 20 GHz
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    CPU Limit: Unlimited
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    Mem Reservation: 64 GB
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    Mem Limit: Unlimited
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    Expandable: No
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    ├── VM: DB-01 (8 vCPU, 32 GB)
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    └── VM: APP-01 (4 vCPU, 16 GB)
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  Resource Pool: PROD-STANDARD
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    Shares: Normal
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    CPU Reservation: 0
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    CPU Limit: Unlimited
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    Mem Reservation: 0
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    Mem Limit: Unlimited
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    Expandable: Yes
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    └── VM: WEB-01 (2 vCPU, 4 GB)
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>  Resource Pool: DEV
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>    Shares: Low
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    CPU Reservation: 0
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>    CPU Limit: 8 GHz
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>    Mem Reservation: 0
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>    Mem Limit: 32 GB
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>    Expandable: Yes
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>    └── VM: DEV-01 (4 vCPU, 8 GB)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Cluster: PROD-CLUSTER-01
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Resource Pool: PROD-CRITICAL
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    Shares: High
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    CPU Reservation: 20 GHz
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    CPU Limit: Unlimited
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    Mem Reservation: 64 GB
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    Mem Limit: Unlimited
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    Expandable: No
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    ├── VM: DB-01 (8 vCPU, 32 GB)
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    └── VM: APP-01 (4 vCPU, 16 GB)
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  Resource Pool: PROD-STANDARD
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    Shares: Normal
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    CPU Reservation: 0
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    CPU Limit: Unlimited
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    Mem Reservation: 0
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    Mem Limit: Unlimited
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    Expandable: Yes
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    └── VM: WEB-01 (2 vCPU, 4 GB)
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>  Resource Pool: DEV
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    Shares: Low
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    CPU Reservation: 0
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    CPU Limit: 8 GHz
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    Mem Reservation: 0
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>    Mem Limit: 32 GB
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>    Expandable: Yes
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    └── VM: DEV-01 (4 vCPU, 8 GB)
 </code></pre></div>
 <blockquote>
 <p><strong>VCP-DCV Exam Note:</strong> An Expandable Reservation on a child pool means it can borrow from its parent pool's unreserved capacity when its own reservation is exhausted. Setting Expandable to "No" strictly caps the child pool at its own reservation. The root resource pool's reservation is the total cluster capacity.</p>
@@ -8620,7 +8636,7 @@
 <td>Application uses multiple large VMs</td>
 <td>Yes</td>
 <td>Yes</td>
-<td>Cannot (max 4 vCPU per FT VM)</td>
+<td>Cannot (max 8 vCPU per FT VM)</td>
 </tr>
 <tr>
 <td>vCenter goes offline</td>
@@ -8647,9 +8663,9 @@
 <td>Fixed</td>
 </tr>
 <tr>
-<td>HA host failure declaration time</td>
-<td>10 seconds</td>
-<td><code>das.failureDetectionTime</code> advanced option</td>
+<td>Time until HA treats a host as failed</td>
+<td>About 15 seconds</td>
+<td>Built in</td>
 </tr>
 <tr>
 <td>DRS run interval</td>
@@ -8663,8 +8679,8 @@
 </tr>
 <tr>
 <td>FT max vCPU</td>
-<td>4</td>
-<td>Fixed (product limit)</td>
+<td>8 (Enterprise Plus)</td>
+<td>Depends on the license</td>
 </tr>
 <tr>
 <td>FT max RAM</td>
@@ -8678,12 +8694,12 @@
 </tr>
 <tr>
 <td>HA isolation response default</td>
-<td>Leave powered on</td>
+<td>Disabled (VMs stay powered on)</td>
 <td>Cluster HA settings</td>
 </tr>
 <tr>
-<td>Admission control default policy</td>
-<td>Host failures cluster tolerates: 1</td>
+<td>Admission control default</td>
+<td>Cluster resource percentage, 1 host failure</td>
 <td>Cluster HA settings</td>
 </tr>
 </tbody>
@@ -8710,7 +8726,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:41:05 UTC"><span class="timeago" datetime="2026-12-22T09:41:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:41:05 UTC">2026-12-22</span>
   </span>
 
     

@@ -8144,7 +8144,7 @@
 
 <h1 id="drs-mechanics">DRS Mechanics<a class="headerlink" href="#drs-mechanics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. Migrations are proposed or executed based on automation level and migration priority band. Predictive DRS extends this with Aria Operations forecasts.
+Since vSphere 7, DRS runs every minute and scores how well each VM runs on its host. The automation level decides whether DRS moves VMs itself or only suggests moves. Predictive DRS extends this with Aria Operations forecasts.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
@@ -8181,51 +8181,31 @@ Since vSphere 7, DRS runs every minute and scores how well each VM runs on its h
 <p>DRS works out each VM's score on its current host and on other hosts, and favours the host with the best score. The score shows how efficiently the VM runs. <strong>It isn't a health score</strong>, so a low score doesn't prove something is wrong with the VM.</p>
 <p>Sources: <a href="https://core.vmware.com/resource/drs-improvements-vsphere-7">DRS improvements in vSphere 7</a>, <a href="https://core.vmware.com/resource/closer-look-vm-drs-score">A closer look at the VM DRS score</a> and <a href="https://www.vmware.com/docs/drs-vsphere7-perf">VMware's DRS performance paper</a>.</p>
 <p><strong>Migration threshold:</strong> level 1 is the most conservative and level 5 the most aggressive. The default is 3. A higher level lets DRS move VMs for smaller gains.</p>
-<h2 id="migration-priority-bands">Migration Priority Bands<a class="headerlink" href="#migration-priority-bands" title="Permanent link">&para;</a></h2>
-<p>Each DRS recommendation has a priority band that determines whether it executes automatically under "Partially Automated" mode.</p>
+<h2 id="migration-priorities">Migration Priorities<a class="headerlink" href="#migration-priorities" title="Permanent link">&para;</a></h2>
+<p>Every recommendation gets a priority from 1 to 5. DRS only uses recommendations whose number is <strong>the same as or lower than</strong> the migration threshold.</p>
 <table>
 <thead>
 <tr>
-<th>Priority Band</th>
-<th>Label</th>
-<th>Auto-execute (Partial)?</th>
-<th>Description</th>
+<th>Priority</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>Mandatory</td>
-<td>Yes</td>
-<td>Required to power on VM (no other host available)</td>
+<td>Must happen, for example to follow an affinity rule or to empty a host that's entering maintenance mode</td>
 </tr>
 <tr>
-<td>2</td>
-<td>High</td>
-<td>Yes</td>
-<td>High imbalance reduction benefit</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Medium</td>
-<td>No</td>
-<td>Moderate benefit</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Low</td>
-<td>No</td>
-<td>Minor benefit</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Very Low</td>
-<td>No</td>
-<td>Negligible benefit</td>
+<td>2 to 5</td>
+<td>Improves how well VMs run. 2 brings the biggest benefit and 5 the smallest</td>
 </tr>
 </tbody>
 </table>
-<p>Under <strong>Fully Automated</strong>, DRS executes all priority bands without confirmation. Under <strong>Manual</strong>, no band auto-executes — all appear as recommendations in the vSphere Client.</p>
+<ul>
+<li>At threshold 1 (Conservative), DRS doesn't balance load at all. It only makes the moves that must happen.</li>
+<li><strong>The automation level decides who makes the move, not the priority.</strong> In partially automated mode, DRS never moves a running VM by itself, whatever the priority.</li>
+</ul>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-resource-management/creating-a-drs-cluster/virtual-machine-migration/drs-migration-threshold.html">DRS Migration Threshold</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/6-5/performance-best-practices-for-vsphere-6-5/virtual-infrastructure-management/vmware-distributed-resource-scheduler-drs/drs-performance-tuning.html">DRS Performance Tuning</a>.</p>
 <h2 id="reservation-vs-entitlement">Reservation vs Entitlement<a class="headerlink" href="#reservation-vs-entitlement" title="Permanent link">&para;</a></h2>
 <p>DRS distinguishes between what a VM is <em>guaranteed</em> and what it is <em>entitled to receive</em>:</p>
 <table>
@@ -8271,97 +8251,98 @@ Since vSphere 7, DRS runs every minute and scores how well each VM runs on its h
 </table>
 <p>A VM with a large CPU reservation inflates the host's committed capacity even if the VM is idle. DRS counts reservations as consumed for admission control purposes but uses actual demand for balance scoring.</p>
 <h2 id="initial-placement">Initial Placement<a class="headerlink" href="#initial-placement" title="Permanent link">&para;</a></h2>
-<p>When a VM powers on, DRS scores every host in the cluster and selects the optimal target:</p>
+<p>When you power on a VM, DRS picks a host for it:</p>
 <ol>
-<li><strong>Constraint pass</strong>: eliminate hosts violating affinity/anti-affinity rules, DRS-disabled hosts, hosts in maintenance mode, hosts with insufficient reserved capacity.</li>
-<li><strong>Feasibility pass</strong>: eliminate hosts that cannot satisfy VM reservations given current committed capacity.</li>
-<li><strong>Score pass</strong>: rank remaining hosts by projected imbalance after VM placement; select the host that produces the most balanced cluster state.</li>
-<li><strong>Rule enforcement</strong>: VM-to-VM affinity (must run on same host), VM-to-host affinity (must run on host group).</li>
+<li>It leaves out hosts that can't run the VM: hosts in maintenance mode, hosts that break a required rule, and hosts without enough unreserved CPU or memory.</li>
+<li>It compares the remaining hosts and picks the one where the VM should run best.</li>
 </ol>
+<p>In manual mode, DRS shows its suggestion and you choose.</p>
 <h2 id="predictive-drs">Predictive DRS<a class="headerlink" href="#predictive-drs" title="Permanent link">&para;</a></h2>
-<p>Predictive DRS requires Aria Operations (formerly vRealize Operations) integrated with vCenter.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Aria Operations</td>
-<td>Builds time-series demand model per VM; forecasts future demand spikes</td>
-</tr>
-<tr>
-<td>vCenter DRS</td>
-<td>Receives forecast data from Aria; pre-migrates VMs before predicted load</td>
-</tr>
-<tr>
-<td>Integration</td>
-<td>Aria pushes recommendations to vCenter via REST API integration (configured in Aria administration)</td>
-</tr>
-<tr>
-<td>Lead time</td>
-<td>Aria forecasts up to 60 min ahead; DRS acts early to avoid reactively chasing spikes</td>
-</tr>
-</tbody>
-</table>
-<p>Predictive DRS does not replace reactive DRS — both run simultaneously. Predictive recommendations appear with "Predictive DRS" label in DRS recommendations panel.</p>
-<h2 id="drs-behavior-by-automation-level">DRS Behavior by Automation Level<a class="headerlink" href="#drs-behavior-by-automation-level" title="Permanent link">&para;</a></h2>
+<p>Predictive DRS uses forecasts from Aria Operations (formerly vRealize Operations) as well as live data. It can move VMs <strong>before</strong> a regular busy period starts, for example every morning at 9:00.</p>
+<p>To use it, turn on <strong>Predictive DRS</strong> in the cluster's DRS settings <strong>and</strong> set it up in Aria Operations. Normal DRS keeps running as well.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/creating-a-drs-cluster/edit-cluster-settings.html">Edit Cluster Settings</a>.</p>
+<h2 id="drs-automation-levels">DRS Automation Levels<a class="headerlink" href="#drs-automation-levels" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Level</th>
-<th>Initial Placement</th>
-<th>Rebalance Migrations</th>
-<th>Manual Override</th>
+<th>When a VM powers on</th>
+<th>When a VM is running</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Disabled</td>
-<td>Manual host selection</td>
-<td>No DRS migrations</td>
-<td>N/A</td>
-</tr>
-<tr>
 <td>Manual</td>
-<td>DRS suggests; user confirms</td>
-<td>Recommendations only; user applies</td>
-<td>Always required</td>
+<td>DRS suggests a host</td>
+<td>DRS suggests moves, and you apply them</td>
 </tr>
 <tr>
 <td>Partially Automated</td>
-<td>DRS places automatically</td>
-<td>Priority 1–2 auto; 3–5 as recommendations</td>
-<td>For lower priority</td>
+<td>DRS picks the host</td>
+<td>DRS suggests moves, and you apply them</td>
 </tr>
 <tr>
 <td>Fully Automated</td>
-<td>DRS places automatically</td>
-<td>All priorities auto-executed</td>
-<td>Not required; user can still migrate</td>
+<td>DRS picks the host</td>
+<td>DRS moves VMs itself</td>
 </tr>
 </tbody>
 </table>
+<p>You can give a single VM its own level under <strong>Configure → VM Overrides</strong> on the cluster.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/creating-a-drs-cluster/edit-cluster-settings.html">Edit Cluster Settings</a>.</p>
 <h2 id="drs-and-vsan-stretched-cluster">DRS and vSAN Stretched Cluster<a class="headerlink" href="#drs-and-vsan-stretched-cluster" title="Permanent link">&para;</a></h2>
-<p>On a vSAN stretched cluster, DRS enforces <strong>site affinity</strong> automatically:</p>
-<ul>
-<li>Each site has a VM-Host group (<code>site-a-hosts</code>, <code>site-b-hosts</code>) and a corresponding VM group (<code>site-a-vms</code>).</li>
-<li>VM-Host affinity rules (should / must) bind VM groups to host groups.</li>
-<li>DRS will not migrate a VM across sites if a "must" affinity rule binds it to one site's host group.</li>
-<li>During a site failure, HA restarts VMs on the surviving site; DRS does not re-balance back to the recovered site until the admin manually rebalances or removes the affinity constraint.</li>
-<li>Cross-site vMotion is blocked by "must" rules; use "should" rules if you need DRS to make cross-site moves in edge cases.</li>
-</ul>
-<h2 id="edge-cases-and-constraints">Edge Cases and Constraints<a class="headerlink" href="#edge-cases-and-constraints" title="Permanent link">&para;</a></h2>
-<p><strong>Pinned VMs (DRS disabled per-VM):</strong>
-Set <code>VM → Edit Settings → DRS Automation → Disabled</code>. DRS ignores the VM for balance calculations but still considers its reserved capacity when scoring other placements.</p>
-<p><strong>Latency-sensitive VMs:</strong>
-Latency-sensitive VMs use CPU reservation pinning (SMP scheduler reserves pCPUs). DRS avoids migrating these because vMotion interrupts NUMA locality; if migration is necessary, DRS selects a host with matching NUMA topology.</p>
-<p><strong>EVC clusters:</strong>
-EVC (Enhanced vMotion Compatibility) masks CPU features to the lowest common denominator in the cluster. DRS can vMotion VMs to any host in the EVC cluster regardless of CPU generation. EVC mode must be set before adding older hosts; changing EVC requires all VMs powered off.</p>
-<p><strong>vMotion cost:</strong>
-DRS assigns a cost to each migration (CPU and network load of vMotion). The benefit of balancing must exceed this cost; DRS will not propose a migration that produces marginal balance improvement at high vMotion cost (e.g., moving a very large memory VM).</p>
+<p><strong>DRS doesn't set up site rules by itself.</strong> You need to create:</p>
+<ol>
+<li>One host group for each site.</li>
+<li>One VM group for each site.</li>
+<li>A VM-Host rule that ties each VM group to its site.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Use it for</th>
+<th>If the site fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Should</strong> run on</td>
+<td>Most VMs</td>
+<td>HA can restart them at the other site</td>
+</tr>
+<tr>
+<td><strong>Must</strong> run on</td>
+<td>VMs whose data exists at one site only</td>
+<td>HA doesn't restart them at the other site</td>
+</tr>
+</tbody>
+</table>
+<p><strong>After a failed site comes back:</strong> from vSphere 7.0 Update 2, DRS waits until a VM's data has finished copying, then moves the VM back by itself. Older versions can move VMs back too early, which slows them down. On those, use partially automated mode until the copying is done.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-resource-management/creating-a-drs-cluster/drs-awareness-of-vsan-stretched-cluster.html">DRS Awareness of vSAN Stretched Cluster</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-cluster-design-considerations.html">design considerations</a> and the <a href="https://www.vmware.com/docs/vsan-stretched-cluster-guide">vSAN Stretched Cluster Guide</a>.</p>
+<h2 id="special-cases">Special Cases<a class="headerlink" href="#special-cases" title="Permanent link">&para;</a></h2>
+<p><strong>Turning DRS off for one VM:</strong> select the cluster, then <strong>Configure → VM Overrides</strong>, and set the VM's automation level to <strong>Disabled</strong>. DRS then doesn't move it or suggest moves for it. <strong>You have to move it yourself before host maintenance.</strong></p>
+<p><strong>EVC (Enhanced vMotion Compatibility):</strong> EVC hides newer CPU features so VMs can move between different CPU generations <strong>from the same maker</strong>. Intel and AMD hosts can't share an EVC cluster.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What happens to running VMs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raise the EVC mode</td>
+<td>They can stay on. They get the new features only after a full power off and power on</td>
+</tr>
+<tr>
+<td>Lower the EVC mode</td>
+<td>You must power off any VM that runs at a higher mode</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost of moving:</strong> each vMotion uses CPU and network. DRS takes that into account, so it doesn't move a VM for a very small gain.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/creating-a-drs-cluster/set-a-custom-automation-level-for-a-virtual-machine.html">custom automation level</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vcenter-and-host-management/migrating-virtual-machines-host-management/cpu-compatibility-and-evc-host-management/change-the-evc-mode-for-a-cluster-host-management.html">Change the EVC Mode</a> and <a href="https://knowledge.broadcom.com/external/article/313545/vmware-evc-and-cpu-compatibility-faq.html">EVC FAQ</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8391,7 +8372,7 @@ DRS assigns a cost to each migration (CPU and network load of vMotion). The bene
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:00:58 UTC"><span class="timeago" datetime="2026-12-22T05:00:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:00:58 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:41:05 UTC"><span class="timeago" datetime="2026-12-22T09:41:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:41:05 UTC">2026-12-22</span>
   </span>
 
     

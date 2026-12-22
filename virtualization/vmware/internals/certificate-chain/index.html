@@ -8151,65 +8151,34 @@ VMware Certificate Authority (VMCA) issues all vCenter machine SSL and solution 
 
 <p><img alt="Certificate Chain diagram: Root certificate VMCA itself, or your enterprise CA, VMCA built into vCenter, Machine SSL vCenter on port 443" src="kroki-generated-913b7ce6-e1d2-3f34-8b14-53e78c5d0ea4.svg" /></p>
 <h2 id="vmca-vmware-certificate-authority">VMCA: VMware Certificate Authority<a class="headerlink" href="#vmca-vmware-certificate-authority" title="Permanent link">&para;</a></h2>
-<p>VMCA is embedded in vCenter Server (7.0+; in 6.x it was part of the PSC). It acts as an internal CA:</p>
+<p>VMCA is embedded in vCenter Server (before vSphere 7 it could also run on a separate Platform Services Controller). It acts as an internal CA:</p>
 <ul>
 <li>Issues all machine SSL certificates (vCenter FQDN cert used for port 443/636/8443).</li>
 <li>Issues solution user certificates (service-to-service authentication within the vCenter stack).</li>
 <li>Issues per-ESXi-host machine certificates (pushed by vCenter when host is added to inventory).</li>
 <li>Has its own self-signed root by default; this root must be added to browser trust stores for SSL to be trusted.</li>
 </ul>
-<p><strong>VMCA root certificate location:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On vCenter (SSH or bash shell via appliance)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/var/lib/vmware/vmca/ca.crt<span class="w">          </span><span class="c1"># VMCA root cert</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/var/lib/vmware/vmca/ca.key<span class="w">          </span><span class="c1"># VMCA root key (protect carefully)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all certs in VECS</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>store<span class="w"> </span>list
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT
+<p><strong>See which certificates vCenter holds</strong> (read-only, as root on vCenter):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List the certificate stores</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>store<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show the certificate that browsers see</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span>--text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/var/lib/vmware/vmca/ca.crt
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/var/lib/vmware/vmca/ca.key
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Store : MACHINE_SSL_CERT
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Store : TRUSTED_ROOT_CRTS
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Store : TRUSTED_MGMT_CRTS
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Store : VSPHERE_LOGIN_BANNER
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Entry [1]:
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    Alias: __MACHINE_CERT
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    Certificate DN: CN=vcenter-01.lab.local,O=lab,C=US
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    Not Before: Jan 15 10:23:45 2024 GMT
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    Not After: Jan 15 10:23:45 2027 GMT
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    Fingerprint: A1:B2:C3:D4:E5:F6:7A:8B:9C:0D:1E:2F:3A:4B:5C:6D:7E:8F
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Entry [2]:
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    Alias: __MACHINE_CERT_CA
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    Certificate DN: CN=VMware-VMCA,O=VMware,C=US
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    Not Before: Jan 10 08:15:30 2023 GMT
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    Not After: Jan 10 08:15:30 2033 GMT
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    Fingerprint: F1:E2:D3:C4:B5:A6:97:88:79:6A:5B:4C:3D:2E:1F:0G:AH:BI
+<div class="highlight"><span class="filename">Default stores (Broadcom KB 376720)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>MACHINE_SSL_CERT
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>TRUSTED_ROOTS
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>TRUSTED_ROOT_CRLS
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>machine
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vsphere-webclient
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vpxd
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>vpxd-extension
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>hvc
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>data-encipherment
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>APPLMGMT_PASSWORD
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>SMS
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>wcp
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not connect to VMware Certificate Store. Error code: 1</code></td>
-<td>Ensure the vmafd service is running with <code>systemctl status vmware-vmafd</code> and restart if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Run the vecs-cli commands with root privileges using <code>sudo</code> or from a root shell session.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/376720/vcenter-server-certificate-store-guide.html">vCenter Server certificate store guide</a>.</p>
 <h2 id="trust-hierarchy">Trust Hierarchy<a class="headerlink" href="#trust-hierarchy" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8243,269 +8212,177 @@ VMware Certificate Authority (VMCA) issues all vCenter machine SSL and solution 
 </table>
 <p>In custom CA mode, browsers trust the enterprise CA root, so vCenter's machine SSL cert is trusted without manual import. VMCA continues to issue solution user and ESXi host certs as a subordinate.</p>
 <h2 id="certificate-stores-vecs">Certificate Stores (VECS)<a class="headerlink" href="#certificate-stores-vecs" title="Permanent link">&para;</a></h2>
-<p>VMware Endpoint Certificate Store (VECS) is the local certificate database on vCenter.</p>
+<p>VMware Endpoint Certificate Store (VECS) is the local certificate store on vCenter.</p>
 <table>
 <thead>
 <tr>
-<th>Store name</th>
-<th>Contents</th>
-<th>Renewal command</th>
+<th>Store</th>
+<th>What it's for</th>
+<th>How to renew it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MACHINE_SSL_CERT</code></td>
-<td>Machine SSL cert + private key</td>
-<td><code>certificate-manager</code> option 3 or <code>certool</code></td>
+<td>HTTPS on port 443, and the VMware Directory Service</td>
+<td>vSphere Client, vCert, or <code>certificate-manager</code> option 3 (VMCA) or 1 (your own CA)</td>
 </tr>
 <tr>
 <td><code>TRUSTED_ROOTS</code></td>
-<td>Trusted CA roots (VMCA root + any enterprise CA root)</td>
-<td>Add via <code>certool --rootca</code> or cert-manager UI</td>
+<td>The root certificates vCenter trusts</td>
+<td>Add your CA's root here when you use your own CA</td>
 </tr>
 <tr>
 <td><code>machine</code></td>
-<td>Machine solution user cert</td>
-<td><code>certificate-manager</code> option 6</td>
+<td>License server and logging service</td>
+<td>vCert or <code>certificate-manager</code> option 6</td>
 </tr>
 <tr>
 <td><code>vpxd</code></td>
-<td>vpxd solution user cert</td>
-<td><code>certificate-manager</code> option 6</td>
+<td>The main vCenter service</td>
+<td>Same</td>
 </tr>
 <tr>
 <td><code>vpxd-extension</code></td>
-<td>vpxd-extension solution user cert</td>
-<td><code>certificate-manager</code> option 6</td>
+<td>Auto Deploy and other extensions</td>
+<td>Same</td>
 </tr>
 <tr>
 <td><code>vsphere-webclient</code></td>
-<td>vsphere-webclient solution user cert</td>
-<td><code>certificate-manager</code> option 6</td>
+<td>vSphere Client</td>
+<td>Same</td>
 </tr>
 <tr>
 <td><code>wcp</code></td>
-<td>Workload control plane cert (if Tanzu enabled)</td>
-<td>Tanzu cert manager</td>
+<td>vSphere with Tanzu and vSphere Cluster Services</td>
+<td>Same</td>
 </tr>
 </tbody>
 </table>
-<p>STS signing certificates are <strong>not</strong> in VECS — they are stored in the embedded LDAP (vmdir) under the PSC/STS configuration node.</p>
+<ul>
+<li>The <code>machine</code> store and the <strong>machine SSL</strong> certificate are different things, even though the names look alike.</li>
+<li><strong>The STS signing certificate isn't in VECS.</strong> It's kept in the VMware Directory Service, so checks that only read VECS or port 443 miss it.</li>
+</ul>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/managing-certificates-and-services-with-cli-commands/vecs-cli-command-reference.html">vecs-cli Command Reference</a>.</p>
 <h2 id="sts-security-token-service-certificate">STS (Security Token Service) Certificate<a class="headerlink" href="#sts-security-token-service-certificate" title="Permanent link">&para;</a></h2>
-<p>STS issues SAML tokens for SSO authentication. Every login to vSphere Client, vCenter API, or any integrated product uses an STS-signed SAML token.</p>
-<p><strong>STS cert characteristics:</strong>
-- Separate X.509 cert from machine SSL; different key pair.
-- Default validity: 10 years (created during vCenter deployment).
-- Stored in vmdir LDAP, not VECS.
-- Not visible in normal cert monitoring tools that scan VECS or port 443.</p>
-<p><strong>STS expiry impact:</strong>
-When the STS signing cert expires, all SAML token validation fails. Symptoms:
-- vSphere Client shows "503 Service Unavailable" or login loops.
-- All SSO-integrated products (Aria, NSX, Horizon) lose authentication.
-- REST API calls return 401 Unauthorized.
-- Local <code>administrator@vsphere.local</code> login also fails (uses SSO).</p>
-<p><strong>Recovery when STS is expired:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to vCenter as root (DCUI or direct SSH — SSO login is broken)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Navigate to STS renewal script</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">cd</span><span class="w"> </span>/usr/lib/vmware-vmca/bin/
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Run the STS renewal script (vSphere 7.x)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>python<span class="w"> </span>/usr/lib/vmware-vmca/bin/certificate_manager.py
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Select option 8: Reset all certificates (or specific STS renewal option)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Alternative: use the STS renewal script directly</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>/usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>root@vcenter-01 [ ~ ]# cd /usr/lib/vmware-vmca/bin/
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>root@vcenter-01 [ /usr/lib/vmware-vmca/bin ]# python /usr/lib/vmware-vmca/bin/certificate_manager.py
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>     *** Welcome to the vSphere Certificate Manager ***
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>     1. Replace Machine SSL certificate with Custom Certificate
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>     2. Replace VMCA Root certificate with Custom Signing Certificate
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>     3. Replace Machine SSL certificate with VMCA-signed certificate
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>     4. Regenerate a new VMCA Root certificate and replace all certificates
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>     5. Replace Solution user certificates
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>     6. Replace Machine SSL certificate with Custom Certificate (API)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>     7. Regenerate all certificates
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>     8. Reset all certificates
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>     9. Exit
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>     Select an option [1 to 9]: 8
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>     Retrieving VMCA certificates...
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>     Stopping services...
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>     Backing up certificates to /etc/vmware-vpx/ssl-backup-20240115-143022/
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>     Regenerating STS certificate...
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>     Regenerating Machine SSL certificate...
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>     Restarting services...
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>     Certificate reset completed successfully.
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>     All services are running.
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>root@vcenter-01 [ /usr/lib/vmware-vmca/bin ]# /usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>Renewing STS certificate...
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>STS certificate renewal completed. Service restart required.
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>Restarting vmware-stsd service...
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>Service restarted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>python: command not found</code></td>
-<td>Use <code>python3</code> instead, or check PATH with <code>which python3</code> and create a symlink if needed.</td>
-</tr>
-<tr>
-<td><code>/usr/lib/vmware-sso/vmware-stsd/scripts/renew-sts-cert.sh: No such file or directory</code></td>
-<td>Verify the vSphere version and correct path with <code>find /usr/lib/vmware-sso -name "*renew*"</code> before running.</td>
-</tr>
-<tr>
-<td><code>ERROR: Failed to stop service vmware-vpxd</code></td>
-<td>Ensure no active vCenter tasks are running and retry, or manually stop services with <code>service vmware-vpxd stop</code> before certificate renewal.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="certificate-renewal-order-critical">Certificate Renewal Order (Critical)<a class="headerlink" href="#certificate-renewal-order-critical" title="Permanent link">&para;</a></h2>
-<p>Renewal must follow this strict order to prevent breaking service-to-service authentication:</p>
+<p>STS signs the token that every vCenter sign-in uses. <strong>If its certificate expires, nobody can sign in</strong>, including <code>administrator@vsphere.local</code>. Products that sign in through vCenter fail too.</p>
+<p><strong>How long it lasts:</strong> 10 years on a fresh install of vSphere 7.0 Update 1 or later. <strong>Older or upgraded systems can have a much shorter one, often two years</strong>, so check the real date.</p>
+<p><strong>Check the date:</strong> in the vSphere Client, go to <strong>Administration → Certificates → Certificate Management</strong> and read <strong>Valid until</strong> on the STS signing certificate card. vCenter also raises an alarm, weekly from 90 days before it expires and daily in the last week. Broadcom recommends replacing it when it has less than six months left.</p>
+<h3 id="renew-it-before-it-expires">Renew it before it expires<a class="headerlink" href="#renew-it-before-it-expires" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>STS signing certificate</strong> — renew first; all other services authenticate via STS tokens.</li>
-<li><strong>Machine SSL certificate</strong> — after STS is valid; replaces the vCenter TLS/HTTPS cert.</li>
-<li><strong>Solution user certificates</strong> — after machine SSL; vpxd, vpxd-extension, vsphere-webclient, wcp.</li>
-<li><strong>ESXi host certificates</strong> — last; pushed from vCenter to hosts via <code>Renew Certificate</code> in vCenter UI or <code>certmgr</code>.</li>
+<li>Take a snapshot of vCenter. With Enhanced Linked Mode, shut down <strong>all</strong> linked vCenters first and take a snapshot of each one.</li>
+<li>Go to <strong>Administration → Certificates → Certificate Management</strong>.</li>
+<li>On the STS signing certificate card, choose <strong>Actions → Refresh with vCenter certificate</strong>.</li>
+<li>If the client asks for a restart, restart every vCenter in the sign-in domain.</li>
 </ol>
-<p>Renewing out of order can leave services unable to authenticate mid-renewal. Always plan a maintenance window.</p>
-<p><strong>Renew machine SSL using certificate-manager:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SSH to vCenter</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/lib/vmware-vmca/bin/certificate_manager
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Option 3: Replace Machine SSL cert with VMCA cert (VMCA-signed renewal)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Option 1: Replace Machine SSL cert with Custom CA cert (enterprise CA path)</span>
+<p><strong>Refresh replaces a custom STS certificate with one from vCenter.</strong> If your company needs its own, use <strong>Import and Replace</strong> instead.</p>
+<h3 id="fix-it-after-it-has-expired">Fix it after it has expired<a class="headerlink" href="#fix-it-after-it-has-expired" title="Permanent link">&para;</a></h3>
+<p>The usual signs are "Signing certificate is not valid", "No healthy upstream" or "503 Service Unavailable". You can't use the vSphere Client, so work over SSH as root:</p>
+<ol>
+<li>Take the snapshots described above. <strong>Remove vCenter HA first</strong> if you use it.</li>
+<li>Download <strong>vCert</strong> from <a href="https://knowledge.broadcom.com/external/article/385107/vcert-scripted-vcenter-expired-certific.html">Broadcom KB 385107</a> and install it on vCenter.</li>
+<li>Check which certificates have expired: menu 2 (<strong>View Certificate Info</strong>), then option 8 (<strong>STS signing certificates</strong>).</li>
+<li>Replace the STS certificate: menu 3 (<strong>Manage Certificates</strong>), then option 8.</li>
+<li>Restart the services from vCert, then test a sign-in.</li>
+</ol>
+<p><strong>Don't use "Reset all certificates" just to fix STS.</strong> It replaces every vCenter certificate and overwrites your custom ones.</p>
+<p>Newer vCert versions warn that scheduled tasks must be removed and created again. Read that message before you confirm.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/318968">Broadcom KB 318968</a>, <a href="https://knowledge.broadcom.com/external/article/318197/sts-signing-certificates-are-about-to-ex.html">KB 318197</a>, <a href="https://knowledge.broadcom.com/external/article/344201/verify-and-resolve-expired-vcenter-serve.html">KB 344201</a>, <a href="https://knowledge.broadcom.com/external/article/394899/vcert-tool-reports-tenantcredential-sign.html">KB 394899</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on/security-token-service-sts.html">Managing the vCenter Security Token Service</a>.</p>
+<h2 id="renewing-vcenter-certificates">Renewing vCenter Certificates<a class="headerlink" href="#renewing-vcenter-certificates" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Find out what has expired first.</strong> vCert menu 2 shows every certificate.</li>
+<li><strong>Take snapshots</strong>, as described for STS above.</li>
+<li><strong>Replace only what needs replacing.</strong> If STS has expired, fix it first, because the other tools need a working sign-in.</li>
+<li><strong>Plan a maintenance window.</strong> Services restart, and users are signed out.</li>
+<li><strong>Check afterwards:</strong> sign in, and make sure backup, monitoring and other connected products still work. Some need you to accept the new certificate.</li>
+</ol>
+<p>The older built-in tool is still there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vCenter Certificate Manager
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>1. Replace Machine SSL certificate with VMCA certificate
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>2. Replace Machine SSL certificate with Custom CA certificate
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>3. Replace VMCA certificate
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>4. Replace Solution user certificates
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>5. Replace ELM certificate
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>6. Regenerate a new VMCA certificate
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>7. Reset all certificates to defaults
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>8. View/Export certificate details
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Select an option [1-8]:
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>A menu with options 1 to 8. The table below explains them.
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Check the text on your screen before you choose, because versions can differ.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Option</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bash: /usr/lib/vmware-vmca/bin/certificate_manager: No such file or directory</code></td>
-<td>Verify the vCenter version and ensure the certificate_manager utility exists at that path; on newer versions it may be located at <code>/usr/lib/vmware-vmafd/bin/certificate_manager</code>.</td>
+<td>1</td>
+<td>Replace the machine SSL certificate with one from your own CA</td>
 </tr>
 <tr>
-<td><code>Error: Unable to connect to local service</code></td>
-<td>Ensure the vCenter services (vmafd, vmca) are running with <code>systemctl status vmware-vmafd</code> and restart if needed.</td>
+<td>2</td>
+<td>Replace the VMCA root with a signing certificate from your own CA, and replace all certificates</td>
 </tr>
 <tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root since certificate operations require elevated privileges.</td>
+<td>3</td>
+<td>Replace the machine SSL certificate with one from VMCA</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Create a new VMCA root and replace all certificates</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Replace the solution user certificates with ones from your own CA</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Replace the solution user certificates with ones from VMCA</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Undo the last operation</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Reset <strong>all</strong> certificates to VMCA ones. <strong>This overwrites custom certificates</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-security-certificates-authentication/managing-certificates-with-the-vsphere-certificate-manager-utility-authentication.html">Certificate Manager utility</a>, <a href="https://knowledge.broadcom.com/external/article/318946/how-to-use-vsphere-certificate-manager-t.html">Broadcom KB 318946</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-security-certificates/managing-certificates-with-the-vsphere-certificate-manager-utility/reset-all-certificates.html">Reset All Certificates</a>.</p>
 <h2 id="esxi-certificate-management">ESXi Certificate Management<a class="headerlink" href="#esxi-certificate-management" title="Permanent link">&para;</a></h2>
-<p>By default, VMCA issues a unique certificate per ESXi host when the host is added to vCenter inventory.</p>
+<p>VMCA gives each ESXi host its own certificate when you add the host to vCenter. It lasts 1,825 days (5 years), but <strong>never longer than the root certificate</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>How</th>
-<th>When to use</th>
+<th>Mode (<code>vpxd.certmgmt.mode</code>)</th>
+<th>How it works</th>
+<th>When to use it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMCA-signed (default)</td>
-<td>vCenter pushes VMCA-issued cert on host add</td>
-<td>Standard; browser warns unless VMCA root is trusted</td>
+<td><code>vmca</code> (default)</td>
+<td>VMCA issues and renews the certificates</td>
+<td>Most environments</td>
 </tr>
 <tr>
-<td>Custom CA</td>
-<td>Enterprise CA issues per-host cert; admin pushes via vCenter</td>
-<td>Enterprise PKI requirement</td>
+<td><code>custom</code></td>
+<td>You get certificates from your own CA and renew them yourself</td>
+<td>Company rules require it</td>
 </tr>
 <tr>
-<td>Thumbprint mode (legacy)</td>
-<td>Host generates self-signed cert; vCenter trusts by thumbprint</td>
-<td>Migration from pre-6.0; not recommended</td>
+<td><code>thumbprint</code></td>
+<td>vCenter only checks that a certificate exists and has the right format</td>
+<td>A fallback for troubleshooting only</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Renew ESXi host cert via vCenter push (PowerCLI)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VMHost
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>foreach<span class="w"> </span><span class="o">(</span><span class="nv">$h</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$hosts</span><span class="o">)</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nv">$h</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Set-VMHost<span class="w"> </span>-CertificateOperation<span class="w"> </span>Refresh
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="o">}</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Or from ESXi host CLI</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>security<span class="w"> </span>certificatestore<span class="w"> </span>refresh
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Connecting to vCenter server vcenter.lab.local...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Connected to vCenter 7.0.3 (Build 19480866)
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Processing host: esx-prod-01.lab.local
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Certificate refresh initiated for esx-prod-01.lab.local
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Refresh completed successfully. New cert valid until: 2026-03-15
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Processing host: esx-prod-02.lab.local
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Certificate refresh initiated for esx-prod-02.lab.local
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Refresh completed successfully. New cert valid until: 2026-03-15
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Processing host: esx-prod-03.lab.local
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Certificate refresh initiated for esx-prod-03.lab.local
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Refresh completed successfully. New cert valid until: 2026-03-15
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Certificate refresh operation completed for 3 hosts.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.</code></td>
-<td>Verify vCenter SSL certificate is valid and the FQDN matches the certificate CN; if using self-signed certs, add <code>-WarningAction SilentlyContinue</code> or update your certificate.</td>
-</tr>
-<tr>
-<td><code>esxcli system security certificatestore refresh: Error: Certificate refresh failed - unable to contact vCenter</code></td>
-<td>Ensure the ESXi host can reach vCenter on port 443 and that the host is registered with vCenter.</td>
-</tr>
-<tr>
-<td><code>Set-VMHost : The operation is not supported on the object.</code></td>
-<td>Confirm the ESXi host is in a connected state (not disconnected or in maintenance mode) and that you have Administrator privileges in vCenter.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>To renew a host's certificate (<code>vmca</code> mode):</strong></p>
+<ol>
+<li>Check that the host is connected and <strong>not in maintenance mode</strong>.</li>
+<li>Select the host, then <strong>Configure → System → Certificate</strong>.</li>
+<li>On vCenter 8.0 Update 3 or later, choose <strong>Manage with VMCA → Renew</strong>. On earlier versions, click <strong>Renew</strong>.</li>
+<li>Check the new <strong>valid to</strong> date.</li>
+</ol>
+<p><strong>Refresh CA Certificates</strong> is different: it only sends the trusted root certificates to the host. <strong>In <code>vmca</code> mode, Renew can replace a custom certificate</strong>, so set the mode to <code>custom</code> first if you use your own.</p>
+<p>vCenter warns you 240 days before a host certificate expires and raises a red alarm at 30 days.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/certificate-management-for-esxi-hosts/renew-esxi-certificates.html">Renew or Refresh ESXi Certificates</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/certificate-management-for-esxi-hosts/esxi-certificate-default-settings.html">default settings</a>, <a href="https://knowledge.broadcom.com/external/article/374032">Broadcom KB 374032</a> and <a href="https://knowledge.broadcom.com/external/article/426775/difference-between-renew-and-refresh-ca.html">KB 426775</a>.</p>
 <h2 id="common-certificate-failure-scenarios">Common Certificate Failure Scenarios<a class="headerlink" href="#common-certificate-failure-scenarios" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8517,9 +8394,9 @@ When the STS signing cert expires, all SAML token validation fails. Symptoms:
 </thead>
 <tbody>
 <tr>
-<td>STS cert expired</td>
-<td>Default 10-year cert passed unnoticed</td>
-<td>SSH root login, run STS renewal script</td>
+<td>STS certificate expired</td>
+<td>Nobody checked the date</td>
+<td>Take snapshots, then replace it with vCert (see above)</td>
 </tr>
 <tr>
 <td>Browser SSL warning</td>
@@ -8533,8 +8410,8 @@ When the STS signing cert expires, all SAML token validation fails. Symptoms:
 </tr>
 <tr>
 <td>ESXi host not trusted by vCenter</td>
-<td>Host cert thumbprint mismatch after cert change</td>
-<td>Reconnect host; accept new thumbprint; push new cert</td>
+<td>The host certificate expired or changed</td>
+<td>Disconnect and reconnect the host; in <code>vmca</code> mode vCenter then renews the certificate</td>
 </tr>
 <tr>
 <td>Horizon/NSX SSO broken</td>
@@ -8565,7 +8442,7 @@ When the STS signing cert expires, all SAML token validation fails. Symptoms:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:41:05 UTC"><span class="timeago" datetime="2026-12-22T09:41:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:41:05 UTC">2026-12-22</span>
   </span>
 
     
