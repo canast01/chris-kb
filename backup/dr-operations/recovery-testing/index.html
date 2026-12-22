@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism...">
+        <meta name="description" content="Plan and run recovery tests: types of test, a yearly plan, five scenarios with success criteria, how to run a test safely, what standards require, and follow-up.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Testing", "url": "https://chrisanastasiadis.com/backup/dr-operations/recovery-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Recovery Testing", "url": "https://chrisanastasiadis.com/backup/dr-operations/recovery-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan and run recovery tests: types of test, a yearly plan, five scenarios with success criteria, how to run a test safely, what standards require, and follow-up.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Recovery Testing - Chris KB" />
-<meta property="og:description" content="Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism..." />
+<meta property="og:description" content="Plan and run recovery tests: types of test, a yearly plan, five scenarios with success criteria, how to run a test safely, what standards require, and follow-up." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/recovery-testing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/recovery-testing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Recovery Testing - Chris KB" />
-<meta property="twitter:description" content="Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism..." />
+<meta property="twitter:description" content="Plan and run recovery tests: types of test, a yearly plan, five scenarios with success criteria, how to run a test safely, what standards require, and follow-up." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/recovery-testing/index.png" />
 </head>
   
@@ -7376,281 +7376,197 @@
 
 <h1 id="recovery-testing">Recovery Testing<a class="headerlink" href="#recovery-testing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recovery testing validates that systems, data, and services can be restored to a defined state within acceptable timeframes. Testing is the only mechanism that converts documented procedures into verified capability. Untested recovery plans are risk documents, not recovery plans.
+A test shows whether the plan works, how long it really takes, and what's missing. Start small and test often. A test that finds problems is a good test.
 </div>
 
 <hr />
-<h2 id="testing-types">Testing Types<a class="headerlink" href="#testing-types" title="Permanent link">&para;</a></h2>
+<h2 id="types-of-test">Types of test<a class="headerlink" href="#types-of-test" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Test Type</th>
-<th>Scope</th>
-<th>Frequency</th>
-<th>Duration</th>
-<th>Disruption</th>
-<th>Primary Objective</th>
+<th>Type</th>
+<th>What you do</th>
+<th>Risk</th>
+<th>Suggested frequency</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Tabletop Exercise</strong></td>
-<td>Process and decision-making only — no systems restored</td>
-<td>Quarterly</td>
-<td>2–4 hours</td>
+<td><strong>Tabletop</strong></td>
+<td>Talk through a scenario with the runbook</td>
 <td>None</td>
-<td>Validate runbooks, identify procedural gaps, train responders</td>
+<td>Twice a year</td>
 </tr>
 <tr>
-<td><strong>Functional Component Test</strong></td>
-<td>Single system or service restored in isolation (VM, database, file share)</td>
+<td><strong>Component</strong></td>
+<td>Restore or fail over one system in isolation</td>
+<td>Low</td>
 <td>Monthly</td>
-<td>2–8 hours</td>
-<td>Low — isolated restore</td>
-<td>Prove specific recovery procedures work end-to-end</td>
 </tr>
 <tr>
-<td><strong>Parallel / Pilot DR Test</strong></td>
-<td>Subset of systems restored in DR environment in parallel with production</td>
-<td>Semi-annual</td>
-<td>1–2 days</td>
-<td>Low — production unaffected</td>
-<td>Validate DR environment readiness and replication integrity</td>
+<td><strong>Parallel</strong></td>
+<td>Start a group of systems at the other site while production runs</td>
+<td>Low, <strong>if</strong> the network is isolated</td>
+<td>Twice a year</td>
 </tr>
 <tr>
-<td><strong>Full DR Failover Test</strong></td>
-<td>Complete failover of all Tier 1 systems to DR site — production suspended or traffic cut</td>
-<td>Annual</td>
-<td>1–5 days</td>
-<td>High — planned outage window</td>
-<td>Full validation of RTO/RPO, network, and application stack</td>
+<td><strong>Full failover</strong></td>
+<td>Really run production from the other site, then go back</td>
+<td>High</td>
+<td>Yearly, if the business agrees</td>
 </tr>
 <tr>
-<td><strong>Ransomware Recovery Test</strong></td>
-<td>Air-gapped restore from immutable backup to isolated environment, full application verify</td>
-<td>Annual (or post-incident)</td>
-<td>2–3 days</td>
-<td>None (isolated)</td>
-<td>Prove recovery from worst-case attack scenario</td>
+<td><strong>Ransomware</strong></td>
+<td>Rebuild from the protected copy, in isolation, without the normal domain</td>
+<td>Low</td>
+<td>Yearly</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="annual-testing-calendar">Annual Testing Calendar<a class="headerlink" href="#annual-testing-calendar" title="Permanent link">&para;</a></h2>
+<h2 id="example-of-a-yearly-plan">Example of a yearly plan<a class="headerlink" href="#example-of-a-yearly-plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Month</th>
-<th>Test</th>
-<th>Scope</th>
-<th>Lead</th>
+<th>Quarter</th>
+<th>Tests</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>January</td>
-<td>Tabletop — ransomware scenario</td>
-<td>IT + Security + Management</td>
-<td>CISO / DR Lead</td>
+<td>1</td>
+<td>Tabletop: ransomware. Restore a domain controller and a database</td>
 </tr>
 <tr>
-<td>February</td>
-<td>Functional test — Domain Controller restore</td>
-<td>AD + DNS</td>
-<td>Infra Engineer</td>
+<td>2</td>
+<td>Parallel test of the most important systems. Restore file services</td>
 </tr>
 <tr>
-<td>March</td>
-<td>Functional test — SQL Server database restore</td>
-<td>SQL cluster</td>
-<td>DBA</td>
+<td>3</td>
+<td>Tabletop: loss of a site. Ransomware recovery in isolation</td>
 </tr>
 <tr>
-<td>April</td>
-<td>Tabletop — site failure scenario</td>
-<td>IT + Facilities + Management</td>
-<td>DR Lead</td>
-</tr>
-<tr>
-<td>May</td>
-<td>Functional test — file server restore (Veeam DataLabs)</td>
-<td>File services</td>
-<td>Backup Admin</td>
-</tr>
-<tr>
-<td>June</td>
-<td>Parallel DR test — Tier 1 systems</td>
-<td>All Tier 1 VMs</td>
-<td>DR Team</td>
-</tr>
-<tr>
-<td>July</td>
-<td>Functional test — Exchange / M365 mailbox restore</td>
-<td>Messaging</td>
-<td>Messaging team</td>
-</tr>
-<tr>
-<td>August</td>
-<td>Functional test — accidental deletion recovery</td>
-<td>File + DB</td>
-<td>Backup Admin</td>
-</tr>
-<tr>
-<td>September</td>
-<td>Tabletop — accidental data corruption</td>
-<td>IT + App Owners</td>
-<td>DR Lead</td>
-</tr>
-<tr>
-<td>October</td>
-<td>Functional test — IntelliSnap application recovery</td>
-<td>Oracle / SQL</td>
-<td>DBA + Backup Admin</td>
-</tr>
-<tr>
-<td>November</td>
-<td><strong>Full DR failover test</strong></td>
-<td>All Tier 1 + selected Tier 2</td>
-<td>DR Team + All IT leads</td>
-</tr>
-<tr>
-<td>December</td>
-<td>Post-year review and planning</td>
-<td>All</td>
-<td>CISO + IT Management</td>
+<td>4</td>
+<td>Full failover and failback. Plan next year from the results</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="test-scenario-library">Test Scenario Library<a class="headerlink" href="#test-scenario-library" title="Permanent link">&para;</a></h2>
-<h3 id="scenario-1-vm-failure-single-system">Scenario 1: VM Failure (Single System)<a class="headerlink" href="#scenario-1-vm-failure-single-system" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Trigger</strong>: Hypervisor host failure causes VM corruption</li>
-<li><strong>Backup source</strong>: Most recent Veeam or Commvault backup (&lt; 24 hours)</li>
-<li><strong>Target</strong>: Restore VM to same or alternate ESXi host</li>
-<li><strong>Success criteria</strong>: VM powers on, services running, data loss &lt; 1 hour (RPO), restore complete &lt; 2 hours (RTO)</li>
-<li><strong>Validation steps</strong>: Ping, service check, application login, last record timestamp</li>
-</ul>
-<h3 id="scenario-2-site-failure">Scenario 2: Site Failure<a class="headerlink" href="#scenario-2-site-failure" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Trigger</strong>: Primary data centre becomes unavailable (power, fire, flood)</li>
-<li><strong>Backup source</strong>: Replicated VMs at DR site (Veeam replication) or tape/object backup</li>
-<li><strong>Target</strong>: DR site — all Tier 1 systems</li>
-<li><strong>Success criteria</strong>: All Tier 1 services available at DR site within RTO (typically 4–8 hours), RPO validated against replication schedule</li>
-<li><strong>Validation steps</strong>: DNS failover confirmed, application stack tested, user connectivity from WAN</li>
-</ul>
-<h3 id="scenario-3-ransomware-recovery">Scenario 3: Ransomware Recovery<a class="headerlink" href="#scenario-3-ransomware-recovery" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Trigger</strong>: Ransomware encrypts production storage including recent backups</li>
-<li><strong>Backup source</strong>: Air-gapped / immutable repository (Veeam Hardened Repository or WORM tape), minimum 14-day rollback</li>
-<li><strong>Target</strong>: Isolated clean environment (no network connectivity to production)</li>
-<li><strong>Success criteria</strong>: Systems restored from pre-infection backup, data integrity verified, no re-infection vector present</li>
-<li><strong>Validation steps</strong>: Anti-malware scan of restored VMs, data integrity check, confirmation infection vector addressed before reconnection</li>
-</ul>
-<h3 id="scenario-4-data-corruption-silent-logical">Scenario 4: Data Corruption (Silent / Logical)<a class="headerlink" href="#scenario-4-data-corruption-silent-logical" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Trigger</strong>: Application bug or bad transaction corrupts database records</li>
-<li><strong>Backup source</strong>: Specific restore point from before corruption event (may require point-in-time transaction log recovery)</li>
-<li><strong>Target</strong>: Isolated database instance</li>
-<li><strong>Success criteria</strong>: Correct data restored, DBCC CHECKDB passes, row counts validated against known-good snapshot</li>
-<li><strong>Validation steps</strong>: Compare restored data with audit log of affected records, DBA sign-off</li>
-</ul>
-<h3 id="scenario-5-accidental-deletion">Scenario 5: Accidental Deletion<a class="headerlink" href="#scenario-5-accidental-deletion" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Trigger</strong>: Administrator or user accidentally deletes files or a VM</li>
-<li><strong>Backup source</strong>: Most recent backup before deletion; or AD Recycle Bin / SharePoint version history</li>
-<li><strong>Success criteria</strong>: All deleted items restored within 1 hour (files) or 2 hours (VM), no additional data loss</li>
-<li><strong>Validation steps</strong>: File count / checksum match, user confirmation of restored content</li>
-</ul>
+<h2 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recover from</th>
+<th>Success means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One server is lost</strong></td>
+<td>Latest backup</td>
+<td>It runs, its owner confirms the data, and the time is within target</td>
+</tr>
+<tr>
+<td><strong>A site is lost</strong></td>
+<td>Replicas at the other site</td>
+<td>Users can work. DNS, sign-in and external access work <strong>without</strong> the main site</td>
+</tr>
+<tr>
+<td><strong>Ransomware</strong></td>
+<td>A protected copy from <strong>before</strong> the attack</td>
+<td>Systems are clean, the way in is closed, passwords are changed</td>
+</tr>
+<tr>
+<td><strong>Data is corrupt</strong></td>
+<td>A point in time just before the error</td>
+<td>The right records are back, and correct new records aren't lost</td>
+</tr>
+<tr>
+<td><strong>Something was deleted</strong></td>
+<td>Recycle bin, version history or backup</td>
+<td>Everything is back, including permissions</td>
+</tr>
+</tbody>
+</table>
+<p>For the ransomware test, assume that the attacker had administrator rights. That rules out the domain, the normal backup console and every online copy that it can delete.</p>
 <hr />
-<h2 id="test-execution-procedure">Test Execution Procedure<a class="headerlink" href="#test-execution-procedure" title="Permanent link">&para;</a></h2>
-<p><img alt="Test Execution Procedure diagram: Schedule the test 2 weeks notice, Prepare, brief the team and assign roles, Run the next recovery step from the runbook" src="kroki-generated-c7d68978-5bcf-3eb7-b9c5-bf9a54efaad5.svg" /></p>
-<p>DataLabs is ideal for:
-- Testing patches before production deployment against a live copy of the environment
-- Application-level recovery validation (login, query, data verify)
-- Security testing of restored VMs (malware scan before reconnecting to production)</p>
+<h2 id="run-a-test">Run a test<a class="headerlink" href="#run-a-test" title="Permanent link">&para;</a></h2>
+<p><img alt="Run a test diagram: Plan: goal, scope, success criteria, owner, Is the test isolated, and can you stop it at any time?, Fix that first" src="kroki-generated-4bf2b8f7-0fdf-33fb-b77d-c6af6ebb07af.svg" /></p>
+<p><strong>Before</strong></p>
+<ul>
+<li>[ ] The change is approved, and users and support know about it</li>
+<li>[ ] Production is healthy, with a fresh backup and normal replication</li>
+<li>[ ] The conditions for stopping the test are clear, and who decides</li>
+<li>[ ] The test network can't reach production. <strong>Try it from a test machine</strong></li>
+</ul>
+<p><strong>During</strong></p>
+<ul>
+<li>Use the written runbook only. If someone needs to remember a step, that's a finding.</li>
+<li>Let someone run it who didn't write it.</li>
+<li>Write down problems, but don't fix the runbook in your head.</li>
+</ul>
+<p><strong>After</strong></p>
+<ul>
+<li>[ ] Test copies are removed, and replication is healthy again</li>
+<li>[ ] Real recovery time and data loss are compared with the targets</li>
+<li>[ ] Each problem has an owner and a date</li>
+<li>[ ] Failed parts are tested again, not only at next year's test</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Use the test function of your product</p>
+<p>Site Recovery Manager, Zerto, Veeam and storage arrays have a <strong>test</strong> mode that leaves replication running. A real failover, a break or a resync changes data. Check twice which one you're about to start. For a full failover, follow <a href="../runbooks/failover/">Failover</a> and <a href="../runbooks/failback/">Failback</a>.</p>
+</div>
 <hr />
-<h2 id="commvault-intellisnap-application-consistent-recovery-testing">Commvault IntelliSnap — Application-Consistent Recovery Testing<a class="headerlink" href="#commvault-intellisnap-application-consistent-recovery-testing" title="Permanent link">&para;</a></h2>
-<p>IntelliSnap integrates with array-level snapshots (NetApp SnapVault, PowerMax TimeFinder, Pure FlashArray) for near-instant recovery testing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>CommCell Console → Client Computers → &lt;SQL Server&gt; → iDataAgent → Backup Sets
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  → Right-click subclient → Snap Recovery (Test Mount)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Options:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Snap copy:      Select most recent IntelliSnap
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Recovery type:  Test Mount (non-destructive — read-only mount)
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  Target path:    D:\SQLTest\Restore\
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  Application:    Run DB consistency check after mount: YES
-</code></pre></div>
-<p>For CLI-driven IntelliSnap restores via <code>qoperation</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>qoperation<span class="w"> </span>execute<span class="w"> </span>-af<span class="w"> </span>/opt/commvault/testsnap_template.xml
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># XML template specifies client, subclient, snap copy, and test mount options</span>
-</code></pre></div>
-<hr />
-<h2 id="regulatory-requirements-for-dr-testing">Regulatory Requirements for DR Testing<a class="headerlink" href="#regulatory-requirements-for-dr-testing" title="Permanent link">&para;</a></h2>
+<h2 id="what-standards-ask-for">What standards ask for<a class="headerlink" href="#what-standards-ask-for" title="Permanent link">&para;</a></h2>
+<p>Check the current text with your auditor. Testing once a year is a common minimum, but not every standard says so.</p>
 <table>
 <thead>
 <tr>
 <th>Standard</th>
-<th>Requirement</th>
-<th>Frequency</th>
-<th>Evidence Required</th>
+<th>What it says about testing</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>ISO 22301:2019</strong> (Business Continuity)</td>
-<td>Clause 8.5: Test and exercise BCPs at planned intervals</td>
-<td>At least annually (more frequently recommended)</td>
-<td>Test plan, test report, management review record</td>
+<td><strong>ISO 22301:2019</strong>, 8.5</td>
+<td>Exercise at planned intervals and after significant changes, with a written report</td>
 </tr>
 <tr>
-<td><strong>SOC 2 Type II</strong> (Availability Trust Criteria)</td>
-<td>CC9.1: Recovery plan tested and results documented</td>
-<td>Annually minimum</td>
-<td>Test report, evidence of RTO/RPO metrics, auditor review</td>
+<td><strong>ISO/IEC 27001:2022</strong>, A.5.30</td>
+<td>ICT readiness is planned, implemented, maintained <strong>and tested</strong></td>
 </tr>
 <tr>
-<td><strong>PCI DSS v4.0</strong></td>
-<td>Req. 12.10.2: Test incident response plan at least annually</td>
-<td>Annually</td>
-<td>Test report, participant list, lessons learned</td>
+<td><strong>SOC 2</strong>, A1.3 (availability)</td>
+<td>Recovery plan procedures are tested</td>
 </tr>
 <tr>
-<td><strong>ISO 27001:2022</strong></td>
-<td>A.5.30: ICT readiness for business continuity — tested</td>
-<td>Annually</td>
-<td>Test plan, results, corrective actions</td>
+<td><strong>PCI DSS 4.0.1</strong>, 12.10.2</td>
+<td>The <strong>security incident response</strong> plan is reviewed and tested at least every 12 months. This isn't a DR test</td>
 </tr>
 <tr>
-<td><strong>DORA (EU)</strong> (Financial entities)</td>
-<td>Art. 26: Threat-led penetration testing + ICT continuity testing</td>
-<td>Annually (TLPT every 3 years for significant institutions)</td>
-<td>Regulator-facing test report, independent validation</td>
-</tr>
-<tr>
-<td><strong>NHS DSPT / CQC</strong> (Healthcare UK)</td>
-<td>Data Security Standard 9: Business continuity plans tested</td>
-<td>Annually</td>
-<td>Evidence uploaded to DSPT portal</td>
+<td><strong>DORA</strong> (EU financial sector), Article 11(6)</td>
+<td>Test continuity and recovery plans at least yearly and after substantial changes. Most firms must include cyberattacks and switching to backup systems</td>
 </tr>
 </tbody>
 </table>
-<p>All test reports must be retained for a minimum of 5 years to support regulatory audit requests.</p>
+<p>How long you keep the reports depends on your auditor and local law.</p>
 <hr />
-<h2 id="lessons-learned-process">Lessons Learned Process<a class="headerlink" href="#lessons-learned-process" title="Permanent link">&para;</a></h2>
-<p>The value of recovery testing is only fully realised when lessons are systematically captured and acted upon.</p>
-<ol>
-<li><strong>Debrief within 48 hours</strong> — while memory is fresh. Use a structured format: What went well? What went wrong? What was missing from the runbook?</li>
-<li><strong>Root cause, not blame</strong> — frame findings as process gaps, not individual failures.</li>
-<li><strong>Log in GRC</strong> — every lesson is a ticket. Assign owner, priority, and due date.</li>
-<li><strong>Categorise findings</strong>:</li>
-<li>Runbook gap — update the runbook</li>
-<li>Tool / infrastructure gap — raise infrastructure change</li>
-<li>Training gap — schedule training or awareness session</li>
-<li>Dependency gap — update dependency map in CMDB</li>
-<li><strong>Track to closure</strong> — lessons are reviewed at the next quarterly governance meeting for completion status.</li>
-<li><strong>Feed into next test design</strong> — lessons from one test become test scenarios for the next cycle.</li>
-</ol>
+<h2 id="learn-from-it">Learn from it<a class="headerlink" href="#learn-from-it" title="Permanent link">&para;</a></h2>
+<p>Review the test while people still remember it. Ask what went well, what surprised you, and what was missing. Look for gaps in the process, not for someone to blame. Then sort the findings: runbook, technology, training, or a dependency nobody knew.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/84/final">NIST SP 800-84: test, training and exercise programs</a> and <a href="https://csrc.nist.gov/pubs/sp/800/184/final">SP 800-184: cybersecurity event recovery</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML?uri=CELEX:32022R2554">DORA, Regulation (EU) 2022/2554</a></li>
+<li><a href="https://www.cisa.gov/stopransomware/ransomware-guide">CISA: StopRansomware guide</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-validation/">Backup Validation</a></li>
+<li><a href="../ire/">Isolated Recovery Environment</a></li>
+<li><a href="../failure-testing/">Failure Testing</a></li>
+</ul>
 
 
 
@@ -7673,7 +7589,7 @@ Recovery testing validates that systems, data, and services can be restored to a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     

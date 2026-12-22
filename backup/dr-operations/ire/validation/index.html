@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and...">
+        <meta name="description" content="Validate restored systems before they return to production: four approvals, technical and business checks, what to measure, and common problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Validation", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Validation", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Validate restored systems before they return to production: four approvals, technical and business checks, what to measure, and common problems.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="IRE — Validation - Chris KB" />
-<meta property="og:description" content="Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and..." />
+<meta property="og:description" content="Validate restored systems before they return to production: four approvals, technical and business checks, what to measure, and common problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/ire/validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="IRE — Validation - Chris KB" />
-<meta property="twitter:description" content="Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and..." />
+<meta property="twitter:description" content="Validate restored systems before they return to production: four approvals, technical and business checks, what to measure, and common problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/validation/index.png" />
 </head>
   
@@ -7675,7 +7675,7 @@
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">IRE Security</span>
+      <span class="kb-topnav__title">IRE — Security</span>
     </a>
     
 
@@ -7713,94 +7713,130 @@
 
 <h1 id="ire-validation">IRE — Validation<a class="headerlink" href="#ire-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Validation is the final gate before restored systems return to production. It covers technical verification (application health, data integrity) and business verification (data completeness, schedule compliance, and retention window confirmation — verify the restored data point is within the approved retention period and predates the compromise eventunctionality).
+Four approvals stand between a restored system and production: security, technical, business, and the recovery lead. Each one can say no.
 </div>
 
-<h2 id="validation-gates">Validation Gates<a class="headerlink" href="#validation-gates" title="Permanent link">&para;</a></h2>
-<p><img alt="Validation Gates diagram: Malware Scan (IR team), Technical Validation (infra team), Business Validation (app owners), DR Test (simulated failover)" src="kroki-generated-65d878ff-839b-38ac-bc19-f36c66134376.svg" /></p>
-<h2 id="rto-rpo-measurement">RTO / RPO Measurement<a class="headerlink" href="#rto-rpo-measurement" title="Permanent link">&para;</a></h2>
-<p>Record actual recovery metrics for post-incident review:</p>
+<hr />
+<h2 id="four-approvals">Four approvals<a class="headerlink" href="#four-approvals" title="Permanent link">&para;</a></h2>
+<p><img alt="Four approvals diagram: Security no sign of the attacker, Technical the system works, Business the data is right, Recovery lead approves in writing" src="kroki-generated-103abfb8-6c47-32a2-9799-3ddc3f77c954.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th>Definition</th>
-<th>Measured value</th>
+<th>Approval</th>
+<th>Who</th>
+<th>Checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>RTO</strong></td>
-<td>Time from IRE activation to production-ready</td>
-<td>___ hours</td>
+<td><strong>Security</strong></td>
+<td>Incident response team</td>
+<td>Scans, accounts, scheduled tasks, the attacker's known tricks. The way in is closed</td>
 </tr>
 <tr>
-<td><strong>RPO</strong></td>
-<td>Age of data at the chosen recovery point</td>
-<td>___ hours</td>
+<td><strong>Technical</strong></td>
+<td>System owner</td>
+<td>Services run, updates are installed, logs are normal, passwords and keys are new, backup and monitoring are ready</td>
 </tr>
 <tr>
-<td><strong>MTTR</strong></td>
-<td>Total time from incident declaration to production recovery</td>
-<td>___ hours</td>
+<td><strong>Business</strong></td>
+<td>Application owner</td>
+<td>Recent records exist, totals and counts are plausible, the main tasks work</td>
 </tr>
 <tr>
-<td><strong>Scan duration</strong></td>
-<td>Time taken for malware scan of all recovered volumes</td>
-<td>___ hours</td>
-</tr>
-<tr>
-<td><strong>Restore duration</strong></td>
-<td>Time taken to restore all systems to IRE</td>
-<td>___ hours</td>
+<td><strong>Lead</strong></td>
+<td>Recovery lead</td>
+<td>All three are signed. The order fits. Known gaps are accepted in writing</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Log timestamps throughout the process</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> IRE activation declared"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> Backup retrieval complete"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> Restore to IRE complete"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> Malware scan complete — clean"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> Business validation complete"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2"> Production cutover complete"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ire-timeline.log
+<hr />
+<h2 id="business-check">Business check<a class="headerlink" href="#business-check" title="Permanent link">&para;</a></h2>
+<p>Give application owners a short list, prepared <strong>before</strong> any incident:</p>
+<ul>
+<li>[ ] The newest record: what date and time does it have?</li>
+<li>[ ] Known totals: number of customers, open orders, last invoice number</li>
+<li>[ ] Three typical tasks from start to finish</li>
+<li>[ ] Interfaces to other systems, without sending anything real</li>
+<li>[ ] What's missing, and who enters it again?</li>
+</ul>
+<hr />
+<h2 id="measure">Measure<a class="headerlink" href="#measure" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recovery time</td>
+<td>Service lost</td>
+<td>Users work again</td>
+</tr>
+<tr>
+<td>Data loss</td>
+<td>Date of the restored data</td>
+<td>Service lost</td>
+</tr>
+<tr>
+<td>Restore, scan, approval</td>
+<td>Start of each step</td>
+<td>End of each step</td>
+</tr>
+</tbody>
+</table>
+<p>Write the times down <strong>as they happen</strong>, in one shared log:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># A small helper for a shared time line, in UTC</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>note<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s %s\n'</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span>~/recovery-timeline.log<span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>note<span class="w"> </span><span class="s2">"Restore of &lt;system&gt; started"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>note<span class="w"> </span><span class="s2">"Restore of &lt;system&gt; finished, scan started"</span>
 </code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th>Problem</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>App health check passes but business test fails</td>
-<td>App started but connected to wrong (production) database endpoint</td>
-<td>Verify DB connection string in IRE config points to IRE DB</td>
+<td>The test works, but with production data or a production address</td>
+<td>Check all connection settings before starting. In a well-isolated environment, this fails instead of doing damage</td>
 </tr>
 <tr>
-<td>Data appears complete but timestamps are wrong</td>
-<td>Timezone mismatch between IRE and production</td>
-<td>Verify NTP source in IRE is IRE-internal; adjust display timezone</td>
+<td>Fewer rows than expected</td>
+<td>The recovery point is older. Decide with the owner: accept it, enter it again, or try a later copy with a new scan</td>
 </tr>
 <tr>
-<td>Business owner cannot access IRE clean room</td>
-<td>IRE account not pre-provisioned</td>
-<td>Create app-team accounts in IRE IdP before the next test or incident</td>
+<td>Times look wrong</td>
+<td>Check the time zone and time server in the recovery environment</td>
 </tr>
 <tr>
-<td>Validation takes longer than RTO allows</td>
-<td>Too many manual test scenarios</td>
-<td>Pre-automate key validation scripts; reduce scenario list to critical paths</td>
+<td>Owners can't get in</td>
+<td>Create and test their accounts before an incident</td>
 </tr>
 <tr>
-<td>DB row count lower than expected</td>
-<td>Recovery point predates recent data load</td>
-<td>Either accept data loss or select a later recovery point and re-scan</td>
+<td>Approval takes longer than the restore</td>
+<td>Agree on the list and on deputies beforehand, and practise it in a <a href="../../recovery-testing/">test</a></td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/184/final">NIST SP 800-184: cybersecurity event recovery</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../restore/">IRE — Restore</a></li>
+<li><a href="../../recovery-testing/">Recovery Testing</a></li>
+</ul>
 
 
 
@@ -7823,7 +7859,7 @@ Validation is the final gate before restored systems return to production. It co
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     
@@ -7860,7 +7896,7 @@ Validation is the final gate before restored systems return to production. It co
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">IRE Security</span>
+      <span class="kb-topnav__title">IRE — Security</span>
     </a>
     
 
@@ -7880,7 +7916,7 @@ Validation is the final gate before restored systems return to production. It co
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../security/" class="kb-mobile-nav__btn" title="Previous: IRE Security">
+    <a href="../security/" class="kb-mobile-nav__btn" title="Previous: IRE — Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7918,7 +7954,7 @@ Validation is the final gate before restored systems return to production. It co
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../security/" class="md-footer__link md-footer__link--prev" aria-label="Previous: IRE Security">
+          <a href="../security/" class="md-footer__link md-footer__link--prev" aria-label="Previous: IRE — Security">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7928,7 +7964,7 @@ Validation is the final gate before restored systems return to production. It co
                 Previous
               </span>
               <div class="md-ellipsis">
-                IRE Security
+                IRE — Security
               </div>
             </div>
           </a>

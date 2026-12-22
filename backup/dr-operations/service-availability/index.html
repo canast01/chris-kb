@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Service Availability Monitoring reference covering Availability Calculation, Uptime Monitoring Tools, Azure Monitor — Availability Test, AWS Route 53...">
+        <meta name="description" content="Measure service availability: how to calculate it, what each percentage allows, how to check from outside, and how to report downtime.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Service Availability Monitoring - Chris KB</title>
+        <title>Service Availability - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Service Availability Monitoring", "url": "https://chrisanastasiadis.com/backup/dr-operations/service-availability/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Service Availability Monitoring reference covering Availability Calculation, Uptime Monitoring Tools, Azure Monitor — Availability Test, AWS Route 53...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Service Availability", "url": "https://chrisanastasiadis.com/backup/dr-operations/service-availability/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Measure service availability: how to calculate it, what each percentage allows, how to check from outside, and how to report downtime.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Service Availability Monitoring - Chris KB" />
-<meta property="og:description" content="Service Availability Monitoring reference covering Availability Calculation, Uptime Monitoring Tools, Azure Monitor — Availability Test, AWS Route 53..." />
+<meta property="og:title" content="Service Availability - Chris KB" />
+<meta property="og:description" content="Measure service availability: how to calculate it, what each percentage allows, how to check from outside, and how to report downtime." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/service-availability/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/service-availability/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Service Availability Monitoring - Chris KB" />
-<meta property="twitter:description" content="Service Availability Monitoring reference covering Availability Calculation, Uptime Monitoring Tools, Azure Monitor — Availability Test, AWS Route 53..." />
+<meta property="twitter:title" content="Service Availability - Chris KB" />
+<meta property="twitter:description" content="Measure service availability: how to calculate it, what each percentage allows, how to check from outside, and how to report downtime." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/service-availability/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#service-availability-monitoring" class="md-skip">
+        <a href="#service-availability" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Service Availability Monitoring
+              Service Availability
             
           </span>
         </div>
@@ -7374,15 +7374,66 @@
   
 
 
-<h1 id="service-availability-monitoring">Service Availability Monitoring<a class="headerlink" href="#service-availability-monitoring" title="Permanent link">&para;</a></h1>
+<h1 id="service-availability">Service Availability<a class="headerlink" href="#service-availability" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Service Availability Monitoring reference covering Availability Calculation, Uptime Monitoring Tools, Azure Monitor — Availability Test, AWS Route 53 Health Checks, Availability Incident Tracking and 1 more sections.
+Availability is the share of time, or of requests, in which the service works **for users**. A server can be up while the service is down, so measure from the user's side.
 </div>
 
-<p><img alt="Service Availability Monitoring diagram: Availability Calculation, AWS Route 53 Health Checks, Availability Incident Tracking, Reporting" src="kroki-generated-21e56e07-b4c2-3cdd-8094-b8ad077866c4.svg" /></p>
-<h2 id="availability-calculation">Availability Calculation<a class="headerlink" href="#availability-calculation" title="Permanent link">&para;</a></h2>
-<h2 id="aws-route-53-health-checks">AWS Route 53 Health Checks<a class="headerlink" href="#aws-route-53-health-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create HTTP health check</span>
+<hr />
+<h2 id="calculate-it">Calculate it<a class="headerlink" href="#calculate-it" title="Permanent link">&para;</a></h2>
+<p><strong>By time:</strong> availability = (total time − downtime) ÷ total time</p>
+<p><strong>By requests:</strong> availability = good requests ÷ all valid requests. This is fairer for busy services, because a failure at night touches fewer users.</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Allowed downtime in 30 days</th>
+<th>In a year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td>7 h 12 min</td>
+<td>3 days 15 h 36 min</td>
+</tr>
+<tr>
+<td>99.5%</td>
+<td>3 h 36 min</td>
+<td>1 day 19 h 48 min</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>43 min 12 s</td>
+<td>8 h 46 min</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td>21 min 36 s</td>
+<td>4 h 23 min</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>4 min 19 s</td>
+<td>53 min</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Parts in a row multiply.</strong> If a service needs a network, a server and a database with 99.9% each, it can reach about 99.7% only.</p>
+<p>Decide beforehand whether planned maintenance counts. Users notice it either way.</p>
+<hr />
+<h2 id="measure-it">Measure it<a class="headerlink" href="#measure-it" title="Permanent link">&para;</a></h2>
+<p><img alt="Measure it diagram: Checks from several places, The service /health page, Its database and other dependencies, Alert only if several checks fail" src="kroki-generated-224894d5-b049-3c5e-b019-1c144990059a.svg" /></p>
+<ul>
+<li>Check from <strong>outside</strong> your own network too.</li>
+<li>Test something real, such as a sign-in or a search, not only that a port is open.</li>
+<li>Alert after several failures in a row, so one lost packet doesn't wake anyone.</li>
+<li>The monitoring itself must run somewhere else. If it's down with the service, nobody hears about it.</li>
+</ul>
+<hr />
+<h2 id="example-amazon-route-53-health-check">Example: Amazon Route 53 health check<a class="headerlink" href="#example-amazon-route-53-health-check" title="Permanent link">&para;</a></h2>
+<p>Route 53 checks a public address from several regions. It costs a small amount each month.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create an HTTPS check every 30 seconds. Three failures in a row mean unhealthy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>route53<span class="w"> </span>create-health-check<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--caller-reference<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--health-check-config<span class="w"> </span><span class="s1">'{</span>
@@ -7390,57 +7441,66 @@ Service Availability Monitoring reference covering Availability Calculation, Upt
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "FullyQualifiedDomainName": "&lt;app-host&gt;",</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    "Port": 443,</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    "ResourcePath": "/health",</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">    "RequestInterval": 30,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">    "FailureThreshold": 3</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Get health check status</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>aws<span class="w"> </span>route53<span class="w"> </span>get-health-check-status<span class="w"> </span>--health-check-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'HealthCheckObservations[*].{Region:Region,Status:StatusReport.Status}'</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">    "EnableSNI": true,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">    "RequestInterval": 30,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">    "FailureThreshold": 3</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">  }'</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># What do the checkers see?</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>aws<span class="w"> </span>route53<span class="w"> </span>get-health-check-status<span class="w"> </span>--health-check-id<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'HealthCheckObservations[*].{Region:Region,Status:StatusReport.Status}'</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="availability-incident-tracking">Availability Incident Tracking<a class="headerlink" href="#availability-incident-tracking" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Incident:       APP-2026-042
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Service:        ERP Application
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Start time:     2026-05-05 14:23 UTC
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>End time:       2026-05-05 15:07 UTC
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Downtime:       44 minutes
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>SLO impact:     Monthly budget: 43.8 min — budget consumed 100%
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Root cause:     Database connection pool exhausted due to slow query
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Detection:      Monitoring alert fired at 14:24 (1 min after start)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Resolution:     Restarted connection pool; fixed query index
+<p>It checks from the internet, so your firewall must allow the Route 53 checkers. It doesn't check whether the TLS certificate is valid, so monitor that separately.</p>
+<hr />
+<h2 id="record-each-outage">Record each outage<a class="headerlink" href="#record-each-outage" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Service:
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Users affected (all, some, which):
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Started:            Noticed:            Fixed:
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Downtime:           Share of this month's allowance:
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>How it was noticed (monitoring or users?):
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Cause:
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Link to the incident review:
 </code></pre></div>
-<h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
+<p>If users notice outages before your monitoring does, improve the monitoring first.</p>
+<hr />
+<h2 id="report-it">Report it<a class="headerlink" href="#report-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Report</th>
-<th>Frequency</th>
-<th>Audience</th>
+<th>For</th>
+<th>Contents</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Availability dashboard</td>
-<td>Real-time</td>
-<td>Operations team</td>
+<td>Live dashboard</td>
+<td>Operations</td>
+<td>What's down now</td>
 </tr>
 <tr>
-<td>Monthly SLO compliance</td>
-<td>Monthly</td>
-<td>Management, service owners</td>
+<td>Each month</td>
+<td>Service owners, management</td>
+<td>Target, result, each outage in one line</td>
 </tr>
 <tr>
-<td>Incident post-mortem</td>
-<td>After each P1/P2</td>
-<td>Management, tech leads</td>
-</tr>
-<tr>
-<td>Quarterly availability trend</td>
-<td>Quarterly</td>
-<td>CISO, IT management</td>
+<td>Each quarter</td>
+<td>Management</td>
+<td>Trend, repeated causes, what's needed</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html">Amazon Route 53: how health checks work</a></li>
+<li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE: service level objectives</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../service-level-objectives/">Service Level Objectives</a></li>
+<li><a href="../reliability-engineering/">Reliability Engineering</a></li>
+</ul>
 
 
 
@@ -7463,7 +7523,7 @@ Service Availability Monitoring reference covering Availability Calculation, Upt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     

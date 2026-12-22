@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Post-Change Health Check reference covering Overview, Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During...">
+        <meta name="description" content="Checks after a change: order of checks, comparison with the values from before, when to go back, how long to watch, and closing the ticket.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Change Health Check", "url": "https://chrisanastasiadis.com/backup/dr-operations/health-checks/post-change/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Post-Change Health Check reference covering Overview, Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Change Health Check", "url": "https://chrisanastasiadis.com/backup/dr-operations/health-checks/post-change/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks after a change: order of checks, comparison with the values from before, when to go back, how long to watch, and closing the ticket.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Post-Change Health Check - Chris KB" />
-<meta property="og:description" content="Post-Change Health Check reference covering Overview, Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During..." />
+<meta property="og:description" content="Checks after a change: order of checks, comparison with the values from before, when to go back, how long to watch, and closing the ticket." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/health-checks/post-change/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/health-checks/post-change/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Post-Change Health Check - Chris KB" />
-<meta property="twitter:description" content="Post-Change Health Check reference covering Overview, Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During..." />
+<meta property="twitter:description" content="Checks after a change: order of checks, comparison with the values from before, when to go back, how long to watch, and closing the ticket." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/health-checks/post-change/index.png" />
 </head>
   
@@ -7675,7 +7675,7 @@
     
     <a href="../follow-up/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Health Check Follow-Up and Open Item Tracking</span>
+      <span class="kb-topnav__title">Follow-Up of Findings</span>
     </a>
     
 
@@ -7713,130 +7713,68 @@
 
 <h1 id="post-change-health-check">Post-Change Health Check<a class="headerlink" href="#post-change-health-check" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Post-Change Health Check reference covering Overview, Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During Post-Check and 1 more sections.
+Prove that the change works and that nothing around it broke, while going back is still easy.
 </div>
 
-<p><img alt="Post-Change Health Check diagram: Timing, Post-Change Check Sequence, Comparison Against Pre-Change Baseline, Escalation During Post-Check, Post-Check Sign-Off" src="kroki-generated-13da759c-2760-33e0-bbf2-c52560ed1d35.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A post-change health check is a structured review of system state immediately after a change is implemented. It is narrower and more targeted than a general daily check — the focus is on confirming the changed component is healthy and that nothing adjacent was disturbed. The rollback window remains open until this check passes.</p>
 <hr />
-<h2 id="timing">Timing<a class="headerlink" href="#timing" title="Permanent link">&para;</a></h2>
+<h2 id="check-in-this-order">Check in this order<a class="headerlink" href="#check-in-this-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The changed system:</strong> is it running, with the right version?</li>
+<li><strong>The changed function:</strong> try it as a user would.</li>
+<li><strong>Logs:</strong> are there errors that weren't there before?</li>
+<li><strong>What it needs, and what needs it:</strong> do neighbors work, including nightly jobs and interfaces?</li>
+<li><strong>Values:</strong> compare with the ones from before.</li>
+<li><strong>Protection:</strong> are monitoring, backup, replication and the redundant part working again? Did you end the maintenance mode?</li>
+</ol>
+<p>Point 6 is the one people forget most.</p>
+<hr />
+<h2 id="continue-or-go-back">Continue or go back?<a class="headerlink" href="#continue-or-go-back" title="Permanent link">&para;</a></h2>
+<p><img alt="Continue or go back? diagram: Checks done, Is everything as before, or better?, Watch it for the agreed time, Fix it, then check again, Go back as planned, Yes" src="kroki-generated-673e9548-511a-3dc1-8c61-86740eb7ecf9.svg" /></p>
+<p>Decide the latest time for going back <strong>before</strong> the change. Under stress, everyone wants to try "just one more thing".</p>
+<hr />
+<h2 id="how-long-to-watch">How long to watch<a class="headerlink" href="#how-long-to-watch" title="Permanent link">&para;</a></h2>
+<p>Examples:</p>
 <table>
 <thead>
 <tr>
-<th>Change Risk Level</th>
-<th>When to Run Post-Check</th>
-<th>Rollback Window Duration</th>
+<th>Change</th>
+<th>Check again</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Low</td>
-<td>Immediately after change</td>
-<td>30 minutes</td>
+<td>Small and well known</td>
+<td>After 30 minutes</td>
+<td></td>
 </tr>
 <tr>
 <td>Medium</td>
-<td>Immediately + 1 hour</td>
-<td>2 hours</td>
+<td>After 1 hour, and the next morning</td>
+<td>The night jobs and the backup have run</td>
 </tr>
 <tr>
-<td>High</td>
-<td>Immediately + 4 hours</td>
-<td>24 hours</td>
-</tr>
-<tr>
-<td>Critical</td>
-<td>Immediately + 24 hours</td>
-<td>48–72 hours</td>
+<td>Large</td>
+<td>Every day for a week</td>
+<td>The first full working day, and the weekly jobs</td>
 </tr>
 </tbody>
 </table>
-<p>Do not close the change ticket until the initial post-check is complete and passing.</p>
+<p>Things that only show later: memory that fills slowly, month-end work, certificates, and the first failover.</p>
 <hr />
-<h2 id="post-change-check-sequence">Post-Change Check Sequence<a class="headerlink" href="#post-change-check-sequence" title="Permanent link">&para;</a></h2>
-<p>Run checks in this order. Stop and initiate backout if any step fails before moving to the next.</p>
+<h2 id="close-the-ticket">Close the ticket<a class="headerlink" href="#close-the-ticket" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] <strong>Service health</strong> — confirm the directly changed service reports healthy</li>
-<li>[ ] <strong>Application logs</strong> — scan for new error patterns introduced by the change</li>
-<li>[ ] <strong>Key functional test</strong> — exercise the specific function that was changed</li>
-<li>[ ] <strong>Monitoring alerts</strong> — confirm no new alerts have fired since implementation</li>
-<li>[ ] <strong>Upstream dependencies</strong> — confirm services that feed the changed component are unaffected</li>
-<li>[ ] <strong>Downstream dependencies</strong> — confirm services consuming the changed component are unaffected</li>
-<li>[ ] <strong>Performance baseline</strong> — compare error rate, latency, and throughput against pre-change snapshot</li>
-</ul>
-<hr />
-<h2 id="comparison-against-pre-change-baseline">Comparison Against Pre-Change Baseline<a class="headerlink" href="#comparison-against-pre-change-baseline" title="Permanent link">&para;</a></h2>
-<p>Before starting the change, snapshot these values and record them in the change ticket.</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Pre-Change Value</th>
-<th>Post-Change Value</th>
-<th>Within Normal Range?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Service error rate</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Response time (p95)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>CPU utilisation</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Memory utilisation</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Active connections</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>Fill in the Post-Change Value column immediately after implementation. Any column showing "No" is a potential rollback trigger.</p>
-<hr />
-<h2 id="escalation-during-post-check">Escalation During Post-Check<a class="headerlink" href="#escalation-during-post-check" title="Permanent link">&para;</a></h2>
-<p>If the post-change check reveals a problem:</p>
-<ol>
-<li>Do not close the change ticket or dismiss the change bridge</li>
-<li>Assess whether it meets backout criteria (defined in the backout plan)</li>
-<li>If backout criteria are met, initiate backout immediately</li>
-<li>If uncertain, escalate to the change owner before deciding to proceed</li>
-<li>Raise an incident ticket if the issue is causing or will likely cause user impact</li>
-<li>Do not exceed the rollback window without a conscious decision and documented justification</li>
-</ol>
-<hr />
-<h2 id="post-check-sign-off">Post-Check Sign-Off<a class="headerlink" href="#post-check-sign-off" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] All post-change checks completed and results documented in the change ticket</li>
-<li>[ ] Monitoring observation period confirmed and owner named</li>
-<li>[ ] Any anomalies investigated and either resolved or risk-accepted in writing</li>
-<li>[ ] Rollback window expiry time noted in the ticket</li>
-<li>[ ] Change owner notified of post-check completion status</li>
+<li>[ ] All checks are done, with <a href="../evidence/">evidence</a></li>
+<li>[ ] The first backup after the change succeeded</li>
+<li>[ ] Temporary things are gone: snapshots, firewall rules, accounts, silenced alerts</li>
+<li>[ ] The DR site got the same change, or has a date for it</li>
+<li>[ ] Documentation and <a href="../../runbooks/">runbooks</a> are updated</li>
+<li>[ ] Open points have an <a href="../follow-up/">owner and a date</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Health Checks</a></li>
 <li><a href="../pre-change/">Pre-Change Checks</a></li>
 <li><a href="../daily-checks/">Daily Checks</a></li>
-<li><a href="../../runbooks/">DR Runbooks</a></li>
 </ul>
 
 
@@ -7860,7 +7798,7 @@ Post-Change Health Check reference covering Overview, Timing, Post-Change Check 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     
@@ -7897,7 +7835,7 @@ Post-Change Health Check reference covering Overview, Timing, Post-Change Check 
     
     <a href="../follow-up/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Health Check Follow-Up and Open Item Tracking</span>
+      <span class="kb-topnav__title">Follow-Up of Findings</span>
     </a>
     
 
@@ -7917,7 +7855,7 @@ Post-Change Health Check reference covering Overview, Timing, Post-Change Check 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../follow-up/" class="kb-mobile-nav__btn" title="Previous: Health Check Follow-Up and Open Item Tracking">
+    <a href="../follow-up/" class="kb-mobile-nav__btn" title="Previous: Follow-Up of Findings">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7955,7 +7893,7 @@ Post-Change Health Check reference covering Overview, Timing, Post-Change Check 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../follow-up/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Health Check Follow-Up and Open Item Tracking">
+          <a href="../follow-up/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Follow-Up of Findings">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7965,7 +7903,7 @@ Post-Change Health Check reference covering Overview, Timing, Post-Change Check 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Health Check Follow-Up and Open Item Tracking
+                Follow-Up of Findings
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks...">
+        <meta name="description" content="Isolate a recovery environment from production: separate network, identity, management and backups, with a table of checks to run regularly.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Isolation", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/isolation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Isolation", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/isolation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Isolate a recovery environment from production: separate network, identity, management and backups, with a table of checks to run regularly.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="IRE — Isolation - Chris KB" />
-<meta property="og:description" content="The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks..." />
+<meta property="og:description" content="Isolate a recovery environment from production: separate network, identity, management and backups, with a table of checks to run regularly." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/isolation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/ire/isolation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="IRE — Isolation - Chris KB" />
-<meta property="twitter:description" content="The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks..." />
+<meta property="twitter:description" content="Isolate a recovery environment from production: separate network, identity, management and backups, with a table of checks to run regularly." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/isolation/index.png" />
 </head>
   
@@ -7704,6 +7704,13 @@
         <span class="md-tag">dr</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">security</span>
+      
+    
   </nav>
 
 
@@ -7713,92 +7720,141 @@
 
 <h1 id="ire-isolation">IRE — Isolation<a class="headerlink" href="#ire-isolation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped environment used for recovering from ransomware and other destructive attacks. Network isolation must be established before any backup retrieval or restore operations; confirm daily that all air-gap controls are active when the IRE is in standby.
+Assume that the attacker is an administrator in production. Then nothing in the recovery environment may depend on production, and nothing in production may reach it.
 </div>
 
-<p>Isolation is the foundational control: the IRE must never share network paths, credentials, or management planes with the production environment.</p>
-<h2 id="why-isolation-matters">Why Isolation Matters<a class="headerlink" href="#why-isolation-matters" title="Permanent link">&para;</a></h2>
-<p>Ransomware that has compromised a production environment may still be active during a recovery attempt. If the IRE shares any network connectivity with production, the threat actor can:
-- Detect and destroy clean recovery copies.
-- Pivot from production into the IRE.
-- Re-encrypt or corrupt systems being restored.</p>
-<p>Isolation eliminates these lateral movement paths.</p>
-<h2 id="network-isolation-architecture">Network Isolation Architecture<a class="headerlink" href="#network-isolation-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Network Isolation Architecture diagram: Recovery team, Jump host MFA required, Firewall blocks everything by default, Isolated recovery environment" src="kroki-generated-7f5c9283-0031-3700-b02e-8d0aad9dde79.svg" /></p>
-<h2 id="isolation-verification-checklist">Isolation Verification Checklist<a class="headerlink" href="#isolation-verification-checklist" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="what-must-be-separate">What must be separate<a class="headerlink" href="#what-must-be-separate" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>In the IRE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sign-in</strong></td>
+<td>Its own accounts and directory. No trust with the production domain</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>No route from production. Internet is blocked by default</td>
+</tr>
+<tr>
+<td><strong>DNS, DHCP, time</strong></td>
+<td>Its own</td>
+</tr>
+<tr>
+<td><strong>Virtualization and storage management</strong></td>
+<td>Its own, with other passwords</td>
+</tr>
+<tr>
+<td><strong>Backups</strong></td>
+<td>A copy that nobody can change or delete before its end date, administrators included</td>
+</tr>
+<tr>
+<td><strong>Workstations</strong></td>
+<td>Clean computers used only for this. An infected laptop breaks the isolation</td>
+</tr>
+<tr>
+<td><strong>Documents</strong></td>
+<td>Runbook, contacts, software and license keys, available offline</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="What must be separate diagram: Production assume it&#x27;s compromised, Protected backup copy can&#x27;t be changed, Recovery environment, Jump host multifactor sign-in" src="kroki-generated-d4091f52-d593-388d-bb57-903df806ccd4.svg" /></p>
+<p><strong>"Air gap"</strong> means there's no connection. Many products only open the network for the copy, or rely on locked storage. That's good protection, but it isn't a real gap. Know which one you have.</p>
+<hr />
+<h2 id="check-the-isolation">Check the isolation<a class="headerlink" href="#check-the-isolation" title="Permanent link">&para;</a></h2>
+<p>Do this when you build it, after every network change, and before each use.</p>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command / Test</th>
-<th>Pass condition</th>
+<th>From</th>
+<th>Good result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No network route from IRE to production</td>
-<td><code>traceroute &lt;prod-host&gt;</code> from IRE</td>
-<td>Route fails or hits default deny</td>
+<td>Reach IRE hosts: ping, and ports 22, 443, 445, 3389</td>
+<td>Production</td>
+<td>Everything is blocked</td>
 </tr>
 <tr>
-<td>No route from production to IRE</td>
-<td><code>ping &lt;ire-host&gt;</code> from prod</td>
-<td>No response</td>
+<td>Reach production hosts on the same ports</td>
+<td>IRE</td>
+<td>Everything is blocked</td>
 </tr>
 <tr>
-<td>No shared AD</td>
-<td><code>nltest /dsgetdc:&lt;prod-domain&gt;</code> from IRE</td>
-<td>Returns error</td>
+<td>Find the production domain: <code>nltest /dsgetdc:&lt;prod-domain&gt;</code></td>
+<td>IRE</td>
+<td>An error</td>
 </tr>
 <tr>
-<td>No shared credentials</td>
-<td>Verify IRE accounts do not exist in prod AD</td>
-<td>Enumeration returns nothing</td>
+<td>Sign in to the IRE with a production account</td>
+<td>Jump host</td>
+<td>Refused</td>
 </tr>
 <tr>
-<td>Immutable backups</td>
-<td>Check immutability lock state</td>
-<td>Locked, cannot be deleted</td>
+<td>Open a website</td>
+<td>IRE</td>
+<td>Blocked</td>
 </tr>
 <tr>
-<td>Firewall ACL</td>
-<td>Review firewall ruleset</td>
-<td>Default deny between prod and IRE</td>
+<td>Delete a protected backup <strong>test</strong> copy as an administrator</td>
+<td>Backup system</td>
+<td>Refused</td>
+</tr>
+<tr>
+<td>Look for forgotten links: VPN, remote support, management ports, shared switches</td>
+<td>Network team</td>
+<td>None</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>A failed ping alone doesn't prove isolation, because many firewalls only block ping. Test the real ports, and read the firewall rules too.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th>Problem</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>IRE VM can ping production host</td>
-<td>Missing ACL or VLAN trunk leak</td>
-<td>Check firewall ACLs and switch port VLAN configuration</td>
+<td>A restored server looks for the production domain</td>
+<td>Restore Active Directory in the IRE first. See <a href="../restore/">Restore</a></td>
 </tr>
 <tr>
-<td>Restore fails because backup store is unreachable</td>
-<td>Backup store IP not whitelisted in IRE firewall</td>
-<td>Add firewall rule: IRE → backup store IP, port 443 only</td>
+<td>Security updates or scanner signatures are missing</td>
+<td>Bring them in on checked media, or through one tightly limited proxy</td>
 </tr>
 <tr>
-<td>Cannot manage IRE systems remotely</td>
-<td>Jump host not in allowed source list</td>
-<td>Update IRE NSG/firewall to allow traffic from jump host subnet only</td>
+<td>Someone adds a "temporary" rule to production</td>
+<td>Every rule needs two approvals and an end date</td>
 </tr>
 <tr>
-<td>AD join required for IRE workloads</td>
-<td>App requires domain membership</td>
-<td>Build dedicated IRE domain; never join production domain</td>
+<td>The backup server is a member of the production domain</td>
+<td>Take it out of the domain, and give it its own accounts</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-on-premises-backups">NCSC: ransomware-resistant backups on premises</a> and <a href="https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-cloud-backups">in the cloud</a></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8374r1.pdf">NIST IR 8374: ransomware risk management</a></li>
+<li><a href="https://cloud.google.com/blog/topics/threat-intelligence/isolated-recovery-environments-modern-cyber-resilience">Google: isolated recovery environments</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../security/">IRE — Security</a></li>
+<li><a href="../restore/">IRE — Restore</a></li>
+</ul>
 
 
 
@@ -7821,7 +7877,7 @@ The Isolated Recovery Environment (IRE) is a network-isolated, air-gapped enviro
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     

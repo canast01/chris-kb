@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Test how a service behaves when a part fails: how to plan it safely, commands that stop by themselves, and a record template.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Performance — Failure Testing - Chris KB</title>
+        <title>Failure Testing - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Performance — Failure Testing", "url": "https://chrisanastasiadis.com/backup/dr-operations/failure-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Failure Testing", "url": "https://chrisanastasiadis.com/backup/dr-operations/failure-testing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Test how a service behaves when a part fails: how to plan it safely, commands that stop by themselves, and a record template.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Performance — Failure Testing - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Failure Testing - Chris KB" />
+<meta property="og:description" content="Test how a service behaves when a part fails: how to plan it safely, commands that stop by themselves, and a record template." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/failure-testing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/failure-testing/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Performance — Failure Testing - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Failure Testing - Chris KB" />
+<meta property="twitter:description" content="Test how a service behaves when a part fails: how to plan it safely, commands that stop by themselves, and a record template." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/failure-testing/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#performance-failure-testing" class="md-skip">
+        <a href="#failure-testing" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Performance — Failure Testing
+              Failure Testing
             
           </span>
         </div>
@@ -7374,51 +7374,126 @@
   
 
 
-<h1 id="performance-failure-testing">Performance — Failure Testing<a class="headerlink" href="#performance-failure-testing" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Kill a process (simulate crash)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span><span class="k">$(</span>pgrep<span class="w"> </span>nginx<span class="k">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># CPU saturation (use with caution — runs until ^C)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>stress-ng<span class="w"> </span>--cpu<span class="w"> </span><span class="m">4</span><span class="w"> </span>--cpu-load<span class="w"> </span><span class="m">95</span><span class="w"> </span>--timeout<span class="w"> </span>60s
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Memory pressure</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>stress-ng<span class="w"> </span>--vm<span class="w"> </span><span class="m">2</span><span class="w"> </span>--vm-bytes<span class="w"> </span><span class="m">80</span>%<span class="w"> </span>--timeout<span class="w"> </span>60s
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Disk I/O saturation</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>fio<span class="w"> </span>--name<span class="o">=</span>fill<span class="w"> </span>--ioengine<span class="o">=</span>posixaio<span class="w"> </span>--rw<span class="o">=</span>randwrite<span class="w"> </span>--size<span class="o">=</span>1G<span class="w"> </span>--numjobs<span class="o">=</span><span class="m">4</span><span class="w"> </span>--runtime<span class="o">=</span><span class="m">60</span><span class="w"> </span>--filename<span class="o">=</span>/tmp/fio-test
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Network packet loss (requires tc/netem)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>tc<span class="w"> </span>qdisc<span class="w"> </span>add<span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>root<span class="w"> </span>netem<span class="w"> </span>loss<span class="w"> </span><span class="m">20</span>%
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Remove after test</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>tc<span class="w"> </span>qdisc<span class="w"> </span>del<span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>root
+<h1 id="failure-testing">Failure Testing<a class="headerlink" href="#failure-testing" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+Break one thing on purpose and see whether the service survives, as designed. Start on a test system. Only test in production when the same test has passed elsewhere.
+
+*Applies to: Linux with systemd*
+</div>
+
+<hr />
+<h2 id="plan-it">Plan it<a class="headerlink" href="#plan-it" title="Permanent link">&para;</a></h2>
+<p><img alt="Plan it diagram: Limit it: one system, short time, a way to stop at once, Run it and watch users, errors, alerts, As expected?, Stop, repair, find out why" src="kroki-generated-b161fa50-9e39-3e2c-a247-e1865579b3b7.svg" /></p>
+<ul>
+<li>[ ] The system is healthy, and no other change is going on</li>
+<li>[ ] You have <strong>another way in</strong>, such as the console, in case the network test locks you out</li>
+<li>[ ] The team on call knows about the test</li>
+<li>[ ] You know the normal values for errors and response time</li>
+</ul>
+<hr />
+<h2 id="a-process-or-service-stops">A process or service stops<a class="headerlink" href="#a-process-or-service-stops" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Crash: kill the main process of one service. Does systemd start it again?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>--kill-whom<span class="o">=</span>main<span class="w"> </span>--signal<span class="o">=</span>SIGKILL<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Normal stop: does the load balancer send users elsewhere without errors?</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>&lt;service&gt;
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test graceful shutdown</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>nginx
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Expected: requests in flight complete; no connection errors to load balancer</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Test reload without downtime</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Expected: zero downtime; access logs show no 502/503</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Test dependency failure (block outbound connection to DB port)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>iptables<span class="w"> </span>-I<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-j<span class="w"> </span>DROP
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Expected: application returns 503 not 500; retries correctly; alerts fire</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Cleanup:</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>iptables<span class="w"> </span>-D<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-j<span class="w"> </span>DROP
+<p>systemd only starts a service again if its unit has <code>Restart=on-failure</code> or <code>Restart=always</code>. Check it with <code>systemctl show -p Restart &lt;service&gt;</code>. Older versions call the option <code>--kill-who</code>.</p>
+<hr />
+<h2 id="not-enough-cpu-memory-or-disk">Not enough CPU, memory or disk<a class="headerlink" href="#not-enough-cpu-memory-or-disk" title="Permanent link">&para;</a></h2>
+<p>Each test ends after 60 seconds.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># CPU</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>stress-ng<span class="w"> </span>--cpu<span class="w"> </span><span class="m">0</span><span class="w"> </span>--cpu-load<span class="w"> </span><span class="m">90</span><span class="w"> </span>--timeout<span class="w"> </span>60s<span class="w"> </span>--metrics-brief
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Memory. Start low: too much makes Linux kill processes, maybe the wrong ones</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>stress-ng<span class="w"> </span>--vm<span class="w"> </span><span class="m">1</span><span class="w"> </span>--vm-bytes<span class="w"> </span><span class="m">50</span>%<span class="w"> </span>--timeout<span class="w"> </span>60s
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Disk writes in a test file, which is removed afterwards</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>fio<span class="w"> </span>--name<span class="o">=</span>failtest<span class="w"> </span>--filename<span class="o">=</span>/var/tmp/failtest.bin<span class="w"> </span>--size<span class="o">=</span>1G<span class="w"> </span>--rw<span class="o">=</span>randwrite<span class="w"> </span>--bs<span class="o">=</span>4k<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span>--ioengine<span class="o">=</span>libaio<span class="w"> </span>--direct<span class="o">=</span><span class="m">1</span><span class="w"> </span>--iodepth<span class="o">=</span><span class="m">16</span><span class="w"> </span>--time_based<span class="w"> </span>--runtime<span class="o">=</span><span class="m">60</span><span class="w"> </span>--unlink<span class="o">=</span><span class="m">1</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Test:           Storage path failure — multipath failover
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Date:           2026-05-06
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Environment:    Prod-like (UAT)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Scenario:       Disabled one FC path to array on host web-prod-01
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Expected:       Multipath redirects I/O to surviving path; no I/O errors at application layer
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Actual:         I/O redirected within 2 seconds; application logs show no errors
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>RTO observed:   2 seconds (path failover)
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Alert fired:    Yes — "Storage path degraded" alert at 00:32
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Recovery:       Re-enabled path; multipath rebalanced within 5 seconds
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Pass/Fail:      Pass
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>Notes:          Alert was 45 seconds delayed — investigate alerting lag
-</code></pre></div></p>
-<p><img alt="Performance — Failure Testing diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Never give fio a disk name such as <code>/dev/sdb</code></p>
+<p>A write test to a device destroys everything on it. Use a new file name, and check that there's enough free space.</p>
+</div>
+<hr />
+<h2 id="the-network-is-slow-or-a-dependency-is-gone">The network is slow or a dependency is gone<a class="headerlink" href="#the-network-is-slow-or-a-dependency-is-gone" title="Permanent link">&para;</a></h2>
+<p>First, systemd gets the order to remove the fault after 60 seconds. Only then does the fault start. So it's cleaned up even if you lose your connection.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 100 ms delay and 5% loss for 60 seconds, on ALL traffic of this interface, SSH included</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>systemd-run<span class="w"> </span>--on-active<span class="o">=</span><span class="m">60</span><span class="w"> </span>--timer-property<span class="o">=</span><span class="nv">AccuracySec</span><span class="o">=</span>1s<span class="w"> </span>tc<span class="w"> </span>qdisc<span class="w"> </span>del<span class="w"> </span>dev<span class="w"> </span>&lt;interface&gt;<span class="w"> </span>root<span class="w"> </span><span class="o">&amp;&amp;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>tc<span class="w"> </span>qdisc<span class="w"> </span>add<span class="w"> </span>dev<span class="w"> </span>&lt;interface&gt;<span class="w"> </span>root<span class="w"> </span>netem<span class="w"> </span>delay<span class="w"> </span>100ms<span class="w"> </span>loss<span class="w"> </span><span class="m">5</span>%
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Block one database for 60 seconds</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sudo<span class="w"> </span>systemd-run<span class="w"> </span>--on-active<span class="o">=</span><span class="m">60</span><span class="w"> </span>--timer-property<span class="o">=</span><span class="nv">AccuracySec</span><span class="o">=</span>1s<span class="w"> </span>iptables<span class="w"> </span>-D<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span>&lt;db-ip&gt;<span class="w"> </span>--dport<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-j<span class="w"> </span>DROP<span class="w"> </span><span class="o">&amp;&amp;</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-I<span class="w"> </span>OUTPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>-d<span class="w"> </span>&lt;db-ip&gt;<span class="w"> </span>--dport<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-j<span class="w"> </span>DROP
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Afterwards: is everything normal again?</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>tc<span class="w"> </span>qdisc<span class="w"> </span>show<span class="w"> </span>dev<span class="w"> </span>&lt;interface&gt;
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-S<span class="w"> </span>OUTPUT
+</code></pre></div>
+<p>If the interface already has its own traffic rules, don't use the first command. It would replace them.</p>
+<p><strong>Look for:</strong> short timeouts, a clear error for the user, retries that wait longer each time, and recovery without a restart.</p>
+<hr />
+<h2 id="other-failures-worth-testing">Other failures worth testing<a class="headerlink" href="#other-failures-worth-testing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One network cable or switch</td>
+<td>Traffic uses the other path</td>
+</tr>
+<tr>
+<td>One storage path</td>
+<td>Multipath continues. See your storage product's page</td>
+</tr>
+<tr>
+<td>One cluster node or hypervisor host</td>
+<td>VMs or services start elsewhere</td>
+</tr>
+<tr>
+<td>DNS server 1</td>
+<td>Clients use server 2 within a few seconds</td>
+</tr>
+<tr>
+<td>An expired certificate, on a test system</td>
+<td>Monitoring warned long before</td>
+</tr>
+<tr>
+<td>Full log disk</td>
+<td>An alert at 80%, not at 100%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="record">Record<a class="headerlink" href="#record" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Test:                    Date:           System:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Expected:
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>What happened:
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Start of fault:          Noticed by monitoring:      Service normal again:
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Did users notice?        Did the right alert come?
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Result: pass / fail
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Actions, with owner and date:
+</code></pre></div>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html">systemd-run</a></li>
+<li><a href="https://man7.org/linux/man-pages/man8/tc-netem.8.html">tc-netem</a></li>
+<li><a href="https://fio.readthedocs.io/en/latest/fio_doc.html">fio documentation</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../recovery-testing/">Recovery Testing</a></li>
+<li><a href="../reliability-engineering/">Reliability Engineering</a></li>
+</ul>
 
 
 
@@ -7441,7 +7516,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     

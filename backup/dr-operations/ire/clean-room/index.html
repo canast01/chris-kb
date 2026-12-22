@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The clean room is a verified, malware-free subset of the IRE used to analyse and validate recovered data before reintroducing it to production. Verify...">
+        <meta name="description" content="Use a clean room after ransomware: rebuild or restore, what to look for in restored systems, limits of malware scans, and when to stop.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Clean Room", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/clean-room/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The clean room is a verified, malware-free subset of the IRE used to analyse and validate recovered data before reintroducing it to production. Verify...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Clean Room", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/clean-room/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Use a clean room after ransomware: rebuild or restore, what to look for in restored systems, limits of malware scans, and when to stop.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="IRE — Clean Room - Chris KB" />
-<meta property="og:description" content="The clean room is a verified, malware-free subset of the IRE used to analyse and validate recovered data before reintroducing it to production. Verify..." />
+<meta property="og:description" content="Use a clean room after ransomware: rebuild or restore, what to look for in restored systems, limits of malware scans, and when to stop." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/clean-room/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/ire/clean-room/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="IRE — Clean Room - Chris KB" />
-<meta property="twitter:description" content="The clean room is a verified, malware-free subset of the IRE used to analyse and validate recovered data before reintroducing it to production. Verify..." />
+<meta property="twitter:description" content="Use a clean room after ransomware: rebuild or restore, what to look for in restored systems, limits of malware scans, and when to stop." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/clean-room/index.png" />
 </head>
   
@@ -7675,7 +7675,7 @@
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Isolated Recovery Environment Ire</span>
+      <span class="kb-topnav__title">Isolated Recovery Environment (IRE)</span>
     </a>
     
 
@@ -7704,6 +7704,13 @@
         <span class="md-tag">dr</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">security</span>
+      
+    
   </nav>
 
 
@@ -7713,49 +7720,100 @@
 
 <h1 id="ire-clean-room">IRE — Clean Room<a class="headerlink" href="#ire-clean-room" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-The clean room is a verified, malware-free subset of the IRE used to analyse and validate recovered data before reintroducing it to production. Verify that backups fall within the defined retention window (30–90 days) before restoration. Nothing leaves the clean room until it has been scanned and validated.
+The clean room is the part of the recovery environment where restored systems are examined and cleaned. Nothing leaves it without approval. A malware scan alone doesn't prove that a system is clean.
 </div>
 
-<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>After restoring a backup to the IRE, the restored data may still contain:
-- Dormant ransomware or malware executables.
-- Corrupted data files from the attack period.
-- Encrypted files that appear intact but are inaccessible.</p>
-<p>The clean room is where analysis occurs. Data and systems are treated as suspect until proven clean.</p>
-<h2 id="clean-room-architecture">Clean Room Architecture<a class="headerlink" href="#clean-room-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Clean Room Architecture diagram: Immutable backup copy, Restore to isolated staging, Malware and forensic scan clean?, Quarantine it Try an earlier copy" src="kroki-generated-05875410-213d-3316-b2fe-6f85b17e0f51.svg" /></p>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="rebuild-or-restore">Rebuild or restore?<a class="headerlink" href="#rebuild-or-restore" title="Permanent link">&para;</a></h2>
+<p><strong>Rebuild the system and restore only the data</strong> whenever you can. Attackers often have access for days or weeks before they encrypt anything, so older backups can already contain their way back in.</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th>System</th>
+<th>Preferred</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AV scan misses malware</td>
-<td>Signature definitions outdated</td>
-<td>Update definitions from offline mirror before each scan cycle</td>
+<td>Web and application servers</td>
+<td>Install again from trusted sources, then restore the data</td>
 </tr>
 <tr>
-<td>Recovered database won't start</td>
-<td>Binary files corrupted or OS config mismatch</td>
-<td>Check error logs; try restore from an earlier backup point</td>
+<td>Databases</td>
+<td>New server, restore the database, check its accounts and jobs</td>
 </tr>
 <tr>
-<td>Clean room has internet access</td>
-<td>Firewall misconfiguration</td>
-<td>Block all outbound from clean room subnet except to IR team jump host</td>
+<td>Active Directory</td>
+<td>Follow Microsoft's forest recovery guide, with the security team</td>
 </tr>
 <tr>
-<td>App team needs prod-like config to test</td>
-<td>Config files contain prod secrets</td>
-<td>Substitute test credentials; never bring prod credentials into IRE</td>
+<td>Appliances and hypervisors</td>
+<td>Install again from the vendor's files, then import a checked configuration</td>
+</tr>
+<tr>
+<td>Old systems nobody can rebuild</td>
+<td>Restore, examine closely, and keep them in a restricted network</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="the-process">The process<a class="headerlink" href="#the-process" title="Permanent link">&para;</a></h2>
+<p><img alt="The process diagram: Protected backup, Restore to the isolated area no network access, Signs of the attacker?" src="kroki-generated-d9db2ca3-4071-3ee1-9132-33fdd903fa77.svg" /></p>
+<hr />
+<h2 id="what-to-look-for">What to look for<a class="headerlink" href="#what-to-look-for" title="Permanent link">&para;</a></h2>
+<p>The security team knows how this attacker worked. Look for that first, then for:</p>
+<ul>
+<li>New or changed accounts, and new members of administrator groups</li>
+<li>Scheduled tasks, services, startup programs and cron jobs that nobody knows</li>
+<li>Remote access tools that aren't yours</li>
+<li>Changed group policies, sign-in scripts and SSH keys</li>
+<li>Security software that was turned off, or new exclusions</li>
+<li>Files that can't be opened, and file dates from the time of the attack</li>
+</ul>
+<p>Use a scanner with <strong>current</strong> signatures, and preferably a second tool that looks at behavior. Scan before the system gets any network access.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The scan finds nothing, but the security team has doubts</td>
+<td>The doubt wins. Go to an earlier copy or rebuild</td>
+</tr>
+<tr>
+<td>Files open but contain nonsense</td>
+<td>They were encrypted before the backup. Use an earlier copy</td>
+</tr>
+<tr>
+<td>The application needs passwords from production</td>
+<td>Create new ones. Every password that was used in production counts as stolen</td>
+</tr>
+<tr>
+<td>There isn't enough room for all systems</td>
+<td>Work in groups, the most important first</td>
+</tr>
+<tr>
+<td>Management pushes to skip checks</td>
+<td>The order and the approvals were agreed beforehand. Point to them</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.cisa.gov/stopransomware/ransomware-guide">CISA: StopRansomware guide</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/184/final">NIST SP 800-184: cybersecurity event recovery</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../validation/">IRE — Validation</a></li>
+<li><a href="../isolation/">IRE — Isolation</a></li>
+</ul>
 
 
 
@@ -7778,7 +7836,7 @@ The clean room is a verified, malware-free subset of the IRE used to analyse and
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     
@@ -7815,7 +7873,7 @@ The clean room is a verified, malware-free subset of the IRE used to analyse and
     
     <a href="../" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Isolated Recovery Environment Ire</span>
+      <span class="kb-topnav__title">Isolated Recovery Environment (IRE)</span>
     </a>
     
 
@@ -7835,7 +7893,7 @@ The clean room is a verified, malware-free subset of the IRE used to analyse and
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../" class="kb-mobile-nav__btn" title="Previous: Isolated Recovery Environment Ire">
+    <a href="../" class="kb-mobile-nav__btn" title="Previous: Isolated Recovery Environment (IRE)">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7873,7 +7931,7 @@ The clean room is a verified, malware-free subset of the IRE used to analyse and
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Isolated Recovery Environment Ire">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Isolated Recovery Environment (IRE)">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7883,7 +7941,7 @@ The clean room is a verified, malware-free subset of the IRE used to analyse and
                 Previous
               </span>
               <div class="md-ellipsis">
-                Isolated Recovery Environment Ire
+                Isolated Recovery Environment (IRE)
               </div>
             </div>
           </a>

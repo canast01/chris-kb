@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve...">
+        <meta name="description" content="Restore after ransomware: before you start, how to choose a recovery point, the order of systems, Active Directory, a SQL Server example, and the return to production.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Restore", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IRE — Restore", "url": "https://chrisanastasiadis.com/backup/dr-operations/ire/restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restore after ransomware: before you start, how to choose a recovery point, the order of systems, Active Directory, a SQL Server example, and the return to production.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="IRE — Restore - Chris KB" />
-<meta property="og:description" content="Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve..." />
+<meta property="og:description" content="Restore after ransomware: before you start, how to choose a recovery point, the order of systems, Active Directory, a SQL Server example, and the return to production." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/ire/restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="IRE — Restore - Chris KB" />
-<meta property="twitter:description" content="Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve..." />
+<meta property="twitter:description" content="Restore after ransomware: before you start, how to choose a recovery point, the order of systems, Active Directory, a SQL Server example, and the return to production." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/ire/restore/index.png" />
 </head>
   
@@ -7686,7 +7686,7 @@
 
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">IRE Security</span>
+      <span class="kb-topnav__title">IRE — Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7713,100 +7713,113 @@
 
 <h1 id="ire-restore">IRE — Restore<a class="headerlink" href="#ire-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Restoration in the IRE follows a staged process: identify the latest clean backup within the retention window that predates the compromise event, retrieve and mount it in isolation, restore to isolated staging, validate in the clean room, then reintroduce to production only after sign-off. Retention windows of 30–90 days are typical for ransomware scenarios.
+Restore into the isolated environment, never straight into production. The security team must first know how the attacker got in, or it will happen again.
 </div>
 
-<h2 id="restore-workflow">Restore Workflow<a class="headerlink" href="#restore-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Restore Workflow diagram: IRE activation declared, Choose a recovery point, Restore it to the isolated environment, Malware scan clean?" src="kroki-generated-fdb3ee32-4140-385b-82a0-4bd737e036e7.svg" /></p>
-<h3 id="database-restore">Database Restore<a class="headerlink" href="#database-restore" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- SQL Server: restore to IRE SQL instance (from backup file on shared storage)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">recovered_db</span><span class="p">]</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'\\ire-fileserver\backups\prod_db_20260510.bak'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">WITH</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="k">MOVE</span><span class="w"> </span><span class="s1">'prod_db'</span><span class="w">     </span><span class="k">TO</span><span class="w"> </span><span class="s1">'D:\Data\recovered_db.mdf'</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="k">MOVE</span><span class="w"> </span><span class="s1">'prod_db_log'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'D:\Log\recovered_db_ldf'</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="n">NORECOVERY</span><span class="p">,</span><span class="w">    </span><span class="c1">-- leave in restoring state for log restore</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="k">REPLACE</span><span class="p">;</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1">-- Apply transaction logs</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="p">[</span><span class="n">recovered_db</span><span class="p">]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'\\ire-fileserver\backups\prod_db_log_20260510_2300.bak'</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">WITH</span><span class="w"> </span><span class="n">RECOVERY</span><span class="p">;</span><span class="w">  </span><span class="c1">-- bring online after final log</span>
-</code></pre></div>
-<h2 id="reintroduction-to-production">Reintroduction to Production<a class="headerlink" href="#reintroduction-to-production" title="Permanent link">&para;</a></h2>
-<p>Only after clean room sign-off:</p>
+<hr />
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Protect the evidence and the backups first</p>
+<p>Don't delete or reinstall the affected systems until the security team has what it needs. Stop <strong>backup expiry and pruning</strong> now: the only clean copy may be about to expire. Then disconnect the protected copy from everything except the recovery environment.</p>
+</div>
+<ul>
+<li>[ ] The incident lead has decided to recover, and the insurer, legal team and authorities are informed as needed</li>
+<li>[ ] The <a href="../isolation/">isolation</a> was checked today</li>
+<li>[ ] The likely date of the first intrusion is known, even if only roughly</li>
+</ul>
+<hr />
+<h2 id="choose-the-recovery-point">Choose the recovery point<a class="headerlink" href="#choose-the-recovery-point" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Networking</strong> — establish a controlled one-way network path from IRE to production (IRE → prod only; no return path).</li>
-<li><strong>DNS cutover</strong> — update DNS records to point to restored systems.</li>
-<li><strong>Monitoring</strong> — connect restored systems to monitoring before traffic goes live.</li>
-<li><strong>Traffic cutover</strong> — move load balancer / DNS traffic incrementally (canary first if possible).</li>
-<li><strong>IRE decommission</strong> — shut down IRE VMs and revoke all IRE credentials after successful production handover.</li>
+<li>Ask the security team for the <strong>earliest sign</strong> of the attacker, not the time of the encryption.</li>
+<li>For <strong>systems</strong>, use a copy from before that date, or rebuild them.</li>
+<li>For <strong>data</strong>, use the newest copy that isn't encrypted or changed. Data from after the intrusion can be fine. Its owner has to check it.</li>
+<li>If no copy is old enough, rebuild the system and import only the data.</li>
 </ol>
-<h2 id="restore-time-estimates">Restore Time Estimates<a class="headerlink" href="#restore-time-estimates" title="Permanent link">&para;</a></h2>
+<p>So system and data may come from different dates. Write both down for each system.</p>
+<hr />
+<h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
+<p><img alt="Order diagram: 1. Network, DNS, time, 2. Active Directory, new administrators, 3. Management, backup, security tools, 4. Databases, file services" src="kroki-generated-423716ae-fec8-3a00-8cea-2a0eb141078d.svg" /></p>
+<p><strong>Active Directory</strong> decides about all other sign-ins, so it's the most critical step. Follow <a href="https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide">Microsoft's forest recovery guide</a> exactly. In short: restore <strong>one</strong> writable domain controller per domain in isolation, reset the administrator passwords and the <code>krbtgt</code> password <strong>twice</strong>, clean up the lost domain controllers, then install new ones. Never restore several old domain controllers side by side.</p>
+<hr />
+<h2 id="example-sql-server">Example: SQL Server<a class="headerlink" href="#example-sql-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- What's in the backup? Use the logical names in the next step</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">FILELISTONLY</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;path&gt;\&lt;full&gt;.bak'</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- Restore under a new name. Without REPLACE, it can't overwrite an existing database</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">db</span><span class="o">&gt;</span><span class="n">_recovered</span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;path&gt;\&lt;full&gt;.bak'</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">WITH</span><span class="w"> </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;logical_data&gt;'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'D:\Data\&lt;db&gt;_recovered.mdf'</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">     </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;logical_log&gt;'</span><span class="w">  </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'L:\Log\&lt;db&gt;_recovered.ldf'</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">     </span><span class="n">NORECOVERY</span><span class="p">,</span><span class="w"> </span><span class="n">STATS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1">-- Then every log backup in order, and stop just before the damage</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">db</span><span class="o">&gt;</span><span class="n">_recovered</span><span class="p">]</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;path&gt;\&lt;log&gt;.trn'</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">WITH</span><span class="w"> </span><span class="n">NORECOVERY</span><span class="p">,</span><span class="w"> </span><span class="n">STOPAT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;yyyy-mm-ddThh:mm:ss&gt;'</span><span class="p">;</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1">-- Bring it online, then check it</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">db</span><span class="o">&gt;</span><span class="n">_recovered</span><span class="p">]</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">RECOVERY</span><span class="p">;</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">CHECKDB</span><span class="w"> </span><span class="p">(</span><span class="n">N</span><span class="s1">'&lt;db&gt;_recovered'</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">NO_INFOMSGS</span><span class="p">;</span>
+</code></pre></div>
+<p>After <code>RECOVERY</code>, you can't add more logs. If you stopped too early, start again. Logins, jobs and linked servers aren't in the database. Create them new, and don't copy unknown ones.</p>
+<hr />
+<h2 id="back-to-production">Back to production<a class="headerlink" href="#back-to-production" title="Permanent link">&para;</a></h2>
+<p>Only after <a href="../validation/">validation</a>:</p>
+<ol>
+<li>Production is rebuilt or cleaned, and the way in is closed.</li>
+<li>All passwords, keys and certificates are new.</li>
+<li>Monitoring and security tools run on the systems <strong>before</strong> users do.</li>
+<li>Move systems in small groups, and watch each group before the next.</li>
+<li>Start new backups at once, in a <strong>new</strong> chain. Keep the old ones as evidence.</li>
+<li>Keep the recovery environment until the incident is closed.</li>
+</ol>
+<hr />
+<h2 id="how-long-does-it-take">How long does it take?<a class="headerlink" href="#how-long-does-it-take" title="Permanent link">&para;</a></h2>
+<p>Measure it in a test. A rough guess: <strong>data size ÷ measured restore speed</strong>. For example, 10 TB at 500 MB/s takes about 5.6 hours. Many restores at once share that speed. Scans, checks and approvals often take longer than the copy.</p>
+<hr />
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Data volume</th>
-<th>Backup type</th>
-<th>Typical restore time</th>
+<th>Problem</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>&lt; 500 GB VM</td>
-<td>Azure RSV restore</td>
-<td>1–3 hours</td>
+<td>The backup server itself is encrypted</td>
+<td>Install a new one, then import its configuration backup and the protected copy</td>
 </tr>
 <tr>
-<td>1 TB database</td>
-<td>Full backup + log restore</td>
-<td>2–4 hours</td>
+<td>The backups are encrypted, and the key was in production</td>
+<td>Keep a copy of the keys offline. <strong>Check this today</strong></td>
 </tr>
 <tr>
-<td>10 TB NAS volume</td>
-<td>Snapshot clone (Pure)</td>
-<td>&lt; 30 minutes (metadata only)</td>
+<td>The database stays in "Restoring"</td>
+<td>Apply the missing logs, or finish with <code>RESTORE DATABASE [&lt;db&gt;] WITH RECOVERY</code></td>
 </tr>
 <tr>
-<td>50 TB NAS volume</td>
-<td>Tape restore</td>
-<td>8–24 hours</td>
+<td>Restored servers can't sign in to the domain</td>
+<td>Restore Active Directory first. A server's own password may be older than the domain's copy</td>
+</tr>
+<tr>
+<td>Restored machines conflict with each other</td>
+<td>Use one isolated network for each application</td>
 </tr>
 </tbody>
 </table>
-<p>Snapshot-based restores (Pure, Azure snapshot) are near-instant for the clone operation; time is dominated by malware scanning and validation.</p>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Restore job fails with storage error</td>
-<td>Staging storage account not in IRE VNet / inaccessible</td>
-<td>Verify storage account network rules include IRE subnet</td>
-</tr>
-<tr>
-<td>Restored VM cannot boot</td>
-<td>OS volume corrupted in the backup</td>
-<td>Try one recovery point earlier; check backup consistency settings</td>
-</tr>
-<tr>
-<td>Database restore leaves DB in restoring state</td>
-<td><code>NORECOVERY</code> used without subsequent log restore</td>
-<td>Apply remaining logs then <code>RESTORE DATABASE WITH RECOVERY</code></td>
-</tr>
-<tr>
-<td>Snapshot clone is instant but data appears wrong</td>
-<td>Wrong snapshot selected (post-compromise)</td>
-<td>Review snapshot timestamps; select from before estimated attack start</td>
-</tr>
-</tbody>
-</table>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.cisa.gov/stopransomware/ransomware-guide">CISA: StopRansomware guide</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery">Microsoft: Active Directory forest recovery, initial recovery</a></li>
+<li><a href="https://learn.microsoft.com/sql/t-sql/statements/restore-statements-transact-sql">Microsoft: RESTORE</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../clean-room/">IRE — Clean Room</a></li>
+<li><a href="../../runbooks/">DR Runbooks</a></li>
+</ul>
 
 
 
@@ -7829,7 +7842,7 @@ Restoration in the IRE follows a staged process: identify the latest clean backu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     
@@ -7877,7 +7890,7 @@ Restoration in the IRE follows a staged process: identify the latest clean backu
 
     
     <a href="../security/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">IRE Security</span>
+      <span class="kb-topnav__title">IRE — Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7896,7 +7909,7 @@ Restoration in the IRE follows a staged process: identify the latest clean backu
     </a>
 
     
-    <a href="../security/" class="kb-mobile-nav__btn" title="Next: IRE Security">
+    <a href="../security/" class="kb-mobile-nav__btn" title="Next: IRE — Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7941,13 +7954,13 @@ Restoration in the IRE follows a staged process: identify the latest clean backu
         
         
           
-          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: IRE Security">
+          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: IRE — Security">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                IRE Security
+                IRE — Security
               </div>
             </div>
             <div class="md-footer__button md-icon">

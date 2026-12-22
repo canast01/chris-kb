@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup validation is the systematic process of confirming that backup data is intact, recoverable, and meets defined recovery objectives. A backup that...">
+        <meta name="description" content="How to prove that backups can be restored: what each kind of check finds, commands for Veeam, NetBackup, Commvault and SQL Server, a schedule, and restore tests.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backup Validation", "url": "https://chrisanastasiadis.com/backup/dr-operations/backup-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup validation is the systematic process of confirming that backup data is intact, recoverable, and meets defined recovery objectives. A backup that...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backup Validation", "url": "https://chrisanastasiadis.com/backup/dr-operations/backup-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to prove that backups can be restored: what each kind of check finds, commands for Veeam, NetBackup, Commvault and SQL Server, a schedule, and restore tests.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Backup Validation - Chris KB" />
-<meta property="og:description" content="Backup validation is the systematic process of confirming that backup data is intact, recoverable, and meets defined recovery objectives. A backup that..." />
+<meta property="og:description" content="How to prove that backups can be restored: what each kind of check finds, commands for Veeam, NetBackup, Commvault and SQL Server, a schedule, and restore tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/backup-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/backup-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Backup Validation - Chris KB" />
-<meta property="twitter:description" content="Backup validation is the systematic process of confirming that backup data is intact, recoverable, and meets defined recovery objectives. A backup that..." />
+<meta property="twitter:description" content="How to prove that backups can be restored: what each kind of check finds, commands for Veeam, NetBackup, Commvault and SQL Server, a schedule, and restore tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/backup-validation/index.png" />
 </head>
   
@@ -7364,6 +7364,13 @@
       
       
       
+        <span class="md-tag">backup</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">dr</span>
       
     
@@ -7376,356 +7383,193 @@
 
 <h1 id="backup-validation">Backup Validation<a class="headerlink" href="#backup-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup validation is the systematic process of confirming that backup data is intact, recoverable, and meets defined recovery objectives. A backup that has never been tested is an untested assumption — validation converts assumptions into evidence.
+A green backup job shows that data was written. It doesn't show that you can restore it. This page explains the checks in between, and the only full proof: a restore.
+
+*Applies to: Veeam Backup & Replication 12 and 13 · NetBackup 10 and 11 · Commvault 11.x*
 </div>
 
 <hr />
-<p><img alt="Backup Validation diagram: Threshold boundary" src="kroki-generated-6437ca01-0bbc-3aa9-bacb-8458d5f46e90.svg" /></p>
-<h2 id="validation-strategy-automated-vs-manual">Validation Strategy: Automated vs Manual<a class="headerlink" href="#validation-strategy-automated-vs-manual" title="Permanent link">&para;</a></h2>
+<h2 id="what-each-check-proves">What each check proves<a class="headerlink" href="#what-each-check-proves" title="Permanent link">&para;</a></h2>
+<p><img alt="What each check proves diagram: Job succeeded data was written, Integrity check the file isn&#x27;t damaged, Boot test the machine starts" src="kroki-generated-681d1f09-9d3c-3d0f-81e8-c5738e90e29d.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Dimension</th>
-<th>Automated Validation</th>
-<th>Manual Validation</th>
+<th>Check</th>
+<th>Finds</th>
+<th>Doesn't find</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Frequency</td>
-<td>Every backup job (daily/hourly)</td>
-<td>Quarterly or on-demand</td>
+<td>Job status</td>
+<td>Failed or missed backups</td>
+<td>Anything about restoring</td>
 </tr>
 <tr>
-<td>Scope</td>
-<td>Checksums, mount verification, VM boot</td>
-<td>Full application test, user acceptance</td>
+<td>Integrity check</td>
+<td>Damaged backup files</td>
+<td>Corrupt data that was already corrupt when it was backed up</td>
 </tr>
 <tr>
-<td>Effort</td>
-<td>Near-zero operational overhead</td>
-<td>Planned exercise, resource-intensive</td>
+<td>Boot test</td>
+<td>Machines that don't start</td>
+<td>Wrong or missing application data</td>
 </tr>
 <tr>
-<td>Coverage</td>
-<td>All jobs — broad but shallow</td>
-<td>Subset of jobs — narrow but deep</td>
+<td>Application test</td>
+<td>Broken databases and services</td>
+<td>Whether the full recovery is fast enough</td>
 </tr>
 <tr>
-<td>Tools</td>
-<td>Veeam SureBackup, Commvault Snapshot Verify, NBU bpverify</td>
-<td>Runbook-driven manual restores</td>
-</tr>
-<tr>
-<td>Evidence</td>
-<td>Automated report in job log</td>
-<td>Test report, sign-off document</td>
+<td>Recovery test</td>
+<td>Missing steps, people, access, time</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<p>The recommended approach is <strong>automated validation for every backup job</strong> combined with <strong>scheduled manual restores</strong> on a defined calendar.</p>
+<p>Automate the first three. Plan the last two, because they need people.</p>
 <hr />
-<h2 id="validation-workflow">Validation Workflow<a class="headerlink" href="#validation-workflow" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<p>Expected output columns: <code>Name</code> (VM name), <code>Status</code> (Success / Warning / Failed), timing. Any <code>Failed</code> row requires immediate investigation and re-run after remediation.</p>
-<hr />
-<h2 id="commvault-synthetic-full-verification">Commvault — Synthetic Full Verification<a class="headerlink" href="#commvault-synthetic-full-verification" title="Permanent link">&para;</a></h2>
-<p>Commvault's Data Verification runs data integrity checks on backup images stored in the CommVault MediaAgent without requiring a full restore.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Trigger Data Verification from CommVault PowerShell SDK</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$client</span> <span class="p">=</span> <span class="nb">Get-CVClient</span> <span class="n">-Name</span> <span class="s2">"SQL-PROD-01"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$subClient</span> <span class="p">=</span> <span class="nb">Get-CVSubClient</span> <span class="n">-ClientName</span> <span class="s2">"SQL-PROD-01"</span> <span class="n">-AppName</span> <span class="s2">"SQL Server"</span> <span class="n">-Name</span> <span class="s2">"default"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Queue a Data Verification job</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Start-CVDataVerification</span> <span class="n">-ClientName</span> <span class="s2">"SQL-PROD-01"</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">-SubClientName</span> <span class="s2">"default"</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">-AppName</span> <span class="s2">"SQL Server"</span> <span class="p">`</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">-VerificationType</span> <span class="s2">"DataOnly"</span>
+<h2 id="veeam">Veeam<a class="headerlink" href="#veeam" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Health check</strong> (job setting)</td>
+<td>Checks the <strong>latest</strong> restore point in the chain with checksums</td>
+</tr>
+<tr>
+<td><strong>SureBackup</strong></td>
+<td>Starts VMs from the backup in an isolated lab, then tests them. Can also check the backup files</td>
+</tr>
+<tr>
+<td><strong>Veeam Backup Validator</strong></td>
+<td>Checks a backup file on demand, for example after a storage failure or a copy over the network</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the backup server, in its installation folder: check one VM and write a report</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">.\</span><span class="n">Veeam</span><span class="p">.</span><span class="n">Backup</span><span class="p">.</span><span class="n">Validator</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">backup</span><span class="p">:</span><span class="s2">"&lt;job name&gt;"</span> <span class="p">/</span><span class="n">vmname</span><span class="p">:&lt;</span><span class="n">vm</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">report</span><span class="p">:</span><span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">validation</span><span class="p">.</span><span class="n">html</span> <span class="p">/</span><span class="n">format</span><span class="p">:</span><span class="n">html</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># List SureBackup sessions</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VBRSureBackupSession</span>
 </code></pre></div>
-<p>For GUI-driven verification: <strong>CommCell Console → Backup Sets → Right-click subclient → Data Verification → Run Now</strong>.</p>
-<p>Verification checks:
-- Block-level checksum validation of all backup chunks
-- Deduplication store integrity
-- Encrypted backup key accessibility</p>
+<p>Turn on mail notifications in the SureBackup job, so you hear about failures without a script.</p>
 <hr />
-<h2 id="netbackup-bpverify-command-reference">NetBackup — <code>bpverify</code> Command Reference<a class="headerlink" href="#netbackup-bpverify-command-reference" title="Permanent link">&para;</a></h2>
-<p><code>bpverify</code> reads backup images from media and verifies data integrity without writing to disk. It is the primary validation tool in NetBackup environments.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify the most recent backup for a client</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>bpverify<span class="w"> </span>-client<span class="w"> </span>sql-prod-01.example.local<span class="w"> </span>-back_id<span class="w"> </span><span class="m">0</span><span class="w"> </span>-st<span class="w"> </span>FULL
+<h2 id="netbackup">NetBackup<a class="headerlink" href="#netbackup" title="Permanent link">&para;</a></h2>
+<p><code>bpverify</code> reads a backup image and compares it with the catalog. It doesn't restore anything. The commands are in <code>/usr/openv/netbackup/bin/admincmd/</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Preview: which images would be checked?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>bpverify<span class="w"> </span>-p<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Verify a specific backup image by backup ID</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>bpverify<span class="w"> </span>-id<span class="w"> </span><span class="m">1716800000</span><span class="w"> </span>-client<span class="w"> </span>sql-prod-01.example.local
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Verify all backups of a client from the last 24 hours</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>bpverify<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Verify all backups in a date range</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>bpverify<span class="w"> </span>-client<span class="w"> </span>sql-prod-01.example.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>-s<span class="w"> </span><span class="m">05</span>/01/2026<span class="w"> </span><span class="m">00</span>:00:00<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>-e<span class="w"> </span><span class="m">05</span>/08/2026<span class="w"> </span><span class="m">23</span>:59:59
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Verify and output results to a log file</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>bpverify<span class="w"> </span>-client<span class="w"> </span>sql-prod-01.example.local<span class="w"> </span>-back_id<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>-st<span class="w"> </span>FULL<span class="w"> </span>-l<span class="w"> </span>/var/log/netbackup/verify_<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.log
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Check verification status / exit code</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Exit code: </span><span class="nv">$?</span><span class="s2">"</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># 0 = success, 1 = partial failure, 2 = failure</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Only full backups</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>bpverify<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;<span class="w"> </span>-st<span class="w"> </span>FULL<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">168</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># One image, by its backup ID</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>bpverify<span class="w"> </span>-backupid<span class="w"> </span>&lt;backup-id&gt;
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Exit status: </span><span class="nv">$?</span><span class="s2">"</span>
 </code></pre></div>
-<h3 id="bpverify-exit-code-reference"><code>bpverify</code> Exit Code Reference<a class="headerlink" href="#bpverify-exit-code-reference" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Exit status 0</strong> means the command succeeded. <strong>Anything else is an error.</strong> Look it up with <code>bperror -S &lt;status&gt; -r</code>.</li>
+<li>Without a time, it looks at the last 24 hours only.</li>
+<li>It needs the media and a drive or disk pool, so run it outside the backup window.</li>
+</ul>
+<hr />
+<h2 id="commvault">Commvault<a class="headerlink" href="#commvault" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the CommCell Console, open <strong>Policies → Storage Policies</strong>.</li>
+<li>Right-click the storage policy, then choose <strong>All Tasks → Run Data Verification</strong>.</li>
+<li>Choose the jobs, or schedule it on the <strong>Job Initiation</strong> tab.</li>
+</ol>
+<p>Don't let it run at the same time as data aging. For deduplicated storage, the quick option only compares the database with the disk and doesn't read the data blocks. Choose the <strong>complete</strong> verification from time to time.</p>
+<hr />
+<h2 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Is the backup complete and readable? This doesn't check the structure of the data</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">VERIFYONLY</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;path&gt;\&lt;file&gt;.bak'</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">CHECKSUM</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- The real test: restore under another name on a test server, then</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">CHECKDB</span><span class="w"> </span><span class="p">(</span><span class="n">N</span><span class="s1">'&lt;restored_db&gt;'</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">NO_INFOMSGS</span><span class="p">;</span>
+</code></pre></div>
+<p><code>WITH CHECKSUM</code> only works if the backup was also made with it.</p>
+<hr />
+<h2 id="schedule">Schedule<a class="headerlink" href="#schedule" title="Permanent link">&para;</a></h2>
+<p>These are starting points. Check important systems more often.</p>
 <table>
 <thead>
 <tr>
-<th>Code</th>
-<th>Meaning</th>
-<th>Action</th>
+<th>How often</th>
+<th>What</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
-<td>Verification successful</td>
-<td>Log and proceed</td>
+<td>Every day</td>
+<td>Look at failed and <strong>missing</strong> jobs, and at systems that no job covers</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Partial failure — some files unreadable</td>
-<td>Investigate media; attempt re-verification</td>
+<td>Every week</td>
+<td>Integrity check or boot test for the most important systems</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Complete verification failure</td>
-<td>Trigger new backup immediately; alert on-call</td>
+<td>Every month</td>
+<td>Restore random files and one whole machine. Don't choose the easy ones</td>
 </tr>
 <tr>
-<td>227</td>
-<td>No images found for criteria</td>
-<td>Confirm backup schedule is running</td>
+<td>Every quarter</td>
+<td>Restore one application with its owner: a database, Active Directory or mail</td>
+</tr>
+<tr>
+<td>Every year</td>
+<td>A full <a href="../recovery-testing/">recovery test</a>, including the copy that attackers can't change</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="validation-schedule">Validation Schedule<a class="headerlink" href="#validation-schedule" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Frequency</th>
-<th>Validation Activity</th>
-<th>Tool</th>
-<th>Responsible</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Every backup job</td>
-<td>Automated checksum / job status check</td>
-<td>Veeam, NBU, Commvault native</td>
-<td>Automated</td>
-</tr>
-<tr>
-<td>Daily</td>
-<td>SureBackup / VM boot verification for Tier 1 VMs</td>
-<td>Veeam SureBackup</td>
-<td>Automated</td>
-</tr>
-<tr>
-<td>Daily</td>
-<td>Review all failed validation alerts</td>
-<td>Backup console / email alerts</td>
-<td>Backup Admin</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td><code>bpverify</code> sweep for NetBackup clients (full scope)</td>
-<td>NetBackup bpverify</td>
-<td>Backup Admin</td>
-</tr>
-<tr>
-<td>Weekly</td>
-<td>Commvault Data Verification job for Tier 2 workloads</td>
-<td>Commvault</td>
-<td>Automated</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>Manual file-level restore test (random selection)</td>
-<td>Veeam / Commvault console</td>
-<td>Backup Engineer</td>
-</tr>
-<tr>
-<td>Monthly</td>
-<td>Manual VM-level restore test to isolated environment</td>
-<td>Veeam DataLabs / Commvault</td>
-<td>Backup Engineer</td>
-</tr>
-<tr>
-<td>Quarterly</td>
-<td>Application-level restore (SQL, AD, Exchange)</td>
-<td>Platform-specific tools</td>
-<td>Backup Engineer + App Owner</td>
-</tr>
-<tr>
-<td>Annually</td>
-<td>Full DR test with executive stakeholders</td>
-<td>All tools</td>
-<td>DR Team</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="test-restore-procedure">Test Restore Procedure<a class="headerlink" href="#test-restore-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="file-level-restore">File-Level Restore<a class="headerlink" href="#file-level-restore" title="Permanent link">&para;</a></h3>
+<h2 id="restore-test-step-by-step">Restore test, step by step<a class="headerlink" href="#restore-test-step-by-step" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Always restore to an isolated place</p>
+<p>A restored server has the same name, address and scheduled jobs as the real one. If it reaches the production network, it can send mail, change data or conflict with the original. Never restore over the original during a test.</p>
+</div>
 <ol>
-<li>Select a random production VM from the backup inventory (do not cherry-pick).</li>
-<li>Identify the most recent successful backup restore point.</li>
-<li>Mount the backup in read-only mode and browse the file system.</li>
-<li>Restore 3-5 representative files (config file, database file, log file) to a staging location.</li>
-<li>Verify file hashes match originals (if hash was recorded at backup time).</li>
-<li>Verify file contents are readable and complete.</li>
-<li>Document: VM name, restore point date/time, files restored, result, duration.</li>
-</ol>
-<h3 id="vm-level-restore">VM-Level Restore<a class="headerlink" href="#vm-level-restore" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Select a Tier 1 VM (domain controller, SQL server, application server).</li>
-<li>Restore the VM to an isolated test network (Veeam DataLabs or dedicated test VLAN).</li>
-<li>Power on the VM and confirm VMware Tools are running.</li>
-<li>Log in and verify services are running (<code>Get-Service | Where-Object {$_.Status -ne 'Running'}</code>).</li>
-<li>Run application connectivity test (SQL query, AD bind test, web request).</li>
-<li>Record RTO: time from restore initiation to application available.</li>
-<li>Power off and delete the test VM.</li>
-</ol>
-<h3 id="application-level-restore">Application-Level Restore<a class="headerlink" href="#application-level-restore" title="Permanent link">&para;</a></h3>
-<p>Application restores require coordination with application owners. Steps:</p>
-<ol>
-<li>Notify application owner and schedule a maintenance window.</li>
-<li>For SQL Server: restore database to named instance on isolated SQL server. Run DBCC CHECKDB and row-count validation.</li>
-<li>For Active Directory: restore DC backup to isolated lab. Verify SYSVOL replication and LDAP query response.</li>
-<li>For Exchange: restore mailbox database to recovery database (RDB). Use <code>New-MailboxRestoreRequest</code> to restore a test mailbox and verify item count.</li>
-<li>Document: application name, restore point, test queries/checks run, pass/fail, RTO achieved.</li>
+<li>Choose the system and the restore point. Write down the start time.</li>
+<li>Restore to a separate network, under another name where possible.</li>
+<li>Start it and sign in. Use an account that also works without the normal domain.</li>
+<li>Check the services and the event log.</li>
+<li>Have the application owner check real data, such as the latest order or a row count.</li>
+<li>Write down the end time and the age of the data. Compare both with the <a href="../dr-design/">targets</a>.</li>
+<li>Delete the test copy. Check its name twice first.</li>
 </ol>
 <hr />
-<h2 id="validation-metrics">Validation Metrics<a class="headerlink" href="#validation-metrics" title="Permanent link">&para;</a></h2>
-<p>Track these metrics in a monthly operations review:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Target</th>
-<th>Alert Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup job success rate</td>
-<td>≥ 99%</td>
-<td>&lt; 95%</td>
-</tr>
-<tr>
-<td>Automated validation success rate</td>
-<td>≥ 98%</td>
-<td>&lt; 95%</td>
-</tr>
-<tr>
-<td>RPO compliance (backups completed within RPO window)</td>
-<td>100%</td>
-<td>Any miss</td>
-</tr>
-<tr>
-<td>SureBackup VM boot success rate</td>
-<td>≥ 99%</td>
-<td>&lt; 97%</td>
-</tr>
-<tr>
-<td>Manual restore test completion (on schedule)</td>
-<td>100%</td>
-<td>Any missed month</td>
-</tr>
-<tr>
-<td>Mean time to detect validation failure</td>
-<td>&lt; 30 minutes</td>
-<td>&gt; 2 hours</td>
-</tr>
-<tr>
-<td>Mean restore time — file level</td>
-<td>&lt; 15 minutes</td>
-<td>&gt; 30 minutes</td>
-</tr>
-<tr>
-<td>Mean restore time — VM level</td>
-<td>&lt; 60 minutes</td>
-<td>&gt; 2 hours</td>
-</tr>
-<tr>
-<td>Mean restore time — application level</td>
-<td>&lt; 4 hours</td>
-<td>&gt; RTO SLA</td>
-</tr>
-</tbody>
-</table>
+<h2 id="record-of-a-test">Record of a test<a class="headerlink" href="#record-of-a-test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>System:                 Restore point (date, time):
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Backup product and job:
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Restored to:
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Start:                  Application usable:
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Recovery time:          Target:
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Age of the data:        Target:
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Checked by (owner):     Result: pass / fail
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Problems and actions, with owner and date:
+</code></pre></div>
+<p>Report four numbers each month: systems without a backup, job success rate, restore tests passed, and tests that met their time target.</p>
 <hr />
-<h2 id="alerting-on-failed-validations">Alerting on Failed Validations<a class="headerlink" href="#alerting-on-failed-validations" title="Permanent link">&para;</a></h2>
-<h3 id="veeam-powershell-alert-script">Veeam — PowerShell Alert Script<a class="headerlink" href="#veeam-powershell-alert-script" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Run after SureBackup jobs complete — alert on any failure</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$sessions</span> <span class="p">=</span> <span class="nb">Get-VBRSureBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">25</span><span class="p">)</span> <span class="o">-and</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nv">$_</span><span class="p">.</span><span class="n">Result</span> <span class="o">-ne</span> <span class="s2">"Success"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$s</span> <span class="k">in</span> <span class="nv">$sessions</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="nv">$body</span> <span class="p">=</span> <span class="s2">"SureBackup FAILED: </span><span class="p">$(</span><span class="nv">$s</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> | Result: </span><span class="p">$(</span><span class="nv">$s</span><span class="p">.</span><span class="n">Result</span><span class="p">)</span><span class="s2"> | Time: </span><span class="p">$(</span><span class="nv">$s</span><span class="p">.</span><span class="n">CreationTime</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="nb">Send-MailMessage</span> <span class="n">-To</span> <span class="s2">"backup-alerts@corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">-From</span> <span class="s2">"veeam-noreply@corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">-Subject</span> <span class="s2">"ALERT: Backup Validation Failed — </span><span class="p">$(</span><span class="nv">$s</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span> <span class="p">`</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">-Body</span> <span class="nv">$body</span> <span class="p">`</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">-SmtpServer</span> <span class="s2">"smtp.example.local"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">}</span>
-</code></pre></div>
-<h3 id="netbackup-unix-alert-integration">NetBackup — UNIX Alert Integration<a class="headerlink" href="#netbackup-unix-alert-integration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># /usr/local/bin/nbverify-alert.sh</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">LOGFILE</span><span class="o">=</span><span class="s2">"/var/log/netbackup/verify_</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.log"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>bpverify<span class="w"> </span>-client<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span>-back_id<span class="w"> </span><span class="m">0</span><span class="w"> </span>-st<span class="w"> </span>FULL<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$LOGFILE</span><span class="s2">"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">EXIT</span><span class="o">=</span><span class="nv">$?</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="nv">$EXIT</span><span class="w"> </span>-ne<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NetBackup bpverify FAILED for </span><span class="nv">$1</span><span class="s2"> — Exit: </span><span class="nv">$EXIT</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span>mail<span class="w"> </span>-s<span class="w"> </span><span class="s2">"ALERT: NBU Validation Failure — </span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span>backup-alerts@corp.local
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">fi</span>
-</code></pre></div>
-<hr />
-<h2 id="validation-report-template">Validation Report Template<a class="headerlink" href="#validation-report-template" title="Permanent link">&para;</a></h2>
-<p>Generate and retain a validation report monthly. Minimum fields:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>BACKUP VALIDATION REPORT
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Period:          YYYY-MM
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Prepared by:     &lt;name&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Reviewed by:     &lt;manager&gt;
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>AUTOMATED VALIDATION SUMMARY
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  Total backup jobs:               ____
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  Successful jobs:                 ____
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  Failed jobs:                     ____
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  Job success rate:                ____%
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  SureBackup sessions run:         ____
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  VMs verified (boot test):        ____
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  SureBackup failures:             ____
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>MANUAL RESTORE TESTS
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>  File-level restores performed:   ____
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>  VM-level restores performed:     ____
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>  Application restores performed:  ____
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>  All tests passed (Y/N):          ____
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>RPO COMPLIANCE
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>  Workloads with defined RPO:      ____
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>  Workloads meeting RPO this month:____
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>  RPO compliance rate:             ____%
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>FAILURES AND INCIDENTS
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>  [List any validation failures, root cause, and resolution]
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>SIGN-OFF
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>  Backup Admin:   ______________ Date: __________
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>  IT Manager:     ______________ Date: __________
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Veeam: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/backup_health_check.html">health check</a> and <a href="https://helpcenter.veeam.com/docs/vbr/userguide/backup_validator.html">Backup Validator</a></li>
+<li>NetBackup: <a href="https://www.veritas.com/support/en_US/doc/15263389-165221817-0/v14668047-165221817">bpverify</a></li>
+<li>Commvault: <a href="https://documentation.commvault.com/11.44/commcell-console/getting_started_with_data_verification.html">data verification</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/sql/t-sql/statements/restore-statements-verifyonly-transact-sql">RESTORE VERIFYONLY</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../recovery-testing/">Recovery Testing</a></li>
+<li><a href="../troubleshooting/backup-failures/">Backup Failures</a></li>
+</ul>
 
 
 
@@ -7748,7 +7592,7 @@ Backup validation is the systematic process of confirming that backup data is in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more...">
+        <meta name="description" content="Checks before a change: timeline, checklist, go or no-go decision, the values to save, and how to be sure of the backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Change Health Check", "url": "https://chrisanastasiadis.com/backup/dr-operations/health-checks/pre-change/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Change Health Check", "url": "https://chrisanastasiadis.com/backup/dr-operations/health-checks/pre-change/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks before a change: timeline, checklist, go or no-go decision, the values to save, and how to be sure of the backup.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pre-Change Health Check - Chris KB" />
-<meta property="og:description" content="Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more..." />
+<meta property="og:description" content="Checks before a change: timeline, checklist, go or no-go decision, the values to save, and how to be sure of the backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/health-checks/pre-change/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/health-checks/pre-change/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pre-Change Health Check - Chris KB" />
-<meta property="twitter:description" content="Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more..." />
+<meta property="twitter:description" content="Checks before a change: timeline, checklist, go or no-go decision, the values to save, and how to be sure of the backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/health-checks/pre-change/index.png" />
 </head>
   
@@ -7686,7 +7686,7 @@
 
     
     <a href="../../ire/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Isolated Recovery Environment Ire</span>
+      <span class="kb-topnav__title">Isolated Recovery Environment (IRE)</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7713,163 +7713,118 @@
 
 <h1 id="pre-change-health-check">Pre-Change Health Check<a class="headerlink" href="#pre-change-health-check" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot and 1 more sections.
+Only change a system that's healthy, and only when you know how to go back. Otherwise you can't tell whether the change caused a problem.
 </div>
 
-<p><img alt="Pre-Change Health Check diagram: Pre-Change Check Timeline, Pre-Change Checklist, Go / No-Go Decision, Baseline Snapshot, Backup Verification" src="kroki-generated-1fd0f53a-2aed-34bb-9f81-5d58a1369ef5.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The pre-change check confirms that the environment is in a stable, known-good state before a change window opens. Implementing a change into an already-degraded environment makes root cause analysis harder, increases risk, and can breach the backout plan assumptions. If the environment is not healthy, the change should not proceed.</p>
 <hr />
-<h2 id="pre-change-check-timeline">Pre-Change Check Timeline<a class="headerlink" href="#pre-change-check-timeline" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Activity</th>
-<th>When</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Full pre-check sweep</td>
-<td>24 hours before window</td>
-</tr>
-<tr>
-<td>Backup verification</td>
-<td>24 hours before window</td>
-</tr>
-<tr>
-<td>Stakeholder notification sent</td>
-<td>24–48 hours before window</td>
-</tr>
-<tr>
-<td>Go/no-go confirmation check</td>
-<td>30 minutes before window</td>
-</tr>
-<tr>
-<td>Pre-change baseline snapshot</td>
-<td>Immediately before start</td>
-</tr>
-</tbody>
-</table>
-<p>If the 24-hour sweep identifies issues, decide whether to resolve them or postpone the change before the go/no-go check.</p>
+<h2 id="timeline">Timeline<a class="headerlink" href="#timeline" title="Permanent link">&para;</a></h2>
+<p><img alt="Timeline diagram: 1 day before health, backup, notice, 30 minutes before go or no-go, Just before save the values, Change, Post-change checks" src="kroki-generated-00dc529e-8f9d-3e5b-999a-bf1572f591f7.svg" /></p>
 <hr />
-<h2 id="pre-change-checklist">Pre-Change Checklist<a class="headerlink" href="#pre-change-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="one-day-before">One day before<a class="headerlink" href="#one-day-before" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] All services affected by the change are currently healthy</li>
-<li>[ ] No active incidents or P1/P2 issues on affected systems</li>
-<li>[ ] No monitoring alerts currently firing on affected CIs</li>
-<li>[ ] Recent backup confirmed successful (check backup console, not just schedule)</li>
-<li>[ ] Rollback / backout plan reviewed and tested in non-production</li>
-<li>[ ] Change ticket approved and all required approvals in place</li>
-<li>[ ] Change window confirmed with stakeholders (notification sent)</li>
-<li>[ ] All team members confirmed available and on the change bridge</li>
-<li>[ ] Escalation contacts confirmed available (vendor support, on-call lead)</li>
-<li>[ ] Access to all required systems confirmed (VPN, jump hosts, credentials)</li>
-<li>[ ] Runbook / implementation plan steps reviewed by the implementing engineer</li>
+<li>[ ] The change is approved, and everyone affected knows the time</li>
+<li>[ ] The affected systems are healthy, with no open incident</li>
+<li>[ ] The way back is written down, with the <strong>time</strong> it takes and the latest moment to start it</li>
+<li>[ ] It was tried on a test system</li>
+<li>[ ] A fresh backup exists, and you know how to restore it</li>
+<li>[ ] You can sign in, also <strong>without</strong> the system you're changing: console, local account</li>
+<li>[ ] The people you need are available, and the support contract is valid</li>
 </ul>
 <hr />
-<h2 id="go-no-go-decision">Go / No-Go Decision<a class="headerlink" href="#go-no-go-decision" title="Permanent link">&para;</a></h2>
-<p>The go/no-go check happens 30 minutes before the change window opens. Anyone on the bridge can call no-go if they have a valid concern.</p>
+<h2 id="is-the-backup-good-enough">Is the backup good enough?<a class="headerlink" href="#is-the-backup-good-enough" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Look at the restore point itself: date, size, no warnings. The schedule alone proves nothing.</li>
+<li>For risky changes, restore something from it first.</li>
+<li><strong>A VM snapshot isn't a backup.</strong> It's on the same storage, and it grows. It's useful for a quick way back. Remove it within the time that your platform recommends.</li>
+<li>Some systems must not be set back with a snapshot, such as members of a cluster. Check the vendor's guide.</li>
+<li>Databases and applications often change their data format. Then going back needs a restore, and <strong>new data since the change is lost</strong>.</li>
+</ul>
+<hr />
+<h2 id="go-or-no-go">Go or no-go<a class="headerlink" href="#go-or-no-go" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Condition</th>
+<th>Situation</th>
 <th>Decision</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All pre-checks passed</td>
+<td>Everything is checked</td>
 <td>Go</td>
 </tr>
 <tr>
-<td>Minor alert firing, unrelated to change scope</td>
-<td>Go (document)</td>
+<td>A small alert that has nothing to do with it</td>
+<td>Go, and write it down</td>
 </tr>
 <tr>
-<td>Backup failed in last 24 hours</td>
-<td>No-Go</td>
+<td>No good backup</td>
+<td><strong>No-go</strong></td>
 </tr>
 <tr>
-<td>Active incident on an affected service</td>
-<td>No-Go</td>
+<td>Open incident on the system or on something it needs</td>
+<td><strong>No-go</strong></td>
 </tr>
 <tr>
-<td>Required team member unavailable, no backup</td>
-<td>No-Go</td>
+<td>An important person or approval is missing</td>
+<td><strong>No-go</strong></td>
 </tr>
 <tr>
-<td>Approval missing from required approver</td>
-<td>No-Go</td>
-</tr>
-<tr>
-<td>Environment behaving differently than expected</td>
-<td>No-Go pending investigation</td>
+<td>Something behaves strangely</td>
+<td><strong>No-go</strong> until you know why</td>
 </tr>
 </tbody>
 </table>
-<p>A no-go decision must be recorded in the change ticket with the reason. Reschedule promptly and communicate to stakeholders.</p>
+<p>Anyone may say no. Moving a change costs less than an outage.</p>
 <hr />
-<h2 id="baseline-snapshot">Baseline Snapshot<a class="headerlink" href="#baseline-snapshot" title="Permanent link">&para;</a></h2>
-<p>Immediately before starting the change, record these values. You will compare against them in the post-change check.</p>
+<h2 id="save-these-values">Save these values<a class="headerlink" href="#save-these-values" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th>Captured Value</th>
-<th>Timestamp</th>
+<th>Value</th>
+<th>Before</th>
+<th>Time</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Service error rate</td>
+<td>Error rate</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Response time (p95)</td>
+<td>Response time, 95th percentile</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>CPU utilisation</td>
+<td>CPU and memory</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Memory utilisation</td>
+<td>Free disk space</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Disk usage</td>
+<td>Active connections or sessions</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Active connections</td>
+<td>Version and configuration</td>
 <td></td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>Store the snapshot in the change ticket. This is your baseline for validating success.</p>
-<hr />
-<h2 id="backup-verification">Backup Verification<a class="headerlink" href="#backup-verification" title="Permanent link">&para;</a></h2>
-<p>Backup verification is not just confirming the backup job ran — it is confirming the backup is restorable.</p>
-<ul>
-<li>[ ] Backup job completed without errors (check logs, not just status)</li>
-<li>[ ] Backup file is present in the expected location</li>
-<li>[ ] Backup file size is consistent with previous runs (significant deviation is a warning sign)</li>
-<li>[ ] For critical changes, perform a test restore of a representative subset to confirm integrity</li>
-<li>[ ] Record backup timestamp and location in the change ticket</li>
-</ul>
+<p>Take them at a time with similar load, or note the difference.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Health Checks</a></li>
 <li><a href="../post-change/">Post-Change Checks</a></li>
-<li><a href="../daily-checks/">Daily Checks</a></li>
-<li><a href="../../runbooks/">DR Runbooks</a></li>
+<li><a href="../evidence/">Evidence</a></li>
+<li><a href="../../backup-validation/">Backup Validation</a></li>
 </ul>
 
 
@@ -7893,7 +7848,7 @@ Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
   </span>
 
     
@@ -7941,7 +7896,7 @@ Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, 
 
     
     <a href="../../ire/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Isolated Recovery Environment Ire</span>
+      <span class="kb-topnav__title">Isolated Recovery Environment (IRE)</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7960,7 +7915,7 @@ Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, 
     </a>
 
     
-    <a href="../../ire/" class="kb-mobile-nav__btn" title="Next: Isolated Recovery Environment Ire">
+    <a href="../../ire/" class="kb-mobile-nav__btn" title="Next: Isolated Recovery Environment (IRE)">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8005,13 +7960,13 @@ Pre-Change Health Check reference covering Overview, Pre-Change Check Timeline, 
         
         
           
-          <a href="../../ire/" class="md-footer__link md-footer__link--next" aria-label="Next: Isolated Recovery Environment Ire">
+          <a href="../../ire/" class="md-footer__link md-footer__link--next" aria-label="Next: Isolated Recovery Environment (IRE)">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Isolated Recovery Environment Ire
+                Isolated Recovery Environment (IRE)
               </div>
             </div>
             <div class="md-footer__button md-icon">
