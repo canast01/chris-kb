@@ -2,154 +2,141 @@
 tags:
   - azure
   - networking
-description: "Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable..."
+description: "Azure ExpressRoute: how it is built, survive the loss of a location, order and connect a circuit, encrypt it, prepare for maintenance, and check both paths."
 ---
 # ExpressRoute
 
 <div class="kb-summary">
-Azure ExpressRoute provides dedicated private connectivity between on-premises networks and Azure, bypassing the public internet. It offers predictable latency, higher bandwidth options, and built-in redundancy through dual circuits.
+ExpressRoute is a private line between your data center and Azure. It doesn't go over the internet, but it isn't encrypted by itself.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## ExpressRoute Connectivity Model
+```d2
+direction: right
 
-![ExpressRoute Connectivity Model](../../../../assets/cloud-azure-networking-expressroute-mermaid-svg.svg)
+dc: "Your data\ncenter"
+l1: "Location 1" {
+  c1: "Circuit 1:\ntwo connections"
+}
+l2: "Location 2" {
+  c2: "Circuit 2:\ntwo connections"
+}
+gw: "Gateway\n(all zones)"
+v: "Virtual network"
 
-## Circuit Creation
-
-```bash
-# Create an ExpressRoute circuit
-az network express-route create \
-  --name myERCircuit \
-  --resource-group myRG \
-  --location eastus \
-  --bandwidth 1000 \
-  --peering-location "Washington DC" \
-  --provider "Equinix" \
-  --sku-family MeteredData \
-  --sku-tier Standard
-
-# Show circuit state (provisioning status)
-az network express-route show \
-  --name myERCircuit \
-  --resource-group myRG \
-  --output json
-
-# List all ExpressRoute circuits
-az network express-route list \
-  --resource-group myRG \
-  --output table
+dc -> l1.c1 -> gw
+dc -> l2.c2 -> gw
+gw -> v
 ```
 
-After creation, share the `ServiceKey` with your connectivity provider so they can configure the physical circuit. The `CircuitProvisioningState` moves from `NotProvisioned` to `Provisioned` when the provider completes their side.
+## ExpressRoute or VPN?
 
-## Peering Types
+| | ExpressRoute | [VPN](../vpn-gateway/index.md) |
+|---|---|---|
+| Way | Private line of a provider | Internet |
+| Speed | 50 Mbps to 10 Gbps, with *Direct* up to 400 Gbps | Up to some Gbps |
+| Delay | Even | Changes |
+| Encrypted | **No**, you must add it | Yes |
+| Ready after | Weeks | One day |
 
-| Peering Type         | Purpose                                                    |
-|----------------------|------------------------------------------------------------|
-| Azure Private        | Reach Azure VNets (VMs, internal load balancers)           |
-| Azure Microsoft      | Reach Azure public services (Storage, SQL, M365) via private path |
-| Azure Public (legacy)| Deprecated — replaced by Microsoft peering                |
+## One circuit isn't enough
 
-```bash
-# Configure Azure Private Peering
-az network express-route peering create \
-  --circuit-name myERCircuit \
-  --resource-group myRG \
-  --peering-type AzurePrivatePeering \
-  --peer-asn 65001 \
-  --primary-peer-subnet 10.100.0.0/30 \
-  --secondary-peer-subnet 10.100.0.4/30 \
-  --vlan-id 100
+A circuit has two connections, but both end **in the same building**. If this location fails, both are gone.
 
-# Configure Microsoft Peering
-az network express-route peering create \
-  --circuit-name myERCircuit \
-  --resource-group myRG \
-  --peering-type MicrosoftPeering \
-  --peer-asn 65001 \
-  --primary-peer-subnet 203.0.113.0/30 \
-  --secondary-peer-subnet 203.0.113.4/30 \
-  --vlan-id 200 \
-  --advertised-public-prefixes 203.0.113.0/24
+| Setup | Protects from | For |
+|---|---|---|
+| Standard: one circuit, one location | One broken router | Tests |
+| High (*Metro*): one circuit, two locations in one city | Loss of one location | Normal use |
+| Maximum: two circuits in two locations | Loss of a location and a circuit | Important systems |
 
-# Show peering details
-az network express-route peering show \
-  --circuit-name myERCircuit \
-  --resource-group myRG \
-  --name AzurePrivatePeering
-```
+A VPN as a reserve is cheaper than a second circuit. But it's slower: test whether your applications can live with that.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The Resource 'Microsoft.Network/expressRouteCircuits/myERCircuit' under resource group 'myRG' was not found.` | Verify the circuit name and resource group exist by running `az network express-route list --resource-group myRG`. |
-    | `BadRequest: Peering AzurePrivatePeering already exists on circuit myERCircuit.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+## Order and connect
 
-## Connecting to a Virtual Network Gateway
+1. Choose location and provider: [list](https://learn.microsoft.com/azure/expressroute/expressroute-locations).
+2. Create the circuit:
 
 ```bash
-# Create an ExpressRoute Virtual Network Gateway
-az network vnet-gateway create \
-  --name myERGateway \
-  --resource-group myRG \
-  --location eastus \
-  --vnet myVNet \
-  --gateway-type ExpressRoute \
-  --sku ErGw1AZ \
-  --public-ip-address er-gw-pip
-
-# Create the connection between the gateway and the circuit
-az network vpn-connection create \
-  --name myERConnection \
-  --resource-group myRG \
-  --vnet-gateway1 myERGateway \
-  --express-route-circuit2 myERCircuit \
-  --routing-weight 0
+az network express-route create --resource-group <rg> --name <circuit> --location <region> \
+  --provider "<provider>" --peering-location "<location>" --bandwidth 1000 --sku-tier Standard --sku-family MeteredData
 ```
 
-## Redundancy
+!!! warning "It costs money from this moment"
+    Azure charges as soon as the service key exists, even if the line isn't ready yet. Create the circuit only when the provider can start.
 
-ExpressRoute requires two physical links (primary and secondary) for redundancy. Always configure both peers.
+3. Give the service key to the provider. Treat it like a password.
+4. Wait until the provider is ready:
 
 ```bash
-# Check circuit redundancy state
-az network express-route show \
-  --name myERCircuit \
-  --resource-group myRG \
-  --query "circuitProvisioningState" \
-  --output tsv
-
-# Monitor circuit metrics (BitsInPerSecond, BitsOutPerSecond)
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/expressRouteCircuits/myERCircuit \
-  --metric "BitsInPerSecond" "BitsOutPerSecond" \
-  --interval PT5M \
-  --aggregation Average \
-  --output table
+az network express-route show --resource-group <rg> --name <circuit> \
+  --query "{azure:circuitProvisioningState, provider:serviceProviderProvisioningState}"
 ```
 
-## SKU and Bandwidth Options
-
-| SKU Tier   | Geographic Scope                    |
-|------------|-------------------------------------|
-| Standard   | Geopolitical region (e.g., Americas)|
-| Premium    | Global (cross-geopolitical access)  |
-
-| Family       | Billing                            |
-|--------------|------------------------------------|
-| MeteredData  | Charged per GB outbound            |
-| UnlimitedData| Flat rate regardless of egress     |
-
-## Monitoring ExpressRoute
+`Provisioned` must be there for the provider. Then set up the peering, often the provider does that:
 
 ```bash
-# Enable diagnostic settings on the circuit
-az monitor diagnostic-settings create \
-  --name "er-diag" \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/expressRouteCircuits/myERCircuit \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --logs '[{"category":"PeeringRouteLog","enabled":true}]' \
-  --metrics '[{"category":"AllMetrics","enabled":true}]'
+az network express-route peering create --resource-group <rg> --circuit-name <circuit> --peering-type AzurePrivatePeering \
+  --peer-asn 65020 --vlan-id 100 --primary-peer-subnet 192.168.15.16/30 --secondary-peer-subnet 192.168.15.20/30
 ```
+
+5. Create a gateway (`ErGw1AZ` or larger, in `GatewaySubnet`), and connect it:
+
+```bash
+az network vpn-connection create --resource-group <rg> --name to-dc --vnet-gateway1 <gw> --express-route-circuit2 <circuit-id>
+```
+
+**Speed:** you can make it larger while it's running, but not smaller. For less you need a new circuit. The gateway has its own limit too.
+
+## Encrypt it
+
+| Way | For |
+|---|---|
+| TLS in the application | Always |
+| VPN tunnel over the private peering | If everything must be encrypted |
+| MACsec | Only with ExpressRoute Direct |
+
+## Maintenance
+
+Microsoft works on its routers from time to time, one side after the other. You get a message at least 14 days before, in **Service Health**. Set an alert there. So that nobody notices the maintenance:
+
+- **Both** connections must be active, not only one.
+- Your routers must accept longer BGP paths (AS path prepending). That's how Azure moves the traffic away.
+- Firewalls must be able to handle that the answer comes over the other connection.
+- Turn on BFD on your routers. Then they notice a failure in less than a second instead of up to three minutes.
+
+## Check it every month
+
+```bash
+az network express-route get-stats --resource-group <rg> --name <circuit>
+az network express-route list-route-tables --resource-group <rg> --name <circuit> --path primary --peering-name AzurePrivatePeering --output table
+az network express-route list-route-tables --resource-group <rg> --name <circuit> --path secondary --peering-name AzurePrivatePeering --output table
+```
+
+Both paths must show the same routes. If the second one has been empty for months, nobody notices until the first one fails. Once a year, test a real failure with [Resiliency Validation](https://learn.microsoft.com/azure/expressroute/resiliency-validation).
+
+Alerts for: BGP availability under 100 percent, bandwidth over 80 percent, and load of the gateway.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Provider state is `NotProvisioned` | Provider isn't finished | Ask them, with the service key |
+| BGP doesn't start | VLAN, addresses or AS number are different | Compare both sides |
+| Some networks are missing | More routes than allowed, or not announced | Combine routes. Over 4,000 (Premium 10,000), Azure ends the BGP session |
+| Everything goes to the internet over the office | Office announces `0.0.0.0/0` | Is it wanted? If not, filter it |
+| Slow | Gateway too small, or one single connection | Larger gateway, several connections at once |
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/expressroute/expressroute-introduction)
+- [Build it safe from failure](https://learn.microsoft.com/azure/expressroute/design-architecture-for-resiliency)
+- [Maintenance](https://learn.microsoft.com/azure/expressroute/planned-maintenance)
+- [Encryption](https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption)
+- [BFD](https://learn.microsoft.com/azure/expressroute/expressroute-bfd)
+- [Questions and limits](https://learn.microsoft.com/azure/expressroute/expressroute-faqs)
+
+## See also
+
+- [VPN Gateway](../vpn-gateway/index.md)
+- [Virtual Network](../virtual-network/index.md)

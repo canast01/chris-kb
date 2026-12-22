@@ -12,6 +12,7 @@ Run this check weekly to confirm all management endpoints are reachable and acce
 </div>
 
 Checks to perform in vCenter UI:
+
 - [ ] vCenter SSO Health: Administration → Single Sign On → Diagnostics → Diagnostic Site Connectivity
 - [ ] Identity sources: Administration → Single Sign On → Configuration → Identity Sources — all should show Connected
 - [ ] System health: Administration → Deployments → System Configuration — all services green

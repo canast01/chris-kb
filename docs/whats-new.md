@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Checklists you can tick
+
+- Checklists on almost 200 pages showed plain `[ ]` text. They're now real boxes that you can tick. Nothing is saved: after reloading the page, they're empty again.
+
+### 2026-12-22 — Azure compute and networking pages
+
+- 22 Azure pages are rewritten from Microsoft's documentation: [compute](cloud/azure/compute/index.md) and [networking](cloud/azure/networking/index.md).
+- The [networking overview](cloud/azure/networking/index.md) lists what Microsoft has retired, with commands to find it: Basic load balancers and addresses, Application Gateway v1, and VPN gateways without zones.
+- Wrong advice is gone: installing the retired diagnostics extension, and turning off network policies before creating a private endpoint.
+
 ### 2026-12-22 — Azure commands, identity and storage pages
 
 - 30 Azure pages are rewritten from Microsoft's documentation: [commands](cloud/azure/cli-reference/index.md), [identity](cloud/azure/identity/index.md) and [storage](cloud/azure/storage/index.md).

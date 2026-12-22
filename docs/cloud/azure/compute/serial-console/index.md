@@ -1,154 +1,137 @@
 ---
 tags:
   - azure
-description: "Azure Serial Console provides out-of-band terminal access to a VM's serial port."
+  - compute
+description: "Azure Serial Console: prepare it before you need it, repair fstab, firewall and SSH on Linux, use SAC on Windows, and who should have access."
 ---
 # Serial Console
 
 <div class="kb-summary">
-Azure Serial Console provides out-of-band terminal access to a VM's serial port.
+The Serial Console is like a keyboard and screen directly at the server. It works even if network, firewall or SSH in the VM are broken.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-accessing_the_serial_console: "Accessing the Serial Console" {shape: rectangle}
-linux_serial_console: "Linux Serial Console" {shape: rectangle}
-windows_serial_console_sac: "Windows Serial Console — SAC" {shape: rectangle}
-enabling_sac_on_windows_if_not_preen: "Enabling SAC on Windows (if not pre-enabled)" {shape: rectangle}
-troubleshooting_common_scenarios: "Troubleshooting Common Scenarios" {shape: rectangle}
+you: "Your browser"
+az: "Azure portal"
+sp: "Serial port\nof the VM"
+os: "Sign-in"
 
-accessing_the_serial_console -> linux_serial_console: uses
-linux_serial_console -> windows_serial_console_sac: uses
-windows_serial_console_sac -> enabling_sac_on_windows_if_not_preen: uses
-enabling_sac_on_windows_if_not_preen -> troubleshooting_common_scenarios: uses
+you -> az -> sp -> os
 ```
 
-## Accessing the Serial Console
+## Prepare it now
 
-Serial Console is accessed exclusively through the Azure portal:
+On the day of the problem it's too late for some of this.
 
-1. Navigate to **Virtual Machines** > select VM > **Help** > **Serial console**
-2. The portal connects to the VM's serial port and displays the current output buffer
-3. Press **Enter** to send input if the prompt is idle
+- [Boot diagnostics](../boot-diagnostics/index.md) is turned on.
+- There's a **local user with a password**. An SSH key isn't enough here. Keep the password in a vault, one for each server.
+- Your role is at least "Virtual Machine Contributor".
+- Your company's firewall allows `*.serialconsole.azure.com`.
+- You've tried it once.
 
-There is no `az` CLI command to directly open an interactive serial console session. However, you can verify readiness and collect the serial log programmatically.
+## Open it
+
+In the portal: the VM → **Help** → **Serial console**. Then press **Enter**. Or:
 
 ```bash
-# Get the serial log (non-interactive, last N KB of serial output)
-az vm boot-diagnostics get-boot-log \
-  --resource-group <rg> \
-  --name <vm-name>
-
-# Get URIs for both the log and screenshot
-az vm boot-diagnostics get-boot-log-uris \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --output json
+az extension add --name serial-console
+az serial-console connect --resource-group <rg> --name <vm>
 ```
 
----
+The VM must be running. You see what the server writes, and others can see what you do if they open the console too.
 
-## Linux Serial Console
+## Linux: wrong line in /etc/fstab
 
-On Linux VMs, the serial console presents a login prompt on `ttyS0`. Common use cases:
+The server stops with `emergency mode`. Give the root password, or sign in, and then:
 
 ```bash
-# After logging in via the serial console (in-console commands):
-
-# Check filesystem for errors (run from single-user mode)
-fsck -y /dev/sda1
-
-# Edit fstab if the VM won't boot due to bad mount entry
 mount -o remount,rw /
-vi /etc/fstab
-
-# Unlock an SSH user (if locked out)
-passwd azureuser
-
-# Check network configuration
-ip addr show
-cat /etc/netplan/*.yaml
-
-# Restart networking
-systemctl restart systemd-networkd
+cp /etc/fstab /etc/fstab.bak
+vi /etc/fstab          # put # in front of the wrong line, or add nofail
+findmnt --verify
+reboot
 ```
 
-To access GRUB on Linux via serial console, the VM must have `console=ttyS0` in its kernel command line. Most Azure marketplace images include this by default.
+If root has no password, use a [repair VM](../boot-diagnostics/index.md#repair-the-disk).
 
----
-
-## Windows Serial Console — SAC
-
-On Windows VMs, the Serial Console connects to the Special Administration Console (SAC). SAC requires EMS (Emergency Management Services) to be enabled.
-
-```cmd
-# From within SAC (entered after connecting via portal Serial Console):
-
-# List running processes
-cmd
-
-# After 'cmd', switch to the command prompt channel
-ch -si 1
-
-# Inside the SAC cmd channel:
-
-# Check disk
-chkdsk C: /f
-
-# View event logs
-wevtutil qe System /c:20 /f:text
-
-# Reset admin password
-net user Administrator <NewPassword>
-
-# Check network
-ipconfig /all
-netsh advfirewall show allprofiles
-```
-
-| SAC Command | Function |
-|---|---|
-| `cmd` | Open a new cmd.exe channel |
-| `ch` | List active channels |
-| `ch -si <n>` | Switch to channel n |
-| `d` | Show system info |
-| `i` | Show network config |
-| `restart` | Reboot the machine |
-
----
-
-## Enabling SAC on Windows (if not pre-enabled)
+## Linux: SSH or firewall
 
 ```bash
-# Run via az vm run-command if the VM is still reachable via RDP/PowerShell
-az vm run-command invoke \
-  --resource-group <rg> \
-  --name <win-vm-name> \
-  --command-id RunPowerShellScript \
-  --scripts "bcdedit /ems {current} on; bcdedit /emssettings EMSPORT:1 EMSBAUDRATE:115200; bcdedit /bootems {current} on"
+systemctl status sshd ssh --no-pager
+sshd -t                         # shows mistakes in the settings
+journalctl -u ssh -u sshd -n 50 --no-pager
+ss -tlnp | grep ':22'
+ip -br address; ip route
+firewall-cmd --list-all         # Red Hat
+ufw status verbose              # Ubuntu
 ```
 
----
+Correct the rule that's wrong. Don't turn off the whole firewall.
 
-## Troubleshooting Common Scenarios
+## Windows: SAC
 
-| Scenario | Approach |
+You see `SAC>`. That's a small program for emergencies.
+
+| Command | Meaning |
 |---|---|
-| VM stuck at GRUB (Linux) | Use serial console to select kernel or enter single-user mode |
-| `fstab` error on boot (Linux) | Boot to emergency shell, fix `/etc/fstab`, remount, reboot |
-| Windows BSOD loop | SAC cmd channel — run `chkdsk`, check MBR/BCD |
-| Password locked (Linux) | Single-user mode, `passwd` command |
-| SSH daemon not starting | Serial console, `systemctl status sshd`, check port/config |
-| Network misconfiguration | Serial console, fix netplan/ifcfg, restart networking |
+| `cmd` | Opens a command window as a new channel |
+| `ch -si 1` | Changes to channel 1. Then sign in |
+| `i` | Shows IP addresses |
+| `t` | Lists programs |
+| `restart` | Restarts |
+
+In the command window, `powershell` starts PowerShell:
+
+```powershell
+Get-Service TermService, WinRM
+Get-NetFirewallRule -DisplayGroup "Remote Desktop" | Format-Table DisplayName, Enabled, Profile
+Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+Get-NetIPAddress -AddressFamily IPv4
+ipconfig /renew
+```
+
+The IP address in the VM should come from DHCP. If somebody set a fixed one by hand that's different from the one in Azure, the VM isn't reachable. Set fixed addresses only in Azure, at the network card.
+
+**No `SAC>`?** Turn it on while the server still works, then restart:
+
+```powershell
+bcdedit /ems '{current}' on
+bcdedit /emssettings EMSPORT:1 EMSBAUDRATE:115200
+```
+
+## Password forgotten
 
 ```bash
-# After fixing the issue remotely, force VM restart
-az vm restart \
-  --resource-group <rg> \
-  --name <vm-name>
+az vm user reset-ssh --resource-group <rg> --name <vm>     # Linux: SSH settings back to default
 ```
+
+For a new password, use **Help** → **Reset password** in the portal. This needs a working VM agent. It doesn't work on domain controllers.
+
+## Who may use it?
+
+Whoever has the role can restart the server, but still needs a user and password of the server. To turn it off for a whole subscription, see the guide under Sources. Think twice: you'll miss it in an emergency.
+
+## Common problems
+
+| Problem | Solution |
+|---|---|
+| "Web socket is closed" | Allow `*.serialconsole.azure.com` in your firewall |
+| "requires a virtual machine to be running" | Start the VM |
+| Nothing appears | Press **Enter**. On Linux check `console=ttyS0` and `systemctl status serial-getty@ttyS0` |
+| "not enabled for this subscription" | Ask the administrator of the subscription |
+
+## Sources
+
+- [Linux](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/linux/serial-console-linux)
+- [Windows](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-windows)
+- [Errors](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-errors)
+- [Turn on and off, rights](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-enable-disable)
+
+## See also
+
+- [Boot Diagnostics](../boot-diagnostics/index.md)
+- [Virtual Machines](../virtual-machines/index.md)

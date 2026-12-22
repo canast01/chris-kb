@@ -1,176 +1,97 @@
 ---
 tags:
   - azure
-description: "Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains..."
+  - compute
+description: "Azure availability sets: fault domains and update domains, when they still make sense, check the distribution, and move to a flexible scale set."
 ---
 # Availability Sets
 
 <div class="kb-summary">
-Availability Sets provide high availability for Azure VMs by distributing them across fault domains (separate physical hardware) and update domains (staggered maintenance windows). They protect against both hardware failures and planned maintenance events.
+An availability set spreads VMs over different racks in one data center. It's the older way. For new systems, use zones or a scale set.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-core_concepts: "Core Concepts" {shape: rectangle}
-creating_an_availability_set: "Creating an Availability Set" {shape: rectangle}
-deploying_vms_into_an_availability_s: "Deploying VMs into an Availability Set" {shape: rectangle}
-fault_domain_and_update_domain_distr: "Fault Domain and Update Domain Distribution" {shape: rectangle}
-availability_sets_vs_availability_zo: "Availability Sets vs Availability Zones vs VMSS" {shape: rectangle}
-limitations: "Limitations" {shape: rectangle}
+lb: "Load balancer"
+f0: "Rack 0" {
+  a: "VM 1"
+}
+f1: "Rack 1" {
+  b: "VM 2"
+}
 
-core_concepts -> creating_an_availability_set: uses
-creating_an_availability_set -> deploying_vms_into_an_availability_s: uses
-deploying_vms_into_an_availability_s -> fault_domain_and_update_domain_distr: uses
-fault_domain_and_update_domain_distr -> availability_sets_vs_availability_zo: uses
-availability_sets_vs_availability_zo -> limitations: uses
+lb -> f0.a
+lb -> f1.b
 ```
 
-## Core Concepts
+## Do you still need it?
 
-| Concept | Description |
+| Situation | Use |
 |---|---|
-| Fault Domain (FD) | Group of VMs sharing the same power source and network switch — max 3 FDs |
-| Update Domain (UD) | Group of VMs rebooted together during planned maintenance — max 20 UDs |
-| Managed Availability Set | Uses managed disks; Azure aligns disks with fault domains automatically |
-| Aligned | Managed disk fault domain alignment — always use for new deployments |
+| New system, region has zones | [Availability Zones](../availability-zones/index.md) |
+| New system, region has no zones | [Scale set](../vm-scale-sets/index.md) with flexible orchestration |
+| Existing availability set that works | Leave it |
+| VMs must be very close to each other | Availability set or proximity placement group |
 
-**SLA:** 99.95% uptime when 2+ VMs are deployed across an Availability Set.
+Microsoft recommends flexible scale sets instead of availability sets.
 
----
+## Two words
 
-## Creating an Availability Set
+- **Fault domain:** servers that share power and a network switch. At most 3, in some regions 2. If a rack fails, only the VMs in this domain fail.
+- **Update domain:** VMs that Azure may restart at the same time for maintenance. At most 20. Azure restarts only one update domain at a time.
 
-```bash
-# Create a managed Availability Set with 3 fault domains and 5 update domains
-az vm availability-set create \
-  --resource-group <rg> \
-  --name <avset-name> \
-  --location eastus \
-  --platform-fault-domain-count 3 \
-  --platform-update-domain-count 5
-
-# Create with tags
-az vm availability-set create \
-  --resource-group <rg> \
-  --name <avset-name> \
-  --location eastus \
-  --platform-fault-domain-count 2 \
-  --platform-update-domain-count 5 \
-  --tags env=prod tier=web
-
-# List all availability sets in a resource group
-az vm availability-set list \
-  --resource-group <rg> \
-  --output table
-
-# Show availability set details including fault/update domain counts
-az vm availability-set show \
-  --resource-group <rg> \
-  --name <avset-name>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AvailabilitySetAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
----
-
-## Deploying VMs into an Availability Set
-
-VMs must be assigned to an Availability Set at creation time. You cannot move an existing VM into a set.
+## Create
 
 ```bash
-# Create VM 1 in the availability set
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name-1> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --availability-set <avset-name> \
-  --admin-username azureuser \
-  --generate-ssh-keys
+az vm availability-set create --resource-group <rg> --name <set> \
+  --platform-fault-domain-count 2 --platform-update-domain-count 5
 
-# Create VM 2 in the same availability set
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name-2> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --availability-set <avset-name> \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# List VMs and their fault/update domain assignments
-az vm availability-set show \
-  --resource-group <rg> \
-  --name <avset-name> \
-  --query "virtualMachines[].id" --output tsv
+az vm create --resource-group <rg> --name <vm> --availability-set <set> --image Ubuntu2404 \
+  --size Standard_D2s_v5 --vnet-name <vnet> --subnet <subnet> --nsg "" --public-ip-address "" \
+  --admin-username <name> --ssh-key-values ~/.ssh/id_ed25519.pub
 ```
 
----
+- A VM joins the set **only when it's created**. Later it isn't possible.
+- One set for each role: web servers in one, database servers in another. Otherwise all web servers could be in the same rack.
+- A set and a zone together aren't possible.
+- With a single VM in the set, you gain nothing.
 
-## Fault Domain and Update Domain Distribution
+## Who is where?
 
 ```bash
-# View the fault and update domain placement for each VM in the set
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "{Name:name, FaultDomain:instanceView.platformFaultDomain, UpdateDomain:instanceView.platformUpdateDomain}" \
-  --output table
-
-# Check all VMs in a set with their domains
-az vm list \
-  --resource-group <rg> \
-  --show-details \
-  --query "[?availabilitySet.id!=null].{Name:name, FD:instanceView.platformFaultDomain, UD:instanceView.platformUpdateDomain}" \
-  --output table
+for vm in $(az vm list --resource-group <rg> --query "[?availabilitySet!=null].name" --output tsv); do
+  az vm get-instance-view --resource-group <rg> --name "$vm" \
+    --query "{name:name, faultDomain:instanceView.platformFaultDomain, updateDomain:instanceView.platformUpdateDomain}" --output tsv
+done
 ```
 
----
+If both database servers have the same number, one broken rack stops both.
 
-## Availability Sets vs Availability Zones vs VMSS
+## Change to a scale set or zones
 
-| Feature | Availability Sets | Availability Zones | VM Scale Sets |
-|---|---|---|---|
-| Scope | Single datacenter | Zone-level (AZ1/AZ2/AZ3) | Single zone or multi-zone |
-| Fault isolation | Rack-level | Datacenter-level | Depends on mode |
-| SLA | 99.95% | 99.99% | 99.95% or 99.99% |
-| Managed disk alignment | Yes (aligned) | Automatic | Automatic |
-| Supports autoscale | No | No | Yes |
-| Best for | Lift-and-shift HA | Greenfield zonal HA | Scalable workloads |
+There's no button for it. Two ways:
 
----
+1. **Side by side (better):** build new VMs in the scale set or in zones, move the data, change the load balancer, and later delete the old ones.
+2. **Build again from the same disks:** delete the VM, keep disks and network card, and create a new VM with them. The VM is off meanwhile. First check that the disks and the network card have the delete option "Detach", and take a [snapshot](../../storage/disk-snapshots/index.md).
 
-## Limitations
+## Common problems
 
-- VMs cannot be moved between Availability Sets after creation.
-- Maximum 3 fault domains (2 in some regions — verify with `az vm list-skus`).
-- Availability Sets do not protect against region-level outages — use ASR for cross-region DR.
-- Availability Sets and Availability Zones are mutually exclusive for a given VM.
+| Problem | Cause | Solution |
+|---|---|---|
+| `AllocationFailed` when starting or resizing | The set is tied to certain hardware | Stop **all** VMs in the set with `deallocate`, then resize and start |
+| Size isn't offered | Same cause | Same solution |
+| VM can't be added | Only possible when creating | Create the VM again |
 
-```bash
-# Check supported fault domain counts for a region and VM size
-az vm list-skus \
-  --location eastus \
-  --resource-type availabilitySets \
-  --query "[].{Name:name, MaxFaultDomains:capabilities[?name=='MaximumPlatformFaultDomainCount'].value | [0]}" \
-  --output table
-```
+## Sources
 
----
+- [Overview](https://learn.microsoft.com/azure/virtual-machines/availability-set-overview)
+- [Change to flexible scale sets](https://learn.microsoft.com/azure/virtual-machine-scale-sets/flexible-virtual-machine-scale-sets-migration-resources)
+- [Allocation failures](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/allocation-failure)
 
-## Deleting an Availability Set
+## See also
 
-```bash
-# An availability set must be empty before deletion
-az vm availability-set delete \
-  --resource-group <rg> \
-  --name <avset-name>
-```
+- [Availability Zones](../availability-zones/index.md)
+- [VM Scale Sets](../vm-scale-sets/index.md)

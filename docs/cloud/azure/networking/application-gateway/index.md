@@ -2,186 +2,135 @@
 tags:
   - azure
   - networking
-description: "Azure Application Gateway is a Layer 7 load balancer that provides SSL termination, URL-based routing, Web Application Firewall (WAF), and autoscaling. It..."
+description: "Azure Application Gateway v2: subnet and rules, certificates from Key Vault, web application firewall, find out why a backend is unhealthy, and error 502."
 ---
 # Application Gateway
 
 <div class="kb-summary">
-Azure Application Gateway is a Layer 7 load balancer that provides SSL termination, URL-based routing, Web Application Firewall (WAF), and autoscaling. It operates at the application layer and is the preferred entry point for HTTP/HTTPS workloads.
+Application Gateway receives web requests, looks at the address in them, and sends them to the right server. With WAF it also blocks attacks.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Application Gateway Traffic Flow
-
 ```d2
-direction: down
+direction: right
 
-cl: "Client" {shape: rectangle}
-ip: "Frontend IP" {shape: rectangle}
-li: "Listener\nport, protocol, host name" {shape: rectangle}
-waf: "WAF rules\nif WAF is used" {shape: rectangle}
-rule: "Routing rule\nbasic or by URL path" {shape: rectangle}
-pool: "Backend pool\nVMs, scale sets, App Service" {shape: rectangle}
-hp: "Health probe" {shape: rectangle}
+u: "User"
+gw: "Application Gateway" {
+  l: "Listener\nport 443"
+  w: "WAF"
+  r: "Rule"
+}
+a: "Servers for /shop"
+b: "Servers for /api"
 
-cl -> ip
-ip -> li
-li -> waf
-waf -> rule: "not blocked"
-rule -> pool: "healthy servers only"
-hp -> pool: "checks health"
+u -> gw.l -> gw.w -> gw.r
+gw.r -> a: "/shop"
+gw.r -> b: "/api"
 ```
 
-## Creating an Application Gateway
+## The parts
+
+| Part | Job |
+|---|---|
+| Frontend | The address that users see |
+| Listener | Waits on a port for a name, for example `shop.example.com`. Has the certificate |
+| Rule | Which request goes where, by name or path |
+| Backend pool | Your servers |
+| Backend settings | Port, protocol, time limit, which host name is sent |
+| Health probe | Asks servers whether they work |
+
+Use only **v2**: `Standard_v2` or `WAF_v2`. Version 1 was retired on April 28, 2026. It has no support and can stop at any time: [change now](https://learn.microsoft.com/azure/application-gateway/migrate-v1-v2).
+
+## The subnet
+
+- Only for Application Gateway. `/24` is recommended.
+- If it has a [network security group](../network-security-groups/index.md), it must allow **inbound**: your users on 80 and 443, the tag `GatewayManager` on ports **65200-65535**, and `AzureLoadBalancer`. Without that, the gateway fails.
+- Outbound to the internet must be open.
+
+There's a [private deployment](https://learn.microsoft.com/azure/application-gateway/application-gateway-private-deployment) with fewer of these conditions.
+
+## Create
 
 ```bash
-# Create a public IP for the Application Gateway
-az network public-ip create \
-  --resource-group myRG \
-  --name appgw-pip \
-  --sku Standard \
-  --allocation-method Static
-
-# Create the Application Gateway (WAF_v2 SKU)
-az network application-gateway create \
-  --name myAppGW \
-  --resource-group myRG \
-  --location eastus \
-  --sku WAF_v2 \
-  --capacity 2 \
-  --vnet-name myVNet \
-  --subnet appgw-subnet \
-  --public-ip-address appgw-pip \
-  --frontend-port 443 \
-  --http-settings-port 80 \
-  --http-settings-protocol Http \
-  --routing-rule-type Basic \
-  --priority 100
+az network public-ip create --resource-group <rg> --name <ip> --sku Standard --zone 1 2 3
+az network application-gateway waf-policy create --resource-group <rg> --name <waf>
+az network application-gateway create --resource-group <rg> --name <gw> --sku WAF_v2 \
+  --min-capacity 2 --max-capacity 10 --zones 1 2 3 --vnet-name <vnet> --subnet <subnet> \
+  --public-ip-address <ip> --waf-policy <waf> --priority 100 --servers 10.100.8.4 10.100.8.5
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The subnet 'appgw-subnet' does not exist in virtual network 'myVNet'.` | Create the subnet first using `az network vnet subnet create --resource-group myRG --vnet-name myVNet --name appgw-subnet --address-prefixes 10.0.1.0/24` before creating the gateway. |
+This makes a simple gateway for HTTP. Then add HTTPS. With `--min-capacity 0` it's cheaper, but slow when many users come at once. For production, take at least 2.
 
-## WAF Mode Configuration
+## Certificate from Key Vault
 
-WAF can run in Detection mode (log only) or Prevention mode (block and log). Start with Detection and switch to Prevention after validating no false positives.
+1. Put the certificate into Key Vault.
+2. Give the gateway a managed identity with the role **Key Vault Secrets User**.
+3. Connect it **without a version** in the address:
 
 ```bash
-# Enable WAF in Prevention mode
-az network application-gateway waf-config set \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --enabled true \
-  --firewall-mode Prevention \
-  --rule-set-type OWASP \
-  --rule-set-version 3.2
-
-# Check current WAF config
-az network application-gateway waf-config show \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --output json
+az network application-gateway ssl-cert create --resource-group <rg> --gateway-name <gw> --name shop \
+  --key-vault-secret-id https://<vault>.vault.azure.net/secrets/shop
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The WAF policy version '3.2' is not supported for rule set type 'OWASP'.` | Check available versions with `az network application-gateway waf-config list-rule-sets` and use a supported version like 3.1 or 3.0. |
+The gateway looks every four hours whether there's a new one. With a version in the address, it would never change, and one day it would expire.
 
-## Listener Configuration
-
-Listeners define the frontend IP, port, and protocol. Multi-site listeners use host headers to route to different backends.
+Set the TLS policy to a present one, with at least TLS 1.2:
 
 ```bash
-# Add an HTTPS listener with SSL certificate
-read -rsp 'PFX password: ' PFX_PW; echo   # typed, not saved in shell history
-# Or keep the certificate in Key Vault and use --key-vault-secret-id instead of --cert-file and --cert-password
-az network application-gateway ssl-cert create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name mySSLCert \
-  --cert-file cert.pfx \
-  --cert-password "$PFX_PW"
-unset PFX_PW
-
-az network application-gateway http-listener create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name https-listener \
-  --frontend-ip appGatewayFrontendIP \
-  --frontend-port 443 \
-  --ssl-cert mySSLCert
+az network application-gateway ssl-policy set --resource-group <rg> --gateway-name <gw> \
+  --policy-type Predefined --name AppGwSslPolicy20220101
 ```
 
-## Backend Pools and Health Probes
+## Web application firewall
+
+| Mode | What it does |
+|---|---|
+| Detection | Only writes to the log. **Blocks nothing** |
+| Prevention | Blocks |
+
+1. Start with Detection, for one or two weeks.
+2. Read what would have been blocked, and make exact exceptions for false alarms. Don't turn off whole groups of rules.
+3. Change to Prevention.
 
 ```bash
-# Add a backend pool
-az network application-gateway address-pool create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name myBackendPool \
-  --servers 10.0.1.4 10.0.1.5
-
-# Create a custom health probe
-az network application-gateway probe create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name myHealthProbe \
-  --protocol Http \
-  --host-name-from-http-settings true \
-  --path /health \
-  --interval 30 \
-  --timeout 30 \
-  --threshold 3
-
-# Create HTTP settings referencing the probe
-az network application-gateway http-settings create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name myHTTPSettings \
-  --port 80 \
-  --protocol Http \
-  --probe myHealthProbe \
-  --cookie-based-affinity Disabled
+az network application-gateway waf-policy policy-setting update --resource-group <rg> --policy-name <waf> --mode Prevention --state Enabled
 ```
 
-## SSL Termination and TLS Policy
+Many old gateways stay in Detection for years. Check yours. The old way of setting up WAF, without a policy, ends on March 15, 2027: [change to a policy](https://learn.microsoft.com/azure/web-application-firewall/ag/upgrade-ag-waf-policy).
+
+## Users see "502 Bad Gateway"
+
+It means that no server gives a good answer. First look here:
 
 ```bash
-# Set TLS policy to enforce minimum TLS 1.2
-az network application-gateway ssl-policy set \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --policy-type Predefined \
-  --name AppGwSslPolicy20220101
-
-# List available SSL policies
-az network application-gateway ssl-policy list-options \
-  --output table
+az network application-gateway show-backend-health --resource-group <rg> --name <gw> \
+  --query "backendAddressPools[].backendHttpSettingsCollection[].servers[].{server:address, health:health, why:healthProbeLog}" --output table
 ```
 
-## SKU and Capacity Summary
+| Message or sign | Cause | Solution |
+|---|---|---|
+| Status code 404, 401 or 302 | The probe asks for `/` and the page needs a sign-in | Own probe with a page like `/health` |
+| Status code 404 with App Service | Wrong host name | Take the host name from the backend |
+| Timeout | Network security group, route, firewall in the server | Allow the subnet of the gateway |
+| Certificate name doesn't match | Backend certificate is for another name | Set the right host name |
+| Certificate isn't trusted | Own certificate authority | Upload the root certificate |
+| `Unknown` for all | Rules or routes of the gateway subnet, or DNS | Ports 65200-65535, `0.0.0.0/0` |
+| Healthy, but still sometimes 502 | Answer takes too long | Longer time limit in the backend settings, or a faster application |
 
-| SKU          | WAF Support | Autoscale | Use Case                       |
-|--------------|-------------|-----------|--------------------------------|
-| Standard_v2  | No          | Yes       | General HTTP/HTTPS load balancing |
-| WAF_v2       | Yes         | Yes       | Internet-facing workloads needing WAF |
-| Standard v1  | No          | No        | Legacy, not recommended        |
-| WAF v1       | Yes         | No        | Legacy, not recommended        |
+## Watch it
 
-```bash
-# Show Application Gateway operational state and backend health
-az network application-gateway show \
-  --name myAppGW \
-  --resource-group myRG \
-  --output table
+Set alerts for: unhealthy servers, answers with 5xx, capacity near the maximum, and days until the certificate expires. Send the logs to a workspace; without them you can't see why WAF blocked somebody.
 
-az network application-gateway show-backend-health \
-  --name myAppGW \
-  --resource-group myRG \
-  --output json
-```
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/application-gateway/overview-v2)
+- [Subnet and rules](https://learn.microsoft.com/azure/application-gateway/configuration-infrastructure)
+- [Key Vault certificates](https://learn.microsoft.com/azure/application-gateway/key-vault-certs)
+- [Backend health](https://learn.microsoft.com/azure/application-gateway/application-gateway-backend-health-troubleshooting)
+- [WAF](https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview)
+
+## See also
+
+- [Load Balancer](../load-balancer/index.md)
+- [Network Security Groups](../network-security-groups/index.md)

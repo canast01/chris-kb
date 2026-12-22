@@ -2,159 +2,103 @@
 tags:
   - azure
   - networking
-description: "Azure Load Balancer is a Layer 4 (TCP/UDP) load balancer for distributing inbound traffic to backend VMs or scale sets."
+description: "Azure Standard Load Balancer: public or internal, create it over all zones, health probes, way out to the internet, and why a server gets no traffic."
 ---
 # Load Balancer
 
 <div class="kb-summary">
-Azure Load Balancer is a Layer 4 (TCP/UDP) load balancer for distributing inbound traffic to backend VMs or scale sets.
+The Azure load balancer spreads TCP and UDP connections over several servers. It's fast, but it doesn't look into the traffic.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-frontend_ips: "Frontend IPs" {shape: rectangle}
-backend_pools: "Backend Pools" {shape: rectangle}
-health_probes: "Health Probes" {shape: rectangle}
-load_balancing_rules: "Load Balancing Rules" {shape: rectangle}
-inbound_nat_rules: "Inbound NAT Rules" {shape: rectangle}
-sku_comparison: "SKU Comparison" {shape: rectangle}
+c: "Client"
+lb: "Load balancer\n10.100.9.10:1433"
+p: "Health probe"
+a: "Server 1"
+b: "Server 2"
+x: "Server 3\n(sick)"
 
-frontend_ips -> backend_pools: uses
-backend_pools -> health_probes: uses
-health_probes -> load_balancing_rules: uses
-load_balancing_rules -> inbound_nat_rules: uses
-inbound_nat_rules -> sku_comparison: uses
+c -> lb
+lb -> a
+lb -> b
+p -> x: "no answer" {style.stroke-dash: 4}
 ```
 
-## Frontend IPs
+## Load balancer or Application Gateway?
+
+| | Load Balancer | [Application Gateway](../application-gateway/index.md) |
+|---|---|---|
+| Works with | Any TCP and UDP | Web requests |
+| Certificates, paths, protection from attacks | No | Yes |
+| Sees the address of the client | Yes, the server sees it directly | In the header `X-Forwarded-For` |
+
+There's only **Standard** now (and *Gateway* for special firewalls). Basic was retired on September 30, 2025: [change it](https://learn.microsoft.com/azure/load-balancer/load-balancer-basic-upgrade-guidance).
+
+## Create an internal one
 
 ```bash
-# Add an additional frontend IP (internal, for private load balancing)
-az network lb frontend-ip create \
-  --resource-group myRG \
-  --lb-name myLB \
-  --name myInternalFrontend \
-  --vnet-name myVNet \
-  --subnet mySubnet \
-  --private-ip-address 10.0.1.100 \
-  --private-ip-address-version IPv4
+az network lb create --resource-group <rg> --name <lb> --sku Standard --vnet-name <vnet> --subnet <subnet> \
+  --frontend-ip-name front --private-ip-address 10.100.9.10 --frontend-ip-zone 1 2 3 --backend-pool-name servers
 
-# List frontend IP configs
-az network lb frontend-ip list \
-  --resource-group myRG \
-  --lb-name myLB \
-  --output table
+az network lb probe create --resource-group <rg> --lb-name <lb> --name web --protocol Http --port 80 --path /health --interval 5
+
+az network lb rule create --resource-group <rg> --lb-name <lb> --name web --protocol Tcp \
+  --frontend-port 80 --backend-port 80 --frontend-ip-name front --backend-pool-name servers \
+  --probe-name web --enable-tcp-reset true --idle-timeout 15
+
+az network nic ip-config address-pool add --resource-group <rg> --nic-name <nic> --ip-config-name ipconfig1 \
+  --lb-name <lb> --address-pool servers
 ```
 
-## Backend Pools
+For a public one, use `--public-ip-address` instead of the subnet.
+
+- **Rules are needed.** The Standard load balancer blocks everything from outside until a [network security group](../network-security-groups/index.md) allows it.
+- `--frontend-ip-zone 1 2 3` keeps the address alive if a zone fails.
+- Normally each connection may go to another server. If a user must stay on the same one, set `--load-distribution SourceIP`. Better: write the application so that it doesn't matter.
+
+## Health probe
+
+- It comes from the address **168.63.129.16**. The firewall in the server must allow it.
+- HTTP probes accept **only code 200**. A redirect to HTTPS (`301`) counts as sick.
+- Let the page `/health` say whether *this server* works. Don't let it ask the database, otherwise all are sick at once.
+- If a server becomes sick, it gets no new connections. Open TCP connections stay.
+
+For maintenance: make the page `/health` answer with 503, wait until connections have ended, and then restart the server.
+
+## The way out to the internet
+
+Servers behind an **internal** Standard load balancer have no internet. Those behind a public one only with an outbound rule. Best for both: a [NAT gateway](https://learn.microsoft.com/azure/nat-gateway/nat-overview) at the subnet. It also solves the problem that there are too few ports for many connections (SNAT).
+
+## A server gets no traffic
 
 ```bash
-# Add a VM NIC to the backend pool
-az network lb address-pool address add \
-  --resource-group myRG \
-  --lb-name myLB \
-  --pool-name myBackendPool \
-  --name vm1-ip \
-  --vnet /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworks/myVNet \
-  --ip-address 10.0.1.4
-
-# Add a second address
-az network lb address-pool address add \
-  --resource-group myRG \
-  --lb-name myLB \
-  --pool-name myBackendPool \
-  --name vm2-ip \
-  --vnet /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworks/myVNet \
-  --ip-address 10.0.1.5
-
-# List backend pool addresses
-az network lb address-pool address list \
-  --resource-group myRG \
-  --lb-name myLB \
-  --pool-name myBackendPool \
-  --output table
+az monitor metrics list --resource <lb-id> --metric DipAvailability --aggregation Average --interval PT1M \
+  --filter "BackendIPAddress eq '*'" --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(Conflict) The address 'vm1-ip' already exists in the backend pool.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+`DipAvailability` is the health of the servers: 100 is good. `VipAvailability` is the health of the load balancer itself.
 
-## Health Probes
+| Problem | Cause | Solution |
+|---|---|---|
+| Health is 0 | Program doesn't listen, or only on `127.0.0.1` | `ss -tlnp` in the server |
+| Health is 0, program works | `168.63.129.16` is blocked, or the page doesn't answer 200 | Firewall, page |
+| Healthy, but no connection | Network security group blocks the **client** | Allow the client's address, not the one of the load balancer |
+| Server can't reach itself through the load balancer | Known limit of the internal one | Connect directly, or put the two parts on different servers |
+| Connection ends after some minutes without data | Time limit | Higher `--idle-timeout`, and TCP keepalive in the application |
+| Everything goes to one server | Few clients, or `SourceIP` | Change the setting |
 
-```bash
-# Create a TCP health probe on port 80
-az network lb probe create \
-  --resource-group myRG \
-  --lb-name myLB \
-  --name myHealthProbe \
-  --protocol Tcp \
-  --port 80 \
-  --interval 15 \
-  --threshold 2
+## Sources
 
-# Create an HTTP probe with a custom path
-az network lb probe create \
-  --resource-group myRG \
-  --lb-name myLB \
-  --name httpProbe \
-  --protocol Http \
-  --port 80 \
-  --path /health \
-  --interval 15 \
-  --threshold 2
-```
+- [Overview](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview)
+- [Health probes](https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview)
+- [Outbound connections](https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections)
+- [Metrics](https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-diagnostics)
 
-## Load Balancing Rules
+## See also
 
-```bash
-# Create a load balancing rule for HTTPS
-az network lb rule create \
-  --resource-group myRG \
-  --lb-name myLB \
-  --name HTTPS-Rule \
-  --protocol Tcp \
-  --frontend-port 443 \
-  --backend-port 443 \
-  --frontend-ip-name myFrontendIP \
-  --backend-pool-name myBackendPool \
-  --probe-name myHealthProbe \
-  --idle-timeout 4 \
-  --enable-tcp-reset true
-
-# List all LB rules
-az network lb rule list \
-  --resource-group myRG \
-  --lb-name myLB \
-  --output table
-```
-
-## Inbound NAT Rules
-
-Inbound NAT rules map a specific frontend port to a backend VM port for direct access (e.g., SSH/RDP).
-
-```bash
-# Create an inbound NAT rule for SSH to vm1
-az network lb inbound-nat-rule create \
-  --resource-group myRG \
-  --lb-name myLB \
-  --name ssh-vm1 \
-  --protocol Tcp \
-  --frontend-port 2201 \
-  --backend-port 22 \
-  --frontend-ip-name myFrontendIP
-```
-
-## SKU Comparison
-
-| Feature                 | Basic SKU (retired) | Standard SKU         |
-|-------------------------|--------------|----------------------|
-| Availability zones      | No           | Yes (zone-redundant) |
-| SLA                     | None         | 99.99%               |
-| Backend pool type       | Availability set | Any VM/VMSS       |
-| Secure by default       | No           | Yes (requires NSG)   |
-| Diagnostics             | Limited      | Full metrics/logs    |
-| HTTPS probes            | No           | Yes                  |
+- [Application Gateway](../application-gateway/index.md)
+- [VM Scale Sets](../../compute/vm-scale-sets/index.md)

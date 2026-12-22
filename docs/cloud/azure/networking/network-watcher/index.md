@@ -2,158 +2,118 @@
 tags:
   - azure
   - networking
-description: "Azure Network Watcher provides tools for monitoring, diagnosing, and gaining insights into network traffic in Azure. It is region-scoped and must be..."
+description: "Azure Network Watcher: find the blocking rule or route step by step, turn on flow logs of the virtual network, capture packets, and watch connections."
 ---
 # Network Watcher
 
 <div class="kb-summary">
-Azure Network Watcher provides tools for monitoring, diagnosing, and gaining insights into network traffic in Azure. It is region-scoped and must be enabled in each region where you want to use it.
+Network Watcher answers the question "Why can't A reach B?" and records which connections existed.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Network Watcher Toolset
+```d2
+direction: right
 
-![Network Watcher Toolset](../../../../assets/cloud-azure-networking-network-watcher-mermaid-svg.svg)
+q: "A can't\nreach B"
+f: "1 Rules"
+r: "2 Route"
+c: "3 Whole way"
+p: "4 Packets"
 
-## Enabling Network Watcher
+q -> f: "allowed?"
+f -> r: "right way?"
+r -> c: "answers?"
+c -> p: "still unclear"
+```
+
+## Step by step
+
+The VM must be running.
+
+**1. Is a rule blocking?**
 
 ```bash
-# Network Watcher is auto-enabled when you create a VNet, but you can enable explicitly
-az network watcher configure \
-  --resource-group NetworkWatcherRG \
-  --locations eastus \
-  --enabled true
-
-# List Network Watcher instances
-az network watcher list \
-  --output table
+az network watcher test-ip-flow --resource-group <rg> --vm <vm> --direction Outbound --protocol TCP \
+  --local 10.100.8.4:50000 --remote 10.100.9.4:1433
 ```
 
-## Connection Troubleshoot
+`Deny` comes with the name of the rule. See [Network Security Groups](../network-security-groups/index.md).
 
-Tests the connectivity between a source (VM) and a destination (IP/FQDN/Azure resource) and returns latency and hop-by-hop path.
+**2. Which way does it take?**
 
 ```bash
-# Test connectivity from a VM to a public endpoint
-az network watcher test-connectivity \
-  --source-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --dest-address 8.8.8.8 \
-  --dest-port 443 \
-  --resource-group myRG
-
-# Test VM-to-VM connectivity
-az network watcher test-connectivity \
-  --source-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/vm1 \
-  --dest-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/vm2 \
-  --dest-port 22 \
-  --resource-group myRG
+az network watcher show-next-hop --resource-group <rg> --vm <vm> --source-ip 10.100.8.4 --dest-ip 10.100.9.4
 ```
 
-## IP Flow Verify
+`None` means it's thrown away. See [Route Tables](../route-tables/index.md).
 
-Checks whether a packet is allowed or denied by an NSG rule for a specific direction and 5-tuple (source IP, source port, destination IP, destination port, protocol).
+**3. Test the whole way.** This really opens a connection, and needs the extension "Network Watcher Agent" in the VM:
 
 ```bash
-# Check if inbound HTTPS traffic is allowed on a VM
-az network watcher test-ip-flow \
-  --direction Inbound \
-  --local 10.0.1.4:443 \
-  --protocol TCP \
-  --remote 203.0.113.10:54321 \
-  --vm myVM \
-  --resource-group myRG \
-  --nic myVM-nic
-
-# Check outbound traffic
-az network watcher test-ip-flow \
-  --direction Outbound \
-  --local 10.0.1.4:54321 \
-  --protocol TCP \
-  --remote 1.1.1.1:443 \
-  --vm myVM \
-  --resource-group myRG
+az vm extension set --resource-group <rg> --vm-name <vm> --publisher Microsoft.Azure.NetworkWatcher --name NetworkWatcherAgentLinux
+az network watcher test-connectivity --resource-group <rg> --source-resource <vm> \
+  --dest-address db.example.internal --dest-port 1433
 ```
 
-## Next Hop
+`Unreachable` with a list of steps shows where it ends. For Windows, the extension is called `NetworkWatcherAgentWindows`.
 
-Identifies the next hop for a packet from a VM, revealing the effective route (VNet Gateway, Internet, Virtual Appliance, etc.).
+**4. Do both tests say "allowed"?** Then the cause is usually in the server: its own firewall, a program that doesn't listen (`ss -tlnp`), or DNS that returns the wrong address (`nslookup`).
+
+## Flow logs
+
+They show who talked to whom, and what was blocked. You need them for searching mistakes and after an attack. **Turn them on before you need them.**
+
+!!! warning "Not for network security groups any more"
+    New flow logs for network security groups can't be created any more. Existing ones end on September 30, 2027. Use flow logs of the **virtual network**.
 
 ```bash
-# Find next hop for traffic destined for 8.8.8.8
-az network watcher show-next-hop \
-  --resource-group myRG \
-  --vm myVM \
-  --source-ip 10.0.1.4 \
-  --dest-ip 8.8.8.8
-
-# Find next hop for traffic to on-prem
-az network watcher show-next-hop \
-  --resource-group myRG \
-  --vm myVM \
-  --source-ip 10.0.1.4 \
-  --dest-ip 192.168.10.0
+az network watcher flow-log create --location <region> --resource-group <rg> --name fl-<vnet> \
+  --vnet <vnet> --storage-account <storage-id> --workspace <workspace-id> --traffic-analytics true --interval 10 --retention 90
+az network watcher flow-log list --location <region> --output table
 ```
 
-## Packet Capture
+- The storage account must be in the same region.
+- With `--traffic-analytics`, you can search with KQL. That costs per GB.
+- Don't turn on both kinds for the same servers, or you pay twice.
 
-Captures network packets on a VM for deep analysis. Output saved to storage or the VM locally.
+What was blocked during the last day?
+
+```kusto
+NTANetAnalytics
+| where SubType =~ "FlowLog" and TimeGenerated > ago(1d)
+| where FlowStatus =~ "Denied"
+| summarize Count = count() by SrcIp, DestIp, DestPort, AclRule
+| top 50 by Count
+```
+
+## Capture packets
 
 ```bash
-# Start a packet capture (captures 100MB or 600s, whichever comes first)
-az network watcher packet-capture create \
-  --resource-group myRG \
-  --vm myVM \
-  --name myCapture \
-  --storage-account /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
-  --time-limit 600 \
-  --capture-limit 104857600
-
-# Check capture status
-az network watcher packet-capture show-status \
-  --location eastus \
-  --name myCapture
-
-# Stop a capture
-az network watcher packet-capture stop \
-  --location eastus \
-  --name myCapture
+az network watcher packet-capture create --resource-group <rg> --vm <vm> --name capture1 \
+  --storage-account <storage-id> --time-limit 300 \
+  --filters '[{"protocol":"TCP","remoteIPAddress":"10.100.9.4","remotePort":"1433"}]'
+az network watcher packet-capture stop --location <region> --name capture1
 ```
 
+Open the file with Wireshark. It can contain **passwords and personal data**. Use a filter and a time limit, protect the storage account, and delete the file afterwards.
 
-```text title="Expected output"
-Output varies. See the Azure CLI reference: https://learn.microsoft.com/en-us/cli/azure/network/watcher/packet-capture
-```
+## Watch all the time
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource with id /subscriptions/.../packetCaptures/myCapture could not be found.` | Verify the packet capture name and the region passed to `--location`. |
+**Connection monitor** tests important ways every few minutes, for example from Azure to the office, and can send an alert. In the portal: **Network Watcher** → **Connection monitor**.
 
-## Network Watcher Capabilities
+## Is it turned on?
 
-| Capability            | Description                                               |
-|-----------------------|-----------------------------------------------------------|
-| IP Flow Verify        | NSG allow/deny check for a specific 5-tuple               |
-| Connection Troubleshoot| End-to-end connectivity test with hop detail             |
-| Next Hop              | Effective routing decision for a destination IP           |
-| Packet Capture        | On-demand packet capture to storage or VM disk            |
-| VNet Flow Logs        | Traffic analytics on accepted and denied flows            |
-| VPN Diagnostics       | VPN gateway and connection health checks                  |
-| Topology              | Visual map of VNet resources and relationships            |
+Azure turns on Network Watcher by itself for every region in which you create a network. It's in the group `NetworkWatcherRG`. Don't delete that group: your flow logs would be gone.
 
-## Effective Security Rules
+## Sources
 
-```bash
-# Show effective NSG rules on a VM NIC
-az network nic list-effective-nsg \
-  --resource-group myRG \
-  --name myVM-nic \
-  --output json
+- [Overview](https://learn.microsoft.com/azure/network-watcher/network-watcher-overview)
+- [Flow logs of virtual networks](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview)
+- [Change from the old flow logs](https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate)
+- [Table NTANetAnalytics](https://learn.microsoft.com/azure/azure-monitor/reference/tables/ntanetanalytics)
 
-# Show effective routes on a VM NIC
-az network nic show-effective-route-table \
-  --resource-group myRG \
-  --name myVM-nic \
-  --output table
-```
+## See also
+
+- [Network Security Groups](../network-security-groups/index.md)
+- [Route Tables](../route-tables/index.md)

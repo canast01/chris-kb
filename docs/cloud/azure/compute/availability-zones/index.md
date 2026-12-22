@@ -1,200 +1,103 @@
 ---
 tags:
   - azure
-description: "Availability Zones are physically separate datacenters within an Azure region, each with independent power, cooling, and networking. Deploying VMs across..."
+  - compute
+description: "Azure availability zones: zonal and zone-redundant, physical and logical zone numbers, build it, move an existing VM into a zone, and test a failure."
 ---
 # Availability Zones
 
 <div class="kb-summary">
-Availability Zones are physically separate datacenters within an Azure region, each with independent power, cooling, and networking. Deploying VMs across zones provides 99.99% SLA and protection against datacenter-level failures.
+A zone is one or more data centers with their own power, cooling and network. If you spread servers over zones, your application survives the loss of one.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
+```d2
+direction: right
 
-## Availability Zone Architecture
+lb: "Load balancer\n(all zones)"
+z1: "Zone 1" {
+  a: "Web 1"
+  p: "Database"
+}
+z2: "Zone 2" {
+  b: "Web 2"
+  s: "Database copy"
+}
 
-![Availability Zone Architecture](../../../../assets/cloud-azure-compute-availability-zones-mermaid-svg.svg)
-
-## Core Concepts
-
-| Concept | Description |
-|---|---|
-| Zone | A unique physical location within a region — typically 3 per region |
-| Zone-Redundant | Resources spread across all 3 zones automatically |
-| Zone-Pinned | Resource explicitly placed in a specific zone (1, 2, or 3) |
-| Zonal VM | Single VM pinned to one zone — requires zone-aware load balancer for HA |
-
-**SLA:** 99.99% for VMs spread across 2+ zones in the same region (requires zone-redundant or zonal deployment with load balancer).
-
----
-
-## Checking Zone Support
-
-```bash
-# List regions that support Availability Zones
-az account list-locations \
-  --query "[?availabilityZoneMappings!=null].{Region:name, DisplayName:displayName}" \
-  --output table
-
-# Check which VM sizes support zones in a region
-az vm list-skus \
-  --location eastus \
-  --resource-type virtualMachines \
-  --query "[?locationInfo[0].zones!=null].{Size:name, Zones:locationInfo[0].zones}" \
-  --output table
+lb -> z1.a
+lb -> z2.b
+z1.p -> z2.s: "copies at once"
 ```
 
----
+## Two kinds
 
-## Deploying Zone-Pinned VMs
-
-```bash
-# Deploy a VM in Zone 1
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name-z1> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --zone 1 \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# Deploy a VM in Zone 2
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name-z2> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --zone 2 \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# Deploy a VM in Zone 3
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name-z3> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --zone 3 \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# List VMs and their zones
-az vm list \
-  --resource-group <rg> \
-  --query "[].{Name:name, Zone:zones[0], Size:hardwareProfile.vmSize}" \
-  --output table
-```
-
----
-
-## Zone-Redundant Managed Disks
-
-Managed disks support zone-redundant storage (ZRS), replicating data across all 3 zones.
-
-```bash
-# Create a ZRS managed disk
-az disk create \
-  --resource-group <rg> \
-  --name <disk-name> \
-  --size-gb 128 \
-  --sku Premium_ZRS \
-  --location eastus
-
-# Attach a ZRS disk to a VM
-az vm disk attach \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <disk-name>
-```
-
-| Disk SKU | Zone-Redundant | Use Case |
+| | Zonal | Zone-redundant |
 |---|---|---|
-| Premium_LRS | No | Single-zone premium performance |
-| Premium_ZRS | Yes | Zone-redundant premium — production recommended |
-| Standard_LRS | No | Dev/test |
-| StandardSSD_ZRS | Yes | Zone-redundant balanced |
+| Where | In one zone that you choose | In several zones |
+| Who acts if a zone fails | You | Azure |
+| Examples | VM, Premium SSD v2 | Standard load balancer, ZRS storage, ZRS disk |
 
----
+If you say nothing, a VM is **regional**: Azure puts it somewhere, and you don't know where.
 
-## Zone-Redundant Load Balancer
+## The same number isn't always the same place
 
-To distribute traffic across zonal VMs, use a Standard Load Balancer with zone-redundant frontend.
-
-```bash
-# Create a Standard public IP (zone-redundant)
-az network public-ip create \
-  --resource-group <rg> \
-  --name <pip-name> \
-  --sku Standard \
-  --zone 1 2 3
-
-# Create a Standard Load Balancer
-az network lb create \
-  --resource-group <rg> \
-  --name <lb-name> \
-  --sku Standard \
-  --public-ip-address <pip-name> \
-  --frontend-ip-name <frontend-name> \
-  --backend-pool-name <backend-pool>
-
-# Add zonal VMs to the backend pool
-az network lb address-pool address add \
-  --resource-group <rg> \
-  --lb-name <lb-name> \
-  --pool-name <backend-pool> \
-  --name vm1-ip \
-  --ip-address <vm1-private-ip> \
-  --vnet <vnet-id>
-```
-
----
-
-## Cross-Zone Latency Considerations
-
-| Scenario | Typical Latency | Notes |
-|---|---|---|
-| Same zone | < 1 ms | Optimal for latency-sensitive workloads |
-| Different zones, same region | 1–2 ms | Acceptable for most workloads |
-| Different regions | 5–50+ ms | Use only for DR, not active/active |
+Zone 1 in one subscription can be a different data center from zone 1 in another. This shows which is which:
 
 ```bash
-# Run a latency test between zonal VMs using az vm run-command
-az vm run-command invoke \
-  --resource-group <rg> \
-  --name <vm-name-z1> \
-  --command-id RunShellScript \
-  --scripts "ping -c 10 <vm-z2-private-ip>"
+az account list-locations --query "[?name=='westeurope'].availabilityZoneMappings" --output json
 ```
 
----
+Compare `physicalZone` if two subscriptions work together.
 
-## Availability Zones vs Availability Sets
-
-| Dimension | Availability Zones | Availability Sets |
-|---|---|---|
-| Failure isolation | Datacenter-level | Rack-level |
-| SLA (2+ VMs) | 99.99% | 99.95% |
-| Managed disk alignment | Automatic | Requires aligned AS |
-| Applicable regions | Zone-enabled only | All regions |
-| Use with VMSS | Yes (zone-spanning) | Yes (single zone) |
-
----
-
-## Listing Zone Information for Resources
+## Build it
 
 ```bash
-# Show zone for a specific public IP
-az network public-ip show \
-  --resource-group <rg> \
-  --name <pip-name> \
-  --query "zones" --output tsv
+az vm list-skus --location <region> --size Standard_D2s_v5 --zone --output table
 
-# Show zone for a managed disk
-az disk show \
-  --resource-group <rg> \
-  --name <disk-name> \
-  --query "zones" --output tsv
+for z in 1 2; do
+  az vm create --resource-group <rg> --name web$z --zone $z --image Ubuntu2404 --size Standard_D2s_v5 \
+    --vnet-name <vnet> --subnet <subnet> --nsg "" --public-ip-address "" \
+    --admin-username <name> --ssh-key-values ~/.ssh/id_ed25519.pub
+done
 ```
+
+Then add both to a [load balancer](../../networking/load-balancer/index.md) whose address is in all zones. Subnets always reach over all zones; you need no separate ones.
+
+**Think of everything on the way:** the application, database, storage, NAT gateway, VPN gateway and firewall. One part in only one zone is enough to stop all.
+
+**Enough power:** with two zones, one alone must carry the whole load. With three, two must.
+
+## Speed between zones
+
+It differs by region and by pair of zones, so don't rely on a general number. Measure it before you put a database that copies at once in two zones: [Test the latency between VMs](https://learn.microsoft.com/azure/virtual-network/virtual-network-test-latency).
+
+## Move an existing VM
+
+In the portal: the VM → **Availability + scale** → **Edit** next to the zone. Azure makes a copy in the zone. The VM is off for a while, and you need Owner rights the first time.
+
+1. Take a backup, and write down the IP addresses, disks and extensions.
+2. Is the size available in the zone?
+3. Move, test, and only then delete the old VM and its disks.
+4. Turn on backup and monitoring for the **new** VM.
+
+There's also a way to give a stopped VM a zone directly. It was still a preview when we checked: [details](https://learn.microsoft.com/azure/virtual-machines/migrate-to-availability-zone).
+
+## Test it
+
+A setup that nobody has tested often doesn't work. In a quiet hour: stop all servers of one zone, and measure how long users notice it. [Azure Chaos Studio](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview) can simulate the failure of a zone.
+
+## Zones aren't a backup
+
+A deleted file is deleted in all zones. And if the whole region fails, zones don't help. For that you need [Site Recovery](../../backup-dr/index.md) in a second region.
+
+## Sources
+
+- [What are availability zones?](https://learn.microsoft.com/azure/reliability/availability-zones-overview)
+- [Regions with zones](https://learn.microsoft.com/azure/reliability/regions-list)
+- [Move a VM into a zone](https://learn.microsoft.com/azure/virtual-machines/move-virtual-machines-regional-zonal-portal)
+
+## See also
+
+- [VM Scale Sets](../vm-scale-sets/index.md)
+- [Azure Disk Snapshots](../../storage/disk-snapshots/index.md)

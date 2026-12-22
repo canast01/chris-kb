@@ -2,139 +2,121 @@
 tags:
   - azure
   - networking
-description: "Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels."
+description: "Azure VPN Gateway: create a zone-redundant gateway, connect an office with safe settings, connect users with Entra ID, and find out why the tunnel is down."
 ---
 # VPN Gateway
 
 <div class="kb-summary">
-Azure VPN Gateway provides encrypted connectivity between Azure VNets and on-premises networks over IPsec/IKE tunnels.
+A VPN gateway connects your office with Azure through an encrypted tunnel over the internet. Single users can connect too.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-sitetosite_connection: "Site-to-Site Connection" {shape: rectangle}
-pointtosite_configuration: "Point-to-Site Configuration" {shape: rectangle}
-bgp_configuration: "BGP Configuration" {shape: rectangle}
-activeactive_configuration: "Active-Active Configuration" {shape: rectangle}
-monitoring: "Monitoring" {shape: rectangle}
+o: "Office" {
+  r1: "Firewall 1"
+  r2: "Firewall 2"
+}
+g: "VPN Gateway" {
+  a: "Instance 1"
+  b: "Instance 2"
+}
+v: "Virtual network"
 
-sitetosite_connection -> pointtosite_configuration: uses
-pointtosite_configuration -> bgp_configuration: uses
-bgp_configuration -> activeactive_configuration: uses
-activeactive_configuration -> monitoring: uses
+o.r1 -> g.a: "tunnel"
+o.r2 -> g.b: "tunnel"
+g -> v
 ```
 
-## Site-to-Site Connection
+## Which size?
+
+Only sizes with **AZ** can be created now: `VpnGw1AZ` to `VpnGw5AZ`. They're spread over the zones. The ones without AZ were retired on September 30, 2026. Microsoft changes them by itself, except when there's still a Basic address or too little room in the subnet. **Check yours:**
 
 ```bash
-# Create a local network gateway (represents on-prem)
-az network local-gateway create \
-  --resource-group myRG \
-  --name onprem-lgw \
-  --gateway-ip-address 203.0.113.1 \
-  --address-prefixes 192.168.0.0/16 192.168.10.0/24
-
-# Create the S2S connection
-az network vpn-connection create \
-  --resource-group myRG \
-  --name s2s-connection \
-  --vnet-gateway1 myVpnGateway \
-  --local-gateway2 onprem-lgw \
-  --shared-key "Sup3rSecr3tKey!"
-
-# Check connection status
-az network vpn-connection show \
-  --resource-group myRG \
-  --name s2s-connection \
-  --query connectionStatus \
-  --output tsv
+az network vnet-gateway list --resource-group <rg> --query "[].{name:name, size:sku.name, state:provisioningState, activeActive:activeActive}" --output table
 ```
 
-## Point-to-Site Configuration
+`Basic` is only for tests: no BGP, no IKEv2 for users, little speed.
 
-P2S allows individual clients to connect to Azure without a VPN device.
+## Create
+
+The subnet must be called `GatewaySubnet` and be at least `/27`. No network security group on it, and no route for `0.0.0.0/0`.
 
 ```bash
-# Configure P2S on the gateway with certificate auth
-az network vnet-gateway update \
-  --resource-group myRG \
-  --name myVpnGateway \
-  --address-prefixes 172.16.0.0/24 \
-  --client-protocol SSTP OpenVPN \
-  --vpn-auth-type Certificate
-
-# Add a root certificate for P2S auth
-az network vnet-gateway root-cert create \
-  --resource-group myRG \
-  --gateway-name myVpnGateway \
-  --name MyRootCert \
-  --public-cert-data <base64-encoded-cert-data>
+az network vnet subnet create --resource-group <rg> --vnet-name <vnet> --name GatewaySubnet --address-prefixes 10.100.0.64/27
+az network public-ip create --resource-group <rg> --name gw-ip1 --sku Standard --zone 1 2 3
+az network public-ip create --resource-group <rg> --name gw-ip2 --sku Standard --zone 1 2 3
+az network vnet-gateway create --resource-group <rg> --name <gw> --vnet <vnet> --gateway-type Vpn --vpn-type RouteBased \
+  --sku VpnGw2AZ --vpn-gateway-generation Generation2 --public-ip-addresses gw-ip1 gw-ip2 --asn 65010 --no-wait
 ```
 
-## BGP Configuration
+It takes 45 minutes or more. With two addresses, both instances are active. Then build a tunnel to **each** of them.
+
+## Connect the office
 
 ```bash
-# Enable BGP on the gateway with a custom ASN
-az network vnet-gateway update \
-  --resource-group myRG \
-  --name myVpnGateway \
-  --asn 65515
-
-# Enable BGP on the local network gateway
-az network local-gateway update \
-  --resource-group myRG \
-  --name onprem-lgw \
-  --asn 65001 \
-  --bgp-peering-address 192.168.10.254
-
-# Update the VPN connection to use BGP
-az network vpn-connection update \
-  --resource-group myRG \
-  --name s2s-connection \
-  --enable-bgp true
-
-# Show BGP peers
-az network vnet-gateway list-bgp-peer-status \
-  --resource-group myRG \
-  --name myVpnGateway \
-  --output table
+az network local-gateway create --resource-group <rg> --name office --gateway-ip-address 198.51.100.1 --local-address-prefixes 192.168.0.0/16
+read -rs PSK      # type the key, it isn't shown
+az network vpn-connection create --resource-group <rg> --name to-office --vnet-gateway1 <gw> --local-gateway2 office --shared-key "$PSK"
+unset PSK
 ```
 
-## Active-Active Configuration
-
-Active-active mode uses two public IPs and two BGP sessions to provide higher availability.
+Choose strong settings, and the same on both sides. The default also accepts old methods:
 
 ```bash
-# Create a second public IP for active-active
-az network public-ip create \
-  --resource-group myRG \
-  --name vpn-gw-pip2 \
-  --sku Standard \
-  --allocation-method Static
-
-# Enable active-active mode (two public IPs = active-active)
-az network vnet-gateway update \
-  --resource-group myRG \
-  --name myVpnGateway \
-  --public-ip-addresses vpn-gw-pip vpn-gw-pip2
+az network vpn-connection ipsec-policy add --resource-group <rg> --connection-name to-office \
+  --ike-encryption AES256 --ike-integrity SHA384 --dh-group ECP384 \
+  --ipsec-encryption GCMAES256 --ipsec-integrity GCMAES256 --pfs-group ECP384 --sa-lifetime 27000 --sa-max-size 102400000
 ```
 
-## Monitoring
+- The tunnel is down for a moment while you change this.
+- With **BGP** both sides learn new networks by themselves, and change to the second tunnel by themselves. Use it if your firewall can do it.
+- Azure limits the size of TCP packets (MSS) to 1360 bytes by itself. If your office firewall adds another tunnel or header, limit it there too. Otherwise small packets work and large ones hang.
+
+## Single users
+
+| Sign-in | For |
+|---|---|
+| Entra ID | Recommended. Also with a second factor and [conditional access](../../identity/conditional-access/index.md) |
+| Certificate | Computers without a user |
+| RADIUS | If you already have it |
+
+Entra ID needs the protocol OpenVPN and the program "Azure VPN Client". If you add a network later, users must download the settings again.
+
+## Tunnel is down
 
 ```bash
-# List gateway connections and their states
-az network vpn-connection list \
-  --resource-group myRG \
-  --output table
-
-# Get VPN gateway metrics (tunnel bandwidth)
-az monitor metrics list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworkGateways/myVpnGateway \
-  --metric "TunnelIngressBytes" "TunnelEgressBytes" \
-  --interval PT5M \
-  --aggregation Total \
-  --output table
+az network vpn-connection show --resource-group <rg> --name to-office \
+  --query "{status:connectionStatus, in:ingressBytesTransferred, out:egressBytesTransferred}"
+az network vnet-gateway list-bgp-peer-status --resource-group <rg> --name <gw> --output table
 ```
+
+| Sign | Cause | Solution |
+|---|---|---|
+| `NotConnected` | Different key | Enter it again on both sides |
+| `NotConnected`, key is right | Different encryption settings | Compare every value |
+| `NotConnected` after a change in the office | New public address | Correct the local gateway |
+| `Connected`, `out` grows, `in` stays 0 | Office doesn't answer | Firewall rule or route in the office |
+| `Connected`, only some networks work | Address ranges are missing | Local gateway, or BGP |
+| Large files hang, ping works | Packets too large | Limit the MSS in the office firewall, for example to 1350 |
+| Breaks every few hours | Different lifetimes | Same values on both sides |
+
+The log `IKEDiagnosticLog` shows the reason in detail. Turn on the diagnostic logs **before** you need them.
+
+If all settings are right and it still doesn't work, restart the gateway: `az network vnet-gateway reset --resource-group <rg> --name <gw>`. That interrupts **all** tunnels for a short time. The address stays the same.
+
+## Sources
+
+- [Settings](https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings)
+- [Change of the sizes](https://learn.microsoft.com/azure/vpn-gateway/gateway-sku-consolidation)
+- [Two active instances](https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-highlyavailable)
+- [Encryption settings](https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto)
+- [Devices and MSS](https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-devices)
+- [Reset](https://learn.microsoft.com/azure/vpn-gateway/reset-gateway)
+
+## See also
+
+- [ExpressRoute](../expressroute/index.md)
+- [Route Tables](../route-tables/index.md)

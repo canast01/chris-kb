@@ -1,185 +1,110 @@
 ---
 tags:
   - azure
-description: "Azure Boot Diagnostics captures the serial console output and a screenshot of the VM's screen at boot time. It is essential for diagnosing VMs that fail..."
+  - compute
+description: "Azure boot diagnostics: turn it on, read the screenshot and the log, what common messages mean, and repair the disk of a VM that does not start."
 ---
 # Boot Diagnostics
 
 <div class="kb-summary">
-Azure Boot Diagnostics captures the serial console output and a screenshot of the VM's screen at boot time. It is essential for diagnosing VMs that fail to start or are unreachable via SSH/RDP.
+Boot diagnostics shows the screen and the start messages of a VM. It's the first thing to look at if a server doesn't answer.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
----
-
-## Boot Diagnostics Flow
 
 ```d2
 direction: right
 
-vmStart: "VM Start / Restart" {shape: rectangle}
-firmware: "UEFI / BIOS\nfirmware init" {shape: rectangle}
-bootloader: "Bootloader\nGRUB2 / Windows Boot Mgr" {shape: rectangle}
-osInit: "OS Initialisation\nkernel · systemd / WinInit" {shape: rectangle}
-serialLog: "Serial Console Output\ncaptured to storage" {shape: rectangle}
-screenshot: "Boot Screenshot\nPNG of screen state" {shape: rectangle}
-diagnosticsAPI: "Boot Diagnostics API\nazure portal · serial console access" {shape: rectangle}
+vm: "VM doesn't\nanswer"
+s: "Screenshot"
+l: "Start messages"
+c: "Serial Console"
+r: "Repair VM"
 
-vmStart -> firmware
-firmware -> bootloader
-bootloader -> osInit
-osInit -> serialLog
-serialLog -> screenshot
-screenshot -> diagnosticsAPI
+vm -> s: "Windows"
+vm -> l: "Linux"
+s -> c: "sign in"
+l -> c
+c -> r: "if nothing helps"
 ```
 
-## Overview
-
-| Feature | Description |
-|---|---|
-| Serial log | Text output from the OS boot process (kernel messages, systemd, etc.) |
-| Boot screenshot | A PNG snapshot of what the monitor would show (OS login screen, panic, etc.) |
-| Managed storage | Azure stores diagnostics data automatically — no storage account needed |
-| Custom storage | You can specify your own storage account for compliance or retention reasons |
-
----
-
-## Enabling Boot Diagnostics
+## Turn it on
 
 ```bash
-# Enable boot diagnostics with managed storage (recommended)
-az vm boot-diagnostics enable \
-  --resource-group <rg> \
-  --name <vm-name>
-
-# Enable boot diagnostics with a custom storage account
-az vm boot-diagnostics enable \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --storage <storage-account-uri>
-
-# Verify boot diagnostics is enabled
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "diagnosticsProfile.bootDiagnostics" \
-  --output json
+az vm boot-diagnostics enable --resource-group <rg> --name <vm>
 ```
 
----
+Without `--storage`, Azure keeps the data itself. That's recommended and costs nothing. It needs no restart. You also need it for the [Serial Console](../serial-console/index.md).
 
-## Enabling at VM Creation
+Which servers don't have it?
 
 ```bash
-# Create VM with boot diagnostics enabled (managed storage)
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --boot-diagnostics-storage "" \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# Create VM with boot diagnostics using a specific storage account
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --boot-diagnostics-storage https://<storage-account>.blob.core.windows.net/ \
-  --admin-username azureuser \
-  --generate-ssh-keys
+az vm list --query "[?diagnosticsProfile.bootDiagnostics.enabled!=\`true\`].{name:name, group:resourceGroup}" --output table
 ```
 
----
+## Look
 
-## Reading Boot Logs
+- **Screenshot:** the VM → **Help** → **Boot diagnostics** → **Screenshot**. Good for Windows.
+- **Messages:** good for Linux:
 
 ```bash
-# Get the serial console log (text output from OS boot)
-az vm boot-diagnostics get-boot-log \
-  --resource-group <rg> \
-  --name <vm-name>
-
-# Save the boot log to a file for analysis
-az vm boot-diagnostics get-boot-log \
-  --resource-group <rg> \
-  --name <vm-name> > boot-log.txt
-
-# Get a SAS URL to download the boot screenshot
-az vm boot-diagnostics get-boot-log-uris \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --output json
+az vm boot-diagnostics get-boot-log --resource-group <rg> --name <vm> | tail -60
 ```
 
----
+The messages can contain names, addresses and sometimes passwords of start scripts. Read them before you send them to somebody.
 
-## Serial Console Access
+## What does it mean?
 
-Azure Serial Console provides interactive access to the VM's serial port, even when the VM has no network connectivity. It requires boot diagnostics to be enabled.
-
-```bash
-# Serial Console is accessed via the Azure portal:
-# Virtual Machines > <vm-name> > Help > Serial Console
-
-# Confirm prerequisites are met
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "{BootDiagnostics:diagnosticsProfile.bootDiagnostics.enabled, PowerState:powerState}" \
-  --output json
-
-# Ensure the VM agent is running (required for some serial console features)
-az vm get-instance-view \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "instanceView.vmAgent.statuses[?code=='ProvisioningState/succeeded']" \
-  --output table
-```
-
-| Serial Console Feature | Linux | Windows |
+| You see | Meaning | Next step |
 |---|---|---|
-| GRUB menu access | Yes | N/A |
-| Single-user / rescue mode | Yes | Via SAC |
-| Special Admin Console (SAC) | N/A | Yes |
-| CMD/PowerShell via SAC | N/A | Yes |
-| Reset password via console | No (use `az vm user reset-ssh`) | Via SAC |
+| Sign-in screen (Windows), `login:` (Linux) | The server runs | It's the network: [Network Watcher](../../networking/network-watcher/index.md) |
+| "Getting Windows ready", "Working on updates" | Updates | **Wait**, an hour or longer. A restart now can damage it |
+| Blue screen with a code | Windows error | Search for the code in Microsoft's guides |
+| `INACCESSIBLE_BOOT_DEVICE` | Windows can't find its disk | Repair VM |
+| BitLocker asks for a key | Disk is locked | Get the recovery key |
+| `Give root password for maintenance`, `emergency mode` | Often a wrong line in `/etc/fstab` | [Serial Console](../serial-console/index.md) |
+| `grub>` or `grub rescue>` | Start program doesn't find the system | Repair VM |
+| `Kernel panic` | Kernel or its files are damaged | Start the older kernel in the menu |
+| `Out of memory: Killed process` | Memory is full | Larger size, find the program |
+| `No space left on device` | Disk is full | Clean up, or [make it bigger](../../storage/managed-disks/index.md#make-a-disk-bigger) |
 
----
+## Repair the disk
 
-## Windows — Special Admin Console (SAC)
-
-On Windows VMs, the Serial Console connects to the Special Administration Console.
+If the Serial Console doesn't help, repair the disk from another VM. Azure makes a **copy** of the system disk, so the original stays as it is.
 
 ```bash
-# In SAC, type the following to open a command prompt channel:
-cmd
-
-# List active channels
-ch -?
-
-# Switch to cmd channel
-ch -si <channel-number>
+az extension add --name vm-repair
+az vm repair create --resource-group <rg> --name <vm> --verbose
 ```
 
----
+1. The command asks for a user name and a password for the repair VM.
+2. Sign in to the repair VM. The copy is there as an additional disk.
+3. Correct the mistake, for example the line in `etc/fstab` on this disk.
+4. Swap the disk of the broken VM for the repaired one:
 
-## Common Boot Issues and Diagnostics
+```bash
+az vm repair restore --resource-group <rg> --name <vm> --verbose
+```
 
-| Symptom | What to Check | Resolution |
+5. Test, and keep the old disk for a few days.
+
+Before that, ask yourself if a restore from the [backup](../../backup-dr/index.md) isn't faster.
+
+## Common problems
+
+| Problem | Cause | Solution |
 |---|---|---|
-| VM stuck at "Waiting for FSCK" | Serial log for disk errors | Run `fsck` from rescue mode |
-| Black screen / no login prompt | Boot screenshot shows blank | Check GPU driver or custom image issues |
-| Kernel panic in serial log | Log shows `Kernel panic - not syncing` | Boot from recovery image, check disk |
-| Windows BSOD (stop code) | Boot screenshot shows blue screen | Check stop code, review Windows Event Log |
-| `fstab` error (Linux) | Log shows mount failure | Boot rescue mode, fix `/etc/fstab` |
+| No picture | VM is off, or just started | Start it, wait a few minutes |
+| `403` or no data | Own storage account with firewall | Change to the managed one: `enable` without `--storage` |
+| Linux log is empty | The image doesn't write to the serial port | `console=ttyS0` in the kernel settings |
 
-```bash
-# Disable boot diagnostics if no longer needed
-az vm boot-diagnostics disable \
-  --resource-group <rg> \
-  --name <vm-name>
-```
+## Sources
+
+- [Boot diagnostics](https://learn.microsoft.com/azure/virtual-machines/boot-diagnostics)
+- [Start errors on Windows](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/boot-error-troubleshoot)
+- [Repair with commands](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/repair-windows-vm-using-azure-virtual-machine-repair-commands)
+
+## See also
+
+- [Serial Console](../serial-console/index.md)
+- [Virtual Machines](../virtual-machines/index.md)

@@ -2,167 +2,110 @@
 tags:
   - azure
   - networking
-description: "An Azure Virtual Network (VNet) is the fundamental building block for private networking in Azure. Resources in a VNet can communicate with each other..."
+description: "Azure virtual network: plan the address range, create it, connect networks with peering, choose DNS servers, and give servers a way to the internet."
 ---
 # Virtual Network
 
 <div class="kb-summary">
-An Azure Virtual Network (VNet) is the fundamental building block for private networking in Azure. Resources in a VNet can communicate with each other, with on-premises networks, and with the internet, all controlled by routing and security policies.
+A virtual network is your own private network in Azure. Servers in it can talk to each other; nobody from outside can, unless you allow it.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
-## Hub-and-Spoke VNet Topology
 
 ```d2
 direction: right
 
-onprem: "On-Premises\nExpressRoute / VPN" {shape: rectangle}
-hub: "Hub VNet\nAzure Firewall · Bastion · VPN GW · DNS" {shape: rectangle}
-spoke1: "Spoke VNet 1\nWorkload A — app · db" {shape: rectangle}
-spoke2: "Spoke VNet 2\nWorkload B — app · db" {shape: rectangle}
-spoke3: "Spoke VNet 3\nShared Services" {shape: rectangle}
+hub: "Hub\n10.0.0.0/22" {
+  gw: "Gateway"
+  fw: "Firewall"
+}
+a: "Application A\n10.0.8.0/22"
+b: "Application B\n10.0.12.0/22"
 
+hub <-> a: "peering"
+hub <-> b: "peering"
+a -> b: "not directly" {style.stroke-dash: 4}
 ```
 
-## VNet Creation
+## Plan the addresses first
+
+Two networks with the **same addresses can never be connected**. This is hard to correct later. So:
+
+1. Make a list of all ranges: offices, data centers, VPN users, other clouds.
+2. Reserve one large block only for Azure, for example `10.100.0.0/14`.
+3. Give every network a piece of it that isn't used anywhere else.
+4. Leave room. Twice of what you need today is a good start.
+
+You can't use `224.0.0.0/4`, `127.0.0.0/8`, `169.254.0.0/16`, `255.255.255.255/32` and `168.63.129.16/32`.
+
+## Create
 
 ```bash
-# Create a VNet with a default subnet
-az network vnet create \
-  --resource-group myRG \
-  --name myVNet \
-  --address-prefix 10.0.0.0/16 \
-  --subnet-name default \
-  --subnet-prefixes 10.0.0.0/24 \
-  --location eastus
-
-# Create a VNet with custom DNS servers
-az network vnet create \
-  --resource-group myRG \
-  --name myVNet \
-  --address-prefix 10.0.0.0/16 \
-  --subnet-name default \
-  --subnet-prefixes 10.0.0.0/24 \
-  --dns-servers 10.0.0.4 10.0.0.5
-
-# List VNets in a subscription
-az network vnet list \
-  --output table
-
-# Show VNet details
-az network vnet show \
-  --resource-group myRG \
-  --name myVNet \
-  --output json
+az network vnet create --resource-group <rg> --name <vnet> --location <region> --address-prefixes 10.100.8.0/22
+az network vnet subnet create --resource-group <rg> --vnet-name <vnet> --name web \
+  --address-prefixes 10.100.8.0/24 --network-security-group <nsg> --default-outbound-access false
 ```
 
-## Address Space Management
+A virtual network belongs to **one region**, but reaches over all its zones.
+
+## A way to the internet
+
+New networks are private: a server without a public address can't reach the internet by itself. Add a NAT gateway:
 
 ```bash
-# Add a second address space to an existing VNet
-az network vnet update \
-  --resource-group myRG \
-  --name myVNet \
-  --add addressSpace.addressPrefixes 10.1.0.0/16
-
-# Update DNS server settings
-az network vnet update \
-  --resource-group myRG \
-  --name myVNet \
-  --dns-servers 10.0.0.4 10.0.0.5
-
-# Remove a custom DNS server (reset to Azure default)
-az network vnet update \
-  --resource-group myRG \
-  --name myVNet \
-  --dns-servers ""
+az network public-ip create --resource-group <rg> --name <ip> --sku StandardV2 --zone 1 2 3
+az network nat gateway create --resource-group <rg> --name <nat> --sku StandardV2 --public-ip-addresses <ip> --zone 1 2 3
+az network vnet subnet update --resource-group <rg> --vnet-name <vnet> --name web --nat-gateway <nat>
 ```
 
-## VNet Peering
+All servers in the subnet then have the same known address outside. Older networks may still have the automatic way out. Don't rely on it: the address can change.
 
-VNet peering connects two VNets so that resources can communicate using private IPs. Peering is non-transitive by default and can be regional or global (cross-region).
+## Connect two networks
 
 ```bash
-# Create peering from VNet A to VNet B
-az network vnet peering create \
-  --resource-group myRG \
-  --name vnetA-to-vnetB \
-  --vnet-name vnetA \
-  --remote-vnet /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworks/vnetB \
-  --allow-vnet-access true \
-  --allow-forwarded-traffic true
-
-# Create peering from VNet B to VNet A (peering is not automatically bidirectional)
-az network vnet peering create \
-  --resource-group myRG \
-  --name vnetB-to-vnetA \
-  --vnet-name vnetB \
-  --remote-vnet /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/virtualNetworks/vnetA \
-  --allow-vnet-access true \
-  --allow-forwarded-traffic true
-
-# List peerings for a VNet
-az network vnet peering list \
-  --resource-group myRG \
-  --vnet-name vnetA \
-  --output table
+az network vnet peering create --resource-group <rg> --name hub-to-app --vnet-name <hub> \
+  --remote-vnet <id-of-app-vnet> --allow-vnet-access --allow-forwarded-traffic --allow-gateway-transit
+az network vnet peering create --resource-group <rg-app> --name app-to-hub --vnet-name <app> \
+  --remote-vnet <id-of-hub-vnet> --allow-vnet-access --allow-forwarded-traffic --use-remote-gateways
 ```
 
-## Peering Flags
+- You need it **in both directions**. Both must say `Connected`.
+- **It isn't passed on.** If A and B are both connected to the hub, A still can't reach B. For that you need a firewall in the hub and [routes](../route-tables/index.md), or a direct connection.
+- `--use-remote-gateways` only works if the hub already has a gateway.
+- Traffic between the networks costs money in both directions.
 
-| Flag                         | Effect                                                  |
-|------------------------------|---------------------------------------------------------|
-| `--allow-vnet-access`        | Allow traffic between peered VNets                     |
-| `--allow-forwarded-traffic`  | Accept forwarded traffic from the remote VNet's NVA    |
-| `--allow-gateway-transit`    | Allow remote VNet to use this VNet's gateway            |
-| `--use-remote-gateways`      | Use the remote VNet's gateway (hub-spoke pattern)       |
+If you add an address range later, tell the other side: `az network vnet peering sync`. Until then it isn't reachable.
 
-## VNet DNS Settings
+## DNS
 
-| DNS Mode          | Configuration                                            |
-|-------------------|----------------------------------------------------------|
-| Azure default     | No DNS servers set — uses 168.63.129.16                  |
-| Custom DNS        | Set VM/on-prem DNS IPs in VNet DNS server settings       |
-| Private DNS zone  | Link the zone to the VNet for automatic resolution       |
+By default, Azure answers names itself, at `168.63.129.16`. If you have your own DNS servers:
 
 ```bash
-# Check effective DNS configuration
-az network vnet show \
-  --resource-group myRG \
-  --name myVNet \
-  --query "dhcpOptions.dnsServers" \
-  --output json
+az network vnet update --resource-group <rg> --name <vnet> --dns-servers 10.100.0.4 10.100.0.5
 ```
 
-## Checking Available Address Space
+- The servers learn this only after a **restart** or a renewed DHCP lease.
+- Always enter two.
+- Your own servers must forward names of [private endpoints](../private-endpoints/index.md) to `168.63.129.16`.
 
-```bash
-# Check addresses available in a VNet
-az network vnet check-ip-address \
-  --resource-group myRG \
-  --name myVNet \
-  --ip-address 10.0.1.100
+## Common problems
 
-# List all subnets and their prefixes
-az network vnet subnet list \
-  --resource-group myRG \
-  --vnet-name myVNet \
-  --output table
-```
+| Problem | Cause | Solution |
+|---|---|---|
+| Peering is `Initiated` | The other side is missing | Create it there too |
+| Peering is `Disconnected` | The other side was deleted | Delete and create both again |
+| "Address spaces overlap" | Same addresses | Other range. For special cases there's [subnet peering](https://learn.microsoft.com/azure/virtual-network/how-to-configure-subnet-peering) |
+| Server can't load updates | No way out | NAT gateway |
+| Network can't be deleted | Something is still in it | Look at **Connected devices** |
 
-## Tagging and Governance
+## Sources
 
-```bash
-# Tag a VNet for environment tracking
-az network vnet update \
-  --resource-group myRG \
-  --name myVNet \
-  --set tags.environment=production tags.owner=network-team
+- [Virtual networks](https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview)
+- [Questions and answers](https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq)
+- [Peering](https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview)
+- [Way out to the internet](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access)
 
-# Delete a VNet (removes all subnets — use with caution)
-az network vnet delete \
-  --resource-group myRG \
-  --name myVNet \
-  --yes
-```
+## See also
+
+- [Subnets](../subnets/index.md)
+- [Route Tables](../route-tables/index.md)

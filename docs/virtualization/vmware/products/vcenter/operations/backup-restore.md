@@ -74,6 +74,7 @@ Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled
 ```
 
 Post-restore checklist:
+
 - [ ] vSphere Client accessible at `https://<vcenter>/ui`
 - [ ] SSO login working for both `administrator@vsphere.local` and AD accounts
 - [ ] All ESXi hosts show Connected in vCenter

@@ -1730,6 +1730,20 @@ for _p in all_md():
         for _cmd, _why in _ntnx_problems(_t):
             warn(issues, f'{os.path.relpath(_p, DOCS)}: Nutanix command "{_cmd}" -> {_why}')
 
+# Found 2026-12-22: checklists on 200 pages showed "[ ]" as plain text, because the checkbox
+# extension wasn't on. A list right after a line of text isn't seen as a list either.
+_BOX = re.compile(r'\s*(?:[-*]|\d+\.) \[[ xX]\] ')
+_BOXES_ON = 'pymdownx.tasklist' in open(os.path.join(os.path.dirname(DOCS.rstrip('/')), 'mkdocs.yml'), encoding='utf-8').read()
+for _p in all_md():
+    _l = re.sub(r'```.*?```', lambda m: '\n' * m[0].count('\n'), open(_p, encoding='utf-8').read(), flags=re.S).split('\n')
+    for _n, _x in enumerate(_l):
+        if _BOX.match(_x):
+            if not _BOXES_ON:
+                warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n+1}: checkbox list, but pymdownx.tasklist is off in mkdocs.yml')
+                break
+            if _n and _l[_n-1] and not re.match(r'\s|#|[-*+] |\d+\. ', _l[_n-1]):
+                warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n+1}: checkbox list needs an empty line before it')
+
 # Found 2026-11-30: an unclosed kb-summary div turned off Markdown for a whole page
 # (its headings, warnings and tables showed as plain text). A line rule can't see this.
 for _p in all_md():

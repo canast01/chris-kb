@@ -1,196 +1,122 @@
 ---
 tags:
   - azure
-description: "Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM..."
+  - compute
+description: "Azure VM extensions: see what is installed, monitoring agent, run your own script safely, retired extensions to remove, and find out why one fails."
 ---
 # VM Extensions
 
 <div class="kb-summary">
-Azure VM Extensions are small applications that perform post-deployment configuration and automation tasks on Azure VMs. They are managed by the Azure VM Agent and can be deployed at VM creation time or added afterward.
+An extension is a small program that Azure installs in a VM: for monitoring, sign-in, security or your own script. It runs with full rights.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
+```d2
+direction: right
 
-## VM Extension Deployment Model
+az: "Azure"
+ag: "VM agent"
+e1: "Monitoring"
+e2: "Sign-in with\nEntra ID"
+e3: "Your script"
 
-![VM Extension Deployment Model](../../../../assets/cloud-azure-compute-extensions-mermaid-svg.svg)
+az -> ag: "please install"
+ag -> e1
+ag -> e2
+ag -> e3
+```
 
-## Extension Architecture
+## What's installed?
 
-| Component | Role |
+```bash
+az vm extension list --resource-group <rg> --vm-name <vm> \
+  --query "[].{name:name, publisher:publisher, type:typePropertiesType, state:provisioningState}" --output table
+
+az vm get-instance-view --resource-group <rg> --name <vm> --query "instanceView.vmAgent.statuses[0].displayStatus"
+```
+
+Nothing works without the VM agent. It must say `Ready`.
+
+## Useful extensions
+
+| Extension | Publisher | For |
+|---|---|---|
+| `AzureMonitorLinuxAgent`, `AzureMonitorWindowsAgent` | `Microsoft.Azure.Monitor` | Logs and metrics |
+| `AADSSHLoginForLinux`, `AADLoginForWindows` | `Microsoft.Azure.ActiveDirectory` | Sign in with Entra ID |
+| `CustomScript`, `CustomScriptExtension` | `Microsoft.Azure.Extensions`, `Microsoft.Compute` | Your own script, once |
+| `ApplicationHealthLinux`, `ApplicationHealthWindows` | `Microsoft.ManagedServices` | Health of a scale set |
+
+!!! warning "Remove: Azure Diagnostics (WAD and LAD)"
+    These were retired on **March 31, 2026** and get no support. The older Log Analytics agent (`MicrosoftMonitoringAgent`, `OmsAgentForLinux`) is retired too. Use the Azure Monitor agent.
+
+Find them on all servers, in **Resource Graph Explorer**:
+
+```kusto
+resources
+| where type == "microsoft.compute/virtualmachines/extensions"
+| extend publisher = tostring(properties.publisher), kind = tostring(properties.type)
+| where publisher == "Microsoft.Azure.Diagnostics" or kind in ("MicrosoftMonitoringAgent", "OmsAgentForLinux")
+| project vm = split(id, "/")[8], resourceGroup, publisher, kind
+```
+
+First check that the new agent sends the same data. Then remove the old one.
+
+## Install the monitoring agent
+
+```bash
+az vm extension set --resource-group <rg> --vm-name <vm> --name AzureMonitorLinuxAgent \
+  --publisher Microsoft.Azure.Monitor --enable-auto-upgrade true
+```
+
+The VM needs a managed identity. And without a **data collection rule** the agent sends nothing. For many servers, use Azure Policy instead of single commands.
+
+## Run your own script
+
+```bash
+az vm extension set --resource-group <rg> --vm-name <vm> --name CustomScript \
+  --publisher Microsoft.Azure.Extensions --version 2.1 \
+  --settings '{"fileUris":["https://<account>.blob.core.windows.net/scripts/setup.sh"]}' \
+  --protected-settings '{"commandToExecute":"bash setup.sh", "managedIdentity":{}}'
+```
+
+- The script runs as **root or SYSTEM**. Take it only from a place where nobody else can change it.
+- Everybody with read rights can see `--settings`. Put anything secret into `--protected-settings`, better still into Key Vault.
+- With `managedIdentity`, the VM reads the file with its own identity. It needs the role "Storage Blob Data Reader".
+- It runs once. A second time only happens if the settings change, or with `--force-update`.
+- It may take at most 90 minutes, and must not restart the server.
+- There can be only **one** CustomScript for each VM. For several scripts, use [managed Run Command](https://learn.microsoft.com/azure/virtual-machines/run-command-overview).
+
+## An extension fails
+
+1. Read the message:
+
+```bash
+az vm get-instance-view --resource-group <rg> --name <vm> \
+  --query "instanceView.extensions[].{name:name, status:statuses[0].displayStatus, message:statuses[0].message}"
+```
+
+2. Read the log inside the VM:
+
+| System | Folder |
 |---|---|
-| Azure VM Agent | Installed on every Azure VM; manages extension lifecycle |
-| Extension Handler | Each extension has its own handler binary on the VM |
-| Status File | Extensions report status back to the Azure fabric via JSON status files |
-| Provisioning State | Succeeds / Failed / Transitioning |
+| Linux | `/var/log/azure/`, `/var/log/waagent.log` |
+| Windows | `C:\WindowsAzure\Logs\Plugins\`, `C:\WindowsAzure\Logs\WaAppAgent.log` |
 
-```bash
-# Check VM agent status and installed extensions
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "{AgentStatus:instanceView.vmAgent.statuses[0].displayStatus, Extensions:instanceView.extensions[].{Name:name, Status:statuses[0].displayStatus}}" \
-  --output json
-```
+3. Can the VM reach `168.63.129.16` on ports 80 and 32526? The agent needs it. A firewall in the VM must not block it.
+4. Can it reach the internet or the storage account?
+5. Is the disk full?
 
----
+If one extension hangs, the others wait. Remove the one that failed with `az vm extension delete` and install it again. What that means depends on the extension: without the sign-in extension, nobody can sign in with Entra ID.
 
-## Listing Extensions
+## Sources
 
-```bash
-# List all extensions installed on a VM
-az vm extension list \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --output table
+- [Extensions](https://learn.microsoft.com/azure/virtual-machines/extensions/overview)
+- [End of the diagnostics extension](https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview)
+- [Script on Linux](https://learn.microsoft.com/azure/virtual-machines/extensions/custom-script-linux)
+- [168.63.129.16](https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16)
 
-# Show details of a specific extension
-az vm extension show \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <extension-name>
+## See also
 
-# List extensions available in Azure Marketplace for a given publisher
-az vm extension image list \
-  --publisher Microsoft.Azure.Diagnostics \
-  --output table
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The client '<client-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.Compute/virtualMachines/extensions/read' over scope '/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>'.` | Ensure your Azure account has at least Reader role on the VM or resource group using `az role assignment list --scope /subscriptions/<sub-id>/resourceGroups/<rg> --assignee <user>`. |
-
----
-
-## Custom Script Extension
-
-Runs arbitrary shell or PowerShell scripts on a VM after deployment. Useful for bootstrapping, configuration management, and one-time tasks.
-
-```bash
-# Run an inline script on a Linux VM
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name CustomScript \
-  --publisher Microsoft.Azure.Extensions \
-  --version 2.1 \
-  --settings '{"commandToExecute": "apt-get update && apt-get install -y nginx"}'
-
-# Run a script from a storage blob on a Linux VM
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name CustomScript \
-  --publisher Microsoft.Azure.Extensions \
-  --version 2.1 \
-  --settings '{"fileUris": ["https://<storage>.blob.core.windows.net/scripts/setup.sh"]}' \
-  --protected-settings '{"commandToExecute": "bash setup.sh"}'
-
-# Run a PowerShell script on a Windows VM
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <win-vm-name> \
-  --name CustomScriptExtension \
-  --publisher Microsoft.Compute \
-  --settings '{"fileUris":["https://<storage>.blob.core.windows.net/scripts/setup.ps1"],"commandToExecute":"powershell.exe -ExecutionPolicy Unrestricted -File setup.ps1"}'
-```
-
----
-
-## Azure Monitor Agent (AMA) Extension
-
-Replaces the legacy MMA/OMS agent for log and metric collection.
-
-```bash
-# Install Azure Monitor Agent on a Linux VM
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name AzureMonitorLinuxAgent \
-  --publisher Microsoft.Azure.Monitor \
-  --version 1.28
-
-# Install Azure Monitor Agent on a Windows VM
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <win-vm-name> \
-  --name AzureMonitorWindowsAgent \
-  --publisher Microsoft.Azure.Monitor \
-  --version 1.22
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ExtensionAlreadyExists : Extension 'AzureMonitorLinuxAgent' already exists on virtual machine '<vm-name>'.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
----
-
-## Diagnostic Extension (LAD / WAD)
-
-```bash
-# Install Linux Diagnostic Extension (LAD 4.x)
-az vm extension set \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name LinuxDiagnostic \
-  --publisher Microsoft.Azure.Diagnostics \
-  --version 4.0 \
-  --settings @lad-settings.json \
-  --protected-settings @lad-protected.json
-```
-
----
-
-## Common Extension Reference
-
-| Extension | Publisher | OS | Purpose |
-|---|---|---|---|
-| CustomScript | Microsoft.Azure.Extensions | Linux | Run scripts post-deploy |
-| CustomScriptExtension | Microsoft.Compute | Windows | Run scripts post-deploy |
-| AzureMonitorLinuxAgent | Microsoft.Azure.Monitor | Linux | Metrics and log collection |
-| AzureMonitorWindowsAgent | Microsoft.Azure.Monitor | Windows | Metrics and log collection |
-| AADSSHLoginForLinux | Microsoft.Azure.ActiveDirectory | Linux | SSH with Entra ID credentials |
-| JsonADDomainExtension | Microsoft.Compute | Windows | Domain join |
-| DependencyAgentLinux | Microsoft.Azure.Monitoring.DependencyAgent | Linux | VM Insights, service map |
-
----
-
-## Removing an Extension
-
-```bash
-# Remove an extension from a VM
-az vm extension delete \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <extension-name>
-
-# Force-delete a stuck extension
-az vm extension delete \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <extension-name> \
-  --no-wait
-```
-
----
-
-## Troubleshooting Extensions
-
-```bash
-# View extension provisioning state and status messages
-az vm get-instance-view \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "instanceView.extensions[].{Name:name, State:statuses[0].displayStatus, Message:statuses[0].message}" \
-  --output table
-
-# Extension logs on Linux VM
-# /var/log/azure/<ExtensionName>/<version>/extension.log
-
-# Extension logs on Windows VM
-# C:\WindowsAzure\Logs\Plugins\<ExtensionName>\<version>\
-```
+- [Azure monitoring](../../monitoring/index.md)
+- [Virtual Machines](../virtual-machines/index.md)

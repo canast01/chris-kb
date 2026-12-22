@@ -1,226 +1,126 @@
 ---
 tags:
   - azure
-description: "Reference for creating, managing, sizing, and operating Azure Virtual Machines using the az vm CLI commands."
+  - compute
+description: "Azure virtual machines: create a safe VM without a public address, read size names, resize, stop without paying, and what to do when a VM is not reachable."
 ---
 # Virtual Machines
 
 <div class="kb-summary">
-Reference for creating, managing, sizing, and operating Azure Virtual Machines using the `az vm` CLI commands.
+A VM is a server in Azure. You choose the size, and you look after the operating system, the updates and the backup yourself.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
+```d2
+direction: right
 
-## Azure VM Architecture
+you: "Administrator"
+b: "Bastion"
+vm: "VM" {
+  os: "System disk"
+  d: "Data disk"
+}
+nat: "NAT gateway"
+net: "Internet"
 
-![Azure VM Architecture](../../../../assets/cloud-azure-compute-virtual-machines-mermaid-svg.svg)
-
-## Azure VM Deployment Flow
-
-![Azure VM Deployment Flow](../../../../assets/cloud-azure-compute-virtual-machines-mermaid-svg-1.svg)
-
-## Creating VMs
-
-```bash
-# Create a Linux VM with defaults
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# Create a Windows VM
-az vm create \
-  --resource-group <rg> \
-  --name <win-vm-name> \
-  --image Win2022Datacenter \
-  --size Standard_D2s_v3 \
-  --admin-username azureuser \
-  --admin-password <password>
-
-# Create a VM in a specific zone with a static private IP
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image Ubuntu2204 \
-  --size Standard_D4s_v3 \
-  --zone 1 \
-  --vnet-name <vnet-name> \
-  --subnet <subnet-name> \
-  --private-ip-address 10.0.1.10 \
-  --public-ip-sku Standard \
-  --admin-username azureuser \
-  --generate-ssh-keys \
-  --tags env=prod role=webserver
+you -> b: "HTTPS"
+b -> vm: "SSH or RDP"
+vm -> nat -> net: "updates"
 ```
 
----
-
-## VM Sizing
+## Create a safe VM
 
 ```bash
-# List available VM sizes in a region
-az vm list-sizes \
-  --location eastus \
-  --output table
-
-# List sizes available for a VM (before resize)
-az vm list-vm-resize-options \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --output table
-
-# Resize an existing VM
-az vm resize \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --size Standard_D4s_v3
+az vm create --resource-group <rg> --name <vm> --image Ubuntu2404 --size Standard_D2s_v5 --zone 1 \
+  --vnet-name <vnet> --subnet <subnet> --nsg "" --public-ip-address "" \
+  --admin-username <name> --ssh-key-values ~/.ssh/id_ed25519.pub \
+  --assign-identity --os-disk-delete-option Detach --data-disk-delete-option Detach
 ```
 
-Common VM size families:
+- `--public-ip-address ""`: no address on the internet. Connect with [Bastion](https://learn.microsoft.com/azure/bastion/bastion-overview) or VPN.
+- `--nsg ""`: the rules of the subnet apply. Check that the subnet has some.
+- `--assign-identity`: the server can sign in to Azure without a password.
+- `Detach`: if somebody deletes the VM, its disks stay.
+- **The way out to the internet:** in new networks, a VM without a public address reaches the internet only through a NAT gateway, firewall or load balancer. Without one, updates fail.
 
-| Family | Use Case | Example SKUs |
+New VMs get **Trusted Launch** (Secure Boot and virtual TPM) if size and image support it. Leave it on.
+
+## Read a size name
+
+`Standard_D4ads_v5` means:
+
+| Part | Meaning |
+|---|---|
+| `D` | Family. B = cheap with credits, D = general, E = much memory, F = much CPU, L = fast local disk, N = graphics card |
+| `4` | Number of virtual CPUs |
+| `a` | AMD. `p` = ARM. Neither = Intel |
+| `d` | Has a temporary local disk |
+| `s` | Can use Premium disks |
+| `v5` | Generation |
+
+The **temporary disk** (`/mnt` or `D:`) is empty after a stop. Never store anything important there.
+
+## Change the size
+
+```bash
+az vm list-vm-resize-options --resource-group <rg> --name <vm> --output table
+az vm resize --resource-group <rg> --name <vm> --size Standard_D4s_v5
+```
+
+The VM **restarts**. If the size isn't in the list, stop the VM with `deallocate` first; then more are possible. **Windows** can't change between sizes with and without a temporary disk (`d` in the name). Linux can, but check `/etc/fstab` first.
+
+## Stop and pay nothing
+
+| How | State | You pay for the server |
 |---|---|---|
-| Dsv5 / Dsv4 | General purpose (balanced) | Standard_D2s_v5, D4s_v5 |
-| Esv5 / Esv4 | Memory-optimised | Standard_E4s_v5, E8s_v5 |
-| Fsv2 | Compute-optimised | Standard_F4s_v2, F8s_v2 |
-| Lsv3 | Storage-optimised (NVMe) | Standard_L8s_v3 |
-| Msv3 | Large memory (SAP) | Standard_M8ms |
-| NCasT4_v3 | GPU (inference) | Standard_NC4as_T4_v3 |
+| Shut down inside the system | Stopped | **Yes** |
+| `az vm stop` | Stopped | **Yes** |
+| `az vm deallocate`, or **Stop** in the portal | Stopped (deallocated) | No |
 
----
-
-## Power State Operations
-
-
-!!! danger "VM power and delete commands removed"
-    The old block could start, stop and restart a VM, then **force-delete it without asking**. It could also start **every VM in the group**. **If someone used it, check every VM in the group with its app owner straight away.** Don't stop, start, resize or recreate anything else until they agree it's safe. If a VM or disk is missing, contact Microsoft support and the backup team immediately. Protect the remaining disks and backups. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+Disks and fixed IP addresses cost money in all cases. After `deallocate` there's no guarantee that Azure has room for the VM when you start it. If you need that, use a capacity reservation.
 
 ```bash
-# View only
-az vm list --resource-group <rg> --show-details --output table
+az vm list --show-details --query "[?powerState=='VM stopped'].{name:name, group:resourceGroup}" --output table
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+This shows servers that are off but still cost money.
 
-**Change one VM at a time.** Before you stop or restart one, check with its app owner and a second person. Check backups, cluster roles, what else uses the VM and how you'll get back in. Get approval, and follow Microsoft's current guide. **Never start or stop every VM in a group at once.**
-
-**Before anyone deletes data:** check the exact account, location and item with its owner **and a second person**. Check what uses it, versions, replication, retention, legal holds and backups. Test a restore from a separate copy. If anything still needs it or you aren't sure, **keep it**. If not, get approval and follow the vendor's current guide. Never delete it as part of another task.
-
----
-
-## Disk Operations
+## Run a command without a connection
 
 ```bash
-# Add a new managed data disk to a running VM
-az vm disk attach \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <new-disk-name> \
-  --new \
-  --size-gb 256 \
-  --sku Premium_LRS
-
-# Attach an existing managed disk
-az vm disk attach \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <existing-disk-name>
-
-# Detach a data disk
-az vm disk detach \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --name <disk-name>
-
-# List disks attached to a VM
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "storageProfile.dataDisks[].{Name:name, Lun:lun, SizeGB:diskSizeGb, Sku:managedDisk.storageAccountType}" \
-  --output table
+az vm run-command invoke --resource-group <rg> --name <vm> --command-id RunShellScript --scripts "systemctl --failed; df -h"
 ```
 
----
+It runs as **root or SYSTEM**. Whoever has the role "Virtual Machine Contributor" can do that. So treat this role like an administrator account of the server.
 
-## Networking
+## Not reachable?
 
-```bash
-# List NICs attached to a VM
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "networkProfile.networkInterfaces[].id" \
-  --output tsv
+1. Is it running? `az vm get-instance-view`.
+2. Is something wrong in Azure? **Help** → **Resource health**.
+3. What's on the screen? [Boot Diagnostics](../boot-diagnostics/index.md).
+4. Is the network open? [Network Watcher](../../networking/network-watcher/index.md).
+5. Sign in with the [Serial Console](../serial-console/index.md).
+6. **Help** → **Redeploy** moves the VM to other hardware. The temporary disk is lost.
 
-# Add a public IP to an existing NIC
-az network nic ip-config update \
-  --resource-group <rg> \
-  --nic-name <nic-name> \
-  --name ipconfig1 \
-  --public-ip-address <pip-name>
+## Common problems
 
-# Open a port in the NSG (quick rule for testing)
-az vm open-port \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --port 443
+| Problem | Cause | Solution |
+|---|---|---|
+| `SkuNotAvailable`, `ZonalAllocationFailed` | Azure has no room for this size | Another size, zone or region |
+| `QuotaExceeded` | Limit of your subscription | `az vm list-usage --location <region>`, then ask for more |
+| Updates fail, no internet | No way out | NAT gateway |
+| Slow after some hours, B size | Credits are used up | D size |
+| VM was restarted at night | Maintenance or broken hardware | Activity log and Resource health |
 
-# Get the public IP of a VM
-az vm list-ip-addresses \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --output table
-```
+## Sources
 
----
+- [Size names](https://learn.microsoft.com/azure/virtual-machines/vm-naming-conventions)
+- [States and billing](https://learn.microsoft.com/azure/virtual-machines/states-billing)
+- [Trusted Launch](https://learn.microsoft.com/azure/virtual-machines/trusted-launch)
+- [Way out to the internet](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access)
 
-## Running Commands on a VM
+## See also
 
-```bash
-# Run a shell command on a Linux VM without SSH
-az vm run-command invoke \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --command-id RunShellScript \
-  --scripts "df -h && free -m && uptime"
-
-# Run a PowerShell command on a Windows VM
-az vm run-command invoke \
-  --resource-group <rg> \
-  --name <win-vm-name> \
-  --command-id RunPowerShellScript \
-  --scripts "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10"
-```
-
----
-
-## Monitoring and Health
-
-```bash
-# Show VM power state and provisioning state
-az vm show \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --show-details \
-  --query "{PowerState:powerState, ProvisioningState:provisioningState}" \
-  --output table
-
-# Get instance view (agent status, extension status, disk statuses)
-az vm get-instance-view \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --query "instanceView.{Agent:vmAgent.statuses[0].displayStatus, Disks:disks[].statuses[0].displayStatus}" \
-  --output json
-
-# List all VMs across all resource groups in a subscription
-az vm list --show-details \
-  --query "[].{Name:name, RG:resourceGroup, Size:hardwareProfile.vmSize, State:powerState, Location:location}" \
-  --output table
-```
+- [VM commands](../../cli-reference/virtual-machines/index.md)
+- [Patching](../patching/index.md)

@@ -1,216 +1,129 @@
 ---
 tags:
   - azure
-description: "Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery..."
+  - compute
+description: "Azure VM images: find a marketplace image, build your own in a Compute Gallery, generalized or specialized, versions and replication, and safe clean-up."
 ---
 # VM Images
 
 <div class="kb-summary">
-Azure VM images are the base OS configurations used to create virtual machines. This page covers Marketplace images, custom images, Azure Compute Gallery (ACG), and image versioning.
+An image is a template for new servers. With your own, every new server starts with your settings, updates and programs.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
-## Azure Image Lifecycle
-
 ```d2
-direction: down
+direction: right
 
-m: "Azure Marketplace image" {shape: rectangle}
-c: "Customise a build VM\ninstall software, harden" {shape: rectangle}
-g: "Generalise it\nSysprep or waagent\nThis VM can no longer be used" {shape: rectangle}
-i: "Capture the image" {shape: rectangle}
-a: "Azure Compute Gallery\nnew image version" {shape: rectangle}
-v: "Deploy VMs from\nthat version" {shape: rectangle}
+m: "Image from\nMicrosoft"
+b: "Build VM:\nupdates, settings"
+g: "Compute Gallery\nversion 1.4.0"
+v: "New servers"
 
-m -> c
-c -> g
-g -> i
-i -> a
-a -> v
-v -> c: "next update: start a new build VM"
+m -> b -> g -> v
+g -> m: "again every month"
 ```
 
-## Marketplace Images
+## Images from the marketplace
 
 ```bash
-# List all publishers in a region
-az vm image list-publishers \
-  --location eastus \
-  --output table | head -30
-
-# List offers from a specific publisher
-az vm image list-offers \
-  --location eastus \
-  --publisher Canonical \
-  --output table
-
-# List SKUs for an offer
-az vm image list-skus \
-  --location eastus \
-  --publisher Canonical \
-  --offer 0001-com-ubuntu-server-jammy \
-  --output table
-
-# Get the latest version of a specific SKU
-az vm image list \
-  --location eastus \
-  --publisher Canonical \
-  --offer 0001-com-ubuntu-server-jammy \
-  --sku 22_04-lts-gen2 \
-  --all \
-  --query "[-1]" \
-  --output json
-
-# Use a marketplace image URN to create a VM
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image Ubuntu2204 \
-  --size Standard_D2s_v3 \
-  --admin-username azureuser \
-  --generate-ssh-keys
+az vm image list --offer 0001-com-ubuntu-server --publisher Canonical --all --output table
+az vm image list-skus --location <region> --publisher MicrosoftWindowsServer --offer WindowsServer --output table
+az vm image show --location <region> --urn Canonical:ubuntu-24_04-lts:server:latest
 ```
 
-Common image aliases:
+An address has four parts: `publisher:offer:sku:version`. `latest` is convenient for tests. In production, write down the exact version, so that all servers are the same.
 
-| Alias | Full URN |
-|---|---|
-| `Ubuntu2204` | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest |
-| `Ubuntu2404` | Canonical:ubuntu-24_04-lts:server:latest |
-| `Win2022Datacenter` | MicrosoftWindowsServer:WindowsServer:2022-datacenter-g2:latest |
-| `Win2019Datacenter` | MicrosoftWindowsServer:WindowsServer:2019-datacenter-gensecond:latest |
-| `RHEL94` | RedHat:RHEL:9_4:latest |
-| `Debian12` | Debian:debian-12:12:latest |
+Look at the **publisher**. Everybody can offer images, also with a familiar name. For images from third parties you must accept terms, and they can cost extra.
 
----
+## Your own image
 
-## Creating Custom Images
+Use an **Azure Compute Gallery**. The older "managed images" don't support Trusted Launch, ARM and other new functions.
 
-Before creating a custom image, the VM must be generalised (sysprep on Windows, waagent deprovision on Linux).
+**Generalized or specialized?**
+
+| | Generalized | Specialized |
+|---|---|---|
+| Computer name, users | Removed. Each new VM gets its own | Stay as they are |
+| For | Templates for many servers | A copy of one server |
+| The build VM afterwards | Can't be used any more | Still works |
+
+### 1. Create the gallery and the definition
 
 ```bash
-# Step 1: Generalise a Linux VM
-az vm run-command invoke \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --command-id RunShellScript \
-  --scripts "sudo waagent -deprovision+user -force"
-
-# Step 2: Deallocate and generalise
-az vm deallocate --resource-group <rg> --name <vm-name>
-az vm generalize --resource-group <rg> --name <vm-name>
-
-# Step 3: Create an image from the generalised VM
-az image create \
-  --resource-group <rg> \
-  --name <image-name> \
-  --source <vm-name> \
-  --location eastus
-
-# List custom images in a resource group
-az image list --resource-group <rg> --output table
-
-# Deploy a VM from a custom image
-az vm create \
-  --resource-group <rg> \
-  --name <new-vm-name> \
-  --image <image-resource-id> \
-  --size Standard_D2s_v3 \
-  --admin-username azureuser \
-  --generate-ssh-keys
+az sig create --resource-group <rg> --gallery-name <gallery>
+az sig image-definition create --resource-group <rg> --gallery-name <gallery> \
+  --gallery-image-definition ubuntu-web --publisher <company> --offer ubuntu --sku web-2404 \
+  --os-type Linux --os-state Generalized --hyper-v-generation V2 --features SecurityType=TrustedLaunch
 ```
 
----
+### 2. Prepare the build VM
 
-## Azure Compute Gallery (ACG)
-
-ACG (formerly Shared Image Gallery) provides enterprise-grade image management with versioning, replication, and RBAC.
+Take a new VM only for this purpose. **Never generalize a server that you still need.** Install updates and programs. Remove keys, passwords, logs and the shell history.
 
 ```bash
-# Create an Azure Compute Gallery
-az sig create \
-  --resource-group <rg> \
-  --gallery-name <gallery-name> \
-  --location eastus
-
-# Create an image definition in the gallery
-az sig image-definition create \
-  --resource-group <rg> \
-  --gallery-name <gallery-name> \
-  --gallery-image-definition <image-def-name> \
-  --publisher MyOrg \
-  --offer WebServer \
-  --sku Ubuntu2204 \
-  --os-type Linux \
-  --os-state Generalized \
-  --hyper-v-generation V2
-
-# Create an image version from a managed image or VM
-az sig image-version create \
-  --resource-group <rg> \
-  --gallery-name <gallery-name> \
-  --gallery-image-definition <image-def-name> \
-  --gallery-image-version 1.0.0 \
-  --managed-image <image-resource-id> \
-  --target-regions eastus=1 westeurope=1 \
-  --replica-count 1
+# Linux, inside the VM. Removes the last created user too
+sudo waagent -deprovision+user -force
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `GalleryImageVersionAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+```powershell
+# Windows, inside the VM. It shuts down afterwards
+& "$env:SystemRoot\System32\Sysprep\sysprep.exe" /generalize /oobe /mode:vm /shutdown
+```
 
----
-
-## Image Versioning and Replication
-
-| Field | Description |
-|---|---|
-| Gallery Image Version | Semantic version, e.g. `1.0.0`, `2.1.3` |
-| Target Regions | Regions where the version is replicated |
-| Replica Count | Number of replicas per region (1–10) |
-| End-of-Life Date | Date after which the version is hidden from `latest` |
+### 3. Create the version
 
 ```bash
-# List all image versions for a definition
-az sig image-version list \
-  --resource-group <rg> \
-  --gallery-name <gallery-name> \
-  --gallery-image-definition <image-def-name> \
-  --output table
-
-# Deploy a VM from a gallery image version
-az vm create \
-  --resource-group <rg> \
-  --name <vm-name> \
-  --image "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/galleries/<gallery>/images/<image-def>/versions/1.0.0" \
-  --size Standard_D2s_v3 \
-  --admin-username azureuser \
-  --generate-ssh-keys
-
-# End-of-life dates: see https://learn.microsoft.com/en-us/cli/azure/sig/image-version
+az vm deallocate --resource-group <rg> --name <build-vm>
+az vm generalize --resource-group <rg> --name <build-vm>
+az sig image-version create --resource-group <rg> --gallery-name <gallery> \
+  --gallery-image-definition ubuntu-web --gallery-image-version 1.4.0 \
+  --virtual-machine <build-vm-id> --target-regions "westeurope=2=standard_zrs" "northeurope=1" \
+  --exclude-from-latest true
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sig/image-version
-```
-
----
-
-## Sharing Gallery Images
+With `--exclude-from-latest true`, nobody gets the new version by accident. Test it first, and then allow it:
 
 ```bash
-# Share the gallery with another subscription (RBAC)
-az role assignment create \
-  --assignee <principal-id> \
-  --role "Reader" \
-  --scope "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/galleries/<gallery-name>"
-
-# List all galleries accessible in the subscription
-az sig list --output table
+az sig image-version update --resource-group <rg> --gallery-name <gallery> \
+  --gallery-image-definition ubuntu-web --gallery-image-version 1.4.0 \
+  --set publishingProfile.excludeFromLatest=false
 ```
+
+### 4. Use it
+
+```bash
+az vm create --resource-group <rg> --name <vm> --image <image-definition-id> \
+  --security-type TrustedLaunch --vnet-name <vnet> --subnet <subnet> --nsg "" --public-ip-address "" \
+  --admin-username <name> --ssh-key-values ~/.ssh/id_ed25519.pub
+```
+
+The ID of the definition means the newest version. The ID of a version means exactly that one. For a specialized image, add `--specialized`.
+
+## Every month
+
+- Build a new version with the newest updates. Better with a tool than by hand: [Azure VM Image Builder](https://learn.microsoft.com/azure/virtual-machines/image-builder-overview) or Packer.
+- Is the operating system still supported?
+- Mark old versions with an end date. It's **only information**; the image still works afterwards.
+- Before you delete a version: does a scale set or a Terraform file still use it? Existing VMs don't need it, but a scale set can't create new ones without it.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| New VM doesn't finish starting | `generalized` was chosen, but the VM wasn't prepared | Repeat step 2 |
+| Two servers with the same name | Specialized image | Rename, or use a generalized one |
+| Image isn't available in the region | Not replicated | Add the region |
+| "Security type" doesn't match | Definition without Trusted Launch | New definition |
+| Sysprep fails | A Store app was installed for one user only | `C:\Windows\System32\Sysprep\Panther\setupact.log` |
+
+## Sources
+
+- [Compute Gallery](https://learn.microsoft.com/azure/virtual-machines/shared-image-galleries)
+- [Create definition and version](https://learn.microsoft.com/azure/virtual-machines/image-version)
+- [Generalize a VM](https://learn.microsoft.com/azure/virtual-machines/generalize)
+
+## See also
+
+- [VM Scale Sets](../vm-scale-sets/index.md)
+- [Virtual Machines](../virtual-machines/index.md)

@@ -2,182 +2,117 @@
 tags:
   - azure
   - networking
-description: "Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS..."
+description: "Azure DNS: host a public domain and move it without downtime, private zones for your networks, names between office and Azure, and protection from mistakes."
 ---
 # Azure DNS
 
 <div class="kb-summary">
-Azure DNS hosts DNS zones and provides name resolution using the Azure infrastructure. It supports both public DNS zones (internet-facing) and private DNS zones (resolution within VNets). Azure DNS offers high availability with a 100% SLA for authoritative name resolution.
+Azure DNS keeps your names: public ones for the internet, and private ones that only your networks can see.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Azure DNS Resolution Flow
+```d2
+direction: right
 
-![Azure DNS Resolution Flow](../../../../assets/cloud-azure-networking-azure-dns-mermaid-svg.svg)
+o: "Server in\nthe office"
+d: "Office DNS"
+r: "DNS Private\nResolver"
+z: "Private zone\ncorp.example.internal"
+v: "VM in Azure"
 
-## Public DNS Zones
+o -> d -> r: "forwards"
+r -> z
+v -> z: "asks directly"
+```
+
+## Public domain
 
 ```bash
-# Create a public DNS zone
-az network dns zone create \
-  --resource-group myRG \
-  --name example.com
-
-# List DNS zones
-az network dns zone list \
-  --resource-group myRG \
-  --output table
-
-# Show zone details (includes NS and SOA records)
-az network dns zone show \
-  --resource-group myRG \
-  --name example.com \
-  --output json
+az network dns zone create --resource-group <rg> --name example.com
+az network dns record-set a add-record --resource-group <rg> --zone-name example.com --record-set-name www --ipv4-address 203.0.113.10
+az network dns record-set cname set-record --resource-group <rg> --zone-name example.com --record-set-name shop --cname shop.azurefd.net
+az network dns record-set txt add-record --resource-group <rg> --zone-name example.com --record-set-name @ --value "v=spf1 -all"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `DnsZoneAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+Azure isn't a shop for domains here: you buy the name somewhere else, and point it to Azure.
 
-After creation, delegate the zone by updating the registrar's NS records with the four nameservers Azure assigns.
+### Move a domain without downtime
 
-## Record Types and CLI Commands
+1. Create the zone in Azure and copy **all** records. Mail is often forgotten: MX, SPF, DKIM, DMARC. A zone file can be imported: `az network dns zone import`.
+2. Test directly with a server of Azure, before anybody else uses it:
 
 ```bash
-# Create an A record
-az network dns record-set a add-record \
-  --resource-group myRG \
-  --zone-name example.com \
-  --record-set-name www \
-  --ipv4-address 20.10.5.100
-
-# Create a CNAME record
-az network dns record-set cname set-record \
-  --resource-group myRG \
-  --zone-name example.com \
-  --record-set-name api \
-  --cname api-backend.azurewebsites.net
-
-# Create an MX record
-az network dns record-set mx add-record \
-  --resource-group myRG \
-  --zone-name example.com \
-  --record-set-name "@" \
-  --exchange mail.example.com \
-  --preference 10
-
-# Create a TXT record (for SPF or domain verification)
-az network dns record-set txt add-record \
-  --resource-group myRG \
-  --zone-name example.com \
-  --record-set-name "@" \
-  --value "v=spf1 include:spf.protection.outlook.com -all"
-
-# List all record sets in a zone
-az network dns record-set list \
-  --resource-group myRG \
-  --zone-name example.com \
-  --output table
+az network dns zone show --resource-group <rg> --name example.com --query nameServers --output tsv
+dig @ns1-01.azure-dns.com www.example.com
 ```
 
-## Alias Records
+3. Is DNSSEC on at the old provider? Turn it off first, and wait until the DS record has disappeared everywhere. Otherwise the domain fails.
+4. Enter **all four** name servers at the company where you bought the domain.
+5. Leave the old zone for at least two more days.
 
-Alias records are Azure-native and allow a DNS record to point to an Azure resource (e.g., Public IP, Traffic Manager, Front Door) rather than a static IP. The alias resolves the current IP of the target resource automatically.
+### Names without a target
+
+If you delete a website but leave its CNAME, a stranger can take over the name in Azure and show their own page under your domain. **Always delete the DNS record first.** For Azure addresses, use alias records. They point to the resource and not to its address:
 
 ```bash
-# Create an alias A record pointing to a public IP
-az network dns record-set a create \
-  --resource-group myRG \
-  --zone-name example.com \
-  --name "@" \
-  --ttl 300 \
-  --target-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/publicIPAddresses/myPIP
+az network dns record-set a create --resource-group <rg> --zone-name example.com --name app --target-resource <public-ip-id>
 ```
 
-## Supported Record Types
-
-| Record Type | Purpose                                           |
-|-------------|---------------------------------------------------|
-| A           | Maps hostname to IPv4 address                     |
-| AAAA        | Maps hostname to IPv6 address                     |
-| CNAME       | Canonical name alias                              |
-| MX          | Mail exchange                                     |
-| NS          | Nameserver delegation                             |
-| PTR         | Reverse DNS lookup                                |
-| SOA         | Start of Authority (auto-managed)                 |
-| SRV         | Service location                                  |
-| TXT         | Arbitrary text (SPF, DKIM, domain verification)   |
-| CAA         | Certification Authority Authorization             |
-
-## Private DNS Zones
-
-Private DNS zones provide name resolution within VNets without exposing records on the internet.
-
-
-!!! danger "Linking a private DNS zone can stop other systems connecting"
-    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
-
-**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+## Private zone
 
 ```bash
-# Create a private DNS zone
-az network private-dns zone create \
-  --resource-group myRG \
-  --name privatelink.blob.core.windows.net
-
-# Add an A record in the private zone (used with private endpoints)
-az network private-dns record-set a add-record \
-  --resource-group myRG \
-  --zone-name privatelink.blob.core.windows.net \
-  --record-set-name mystorageaccount \
-  --ipv4-address 10.0.1.10
-
-# List VNet links for a private zone
-az network private-dns link vnet list \
-  --resource-group myRG \
-  --zone-name privatelink.blob.core.windows.net \
-  --output table
+az network private-dns zone create --resource-group <rg> --name corp.example.internal
+az network private-dns link vnet create --resource-group <rg> --zone-name corp.example.internal --name link-app \
+  --virtual-network <vnet-id> --registration-enabled true
+az network private-dns record-set a add-record --resource-group <rg> --zone-name corp.example.internal --record-set-name db --ipv4-address 10.100.9.4
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+- Only networks with a **link** see the zone. A connection between networks (peering) isn't enough.
+- With `--registration-enabled true`, VMs enter themselves. A network can do that in only one zone.
+- Don't use names ending in `.local`; they make trouble with Mac and Linux.
 
-**Before you link the zone:**
+## Office and Azure
 
-1. List every name in this zone that **each** network uses, **including systems without private connections**.
-2. Check that every private connection is approved, and that its record has the right address.
-3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
-4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
-5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+Servers in the office can't ask `168.63.129.16`. You need an **Azure DNS Private Resolver**:
+
+| Direction | Needs |
+|---|---|
+| Office asks for names in Azure | Inbound endpoint. The office DNS forwards to its address |
+| Azure asks for names in the office | Outbound endpoint and a list of rules |
+
+Each endpoint needs its own subnet, at least `/28`. In the office, forward the **public** name, for example `blob.core.windows.net`, and not `privatelink.blob.core.windows.net`.
+
+## Protect it
+
+- A lock prevents that somebody deletes the zone: `az lock create --name keep --lock-type CanNotDelete --resource <zone-id>`. With this lock, single records can't be deleted either.
+- Give the role "DNS Zone Contributor" only for the zone, and not for the subscription.
+- Keep a copy: `az network dns zone export --resource-group <rg> --name example.com --file-name example.com.zone`.
+
+## A name doesn't work
 
 ```bash
-# Link a VNet to the private DNS zone (automatic VM registration is off)
-az network private-dns link vnet create \
-  --resource-group myRG \
-  --zone-name privatelink.blob.core.windows.net \
-  --name myVNetLink \
-  --virtual-network myVNet \
-  --registration-enabled false
+dig www.example.com +short              # what do I get?
+dig @ns1-01.azure-dns.com www.example.com   # what does Azure say?
+dig NS example.com +short               # who is responsible?
+nslookup db.corp.example.internal 168.63.129.16   # private: only inside a VM
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+| Problem | Cause | Solution |
+|---|---|---|
+| Azure is right, others not | Old answer is still stored | Wait until the TTL has passed. Set it to 300 the day before a change |
+| Name servers are different | Domain points somewhere else | Correct it where you bought the domain |
+| Private name isn't found | No link, or own DNS server doesn't forward | Link, or forward to `168.63.129.16` |
+| Private zone exists, some public names no longer work | A zone with the same name hides the public one | Enter the missing names there too |
 
-## DNS Delegation
+## Sources
 
-To delegate a subdomain to Azure DNS:
+- [Move a domain](https://learn.microsoft.com/azure/dns/dns-delegate-domain-azure-dns)
+- [Private zones](https://learn.microsoft.com/azure/dns/private-dns-overview)
+- [Private Resolver](https://learn.microsoft.com/azure/dns/dns-private-resolver-overview)
+- [Prevent takeover of names](https://learn.microsoft.com/azure/security/fundamentals/subdomain-takeover)
 
-```bash
-# Get the NS records assigned to the zone
-az network dns zone show \
-  --resource-group myRG \
-  --name example.com \
-  --query nameServers \
-  --output tsv
-```
+## See also
 
-Update the parent domain's registrar (e.g., Namecheap, GoDaddy) with these NS records to complete delegation.
+- [Private Endpoints](../private-endpoints/index.md)
+- [Virtual Network](../virtual-network/index.md)
