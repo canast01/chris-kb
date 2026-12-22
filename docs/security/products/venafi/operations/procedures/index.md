@@ -24,29 +24,27 @@ Operational procedures for certificate renewal, automation, and reporting.
 ## Renewal and Reporting Workflow
 
 ```d2
-direction: right
+direction: down
 
-expiryAlert: "Expiry alert triggered\n(30 / 14 / 7 days" {shape: rectangle}
-checkAuto: "Automated renewal\nconfigured?" {shape: rectangle}
-autoRenew: "Venafi auto-renews\nand deploys to target" {shape: rectangle}
-manualRenew: "Certificate owner notified\nManual renewal required" {shape: rectangle}
-genCSR: "Generate new CSR\non target host" {shape: rectangle}
-submitVenafi: "Submit via vcert / UI / API\nto Venafi policy folder" {shape: rectangle}
-policyCheck: "Policy validation" {shape: rectangle}
-caIssue: "CA issues new cert" {shape: rectangle}
-install: "Install on target service\n+ validate TLS" {shape: rectangle}
-closeAlert: "Close alert — update\ncert inventory" {shape: rectangle}
+a: "Expiry alert" {shape: rectangle}
+q: "Is renewal\nautomated?" {shape: diamond}
+y: "Venafi renews and\ninstalls it" {shape: rectangle}
+o: "Owner makes a new request" {shape: rectangle}
+c: "CA issues it" {shape: rectangle}
+i: "Owner installs it" {shape: rectangle}
+t: "Does the service show\nthe new certificate?" {shape: diamond}
+z: "Close the alert" {shape: rectangle}
+x: "Investigate\nLeave the alert open" {shape: rectangle}
 
-expiryAlert -> checkAuto
-checkAuto -> autoRenew
-checkAuto -> manualRenew
-manualRenew -> genCSR
-genCSR -> submitVenafi
-submitVenafi -> policyCheck
-policyCheck -> caIssue
-caIssue -> install
-install -> closeAlert
-autoRenew -> closeAlert
+a -> q
+q -> y: "Yes"
+q -> o: "No"
+o -> c
+c -> i
+y -> t
+i -> t
+t -> z: "Yes"
+t -> x: "No"
 ```
 
 ---

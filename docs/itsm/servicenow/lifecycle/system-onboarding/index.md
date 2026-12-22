@@ -14,17 +14,22 @@ Brings a new physical server, VM, or cloud instance into full production managem
 ## Onboarding Stages
 
 ```d2
-direction: right
+direction: down
 
-F: "F" {shape: rectangle}
-G: "Handover to\nApp / Ops Team" {shape: rectangle}
-A: "Provisioned" {shape: rectangle}
-B: "B" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "E" {shape: rectangle}
+a: "System provisioned" {shape: rectangle}
+b: "Identity and network" {shape: rectangle}
+c: "OS hardening" {shape: rectangle}
+m: "Monitoring" {shape: rectangle}
+k: "Backup\nand a test restore" {shape: rectangle}
+r: "CMDB record\nand documentation" {shape: rectangle}
+h: "Handover to the\napplication or operations team" {shape: rectangle}
 
-F -> G
+a -> b
+b -> c
+c -> m
+m -> k
+k -> r
+r -> h
 ```
 
 ## 2. OS Hardening and Security Baseline

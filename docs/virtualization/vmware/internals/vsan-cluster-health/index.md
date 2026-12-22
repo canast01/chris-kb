@@ -4,32 +4,36 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN health is tracked at the component level through a state machine: ACTIVE → ABSENT → DEGRADED → REBUILDING → ACTIVE. CLOM manages rebuild scheduling..."
+description: "vSAN tracks health for each component. An absent component gets 60 minutes to come back before vSAN rebuilds it. A degraded one is rebuilt at once."
 ---
 # vSAN Cluster Health
 
 <div class="kb-summary">
-vSAN health is tracked at the component level through a state machine: ACTIVE → ABSENT → DEGRADED → REBUILDING → ACTIVE. CLOM manages rebuild scheduling; resync throttle and proactive rebalance are tunable for operational control.
+vSAN tracks health for each component. An **absent** component might come back, so vSAN waits 60 minutes before rebuilding it. A **degraded** component has failed for good, so vSAN rebuilds it at once. Resync throttle and proactive rebalance are tunable for operational control.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-ACT: "ACT" {shape: rectangle}
-ABS: "ABS" {shape: rectangle}
-DEG: "DEG" {shape: rectangle}
-REB: "REB" {shape: rectangle}
-STA: "STA" {shape: rectangle}
+a: "Active" {shape: rectangle}
+q: "What did\nvSAN detect?" {shape: diamond}
+b: "Absent\nmight come back" {shape: rectangle}
+e: "Degraded\npermanent failure" {shape: rectangle}
+t: "Back within\n60 minutes?" {shape: diamond}
+r: "Rebuild on\nother hosts or disks" {shape: rectangle}
+c: "Copy the changes it missed" {shape: rectangle}
 
-ACT -> ABS
-ABS -> ACT
-ABS -> DEG
-DEG -> REB
-REB -> ACT
-ACT -> STA
-STA -> ACT
+a -> q: "component lost"
+q -> b: "host or network down"
+q -> e: "device failed"
+b -> t
+t -> c: "Yes"
+t -> r: "No"
+e -> r: "starts at once"
+c -> a
+r -> a
 ```
 
 ## Health Checks Taxonomy
@@ -59,15 +63,15 @@ Each vSAN object (VMDK, swap, namespace) is decomposed into **components** distr
 |-------|---------|---------------------|
 | ACTIVE | Component on-disk and accessible | Object fully accessible if quorum met |
 | ABSENT | Component host or disk temporarily offline | Object accessible if quorum met; watch timer |
-| DEGRADED | ABSENT exceeded `clom.degradedStateDelay`; CLOM rebuilding | Object accessible but not fully protected |
+| DEGRADED | Permanent failure, such as a failed device; the rebuild starts at once, with no 60-minute wait | Object accessible but not fully protected |
 | REBUILDING | New component being written on alternate disk group | Object accessible; protection restoring |
-| STALE | Component replaced; old copy pending GC | Not part of active quorum; will be deleted |
+| STALE | Component is back but missed some changes | Doesn't count until vSAN has brought it up to date |
 
-**Quorum rule**: a vSAN object is accessible when more than 50% of its votes are from ACTIVE or ABSENT (within delay) components. The witness component counts as 1 vote to break ties.
+**Quorum rule**: a vSAN object is accessible when more than 50% of its votes are from ACTIVE components. ABSENT components do not count. The witness component counts as 1 vote to break ties.
 
-## Rebuild Trigger: `clom.degradedStateDelay`
+## Rebuild Trigger: Object Repair Timer
 
-CLOM (Cluster Level Object Manager) monitors component absence and triggers rebuild after the configurable delay:
+CLOM (Cluster Level Object Manager) rebuilds **absent** components after a delay, 60 minutes by default. The delay doesn't apply to **degraded** components. VMware recommends keeping the default. See [Failure States of vSAN Components](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/7-0/vsan-monitoring/handling-failures-and-troubleshooting-virtual-san/handling-failures-in-virtual-san/failure-handling-in-virtual-san/component-failure-states-in-virtual-san.html).
 
 ```bash
 # View current setting (per-host; check on one host)
@@ -99,7 +103,7 @@ Path: /VSAN/ClomRepairDelay
 |-----------|---------|-------|-------|
 | `ClomRepairDelay` | 60 min | 0–1440 min | 0 = immediate rebuild; 1440 = 24 h delay |
 
-Setting a shorter delay increases rebuild traffic but reduces exposure window. Setting a longer delay is appropriate when hosts undergo scheduled maintenance within the delay period.
+Setting a shorter delay increases rebuild traffic but reduces exposure window. Keep the default for normal use. If you need a rebuild sooner, use **Repair objects immediately** in the vSphere Client.
 
 ## Resync Throttle
 

@@ -15,44 +15,27 @@ Choose the right DR tool for your environment: SRM, vSphere Replication, or back
 </div>
 
 ```d2
-direction: right
+direction: down
 
-B: "B" {shape: rectangle}
-D: "vSphere Replication\nVM-level replication · no storage dependency\nIncluded with vSphere" {shape: rectangle}
-E: "Backup-based DR\nVeeam · Commvault · NetBackup" {shape: rectangle}
-C: "C" {shape: rectangle}
-F: "SRM + Array-based Replication\nNearest to zero RPO\nStorage vendor SRA required" {shape: rectangle}
-G: "SRM + vSphere Replication\nRPO minimum 5 minutes\nNo storage dependency" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "SRM Recovery Plan\nPower-on ordering · IP remapping\nNetwork re-mapping at recovery site" {shape: rectangle}
-J: "vSphere Replication standalone\nor backup restore per VM" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "App-aware backup\nVSS quiesce on Windows\nAgent-based on Linux" {shape: rectangle}
-M: "Hypervisor snapshot backup\nVeeam CBT · agentless\nFastest backup window" {shape: rectangle}
-N: "License check:\nSRM = per-VM license\nvSphere Replication = included with vSphere\nBackup tool = separate license" {shape: rectangle}
-A: "Start: Choose DR Tool" {shape: rectangle}
+q: "How much data\ncan you lose?" {shape: diamond}
+a: "Do you have array\nreplication?" {shape: diamond}
+s: "Array replication\nadd SRM to automate failover" {shape: rectangle}
+b: "Look at synchronous replication\nbefore you go on" {shape: rectangle}
+r: "vSphere Replication\nadd SRM to automate failover" {shape: rectangle}
+k: "Backup-based recovery" {shape: rectangle}
 
-B -> D
-B -> E
-C -> F
-C -> G
-G -> H
-D -> H
-H -> I
-H -> J
-K -> L
-K -> M
-I -> N
-J -> N
-L -> N
-M -> N
+q -> a: "almost none"
+q -> r: "minutes to 24 hours"
+q -> k: "more than 24 hours"
+a -> s: "Yes"
+a -> b: "No"
 ```
 
 ## Tool comparison
 
 | Criterion | SRM | vSphere Replication | Backup-based DR |
 |---|---|---|---|
-| RPO | Near-zero (array) or 5 min+ | 5 min – 24 h | Hours – days |
+| RPO | Near-zero (array) or 5 min+ | 5 min – 24 h (1 min with enhanced replication) | Hours – days |
 | RTO | 15–30 min (automated) | 30–60 min (manual) | 1–4 h (restore) |
 | Orchestration | Full (ordered, scripted) | None (manual per VM) | Limited |
 | Cost | Per-VM license | Included in vSphere | Backup tool license |
@@ -62,8 +45,8 @@ M -> N
 ## Key constraints
 
 - **SRM array-based replication** requires a Storage Replication Adapter (SRA) from the storage vendor — Pure Storage, NetApp, Dell all provide one.
-- **vSphere Replication minimum RPO** is 5 minutes — there is no sub-5-minute option without array replication.
-- **SRM without array replication** uses vSphere Replication as its replication engine — same 5-minute floor applies.
+- **vSphere Replication minimum RPO** is normally 5 minutes. With enhanced replication and the right license it can be 1 minute. See [Configure a Replication](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/configure-a-replication.html).
+- **SRM without array replication** uses vSphere Replication as its replication engine, so the same limits apply.
 - **Backup-based DR** has no guaranteed RTO — restore time depends on data volume and network/storage throughput.
 - For **Tier-1 databases**, combine SRM for failover orchestration with app-consistent snapshots from the backup tool.
 

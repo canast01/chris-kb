@@ -15,24 +15,18 @@ VMware Certificate Authority (VMCA) issues all vCenter machine SSL and solution 
 ```d2
 direction: right
 
-ENT: "ENT" {shape: rectangle}
-VMCA: "VMCA" {shape: rectangle}
-MSSL: "MSSL" {shape: rectangle}
-SOL1: "SOL1" {shape: rectangle}
-SOL2: "SOL2" {shape: rectangle}
-SOL3: "SOL3" {shape: rectangle}
-SOL4: "SOL4" {shape: rectangle}
-STS: "STS" {shape: rectangle}
-ESXI: "ESXI" {shape: rectangle}
+r: "Root certificate\nVMCA itself, or your enterprise CA" {shape: rectangle}
+v: "VMCA\nbuilt into vCenter" {shape: rectangle}
+m: "Machine SSL\nvCenter on port 443" {shape: rectangle}
+s: "Solution users\nvpxd, vsphere-webclient, wcp" {shape: rectangle}
+e: "ESXi host certificates" {shape: rectangle}
+t: "STS signing certificate\nsigns sign-in tokens" {shape: rectangle}
 
-ENT -> VMCA
-VMCA -> MSSL
-VMCA -> SOL1
-VMCA -> SOL2
-VMCA -> SOL3
-VMCA -> SOL4
-VMCA -> STS
-VMCA -> ESXI
+r -> v
+v -> m
+v -> s
+v -> e
+v -> t
 ```
 
 ## VMCA: VMware Certificate Authority

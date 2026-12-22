@@ -14,25 +14,25 @@ Validates that infrastructure is prepared to receive a new workload, application
 ## Readiness Assessment Flow
 
 ```d2
-direction: right
+direction: down
 
-A: "Workload Requirements\ndefined" {shape: rectangle}
-B: "Capacity Check\nCPU · Memory · Storage · Network" {shape: rectangle}
-C: "Network Readiness\nVLAN · Firewall · DNS · NTP" {shape: rectangle}
-D: "Security Readiness\nBaseline · PAM · Certs" {shape: rectangle}
-E: "Monitoring Readiness\nAgent · Alerting · Dashboards" {shape: rectangle}
-F: "Backup Readiness\nJob · Policy · Retention" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Ready — proceed\nwith onboarding" {shape: rectangle}
-I: "Remediate blockers\nbefore proceeding" {shape: rectangle}
+a: "Workload requirements" {shape: rectangle}
+b: "Check capacity\nCPU, memory, storage" {shape: rectangle}
+c: "Check the network\nVLAN, firewall, DNS, time" {shape: rectangle}
+s: "Check security\nbaseline, access, certificates" {shape: rectangle}
+m: "Check monitoring\nand backup" {shape: rectangle}
+q: "Did every\ncheck pass?" {shape: diamond}
+y: "Ready to onboard" {shape: rectangle}
+x: "Fix what failed" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-G -> H
-G -> I
+a -> b
+b -> c
+c -> s
+s -> m
+m -> q
+q -> y: "Yes"
+q -> x: "No"
+x -> b: "check again"
 ```
 
 ## 2. Network Readiness

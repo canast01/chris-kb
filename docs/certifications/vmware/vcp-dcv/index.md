@@ -208,7 +208,7 @@ This section covers the foundational concepts of vSphere architecture, storage, 
 | [Site Recovery Manager (SRM)](../../../virtualization/vmware/products/srm/) | SRM architecture, protection groups, recovery plans |
 | [vSphere Replication](../../../virtualization/vmware/products/vsphere-replication/) | Replication targets, RPO configuration, failover |
 
-> **VCP-DCV Exam Note:** **RTO** (Recovery Time Objective) is how long recovery takes. **RPO** (Recovery Point Objective) is how much data loss is acceptable. vSphere Replication minimum RPO is **5 minutes**. SRM orchestrates the failover — it does not replicate data itself. SRM can use vSphere Replication or array-based replication as the underlying data transport.
+> **VCP-DCV Exam Note:** **RTO** (Recovery Time Objective) is how long recovery takes. **RPO** (Recovery Point Objective) is how much data loss is acceptable. vSphere Replication minimum RPO is **5 minutes**. Newer versions can go down to 1 minute with enhanced replication and the right license ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/configure-a-replication.html)). SRM orchestrates the failover — it does not replicate data itself. SRM can use vSphere Replication or array-based replication as the underlying data transport.
 
 ---
 

@@ -14,40 +14,26 @@ Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Ed
 </div>
 
 ```d2
-direction: right
+direction: down
 
-B: "B" {shape: rectangle}
-D: "Single T0 gateway\nMultiple T1s per workload zone" {shape: rectangle}
-C: "C" {shape: rectangle}
-E: "VRF-Lite on shared T0\nOne routing table per VRF" {shape: rectangle}
-F: "Dedicated T0 per tenant\nSeparate Edge cluster per tenant" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Static routes on T0\nNo BGP · manual route config" {shape: rectangle}
-I: "eBGP on T0 uplinks\nPeer with ToR switches\nBFD for fast failover" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Edge VM — Small\n2 vCPU · 4 GB RAM" {shape: rectangle}
-L: "Edge VM — Large\n8 vCPU · 32 GB RAM" {shape: rectangle}
-M: "Bare-metal Edge node\nDPDK · SR-IOV NIC required" {shape: rectangle}
-N: "N" {shape: rectangle}
-O: "Active/Standby T0\nOne active Edge at a time\nFast failover via BFD" {shape: rectangle}
-P: "ECMP Active/Active\n2–8 equal-cost paths\nRequires BGP · stateless DFW" {shape: rectangle}
-A: "Start: Design NSX Topology" {shape: rectangle}
+q: "Do tenants need\nseparate routing?" {shape: diamond}
+o: "One Tier-0\nTier-1 for each zone" {shape: rectangle}
+i: "Must they also have\nseparate Edge nodes?" {shape: diamond}
+v: "VRF gateways on\na shared Tier-0" {shape: rectangle}
+t: "A Tier-0 and Edge cluster\nfor each tenant" {shape: rectangle}
+s: "Stateful services\non the Tier-0?" {shape: diamond}
+aa: "Active-active Tier-0\nup to 8 equal paths" {shape: rectangle}
+st: "Active-standby Tier-0, or stateful\nactive-active on NSX 4.0.1.1 and later" {shape: rectangle}
 
-B -> D
-C -> E
-C -> F
-E -> G
-F -> G
-G -> H
-G -> I
-I -> J
-J -> K
-J -> L
-J -> M
-L -> N
-M -> N
-N -> O
-N -> P
+q -> o: "No"
+q -> i: "Yes"
+i -> v: "No"
+i -> t: "Yes"
+o -> s
+v -> s
+t -> s
+s -> aa: "No"
+s -> st: "Yes"
 ```
 
 ## Key design decisions
@@ -56,13 +42,13 @@ N -> P
 |---|---|---|---|
 | Tenant model | VRF-Lite (shared T0) | Dedicated T0 per tenant | Strict compliance → dedicated |
 | Routing | Static routes | eBGP to ToR | Production → always BGP |
-| Edge size | VM (Small/Large) | Bare-metal | >25 Gbps → bare-metal |
-| T0 HA | Active/Standby | ECMP | Stateful NAT → Active/Standby |
+| Edge size | VM: Medium (under 2 Gbps), Large (2–10 Gbps), Extra Large (more, or Layer 7 services) | Bare-metal | Small is for proof of concept only |
+| T0 HA | Active/Standby | Active/Active (ECMP) | Stateful NAT → Active/Standby, or stateful Active/Active |
 
 ## Important constraints
 
-- **ECMP** requires BGP — you cannot use ECMP with static routes on a T0.
-- **Stateful services** (NAT, LB, VPN) **pin to one Edge** even in ECMP — service traffic uses only the active Edge for that service.
+- **ECMP** needs an active-active T0. It works with BGP **and** with static routes, up to 8 paths. See the [NSX Reference Design Guide](https://nsx.techzone.vmware.com/resource/nsx-reference-design-guide).
+- **Stateful services** normally run on one active Edge, so put them on an active-standby gateway. NSX 4.0.1.1 and later can also run some of them, such as NAT and firewall, on stateful active-active gateways.
 - **Bare-metal Edge** requires a dedicated physical server — cannot share with ESXi hypervisor workloads.
 - **VRF-Lite** on a T0 requires NSX 3.1+ and separate uplink interfaces per VRF.
 - Minimum Edge cluster size for production: **2 nodes** (HA). For ECMP: **2–8 nodes**.

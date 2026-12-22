@@ -18,7 +18,7 @@ vSphere cluster services are the group of features that collectively make a clus
 | FT | Continuous availability | Zero (instant failover) | Small overhead always |
 | vCLS | vCenter unavailability | N/A (preventive) | Minimal (agent VMs) |
 
-> **VCP-DCV Exam Note:** HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is automatic and cannot be completely disabled in vSphere 7.0+.
+> **VCP-DCV Exam Note:** HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is on by default from vSphere 7.0 Update 1. An administrator can remove its VMs with retreat mode.
 
 ---
 
@@ -123,20 +123,20 @@ DRS balances CPU and memory load across the hosts in a cluster by live-migrating
 - Aggressive → DRS moves VMs for smaller improvements
 
 ```d2
-direction: right
+direction: down
 
-H: "Generate recommendation" {shape: rectangle}
-I: "Admin reviews and\napplies recommendation" {shape: rectangle}
-G: "vMotion VM automatically" {shape: rectangle}
-J: "Re-evaluate cluster score" {shape: rectangle}
-A: "DRS runs every 5 min" {shape: rectangle}
-B: "B" {shape: rectangle}
-D: "No action needed\nCluster balanced" {shape: rectangle}
-E: "Identify target host\nwith spare capacity" {shape: rectangle}
+a: "DRS runs\nevery minute, vSphere 7 and later" {shape: rectangle}
+q: "Is a move worth it\nat this threshold?" {shape: diamond}
+n: "Leave the VM where it is" {shape: rectangle}
+m: "Automation level?" {shape: diamond}
+v: "Move the VM with vMotion" {shape: rectangle}
+r: "Show a recommendation\nan admin applies it" {shape: rectangle}
 
-H -> I
-G -> J
-I -> J
+a -> q
+q -> n: "No"
+q -> m: "Yes"
+m -> v: "fully automated"
+m -> r: "manual or partial"
 ```
 
 ### Affinity and Anti-Affinity Rules
@@ -241,20 +241,20 @@ vLockstep records all non-deterministic CPU events (timer interrupts, I/O comple
 
 ## vSphere Cluster Services (vCLS)
 
-vCLS was introduced in vSphere 7.0 Update 1 to decouple HA and DRS operation from vCenter availability. Before vCLS, if vCenter went offline, DRS stopped making placement decisions and HA could not perform new calculations — the cluster "coasted" on its last known state. vCLS solves this by running small agent VMs inside the cluster itself.
+vCLS was introduced in vSphere 7.0 Update 1 as a first step towards running cluster services without depending on vCenter. It runs small agent VMs inside the cluster. **DRS still needs vCenter**: while vCenter is offline, DRS doesn't balance the cluster. HA still restarts VMs after a host failure, because the HA agents on the hosts do that work, but you need vCenter to configure HA. See [vSphere Cluster Services](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/vsphere-concepts-and-features-host-management/vsphere-cluster-services-vcls-host-management.html).
 
 ### Agent VMs
 
 vCLS automatically deploys up to three small agent VMs per cluster (one per host, up to three). These VMs:
 - Run on the cluster's datastores (selected automatically or configured manually)
-- Provide the control plane services that DRS and HA need
+- Keep cluster services healthy; in vSphere 7 and 8, DRS doesn't run without them
 - Cannot be managed like normal VMs (they are system VMs)
 - Consume minimal resources (~1 vCPU, 128 MB RAM each)
 
 ```text
-vCenter (may be offline)
+vCenter Server
          │
-         │  Initial config only
+         │  Runs DRS, deploys the vCLS VMs
          ▼
   ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
   │           vSphere Cluster            │
@@ -265,19 +265,19 @@ vCenter (may be offline)
   │  │ [vCLS-1] │ │ [vCLS-2] │ │      │  │
   │  └──────────┘ └──────────┘ └──────┘  │
   │                                      │
-  │  vCLS agents maintain HA/DRS         │
-  │  even when vCenter is unavailable    │
+  │  vCLS VMs keep cluster services      │
+  │  healthy. DRS still needs vCenter.   │
   └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Retreat Mode
 
-If vCLS agent VMs cannot run (e.g., all datastores are unavailable), vCLS enters **retreat mode**. In retreat mode:
+An administrator turns on **retreat mode** to remove the vCLS VMs from a cluster, for example before datastore maintenance. In vSphere 7 and 8, while retreat mode is on:
 
-- DRS reverts to manual recommendations only (no automatic vMotions)
+- DRS stops working on that cluster, so VMs don't move off a host by themselves when you put it in maintenance mode
 - HA **Optimal Placement** (the enhanced placement logic that uses DRS) is disabled
 - Basic HA restart functionality continues to work
-- The cluster still functions but at reduced capability
+- In vSphere 9.0 and later, DRS and HA no longer need vCLS, so retreat mode doesn't affect them. See [Broadcom KB 316514](https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html)
 
 > **VCP-DCV Exam Note:** Retreat mode does NOT mean HA stops working. VMs still restart after host failures. What stops is DRS-driven optimisation and HA's use of DRS for initial placement (called "HA Optimal Placement"). The cluster degrades gracefully, it does not fail.
 
@@ -291,17 +291,9 @@ vSphere Client:
   → Select allowed datastores for vCLS VMs
 ```
 
-To temporarily disable vCLS (for troubleshooting only — not recommended in production):
+To remove the vCLS VMs from a cluster, use retreat mode. Follow the steps for your version in [Broadcom KB 316514](https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html).
 
-```text
-# Via vCenter MOB or PowerCLI — set the cluster's DAS config
-# This is done via the cluster's advanced settings:
-# das.ignoreRedundantNetWarning  ← unrelated
-# vCLS disable is via cluster config UUID in ClusterConfigSpec
-# Consult VMware KB 80565 for the supported procedure
-```
-
-> **VCP-DCV Exam Note:** Disabling vCLS entirely is an advanced troubleshooting step supported only via the cluster's configuration UUID. On the exam, know that vCLS agent VMs are system-managed, cannot be deleted through normal means, and exist to maintain HA/DRS independence from vCenter.
+> **VCP-DCV Exam Note:** Know that vCLS VMs are managed by the system, that they are created again if you delete them, and that DRS in vSphere 7 and 8 depends on them.
 
 ---
 
@@ -373,7 +365,7 @@ Always monitor the cluster memory utilization metric `mem.usage.average` and the
 | Host hardware degrades (PSU failure) | Reacts after failure | Proactive HA evacuates before failure | Secondary takes over if primary fails |
 | Need zero RPO and zero RTO | Not sufficient | Not applicable | Yes, this is FT's purpose |
 | Application uses multiple large VMs | Yes | Yes | Cannot (max 4 vCPU per FT VM) |
-| vCenter goes offline | Continues (vCLS maintains) | Continues (vCLS maintains) | Continues independently |
+| vCenter goes offline | Still restarts VMs; you can't change its settings | Stops until vCenter is back | Continues independently |
 
 ---
 
@@ -383,7 +375,7 @@ Always monitor the cluster memory utilization metric `mem.usage.average` and the
 |---|---|---|
 | HA heartbeat interval | 1 second | Fixed |
 | HA host failure declaration time | 10 seconds | `das.failureDetectionTime` advanced option |
-| DRS run interval | 5 minutes | Fixed |
+| DRS run interval | 1 minute (vSphere 7.0 and later) | Fixed |
 | DRS migration threshold | 3 (middle) | Cluster DRS settings |
 | FT max vCPU | 4 | Fixed (product limit) |
 | FT max RAM | 128 GB | Fixed (product limit) |

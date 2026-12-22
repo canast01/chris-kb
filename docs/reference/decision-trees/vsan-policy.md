@@ -14,41 +14,28 @@ Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure co
 </div>
 
 ```d2
-direction: right
+direction: down
 
-B: "B" {shape: rectangle}
-E: "RAID-1 Mirror FTT=3\nMinimum 7 hosts\n4× storage overhead" {shape: rectangle}
-C: "C" {shape: rectangle}
-F: "RAID-5 Erasure Coding\n4 hosts min · 1.33× overhead" {shape: rectangle}
-G: "RAID-1 Mirror FTT=1\n3 hosts min · 2× overhead" {shape: rectangle}
-D: "D" {shape: rectangle}
-H: "RAID-6 Erasure Coding\n6 hosts min · 1.5× overhead" {shape: rectangle}
-I: "RAID-1 Mirror FTT=2\n5 hosts min · 3× overhead" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Enable Data-at-Rest Encryption\nKMIP KMS integration required\nvCenter trust authority or external KMS" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Dedup + Compression\nCluster-wide · ESXi 6.6+\nNot compatible with D@RE on OSA" {shape: rectangle}
-N: "Compression only\nPer-object · no dedup on ESA\nCompatible with encryption" {shape: rectangle}
-O: "No dedup/compression\nSimplest configuration\nHighest raw capacity usage" {shape: rectangle}
-P: "Policy defined — apply via SPBM\nin vCenter Storage Policies" {shape: rectangle}
-A: "Start: Configure vSAN Storage Policy" {shape: rectangle}
+q: "How many failures\nmust it survive?" {shape: diamond}
+a: "Architecture?" {shape: diamond}
+e: "RAID-5\n3 or more hosts" {shape: rectangle}
+o: "4 or more hosts,\nall-flash?" {shape: diamond}
+r5: "RAID-5\n1.33x space" {shape: rectangle}
+r1: "RAID-1\n3 or more hosts, 2x space" {shape: rectangle}
+b: "6 or more hosts,\nall-flash?" {shape: diamond}
+r6: "RAID-6\n1.5x space" {shape: rectangle}
+m2: "RAID-1\n5 or more hosts, 3x space" {shape: rectangle}
+m3: "RAID-1\n7 or more hosts, 4x space" {shape: rectangle}
 
-B -> E
-C -> F
-C -> G
-D -> H
-D -> I
-G -> J
-H -> J
-I -> J
-E -> J
-J -> K
-J -> L
-L -> M
-L -> N
-L -> O
-M -> P
-N -> P
+q -> a: "1"
+q -> b: "2"
+q -> m3: "3"
+a -> e: "ESA"
+a -> o: "OSA"
+o -> r5: "Yes"
+o -> r1: "No"
+b -> r6: "Yes"
+b -> m2: "No"
 ```
 
 ## Quick reference
@@ -56,17 +43,18 @@ N -> P
 | FTT | RAID | Min hosts | Overhead | Use case |
 |---|---|---|---|---|
 | 1 | RAID-1 Mirror | 3 | 2× | Small clusters, dev/test |
-| 1 | RAID-5 EC | 4 | 1.33× | Production, ≥4 nodes |
+| 1 | RAID-5 EC (OSA) | 4 | 1.33× | Production, ≥4 nodes, all-flash |
+| 1 | RAID-5 EC (ESA) | 3 | 1.5× (2+1), or 1.25× (4+1) with 6 or more hosts | Production |
 | 2 | RAID-1 Mirror | 5 | 3× | Critical workloads, small cluster |
 | 2 | RAID-6 EC | 6 | 1.5× | Production, best efficiency |
 | 3 | RAID-1 Mirror | 7 | 4× | Mission-critical only |
 
 ## Key rules
 
-- **FTT=1 + RAID-5** requires exactly 4 hosts minimum (4+1 parity striping across 4 nodes).
-- **FTT=2 + RAID-6** requires exactly 6 hosts minimum.
-- **D@RE (Data-at-Rest Encryption)** on vSAN OSA is **incompatible with dedup** — enabling both will revert dedup to disabled.
-- **vSAN ESA** (8.x, NVMe-only) uses compression only — no traditional dedup; encryption is compatible.
+- **FTT=1 + RAID-5** needs at least 4 hosts on OSA (3 data + 1 parity). ESA can use 2 data + 1 parity, which needs at least 3 hosts.
+- **FTT=2 + RAID-6** needs at least 6 hosts (4 data + 2 parity).
+- **Data-at-rest encryption** on vSAN OSA **works with deduplication and compression**. vSAN deduplicates and compresses the data first, then encrypts it. See [vSAN Data-At-Rest Encryption](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/using-encryption-in-a-vsan-cluster-1/vsan-data-at-rest-encryption.html).
+- **vSAN ESA** 8.x has compression but no deduplication. Global deduplication is generally available from VCF 9.1, where it also works with data-at-rest encryption.
 - Policies are applied per-VM or per-VMDK via SPBM in vCenter → Policies and Profiles.
 
 ## See also

@@ -47,36 +47,30 @@ Always confirm the compatibility matrix in the Dell Simple Support Matrix before
 - **Downgrade**: PowerMaxOS does not support in-place downgrades. Rolling back requires Dell Support engagement and a service restoration procedure.
 
 ```d2
-direction: right
+direction: down
 
-START: "Plan Major Release Upgrade" {shape: rectangle}
-COMPAT: "Check Dell\nSimple Support Matrix\nCompatibility?" {shape: rectangle}
-FIX_VER: "Align SE + Unisphere\ntarget versions first" {shape: rectangle}
-HEALTH: "Pre-upgrade health:\nSRDF Synchronized?\nNo failed drives?" {shape: rectangle}
-RESOLVE: "Resolve health issues\nbefore proceeding" {shape: rectangle}
-SE_UP: "Step 1 — Upgrade\nSolutions Enabler\n(all mgmt hosts" {shape: rectangle}
-UNI_UP: "Step 2 — Upgrade\nUnisphere vApp" {shape: rectangle}
-PRECHECK: "Step 3 — Run\nDell pre-upgrade\nhealth check script\n→ submit to Dell Support" {shape: rectangle}
-ARRAY_UP: "Step 4 — Apply\nPowerMaxOS upgrade\nvia Unisphere\n(rolling director push" {shape: rectangle}
-MONITOR: "Monitor director-by-director\nroll in Unisphere" {shape: rectangle}
-POST: "Post-upgrade:\nSRDF OK?\nHost I/O OK?\nSnapVX OK?" {shape: rectangle}
-DELL: "Engage Dell Support\nwith pre/post logs" {shape: rectangle}
-DONE: "Upgrade Complete" {shape: rectangle}
+c: "Does the support matrix\nallow the versions?" {shape: diamond}
+fx: "Choose versions\nthat work together" {shape: rectangle}
+h: "Is the array healthy?\nSRDF, drives, paths" {shape: diamond}
+fh: "Fix the problems first" {shape: rectangle}
+d: "Pre-upgrade check\nreviewed by Dell Support" {shape: rectangle}
+s: "Upgrade Solutions Enabler\nthen Unisphere" {shape: rectangle}
+a: "Upgrade PowerMaxOS" {shape: rectangle}
+p: "SRDF, SnapVX and\nhost I/O all good?" {shape: diamond}
+z: "Upgrade complete" {shape: rectangle}
+x: "Stop and call Dell Support" {shape: rectangle}
 
-START -> COMPAT
-COMPAT -> FIX_VER
-FIX_VER -> COMPAT
-COMPAT -> HEALTH
-HEALTH -> RESOLVE
-RESOLVE -> HEALTH
-HEALTH -> SE_UP
-SE_UP -> UNI_UP
-UNI_UP -> PRECHECK
-PRECHECK -> ARRAY_UP
-ARRAY_UP -> MONITOR
-MONITOR -> POST
-POST -> DELL
-POST -> DONE
+c -> fx: "No"
+fx -> c
+c -> h: "Yes"
+h -> fh: "No"
+fh -> h
+h -> d: "Yes"
+d -> s
+s -> a
+a -> p
+p -> z: "Yes"
+p -> x: "No"
 ```
 
 Upgrade sequence for a major release:

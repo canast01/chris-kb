@@ -47,21 +47,24 @@ end note
 ## Root CA Lifecycle — Offline Operation Flow
 
 ```d2
-direction: right
+direction: down
 
-rootNormal: "Root CA — powered off\n(air-gapped — HSM keys secured" {shape: rectangle}
-powerOn: "Power on Root CA\nin secure ceremony room\n(2+ witnesses required" {shape: rectangle}
-submitCSR: "Receive Subordinate CA CSR\n(from Issuing CA" {shape: rectangle}
-signCert: "Sign Subordinate CA certificate\n(certreq -submit SubCA template" {shape: rectangle}
-publishAD: "Publish new CA cert to AD\n(certutil -dspublish SubCA" {shape: rectangle}
-powerOff: "Power off Root CA immediately\n(Stop-Computer -Force" {shape: rectangle}
+o: "Root CA\npowered off, no network" {shape: rectangle}
+q: "What is it\nneeded for?" {shape: diamond}
+a: "Sign a subordinate CA" {shape: rectangle}
+b: "Renew the root CA" {shape: rectangle}
+c: "Publish a new CRL\nbefore the old one expires" {shape: rectangle}
+t: "Carry the files out on\nchecked removable media" {shape: rectangle}
+f: "Power off and\nlock it away" {shape: rectangle}
 
-rootNormal -> powerOn
-powerOn -> submitCSR
-submitCSR -> signCert
-signCert -> publishAD
-publishAD -> powerOff
-powerOff -> rootNormal
+o -> q: "power on, with witnesses"
+q -> a: "new issuing CA"
+q -> b: "root is expiring"
+q -> c: "CRL is due"
+a -> t
+b -> t
+c -> t
+t -> f
 ```
 
 ## Root CA Offline Procedure

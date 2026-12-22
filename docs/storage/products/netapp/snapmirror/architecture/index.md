@@ -14,16 +14,14 @@ SnapMirror architecture reference — replication types (async, synchronous, act
 
 
 ```d2
-direction: right
+direction: down
 
-SRC: "Source Volume\nSVM / Cluster A" {shape: rectangle}
-DST: "Destination Volume\nSVM / Cluster B — read-only" {shape: rectangle}
-SNAP: "Local Snapshots" {shape: rectangle}
-DRACT: "DR Active Volume\n(after SnapMirror break" {shape: rectangle}
+s: "Source volume" {shape: cylinder}
+t: "Destination volume\nread-only" {shape: cylinder}
+a: "Destination volume\nread and write" {shape: cylinder}
 
-SRC -> DST
-SRC -> SNAP
-DST -> DRACT
+s -> t: "only changed blocks"
+t -> a: "snapmirror break, for DR"
 ```
 
 <div class="kb-grid kb-grid-3">

@@ -49,21 +49,18 @@ Enterprise certificate lifecycle management — TPP enforces policy, integrates 
 ## Trust Protection Platform Topology
 
 ```d2
-direction: right
+direction: down
 
-TPP: "Venafi Trust Protection Platform" {shape: rectangle}
-DISC: "Discovery Engine\n(network scan / agent" {shape: rectangle}
-CA1: "CA Connector — ADCS" {shape: rectangle}
-CA2: "CA Connector — DigiCert / Entrust" {shape: rectangle}
-AUTO: "Automation\n(renewal / provisioning" {shape: rectangle}
-ADMIN: "Security Admin" {shape: rectangle}
-SIEM: "SIEM / Monitoring" {shape: rectangle}
+a: "Security administrator" {shape: rectangle}
+t: "Venafi Trust\nProtection Platform" {shape: rectangle}
+ds: "Discovery\nfinds existing certificates" {shape: rectangle}
+ca: "Certificate authorities\nAD CS, DigiCert, Entrust" {shape: rectangle}
+i: "Servers and load balancers" {shape: rectangle}
+s: "SIEM and monitoring" {shape: rectangle}
 
-TPP -> DISC
-TPP -> CA1
-TPP -> CA2
-TPP -> AUTO
-DISC -> TPP
-ADMIN -> TPP
-TPP -> SIEM
+a -> t: "web console"
+ds -> t: "found certificates"
+t -> ca: "requests certificates"
+t -> i: "installs and renews"
+t -> s: "events"
 ```

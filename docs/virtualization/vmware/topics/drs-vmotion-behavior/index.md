@@ -36,7 +36,7 @@ common_vmotion_failure_causes -> drs_antiaffinity_affinity_rules: uses
 | **Partially Automated** | Initial placement is automated; migrations require approval |
 | **Fully Automated** | DRS places and migrates VMs without intervention |
 
-DRS evaluates cluster imbalance every 5 minutes. It uses a scale of 1–5 (1 = conservative, 5 = aggressive) for migration threshold.
+DRS checks the cluster every minute in vSphere 7.0 and later (every 5 minutes in older versions). It uses a scale of 1–5 (1 = conservative, 5 = aggressive) for migration threshold.
 
 ## vMotion Requirements
 

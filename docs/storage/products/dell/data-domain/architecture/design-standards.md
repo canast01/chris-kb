@@ -29,22 +29,16 @@ Standards reference covering Sizing Considerations, MTree Naming Convention, DD 
 ```d2
 direction: right
 
-dd: "Data Domain\nFilesystem Root\n/data/col1/" {shape: rectangle}
-veeamProd: "mtree-veeam-prod\n(quota: 10 TiB hard" {shape: rectangle}
-veeamDev: "mtree-veeam-dev\n(quota: 2 TiB hard" {shape: rectangle}
-nbOracle: "mtree-netbackup-ora\n(quota: 5 TiB hard" {shape: rectangle}
-cvSQL: "mtree-commvault-sql\n(quota: 8 TiB hard" {shape: rectangle}
-suVeeam: "Storage Unit: su-veeam-prod\nUser: ddboost-veeam" {shape: rectangle}
-suNB: "Storage Unit: su-netbackup-ora\nUser: ddboost-netbackup" {shape: rectangle}
-suCV: "Storage Unit: su-commvault-sql\nUser: ddboost-commvault" {shape: rectangle}
+r: "Data Domain\n/data/col1" {shape: rectangle}
+a: "su-veeam-prod\nuser: ddboost-veeam" {shape: rectangle}
+b: "su-netbackup-ora\nuser: ddboost-netbackup" {shape: rectangle}
+c: "su-commvault-sql\nuser: ddboost-commvault" {shape: rectangle}
+m: "mtree-generic-prod" {shape: rectangle}
 
-dd -> veeamProd
-dd -> veeamDev
-dd -> nbOracle
-dd -> cvSQL
-veeamProd -> suVeeam
-nbOracle -> suNB
-cvSQL -> suCV
+r -> a: "DD Boost storage unit"
+r -> b: "DD Boost storage unit"
+r -> c: "DD Boost storage unit"
+r -> m: "MTree shared over NFS"
 ```
 
 Each storage unit maps to exactly one MTree. Create the MTree first, then create the storage unit pointing at it.

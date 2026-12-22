@@ -13,25 +13,23 @@ vSphere HA uses slot-based or percentage-based admission control to guarantee ca
 </div>
 
 ```d2
-direction: right
+direction: down
 
-A: "A" {shape: rectangle}
-B: "B" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "I" {shape: rectangle}
+a: "Primary host stops getting\nnetwork heartbeats from a host" {shape: rectangle}
+p: "Does the host answer\npings or datastore heartbeats?" {shape: diamond}
+f: "Host has failed" {shape: rectangle}
+r: "Restart its VMs on other hosts\nin priority order" {shape: rectangle}
+q: "Has the host declared\nitself isolated?" {shape: diamond}
+i: "It applies the isolation response\nleave on, shut down or power off" {shape: rectangle}
+w: "Network partition\nkeep watching its VMs" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-C -> E
-F -> G
-G -> H
-G -> I
+a -> p
+p -> f: "No"
+f -> r
+p -> q: "Yes"
+q -> i: "Yes"
+i -> r: "if its VMs power off"
+q -> w: "No"
 ```
 
 ## Slot-Based Admission Control
@@ -138,7 +136,7 @@ A host becomes **isolated** when it loses management network connectivity to all
 | Power off | VMs immediately powered off | Use when storage path loss accompanies isolation |
 | Shut down (graceful) | VMware Tools-initiated guest shutdown | Use when data integrity on shutdown matters |
 
-HA uses **datastore heartbeats** as a secondary isolation detection mechanism. If a host loses management network but can still write to a heartbeat datastore, it is considered isolated (not failed). HA waits to restart VMs until isolation is confirmed via both network and datastore heartbeat loss.
+HA uses **datastore heartbeats** as a secondary isolation detection mechanism. If a host loses the management network but still writes to a heartbeat datastore, the primary host treats it as isolated or partitioned, not failed, and keeps watching its VMs. If network heartbeats, pings and datastore heartbeats have all stopped, the host has failed and its VMs are restarted. See [Host Failure Types](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/host-failure-types-and-detection.html).
 
 ## APD vs PDL
 
@@ -162,7 +160,7 @@ Storage path loss has two distinct states with different HA behaviors:
 |-------|---------|-----------|
 | Host failure | FDM loses heartbeat from host; no datastore heartbeat | Restart all VMs from failed host |
 | Host isolation | Management network lost; datastore heartbeat present | Apply isolation response per policy |
-| Network partition | Cluster splits into two groups, each with majority | Dominant partition manages VMs; minority awaits |
+| Network partition | Management network splits the hosts into groups that can't reach each other | Each partition has its own primary host; there is no majority vote. Fix the partition quickly, because [VM protection is reduced](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/network-partitions.html) |
 | VM failure | VMware Tools heartbeat lost; VM OS crashed | Restart VM if VM monitoring enabled |
 | APD timeout | Storage APD exceeds configured timeout | Restart VMs per APD protection policy |
 | PDL detected | Storage returns PDL SCSI sense code | Restart VMs immediately per PDL policy |

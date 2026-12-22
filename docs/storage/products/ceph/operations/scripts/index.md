@@ -15,28 +15,20 @@ Operational scripts for Ceph: daily health check, OSD replacement workflow, capa
 ```d2
 direction: right
 
-S: "S" {shape: rectangle}
-HS: "ceph-health-check.sh · daily cluster health" {shape: rectangle}
-OR: "OSD replacement · see Procedures" {shape: rectangle}
-CR: "capacity-report.sh · pool usage report" {shape: rectangle}
-SS: "ceph-health-snapshot.sh · full state capture" {shape: rectangle}
-UR: "OSD space · ceph osd df" {shape: rectangle}
-RS: "rbd-snapshot-rotate.sh · snapshot + list old ones" {shape: rectangle}
-O1: "0 = OK · 2 = problem · 3 = unknown" {shape: rectangle}
-O2: "Shows how full each OSD is" {shape: rectangle}
-O3: "creates and checks a snapshot · deletes nothing" {shape: rectangle}
-O4: "/tmp/ceph-snapshot-DATE.txt · full cluster state dump" {shape: rectangle}
+q: "What do you need?" {shape: diamond}
+a: "ceph-health-check.sh\n0 OK, 2 problem, 3 unknown" {shape: rectangle}
+b: "capacity-report.sh" {shape: rectangle}
+c: "ceph osd df" {shape: rectangle}
+e: "ceph-health-snapshot.sh\nsaves a text file" {shape: rectangle}
+f: "rbd-snapshot-rotate.sh\ndeletes nothing" {shape: rectangle}
+g: "See Procedures" {shape: rectangle}
 
-S -> HS
-S -> OR
-S -> CR
-S -> SS
-S -> UR
-S -> RS
-HS -> O1
-UR -> O2
-RS -> O3
-SS -> O4
+q -> a: "daily health"
+q -> b: "pool usage"
+q -> c: "space on each OSD"
+q -> e: "full cluster state"
+q -> f: "RBD snapshot"
+q -> g: "replace an OSD"
 ```
 
 ## Before you begin

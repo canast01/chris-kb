@@ -33,22 +33,23 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 ## Status & Devices
 
 ```d2
-direction: right
+direction: down
 
-host: "Host OS" {shape: rectangle}
-ppDriver: "PowerPath Driver\npseudo device /dev/emcpowerX" {shape: rectangle}
-hba0: "HBA0\nFabric A" {shape: rectangle}
-hba1: "HBA1\nFabric B" {shape: rectangle}
-spA: "Array SP-A\n(active-optimised paths" {shape: rectangle}
-spB: "Array SP-B\n(non-optimised paths" {shape: rectangle}
+o: "Host application" {shape: rectangle}
+p: "PowerPath\none pseudo device" {shape: rectangle}
+a: "HBA 0" {shape: rectangle}
+b: "HBA 1" {shape: rectangle}
+fa: "Fabric A" {shape: rectangle}
+fb: "Fabric B" {shape: rectangle}
+s: "Array\nseveral ports" {shape: cylinder}
 
-host -> ppDriver
-ppDriver -> hba0
-ppDriver -> hba1
-hba0 -> spA
-hba0 -> spB
-hba1 -> spA
-hba1 -> spB
+o -> p
+p -> a
+p -> b
+a -> fa
+b -> fb
+fa -> s: "paths 1 and 2"
+fb -> s: "paths 3 and 4"
 ```
 
 The first commands to run when checking on PowerPath. `powermt display` shows you all the storage devices and whether their paths are healthy. Dead paths mean some redundancy is lost — you need to investigate.

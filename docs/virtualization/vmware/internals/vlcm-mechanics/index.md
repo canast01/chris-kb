@@ -13,29 +13,29 @@ vSphere Lifecycle Manager (vLCM) introduces image-based management as the replac
 </div>
 
 ```d2
-direction: right
+direction: down
 
-IMG: "IMG" {shape: rectangle}
-SCAN: "SCAN" {shape: rectangle}
-COMP: "COMP" {shape: rectangle}
-DRY: "DRY" {shape: rectangle}
-OK: "OK" {shape: rectangle}
-STAGE: "STAGE" {shape: rectangle}
-MM: "MM" {shape: rectangle}
-REM: "REM" {shape: rectangle}
-REBOOT: "REBOOT" {shape: rectangle}
-REJOIN: "REJOIN" {shape: rectangle}
+i: "Cluster image\nESXi version, add-ons, components" {shape: rectangle}
+q: "Does the host\nmatch the image?" {shape: diamond}
+k: "Nothing to do" {shape: rectangle}
+p: "Run the pre-check" {shape: rectangle}
+s: "Stage the image\noptional" {shape: rectangle}
+m: "Enter maintenance mode\nVMs move off" {shape: rectangle}
+a: "Apply the image and reboot" {shape: rectangle}
+x: "Exit maintenance mode" {shape: rectangle}
+n: "More hosts?" {shape: diamond}
+z: "Check compliance again" {shape: rectangle}
 
-IMG -> SCAN
-SCAN -> COMP
-COMP -> DRY
-COMP -> OK
-DRY -> STAGE
-STAGE -> MM
-MM -> REM
-REM -> REBOOT
-REBOOT -> REJOIN
-REJOIN -> MM
+i -> q
+q -> k: "Yes"
+q -> p: "No"
+p -> s
+s -> m
+m -> a
+a -> x
+x -> n
+n -> m: "Yes"
+n -> z: "No"
 ```
 
 ## Image-Based vs Baseline-Based Management

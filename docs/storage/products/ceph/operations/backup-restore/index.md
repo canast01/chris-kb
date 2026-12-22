@@ -15,24 +15,24 @@ Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, R
 ```d2
 direction: right
 
-CLUSTER: "CLUSTER" {shape: rectangle}
-RBD: "RBD Snapshots · VM / block volumes" {shape: rectangle}
-CFS: "CephFS Snapshots · file data" {shape: rectangle}
-RGW: "RGW Bucket Replication · object data cross-cluster" {shape: rectangle}
-CFG: "cephadm config export · cluster configuration" {shape: rectangle}
-RBDR: "Restore: rbd import to a NEW image" {shape: rectangle}
-CFSR: "Restore: cp from .snap/ · snapshot subtree" {shape: rectangle}
-RGWR: "Restore: sync pull · or re-enable zone" {shape: rectangle}
-CFGR: "Settings: compare first, change only what you need" {shape: rectangle}
+c: "Ceph cluster" {shape: rectangle}
+r: "RBD snapshots, exported\nto another system" {shape: rectangle}
+f: "CephFS snapshots" {shape: rectangle}
+g: "RGW multisite\ncopies to another cluster" {shape: rectangle}
+s: "Saved configuration" {shape: rectangle}
+r1: "rbd import to\na new image" {shape: rectangle}
+f1: "Copy files back\nfrom .snap" {shape: rectangle}
+g1: "Serve from the\nother zone" {shape: rectangle}
+s1: "Compare first, then change\nonly what you need" {shape: rectangle}
 
-CLUSTER -> RBD
-CLUSTER -> CFS
-CLUSTER -> RGW
-CLUSTER -> CFG
-RBD -> RBDR
-CFS -> CFSR
-RGW -> RGWR
-CFG -> CFGR
+c -> r: "block"
+c -> f: "files"
+c -> g: "objects"
+c -> s: "settings"
+r -> r1: "restore"
+f -> f1: "restore"
+g -> g1: "recover"
+s -> s1: "restore"
 ```
 
 ```plantuml

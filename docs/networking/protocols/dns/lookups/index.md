@@ -9,21 +9,21 @@ description: "DNS Lookups reference covering Overview, nslookup, dig, Resolve-Dn
 DNS Lookups reference covering Overview, nslookup, dig, Resolve-DnsName (PowerShell), TTL Debugging and 1 more sections.
 </div>
 
-        FORWARD vs REVERSE LOOKUPS
-
 ```d2
 direction: down
 
-nslookup: "nslookup" {shape: rectangle}
-dig: "dig" {shape: rectangle}
-resolvednsname_powershell: "Resolve-DnsName (PowerShell)" {shape: rectangle}
-ttl_debugging: "TTL Debugging" {shape: rectangle}
-known_issues: "Known Issues" {shape: rectangle}
+c: "Your computer" {shape: rectangle}
+r: "DNS resolver" {shape: rectangle}
+q: "Answer in\nthe cache?" {shape: diamond}
+y: "Return the cached answer\nuntil its TTL runs out" {shape: rectangle}
+a: "Ask the DNS servers\nfor that zone" {shape: rectangle}
+s: "Store the answer\nand return it" {shape: rectangle}
 
-nslookup -> dig: uses
-dig -> resolvednsname_powershell: uses
-resolvednsname_powershell -> ttl_debugging: uses
-ttl_debugging -> known_issues: uses
+c -> r: "name to IP, or IP to name"
+r -> q
+q -> y: "Yes"
+q -> a: "No"
+a -> s
 ```
 
 ## Overview

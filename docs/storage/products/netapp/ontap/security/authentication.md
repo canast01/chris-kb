@@ -25,43 +25,24 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 ## Authentication Flow
 
 ```d2
-direction: right
+direction: down
 
-user: "Administrator / Service Account" {shape: rectangle}
-accessType: "Access Type" {shape: rectangle}
-sshAuth: "Auth Method" {shape: rectangle}
-httpsAuth: "Auth Method" {shape: rectangle}
-nfsAuth: "NSSwitch → files / LDAP\nUID/GID resolution" {shape: rectangle}
-smbAuth: "Kerberos\nAD Domain Join" {shape: rectangle}
-localCheck: "Local credential store\non ONTAP node" {shape: rectangle}
-keyCheck: "SSH key match\nstored in ONTAP" {shape: rectangle}
-adCheck: "AD Kerberos\nvia LDAP lookup" {shape: rectangle}
-certCheck: "Mutual TLS\nclient certificate" {shape: rectangle}
-samlFlow: "Redirect to IdP\nADFS / Okta / Azure AD" {shape: rectangle}
-mfa: "MFA at IdP" {shape: rectangle}
-token: "SAML assertion\nreturned to ONTAP" {shape: rectangle}
-rbac: "RBAC Role\npermission check" {shape: rectangle}
-access: "Access granted\nto cluster or SVM" {shape: rectangle}
+q: "How do they\nconnect?" {shape: diamond}
+s: "SSH\nlocal, key or domain account" {shape: rectangle}
+h: "System Manager or REST API\npassword, certificate or SAML" {shape: rectangle}
+n: "NFS\nUNIX user or Kerberos" {shape: rectangle}
+m: "SMB\nKerberos or NTLM" {shape: rectangle}
+r: "ONTAP role decides\nwhich commands are allowed" {shape: rectangle}
+f: "File permissions decide\nwhat they can open" {shape: rectangle}
 
-user -> accessType
-accessType -> sshAuth
-accessType -> httpsAuth
-accessType -> nfsAuth
-accessType -> smbAuth
-sshAuth -> localCheck
-sshAuth -> keyCheck
-sshAuth -> adCheck
-httpsAuth -> localCheck
-httpsAuth -> certCheck
-httpsAuth -> samlFlow
-samlFlow -> mfa
-mfa -> token
-localCheck -> rbac
-keyCheck -> rbac
-adCheck -> rbac
-certCheck -> rbac
-token -> rbac
-rbac -> access
+q -> s: "command line"
+q -> h: "web"
+q -> n: "data, UNIX"
+q -> m: "data, Windows"
+s -> r
+h -> r
+n -> f
+m -> f
 ```
 
 ## Authentication Methods Summary

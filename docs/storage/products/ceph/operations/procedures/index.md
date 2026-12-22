@@ -15,29 +15,18 @@ Ceph operational procedures: add/replace/decommission OSDs, reweight for capacit
 ```d2
 direction: right
 
-OSD: "OSD" {shape: rectangle}
-ADD: "Add new OSD · ceph orch daemon add" {shape: rectangle}
-REPL: "Replace failed OSD · safe removal → swap disk → add" {shape: rectangle}
-DECOM: "Decommission host · drain all OSDs" {shape: rectangle}
-PGM: "PGM" {shape: rectangle}
-REPAIR: "Inconsistent PG · find the cause first" {shape: rectangle}
-SCRUB: "Scrub scheduling · oscrub / nodeep-scrub flags" {shape: rectangle}
-MAINT: "MAINT" {shape: rectangle}
-NOOUT: "Set noout flag · prevent auto-out during work" {shape: rectangle}
-NORB: "Set norebalance · pause data migration" {shape: rectangle}
-CAP: "CAP" {shape: rectangle}
-RWU: "reweight-by-utilization · move data off full OSDs" {shape: rectangle}
-ADDNODE: "Add new node · ceph orch host add" {shape: rectangle}
+q: "What is\nthe task?" {shape: diamond}
+a: "Add an OSD\nReplace a failed OSD" {shape: rectangle}
+b: "Find the cause first\nthen repair" {shape: rectangle}
+c: "Set noout\nRemove it afterwards" {shape: rectangle}
+e: "Add a host or OSDs\nRebalance full OSDs" {shape: rectangle}
+f: "Drain the host first\nthen remove it" {shape: rectangle}
 
-OSD -> ADD
-OSD -> REPL
-OSD -> DECOM
-PGM -> REPAIR
-PGM -> SCRUB
-MAINT -> NOOUT
-MAINT -> NORB
-CAP -> RWU
-CAP -> ADDNODE
+q -> a: "disks"
+q -> b: "inconsistent PG"
+q -> c: "maintenance"
+q -> e: "running out of space"
+q -> f: "retire a host"
 ```
 
 ## Before you begin

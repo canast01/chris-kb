@@ -24,22 +24,20 @@ CyberArk's primary programmatic interface is the PVWA REST API v2. The `psPAS` P
 ## API Interface Hierarchy
 
 ```d2
-direction: right
+direction: down
 
-operator: "Operator / Script\n(automation or admin" {shape: rectangle}
-psPAS: "psPAS Module\n(REST wrapper" {shape: rectangle}
-restAPI: "PVWA REST API v2\nhttps://pvwa/PasswordVault/api" {shape: rectangle}
-pacli: "PACLI\n(legacy Vault CLI" {shape: rectangle}
-pvwa: "PVWA\n(IIS application" {shape: rectangle}
-vault: "Digital Vault" {shape: rectangle}
+o: "Administrator or script" {shape: rectangle}
+s: "psPAS module" {shape: rectangle}
+r: "REST API on the PVWA" {shape: rectangle}
+l: "PACLI\nolder Vault command line" {shape: rectangle}
+v: "Vault" {shape: cylinder}
 
-operator -> psPAS
-operator -> restAPI
-operator -> pacli
-psPAS -> restAPI
-restAPI -> pvwa
-pvwa -> vault
-pacli -> vault
+o -> s: "PowerShell"
+o -> r: "any HTTP client"
+o -> l: "special cases"
+s -> r
+r -> v: "1858"
+l -> v: "1858"
 ```
 
 ---

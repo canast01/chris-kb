@@ -40,32 +40,24 @@ CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooli
 ## Integration Topology
 
 ```d2
-direction: right
+direction: down
 
-pvwa: "PVWA\n(UI + REST API" {shape: rectangle}
-vault: "CyberArk Vault\n(core credential store" {shape: rectangle}
-cpm: "CPM\n(rotation engine" {shape: rectangle}
-psm: "PSM\n(session proxy" {shape: rectangle}
-adLdap: "Active Directory\n(auth + group membership" {shape: rectangle}
-mfa: "Duo / RSA MFA Proxy" {shape: rectangle}
-snow: "ServiceNow\n(ticket validation" {shape: rectangle}
-siem: "SIEM / Splunk" {shape: rectangle}
-linuxHosts: "Linux and Windows\nTarget Hosts" {shape: rectangle}
-vcenter: "VMware vCenter" {shape: rectangle}
-targetSys: "Target Systems" {shape: rectangle}
-ansible: "Ansible / Terraform\n(automation" {shape: rectangle}
+au: "Ansible, Terraform" {shape: rectangle}
+p: "PVWA\nweb and REST API" {shape: rectangle}
+c: "CPM changes passwords\nPSM proxies sessions" {shape: rectangle}
+v: "Vault\nport 1858" {shape: cylinder}
+ad: "Active Directory" {shape: rectangle}
+f: "MFA" {shape: rectangle}
+s: "SIEM" {shape: rectangle}
+t: "Target systems" {shape: rectangle}
 
-pvwa -> vault
-cpm -> vault
-psm -> vault
-pvwa -> adLdap
-pvwa -> mfa
-pvwa -> snow
-vault -> siem
-cpm -> linuxHosts
-cpm -> vcenter
-psm -> targetSys
-ansible -> pvwa
+au -> p: "REST API"
+c -> t: "SSH, RDP or API"
+c -> v
+p -> v
+v -> s: "syslog"
+p -> ad: "LDAPS 636"
+p -> f: "RADIUS or SAML"
 ```
 
 ---

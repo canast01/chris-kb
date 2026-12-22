@@ -104,7 +104,7 @@ e -> f: uses
 
 ## D
 
-**D@RE (Data-at-Rest Encryption)** — vSAN encryption at the datastore layer using a KMIP-compliant KMS. On vSAN OSA, D@RE is incompatible with deduplication. On vSAN ESA, it is compatible with compression. See also: [KMIP](#kmip-key-management-interoperability-protocol).
+**D@RE (Data-at-Rest Encryption)** — vSAN encryption at the datastore layer using a key provider. It works with deduplication and compression on vSAN OSA, and with compression on vSAN ESA. See also: [KMIP](#kmip-key-management-interoperability-protocol).
 
 **Datastore** — vSphere storage abstraction presenting a VMFS volume, NFS share, or vSAN namespace to ESXi hosts. VMs store VMDKs and configuration files in datastores.
 

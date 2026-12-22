@@ -37,32 +37,24 @@ Health Checks reference covering Health Check Decision Flow, Daily Checks, Healt
 ![Health Check Decision Flow](../../../../../assets/storage-netapp-ontap-hc-health-check-decision-flow.svg)
 
 ```d2
-direction: right
+direction: down
 
-start: "Start Health Check" {shape: oval}
-clusterShow: "cluster show\nall nodes healthy?" {shape: rectangle}
-nodeDown: "Investigate node\nstorage failover show" {shape: rectangle}
-diskCheck: "storage disk show -broken\nany broken disks?" {shape: rectangle}
-diskAction: "Check spares available\nescalate if no spare" {shape: rectangle}
-aggrCheck: "storage aggregate show\nany above 85% used?" {shape: rectangle}
-aggrAction: "Move volumes or\nadd disks" {shape: rectangle}
-smCheck: "snapmirror show\nall healthy + within RPO?" {shape: rectangle}
-smAction: "Resume / update\nSnapMirror relationships" {shape: rectangle}
-alertCheck: "system health alert show\nany active alerts?" {shape: rectangle}
-alertAction: "Review and action\nalerts by severity" {shape: rectangle}
-done: "All Checks Pass" {shape: rectangle}
+a: "cluster show\nstorage failover show" {shape: rectangle}
+b: "storage disk show -broken" {shape: rectangle}
+c: "storage aggregate show" {shape: rectangle}
+e: "snapmirror show" {shape: rectangle}
+f: "system health alert show" {shape: rectangle}
+q: "Any problem\nin any check?" {shape: diamond}
+z: "Record the result" {shape: rectangle}
+x: "Handle the most serious first\nnode, then disk, space, replication" {shape: rectangle}
 
-start -> clusterShow
-clusterShow -> nodeDown
-clusterShow -> diskCheck
-diskCheck -> diskAction
-diskCheck -> aggrCheck
-aggrCheck -> aggrAction
-aggrCheck -> smCheck
-smCheck -> smAction
-smCheck -> alertCheck
-alertCheck -> alertAction
-alertCheck -> done
+a -> b
+b -> c
+c -> e
+e -> f
+f -> q: "run them all"
+q -> z: "No"
+q -> x: "Yes"
 ```
 
 ## Daily Checks

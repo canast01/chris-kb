@@ -16,22 +16,18 @@ Integrations reference covering DD Boost Backup Flow, NetBackup (OST with DD Boo
 ## DD Boost Backup Flow
 
 ```d2
-direction: right
+direction: down
 
-backupApp: "Backup Application\nVeeam / NetBackup / CommVault" {shape: rectangle}
-ddvdp: "DDBoost Client Library\n(DDVDP plug-in / OST plug-in)\ninstalled on backup server" {shape: rectangle}
-localDedup: "Source-side Dedup\n(DSP — Distributed Segment Processing)\n~50% traffic reduction" {shape: rectangle}
-ddReceiver: "DD Boost Receiver\non Data Domain" {shape: rectangle}
-sisl: "SISL Engine\n(unique segments only" {shape: rectangle}
-nvramCache: "NVRAM Write Cache" {shape: rectangle}
-ddfs: "DDFS on Disk)]\n(deduplicated + compressed" {shape: rectangle}
+a: "Backup application" {shape: rectangle}
+l: "DD Boost library\non the backup server" {shape: rectangle}
+f: "Compare segments with\nwhat is already stored" {shape: rectangle}
+s: "Send only the new segments" {shape: rectangle}
+dd: "Data Domain\ncompresses and stores them" {shape: cylinder}
 
-backupApp -> ddvdp
-ddvdp -> localDedup
-localDedup -> ddReceiver
-ddReceiver -> sisl
-sisl -> nvramCache
-nvramCache -> ddfs
+a -> l
+l -> f
+f -> s
+s -> dd: "network"
 ```
 
 ## CommVault (SISL + DD Boost)

@@ -22,38 +22,26 @@ Procedures reference covering Certificate Renewal and Revocation Workflow, Renew
 ## Certificate Renewal and Revocation Workflow
 
 ```d2
-direction: right
+direction: down
 
-renewTrigger: "Renewal trigger\n(80% validity elapsed or expiry alert" {shape: rectangle}
-checkAuto: "Automated\nrenewal?" {shape: rectangle}
-autoRenew: "Automated renewal flow\nNew CSR generated and submitted" {shape: rectangle}
-manualRenew: "Generate new key pair + CSR\non target host" {shape: rectangle}
-caIssue: "CA issues new certificate" {shape: rectangle}
-submitCA: "Submit CSR via Venafi / ADCS portal" {shape: rectangle}
-install: "Install on target service\n(verify key matches cert" {shape: rectangle}
-tlsTest: "TLS validation:\nopenssl s_client + openssl verify" {shape: rectangle}
-done: "Renewal complete\nUpdate inventory" {shape: rectangle}
-revokeTrigger: "Revocation trigger\n(key compromise / decommission" {shape: rectangle}
-revokeCA: "Revoke via ADCS:\ncertutil -revoke serial 1" {shape: rectangle}
-publishCRL: "Publish updated CRL:\ncertutil -CRL" {shape: rectangle}
-ocspUpdate: "OCSP responder updated\n(auto from CA database" {shape: rectangle}
-replaceCert: "Generate new key + cert\non clean host" {shape: rectangle}
-auditDoc: "Document incident\nand root cause" {shape: rectangle}
+s: "Why replace it?" {shape: diamond}
+n: "New key and request" {shape: rectangle}
+x: "New key and request\non a clean system" {shape: rectangle}
+i: "CA issues the certificate" {shape: rectangle}
+p: "Install it and test TLS" {shape: rectangle}
+q: "Was the old key\ncompromised?" {shape: diamond}
+r: "Revoke the old certificate\nPublish the CRL" {shape: rectangle}
+d: "Update the inventory" {shape: rectangle}
 
-renewTrigger -> checkAuto
-checkAuto -> autoRenew
-checkAuto -> manualRenew
-autoRenew -> caIssue
-manualRenew -> submitCA
-submitCA -> caIssue
-caIssue -> install
-install -> tlsTest
-tlsTest -> done
-revokeTrigger -> revokeCA
-revokeCA -> publishCRL
-publishCRL -> ocspUpdate
-ocspUpdate -> replaceCert
-replaceCert -> auditDoc
+s -> n: "it is expiring"
+s -> x: "key compromised, act now"
+n -> i
+x -> i
+i -> p
+p -> q
+q -> r: "Yes"
+q -> d: "No"
+r -> d
 ```
 
 ---

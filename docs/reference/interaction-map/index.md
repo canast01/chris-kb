@@ -58,72 +58,30 @@ The diagram below covers all major platform categories — VMware, storage array
 ```d2
 direction: right
 
-vCenter: "vCenter Server" {shape: rectangle}
-ESXi: "ESXi Hosts" {shape: rectangle}
-vSAN: "vSAN" {shape: rectangle}
-NSX: "NSX-T Manager" {shape: rectangle}
-ONTAP: "NetApp ONTAP" {shape: rectangle}
-PowerStore: "Dell PowerStore" {shape: rectangle}
-FlashArray: "Pure FlashArray" {shape: rectangle}
-MDS: "Cisco MDS (FC" {shape: rectangle}
-Brocade: "Brocade FOS (FC" {shape: rectangle}
-vDS: "vSphere vDS" {shape: rectangle}
-Veeam: "Veeam B&R" {shape: rectangle}
-CommVault: "CommVault" {shape: rectangle}
-NetBackup: "Veritas NetBackup" {shape: rectangle}
-SRM: "VMware SRM" {shape: rectangle}
-SnapMirror: "SnapMirror" {shape: rectangle}
-RecoverPoint: "RecoverPoint" {shape: rectangle}
-Ansible: "Ansible" {shape: rectangle}
-Terraform: "Terraform" {shape: rectangle}
-PowerCLI: "PowerCLI" {shape: rectangle}
-AriaAuto: "Aria Automation" {shape: rectangle}
-VCF: "VCF / SDDC Mgr" {shape: rectangle}
-AriaOps: "Aria Operations" {shape: rectangle}
-AD: "Active Directory" {shape: rectangle}
-CyberArk: "CyberArk PAM" {shape: rectangle}
-Venafi: "Venafi TLS" {shape: rectangle}
-AWS: "AWS" {shape: rectangle}
-Azure: "Azure" {shape: rectangle}
+au: "Automation\nAnsible, Terraform, PowerCLI, Aria Automation" {shape: rectangle}
+id: "Identity and secrets\nActive Directory, CyberArk, Venafi" {shape: rectangle}
+vc: "vCenter Server" {shape: rectangle}
+vcf: "VCF / SDDC Manager" {shape: rectangle}
+mo: "Aria Operations" {shape: rectangle}
+h: "ESXi hosts" {shape: rectangle}
+nsx: "NSX" {shape: rectangle}
+vs: "vSAN" {shape: rectangle}
+ar: "Storage arrays\nONTAP, PowerStore, FlashArray" {shape: rectangle}
+bk: "Backup\nVeeam, Commvault, NetBackup" {shape: rectangle}
+dr: "SRM" {shape: rectangle}
 
-vCenter -> ESXi
-ESXi -> vSAN
-NSX -> ESXi
-ESXi -> ONTAP
-ESXi -> PowerStore
-ESXi -> FlashArray
-vCenter -> vSAN
-ESXi -> MDS
-ESXi -> Brocade
-vCenter -> vDS
-ONTAP -> Veeam
-PowerStore -> CommVault
-FlashArray -> NetBackup
-vSAN -> Veeam
-SRM -> Veeam
-ONTAP -> SnapMirror
-PowerStore -> RecoverPoint
-SRM -> vCenter
-Ansible -> vCenter
-Terraform -> vCenter
-PowerCLI -> vCenter
-AriaAuto -> vCenter
-VCF -> vCenter
-VCF -> NSX
-VCF -> vSAN
-AriaOps -> ESXi
-AriaOps -> ONTAP
-AriaOps -> NSX
-AD -> vCenter
-AD -> AriaOps
-AD -> Veeam
-CyberArk -> ESXi
-CyberArk -> ONTAP
-Venafi -> NSX
-Venafi -> vCenter
-AWS -> vCenter
-Azure -> vCenter
-SnapMirror -> AWS
+au -> vc: "vSphere API"
+id -> vc: "sign-in, certificates"
+vcf -> vc: "lifecycle"
+vcf -> nsx: "lifecycle"
+mo -> vc: "collects metrics"
+bk -> vc: "VM backup"
+dr -> vc: "runs failover"
+dr -> ar: "replication adapter"
+vc -> h: "manages"
+nsx -> h: "overlay, firewall"
+h -> vs: "local disks"
+h -> ar: "FC, iSCSI, NVMe, NFS"
 ```
 
 ## Integration Points by Layer

@@ -1569,7 +1569,7 @@ Deduplication and compression (dedup+compression) reduces capacity consumption b
 |---|---|
 | Architecture | OSA all-flash only (NVMe or SSD cache + SSD capacity). Not supported on hybrid (SSD cache + HDD capacity). |
 | Scope | Cluster-wide — all hosts must have compatible hardware. Cannot enable on individual hosts. |
-| Encryption | Mutually exclusive — you cannot have both dedup+compression and encryption at rest enabled simultaneously. |
+| Encryption | You can use both. vSAN deduplicates and compresses the data before it encrypts it. |
 | Space overhead | Enabling triggers a full cluster resync. Requires >30% free capacity. |
 | Performance impact | Increases CPU load on all hosts. Test in dev/test before enabling in production. |
 

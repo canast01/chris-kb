@@ -159,18 +159,18 @@ Dell EMC RecoverPoint provides continuous data protection (CDP) and continuous r
 ## Topology
 
 ```d2
-direction: right
+direction: down
 
-RPA1: "RPA Cluster\nSite A" {shape: rectangle}
-STG_A: "Storage A\nProduction LUNs" {shape: rectangle}
-RPA2: "RPA Cluster\nSite B" {shape: rectangle}
-STG_B: "Storage B\nReplica + Journal" {shape: rectangle}
-H_A: "Production Hosts" {shape: rectangle}
+h: "Production hosts" {shape: rectangle}
+a: "Storage at site A\nproduction volumes" {shape: cylinder}
+r: "RPA cluster\nsite A" {shape: rectangle}
+t: "RPA cluster\nsite B" {shape: rectangle}
+b: "Storage at site B\njournal and copy" {shape: cylinder}
 
-RPA1 -> STG_A
-RPA2 -> STG_B
-STG_A -> RPA1
-H_A -> STG_A
+h -> a: "writes"
+h -> r: "splitter sends a copy"
+r -> t: "WAN, compressed"
+t -> b: "journal first, then copy"
 ```
 
 | Environment Write Rate | Minimum Journal Size | Recommended Retention |

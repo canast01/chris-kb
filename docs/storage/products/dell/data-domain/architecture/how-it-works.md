@@ -46,18 +46,16 @@ Dell PowerProtect DD (Data Domain) is a purpose-built backup appliance built aro
 ## Architecture
 
 ```d2
-direction: right
+direction: down
 
-BU: "Backup Servers\nNetBackup / Commvault / Veeam" {shape: rectangle}
-DD: "Dell Data Domain\n(dedup + compression" {shape: rectangle}
-DDDR: "Remote Data Domain\n(DR copy" {shape: rectangle}
-CLOUD: "Cloud Tier\nS3 / Azure Blob — long-term" {shape: rectangle}
-VTL: "Virtual Tape Library\n(optional — FC" {shape: rectangle}
+b: "Backup servers" {shape: rectangle}
+dd: "Data Domain\ndeduplicates and compresses" {shape: cylinder}
+r: "Second Data Domain\nDR copy" {shape: cylinder}
+c: "Cloud Tier\nobject storage" {shape: cylinder}
 
-BU -> DD
-DD -> DDDR
-DD -> CLOUD
-DD -> VTL
+b -> dd: "DD Boost, NFS, CIFS or VTL"
+dd -> r: "replication"
+dd -> c: "older data"
 ```
 
 DDBoost reduces network traffic by ~50% via source-side deduplication — only unique segments are sent to the DD appliance.

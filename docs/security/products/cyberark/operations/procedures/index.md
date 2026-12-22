@@ -24,26 +24,23 @@ Operational procedures for account management, password rotation, session manage
 ## Password Rotation Workflow
 
 ```d2
-direction: right
+direction: down
 
-trigger: "Rotation trigger\n(scheduled / on-demand / post-checkout" {shape: rectangle}
-cpmRetrieve: "CPM retrieves current credential\nfrom Vault" {shape: rectangle}
-connectTarget: "CPM connects to target system\nusing current credential" {shape: rectangle}
-generatePwd: "Generate new password\n(platform plugin policy" {shape: rectangle}
-setPwd: "Set new password on target\n(RDP / SSH / API" {shape: rectangle}
-verify: "Verify new password works\n(CPM test logon" {shape: rectangle}
-storeVault: "Store new credential in Vault" {shape: rectangle}
-rollback: "Log failure + alert\nRetry on next cycle" {shape: rectangle}
-auditLog: "Write audit event to SIEM" {shape: rectangle}
+t: "Schedule, request or check-in" {shape: rectangle}
+g: "CPM reads the current\npassword from the Vault" {shape: rectangle}
+l: "CPM signs in to the target\nand sets a new password" {shape: rectangle}
+q: "Does the new\npassword work?" {shape: diamond}
+s: "Store it in the Vault" {shape: rectangle}
+f: "Log the failure and alert" {shape: rectangle}
+r: "Reconcile\nreset it with a separate account" {shape: rectangle}
 
-trigger -> cpmRetrieve
-cpmRetrieve -> connectTarget
-connectTarget -> generatePwd
-generatePwd -> setPwd
-setPwd -> verify
-verify -> storeVault
-verify -> rollback
-storeVault -> auditLog
+t -> g
+g -> l
+l -> q: "verify"
+q -> s: "Yes"
+q -> f: "No"
+f -> r
+r -> s
 ```
 
 ---

@@ -19,34 +19,18 @@ Choose the right Aria product for your need: performance monitoring, log managem
 ```d2
 direction: right
 
-B: "B" {shape: rectangle}
-C: "Aria Operations\nformerly vROps\nAdapters: vCenter · NSX · storage" {shape: rectangle}
-D: "Aria Logs\nformerly Log Insight\nliagent or syslog UDP/514" {shape: rectangle}
-E: "Aria Automation\nformerly vRA\nCloud accounts: vCenter · AWS · Azure" {shape: rectangle}
-F: "Aria Networks\nformerly vRNI\nData sources: NSX · vCenter · switches" {shape: rectangle}
-G: "Aria Suite Lifecycle\nformerly LCM\nDeploys all Aria Suite products" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Use Aria Suite Lifecycle\nto deploy and manage all products\nSingle pane for certs and upgrades" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Deploy Workspace ONE Access\nformerly VMware Identity Manager\nSAML IdP for all Aria products" {shape: rectangle}
-L: "Deploy product directly\nLocal admin auth\nOVA or LCM-managed" {shape: rectangle}
-M: "Full Aria Suite stack\nLCM + Workspace ONE Access\n+ chosen Aria products" {shape: rectangle}
-A: "Start: Which Aria product do I need?" {shape: rectangle}
+q: "What do you need?" {shape: diamond}
+o: "Aria Operations" {shape: rectangle}
+l: "Aria Operations for Logs" {shape: rectangle}
+a: "Aria Automation" {shape: rectangle}
+n: "Aria Operations\nfor Networks" {shape: rectangle}
+s: "Aria Suite Lifecycle" {shape: rectangle}
 
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-D -> H
-E -> H
-F -> H
-H -> I
-G -> J
-I -> J
-J -> K
-J -> L
-K -> M
+q -> o: "performance, alerts, capacity"
+q -> l: "search logs"
+q -> a: "self-service deployment"
+q -> n: "network paths and flows"
+q -> s: "install or upgrade Aria products"
 ```
 
 ## Product summary

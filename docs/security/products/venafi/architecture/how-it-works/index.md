@@ -41,23 +41,20 @@ Venafi Trust Protection Platform (TPP) is the enterprise certificate lifecycle m
 ## Trust Protection Platform Topology
 
 ```d2
-direction: right
+direction: down
 
-TPP: "Venafi Trust Protection Platform" {shape: rectangle}
-DISC: "Discovery Engine\n(network scan / agent" {shape: rectangle}
-CA1: "CA Connector — ADCS" {shape: rectangle}
-CA2: "CA Connector — DigiCert / Entrust" {shape: rectangle}
-AUTO: "Automation\n(renewal / provisioning" {shape: rectangle}
-ADMIN: "Security Admin" {shape: rectangle}
-SIEM: "SIEM / Monitoring" {shape: rectangle}
+a: "Security administrator" {shape: rectangle}
+t: "Venafi Trust\nProtection Platform" {shape: rectangle}
+ds: "Discovery\nfinds existing certificates" {shape: rectangle}
+ca: "Certificate authorities\nAD CS, DigiCert, Entrust" {shape: rectangle}
+i: "Servers and load balancers" {shape: rectangle}
+s: "SIEM and monitoring" {shape: rectangle}
 
-TPP -> DISC
-TPP -> CA1
-TPP -> CA2
-TPP -> AUTO
-DISC -> TPP
-ADMIN -> TPP
-TPP -> SIEM
+a -> t: "web console"
+ds -> t: "found certificates"
+t -> ca: "requests certificates"
+t -> i: "installs and renews"
+t -> s: "events"
 ```
 
 ---
@@ -92,28 +89,18 @@ Policy folder settings:
 ```d2
 direction: right
 
-tpp: "Venafi Trust Protection Platform" {shape: rectangle}
-adcs: "CA Connector: ADCS\n(Microsoft Active Directory CS" {shape: rectangle}
-digicert: "CA Connector: DigiCert\n(public OV / EV / DV" {shape: rectangle}
-entrust: "CA Connector: Entrust\n(public / OV" {shape: rectangle}
-acme: "ACME Connector\n(Let" {shape: rectangle}
-vault: "HashiCorp Vault PKI\n(short-lived / service mesh" {shape: rectangle}
-adcsServer: "ADCS Issuing CA Server" {shape: rectangle}
-digicertCloud: "DigiCert API Cloud" {shape: rectangle}
-entrustCloud: "Entrust API Cloud" {shape: rectangle}
-leCloud: "Let" {shape: rectangle}
-vaultPKI: "Vault PKI Engine" {shape: rectangle}
+t: "Venafi Trust\nProtection Platform" {shape: rectangle}
+a: "Microsoft AD CS\ninternal" {shape: rectangle}
+dg: "DigiCert\npublic" {shape: rectangle}
+e: "Entrust\npublic" {shape: rectangle}
+l: "ACME CA\nfor example Let's Encrypt" {shape: rectangle}
+v: "HashiCorp Vault PKI\nshort-lived" {shape: rectangle}
 
-tpp -> adcs
-tpp -> digicert
-tpp -> entrust
-tpp -> acme
-tpp -> vault
-adcs -> adcsServer
-digicert -> digicertCloud
-entrust -> entrustCloud
-acme -> leCloud
-vault -> vaultPKI
+t -> a: "DCOM"
+t -> dg: "REST API"
+t -> e: "API"
+t -> l: "ACME"
+t -> v: "REST API"
 ```
 
 ---
@@ -121,31 +108,29 @@ vault -> vaultPKI
 ## Certificate Lifecycle Flow
 
 ```d2
-direction: right
+direction: down
 
-request: "Certificate Request\n(UI / API / vcert CLI / CI-CD" {shape: rectangle}
-policyCheck: "Policy engine\nvalidation" {shape: rectangle}
-reject: "Reject with\nviolation message" {shape: rectangle}
-submitCA: "Submit CSR to\nconfigured CA connector" {shape: rectangle}
-approvalQ: "Enter Approval Queue\n(Security team review" {shape: rectangle}
-caIssue: "CA issues certificate" {shape: rectangle}
-tppStore: "Venafi stores certificate\n+ notifies owner" {shape: rectangle}
-monitor: "Expiry monitoring begins\n(30-day alert window" {shape: rectangle}
-autoRenew: "Auto-renew triggered\n(new CSR generated" {shape: rectangle}
-revoke: "Revoke via CA connector\n+ update CRL / OCSP" {shape: rectangle}
+r: "Certificate request" {shape: rectangle}
+p: "Does it meet\nthe policy?" {shape: diamond}
+x: "Rejected, with the reason" {shape: rectangle}
+a: "Is approval\nneeded?" {shape: diamond}
+ap: "Approved?" {shape: diamond}
+c: "CA issues the certificate" {shape: rectangle}
+s: "Venafi stores it and\nwatches the expiry date" {shape: rectangle}
+n: "Renewal is due" {shape: rectangle}
+v: "Revoke it at the CA\nand request a new one" {shape: rectangle}
 
-request -> policyCheck
-policyCheck -> reject
-policyCheck -> submitCA
-policyCheck -> approvalQ
-approvalQ -> submitCA
-approvalQ -> reject
-submitCA -> caIssue
-caIssue -> tppStore
-tppStore -> monitor
-monitor -> autoRenew
-autoRenew -> submitCA
-monitor -> revoke
+r -> p
+p -> x: "No"
+p -> a: "Yes"
+a -> c: "No"
+a -> ap: "Yes"
+ap -> c: "Yes"
+ap -> x: "No"
+c -> s
+s -> n: "close to expiry"
+n -> c: "new request"
+s -> v: "key compromised"
 ```
 
 ---

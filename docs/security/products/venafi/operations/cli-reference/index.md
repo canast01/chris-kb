@@ -24,24 +24,24 @@ Venafi is managed via the `vcert` CLI (Trust Protection Platform and Venafi as a
 ## vcert CLI Workflow
 
 ```d2
-direction: right
+direction: down
 
-auth: "vcert getcred\n(authenticate to TPP or VaaS" {shape: rectangle}
-action: "Operation" {shape: rectangle}
-enroll: "vcert enroll\n--zone policy-folder --cn hostname" {shape: rectangle}
-renew: "vcert renew\n--thumbprint or --id cert-DN" {shape: rectangle}
-retrieve: "vcert retrieve\n--id cert-DN --format pkcs12" {shape: rectangle}
-certFiles: "cert.pem + key.pem\n+ chain.pem on disk" {shape: rectangle}
-deploy: "Deploy to target service\n(nginx / IIS / F5 / etc." {shape: rectangle}
+a: "vcert getcred\nget an access token" {shape: rectangle}
+q: "What do you need?" {shape: diamond}
+e: "vcert enroll" {shape: rectangle}
+r: "vcert renew" {shape: rectangle}
+p: "vcert pickup" {shape: rectangle}
+f: "Certificate, chain and key\nProtect the key file" {shape: rectangle}
+i: "Install it on the service\nand test TLS" {shape: rectangle}
 
-auth -> action
-action -> enroll
-action -> renew
-action -> retrieve
-enroll -> certFiles
-renew -> certFiles
-retrieve -> certFiles
-certFiles -> deploy
+a -> q
+q -> e: "a new certificate"
+q -> r: "a renewal"
+q -> p: "one already requested"
+e -> f
+r -> f
+p -> f
+f -> i
 ```
 
 ---

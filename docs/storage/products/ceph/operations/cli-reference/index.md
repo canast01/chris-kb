@@ -15,46 +15,20 @@ Essential Ceph CLI commands: ceph status and health, OSD management, pool operat
 ```d2
 direction: right
 
-CLI: "CLI" {shape: rectangle}
-CEPH: "ceph · cluster management" {shape: rectangle}
-RADOS: "rados · object ops" {shape: rectangle}
-RBD: "rbd · block storage" {shape: rectangle}
-RGW: "radosgw-admin · object gateway" {shape: rectangle}
-CV: "ceph-volume · OSD provisioning" {shape: rectangle}
-CADM: "cephadm · orchestration" {shape: rectangle}
-C1: "status / health / log" {shape: rectangle}
-C2: "osd / pool / pg mgmt" {shape: rectangle}
-C3: "auth / config / crash" {shape: rectangle}
-R1: "ls / stat / get / put" {shape: rectangle}
-R2: "bench write/seq/rand" {shape: rectangle}
-B1: "create / resize / rm" {shape: rectangle}
-B2: "snap / clone / export" {shape: rectangle}
-G1: "user / key management" {shape: rectangle}
-G2: "bucket / quota / sync" {shape: rectangle}
-V1: "lvm prepare/activate" {shape: rectangle}
-V2: "zap / list" {shape: rectangle}
-A1: "host add / rm / drain" {shape: rectangle}
-A2: "daemon add / rm / restart" {shape: rectangle}
+q: "What are you\nworking on?" {shape: diamond}
+a: "ceph" {shape: rectangle}
+b: "rados" {shape: rectangle}
+c: "rbd" {shape: rectangle}
+e: "radosgw-admin" {shape: rectangle}
+f: "ceph-volume" {shape: rectangle}
+g: "cephadm\nceph orch" {shape: rectangle}
 
-CLI -> CEPH
-CLI -> RADOS
-CLI -> RBD
-CLI -> RGW
-CLI -> CV
-CLI -> CADM
-CEPH -> C1
-CEPH -> C2
-CEPH -> C3
-RADOS -> R1
-RADOS -> R2
-RBD -> B1
-RBD -> B2
-RGW -> G1
-RGW -> G2
-CV -> V1
-CV -> V2
-CADM -> A1
-CADM -> A2
+q -> a: "cluster, pools, OSDs"
+q -> b: "single objects"
+q -> c: "block images"
+q -> e: "object users, buckets"
+q -> f: "disks on one host"
+q -> g: "hosts and services"
 ```
 
 ## Before you begin

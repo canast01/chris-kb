@@ -26,22 +26,20 @@ Windows certificate operations use `certutil` for verification, revocation, and 
 ```d2
 direction: right
 
-task: "task" {shape: rectangle}
-opensslText: "openssl x509 -in cert.pem -noout -text" {shape: rectangle}
-opensslModulus: "openssl x509 -pubkey / pkey -pubout\nCompare public keys" {shape: rectangle}
-opensslClient: "openssl s_client -connect host:443\n-servername host" {shape: rectangle}
-opensslVerify: "openssl verify -CAfile root.pem\n-untrusted intermediate.pem cert.pem" {shape: rectangle}
-certutil: "certutil -store My\ncertutil -verify cert.pem\ncertutil -addstore Root ca.crt" {shape: rectangle}
-psStore: "Get-ChildItem Cert:\\LocalMachine\\My\nTest-Certificate" {shape: rectangle}
-csrGen: "openssl req -new -newkey rsa:4096\n-keyout key.pem -out csr.pem" {shape: rectangle}
+q: "What do you\nneed to do?" {shape: diamond}
+a: "openssl x509 -text" {shape: rectangle}
+b: "Compare public keys\nopenssl x509, openssl pkey" {shape: rectangle}
+c: "openssl s_client" {shape: rectangle}
+e: "openssl verify" {shape: rectangle}
+f: "certutil or\nGet-ChildItem Cert:" {shape: rectangle}
+g: "openssl req -new" {shape: rectangle}
 
-task -> opensslText
-task -> opensslModulus
-task -> opensslClient
-task -> opensslVerify
-task -> certutil
-task -> psStore
-task -> csrGen
+q -> a: "read a certificate"
+q -> b: "match a key to a certificate"
+q -> c: "test a live server"
+q -> e: "check the chain"
+q -> f: "use the Windows store"
+q -> g: "create a request"
 ```
 
 ---
