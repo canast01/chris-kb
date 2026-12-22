@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Security — Encryption, Identity, and VM Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Security — Encryption, Identity, and VM Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8146,180 +8146,199 @@
 <p>vSphere security covers a wide range of features from encrypting VM data at rest and in flight, to attestation of ESXi host integrity, to locking down administrative access. This page covers the security features tested on the VCP-DCV 8 exam — including VM Encryption, vSphere Trust Authority, vTPM, VBS, identity federation, lockdown mode, and Secure Boot.</p>
 <hr />
 <h2 id="vm-encryption">VM Encryption<a class="headerlink" href="#vm-encryption" title="Permanent link">&para;</a></h2>
-<p>vSphere VM Encryption (introduced in vSphere 6.5) encrypts VM data at rest — virtual machine disk files (VMDK), VM configuration files (VMX), and VM swap files.</p>
-<h3 id="how-vm-encryption-works">How VM Encryption Works<a class="headerlink" href="#how-vm-encryption-works" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│                    vSphere VM Encryption Flow                                                         │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│                                                                                                       │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  ┌──────────┐   1. Request DEK     ┌───────────────────────────┐                                      │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│  │ vCenter  │ ──────────────────►  │  KMS (Key Provider)       │                                      │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│  │          │ ◄──────────────────  │  External or Native       │                                      │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│  │          │   2. Return KEK+DEK  └───────────────────────────┘                                      │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│  └────┬─────┘                                                                                         │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│       │ 3. Push encrypted DEK to ESXi host                                                            │
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│       ▼                                                                                               │
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│  ┌──────────┐                                                                                         │
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│  │ ESXi     │  4. ESXi VMkernel decrypts DEK using KEK                                                │
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│  │ Host     │     then uses DEK to encrypt/decrypt VM I/O                                             │
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│  │          │                                                                                         │
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│  │  [VM]    │  5. Data written to VMDK is always encrypted                                            │
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│  │  VMDK    │     at the disk layer — transparent to guest OS                                         │
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│  └──────────┘                                                                                         │
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>KEK = Key Encrypting Key (managed by KMS, never stored on ESXi)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>DEK = Data Encrypting Key (generated per VM, encrypted by KEK)
-</code></pre></div>
+<p>vSphere VM Encryption encrypts a VM's files on the datastore. The guest OS doesn't notice it.</p>
+<h3 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h3>
+<p>Two kinds of key are used:</p>
+<ul>
+<li>The <strong>data encryption key (DEK)</strong> encrypts the VM's data. <strong>The ESXi host creates it.</strong></li>
+<li>The <strong>key encryption key (KEK)</strong> protects the DEK. It comes from the key provider.</li>
+</ul>
+<p>With a standard key provider:</p>
+<ol>
+<li>vCenter asks the key server for a KEK.</li>
+<li>vCenter passes the KEK to the hosts in the cluster. vCenter itself keeps only the key's ID.</li>
+<li>The host creates the DEK and encrypts the VM's data with it.</li>
+<li>The host encrypts the DEK with the KEK and stores the encrypted DEK next to the data.</li>
+</ol>
+<p><strong>If you lose the KEK, you lose the data.</strong></p>
 <h3 id="what-gets-encrypted">What Gets Encrypted<a class="headerlink" href="#what-gets-encrypted" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Component</th>
+<th>Item</th>
 <th>Encrypted?</th>
-<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMDK (virtual disk)</td>
+<td>Virtual disks (VMDK data)</td>
+<td>Yes, if the disk uses an encryption policy</td>
+</tr>
+<tr>
+<td>VM files such as NVRAM, swap and snapshot memory</td>
 <td>Yes</td>
-<td>All data at rest</td>
 </tr>
 <tr>
-<td>VMX (VM config file)</td>
+<td>Core dumps on hosts with encryption mode on</td>
 <td>Yes</td>
-<td>Contains vTPM secrets, credentials</td>
 </tr>
 <tr>
-<td>VM swap file</td>
-<td>Yes</td>
-<td>Swap is encrypted (important exam point)</td>
+<td>Most of the VMX and VMSD configuration files</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>VM snapshot delta disks</td>
-<td>Yes</td>
-<td>Inherits encryption from parent</td>
+<td>Most of the disk descriptor file</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>vMotion traffic</td>
-<td>Optional</td>
-<td>Encrypted vMotion — see below</td>
+<td>Log files</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>Memory contents (RAM)</td>
+<td>Running memory (RAM)</td>
 <td>No</td>
-<td>RAM is not encrypted at rest</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> VM swap files ARE encrypted when VM Encryption is enabled. This is notable because early VMware documentation was ambiguous. On the exam, if asked what VM Encryption protects, include swap files. RAM contents are not encrypted (the guest OS can still read its own memory).</p>
-</blockquote>
-<h3 id="kms-integration">KMS Integration<a class="headerlink" href="#kms-integration" title="Permanent link">&para;</a></h3>
-<p>vCenter connects to a Key Management Server (KMS) to obtain keys. The KMS stores the Key Encrypting Keys (KEKs); vCenter and ESXi never store KEKs persistently.</p>
-<p><strong>Key provider types:</strong></p>
+<h3 id="key-providers">Key Providers<a class="headerlink" href="#key-providers" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Provider Type</th>
-<th>Requires external KMS</th>
-<th>Notes</th>
+<th>Type</th>
+<th>Key server needed?</th>
+<th>Where the key is kept</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Native Key Provider</td>
-<td>No</td>
-<td>Built into vCenter; keys stored in vCenter DB; simpler but keys tied to vCenter</td>
+<td>Standard</td>
+<td>Yes, a KMIP key server</td>
+<td>On the key server</td>
 </tr>
 <tr>
-<td>Standard Key Provider</td>
-<td>Yes</td>
-<td>Connects to external KMIP-compliant KMS (HyTrust, Thales, IBM SKLM)</td>
+<td>Trusted (vSphere Trust Authority)</td>
+<td>Yes, a KMIP key server</td>
+<td>On the key server. Only hosts that pass a check get keys</td>
+</tr>
+<tr>
+<td>Native</td>
+<td>No. Included from vSphere 7.0 Update 2</td>
+<td>vCenter creates it and copies it <strong>to every host in the cluster</strong></td>
 </tr>
 </tbody>
 </table>
+<p><strong>Back up a Native Key Provider before you use it.</strong> vSphere won't let you use it until you do. Keep the backup file and its password in a safe place, away from vCenter. You may need them after a disaster.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> The Native Key Provider does NOT require an external KMS server. It is the easiest way to enable VM Encryption and vTPM. However, if vCenter is lost without a backup of the Native Key Provider keys, encrypted VMs cannot be decrypted. Always export and back up the Native Key Provider. The Standard Key Provider requires an external KMIP 1.1+ compliant server.</p>
+<p><strong>VCP-DCV Exam Note:</strong> A Native Key Provider needs no key server. Because the key stays on the hosts, physical security of the servers matters more. You can limit it to hosts with a TPM.</p>
 </blockquote>
 <h3 id="encrypted-vmotion">Encrypted vMotion<a class="headerlink" href="#encrypted-vmotion" title="Permanent link">&para;</a></h3>
-<p>vMotion traffic can be encrypted independently of VM Encryption:
-- Options: <strong>Disabled</strong>, <strong>Opportunistic</strong> (encrypt if both hosts support it), <strong>Required</strong> (refuse migration if encryption not possible)
-- Configured per VM in VM Edit Settings → vMotion encryption
-- Uses AES-256 GCM; negligible performance impact on modern hardware</p>
+<p>For VMs that aren't encrypted, you choose <strong>Disabled</strong>, <strong>Opportunistic</strong> (used if both hosts support it) or <strong>Required</strong> (vMotion fails without it) under <strong>Edit Settings → VM Options → Encryption</strong>. <strong>Encrypted VMs always use encrypted vMotion.</strong></p>
 <h3 id="encryption-policies">Encryption Policies<a class="headerlink" href="#encryption-policies" title="Permanent link">&para;</a></h3>
-<p>Storage policies can include an encryption component. Create a VM Storage Policy with the "VM Encryption" rule to automatically encrypt VMs placed on compliant datastores.</p>
+<p>To encrypt a VM, give it a storage policy that includes encryption. The VM must be powered off when you encrypt it for the first time.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/how-vmcrypt-protects-your-environment.html">How VM Encryption Protects Your Environment</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/encryption-process-flow.html">encryption process</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0/virtual-machine-encryption/comparison-of-vsphere-key-providers.html">comparison of key providers</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/configuring-and-managing-vsphere-native-key-provider/back-up-a-vsphere-native-key-provider.html">back up a Native Key Provider</a>.</p>
 <hr />
 <h2 id="vsphere-trust-authority-vta">vSphere Trust Authority (vTA)<a class="headerlink" href="#vsphere-trust-authority-vta" title="Permanent link">&para;</a></h2>
 <p>vSphere Trust Authority (introduced in vSphere 7.0) provides a way to attest the integrity of ESXi hosts and control key release based on that attestation. It is designed for highly regulated environments where you need proof that the ESXi host software has not been tampered with before releasing encryption keys.</p>
 <h3 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h3>
 <p>vTA uses two separate clusters:</p>
+<table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trust Authority Cluster</td>
+<td>A small, tightly controlled cluster. It checks the other hosts and talks to the key server</td>
+</tr>
+<tr>
+<td>Trusted Cluster</td>
+<td>Runs your VMs. Its hosts get keys only after they pass the check</td>
+</tr>
+</tbody>
+</table>
 <h3 id="when-to-use-vta">When to Use vTA<a class="headerlink" href="#when-to-use-vta" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Environments with strict regulatory requirements (PCI-DSS, HIPAA, government)</li>
 <li>When you need cryptographic proof that ESXi hosts are running approved software</li>
 <li>When you want to prevent key release to hosts with unauthorized software changes</li>
-<li>Air-gapped or high-security infrastructure where third-party KMS cannot be used</li>
+<li>When a separate team must control which hosts get keys</li>
 </ul>
-<p>vTA is complex to deploy and requires TPM 2.0 chips in all workload hosts. For most environments, the Standard or Native Key Provider without vTA attestation is sufficient.</p>
+<p>vTA is complex to set up. It <strong>still needs an external key server</strong>, and every host in the Trusted Cluster needs a TPM 2.0 chip. For most environments, the Standard or Native Key Provider without vTA attestation is sufficient.</p>
 <hr />
-<h2 id="key-management-key-rotation-and-lifecycle">Key Management — Key Rotation and Lifecycle<a class="headerlink" href="#key-management-key-rotation-and-lifecycle" title="Permanent link">&para;</a></h2>
-<h3 id="key-hierarchy">Key Hierarchy<a class="headerlink" href="#key-hierarchy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>KMS holds: Key Encrypting Key (KEK) [never leaves KMS]
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    │
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    │ Encrypts
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    ▼
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vCenter holds: Encrypted DEK (Data Encrypting Key)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    │
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    │ Decrypted by ESXi at VM startup using KEK from KMS
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    ▼
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>ESXi uses: Plaintext DEK in memory only (never written to disk)
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    │
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    │ Encrypts all I/O
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    ▼
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Storage: Encrypted VMDK, VMX, swap
-</code></pre></div>
-<h3 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h3>
-<p><strong>Shallow rekey</strong> — generates a new DEK for the VM without decrypting and re-encrypting all disk data. Fast; requires the VM to be powered on.</p>
-<p><strong>Deep rekey</strong> — decrypts and re-encrypts all VM disk data with a new DEK. Slow (proportional to disk size); can be done while VM is running (online) or powered off.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vSphere Client:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  VM → Actions → VM Policies → Re-encrypt (Shallow)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  VM → Actions → VM Policies → Re-encrypt (Deep)
-</code></pre></div>
-<hr />
-<h2 id="virtual-trusted-platform-module-vtpm">Virtual Trusted Platform Module (vTPM)<a class="headerlink" href="#virtual-trusted-platform-module-vtpm" title="Permanent link">&para;</a></h2>
-<p>A vTPM is a software emulation of a physical TPM 2.0 chip, providing TPM functionality to a virtual machine without requiring a physical TPM on the guest hardware.</p>
-<h3 id="what-vtpm-enables">What vTPM Enables<a class="headerlink" href="#what-vtpm-enables" title="Permanent link">&para;</a></h3>
+<h2 id="changing-encryption-keys">Changing Encryption Keys<a class="headerlink" href="#changing-encryption-keys" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Use case</th>
+<th></th>
+<th>Shallow recrypt</th>
+<th>Deep recrypt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What changes</td>
+<td>Only the KEK</td>
+<td>Both the DEK and the KEK</td>
+</tr>
+<tr>
+<td>Is the data encrypted again?</td>
+<td>No</td>
+<td>Yes, all of it</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>Short</td>
+<td>Long. It depends on the disk size</td>
+</tr>
+<tr>
+<td>Can the VM be on?</td>
+<td>Yes, unless it has IDE controllers</td>
+<td><strong>No. It must be off</strong></td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>Allowed on a single snapshot chain</td>
+<td><strong>Not allowed</strong></td>
+</tr>
+</tbody>
+</table>
+<p>For a shallow recrypt, use <strong>VM Policies → Re-encrypt</strong> on the VM. Use it for regular key changes, or when you move to another key provider. Use a deep recrypt if the data key itself may have leaked.</p>
+<p><strong>Keep the old key on the key server</strong> until every VM and backup that uses it has been changed.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/how-vmcrypt-protects-your-environment.html">How VM Encryption Protects Your Environment</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/virtual-machine-encryption-interoperability.html">encryption interoperability</a>.</p>
+<hr />
+<h2 id="virtual-trusted-platform-module-vtpm">Virtual Trusted Platform Module (vTPM)<a class="headerlink" href="#virtual-trusted-platform-module-vtpm" title="Permanent link">&para;</a></h2>
+<p>A vTPM is a software emulation of a physical TPM 2.0 chip, providing TPM functionality to a virtual machine without requiring a physical TPM on the guest hardware.</p>
+<h3 id="what-vtpm-is-for">What vTPM Is For<a class="headerlink" href="#what-vtpm-is-for" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Use</th>
 <th>Detail</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Windows 11 requirement</td>
-<td>Windows 11 requires TPM 2.0 — vTPM satisfies this</td>
+<td>Windows 11</td>
+<td>Windows 11 needs a TPM 2.0, and a vTPM provides it</td>
 </tr>
 <tr>
-<td>VM Secure Boot</td>
-<td>vTPM stores Secure Boot keys for the guest OS</td>
-</tr>
-<tr>
-<td>BitLocker encryption</td>
-<td>BitLocker can seal keys in vTPM</td>
+<td>BitLocker</td>
+<td>Can keep its disk keys in the vTPM</td>
 </tr>
 <tr>
 <td>Measured boot</td>
-<td>Boot measurements stored in vTPM PCR registers</td>
+<td>Start-up measurements are stored in the vTPM</td>
 </tr>
 <tr>
-<td>Application secrets</td>
-<td>Guest applications can use vTPM for key storage</td>
+<td>Applications</td>
+<td>Can store their own keys in the vTPM</td>
 </tr>
 </tbody>
 </table>
+<p>VM Secure Boot is a separate setting. It doesn't need a vTPM.</p>
 <h3 id="vtpm-requirements">vTPM Requirements<a class="headerlink" href="#vtpm-requirements" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8330,68 +8349,66 @@
 </thead>
 <tbody>
 <tr>
-<td>ESXi version</td>
-<td>ESXi 6.7 or later</td>
+<td>Host version</td>
+<td>ESXi 6.7 for Windows VMs, or 7.0 Update 2 for Linux VMs</td>
 </tr>
 <tr>
 <td>vCenter</td>
-<td>Required (manages vTPM key operations)</td>
+<td>Required</td>
 </tr>
 <tr>
 <td>Key provider</td>
-<td>Native or Standard Key Provider must be configured</td>
+<td>Standard, trusted or native</td>
 </tr>
 <tr>
 <td>VM firmware</td>
-<td>EFI (UEFI) — not BIOS</td>
+<td>EFI</td>
 </tr>
 <tr>
-<td>RDM</td>
-<td>Physical RDMs are not supported on vTPM VMs</td>
+<td>VM hardware version</td>
+<td>14 or later</td>
 </tr>
 <tr>
-<td>Snapshots</td>
-<td>Supported (vTPM state is included in snapshot)</td>
+<td>Physical TPM in the host</td>
+<td>Not needed</td>
 </tr>
 </tbody>
 </table>
+<p>Adding a vTPM encrypts the VM's own files, but <strong>not its disks</strong>.</p>
+<p><strong>Without its key, a VM with a vTPM can't start.</strong> Before you move or restore one to another site, make sure the same key provider exists there.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> vTPM requires EFI firmware — you cannot add a vTPM to a VM using BIOS firmware. You must change the VM firmware to EFI before adding vTPM (requires power off). Also, a Key Provider (Native or Standard) must be configured in vCenter before vTPM can be added to any VM. Without a key provider, the "Add vTPM" option is greyed out.</p>
+<p><strong>VCP-DCV Exam Note:</strong> A vTPM needs EFI firmware and a key provider in vCenter.</p>
 </blockquote>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-virtual-machines-with-virtual-trusted-platform-module/vtpm-overview.html">What Is a vTPM</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-virtual-machines-with-virtual-trusted-platform-module/add-a-virtual-trusted-platform-module-to-a-virtual-machine.html">create a VM with a vTPM</a>.</p>
 <h3 id="vtpm-vs-physical-tpm">vTPM vs Physical TPM<a class="headerlink" href="#vtpm-vs-physical-tpm" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
+<th></th>
 <th>vTPM</th>
 <th>Physical TPM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Lives in</td>
-<td>Software (VMX file)</td>
-<td>Hardware chip on motherboard</td>
+<td>What it is</td>
+<td>Software. Its data is in the VM's encrypted NVRAM file</td>
+<td>A chip in the server</td>
 </tr>
 <tr>
-<td>Follows VM</td>
-<td>Yes (with VM files)</td>
-<td>No (stays with physical host)</td>
+<td>Who uses it</td>
+<td>One VM</td>
+<td>Only ESXi</td>
 </tr>
 <tr>
-<td>Required for ESXi Secure Boot</td>
-<td>No (uses UEFI Secure Boot)</td>
-<td>Yes (for vTA attestation)</td>
-</tr>
-<tr>
-<td>Required for VM Secure Boot</td>
+<td>Moves with the VM</td>
 <td>Yes</td>
 <td>No</td>
 </tr>
 <tr>
-<td>Backed up with VM</td>
-<td>Yes</td>
+<td>Needed for vTA</td>
 <td>No</td>
+<td>Yes, in the Trusted Cluster</td>
 </tr>
 </tbody>
 </table>
@@ -8446,15 +8463,10 @@
 </tbody>
 </table>
 <h3 id="changing-firmware-type">Changing Firmware Type<a class="headerlink" href="#changing-firmware-type" title="Permanent link">&para;</a></h3>
-<p>The firmware type can only be changed when the VM is powered off. Changing from BIOS to UEFI on an existing OS may break the boot — the OS partition table and bootloader must be converted separately.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vSphere Client (VM must be powered off):
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  VM → Edit Settings → VM Options → Boot Options → Firmware
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  → Change from BIOS to EFI
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>PowerCLI:
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  $spec = New-Object VMware.Vim.VirtualMachineConfigSpec
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  $spec.firmware = "efi"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  (Get-VM "PROD-VM01").ExtensionData.ReconfigVM($spec)
+<p>The firmware type can only be changed when the VM is powered off. <strong>Don't change it on a VM that already has an operating system.</strong> The VM probably won't start, and Broadcom says you must <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-single-host-management-vmware-host-client/configure-virtual-machine-hardware-in-the-vmware-host-client/securing-virtual-machines-in-the-host-client/enable-or-disable-vbs-for-an-existing-vm-in-the-host-client.html">reinstall the guest OS</a>. Choose the firmware when you create the VM.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vSphere Client (VM must be powered off):
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  VM → Edit Settings → VM Options → Boot Options → Firmware
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  → Change from BIOS to EFI
 </code></pre></div>
 <blockquote>
 <p><strong>VCP-DCV Exam Note:</strong> Changing from BIOS to EFI does NOT automatically install or convert the operating system. A Windows VM will likely fail to boot after a firmware change unless you have also converted the disk from MBR to GPT. On the exam, know that UEFI is required for Secure Boot, vTPM, and VBS — but the firmware change itself requires a power-off.</p>
@@ -8473,73 +8485,67 @@
 <thead>
 <tr>
 <th>Requirement</th>
-<th>Detail</th>
+<th>Intel hosts</th>
+<th>AMD hosts</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VM firmware</td>
-<td>EFI (UEFI)</td>
-</tr>
-<tr>
-<td>vTPM</td>
-<td>Required (for key storage)</td>
-</tr>
-<tr>
-<td>Secure Boot</td>
-<td>Must be enabled on the VM</td>
-</tr>
-<tr>
-<td>CPU</td>
-<td>Intel VT-x with EPT or AMD-V with RVI</td>
+<td>vSphere</td>
+<td>6.7 or later</td>
+<td>7.0 Update 2 or later</td>
 </tr>
 <tr>
 <td>VM hardware version</td>
-<td>14 or later (vSphere 6.7+)</td>
+<td>14 or later</td>
+<td>19 or later</td>
 </tr>
 <tr>
-<td>Windows version</td>
-<td>Windows 10 1607+ or Windows Server 2016+</td>
+<td>Windows 10</td>
+<td>64-bit</td>
+<td>64-bit, version 1809 or later</td>
+</tr>
+<tr>
+<td>Windows Server</td>
+<td>2016 or later</td>
+<td>2019 or later</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> VBS requires UEFI firmware, vTPM, and Secure Boot — all three must be present. There is a measurable performance overhead (typically 5-15% on compute-intensive workloads) because the hypervisor must handle additional context switches between the normal and secure worlds. Enable VBS only on VMs that need Windows security features like Credential Guard.</p>
-</blockquote>
+<p>The VM also needs EFI firmware and Secure Boot. <strong>A vTPM isn't on Broadcom's list of requirements</strong>, but Windows can protect its keys better with one.</p>
+<p>VBS makes the VM work harder, so test performance before you turn it on widely.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/enable-virtualization-based-security-on-a-virtual-machine.html">Activate VBS on a VM</a>.</p>
 <h3 id="enabling-vbs">Enabling VBS<a class="headerlink" href="#enabling-vbs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vSphere Client (VM must be powered off):
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  VM → Edit Settings → VM Options → Security → 
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  Enable Virtualization Based Security: Yes
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  This automatically enables:
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  - EFI firmware requirement
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  - Secure Boot
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  - vTPM (if not already present)
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  - I/O MMU (required for DMA protection)
-</code></pre></div>
+<ol>
+<li>Power off the VM.</li>
+<li>Go to <strong>Edit Settings → VM Options</strong> and turn on <strong>Virtualization Based Security</strong>. vSphere then turns on the virtual hardware that Windows needs.</li>
+<li>Start the VM, then <strong>turn on VBS inside Windows too</strong>, for example with Group Policy. It doesn't work without this step.</li>
+<li>In Windows, run <code>msinfo32</code> and check that virtualization-based security is <strong>Running</strong>.</li>
+</ol>
+<p>Adding a vTPM is a separate step.</p>
 <hr />
 <h2 id="identity-federation">Identity Federation<a class="headerlink" href="#identity-federation" title="Permanent link">&para;</a></h2>
 <p>Traditional vCenter authentication uses LDAP identity sources (Active Directory, OpenLDAP) where vCenter directly queries the directory. Identity Federation replaces this with an external Identity Provider (IdP) using OIDC/OAuth 2.0.</p>
 <h3 id="how-identity-federation-works">How Identity Federation Works<a class="headerlink" href="#how-identity-federation-works" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Admin browser ──────► vCenter login page
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                             │
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>                    Redirect to external IdP
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>                             │
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>                             ▼
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>                    ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                    │  External IdP    │
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>                    │  (Okta, ADFS,    │
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>                    │   Azure AD)      │
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>                    └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>                             │ IdP authenticates user
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>                             │ Issues ID token (JWT)
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>                             ▼
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>                    vCenter receives token
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>                    Validates token signature
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>                    Maps groups → vCenter roles
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>                             │
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>                             ▼
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                    Admin logged in to vCenter
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Admin browser ──────► vCenter login page
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                             │
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                    Redirect to external IdP
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>                             │
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>                             ▼
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                    ┌──────────────────┐
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>                    │  External IdP    │
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                    │  (Okta, ADFS,    │
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>                    │   Azure AD)      │
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                    └──────────────────┘
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                             │ IdP authenticates user
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                             │ Issues ID token (JWT)
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                             ▼
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                    vCenter receives token
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                    Validates token signature
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                    Maps groups → vCenter roles
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                             │
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                             ▼
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                    Admin logged in to vCenter
 </code></pre></div>
 <h3 id="federation-vs-traditional-ldap">Federation vs Traditional LDAP<a class="headerlink" href="#federation-vs-traditional-ldap" title="Permanent link">&para;</a></h3>
 <table>
@@ -8577,9 +8583,9 @@
 <td>No</td>
 </tr>
 <tr>
-<td>Supported IdPs</td>
+<td>Works with</td>
 <td>AD, OpenLDAP</td>
-<td>Okta, ADFS, Azure AD, PingFederate</td>
+<td>AD FS (7.0), Okta (8.0 U1), Microsoft Entra ID, formerly Azure AD (8.0 U2), PingFederate (8.0 U3)</td>
 </tr>
 </tbody>
 </table>
@@ -8587,16 +8593,18 @@
 <p><strong>VCP-DCV Exam Note:</strong> With Identity Federation, vCenter acts as an OAuth 2.0 client — it never receives the user's password. Authentication happens entirely at the IdP. This is a security improvement over LDAP where vCenter must have bind credentials to query Active Directory. Federation also enables native MFA enforcement at the IdP level without additional vCenter configuration.</p>
 </blockquote>
 <h3 id="configuring-federation">Configuring Federation<a class="headerlink" href="#configuring-federation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vSphere Client:
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  vCenter → Administration → Single Sign On → Configuration →
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  Identity Provider → Set up Federation
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  Required inputs:
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  - Client ID (from IdP registration)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  - Client Secret
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  - IdP discovery URL (OpenID Connect metadata endpoint)
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  - Redirect URI (provided by vCenter)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vSphere Client:
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  vCenter → Administration → Single Sign On → Configuration →
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Identity Provider → Set up Federation
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Required inputs:
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  - Client ID (from IdP registration)
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  - Client Secret
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  - IdP discovery URL (OpenID Connect metadata endpoint)
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  - Redirect URI (provided by vCenter)
 </code></pre></div>
+<p><strong>Keep the password for <code>administrator@vsphere.local</code> somewhere safe.</strong> You need it if the identity provider is down.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/automation-sdks-programming-guide/authentication-mechanisms/identity-provider-federation-for-vcenter-server.html">Identity Provider Federation</a>.</p>
 <hr />
 <h2 id="lockdown-mode">Lockdown Mode<a class="headerlink" href="#lockdown-mode" title="Permanent link">&para;</a></h2>
 <p>Lockdown mode restricts administrative access to an ESXi host so that all management must go through vCenter, not directly to the host.</p>
@@ -8651,119 +8659,32 @@
 </div>
 <h3 id="exception-users">Exception Users<a class="headerlink" href="#exception-users" title="Permanent link">&para;</a></h3>
 <p>The exception users list (configured in vCenter for each host) lists accounts that can still access a host in lockdown mode, depending on their permissions. Don't add administrators just for emergency access:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>vSphere Client:
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Host → Configure → Security Profile → Lockdown Mode →
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  Edit → Exception Users → Add accounts
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vSphere Client:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Host → Configure → Security Profile → Lockdown Mode →
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Edit → Exception Users → Add accounts
 </code></pre></div>
 <p>Broadcom says this list is for service accounts, such as those used for backups (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>). Only add an account if its vendor says it needs direct access and the security team approves. <strong>Don't add one just because a monitoring tool uses it.</strong></p>
 <hr />
 <h2 id="secure-boot-for-esxi">Secure Boot for ESXi<a class="headerlink" href="#secure-boot-for-esxi" title="Permanent link">&para;</a></h2>
-<p>Secure Boot is a UEFI firmware feature that verifies digital signatures at each stage of the boot process. For ESXi, it ensures that only cryptographically signed software is loaded.</p>
-<h3 id="esxi-boot-chain-with-secure-boot">ESXi Boot Chain with Secure Boot<a class="headerlink" href="#esxi-boot-chain-with-secure-boot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>1. UEFI Firmware
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>   Verifies bootloader signature against UEFI Secure Boot database (db)
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>        │
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>        ▼
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>2. ESXi Bootloader (mboot.efi)
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>   Signature checked by UEFI
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>        │
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        ▼
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>3. VMkernel (vmkernel.gz)
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>   Signature checked by mboot.efi
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        │
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>        ▼
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>4. ESXi Base System (esxbase.tgz)
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>   All VIBs must be signed at acceptance level "VMwareCertified"
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>   or "VMwareAccepted"
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>        │
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>        ▼
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>5. Third-party drivers and VIBs
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>   Must be signed — unsigned VIBs cause boot failure
+<p>With Secure Boot, the server only starts ESXi if every part of it has a valid signature. ESXi 6.5 and later support it.</p>
+<ol>
+<li>The server's UEFI firmware checks the ESXi bootloader.</li>
+<li>The bootloader checks the VMkernel.</li>
+<li>ESXi checks every installed VIB.</li>
+</ol>
+<p><strong>If a VIB isn't signed properly, the host doesn't start.</strong> That's what stops tampered or unsigned code, but it also means you must check the host <strong>before</strong> you turn Secure Boot on.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># View only: is Secure Boot on?</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># View only: could Secure Boot be turned on?</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
 </code></pre></div>
-<h3 id="what-secure-boot-prevents">What Secure Boot Prevents<a class="headerlink" href="#what-secure-boot-prevents" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Bootkit malware that modifies the bootloader</li>
-<li>Unsigned kernel modules being loaded (prevents rootkits)</li>
-<li>Tampered ESXi installation images</li>
-<li>Third-party unsigned VIBs from loading</li>
-</ul>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Enabling Secure Boot on ESXi will cause the host to fail to boot if any installed VIBs are not signed at an acceptable acceptance level. Before enabling Secure Boot, run the check: <code>esxcli software vib list | grep -v "VMwareCertified\|VMwareAccepted\|PartnerSupported"</code> to identify any unsigned VIBs that would block the boot.</p>
-</blockquote>
-<h3 id="secure-boot-requirements-for-esxi">Secure Boot Requirements for ESXi<a class="headerlink" href="#secure-boot-requirements-for-esxi" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Host firmware</td>
-<td>UEFI (not legacy BIOS)</td>
-</tr>
-<tr>
-<td>UEFI version</td>
-<td>UEFI 2.3.1 or later</td>
-</tr>
-<tr>
-<td>ESXi version</td>
-<td>ESXi 6.5+</td>
-</tr>
-<tr>
-<td>VIB acceptance level</td>
-<td>VMwareCertified, VMwareAccepted, or PartnerSupported</td>
-</tr>
-<tr>
-<td>vTA (optional)</td>
-<td>Not required for basic Secure Boot; required for TPM attestation</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Verify Secure Boot status on ESXi host</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Check VIB acceptance levels (ensure no unsigned VIBs before enabling Secure Boot)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span>--rebooting-image<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1, $5}'</span>
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>-s   Enabled or Disabled
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>-c   "Secure boot can be enabled" or "Secure boot CANNOT be enabled"
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Secure Boot Status: disabled
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Secure Boot Key Provisioning: not-provisioned
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Secure Boot Signing Key: not-set
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Secure Boot Enforcement: disabled
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Name                                          AcceptanceLevel
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>esx-base                                      VMwareCertified
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>esx-update                                    VMwareCertified
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>net-driver-bnx2                               VMwareCertified
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>net-driver-ixgbe                              VMwareCertified
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>misc-drivers                                  CommunitySupported
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>lsi-mr3                                       VMwareCertified
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace esxcli system settings encryption</code></td>
-<td>Verify you are running ESXi 6.7 or later; this command is not available on older versions.</td>
-</tr>
-<tr>
-<td><code>Error: The DCUI or direct console login is required to enable Secure Boot</code></td>
-<td>Connect via DCUI or use SSH with root credentials; remote vSphere Client connections cannot modify Secure Boot settings.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="security-architecture-summary">Security Architecture Summary<a class="headerlink" href="#security-architecture-summary" title="Permanent link">&para;</a></h2>
+<p><strong>CommunitySupported VIBs don't work with Secure Boot</strong>, because they aren't signed by VMware or a partner. Find out who uses them before you remove any.</p>
+<p>See <a href="../vsphere-lifecycle/#secure-boot-for-esxi">Secure Boot on the lifecycle page</a> for how to turn it on safely.</p>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/uefi-secure-boot-for-esxi-hosts.html">UEFI Secure Boot for ESXi Hosts</a> and the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-upgrade/upgrading-esxi-hosts-upgrade/after-upgrading-or-migrating-hosts-upgrade/enable-secure-boot-on-an-upgraded-esxi-host-upgrade.html">validation script</a>.</p>
 <hr />
 <h2 id="quick-reference-key-facts-for-vcp-dcv">Quick Reference — Key Facts for VCP-DCV<a class="headerlink" href="#quick-reference-key-facts-for-vcp-dcv" title="Permanent link">&para;</a></h2>
 <table>
@@ -8776,11 +8697,11 @@
 <tbody>
 <tr>
 <td>VM swap encrypted?</td>
-<td>Yes — swap IS encrypted with VM Encryption</td>
+<td>Yes. Log files and most of the VMX file aren't</td>
 </tr>
 <tr>
-<td>Native Key Provider requires external KMS?</td>
-<td>No — keys stored in vCenter database</td>
+<td>Native Key Provider needs a key server?</td>
+<td>No. Its key is copied to every host in the cluster</td>
 </tr>
 <tr>
 <td>Standard Key Provider protocol</td>
@@ -8795,8 +8716,8 @@
 <td>Yes — Native or Standard must be configured</td>
 </tr>
 <tr>
-<td>VBS requires</td>
-<td>EFI firmware + vTPM + Secure Boot (all three)</td>
+<td>VBS needs</td>
+<td>EFI firmware and Secure Boot. A vTPM is recommended</td>
 </tr>
 <tr>
 <td>Lockdown normal vs strict</td>
@@ -8811,16 +8732,16 @@
 <td>Unsigned VIBs cause boot failure</td>
 </tr>
 <tr>
-<td>vTA requires</td>
-<td>TPM 2.0 in all workload hosts</td>
+<td>vTA needs</td>
+<td>A key server, and TPM 2.0 in the Trusted Cluster hosts</td>
 </tr>
 <tr>
 <td>Encrypted vMotion options</td>
 <td>Disabled / Opportunistic / Required</td>
 </tr>
 <tr>
-<td>Key rotation shallow vs deep</td>
-<td>Shallow: new DEK, no re-encrypt; Deep: full disk re-encrypt</td>
+<td>Shallow or deep recrypt</td>
+<td>Shallow: new KEK, VM can stay on. Deep: new DEK and KEK, VM must be off</td>
 </tr>
 </tbody>
 </table>
@@ -8846,7 +8767,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 10:57:46 UTC"><span class="timeago" datetime="2026-12-22T10:57:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 10:57:46 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images...", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images...", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -8174,7 +8174,7 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 </tr>
 <tr>
 <td>Firmware management</td>
-<td>Yes — vendor add-ons can include firmware</td>
+<td>Yes — with a firmware add-on and the server maker's hardware support manager</td>
 <td>No — separate firmware tooling required</td>
 </tr>
 <tr>
@@ -8184,7 +8184,7 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 </tr>
 <tr>
 <td>Rollback</td>
-<td>Supported (image history)</td>
+<td>No one-click rollback. Export the image before you change it</td>
 <td>Limited</td>
 </tr>
 <tr>
@@ -8193,9 +8193,9 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 <td>Yes — but less integrated</td>
 </tr>
 <tr>
-<td>Available from</td>
-<td>vSphere 7.0</td>
-<td>vSphere 5.0 onwards</td>
+<td>Versions</td>
+<td>vSphere 7.0 and later</td>
+<td>Deprecated in vSphere 8.0, removed in 9.0</td>
 </tr>
 </tbody>
 </table>
@@ -8203,69 +8203,27 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 <p><strong>VCP-DCV Exam Note:</strong> <strong>Image-based management (vLCM) cannot coexist with baseline-based management on the same cluster.</strong> When you switch a cluster to vLCM image-based mode, baselines are removed from that cluster. Additionally, vLCM image-based mode requires that all hosts in the cluster run a <strong>consistent image</strong> — hosts with non-standard VIBs may fail compliance checks.</p>
 </blockquote>
 <h3 id="depot-sources">Depot Sources<a class="headerlink" href="#depot-sources" title="Permanent link">&para;</a></h3>
-<p>vLCM pulls packages from one or more depot sources:</p>
+<p>vCenter gets its updates from one of these:</p>
 <ul>
-<li><strong>VMware Depot (online):</strong> <code>https://hostupdate.vmware.com</code> — official VMware releases</li>
-<li><strong>Custom depot (local/HTTPS):</strong> An internal HTTPS server hosting ESXi ISOs and VIB bundles — used in air-gapped environments</li>
-<li><strong>Vendor portal add-on depots:</strong> HPE, Dell, Lenovo publish add-on bundles for their hardware</li>
+<li><strong>VMware's online depot.</strong> Since 2025, the address is different for each customer and contains a download token. See <a href="https://knowledge.broadcom.com/external/article/390121">Broadcom KB 390121</a>.</li>
+<li><strong>Extra online depots</strong> from server makers such as Dell, HPE and Lenovo.</li>
+<li><strong>A UMDS repository</strong> on your own network, if vCenter has no internet access.</li>
+<li><strong>An offline bundle</strong> (ZIP file) that you import by hand.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List configured depots from ESXCLI (on a host)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>sources<span class="w"> </span>vib<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># PowerCLI — check vLCM depot configuration</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Connect-VIServer<span class="w"> </span>vcenter.corp.local
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Get-LcmImageDepot
+<p>See <a href="../vlcm-mechanics/">Lifecycle Manager Mechanics</a> for how to choose and set these up.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># PowerCLI: list the ESXi versions vCenter has available</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-LcmImage</span> <span class="n">-Type</span> <span class="s1">'BaseImage'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name                                    Vendor          Version
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>----                                    ------          -------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esx-base                                VMware          7.0.3-20206671
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esx-update                               VMware          7.0.3-20206671
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>net-community                            Community       1.0.2-5vmw.703.0.0.44519480
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>scom-esxi-agent                          Microsoft       7.2.12345-1vmw.703.0.0.44519480
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>nhpsa                                    HPE             7.0.3-1vmw.703.0.0.44519480
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>PowerCLI 13.1.0 build 20641573
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Connecting to server vcenter.corp.local...
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Name                 Version          Description
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>----                 -------          -----------
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>VMware-Official      7.0.3-20206671   VMware vSphere 7.0 U3
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Custom-Baseline      7.0.3-20206671   Internal patch depot
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connect-VIServer : Cannot find a certificate or crmf request for the specified credentials.</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>esxcli software sources vib list : Unknown command or namespace</code></td>
-<td>Verify SSH is enabled on the ESXi host and you are running the command directly on the host, not remotely.</td>
-</tr>
-<tr>
-<td><code>Get-LcmImageDepot : The object 'HostSystem' cannot be found on 'vcenter.corp.local'.</code></td>
-<td>Connect to vCenter first with <code>Connect-VIServer</code> before running vLCM cmdlets, or ensure vLCM is enabled on the cluster.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="cluster-images">Cluster Images<a class="headerlink" href="#cluster-images" title="Permanent link">&para;</a></h2>
 <p>A <strong>cluster image</strong> defines the complete software specification for all hosts in a vLCM-managed cluster:</p>
 <ol>
 <li><strong>ESXi base image</strong> — the specific ESXi version (e.g., 8.0 Update 2)</li>
-<li><strong>Vendor add-on</strong> — hardware-specific components (NIC drivers, storage HBA firmware, management agents)</li>
-<li><strong>Firmware and drivers add-on</strong> — BIOS/BMC firmware for HPE, Dell, or Lenovo hardware</li>
-<li><strong>Components</strong> — individual VIB packages (e.g., third-party drivers, tools)</li>
+<li><strong>Vendor add-on</strong> — hardware-specific components (drivers, patches and management tools)</li>
+<li><strong>Firmware and drivers add-on</strong> — firmware for the server type. It needs the server maker's hardware support manager plug-in</li>
+<li><strong>Components</strong> — single extra packages, such as a third-party driver</li>
 </ol>
+<p>Only the base image is required.</p>
 <h3 id="vlcm-remediation-workflow">vLCM Remediation Workflow<a class="headerlink" href="#vlcm-remediation-workflow" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8308,236 +8266,146 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># PowerCLI — check cluster image compliance</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Get-LcmRecommendation<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Invoke remediation for all non-compliant hosts</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Invoke-LcmRemediation<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span>-Confirm:<span class="nv">$false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Read-only: check whether the hosts match the cluster's image</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterCompliance</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Read-only: check whether the cluster is healthy enough to update</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterHealth</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Save a copy of the current image before you change it</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Export-LcmClusterDesiredState</span> <span class="n">-Destination</span> <span class="s1">'./image-backup'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Cluster                    : Production-Cluster
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>CurrentVersion             : 8.0.1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>RecommendedVersion         : 8.0.2
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ComplianceStatus           : NonCompliant
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>HostCount                  : 12
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>NonCompliantHostCount      : 8
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>LastComplianceCheckTime    : 2024-01-15 14:32:18
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>RecommendedActions         : {Update vSphere, Update ESXi hosts, Update vCenter}
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Remediating cluster Production-Cluster...
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Host esx-prod-01.corp.local: Remediation started (Task ID: task-1847)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Host esx-prod-02.corp.local: Remediation started (Task ID: task-1848)
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Host esx-prod-03.corp.local: Remediation started (Task ID: task-1849)
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>...
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Remediation completed: 8 of 12 hosts updated successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-LcmRecommendation : The term 'Get-LcmRecommendation' is not recognized</code></td>
-<td>Import the VMware.VimAutomation.Lifecycle module with <code>Import-Module VMware.VimAutomation.Lifecycle</code>.</td>
-</tr>
-<tr>
-<td><code>Invoke-LcmRemediation : Cluster Production-Cluster is not in maintenance mode</code></td>
-<td>Place all hosts in the cluster into maintenance mode before invoking remediation, or use <code>-SkipMaintenanceMode</code> if supported by your vSphere version.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Remediation restarts hosts</p>
+<p><code>Set-Cluster -Remediate</code> updates <strong>every</strong> host in the cluster that doesn't match the image, and hosts can restart. Use it only in an approved maintenance window, after both checks above pass and you have backups. It also needs <code>-AcceptEULA</code>. <strong>Don't add <code>-Confirm:$false</code>.</strong></p>
 </div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/power-cli/latest/powercli/managing-vsphere-with-powercl/managing-vsphere-lifecycle-manager-with-powercli/creating-and-managing-vlcm-clusters-with-powercli.html">Managing vLCM Clusters with PowerCLI</a>.</p>
 <hr />
 <h2 id="update-planner">Update Planner<a class="headerlink" href="#update-planner" title="Permanent link">&para;</a></h2>
-<p><strong>Update Planner</strong> is a vCenter-integrated tool that assists with vCenter upgrade planning. It does not manage ESXi patches — that is vLCM's role. Update Planner focuses on the <strong>vCenter Server Appliance (VCSA)</strong> upgrade path.</p>
-<p>Update Planner performs:
-- Compatibility checks against the target vCenter version
-- Pre-upgrade checks (certificate validity, DNS resolution, disk space)
-- Interoperability checks (ESXi versions compatible with the new vCenter)
-- Detection of deprecated features that will be removed in the target version</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Access Update Planner from vCenter UI:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Menu → Administration → Lifecycle Manager → Update Planner</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># VCSA REST API — trigger pre-upgrade check</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://vcenter.corp.local/api/vcenter/lcm/update/pending<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: &lt;session-token&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "value": {
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "pending_updates": [
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>      {
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        "version": "8.0.2.00000",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        "release_date": "2024-01-15",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        "severity": "critical",
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        "description": "Security and stability updates"
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>      }
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    ],
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    "pre_upgrade_checks": {
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>      "status": "RUNNING",
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>      "progress_percent": 45,
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>      "checks_passed": 8,
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>      "checks_failed": 0,
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>      "estimated_time_remaining_seconds": 120
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    }
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  }
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Update Planner helps you plan a <strong>vCenter</strong> update or upgrade. It doesn't update ESXi hosts. That's Lifecycle Manager's job.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Report</th>
+<th>What it tells you</th>
+<th>Where to find it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Current compatibility</td>
+<td>Whether your other VMware products work with your current vCenter version</td>
+<td>vCenter → <strong>Monitor → Interoperability</strong></td>
 </tr>
 <tr>
-<td><code>{"error":{"messages":[{"default_message":"Invalid session token"}]}}</code></td>
-<td>Obtain a valid session token by authenticating first with <code>curl --cacert "$CA" -X POST https://vcenter.corp.local/api/com/vmware/cis/session -u administrator@vsphere.local</code>.</td>
+<td>Target compatibility</td>
+<td>Whether they'll work with the new version</td>
+<td>vCenter → <strong>Updates → Update → Target Version → Product Interoperability</strong></td>
 </tr>
 <tr>
-<td><code>curl: (7) Failed to connect to vcenter.corp.local port 443: Connection refused</code></td>
-<td>Verify vCenter hostname/IP is correct and the HTTPS service is running with <code>systemctl status vmware-vpxd</code> on the VCSA appliance.</td>
+<td>Pre-update checks</td>
+<td>Problems that could stop the update</td>
+<td>vCenter → <strong>Updates → Update → Target Version → Source Pre-Checks</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p><strong>Pre-check results are categorized as:</strong>
-- <strong>Error</strong> — must be resolved before upgrade can proceed
-- <strong>Warning</strong> — recommended to resolve, but upgrade can proceed
-- <strong>Info</strong> — informational notes</p>
+<ul>
+<li><strong>The compatibility reports need the Customer Experience Improvement Program (CEIP) turned on.</strong> This sends usage data to VMware, so check your company's rules first. Otherwise, use the <a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a>.</li>
+<li>If a VMware product is missing from the report, add it by hand.</li>
+<li>Fix everything the pre-update report lists, and take a tested backup before you update.</li>
+</ul>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-upgrade/managing-vcenter-server-updates-and-upgrades/interoperability-report-for-vcenter-server.html">interoperability report</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-upgrade/managing-vcenter-server-updates-and-upgrades/generate-pre-update-reports.html">pre-update reports</a>.</p>
 <hr />
 <h2 id="quick-boot">Quick Boot<a class="headerlink" href="#quick-boot" title="Permanent link">&para;</a></h2>
-<p><strong>Quick Boot</strong> restarts the VMkernel (ESXi kernel) without performing a full hardware POST (Power-On Self-Test) cycle. This significantly reduces the time a host spends in maintenance mode during patching.</p>
+<p><strong>Quick Boot</strong> restarts ESXi without restarting the server hardware. The host skips the long hardware checks, so it spends less time in maintenance mode.</p>
 <table>
 <thead>
 <tr>
-<th>Aspect</th>
-<th>Full Reboot</th>
+<th></th>
+<th>Normal restart</th>
 <th>Quick Boot</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hardware POST</td>
-<td>Yes — full BIOS/UEFI initialization</td>
-<td><strong>No</strong> — skipped</td>
-</tr>
-<tr>
-<td>Hardware reinitialization</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td>VMkernel restart</td>
+<td>ESXi restarts</td>
 <td>Yes</td>
 <td>Yes</td>
 </tr>
 <tr>
-<td>Typical reboot time</td>
-<td>10–20 minutes</td>
-<td>2–5 minutes</td>
+<td>Hardware restarts and runs its checks</td>
+<td>Yes</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>Available on all hardware</td>
+<td>Works on all servers</td>
 <td>Yes</td>
-<td>No — hardware must be certified</td>
+<td>No. The server model and its drivers must support it</td>
 </tr>
 </tbody>
 </table>
-<h3 id="quick-boot-requirements">Quick Boot Requirements<a class="headerlink" href="#quick-boot-requirements" title="Permanent link">&para;</a></h3>
-<ul>
-<li>ESXi 7.0 or later</li>
-<li>UEFI firmware (not legacy BIOS)</li>
-<li>Hardware on the VMware Quick Boot HCL</li>
-<li>No pass-through (DirectPath I/O) devices configured on the host</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check Quick Boot eligibility from ESXi CLI</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/bin/checkQuickBoot.sh
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Or from vCenter — check host's Quick Boot support status in</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Lifecycle Manager → Hosts → select host → view Quick Boot column</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Quick Boot Eligibility Check Results
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>=====================================
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Host: esx-prod-01.lab.local
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>BIOS Version: 12.5.2 Build 19193900
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Firmware: HPE iLO 2.70
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Quick Boot Support: SUPPORTED
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Quick Boot Status: ENABLED
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Last Quick Boot: 2024-01-15 03:22:14 UTC
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Reboot Time (Full): 8m 42s
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Reboot Time (Quick Boot): 1m 18s
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Compatible Drivers: 247/251
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Incompatible Drivers: 4
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  - vmw_ahci (requires full reboot)
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  - bnx2x (requires full reboot)
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  - be2net (requires full reboot)
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  - lpfc (requires full reboot)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h3 id="what-can-stop-quick-boot">What can stop Quick Boot<a class="headerlink" href="#what-can-stop-quick-boot" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>ESXi version</th>
+<th>Quick Boot doesn't work if</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>/bin/checkQuickBoot.sh: command not found</code></td>
-<td>Verify the script exists at that path or use the full path <code>/opt/vmware/bin/checkQuickBoot.sh</code> if installed in a different location.</td>
+<td>All versions</td>
+<td>The server model or a device driver isn't supported, or the server has DPUs</td>
 </tr>
 <tr>
-<td><code>Permission denied</code></td>
-<td>Run the script with appropriate privileges using <code>sudo /bin/checkQuickBoot.sh</code> or as root.</td>
+<td>8.0 and earlier</td>
+<td>The TPM is on, passthrough devices are in use, or persistent memory is installed</td>
 </tr>
 <tr>
-<td><code>Quick Boot Support: NOT SUPPORTED</code></td>
-<td>Update the host's BIOS/firmware to a version that supports Quick Boot, or use traditional full reboots via Lifecycle Manager.</td>
+<td>8.0 Update 1 and later</td>
+<td>Intel TXT is on</td>
 </tr>
 </tbody>
 </table>
-</div>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Quick Boot requires UEFI</strong> — hosts using legacy BIOS firmware are not eligible. Pass-through devices (DirectPath I/O/PCI passthrough) also disqualify a host from Quick Boot because hardware must be fully reinitialized when passthrough devices are in use. Know these two disqualifying conditions for the exam.</p>
-</blockquote>
+<p>If a check fails, the host does a normal restart instead.</p>
+<p><strong>Don't turn off the TPM just to get Quick Boot.</strong> From ESXi 7.0 Update 2, turning off a TPM that was in use can stop the host from starting.</p>
+<p>Check a host over SSH. This command only reads:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/lib/vmware/loadesx/bin/loadESXCheckCompat.py
+</code></pre></div>
+<div class="highlight"><span class="filename">Example output (Broadcom KB 312153)</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>This system is compatible with Quick Boot.
+</code></pre></div>
+<p>If the host isn't compatible, the script lists the reasons.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/312153/understanding-esxi-quick-boot-compatibil.html">Understanding ESXi Quick Boot Compatibility</a> and <a href="https://knowledge.broadcom.com/external/article/425234/esxi-quick-boot-is-not-supported-when-in.html">Quick Boot and Intel TXT</a>.</p>
 <hr />
 <h2 id="secure-boot-for-esxi">Secure Boot for ESXi<a class="headerlink" href="#secure-boot-for-esxi" title="Permanent link">&para;</a></h2>
 <p>Secure Boot ensures that ESXi only loads cryptographically signed code, preventing unauthorized modifications to the hypervisor at boot time.</p>
 <h3 id="secure-boot-chain">Secure Boot Chain<a class="headerlink" href="#secure-boot-chain" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>UEFI Firmware
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    │  validates signature of
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    ▼
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ESXi Bootloader (mboot.efi)
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    │  validates signature of
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    ▼
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>VMkernel (vmkernel64.gz)
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    │  validates signature of
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    ▼
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>All VIBs and modules loaded into VMkernel
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>UEFI Firmware
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    │  validates signature of
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    ▼
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ESXi Bootloader (mboot.efi)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    │  validates signature of
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    ▼
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>VMkernel (vmkernel64.gz)
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    │  validates signature of
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    ▼
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>All VIBs and modules loaded into VMkernel
 </code></pre></div>
 <p>Every component in the chain must be signed and validated. If any component fails signature verification, the host halts.</p>
 <div class="admonition danger">
 <p class="admonition-title">Secure Boot commands removed</p>
 <p>We couldn't confirm the old <code>esxcli system secureboot</code> commands. One was meant to turn on Secure Boot, and an error fix said to <strong>take the host out of maintenance mode</strong> first. As this page says, a host stops starting if any part fails its signature check. <strong>So turning on Secure Boot on a host with an unsigned VIB could stop it from starting.</strong> If a change may have started, don't restart the host or change its firmware settings again. Keep the logs and any working sessions. Contact the VMware team, Broadcom and the hardware vendor. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># View only: show this host's encryption settings</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># View only: is Secure Boot on?</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># View only: could Secure Boot be turned on?</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>-s   Enabled or Disabled
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>-c   "Secure boot can be enabled" or "Secure boot CANNOT be enabled"
 </code></pre></div>
+<p>If it can't be turned on, find out which VIBs are the cause before you change anything. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-upgrade/upgrading-esxi-hosts-upgrade/after-upgrading-or-migrating-hosts-upgrade/enable-secure-boot-on-an-upgraded-esxi-host-upgrade.html">Broadcom's validation script guide</a>.</p>
 <p><strong>Before turning on Secure Boot</strong>, check every VIB with Broadcom's guide for your version. Ask the hardware vendor which firmware settings to use. Plan the change for <strong>one host</strong>, including maintenance mode, a restart and how to recover. Get approval, and keep a tested way to reach the host's console.</p>
 <p><strong>Requirements:</strong>
 - UEFI firmware with Secure Boot support
@@ -8620,7 +8488,9 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 <li><strong>Verify</strong> — Quickstart validates configuration and reports issues</li>
 </ol>
 <p><strong>Limitations:</strong>
-- Hosts must be running ESXi 6.7 or later for Quickstart
+- Hosts need ESXi 6.7 Update 2 or later
+- You assign licenses separately
+- If you skip Quickstart, you can't bring it back for that cluster (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/organizing-your-inventory/creating-and-configuring-clusters/use-quickstart-to-configure-a-cluster.html">Broadcom</a>)
 - Hosts with existing configuration may not be compatible with Quickstart networking configuration
 - Quickstart cannot configure advanced networking (PVLAN, custom NIOC profiles) — these require post-Quickstart manual configuration</p>
 <hr />
@@ -8649,52 +8519,45 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
 </tr>
 </tbody>
 </table>
-<h3 id="deploying-vms-from-content-library">Deploying VMs from Content Library<a class="headerlink" href="#deploying-vms-from-content-library" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># PowerCLI — deploy VM from Content Library template</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-ContentLibraryItem<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Ubuntu-22.04-Template"</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">$datastore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Datastore<span class="w"> </span><span class="s2">"vSAN-Datastore"</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>New-VM<span class="w"> </span>-ContentLibraryItem<span class="w"> </span><span class="nv">$template</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span>-Name<span class="w"> </span><span class="s2">"web-server-01"</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span>-Datastore<span class="w"> </span><span class="nv">$datastore</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span>-ResourcePool<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span>-Confirm:<span class="nv">$false</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Name                 PowerState Num CPUs MemoryGB
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>----                 ---------- -------- --------
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>web-server-01        PoweredOff  4        8
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h3 id="two-kinds-of-template">Two Kinds of Template<a class="headerlink" href="#two-kinds-of-template" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>OVF template</th>
+<th>VM template</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Get-ContentLibraryItem : The term 'Get-ContentLibraryItem' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
-<td>Import the VMware.VimAutomation.Core module with <code>Import-Module VMware.VimAutomation.Core</code> before running the script.</td>
+<td>What it is</td>
+<td>A set of files you can export</td>
+<td>A real template that also appears in the vCenter inventory</td>
 </tr>
 <tr>
-<td><code>New-VM : The object 'vSAN-Datastore' cannot be found.</code></td>
-<td>Verify the datastore name matches exactly with <code>Get-Datastore | Select-Object Name</code> and ensure you are connected to the correct vCenter server.</td>
+<td>How subscribers get it</td>
+<td>They synchronize it</td>
+<td>You <strong>publish</strong> it to them. Synchronizing doesn't copy VM templates</td>
 </tr>
 <tr>
-<td><code>New-VM : Cannot bind argument to parameter 'ResourcePool' because it is an invalid ResourcePool object.</code></td>
-<td>Replace <code>-ResourcePool $cluster</code> with <code>-ResourcePool (Get-ResourcePool -Name "Resources" -Location $cluster)</code> to pass a valid resource pool instead of a cluster object.</td>
+<td>Edit with check out and check in</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="version-management">Version Management<a class="headerlink" href="#version-management" title="Permanent link">&para;</a></h3>
-<p>VM templates in Content Library support versioning. When you update a template (e.g., apply OS patches), a new version is created. Subscribed libraries sync the latest version automatically (if configured for immediate sync) or on demand.</p>
+<h3 id="update-a-vm-template">Update a VM Template<a class="headerlink" href="#update-a-vm-template" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Check out</strong> a VM from the template. Others can still deploy from the template while you work.</li>
+<li>Make your changes, then power off the VM.</li>
+<li><strong>Check in</strong> the VM. This creates a new version of the template.</li>
+</ol>
+<h3 id="deploy-a-vm">Deploy a VM<a class="headerlink" href="#deploy-a-vm" title="Permanent link">&para;</a></h3>
+<p>In the vSphere Client, open the library, right-click the template and choose <strong>New VM from This Template</strong>. Test the first VM before you create more.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Published vs Subscribed</strong> is a key exam topic. A <strong>published</strong> library makes content available to others — it acts as the source. A <strong>subscribed</strong> library consumes content from a published library. A subscribed library can be set to <strong>sync on demand</strong> (items are downloaded only when needed) or <strong>sync immediately</strong> (all content is pre-downloaded). Subscribed libraries are read-only — you cannot add content to a subscribed library.</p>
+<p><strong>VCP-DCV Exam Note:</strong> A <strong>published</strong> library shares its content, and a <strong>subscribed</strong> library receives it. You can't add or remove content in a subscribed library. With <strong>when needed</strong>, it downloads only the item list at first. With <strong>immediately</strong>, it downloads everything.</p>
 </blockquote>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/using-content-librariesvsphere-vm-admin/manage-vm-templates-in-a-content-libraryvsphere-vm-admin.html">Manage VM Templates</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/using-content-librariesvsphere-vm-admin/create-and-edit-a-content-libraryvsphere-vm-admin.html">Create a Content Library</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/synchronize-a-library-item-h5-and-flex.html">Synchronize a Library Item</a>.</p>
 <hr />
 <h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8726,7 +8589,7 @@ Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 12:07:52 UTC"><span class="timeago" datetime="2026-12-02T12:07:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 12:07:52 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 10:57:46 UTC"><span class="timeago" datetime="2026-12-22T10:57:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 10:57:46 UTC">2026-12-22</span>
   </span>
 
     
