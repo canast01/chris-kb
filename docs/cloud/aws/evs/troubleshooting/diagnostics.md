@@ -318,8 +318,8 @@ PROBLEM: esxi-host-04.lab.local state=UNKNOWN
 CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # vCenter support bundle (SSH to VCSA)
 ssh root@<vcenter-ip>
-vc-support.sh -L /tmp/vc-support
-# Or: VAMI → https://<vcenter>:5480 → Monitoring → Create Support Bundle
+vc-support -l   # saved in /storage/log
+# Or: VAMI → https://<vcenter>:5480 → Actions → Create Support Bundle
 
 # NSX-T support bundle (REST API)
 TASK_ID=$(curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
@@ -347,14 +347,6 @@ vm-support -w /tmp
 
 
 ```text title="Expected output"
-root@vcsa-prod-01:~# vc-support.sh -L /tmp/vc-support
-Collecting support bundle...
-Collecting vCenter Server logs...
-Collecting ESXi host information...
-Collecting vSAN cluster data...
-Support bundle created: /tmp/vc-support/vc-support-2024-01-15-14-32-45.tar.gz
-Size: 487 MB
-
 RUNNING
 SUCCEEDED
 
@@ -460,4 +452,4 @@ admin@hcx-manager-01:~$ aws evs list-environments --query 'environmentSummaries[
 - `GET /api/v1/cluster/status` shows NSX-T cluster STABLE with BGP peers ESTABLISHED
 - VPC Flow Logs query shows no new REJECT entries for the affected source/destination pair
 - VM connectivity test succeeds: ping from affected VM to target IP returns 0% loss
-- `vc-support.sh` bundle collection completes without errors — no new Error events in vpxd.log
+- `vc-support -l` completes without errors — no new Error events in vpxd.log

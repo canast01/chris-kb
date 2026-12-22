@@ -56,37 +56,23 @@ collecting_an_esxi_support_bundle -> using_aria_operations_for_logs: uses
 ```
 ## Collecting a vCenter Support Bundle
 
-In vSphere Client: **Menu** → **Administration** → **Support** → **Export Support Bundle**
-
-Or from VAMI at `https://<vcenter>:5480` → **Support**
+- **vSphere Client:** right-click the vCenter and choose **Export System Logs**.
+- **Management page:** `https://<vcenter>:5480` → **Actions → Create Support Bundle**.
+- **Command line:** `vc-support -l` ([Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html)).
 
 ## Collecting an ESXi Support Bundle
 
-Via vSphere Client: Right-click host → **Export System Logs**
+In the vSphere Client, right-click the host and choose **Export System Logs**. Or use SSH:
 
-Or via SSH:
 ```bash
-vm-support -n <bundle-name>
+# On the ESXi host: save the bundle to a datastore with enough free space
+vm-support -w /vmfs/volumes/<datastore>
 ```
 
-
-```text title="Expected output"
-Generating support bundle: vm-support-2024-01-15-14-32-45.tar.gz
-Collecting system logs...
-Collecting configuration files...
-Collecting performance data...
-Collecting network diagnostics...
-Bundle generation complete.
-Bundle location: /var/log/vm-support-2024-01-15-14-32-45.tar.gz
-Bundle size: 487.3 MB
+```text title="What to look for"
+The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vm-support: command not found` | Ensure you are running this command on an ESXi host or vCenter Server where vm-support is installed, or use the full path `/usr/lib/vmware/bin/vm-support`. |
-    | `Permission denied` | Run the command with root privileges using `sudo vm-support -n <bundle-name>` or log in as root. |
-    | `Error: Bundle name contains invalid characters` | Use only alphanumeric characters, hyphens, and underscores in the bundle name; avoid spaces and special characters. |
 ## Using Aria Operations for Logs
 
 - Search by hostname, IP, or keyword

@@ -431,44 +431,25 @@ Enabled: true
 ## Step 7 — Collect support bundle for VMware SR
 
 ```bash
-# On the ESXi host
-vm-support -n -w /tmp/
-# Output: /tmp/esx-<hostname>-<date>.tgz
-# -n = no interactive prompt; -w = output directory
-
-# Transfer to a workstation
-scp root@<esxi-host>:/tmp/esx-*.tgz /local/path/
-
-# Alternative: vSphere Client
-# Host → Actions → Export System Logs
-# This downloads logs from vCenter for both the host and vCenter itself
-
-# Include in VMware SR:
-# - vm-support bundle .tgz
-# - esxtop CSV if performance is involved
-# - Specific error lines from vmkernel.log and hostd.log
-# - Time window and VM/datastore names involved
+# On the ESXi host: save the bundle to a datastore with enough free space
+vm-support -w /vmfs/volumes/<datastore>
 ```
 
-
-```text title="Expected output"
-Generating support bundle for host esx-prod-01.lab.local...
-Collecting system information...
-Collecting log files...
-Collecting performance data...
-Creating bundle...
-Support bundle created: /tmp/esx-prod-01-2024-01-15-14-32-45.tgz
-Bundle size: 287 MB
-
-root@esx-prod-01:/tmp# scp root@esx-prod-01:/tmp/esx-*.tgz /local/path/
-esx-prod-01-2024-01-15-14-32-45.tgz                100%  287MB   8.2MB/s   00:35
+```text title="What to look for"
+The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 ```
+
+You can also right-click the host in the vSphere Client and choose **Export System Logs**.
+
+**Send with the support request:** the bundle, an esxtop CSV file if it's a performance problem, the exact error lines, the time of the problem (with the time zone), and the names of the VMs and datastores.
+
+Source: [Broadcom KB 313542](https://knowledge.broadcom.com/external/article/313542).
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Permission denied (publickey,password).` | Ensure SSH is enabled on the ESXi host and the root account credentials are correct. |
-    | `No such file or directory` | Run `vm-support -n -w /tmp/` first to generate the bundle before attempting to transfer it. |
+    | `No such file or directory` | Run `vm-support` first to create the bundle before attempting to transfer it. |
     | `Disk space exhausted` | Free up space on /tmp (at least 500 MB) or specify an alternate output directory with `-w /vmfs/volumes/datastore1/`. |
 ---
 

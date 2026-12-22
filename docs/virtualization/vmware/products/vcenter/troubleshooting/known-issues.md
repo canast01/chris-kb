@@ -56,7 +56,7 @@ disk_space -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `Cannot connect to vCenter — certificate expired` | vSphere 6.7–8.0 | STS signing certificate expires after 2 years | Run `fixsts.sh` script (KB 76719) or manually reissue STS cert | Requires manual intervention — not patched automatically |
+| `Cannot connect to vCenter — certificate expired` | vSphere 6.7–8.0 | The STS signing certificate has expired | Take a snapshot or backup, then replace it with **vCert** ([KB 385107](https://knowledge.broadcom.com/external/article/385107)) | You must replace it yourself |
 | `Error 503 — Service Unavailable` on vSphere Client login | vSphere 7.x | SSO token service down or Lookup Service unresponsive | Restart `vmware-stsd` and `vmware-rhttpproxy` via `service-control` | Varies by build |
 | `Token validation failed` after AD domain password change | vSphere 7.x / 8.x | vCenter service account password expired in AD | Update AD account password in vCenter Identity Sources | N/A |
 | PSC replication failure after network partition | External PSC deployments (6.7) | Topology split causing PSC sync lag | Check partner status with `/usr/lib/vmware-vmdir/bin/vdcrepadmin -f showpartnerstatus -h localhost -u administrator` ([KB 410816](https://knowledge.broadcom.com/external/article/410816/error-cannot-see-replication-partner-whe.html)); force resync or converge to embedded PSC | 7.0 (embedded PSC mandatory) |

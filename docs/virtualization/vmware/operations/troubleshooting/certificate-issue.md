@@ -168,12 +168,16 @@ All services started successfully.
     | `vecs-cli: command not found` | Verify the vmafd service is running with `systemctl status vmware-vmafd` and ensure you're executing on the vCenter appliance, not a remote host. |
     | `Error: Failed to start service vpxd. Check /var/log/vmware/vpxd/vpxd.log for details.` | Review the vpxd log for startup errors (often certificate or database connectivity issues) before attempting to restart dependent services. |
     | `Error: Cannot stop all services — some services are locked by running processes.` | Wait 30–60 seconds for in-flight requests to complete, then retry `service-control --stop --all`, or use `service-control --stop --all --force` if the delay is unacceptable. |
-**If STS cert is expired** — this requires special remediation:
 
-1. Reference VMware KB 79248 for the `fixsts.sh` procedure.
-2. This requires SSH access to VCSA as root.
-3. The STS cert is replaced via LDAP update or the `fixsts.sh` script depending on vCenter version.
-4. After replacement, restart all vCenter services.
+**If the STS signing certificate has expired:**
+
+1. Take a powered-off snapshot of vCenter, or make sure you have a good backup. If you use Enhanced Linked Mode, do this for **every** linked vCenter at the same time.
+2. Download **vCert** from [Broadcom KB 385107](https://knowledge.broadcom.com/external/article/385107) and copy it to vCenter.
+3. Sign in to vCenter over SSH as root and run it.
+4. Use its menu to check the certificates, then replace the STS signing certificate.
+5. Restart the services when vCert asks, then test a sign-in.
+
+See [Certificate Chain](../../../internals/certificate-chain/) for how the certificates fit together.
 
 ---
 

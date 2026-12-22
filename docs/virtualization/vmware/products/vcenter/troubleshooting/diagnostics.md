@@ -455,29 +455,18 @@ $global:DefaultVIServer | Select-Object Name, Version, Build
 ## Step 8 — Collect support bundle and escalation evidence
 
 ```bash
-# Generate support bundle via VCSA shell (recommended)
-/usr/bin/vm-support -n vcenter.example.local
-ls -lh /var/core/esx-*.tgz
-scp /var/core/esx-<timestamp>.tgz user@transfer-host:/path/
-
-# Or: via VAMI
-# https://<vcenter>:5480 → Support → Create Support Bundle
-
-# Or: via vSphere Client
-# Administration → Deployment → System Configuration → Export System Logs
+# Sign in to vCenter over SSH, type "shell", then run:
+vc-support -l
 ```
 
-
-```text title="Expected output"
-Generating support bundle for vcenter.example.local...
-Gathering system logs and diagnostics...
-Bundle generation completed successfully.
-Support bundle location: /var/core/esx-20240115-143022.tgz
-
--rw-r--r-- 1 root root 847M Jan 15 14:30 /var/core/esx-20240115-143022.tgz
-
-esx-20240115-143022.tgz                    100%  847MB   12.3MB/s   01:09
+```text title="What to look for"
+The name of the finished bundle. It's saved in /storage/log.
+Copy it to your computer, then delete it so the log disk doesn't fill up.
 ```
+
+You can also use the management page (`https://<vcenter>:5480` → **Actions → Create Support Bundle**), or right-click the vCenter in the vSphere Client and choose **Export System Logs**.
+
+Source: [Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html).
 
 !!! warning "Common errors"
     | Error | Fix |

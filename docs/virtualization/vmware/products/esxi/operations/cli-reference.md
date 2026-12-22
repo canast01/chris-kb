@@ -657,8 +657,8 @@ grep -i "link down\|carrier\|vmnic" /var/log/vmkernel.log | tail -20
 grep -i "isolation\|restart\|fdm" /var/log/fdm.log | tail -20
 
 # Collect support bundle
-vm-support -n -w /tmp/
-# Output: /tmp/esx-<hostname>-<date>.tgz
+vm-support -w /vmfs/volumes/<datastore>
+# The last lines show the full path of the .tgz file
 
 # Remote syslog
 esxcli system syslog config get

@@ -3,122 +3,36 @@ title: vSphere Monitoring
 tags:
   - internals
   - vmware
-description: "Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter..."
+description: "vSphere performance limits, log locations, support bundles, vCLS retreat mode, ESXTOP and PowerCLI statistics, with sources."
 ---
 
-# vSphere Monitoring — Performance, Logs, and Skyline
+# vSphere Monitoring — Performance, Logs, and Support Bundles
 
 <div class="kb-summary">
-Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter, support bundle collection, vSphere Cluster Services retreat mode, VMware Skyline proactive monitoring, and hands-on tools including ESXTOP, RESXTOP, and PowerCLI Get-Stat.
+Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter, support bundles, vSphere Cluster Services retreat mode, what replaced VMware Skyline, and tools including ESXTOP, RESXTOP, and PowerCLI Get-Stat.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 ---
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Performance, Logs, and Skyline \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "CPU Usage (%)",
-        "zone": "Safe",
-        "val": 20
-      },
-      {
-        "metric": "CPU Usage (%)",
-        "zone": "Alert",
-        "val": 80
-      },
-      {
-        "metric": "CPU Latency (%)",
-        "zone": "Safe",
-        "val": 95
-      },
-      {
-        "metric": "CPU Latency (%)",
-        "zone": "Alert",
-        "val": 5
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+**When a VM is slow, check these in order.** The limits are explained further down.
+
+```d2
+direction: down
+
+slow: "A VM is slow" {shape: oval}
+cpu: "1. CPU (esxtop, press c)\n%RDY 10 or more for each vCPU" {shape: rectangle}
+mem: "2. Memory (press m)\nSWR/s or MCTLSZ 1 or more" {shape: rectangle}
+disk: "3. Storage (press u)\nDAVG 25 ms or KAVG 3 ms or more" {shape: rectangle}
+net: "4. Network (press n)\n%DRPTX or %DRPRX above 0" {shape: rectangle}
+guest: "5. Look inside the guest" {shape: rectangle}
+
+slow -> cpu: start here
+cpu -> mem: CPU is fine
+mem -> disk: memory is fine
+disk -> net: storage is fine
+net -> guest: network is fine
 ```
 
 ## Performance Charts
@@ -133,77 +47,59 @@ vCenter performance charts provide metric data for hosts, VMs, clusters, datasto
 | **Past month** | 2 hours | 1 month | Capacity trend analysis |
 | **Past year** | 1 day | 1 year | Long-term capacity planning |
 
+These are the default settings. The day, week, month and year charts keep averages, so short spikes disappear from them.
+
 **Metric groups available:** CPU, Memory, Disk, Network, Storage I/O (SIOC), Cluster services.
 
-Real-time data is collected in memory on ESXi hosts. When rolled up to vCenter, averages are stored in the vCenter database (vPostgres). If vCenter is unavailable, real-time data is temporarily lost.
+Each ESXi host collects its own real-time data. vCenter saves the averages in its database.
 
 ---
 
 ## CPU Metrics
 
-| Metric | Description | Healthy Threshold | Concern |
-|---|---|---|---|
-| **CPU Usage (%)** | Percentage of physical CPU capacity consumed | < 80% average | > 90% sustained |
-| **CPU Ready (ms)** | Time a vCPU spent ready to run but waiting for a physical core | < 5 ms per 20s interval | > 10 ms = contention |
-| **CPU Co-Stop (ms)** | Time an SMP VM's vCPU was paused waiting for co-scheduling (Fault Tolerance) | ~0 for non-FT VMs | Any value in FT VMs = investigate |
-| **CPU Swap-Wait (ms)** | Time vCPUs waited for memory being swapped | ~0 | Any value = memory pressure causing CPU stall |
-| **CPU Latency (%)** | Percentage of time waiting for scheduling | < 5% | > 10% sustained |
+| Metric | What it measures | When to look closer |
+|---|---|---|
+| **CPU Usage (%)** | How much CPU is being used | High for long periods, compared with what's normal for that VM or host |
+| **CPU Ready** | Time a virtual CPU was ready to run but had to wait for a physical CPU | 5–10% per virtual CPU: take care. **10% or more: act** |
+| **CPU Co-Stop** | Time a VM with **several virtual CPUs** was held back so its CPUs stay in step | 3% or more |
+| **CPU Swap-Wait** | Time spent waiting for swapped memory to be read from disk | 5% or more. The host is short of memory |
+| **Max Limited (%MLMTD)** | Time a virtual CPU was held back by a **CPU limit** | 1% or more. Remove the limit if you can |
+
+The ESXTOP figures are from [Broadcom KB 308290](https://knowledge.broadcom.com/external/article/308290/esxtop-overview-for-performance-troubles.html). They're starting points, not hard limits.
 
 ### Understanding CPU Ready
 
-CPU Ready is the most important CPU contention metric. It measures how long a vCPU was in the "ready" state — meaning it was runnable but no physical CPU was available to schedule it.
+vCenter charts show CPU Ready in **milliseconds**, added up over the chart's interval. ESXTOP shows a **percentage**. Always convert before you compare them:
 
-```bash
-# ESXTOP — view CPU Ready (field: %RDY)
-esxtop
-# Press 'c' for CPU view
-# Look at %RDY column per VM world
+**CPU Ready % = milliseconds ÷ (interval in seconds × 1,000) × 100**
 
-# In batch mode — collect 10 samples at 5-second intervals
-esxtop -b -d 5 -n 10 > /tmp/cpu_stats.csv
+| Chart | Interval | 5% ready is | 10% ready is |
+|---|---|---|---|
+| Real-time | 20 seconds | 1,000 ms | 2,000 ms |
+| Past day | 5 minutes | 15,000 ms | 30,000 ms |
+| Past week | 30 minutes | 90,000 ms | 180,000 ms |
+| Past month | 2 hours | 360,000 ms | 720,000 ms |
 
-# PowerCLI — get CPU Ready metric for a VM
-Get-Stat -Entity (Get-VM "web-server-01") \
-  -Stat cpu.ready.summation \
-  -Start (Get-Date).AddHours(-1) \
-  -Interval 20 | Select Timestamp, Value
+Source: [Broadcom KB 306576](https://knowledge.broadcom.com/external/article/306576/converting-between-cpu-summation-and-cpu.html).
+
+!!! warning "Check whether you're reading one CPU or all of them"
+    The figure for a whole VM adds up all its virtual CPUs. 2,000 ms on the real-time chart is 10% for a VM with 1 virtual CPU, but only 2.5% per CPU for a VM with 4. Divide by the number of virtual CPUs before you compare it with the limits above.
+
+```powershell
+# CPU Ready % for each virtual CPU over the last hour
+Get-Stat -Entity (Get-VM "web-server-01") -Stat cpu.ready.summation -Realtime |
+  Where-Object { $_.Instance -ne '' } |
+  Select-Object Timestamp, Instance,
+    @{N='ReadyPct';E={[math]::Round($_.Value / ($_.IntervalSecs * 1000) * 100, 2)}}
 ```
 
+To see it live, run `esxtop` on the host, press **c**, and read **%RDY**. Press **e** and enter the VM's group ID (GID) to see each virtual CPU.
 
-```text title="Expected output"
-# esxtop interactive mode (press 'c' for CPU view)
-ESXTOP for VMware ESXi 7.0.3 build-19482429 — 14:32:15
-GID  NAME                NWLD %USED  %RDY %SYS %WAIT %IDLE
-  1  web-server-01        4   18.5   2.3  0.8  1.2  77.2
-  2  db-primary-03        8   42.1   5.7  1.1  3.2  48.0
-  3  app-cache-02         2    8.9   0.4  0.3  0.1  90.3
-  4  monitoring-vm        1   12.4   1.1  0.5  0.8  85.2
-  5  backup-staging       6   31.2   4.2  0.9  2.1  61.6
+**What causes it:** too many virtual CPUs on the host, VMs with more virtual CPUs than they need, or a CPU limit. Check **%MLMTD** first. If it's above zero, a limit is part of the cause.
 
-# esxtop batch mode output (first 5 lines of /tmp/cpu_stats.csv)
-"GID","NAME","NWLD","%USED","%RDY","%SYS","%WAIT","%IDLE"
-1,"web-server-01",4,18.5,2.3,0.8,1.2,77.2
-1,"web-server-01",4,19.1,2.8,0.9,1.3,75.9
-1,"web-server-01",4,17.8,1.9,0.7,1.1,78.5
-1,"web-server-01",4,20.3,3.1,1.0,1.4,74.2
-...
+**What to do:** remove limits that aren't needed, give oversized VMs fewer virtual CPUs, move VMs to a less busy host, or add hosts.
 
-# PowerCLI output
-Timestamp           Value
----------           -----
-2024-01-15 14:32:10 1847
-2024-01-15 14:52:10 2156
-2024-01-15 15:12:10 1923
-2024-01-15 15:32:10 2341
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `esxtop: command not found` | Run esxtop directly on an ESXi host via SSH or vSphere Client console, not from a Windows/Linux management station. |
-    | `Get-Stat : The term 'Get-Stat' is not recognized` | Install VMware PowerCLI module with `Install-Module -Name VMware.PowerCLI -Force` and import it via `Import-Module VMware.PowerCLI`. |
-    | `Exception calling "AddHours" with "1" argument(s): Object reference not set to an instance of an object.` | Ensure you are connected to vCenter with `Connect-VIServer -Server vcenter.example.com` before running Get-Stat. |
-> **VCP-DCV Exam Note:** **CPU Ready threshold is typically > 10 ms per 20-second interval** (or expressed as > 5% in some older references). CPU Ready is caused by too many vCPUs competing for too few physical cores — common with over-provisioned VMs. The fix is to reduce the number of vCPUs on VMs that don't need them, not to add more hosts. **CPU Co-Stop** is specific to Fault Tolerance VMs — it measures synchronization pauses between primary and secondary VMs.
+> **VCP-DCV Exam Note:** On the real-time chart, **1,000 ms of CPU Ready is 5%**. **Co-Stop** affects any VM with more than one virtual CPU. It isn't a Fault Tolerance metric. High Co-Stop usually means the VM has too many virtual CPUs, or it has [snapshots that are slowing its storage](https://knowledge.broadcom.com/external/article/304570/high-costop-cstp-values-seen-during-virt.html).
 
 ---
 
@@ -211,11 +107,11 @@ Timestamp           Value
 
 | Metric | Description | What It Indicates |
 |---|---|---|
-| **Active** | Memory the guest OS is actively reading/writing | True working set size |
+| **Active** | An **estimate** of the memory used recently | How busy the memory is right now |
 | **Consumed** | Physical memory allocated and backed by RAM (includes shared) | Actual host RAM in use |
-| **Balloon** | Memory reclaimed by the balloon driver (vmmemctl) | Host is memory-pressured; guest is being asked to give back pages |
+| **Balloon** | Memory reclaimed by the balloon driver (vmmemctl) | The host is short of memory, or the VM has reached a memory limit |
 | **Swap (In/Out)** | Memory swapped to the .vswp file on disk | Severe memory pressure — expect significant performance degradation |
-| **Compressed** | Memory compressed into the memory compression cache | Moderate pressure; less severe than swapping |
+| **Compressed** | Memory squeezed into a smaller space instead of being swapped | The host is close to swapping |
 | **Overhead** | VMkernel overhead per VM | Fixed cost per VM for VMX process and virtualization structures |
 
 ### Balloon Driver Operation
@@ -224,49 +120,33 @@ When a host runs low on physical memory, the VMkernel inflates the **balloon dri
 
 Balloon is preferred over swapping because guest-side paging is more intelligent (the guest knows which pages are truly idle) than VMkernel-level swapping.
 
-Memory reclamation priority order (from least to most disruptive):
-1. **TPS (Transparent Page Sharing)** — deduplicate identical memory pages across VMs
-2. **Balloon** — ask the guest to free memory via balloon driver
-3. **Compression** — compress pages into memory compression cache
-4. **Swap** — write pages to .vswp disk file (most disruptive)
+How ESXi takes memory back, from least to most harmful:
 
-```bash
-# ESXTOP — view memory metrics (press 'm')
-esxtop
-# Key columns: MCTLSZ (balloon size MB), SWPWRT/SWPRD (swap activity)
+1. **Page sharing** stores identical memory pages once. By default it only works **inside each VM**, not between VMs ([Broadcom KB 323624](https://knowledge.broadcom.com/external/article/323624/additional-transparent-page-sharing-mana.html)).
+2. **Ballooning** asks the guest to give memory back. It needs VMware Tools.
+3. **Compression** squeezes pages that would otherwise be swapped.
+4. **Swapping** writes pages to the VM's `.vswp` file. This slows the VM down the most.
 
-# PowerCLI — get balloon metric
-Get-Stat -Entity (Get-VMHost "esxi01.corp.local") \
-  -Stat mem.vmmemctl.average \
-  -Start (Get-Date).AddHours(-2) \
-  -Interval 300
+```powershell
+# Balloon and swap for each host in a cluster over the last hour (in KB)
+Get-Cluster "Production-Cluster" | Get-VMHost |
+  Get-Stat -Stat mem.vmmemctl.average, mem.swapused.average -Realtime |
+  Group-Object { $_.Entity.Name }, MetricId |
+  Select-Object Name, @{N='MaxKB';E={($_.Group | Measure-Object Value -Maximum).Maximum}}
 ```
 
+In `esxtop`, press **m** and look at these columns:
 
-```text title="Expected output"
-Loaded plugin 'vsanObserver'
-ESXTOP started — press 'm' for memory view
-GID  NAME             MCTLSZ  SWPWRT  SWPRD  TCHD   NCHD   PSHP   SHPS
-  1  VM-web-01        512.0   0.0     0.0    4096   2048   1024   512
-  2  VM-db-prod       2048.5  128.3   64.1   8192   6144   2560   1280
-  3  VM-app-cache     256.2   0.0     0.0    2048   1024   512    256
-  4  VM-backup        1024.1  256.7   192.4  4096   3072   1536   768
+| Column | Meaning | Look closer at |
+|---|---|---|
+| **MCTLSZ** | Memory taken back by the balloon driver, in MB | 1 or more |
+| **SWCUR** | Memory swapped out now, in MB | 1 or more |
+| **SWR/s, SWW/s** | Swap reads and writes happening now | 1 or more |
+| **ZIP/s, UNZIP/s** | Memory being compressed or uncompressed | 1 or more |
 
-Timestamp                     Entity         Metric                 Value
----------                     ------         ------                 -----
-2024-01-15 14:32:00 -05:00    esxi01.corp... mem.vmmemctl.average   384.50
-2024-01-15 14:37:00 -05:00    esxi01.corp... mem.vmmemctl.average   412.25
-2024-01-15 14:42:00 -05:00    esxi01.corp... mem.vmmemctl.average   398.75
-2024-01-15 14:47:00 -05:00    esxi01.corp... mem.vmmemctl.average   425.10
-2024-01-15 14:52:00 -05:00    esxi01.corp... mem.vmmemctl.average   441.80
-```
+**SWCUR can stay above zero after the shortage ends**, because pages only come back when the VM needs them. If SWR/s and SWW/s are zero, the shortage may be over.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
-    | `Get-Stat : Cannot bind argument to parameter 'Entity' because it is null.` | Verify the ESXi hostname matches exactly and the vCenter account has permissions to query that host. |
-> **VCP-DCV Exam Note:** Know what each memory metric means and the reclamation order. **Balloon** means the VMkernel is asking guests to return memory. **Swap** means memory is being written to disk — this indicates severe pressure and will cause noticeable VM performance degradation. **Active memory** is the most accurate measure of a VM's true memory need — a VM with 8 GB allocated but only 500 MB active is a candidate for reclamation.
+> **VCP-DCV Exam Note:** Know what each metric means and the order above. **Swap** is the worst sign. **Don't cut a VM's memory based on Active alone.** It's a short-term estimate, and databases and Java programs hold memory that it doesn't count. Check inside the guest first.
 
 ---
 
@@ -274,50 +154,32 @@ Timestamp                     Entity         Metric                 Value
 
 ### Disk Latency Metrics
 
-| Metric | Description | Healthy | Concern |
-|---|---|---|---|
-| **DAVG (Device Average Latency)** | Latency in the storage device (array or disk) — time from HBA to device acknowledgment | < 10 ms | > 20 ms |
-| **KAVG (Kernel Average Latency)** | Latency in the VMkernel storage stack (queueing in the kernel) | < 2 ms | > 4 ms |
-| **GAVG (Guest Average Latency)** | Total latency seen by the guest OS (DAVG + KAVG) | < 15 ms | > 25 ms |
+| Metric | Where the time is spent | Look closer at |
+|---|---|---|
+| **DAVG** | Outside the host: adapter, storage network and array | 25 ms or more |
+| **KAVG** | Inside ESXi, usually waiting in a queue | 3 ms or more |
+| **GAVG** | What the VM sees: DAVG + KAVG | 25 ms or more |
 
-**Interpretation:**
-- High DAVG, low KAVG → problem is in the storage array or fabric
-- High KAVG, low DAVG → problem is VMkernel queuing (queue depth, too many concurrent I/Os)
-- High GAVG with both DAVG and KAVG normal → investigate in-guest I/O patterns
+These limits are from [Broadcom KB 308290](https://knowledge.broadcom.com/external/article/308290/esxtop-overview-for-performance-troubles.html). [KB 344099](https://knowledge.broadcom.com/external/article/344099/using-esxtop-to-identify-storage-perform.html) is stricter and says none of the three should stay above **10 ms**. For flash storage, use the stricter figure and compare with what's normal for your array.
+
+**What the figures tell you:**
+
+- **High DAVG, low KAVG:** the delay is in the array or the storage network.
+- **High KAVG:** I/O is queuing in ESXi. Check queue depth and the path policy.
+- **Both normal, but the application is slow:** look inside the guest.
+
+In `esxtop`, press **d** for storage adapters, **u** for storage devices, or **v** for each VM's disks.
 
 ```bash
-# ESXTOP — view disk metrics (press 'u' for storage adapter, 'd' for disk)
-esxtop
-# DAVG, KAVG, GAVG visible in disk device view
-
-# esxcli — check storage path latency
+# On the ESXi host: read, write and error counts for one device since the host started
 esxcli storage core device stats get --device naa.xxxxxx
 ```
 
-
-```text title="Expected output"
-# ESXTOP — view disk metrics (press 'u' for storage adapter, 'd' for disk)
-esxtop
-(esxtop interactive terminal interface launches — real-time monitoring display with columns: DAVG, KAVG, GAVG, CMDS/s, MB/s)
-
-# esxcli — check storage path latency
-esxcli storage core device stats get --device naa.6001405abcdef1234567890123456789
-Device naa.6001405abcdef1234567890123456789 Statistics:
-  Read Commands: 45821
-  Write Commands: 12340
-  Read Bytes: 2147483648
-  Write Bytes: 536870912
-  Read Latency (us): 1240
-  Write Latency (us): 890
-  IOPS: 1523
-  Throughput (MB/s): 287.4
+```text title="What to look for"
+Failed commands, reads or writes that keep going up when you run it again.
+This command shows counts, not latency. Use esxtop for latency.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown device naa.xxxxxx` | Replace `naa.xxxxxx` with the actual NAA identifier from `esxcli storage core device list`. |
-    | `Error: esxtop: command not found` | Ensure you are connected directly to an ESXi host via SSH or console; esxtop only runs on ESXi, not vCenter. |
 ### Network Metrics
 
 | Metric | Description | Concern |
@@ -326,7 +188,7 @@ Device naa.6001405abcdef1234567890123456789 Statistics:
 | **Dropped Rx/Tx (packets)** | Packets dropped due to buffer overflow | Any sustained drop rate |
 | **Packets Received/Transmitted** | Packet rate — useful for PPS-sensitive workloads | Context-dependent |
 
-Dropped packets on receive (Rx) indicate the VM or host cannot consume packets fast enough. Dropped packets on transmit (Tx) indicate the uplink is saturated.
+**Dropped receive packets** often mean the VM can't take packets fast enough. **Dropped transmit packets** often mean the network adapter is overloaded.
 
 ---
 
@@ -334,276 +196,154 @@ Dropped packets on receive (Rx) indicate the VM or host cannot consume packets f
 
 ### ESXi Key Logs
 
+The logs are in `/var/run/log`. `/var/log` leads to the same files.
+
 | Log File | Location | Contents |
 |---|---|---|
 | **vmkernel.log** | `/var/log/vmkernel.log` | Core VMkernel messages — storage, networking, hardware events |
-| **vmkwarning.log** | `/var/log/vmkwarning.log` | Warning-level VMkernel messages only |
-| **vobd.log** | `/var/log/vobd.log` | VMkernel observation daemon — hardware observation events (CIM) |
+| **vmkwarning.log** | `/var/log/vmkwarning.log` | Warnings and alerts copied from the VMkernel log |
+| **vobd.log** | `/var/log/vobd.log` | VMkernel Observation events, such as lost storage paths or network links |
 | **hostd.log** | `/var/log/hostd.log` | Host daemon — all host management operations via vCenter or direct API |
 | **vpxa.log** | `/var/log/vpxa.log` | vCenter agent on ESXi — communication with vCenter |
 | **fdm.log** | `/var/log/fdm.log` | Fault Domain Manager — vSphere HA agent events |
-| **storageRM.log** | `/var/log/storageRM.log` | Storage Resource Manager — SIOC events |
 | **shell.log** | `/var/log/shell.log` | ESXi Shell (SSH) command history |
-| **auth.log** | `/var/log/auth.log` | Authentication events — login/logout, sudo |
-| **syslog.log** | `/var/log/syslog.log` | General syslog output |
+| **auth.log** | `/var/log/auth.log` | Successful and failed ESXi Shell sign-ins |
+| **syslog.log** | `/var/log/syslog.log` | Management services starting, scheduled tasks and console use |
+| **vmksummary.log** | `/var/log/vmksummary.log` | Host starts and stops, and an hourly heartbeat |
+| **esxupdate.log** | `/var/log/esxupdate.log` | Patch and update installs |
+| **vmware.log** | The VM's own folder | Events for one VM |
+
+Source: [Broadcom KB 306962](https://knowledge.broadcom.com/external/article/306962/location-of-esxi-log-files.html).
 
 ### vCenter Key Logs
 
 | Log File | Location | Contents |
 |---|---|---|
 | **vpxd.log** | `/var/log/vmware/vpxd/vpxd.log` | Main vCenter service log — all vCenter operations |
-| **vcsservicemanager.log** | `/var/log/vmware/vcsservicemanager.log` | vCenter service manager — service start/stop, dependency management |
-| **sso/vmware-sts-idmd.log** | `/var/log/vmware/sso/` | SSO identity management — login, token, federation events |
-| **eam/eam.log** | `/var/log/vmware/eam/eam.log` | ESX Agent Manager — vCLS agent VM management |
-| **content-library/cls.log** | `/var/log/vmware/content-library/` | Content Library service events |
+| **SSO logs** | `/var/log/vmware/sso/` | Sign-in. Start with `websso.log`, `tokenservice.log` and `vmware-identity-sts.log` |
+| **eam.log** | `/var/log/vmware/eam/` | ESX Agent Manager |
+| **Content Library logs** | `/var/log/vmware/content-library/` | Content Library service |
+| **vpxd-svcs.log** | `/var/log/vmware/vpxd-svcs/` | Permissions, tags and other supporting services |
 
-> **VCP-DCV Exam Note:** Key log file associations to memorize: **fdm.log → vSphere HA**. **vpxa.log → ESXi-to-vCenter agent communication**. **vpxd.log → vCenter main service**. **vobd.log → hardware events via CIM**. These are common exam targets. On ESXi, most logs are in `/var/log/`. On VCSA, most vCenter-specific logs are in `/var/log/vmware/`.
+Sources: [Broadcom KB 312194](https://knowledge.broadcom.com/external/article/312194/location-of-vcenter-server-log-files.html) and [KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html).
+
+> **VCP-DCV Exam Note:** Learn these pairs: **fdm.log** is vSphere HA, **vpxa.log** is the vCenter agent on the host, **hostd.log** is the host's own management service, and **vpxd.log** is vCenter.
 
 ```bash
-# View recent HA events on an ESXi host
-tail -f /var/log/fdm.log
+# On the ESXi host: recent vSphere HA messages
+tail -50 /var/log/fdm.log
 
-# Filter for storage errors in vmkernel log
-grep -i "error\|fail" /var/log/vmkernel.log | tail -50
+# Recent warnings and alerts
+tail -50 /var/log/vmkwarning.log
 
-# View hostd log for specific VM operations
+# Messages about one VM
 grep "web-server-01" /var/log/hostd.log | tail -30
-
-# List services and their status on ESXi
-esxcli system process list | grep -i log
 ```
 
-
-```text title="Expected output"
-2024-01-15T14:32:18.045Z [7F4A2C1B] HA: Received heartbeat from host-02.lab.local (10.20.30.45)
-2024-01-15T14:32:22.112Z [7F4A2C1C] HA: Master election in progress, candidate host-01.lab.local
-2024-01-15T14:32:25.891Z [7F4A2C1D] HA: Cluster reconfiguration completed, 4 hosts active
-2024-01-15T14:32:31.456Z [7F4A2C1E] HA: Heartbeat timeout from host-03.lab.local, isolation detected
-2024-01-15T14:32:35.223Z [7F4A2C1F] HA: VM restart initiated for prod-db-01 on host-01.lab.local
-^C
-
-2024-01-15T10:15:42.123Z cpu0:2048)WARNING: NFS: NFS server 10.50.60.10 not responding
-2024-01-15T10:16:01.456Z cpu1:2049)ERROR: ScsiDeviceIO: Command 0x28 failed: H:0x0 D:0x2 P:0x0
-2024-01-15T10:16:15.789Z cpu2:2050)WARNING: VMFS: Heartbeat failed on volume datastore-03
-2024-01-15T10:16:28.234Z cpu0:2051)ERROR: PSA: Path failover initiated for device naa.60000000000000001
-2024-01-15T10:16:42.567Z cpu3:2052)FAIL: iSCSI session timeout to target iqn.2020-01.local:storage-01
-...
-
-2024-01-15T09:45:12.234Z [hostd.pl] web-server-01: VM power on initiated by admin@vsphere.local
-2024-01-15T09:45:15.567Z [hostd.pl] web-server-01: CPU reservation 4000 MHz allocated
-2024-01-15T09:45:18.891Z [hostd.pl] web-server-01: Memory reservation 8192 MB allocated
-2024-01-15T09:45:22.123Z [hostd.pl] web-server-01: vNIC 0 connected to vSwitch0
-2024-01-15T09:45:25.456Z [hostd.pl] web-server-01: VM power on completed successfully
-...
-
-   PID    Name                                   World ID Busy CPU Sys CPU
-  2048    vmkernel                                    1    0.0%   0.0%
-  2156    hostd                                    2048    1.2%   0.8%
-  2234    vpxa                                     2049    0.5%   0.3%
-  2312    syslog                                   2050    0.1%   0.0%
-  2401    vobd                                     2051    0.3%   0.2%
-  2489    wsman                                    2052    0.2%   0.1%
+```text title="What to look for"
+The time of the problem. ESXi logs use UTC, so convert from your local time first.
+Messages that repeat, or that start just before the problem.
 ```
+
+**ESXi replaces old log files as new ones are written.** Send logs to a central log server so you still have them after a crash.
 
 ---
 
 ## Log Bundle Generation
 
+Support bundles contain host names, IP addresses and settings. Only send them through Broadcom's support site, and delete your copies when the case is closed.
+
 ### ESXi Support Bundle
 
+**From vCenter:** right-click the vCenter or host and choose **Export System Logs**.
+
+**From the host:**
+
 ```bash
-# Generate support bundle from ESXi CLI (creates .tgz in /var/tmp)
-vm-support
+# Save the bundle to a datastore with enough free space
+vm-support -w /vmfs/volumes/datastore1
 
-# Generate and specify output location
-vm-support -w /vmfs/volumes/datastore1/
-
-# From vCenter UI: Host → Monitor → Support → Export System Logs
-# This calls vm-support remotely and downloads the bundle
-
-# Using vim-cmd
-vim-cmd hostsvc/advopt/view | grep diagnostic
-
-# Alternative — use the ESXi DCUI or direct SSH
-ssh root@esxi01.corp.local "vm-support" && \
-  scp root@esxi01.corp.local:/var/tmp/esx-*.tgz .
+# See the options for your ESXi version
+vm-support -h
 ```
 
-
-```text title="Expected output"
-Generating support bundle, this may take a few minutes...
-Collecting system logs...
-Collecting system state information...
-Collecting sar data...
-Collecting disk information...
-Collecting network information...
-Support bundle completed successfully.
-Bundle location: /var/tmp/esx-esxi01-2024-01-15-14-32-45.tgz
-Bundle size: 287 MB
-
-diagnostic.coreMaxSize = "110"
-diagnostic.coreMaxFiles = "100"
-diagnostic.enableFencingClockHosts = "true"
-diagnostic.heapMaxSize = "512"
-
-esx-esxi01-2024-01-15-14-32-45.tgz                    100%  287MB   4.2MB/s   01:08
+```text title="What to look for"
+The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vm-support: error: insufficient space on /var/tmp` | Specify an alternate writable datastore path with `-w /vmfs/volumes/datastore_name/` or free space on the host. |
-    | `Permission denied (publickey,password).` | Ensure SSH is enabled on the ESXi host and root credentials are correct; verify firewall rules allow port 22 inbound. |
-    | `vim-cmd: Unknown command` | Run the command from the ESXi shell directly (not from vCenter); if using vCenter, use `esxcli system syslog config get` instead. |
+Source: [Broadcom KB 313542](https://knowledge.broadcom.com/external/article/313542).
+
 ### VCSA Support Bundle
 
+Use any one of these ([Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html)):
+
+- **vSphere Client:** right-click the vCenter, choose **Export System Logs**, and include the vCenter Server logs.
+- **Management page:** sign in to `https://<vcenter>:5480`, then choose **Actions → Create Support Bundle**.
+- **Command line:** sign in to vCenter over SSH, type `shell`, then run:
+
 ```bash
-# From VAMI (port 5480): Administration → Support → Create Support Bundle
-# Download from the VAMI browser interface after generation
-
-# From VCSA API
-curl -X POST \
-  "https://vcenter.corp.local/api/appliance/support-bundle" \
-  -H "vmware-api-session-id: <session-token>"
-
-# From VCSA shell
-vc-support.sh
-# Output: /var/tmp/vc-support-*.tgz
+vc-support -l
 ```
 
-
-```text title="Expected output"
-% curl -X POST \
-  "https://vcenter.corp.local/api/vcenter/support-bundle" \
-  -H "vmware-api-session-id: 52b20672-3dcc-4a00-8000-000000000001"
-{
-  "value": "support-bundle-vcenter.corp.local-2024.01.15-14.32.45.tgz",
-  "status": "RUNNING"
-}
-
-% vc-support.sh
-Generating support bundle for vCenter Server 8.0.1.00000...
-Collecting system logs...
-Collecting vCenter services status...
-Collecting database information...
-Collecting network configuration...
-Support bundle created: /var/tmp/vc-support-2024.01.15-14.32.45.tgz
-Bundle size: 487 MB
+```text title="What to look for"
+The name of the finished bundle. It's saved in /storage/log.
+Copy it to your computer, then delete it so the log disk doesn't fill up.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `HTTP/1.1 401 Unauthorized` | Ensure the session token is valid and not expired; obtain a fresh token via `/api/session` endpoint with valid vCenter credentials. |
-    | `vc-support.sh: command not found` | Run the command from the vCenter shell (SSH to VCSA) or use the full path `/usr/lib/vmware-vmafd/bin/vc-support.sh`. |
 ---
 
 ## vSphere Cluster Services (vCLS) Retreat Mode
 
-**vSphere Cluster Services (vCLS)** are agent VMs that vCenter automatically deploys into clusters to maintain DRS and HA functionality. Even if vCenter becomes unavailable, vCLS agent VMs keep cluster services running.
+**vSphere Cluster Services (vCLS)** are small system VMs that vCenter adds to each cluster. **DRS needs at least one of them running.** vSphere HA uses DRS to choose the best host when it restarts VMs.
 
-Under normal operation, vCenter deploys 3 vCLS agent VMs per cluster (1 for small clusters). These VMs are managed by vCenter and cannot be manually deleted — vCenter recreates them automatically.
+| Version | vCLS VMs in a cluster |
+|---|---|
+| Before 8.0 Update 3 (External vCLS) | Up to 3. Clusters with 1 or 2 hosts have 1 or 2 |
+| 8.0 Update 3 and later (Embedded vCLS) | 2, or 1 in a single-host cluster |
+
+vCenter looks after these VMs and creates them again if they're removed. Don't change them by hand.
+
+**vCenter 9.0 deprecates vCLS.** Read [Broadcom KB 316514](https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html) before you follow 8.x advice on version 9.
 
 ### Retreat Mode
 
-**Retreat mode** temporarily disables vCLS and removes the agent VMs from a cluster. This is used exclusively for troubleshooting scenarios where vCLS VMs are causing problems (e.g., interfering with maintenance, consuming resources in a resource-constrained environment during troubleshooting).
+**Retreat mode** removes the vCLS VMs from one cluster. Use it for a short time, such as to fix broken vCLS VMs or before you delete a cluster.
 
-**Enabling retreat mode (per cluster):**
-```bash
-# Find the cluster's MoRef ID
-# From PowerCLI:
-$cluster = Get-Cluster "Production-Cluster"
-$cluster.ExtensionData.MoRef.Value
-# Example output: domain-c123
+!!! warning "DRS stops working while retreat mode is on"
+    - VMs aren't balanced between hosts.
+    - **VMs don't move off a host by themselves when it enters maintenance mode.**
+    - vSphere HA still restarts VMs, but not always on the best host.
+    - On a vSAN cluster, the Cluster Service health shows **Degraded**.
 
-# Enable retreat mode by modifying cluster advanced setting
-# vCenter UI: Cluster → Configure → vSphere Cluster Service → Retreat Mode
-# Or via API — set config.retreatMode = true on the cluster
+**To turn it on (7.0 Update 3o, 8.0 Update 2 and later):**
 
-# PowerCLI approach
-$clusterView = Get-View $cluster
-$spec = New-Object VMware.Vim.ClusterConfigSpecEx
-# retreatMode is set via cluster configuration API
-```
+1. Select the cluster and open **Configure → vSphere Cluster Services → General**.
+2. Select **Edit vCLS Mode**.
+3. Choose **Retreat Mode** and select **OK**.
+4. Wait for the vCLS VMs to disappear.
 
+**To turn it off:** go to the same place and choose **System Managed**. Then check that the vCLS VMs are back and DRS works.
 
-```text title="Expected output"
-domain-c123
-```
+For older versions, follow the steps in KB 316514.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-Cluster : The term 'Get-Cluster' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Load the VMware PowerCLI module first with `Import-Module VMware.PowerCLI`. |
-    | `You do not have permission to perform this operation.` | Ensure your vCenter user account has Administrator or Cluster Administrator role on the target cluster. |
-**Impact of retreat mode:**
-- vCLS agent VMs are powered off and removed
-- **DRS enters manual mode** — automated load balancing stops
-- **HA Optimal Placement is disabled** — HA can still restart VMs but without optimized placement
-- vCenter-level cluster health checks are affected
-
-> **VCP-DCV Exam Note:** The most common exam question about vCLS retreat mode asks about its **impact on HA**. The correct answer is that **HA Optimal Placement is disabled** when retreat mode is active — HA can still function and restart VMs, but optimal placement decisions require vCLS. Retreat mode is not a permanent setting and should only be used temporarily for troubleshooting.
+> **VCP-DCV Exam Note:** In vSphere 8, retreat mode means **DRS doesn't work** and **HA restarts VMs without the best placement**. HA itself keeps working.
 
 ---
 
-## VMware Skyline
+## VMware Skyline Has Ended
 
-**VMware Skyline** is VMware's proactive support and monitoring platform. It collects telemetry data from vSphere environments and analyzes it against known issue signatures, security advisories, and best practices.
+**Broadcom turned off VMware Skyline Advisor on October 4, 2024** and deleted the data it had collected ([Broadcom KB 319011](https://knowledge.broadcom.com/external/article/319011/vmware-skyline-frequently-asked-question.html)). If you still have a Skyline Collector, it no longer does anything useful. Follow your change process to remove it, along with its accounts and firewall rules.
 
-### What Skyline Does
+**What to use instead:** **Diagnostics for VMware Cloud Foundation**. It checks for known problems, security issues and recommended updates.
 
-| Capability | Description |
+| Version | What it covers |
 |---|---|
-| **Proactive monitoring** | Continuous collection of vSphere telemetry — configurations, logs, performance data |
-| **Health checks** | Validates environment against VMware-defined health rules |
-| **Advisory recommendations** | Surfaces known issues before they become outages |
-| **Security advisories** | Alerts when installed versions have known CVEs |
-| **Support acceleration** | Pre-populates support tickets with environment context when you open a case |
+| Aria Operations 8.18 | Only part of the old Skyline checks, mainly findings about missing patches |
+| VCF Operations 9.0 and later | The full set of Skyline Advisor checks |
 
-### Skyline Advisor Pro
+See [Broadcom KB 371661](https://knowledge.broadcom.com/external/article/371661) for the list of checks.
 
-Skyline Advisor Pro is the enhanced tier offering:
-- Custom health checks per environment
-- Integration with your support contract
-- API access for automation
-- Trending analysis and executive-level reporting
-
-### Configuring Skyline Data Collection
-
-```bash
-# Skyline Collector is a virtual appliance deployed in your environment
-# Configuration is done via the Skyline Collector VAMI (port 5480)
-
-# Verify Skyline Collector connectivity to VMware cloud endpoints
-curl -s https://sc-collector.vmware.com/ping
-
-# PowerCLI — check if Skyline health is enabled
-(Get-View ServiceInstance).Content.Health
-```
-
-
-```text title="Expected output"
-{"status":"pong","timestamp":"2024-01-15T09:42:33Z","collector_id":"sc-collector-prod-us-west-2","version":"8.7.2"}
-
-HealthSystemManager
-Key                 Value
----                 -----
-systemHealthManager HealthSystemManager
-numericSensorInfo   {NumericSensorInfo, NumericSensorInfo, NumericSensorInfo...}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `The term 'Get-View' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Load the VMware.VimAutomation.Core PowerCLI module with `Import-Module VMware.VimAutomation.Core` before running Get-View commands. |
-    | `Unable to connect to the remote server` | Verify the Skyline Collector appliance is running and accessible on the network; check firewall rules and DNS resolution for sc-collector.vmware.com. |
-### Relationship to Aria Operations
-
-VMware Aria Operations (formerly vRealize Operations) and Skyline serve different purposes:
-- **Skyline** — vendor-managed proactive support; VMware analyzes your telemetry against their global knowledge base
-- **Aria Operations** — customer-managed performance and capacity management; you define policies and thresholds; runs in your environment or as SaaS
+**vSAN Skyline Health** has a similar name but is a different feature. It's the vSAN health check inside vCenter.
 
 ---
 
@@ -613,154 +353,87 @@ VMware Aria Operations (formerly vRealize Operations) and Skyline serve differen
 
 ESXTOP is the primary real-time performance tool for ESXi hosts. It runs interactively via SSH or in batch mode for data collection.
 
-| ESXTOP View | Key | Important Columns |
+| ESXTOP view | Key | Important columns |
 |---|---|---|
-| CPU | c | %USED, %RDY, %CSTP, %MLMTD |
-| Memory | m | MEMSZ, MCTLSZ (balloon), SWPWRT, SWPRD |
-| Network | n | MbRX/s, MbTX/s, DRPRX/s, DRPTX/s |
-| Disk/Storage Adapter | u | CMDS/s, DAVG, KAVG |
-| Disk Device | d | DAVG/cmd, KAVG/cmd, GAVG/cmd |
-| Virtual Disk | v | RDLATENCY, WRLATENCY |
-| Power | p | PCPU power states |
+| CPU | c | %USED, %RDY, %CSTP, %MLMTD, %SWPWT |
+| Memory | m | MCTLSZ (balloon), SWCUR, SWR/s, SWW/s, N%L |
+| Network | n | MbTX/s, MbRX/s, %DRPTX, %DRPRX |
+| Storage adapter | d | CMDS/s, DAVG, KAVG, GAVG |
+| Storage device | u | CMDS/s, DAVG, KAVG, GAVG |
+| VM disks | v | LAT/rd, LAT/wr |
+| Power | p | Power states for each physical CPU |
 
 ```bash
-# Interactive ESXTOP
+# Live view. Press V (capital) to show only VMs, h for help, q to quit
 esxtop
 
-# Batch mode — 30 samples at 2-second intervals, write to CSV
-esxtop -b -d 2 -n 30 > /tmp/perf_data.csv
-
-# Replay mode — analyze a previously captured batch file
-esxtop -R /tmp/perf_data.csv
-
-# Filter to specific VM (useful in busy environments)
-esxtop   # then press 'e' to expand, search by VM name
+# Save 30 samples, 10 seconds apart, to a CSV file on a datastore
+esxtop -b -a -d 10 -n 30 > /vmfs/volumes/datastore1/esxtop-host01.csv
 ```
 
-
-```text title="Expected output"
-Batch mode output (esxtop -b -d 2 -n 30 > /tmp/perf_data.csv):
-(no output — command completes silently)
-
-Replay mode output (esxtop -R /tmp/perf_data.csv):
-ESXTOP REPLAY MODE
-Replaying from: /tmp/perf_data.csv
-Sample 1 of 30 (timestamp: 2024-01-15T14:32:45Z)
-  CPU%USED: 18.5  MEM%USED: 62.3  DISK RD: 1245 MB/s  DISK WR: 342 MB/s
-  VM: prod-web-01  CPU: 12.3%  MEM: 4096 MB  READY: 2.1%
-  VM: prod-db-02   CPU: 5.2%   MEM: 8192 MB  READY: 0.8%
-  VM: test-app-03  CPU: 0.9%   MEM: 2048 MB  READY: 0.1%
-Sample 2 of 30 (timestamp: 2024-01-15T14:32:47Z)
-  CPU%USED: 19.1  MEM%USED: 62.5  DISK RD: 1267 MB/s  DISK WR: 358 MB/s
+```text title="What to look for"
+The second command shows nothing until it finishes, after about 5 minutes.
+The file can be large with -a (all counters). Open it in Windows Performance Monitor or Excel.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot open batch file /tmp/perf_data.csv` | Verify the batch file exists and was created successfully with `ls -la /tmp/perf_data.csv`. |
-    | `Error: esxtop: command not found` | Run esxtop directly on an ESXi host via SSH or vSphere console, not from a remote management station. |
-    | `Error: Permission denied writing to /tmp/perf_data.csv` | Ensure the user running esxtop has write permissions to /tmp or specify an alternative writable directory. |
+**Replay mode doesn't read CSV files.** `esxtop -R <folder>` replays performance snapshots collected by `vm-support -p`, after you unpack the bundle. See [Using Replay Mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-monitoring-and-performance-8-0/performance-monitoring-utilities-resxtop-and-esxtop/using-replay-mode.html).
+
 ### RESXTOP
 
-RESXTOP is ESXTOP accessed remotely without SSH, using the vSphere CLI. It connects to a host via the vSphere API and presents the same interface as ESXTOP.
+RESXTOP is ESXTOP run from another computer, so you don't need SSH on the host. **It only runs on Linux**, and you [download it from Broadcom](https://developer.broadcom.com/tools/vmware-vsphere-resxtop/latest).
 
 ```bash
-# RESXTOP from a remote system with vSphere CLI installed
-resxtop --server esxi01.corp.local --username root
+# Connect straight to a host. It asks for the password
+resxtop --server esxi01.example.com --username root
 
-# Batch mode collection remotely
-resxtop --server esxi01.corp.local --batch output.csv --samples 30 --interval 5
+# Connect through vCenter
+resxtop --server vcenter.example.com --vihost esxi01.example.com --username administrator@vsphere.local
+
+# Save 30 samples, 5 seconds apart
+resxtop --server esxi01.example.com --username root -b -d 5 -n 30 > output.csv
 ```
 
-
-```text title="Expected output"
-Connected to esxi01.corp.local
-Authenticating as root...
-Authentication successful.
-
-RESXTOP 7.0.3 build-19482429
-Press 'q' to quit, 'h' for help
-
-   PCPU USED(%): 12.45  PCPU RUN QUEUE: 2.3
-   MEMORY USAGE(%): 68.92  SWAP USED(MB): 0
-   DISK READ(MB/s): 45.23  DISK WRITE(MB/s): 12.67
-   NET RECV(Mbps): 234.5  NET XMIT(Mbps): 89.3
-
-Sample 1/30 collected at 2024-01-15 14:32:18
-Sample 2/30 collected at 2024-01-15 14:32:23
-Sample 3/30 collected at 2024-01-15 14:32:28
-...
-Sample 30/30 collected at 2024-01-15 14:34:13
-Data written to output.csv
+```text title="What to look for"
+The same screens and keys as esxtop. Replay mode (-R) isn't available.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to host esxi01.corp.local on port 443` | Verify the ESXi hostname is resolvable and accessible, and check firewall rules for port 443. |
-    | `Error: Authentication failed for user root` | Confirm the root password is correct and the account is not locked; use `--password` flag or enter interactively when prompted. |
-    | `Error: resxtop: command not found` | Install the vSphere CLI package (e.g., `apt-get install vmware-vsphere-cli` on Linux or download from VMware) and ensure it is in your PATH. |
+If it asks you to trust a certificate, check that it belongs to your host before you accept it. Source: [Using the resxtop Utility](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-monitoring-and-performance/performance-monitoring-utilities-resxtop-and-esxtop/using-the-resxtop-utility.html).
+
 ### PowerCLI Get-Stat
 
-```bash
-# Get CPU Ready for a VM over the last hour (20s intervals)
-Get-Stat -Entity (Get-VM "db-server-01") \
-  -Stat cpu.ready.summation \
-  -Start (Get-Date).AddHours(-1) \
-  -Interval 20 | Measure-Object Value -Average -Maximum
+```powershell
+# Which real-time counters does this VM have?
+Get-StatType -Entity (Get-VM "db-server-01") -Realtime | Sort-Object
 
-# Get memory balloon for all hosts in a cluster
-Get-VMHost -Location (Get-Cluster "Production-Cluster") | ForEach-Object {
-  Get-Stat -Entity $_ -Stat mem.vmmemctl.average \
-    -Start (Get-Date).AddHours(-1) -Interval 300
-} | Select EntityId, Timestamp, Value | Sort-Object Value -Descending
+# Average and highest CPU use over the last hour
+Get-Stat -Entity (Get-VM "db-server-01") -Stat cpu.usage.average -Realtime |
+  Where-Object { $_.Instance -eq '' } |
+  Measure-Object Value -Average -Maximum
 
-# Get disk DAVG for a datastore
-Get-Stat -Entity (Get-Datastore "vSAN-Datastore") \
-  -Stat datastore.totalReadLatency.average \
-  -Start (Get-Date).AddHours(-4) -Interval 300
+# The last 7 days, in 30-minute averages
+Get-Stat -Entity (Get-VM "db-server-01") -Stat cpu.usage.average `
+  -Start (Get-Date).AddDays(-7) -IntervalMins 30
 ```
 
+- Use **`-Realtime`** for 20-second samples. They only go back about an hour.
+- Use **`-IntervalMins`** or **`-IntervalSecs`** for older data. There's no `-Interval` option.
+- If a counter returns nothing for older data, vCenter may not be saving it. Check with `Get-StatType`.
 
-```text title="Expected output"
-Count             : 180
-Average           : 1247.33
-Maximum           : 8934
+Source: [Get-Stat reference](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/get-stat).
 
-EntityId                             Timestamp            Value
---------                             ---------            -----
-HostSystem-host-42                   2024-01-15 14:32:00  2847.5
-HostSystem-host-38                   2024-01-15 14:27:00  1923.2
-HostSystem-host-41                   2024-01-15 14:22:00  1456.8
-HostSystem-host-39                   2024-01-15 14:17:00   892.3
-HostSystem-host-40                   2024-01-15 14:12:00   445.1
-
-Timestamp            Value
----------            -----
-2024-01-15 14:45:30  3.847
-2024-01-15 14:40:30  3.621
-2024-01-15 14:35:30  2.934
-2024-01-15 14:30:30  2.156
-2024-01-15 14:25:30  1.823
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VM : The term 'Get-VM' is not recognized` | Load the VMware PowerCLI module with `Import-Module VMware.VimAutomation.Core` before running these commands. |
-    | `You are not currently connected to any vCenter servers` | Connect to vCenter first using `Connect-VIServer -Server <vcenter-fqdn>` with appropriate credentials. |
-    | `Get-Stat : A parameter cannot be found that matches parameter name 'Interval'` | Use `-IntervalSecs` instead of `-Interval` for the time period in seconds. |
 ### Key Metrics Summary Table
 
-| Metric | Tool | Threshold | Action If Exceeded |
+| Metric | ESXTOP column | Look closer at | First things to check |
 |---|---|---|---|
-| CPU Ready | ESXTOP %RDY, vCenter charts | > 10 ms / 20s interval | Reduce vCPU count, add hosts |
-| CPU Co-Stop | ESXTOP %CSTP | > 0 on FT VMs | Review FT secondary placement |
-| Memory Balloon | ESXTOP MCTLSZ, mem.vmmemctl | Any sustained value | Add RAM to host, reduce VM allocation |
-| Memory Swap Write | ESXTOP SWPWRT | > 0 | Immediate attention — add RAM |
-| Disk DAVG | ESXTOP disk view | > 20 ms | Array performance investigation |
-| Disk KAVG | ESXTOP disk view | > 4 ms | Reduce VMkernel queue depth |
-| Network Dropped Rx | ESXTOP DRPRX/s | > 0 sustained | Increase VM network buffer, check NIC saturation |
+| CPU Ready | %RDY | 10% per virtual CPU (1,000 ms on the real-time chart is 5%) | CPU limits, oversized VMs, a busy host |
+| CPU Co-Stop | %CSTP | 3% | Too many virtual CPUs, or snapshots |
+| CPU limit | %MLMTD | 1% | Remove the limit |
+| Balloon | MCTLSZ | 1 MB | Host memory, and memory limits on the VM |
+| Swapping now | SWR/s, SWW/s | 1 | Host memory. Act quickly |
+| Device latency | DAVG | 25 ms (10 ms for the stricter limit) | Array and storage network |
+| Kernel latency | KAVG | 3 ms | Queue depth and path policy |
+| Dropped packets | %DRPTX, %DRPRX | 1% | Network adapter load, guest network driver |
+| Local memory | N%L | Below 80% | NUMA placement and VM size |
 
 ---
 

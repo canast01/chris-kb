@@ -695,60 +695,34 @@ This generates a `.zip` file with all logs consolidated.
 ### From VCSA shell
 
 ```bash
-# Generate support bundle from VCSA (SSH to VCSA as root)
-vc-support.sh -l /tmp/vc-support-bundle
-
-# This generates a .tgz in /tmp — download via SCP or SFTP
+# Sign in to vCenter over SSH, type "shell", then run:
+vc-support -l
 ```
 
-
-```text title="Expected output"
-Generating support bundle, this may take several minutes...
-Collecting vCenter Server logs...
-Collecting inventory data...
-Collecting performance statistics...
-Collecting system information...
-Support bundle generation completed successfully.
-Bundle location: /tmp/vc-support-bundle-2024-01-15-14-32-45.tgz
-Bundle size: 487 MB
+```text title="What to look for"
+The name of the finished bundle. It's saved in /storage/log.
+Copy it to your computer, then delete it so the log disk doesn't fill up.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vc-support.sh: command not found` | Ensure you are logged in as root and the vCenter Server Appliance is fully booted; the script is located in /usr/lib/vmware-vpx/bin/. |
-    | `Permission denied` | Verify the /tmp directory has write permissions (chmod 777 /tmp) or specify an alternate writable directory with sufficient free space. |
-    | `Disk space low: required 2GB, available 512MB` | Free up disk space on the VCSA or redirect the bundle to a mounted NFS/SMB share with adequate capacity. |
+Source: [Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html).
+
 ### From ESXi shell (individual host)
 
 ```bash
-# Collect ESXi support bundle with vSAN logs
-vm-support --log-level 6 --vsan
-
-# Output written to /var/tmp/vmsupport/
-# Transfer to support-accessible location
-scp /var/tmp/vmsupport/*.tgz user@jumphost:/tmp/
+# On the ESXi host: save the bundle to a datastore with enough free space
+vm-support -w /vmfs/volumes/<datastore>
 ```
 
-
-```text title="Expected output"
-Collecting support information...
-Gathering system logs...
-Collecting vSAN diagnostics...
-Creating support bundle...
-Support bundle created: /var/tmp/vmsupport/esx-host-prod-01.vmkernel.2024-01-15--14-32-45.tgz (487 MB)
-Compressing logs...
-Support bundle complete.
-
-esx-host-prod-01.vmkernel.2024-01-15--14-32-45.tgz          100%  487MB   12.3MB/s   00:40
+```text title="What to look for"
+The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vm-support: command not found` | Verify you are running this command directly on an ESXi host (not a vCenter server) with SSH access enabled. |
-    | `Permission denied (publickey,password)` | Ensure your SSH key is loaded (`ssh-add ~/.ssh/id_rsa`) or provide explicit credentials with `scp -i /path/to/key`. |
-    | `No such file or directory` | Wait for the vm-support command to complete fully before attempting the scp transfer, as the bundle may still be writing. |
+**A normal host bundle already includes the vSAN traces.** Collect one from **every host in the cluster**, then collect the vCenter bundle. Collect the hosts first, because their logs are overwritten sooner.
+
+From vSAN 8.0 Update 1, `vm-support -a Storage:VSANTracesExtended -w <local datastore path>` can also collect longer traces. **They can be over 500 GB**, so check the size first and only do this if support asks.
+
+Source: [Broadcom KB 327035](https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html).
+
 ### vSAN-specific log collection
 
 ```bash
@@ -777,7 +751,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 | vSAN performance | vSphere Client → Monitor → vSAN → Performance | Latency, IOPS, throughput graphs |
 | cmmds dump | `cmmds-tool.py enumerate -d /tmp/dump.json` on ESXi | Object/component UUID mapping and state |
 | vSAN trace | `esxcli vsan trace get` on ESXi | Detailed I/O path events for VMware Support |
-| Support bundle | `vc-support.sh` on VCSA + `vm-support --vsan` on ESXi | All-in-one — required for VMware SR |
+| Support bundle | `vc-support -l` on VCSA + `vm-support` on every ESXi host | All-in-one — required for VMware SR |
 
 ---
 

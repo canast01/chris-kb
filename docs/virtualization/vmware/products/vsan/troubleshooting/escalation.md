@@ -27,7 +27,7 @@ How to escalate VMware vSAN issues to Broadcom support: what data to collect, ho
 │                                                                                                       │
 │   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
 │   │          Step 1 — Collect Data               │  │          Step 2 — Open the SR               │   │
-│   │  Run vm-support --vsan on all hosts          │  │  Go to support.broadcom.com → sign in       │   │
+│   │  Run vm-support on all hosts                 │  │  Go to support.broadcom.com → sign in       │   │
 │   │  Capture cmmds-tool output + health checks   │  │  Product: VMware vSAN; pick version         │   │
 │   │  Note vSAN build + cluster UUID              │  │  Severity: P1 down / P2 degraded / P3 minor │   │
 │   │  Check vSAN Health in vSphere Client         │  │  Attach vm-support bundles + cmmds output   │   │
@@ -211,39 +211,21 @@ LSOM_OBJECT Component Summary:
     | `scp: command not found on ESXi host` | Run the scp command from your management workstation (not the ESXi host) using the syntax `scp root@<esxi-ip>:/tmp/cmmds-*.txt /tmp/`. |
 This is the most critical data for GSS. Run it on every host, not just the one where the issue first appeared.
 
-### 3. Run vm-support with vSAN flag on all hosts
+### 3. Run vm-support on all hosts
+
+Do this on **every** host in the cluster, not just the affected one. A normal bundle already includes the vSAN traces.
 
 ```bash
-# SSH to each host — run on EVERY host in the cluster, not just the affected one
-vm-support --log-level 6 --vsan
-
-# The bundle is written to: /var/core/vm-support-<hostname>-<timestamp>.tgz
-ls -lh /var/core/vm-support-*.tgz
-
-# Copy off the host
-# scp root@<esxi-ip>:/var/core/vm-support-*.tgz /tmp/
+# On the ESXi host: save the bundle to a datastore (not the vSAN one) with enough free space
+vm-support -w /vmfs/volumes/<local-datastore>
 ```
 
-
-```text title="Expected output"
-Generating support bundle with VSAN diagnostics...
-Log level set to 6
-Collecting VSAN cluster information...
-Gathering host configuration and logs...
-Bundle generation completed successfully.
-vm-support bundle written to: /var/core/vm-support-esx-prod-01-20240115-143022.tgz
-
--rw-r--r-- 1 root root 487M Jan 15 14:30 /var/core/vm-support-esx-prod-01-20240115-143022.tgz
--rw-r--r-- 1 root root 512M Jan 15 13:45 /var/core/vm-support-esx-prod-02-20240115-134501.tgz
--rw-r--r-- 1 root root 495M Jan 15 13:22 /var/core/vm-support-esx-prod-03-20240115-132156.tgz
+```text title="What to look for"
+The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vm-support: command not found` | Verify the ESXi host is running vSphere 6.5 or later and that the vm-support utility is available in the PATH. |
-    | `Permission denied` | Run the command as root or with sudo; vm-support requires elevated privileges to collect system logs and VSAN diagnostics. |
-    | `No space left on device` | Free up disk space on /var/core (bundles are typically 400–600 MB each) by removing older support bundles or increasing the datastore partition. |
+Source: [Broadcom KB 327035](https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html).
+
 ### 4. Capture vSAN health checks and resync state
 
 In vSphere Client: navigate to the vSAN cluster → **Monitor** → **vSAN** → **Health**.

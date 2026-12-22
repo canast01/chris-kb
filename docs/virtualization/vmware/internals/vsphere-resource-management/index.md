@@ -22,7 +22,7 @@ vSphere uses a proportional-share scheduler for CPU and memory. Every VM has thr
 |---|---|---|
 | **Reservation** | Hard guarantee — the VM always gets at least this much, even under contention | 0 (none) |
 | **Limit** | Hard cap — the VM never gets more than this, even if resources are idle | Unlimited |
-| **Shares** | Relative priority when resources are *over-committed*. Only apply under contention | Normal (1000 CPU / 1000 mem) |
+| **Shares** | Relative priority when resources are *over-committed*. Only apply under contention | Normal (1,000 per vCPU, and 10 per MB of memory) |
 
 Key operational insight: **shares only matter when the host is overcommitted**. On an idle host all VMs get what they request regardless of share values. Shares become the scheduling currency the moment demand exceeds capacity.
 
@@ -35,7 +35,7 @@ Key operational insight: **shares only matter when the host is overcommitted**. 
 | High | 2000 | 20 |
 | Custom | User-specified | User-specified |
 
-A 4-vCPU VM at High shares has 4 × 2000 = 8000 CPU shares. A 2-vCPU VM at Normal has 2000. Under contention the 4-vCPU VM receives 4× as much CPU time as the 2-vCPU VM.
+A 4-vCPU VM at High shares has 4 × 2000 = 8000 CPU shares. A 2-vCPU VM at Normal has 2000. If both VMs want more CPU than the host has, the first can get up to 4 times as much as the second.
 
 ---
 
@@ -43,41 +43,24 @@ A 4-vCPU VM at High shares has 4 × 2000 = 8000 CPU shares. A 2-vCPU VM at Norma
 
 ### Reservations
 
-A CPU reservation is expressed in MHz (or GHz). When you set a reservation of 2000 MHz on a VM, vCenter will only power on that VM on a host where 2000 MHz of unreserved capacity is available. The reservation is held even when the VM is idle.
+A CPU reservation is expressed in MHz (or GHz). When you set a reservation of 2000 MHz on a VM, vCenter will only power on that VM on a host where 2000 MHz of unreserved capacity is available. Other VMs can use reserved CPU while this VM is idle. **Memory is different:** once the VM has used its reserved memory, ESXi doesn't take it back.
 
-```bash
-# PowerCLI — set CPU reservation
-Get-VM "DB-PROD01" | Get-VMResourceConfiguration | `
+```powershell
+# Read the current settings first
+Get-VM "DB-PROD01" | Get-VMResourceConfiguration |
+  Select-Object VM, CpuReservationMhz, CpuLimitMhz, CpuSharesLevel, MemReservationGB, MemLimitGB
+
+# Set a CPU reservation (add -WhatIf to test it first)
+Get-VM "DB-PROD01" | Get-VMResourceConfiguration |
   Set-VMResourceConfiguration -CpuReservationMhz 2000
 
-# View current allocations
-Get-VM | Get-VMResourceConfiguration | `
-  Select-Object VM, CpuReservationMhz, CpuLimitMhz, CpuSharesLevel
+# Find every VM that has a CPU or memory limit. -1 means no limit
+Get-VM | Get-VMResourceConfiguration |
+  Where-Object { $_.CpuLimitMhz -ne -1 -or $_.MemLimitGB -ne -1 } |
+  Select-Object VM, CpuLimitMhz, MemLimitGB
 ```
 
-
-```text title="Expected output"
-Cpu Reservation Mhz      : 2000
-Memory Reservation Mb    : 512
-Cpu Limit Mhz            : Unlimited
-Cpu Shares Level         : Normal
-
-VM                       CpuReservationMhz CpuLimitMhz CpuSharesLevel
---                       ----------------- ----------- --------------
-DB-PROD01                2000              Unlimited   Normal
-WEB-APP02                1000              Unlimited   Normal
-CACHE-NODE03             500               4000        High
-BACKUP-SRV04             0                 Unlimited   Low
-MONITORING01             250               2000        Normal
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-VM : The term 'Get-VM' is not recognized as the name of a cmdlet` | Load the VMware PowerCLI module with `Import-Module VMware.PowerCLI` before running cmdlets. |
-    | `Set-VMResourceConfiguration : CPU reservation of 2000 MHz exceeds available capacity on host` | Reduce the reservation value or verify the host has sufficient CPU resources available. |
-**Operational concern:** Excessive reservations fragment capacity. If you reserve 8 GHz across 20 VMs on a 48 GHz host, you have committed 33 % of capacity even when all those VMs are idle. DRS cannot migrate a VM away from a host unless the destination has enough unreserved capacity to satisfy the reservation.
+**Operational concern:** Excessive reservations fragment capacity. For example, 20 VMs that each reserve 1 GHz take 20 GHz of a 48 GHz host. That's 42% of what the host can promise, even if the VMs are idle. DRS cannot migrate a VM away from a host unless the destination has enough unreserved capacity to satisfy the reservation.
 
 ### Limits
 
@@ -87,11 +70,11 @@ CPU limits create hard caps. A VM with a 1000 MHz limit will not run faster than
 - VMs billing by the CPU-hour where a cap is contractually required
 - Throttling a batch job that is known to saturate CPUs
 
-> **Never set CPU limits on production VMs without deliberate intent.** A VM that hits its CPU limit is identical (from an application's perspective) to a host that is 100 % CPU saturated. You will see Ready time spike, application latency increase, and the root cause will be invisible unless you specifically check CPU limit counters.
+> **Never set CPU limits on production VMs without deliberate intent.** A VM that hits its CPU limit is identical (from an application's perspective) to a host that is 100 % CPU saturated. `%RDY` goes up, because it **includes** the time the VM waits on its limit. Look at `%MLMTD` in esxtop to see that part. If it's above 0, the limit is the cause.
 
 ### CPU Ready and %RDY
 
-CPU Ready (%RDY) is the percentage of time a vCPU was ready to run but could not be scheduled onto a physical core. It is the primary indicator of CPU contention.
+CPU Ready (`%RDY`) is the share of time a vCPU was ready to run but had to wait for a physical core. **The values below are for one vCPU.** esxtop shows the total for the whole VM, so divide by the number of vCPUs, or press `e` to see each one.
 
 | %RDY value | Interpretation |
 |---|---|
@@ -99,43 +82,19 @@ CPU Ready (%RDY) is the percentage of time a vCPU was ready to run but could not
 | 5–10 % | Moderate contention — investigate |
 | > 10 % | Significant contention — remediate |
 
-```bash
-# esxtop — view CPU ready per VM
-# Launch esxtop → press 'c' for CPU view
-# Column: %RDY per vCPU, %CSTP (co-stop for SMP VMs)
-esxtop
+On the host, run `esxtop` and press `c` for the CPU view. Look at `%RDY`, `%CSTP` and `%MLMTD`.
 
-# vSphere CLI — CPU readiness for all VMs on a host
-esxcli vm process list
-# Use performance manager via PowerCLI for historical RDY data:
-Get-Stat -Entity (Get-VM "APP-01") -Stat cpu.ready.summation `
-  -Start (Get-Date).AddHours(-2) -IntervalMins 5
+```powershell
+# CPU Ready for the last hour, as a percentage for each vCPU
+$vm = Get-VM "APP-01"
+Get-Stat -Entity $vm -Stat cpu.ready.summation -Realtime -Instance "" |
+  Select-Object Timestamp, @{N='ReadyPctPerVcpu';E={
+    [math]::Round($_.Value / ($_.IntervalSecs * 1000) * 100 / $vm.NumCpu, 2) }}
 ```
 
+vCenter stores Ready time in **milliseconds**, not as a percentage. In a 20-second real-time sample, **1,000 ms is 5%** for one vCPU. See [vSphere Monitoring](../vsphere-monitoring/) for more.
 
-```text title="Expected output"
-World ID   GID Name                                   CPU Affinity
-  268435457 268435457 APP-01                          0,1,2,3
-  268435458 268435458 DB-PROD-02                      4,5,6,7
-  268435459 268435459 WEB-LB-03                       0,1
-  268435460 268435460 BACKUP-UTIL                     2,3
-
-Timestamp            Entity      Metric                  Value
-1/15/2025 2:45:00 PM APP-01      cpu.ready.summation    1847.23
-1/15/2025 2:40:00 PM APP-01      cpu.ready.summation    2156.89
-1/15/2025 2:35:00 PM APP-01      cpu.ready.summation    1623.45
-1/15/2025 2:30:00 PM APP-01      cpu.ready.summation    2401.12
-1/15/2025 2:25:00 PM APP-01      cpu.ready.summation    1934.67
-1/15/2025 2:20:00 PM APP-01      cpu.ready.summation    2089.34
-1/15/2025 2:15:00 PM APP-01      cpu.ready.summation    1756.78
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect to localhost:443 failed: Connection refused` | Ensure the ESXi host SSH service is enabled and you are connecting to the correct host IP or hostname. |
-    | `The term 'Get-Stat' is not recognized as the name of a cmdlet` | Load the VMware PowerCLI module first with `Import-Module VMware.PowerCLI` before running Get-Stat commands. |
-**Co-Stop (%CSTP):** For multi-vCPU VMs, the scheduler must find N free physical cores simultaneously. If it cannot, all vCPUs wait (co-stop). VMs with unnecessary vCPU counts suffer more co-stop. Right-size vCPU counts — a 2-vCPU VM almost always outperforms a 16-vCPU VM for single-threaded workloads.
+**Co-Stop (%CSTP):** The vCPUs of one VM must run at about the same pace. If some get too far ahead, ESXi stops them until the others catch up. That wait is co-stop. **VMs with more vCPUs than they need have more of it**, and so do VMs with snapshots on slow storage. Extra vCPUs don't make a single-threaded program faster.
 
 ---
 
@@ -145,28 +104,36 @@ Timestamp            Entity      Metric                  Value
 
 Every VM has a memory overhead that is consumed by ESXi on behalf of the VM — not visible inside the guest OS. This overhead grows with vCPU count and enabled features (vTPM, 3D video, FT).
 
-Approximate overhead for a 4-vCPU / 16 GB VM:
+**There's no fixed number you can use for every VM.** It depends on the vCPUs, memory, devices, hardware version and ESXi version. To see the real value:
 
-| Component | Approximate size |
-|---|---|
-| VMkernel overhead | ~250 MB |
-| Video device | ~4 MB |
-| vTPM | ~4 MB |
-| Total | ~258 MB above configured memory |
+- In the vSphere Client, check the VM's memory use on its **Monitor** tab.
+- On the host, look in the VM's log for the amount reserved at power-on:
 
-Capacity planning must account for overhead. On a host with 512 GB RAM, usable VM memory is approximately 512 GB minus (overhead × number of running VMs).
+```bash
+grep VMMEM /vmfs/volumes/<datastore>/<vm>/vmware.log
+```
+
+```text title="What to look for"
+Lines with the overhead memory reserved for this VM.
+```
+
+When you plan capacity, add up the VMs' memory and their overhead, and **leave room for a host failure**.
+
+Source: [Administering memory resources](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/administering-memory-resources/administering-memory-resources.html).
 
 ### Memory Balloon Driver (vmmemctl)
 
-When a host's physical memory is over-committed, ESXi uses four reclamation techniques in order of preference:
+ESXi takes memory back from VMs in steps as free memory runs low:
 
-```text
-Memory pressure increasing →
-  1. TPS (Transparent Page Sharing) — passive; deduplicates identical pages
-  2. Balloon driver (vmmemctl) — active; reclaims guest memory cooperatively
-  3. Memory compression — ESXi compresses cold pages to a compressed cache
-  4. Host swap — ESXi swaps VM pages to disk (vmx-vmname.vswp) — severe latency
-```
+| Host memory state | What ESXi does |
+|---|---|
+| High | Nothing. There's enough free memory |
+| Clear | Splits large memory pages into small ones, so page sharing can find duplicates |
+| Soft | **Ballooning** |
+| Hard | **Compression and swapping** |
+| Low | Compression and swapping, and it can also stop VMs from taking more memory |
+
+To see the state, run `esxtop`, press `m` and read the top lines. Source: [Broadcom KB 374743](https://knowledge.broadcom.com/external/article/374743).
 
 The **balloon driver** is a VMware Tools kernel module installed inside each guest. ESXi inflates the balloon by asking the driver to allocate memory inside the guest OS. The guest OS is forced to page out its own least-used pages to guest-level swap (pagefile/swapfile). ESXi then reclaims the physical pages holding the balloon and gives them to another VM.
 
@@ -174,57 +141,32 @@ The **balloon driver** is a VMware Tools kernel module installed inside each gue
 
 - Ballooning is cooperative — the guest OS chooses what to page out
 - A VM with no VMware Tools has no balloon driver — ESXi must use compression or host swap instead (much worse)
-- Monitor with `mem.vmmemctl` counter; sustained inflation indicates the host is over-committed
+- Watch the `mem.vmmemctl.average` counter. If it stays above 0, the host is short of memory, or **the VM or its resource pool has a memory limit**
 - Guest applications will see memory pressure (page faults) during ballooning — it is not transparent
 
 ### Host Swap (vswp File)
 
 When ballooning is insufficient, ESXi swaps VM pages directly to a `.vswp` file on the datastore. This is the worst-case reclamation path:
 
-- Latency: DRAM access ~100 ns → datastore swap ~100,000+ ns
+- Reading from a datastore is **thousands of times slower** than reading from memory
 - A VM hitting host swap will see severe performance degradation
 - The `.vswp` file size equals the VM's configured memory minus its memory reservation (reason to set reservations on critical VMs)
 
-```bash
-# esxtop — memory view
-# Press 'm' in esxtop
-# MCTLSZ = balloon size, SWCUR = current swap usage
-esxtop
+On the host, run `esxtop` and press `m`. `MCTLSZ` is the balloon size, `SWCUR` is memory in swap now, and `SWR/s` and `SWW/s` are swap reads and writes.
 
-# PowerCLI — check balloon and swap stats
-Get-Stat -Entity (Get-VM "DB-PROD01") `
-  -Stat mem.vmmemctl.average, mem.swapped.average `
-  -Start (Get-Date).AddHours(-1) -IntervalMins 1
+```powershell
+Get-Stat -Entity (Get-VM "DB-PROD01") -Realtime -MaxSamples 15 `
+  -Stat mem.vmmemctl.average, mem.swapped.average, mem.swapinRate.average |
+  Sort-Object MetricId, Timestamp
 ```
 
+**Memory in swap doesn't always mean there's a problem now.** Pages can stay in swap long after the shortage ends, until the VM needs them. If `mem.swapinRate.average` is above 0, the VM is being slowed down right now.
 
-```text title="Expected output"
-Loaded runtime libraries.
-Initializing esxtop, please wait...
-ESXTOP> (Press 'm' for memory view)
+The swap file is stored with the VM by default. You can choose a datastore for each host instead, but if other hosts can't see that datastore, vMotion takes longer.
 
-   MCTLSZ    BALLONED  SWCUR   SWMAX   MEMCTL   MEMMAPS
-   512       256       0       2048    384      1024
-   768       512       128     2048    640      1536
-   1024      768       256     4096    896      2048
-
-Timestamp                     Entity      Metric                    Value
------                         ------      ------                    -----
-2024-01-15 14:32:00          DB-PROD01   mem.vmmemctl.average      342.50
-2024-01-15 14:33:00          DB-PROD01   mem.vmmemctl.average      356.75
-2024-01-15 14:34:00          DB-PROD01   mem.swapped.average       0.00
-2024-01-15 14:35:00          DB-PROD01   mem.swapped.average       12.50
-2024-01-15 14:36:00          DB-PROD01   mem.vmmemctl.average      371.25
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : The specified item was not found on the 'Inventory' object.` | Verify the vCenter server hostname/IP is correct and you have network connectivity to it before running Get-Stat. |
-    | `Get-Stat : A parameter cannot be found that matches parameter name 'IntervalMins'.` | Use `-IntervalSecs` instead of `-IntervalMins` in PowerCLI versions 12.0+. |
 ### Transparent Page Sharing (TPS)
 
-TPS scans VM memory pages and deduplicates identical content. Identical pages are merged into a single copy-on-write page, freeing the duplicates. Historically TPS was aggressive; since vSphere 6.0 inter-VM TPS is disabled by default for security reasons (side-channel attacks).
+TPS scans VM memory pages and deduplicates identical content. Identical pages are merged into a single copy-on-write page, freeing the duplicates. Sharing **between** VMs is off by default for security reasons ([Broadcom KB 323624](https://knowledge.broadcom.com/external/article/323624)). ESXi also uses large pages when it can, and it doesn't share those until memory runs low.
 
 **Current behaviour:**
 
@@ -261,14 +203,28 @@ Cluster: PROD-CLUSTER  (total: 96 GHz CPU, 768 GB RAM)
 - A pool's reservation is drawn from its parent (cluster or parent pool) — it must not exceed parent available
 - Shares at pool level compete with sibling pools; shares at VM level compete within the pool
 
+### Pools and Shares: a Common Trap
+
+A pool gets **one set of shares for everything inside it**. A new pool gets the shares of one VM with 4 vCPUs and 16 GB of memory.
+
+For example, pool GOLD has High shares and 50 VMs. Pool DEV has Low shares and 2 VMs. GOLD gets 4 times as much as DEV, but divides it between 25 times as many VMs. **Each GOLD VM ends up with less than each DEV VM.**
+
+To avoid this:
+
+- **Don't use pools as folders.** Use VM folders or tags to organize VMs.
+- Don't put VMs next to pools at the top level. They compete with whole pools for shares.
+- Set the shares for the number of VMs, or turn on **Scale Descendant's Shares** (vSphere 7.0 and later).
+
 ### Expandable Reservations
 
-Each pool has an **expandable reservation** toggle:
+This setting is only about **reservations**. It doesn't limit how much CPU or memory the VMs can use.
 
-- **Enabled (default):** If a VM in the pool needs more than the pool's reservation, it can borrow from the parent pool's unreserved capacity
-- **Disabled:** The pool is strictly limited to its own reservation — VMs cannot burst beyond it
+- **On (default):** if the pool has no reservation left for a VM, it borrows from its parent.
+- **Off:** if the pool has no reservation left, **a VM that needs one can't power on**.
 
-> Disable expandable reservations when you need strict capacity isolation between business units or tenants sharing a cluster.
+VMs can always use more than the pool's reservation if the host has it free. **To cap a pool, set a limit.**
+
+Source: [Managing resource pools](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/managing-resource-pools.html).
 
 ```powershell
 # PowerCLI — create a resource pool
@@ -277,14 +233,14 @@ New-ResourcePool -Name "GOLD" `
   -CpuSharesLevel High `
   -CpuReservationMhz 40000 `
   -MemSharesLevel High `
-  -MemReservationMB 204800 `
+  -MemReservationGB 200 `
   -MemExpandableReservation $false
 
 # Move a VM into a resource pool
 Move-VM -VM "DB-PROD01" -Destination (Get-ResourcePool "GOLD")
 ```
 
-### The "Resource Pool Death Star" Anti-Pattern
+### Keep Pools Simple
 
 Nesting resource pools more than two levels deep creates unpredictable scheduling behaviour and makes capacity planning nearly impossible. Flat or two-level hierarchies (cluster → pool → VMs) are the operational standard.
 
@@ -292,72 +248,48 @@ Nesting resource pools more than two levels deep creates unpredictable schedulin
 
 ## NUMA Topology and vNUMA
 
-Modern multi-socket servers have a Non-Uniform Memory Access (NUMA) topology: each CPU socket has its own local memory bank. Accessing local memory is ~2× faster than accessing remote memory (across the QPI/UPI interconnect).
+In a server with several CPU sockets, each socket has its own memory. A socket and its memory are a **NUMA node**. A CPU core reaches its own node's memory faster than another node's memory.
 
-```text
-NUMA Node 0                    NUMA Node 1
-┌───────────────────────────────────────────── ┐         ┌ ─────────────────────────────────────────────┐
-│  CPU Socket 0      │  QPI/   │  CPU Socket 1                                                          │
-│  24 cores          │ ──────► │  24 cores                                                              │
-│  Local RAM: 384 GB │         │  Local RAM: 384 GB                                                     │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+| Example host: 2 nodes, each with 24 cores and 384 GB | Fits in one node? |
+|---|---|
+| VM with 16 vCPUs and 256 GB | **Yes.** All its memory can be local |
+| VM with 32 vCPUs and 256 GB | No. It has more vCPUs than one node has cores |
+| VM with 16 vCPUs and 512 GB | No. It has more memory than one node |
 
-VM-A (16 vCPU, 256 GB)
-  → Spans both NUMA nodes → 50% of memory accesses are remote
-  → NUMA penalty applies unless vNUMA is configured correctly
-```
+Some CPUs can be set in the BIOS to show **more than one node per socket**. Check the real number of nodes on your host.
 
 ### How vSphere Handles NUMA
 
 ESXi's NUMA scheduler attempts to fit each VM entirely within a single NUMA node. If the VM is too large, it splits the VM across nodes and uses **vNUMA** to expose virtual NUMA topology to the guest OS.
 
-With vNUMA enabled (automatic for VMs > 8 vCPUs), the guest OS NUMA-aware scheduler can optimise memory allocation within each virtual NUMA node, matching the physical layout.
+vNUMA turns on by itself for VMs with **more than 8 vCPUs**. The guest can then keep each program close to its memory.
+
+- **Leave the topology on automatic** unless the application maker tells you to change it.
+- **CPU Hot Add normally turns vNUMA off.** Leave it off for large VMs.
+- In vSphere 8, VMs with hardware version 20 get a better automatic topology.
 
 ```bash
-# Check NUMA topology on a host
+# Number of NUMA nodes and total memory on this host
 esxcli hardware memory get
-# Returns: total, NUMA node count, size per node
-
-# vNUMA — check VM's virtual NUMA config
-# vSphere Client: VM → Edit Settings → VM Options → Advanced → vNUMA topology
-# Or check via VMX parameter:
-grep -i numa /vmfs/volumes/<datastore>/<vm>/<vm>.vmx
 ```
 
-
-```text title="Expected output"
-Physical Memory Information
-   Physical Memory: 1048576 MB
-   NUMA Node Count: 4
-   Memory Per Node: 262144 MB
-
-vnuma.vcpu.maxPerVnode=16
-vnuma.memory.maxPerVnode=65536
-vnuma.vcpu.minPerVnode=4
-vnuma.memory.minPerVnode=16384
-vnuma.nodeAffinity=0
+```text title="What to look for"
+"NUMA Node Count". Divide the host's cores and memory by it to get the size of one node.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /vmfs/volumes/<datastore>/<vm>/<vm>.vmx: No such file or directory` | Verify the datastore name and VM folder path are correct by running `find /vmfs/volumes -name "*.vmx" -type f` to locate the actual VMX file. |
-    | `esxcli: command not found` | Ensure you are running this command directly on an ESXi host via SSH or console, not from vCenter or a remote system. |
+Source: [Performance Best Practices for vSphere 8.0 Update 3](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-80U3-performance-best-practices).
+
 ### NUMA-Aware VM Sizing Guidelines
 
 | Guideline | Reason |
 |---|---|
 | Size VMs to fit within one NUMA node | Eliminates remote memory access penalty |
-| Avoid oversized VMs on 2-socket hosts | A 48-vCPU VM on a 2×24-core host always spans both nodes |
-| Enable vNUMA for VMs > 8 vCPUs | Lets guest OS NUMA scheduler optimise placement |
-| Set vNUMA topology to match physical | `numa.nodeAffinity` advanced parameter for pinned VMs |
+| Don't give a VM more vCPUs than it uses | A 48-vCPU VM on a 2×24-core host always spans both nodes |
+| Keep CPU Hot Add off for VMs with more than 8 vCPUs | It turns vNUMA off |
+| Don't pin VMs with `numa.nodeAffinity` | It stops ESXi from balancing the nodes |
 | Monitor NUMA migrations in esxtop | Column `N%L` shows % of memory accesses that are local |
 
-```bash
-# esxtop NUMA view
-# Press 'm' → then 'f' to add NUMA fields
-# N%L = % local NUMA memory accesses (higher is better, > 90% target)
-```
+To check a running VM, run `esxtop`, press `m`, then `f`, and turn on the NUMA fields. `N%L` is the share of the VM's memory that's local. **Look into it if it stays below 80%.**
 
 ---
 
@@ -365,28 +297,33 @@ vnuma.nodeAffinity=0
 
 DRS (Distributed Resource Scheduler) uses the share/reservation/limit values to make migration decisions. Key interactions:
 
-- DRS calculates **demand** vs **entitlement** for each VM. Entitlement = what a VM is owed based on its shares and the cluster's total capacity
-- A VM with high shares and high demand gets migrated to a less-loaded host
-- Reservations affect DRS placement: a VM cannot migrate to a host that cannot satisfy its reservation
-- **DRS automation levels** control whether migrations are recommendations or automatic
+- DRS checks the cluster **every minute** and gives each VM a **DRS score**. It moves a VM if another host would run it better, after counting the cost of the move
+- Shares, reservations and limits decide how much each VM is entitled to when resources are short
+- A VM can only move to a host that has enough unreserved capacity for its reservation
+- The **automation level** decides whether DRS moves VMs itself or only suggests it
 
 ```powershell
-# PowerCLI — check DRS recommendations
-Get-DrsRecommendation -Cluster "PROD-CLUSTER" | `
-  Select-Object VirtualMachine, Reason, Priority | `
-  Format-Table -AutoSize
+# See the current suggestions
+Get-DrsRecommendation -Cluster "PROD-CLUSTER" -Refresh | Format-List
 
-# Force DRS to recalculate and apply recommendations
-Invoke-DrsRecommendation -Cluster "PROD-CLUSTER"
+# Apply only the most important ones. This moves VMs
+Get-DrsRecommendation -Cluster "PROD-CLUSTER" -Priority 1,2 |
+  Invoke-DrsRecommendation -Confirm
 ```
+
+If DRS is fully automated, this list is normally empty because the moves are already done.
 
 ### DRS Threshold (Migration Aggressiveness)
 
-| Level | Behaviour |
+| Level | What DRS does |
 |---|---|
-| 1 (Conservative) | Only migrates for severe imbalance (priority 1 recommendations) |
-| 3 (Default) | Migrates for priorities 1–3 |
-| 5 (Aggressive) | Migrates for any imbalance (priorities 1–5) |
+| 1 (Conservative) | Only moves it **must** make, for rules or maintenance mode. **It doesn't balance load** |
+| 2 | Moves VMs only when the cluster is at or near its limit |
+| 3 (Default) | Suits mostly stable workloads |
+| 4 | Suits workloads with sudden peaks |
+| 5 (Aggressive) | Suits workloads that change all the time. Makes the most moves |
+
+Source: [Performance Best Practices for vSphere 8.0 Update 3](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-80U3-performance-best-practices).
 
 ---
 
@@ -395,78 +332,49 @@ Invoke-DrsRecommendation -Cluster "PROD-CLUSTER"
 | Counter | Meaning | Threshold to watch |
 |---|---|---|
 | `mem.active.average` | Memory actively used by guest (working set) | — |
-| `mem.consumed.average` | Total host memory used by VM (incl. overhead) | — |
+| `mem.consumed.average` | Host memory the VM is using, without its overhead | — |
 | `mem.overhead.average` | ESXi overhead for this VM | — |
 | `mem.vmmemctl.average` | Balloon driver inflation (guest-reclaimed pages) | > 0 indicates host pressure |
-| `mem.swapped.average` | Pages currently in host swap | > 0 is critical |
+| `mem.swapped.average` | Memory in host swap now | > 0 means the host was short of memory at some point |
 | `mem.compressed.average` | Pages in ESXi compression cache | > 0 indicates host pressure |
-| `mem.llSwapInRate.average` | Rate of swap-in from disk | Any value is a problem |
+| `mem.swapinRate.average` | Speed of reading swapped memory back from disk | > 0 means the VM is slowed down now |
 
 ---
 
 ## Operational Checklist — Resource Management Health
 
-```bash
-# 1. Identify VMs with CPU Ready > 5%
-# esxtop → 'c' view → sort by %RDY (press 'F' → select RDY)
+1. **CPU wait:** in `esxtop`, press `c`. Look for `%RDY` above 5% for each vCPU.
+2. **CPU limits:** in the same view, look for `%MLMTD` above 0.
+3. **Memory shortage:** press `m`. Look for `MCTLSZ` or `SWR/s` above 0.
+4. **NUMA:** in the memory view, look for `N%L` below 80%.
+5. **Pools and VMs:** run the commands below.
 
-# 2. Find VMs hitting CPU limits (Ready is low but performance is poor)
-# Look for %MLMTD > 0 in esxtop CPU view (% time limited by CPU limit)
+```powershell
+# Pool settings, with the number of VMs in each pool
+Get-ResourcePool | Select-Object Name, CpuSharesLevel, CpuReservationMHz, CpuLimitMHz,
+  MemReservationGB, MemLimitGB, @{N='VMs';E={ ($_ | Get-VM).Count }}
 
-# 3. Check for host memory pressure
-# esxtop → 'm' view → look for MCTLSZ > 0 (balloon) or SWCUR > 0 (swap)
-
-# 4. Review resource pool entitlements vs demand
-Get-ResourcePool | Get-VMResourceConfiguration | `
-  Select-Object ResourcePool, CpuReservationMhz, CpuLimitMhz | `
-  Sort-Object CpuReservationMhz -Descending
-
-# 5. Check NUMA efficiency
-# esxtop 'm' view → N%L column; values < 80% warrant investigation
-
-# 6. Find VMs with no memory reservation on critical workloads
-Get-VM | Get-VMResourceConfiguration | `
-  Where-Object {$_.MemReservationMB -eq 0} | `
-  Select-Object VM | Sort-Object VM
+# VMs with a CPU or memory limit. -1 means no limit
+Get-VM | Get-VMResourceConfiguration |
+  Where-Object { $_.CpuLimitMhz -ne -1 -or $_.MemLimitGB -ne -1 } |
+  Select-Object VM, CpuLimitMhz, MemLimitGB
 ```
 
+**Most VMs don't need a reservation.** Use one for VMs that must stay fast when the host is short of memory, or when the software maker asks for it.
 
-```text title="Expected output"
-ResourcePool                CpuReservationMhz  CpuLimitMhz
------------                 ----------------   -----------
-Production-Tier1            8000               12000
-Production-Tier2            4000               8000
-Development                 2000               4000
-Test-Pool                   1000               2000
-Legacy-Apps                 500                1000
-
-Name
-----
-web-app-prod-03
-database-replica-02
-legacy-batch-01
-monitoring-agent-05
-backup-service-04
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Get-ResourcePool : The term 'Get-ResourcePool' is not recognized` | Load the VMware PowerCLI module with `Import-Module VMware.PowerCLI` before running cmdlets. |
-    | `You do not have permission to read property CpuReservationMhz` | Ensure your vSphere user account has at least "Read-only" role on the resource pools and VMs being queried. |
 ---
 
 ## Quick Reference — Key Values
 
 | Parameter | Default / Threshold | Notes |
 |---|---|---|
-| CPU Ready warning threshold | 5 % | > 10 % requires immediate action |
-| Memory balloon counter | `mem.vmmemctl` > 0 | Any sustained balloon = host over-committed |
-| Memory swap counter | `mem.swapped` > 0 | Critical — disk swap is active |
+| CPU Ready to look into | 5% for each vCPU | Above 10%, users usually notice |
+| Memory balloon counter | `mem.vmmemctl` > 0 | The host is short of memory, or a limit is set |
+| Memory swap counter | `mem.swapinRate` > 0 | The VM is being slowed down now |
 | Share levels (CPU) | Low 500 / Normal 1000 / High 2000 per vCPU | Relative, not absolute MHz |
 | Host swap file location | Same datastore as VM | Size = configured RAM minus reservation |
 | vNUMA auto-enable threshold | VMs with > 8 vCPUs | Exposes virtual NUMA to guest OS |
-| DRS default aggressiveness | Level 3 | Applies priority 1–3 recommendations |
+| DRS threshold | Level 3 | Level 1 doesn't balance load |
 | Expandable reservation default | Enabled | Pools can borrow from parent |
 
 ---
