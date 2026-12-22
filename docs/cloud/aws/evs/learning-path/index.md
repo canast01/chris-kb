@@ -2,12 +2,12 @@
 tags:
   - aws
   - learning-path
-description: "Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in..."
+description: "The order in which to read the Amazon EVS pages, with questions to test what you learned at each step."
 ---
-# Amazon EVS — Learning Path
+# Amazon EVS: Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in production.
+Read the pages in this order. If you know VMware, spend most of your time on the network part, because that is what differs from your own data center.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
@@ -15,110 +15,48 @@ Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these 
 ```d2
 direction: right
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+a: "1. Idea\nand limits"
+b: "2. Network"
+c: "3. Build it"
+d: "4. Run it"
+e: "5. Fix it"
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a -> b -> c -> d -> e
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Bare-metal host model, VPC integration, VCF stack | 4–6 h |
-| 2 — Deployment | EVS provisioning, VCF bring-up | 3–4 h |
-| 3 — Operations | Cluster health, workload management, CLI | ongoing |
-| 4 — Security | IAM + vCenter SSO, encryption, hardening | 3 h |
-| 5 — Troubleshooting | Multi-layer isolation, AWS + VMware tooling | as needed |
 
----
+## What you should know already
 
-## Stage 1 — Architecture
+- VMware: vCenter, clusters, vSAN policies, NSX gateways and segments.
+- AWS: VPC, subnets, route tables, network ACLs, transit gateway. If not, start with [AWS networking](../../networking/vpc/index.md).
 
-**Goal**: Understand how Amazon EVS maps VCF components onto EC2 bare-metal hosts (i4i, i7i, or diskless r7i for VCF 9.x) inside a customer VPC, and what that means for networking and control-plane access.
+## The steps
 
-**Read in this order**:
+| Step | Read | You're done when you can answer |
+|---|---|---|
+| 1 | [How it works](../architecture/how-it-works.md), [Design](../architecture/design-standards.md) | What do I lose if someone stops a host in the EC2 console? |
+| 2 | [Integrations](../architecture/integrations.md), [Ports](../architecture/ports.md) | Why does my data center not see the VM networks after setup? |
+| 3 | [Deploy](../deploy/index.md) | Which values can't be changed later? |
+| 4 | [Health checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup](../operations/backup-restore.md) | In which order do I replace a host? |
+| 4 | [Access control](../security/access-control.md), [Hardening](../security/hardening.md) | Why does my security group have no effect on vCenter? |
+| 5 | [Common issues](../troubleshooting/common-issues.md), [Escalation](../troubleshooting/escalation.md) | Who do I call: AWS or Broadcom? |
 
-- [How It Works](../architecture/how-it-works/) — dedicated bare-metal host model, ENI attachment for management and vSAN, and the full VCF software stack (vCenter, NSX, SDDC Manager) running on EVS
-- [Design Standards](../architecture/design-standards/) — host sizing for the supported bare-metal types, cluster topology and failure domains, NSX segment design for workload isolation, and SDDC Manager placement in the management cluster
-- [Integrations](../architecture/integrations/) — Direct Connect for on-premises network extension, VPC peering to native AWS services (S3, RDS, EKS), and the AWS Console provisioning path via the EVS API
+## Answers
 
-**Key concepts before moving on**:
+- **Stopping a host:** the vSAN data on its local disks is gone.
+- **VM networks not visible:** the transit gateway doesn't learn NSX routes. You add static routes.
+- **Can't be changed later:** the zone, the VPC, and the size and number of the VLAN subnets.
+- **Replacing a host:** add the new one, move it into the cluster, remove and decommission the old one, and only then delete it in EVS.
+- **Security group:** it doesn't apply to VLAN subnets. Use a network ACL.
+- **Who to call:** AWS for everything. Broadcom also helps with VCF, and only Broadcom with licence keys.
 
-- Each i4i/i7i host runs ESXi and contributes CPU, RAM, and NVMe storage to vSAN ESA — there is no shared SAN (diskless r7i hosts, VCF 9.x only, use external principal storage such as FSx for NetApp ONTAP)
-- Management traffic (vCenter, NSX, SDDC Manager) flows over dedicated ENIs attached to the host; workload traffic uses a separate ENI
-- EVS VPCs must not overlap with on-premises CIDRs extended via Direct Connect — plan IP addressing before provisioning
-- NSX on EVS uses the same control plane as on-premises NSX; policy objects are compatible
+## Practice
 
-**Why first**: EVS sits at the intersection of VMware and AWS networking. A clear architecture picture prevents misrouted traffic, misplaced VLANs, and broken vCenter access from day one.
+A test environment costs a lot, because it needs several bare-metal servers. You can practice most of it for less:
 
----
+- VMware tasks in Broadcom's hands-on labs.
+- Route Server, transit gateway and network ACLs in a small test VPC.
 
-## Stage 2 — Deployment
+## Sources
 
-**Goal**: Follow the correct provisioning sequence for an EVS environment without breaking host connectivity or the VCF bring-up wizard.
-
-**Read**:
-
-- [Deploy](../deploy/) — EVS environment creation via the AWS console, initial host ordering and allocation, VPC subnet readiness checklist, and the VCF bring-up configuration file
-- [Install & Upgrade](../operations/install-upgrade/) — VCF lifecycle manager (LCM) upgrade bundles, ESXi patch application via SDDC Manager, and NSX appliance upgrade sequence
-
-**Deployment principles**:
-
-- Pre-create all VPC subnets and route tables before requesting EVS hosts — the bring-up wizard validates connectivity at start
-- Run the VCF bring-up checklist offline first; failed bring-ups require full re-provisioning
-- Reserve a management CIDR that will not conflict with future Direct Connect or Transit Gateway attachments
-
----
-
-## Stage 3 — Operations
-
-**Goal**: Maintain EVS cluster health, manage workload placement, and keep the VCF control plane operational on every shift.
-
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; vCenter cluster status, vSAN health summary, NSX transport node state, and host hardware alarms in ESXi
-- [CLI Reference](../operations/cli-reference/) — `aws evs` CLI commands for environment management, PowerCLI for VM operations, NSX-T Policy API calls, and `esxcli` for host-level diagnostics
-- [Procedures](../operations/procedures/) — host replacement (add new, evacuate, remove old), cluster scale-out, workload migration from EVS to native AWS services, and SDDC Manager task monitoring
-- [Backup & Restore](../operations/backup-restore/) — vCenter VAMI scheduled backup to S3, NSX configuration export, SDDC Manager backup configuration, and restoration verification steps
-- [Scripts](../operations/scripts/) — host health polling script, vSAN datastore capacity alerting, AWS tag synchronisation from VM attributes, and SDDC Manager task status reporter
-
-**Daily rhythm**: vCenter health → vSAN health → NSX transport node status → EVS environment events in AWS console.
-
----
-
-## Stage 4 — Security
-
-**Goal**: Enforce access boundaries between the VMware control plane and the surrounding AWS account, and protect management traffic.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — IAM roles for EVS API operations, vCenter SSO group mapping to roles, NSX role-based access (auditor vs operator vs admin), and SDDC Manager user permissions
-- [Authentication](../security/authentication/) — vCenter SSO federation with IAM Identity Center (SAML), MFA enforcement for vCenter and SDDC Manager UIs, and certificate-based API authentication
-- [Encryption](../security/encryption/) — vSAN data-at-rest encryption with HCI mesh key provider, TLS enforcement for vCenter and NSX API endpoints, and ESXi host certificate management
-- [Hardening](../security/hardening/) — network ACL rules for the VLAN subnets (security groups don't apply there; limit to bastion/jump host CIDRs), ESXi lockdown mode configuration, audit log forwarding to CloudWatch Logs, and vCenter alarm on failed logins
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Isolate failures in EVS across the AWS infrastructure layer, the VMware control plane, and the guest workload layer.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — host disconnected from vCenter (MTU mismatch or network ACL), NSX transport node degraded (BFD session loss), VPC routing broken for EVS management subnets, and vSAN health alarm
-- [Diagnostics](../troubleshooting/diagnostics/) — VPC Flow Logs on EVS ENIs for dropped traffic, vCenter events and tasks view, NSX intelligence traceflow for East-West packet trace, and `esxcli network` for host-side NIC diagnostics
-- [Escalation](../troubleshooting/escalation/) — AWS Support for EVS infrastructure issues (host hardware, ENI, VPC), VMware GSS engagement for VCF software bugs (routed through AWS Support for EVS customers), and severity criteria for both
-
-**Why last**: Troubleshooting makes most sense once you know the expected data-plane topology and what healthy vCenter, vSAN, and NSX telemetry looks like.
-
----
-
-## See also
-
-- [Evs — Deploy](../../deploy/)
-- [Evs — Procedures](../../operations/procedures/)
-- [Evs — Common Issues](../../troubleshooting/common-issues/)
+- [What is Amazon EVS?](https://docs.aws.amazon.com/evs/latest/userguide/what-is-evs.html)
+- [Deploy: choose how to deploy](https://docs.aws.amazon.com/evs/latest/userguide/deploy-overview.html)

@@ -1,161 +1,124 @@
 ---
 tags:
-  - architecture
   - aws
-description: "Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with..."
+  - architecture
+  - vmware
+description: "How Amazon EVS works: bare-metal hosts, the two deployment modes, VLAN subnets, NSX routing with VPC Route Server, and storage."
 ---
-# Amazon EVS — How It Works
+# Amazon EVS: How It Works
 
 <div class="kb-summary">
-Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances inside your VPC. The cluster nodes are physical hosts you don't share with other tenants; VMware components run natively, not in VMs.
+EVS gives you ESX on whole EC2 servers inside your own VPC. VMware software runs on top as it does in your data center, but the network below belongs to AWS and follows AWS rules.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — How It Works](../../../../assets/cloud-aws-evs-architecture-how-it-works.svg)
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+```d2
+direction: down
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+seg: "NSX segment\n(your VMs)"
+t1: "Tier-1 gateway"
+t0: "Tier-0 gateway\non two Edge nodes"
+rs: "VPC Route Server\n(two endpoints)"
+rt: "VPC route tables"
+tgw: "Transit gateway"
 
-actor "Admin" as ADM
-participant "AWS Console / CLI" as AWS
-participant "EVS Control Plane" as EVS
-participant "VPC\n(customer)" as VPC
-participant "ESXi Hosts\n(on Nitro)" as ESX
-participant "vCenter Server" as VC
-
-ADM -> AWS: Create EVS environment
-AWS -> EVS: Provision Nitro bare-metal
-EVS -> VPC: Deploy into customer VPC
-EVS -> ESX: Bootstrap ESXi on Nitro
-EVS -> VC: Deploy vCenter + vSAN
-VC --> EVS: SDDC ready
-EVS --> ADM: Management URL
-
-note over VPC,ESX: Traffic stays within AWS region.\nOn-prem connectivity via Direct Connect / VPN.
-@enduml
+seg -> t1 -> t0
+t0 -> rs: "BGP: here are\nmy VM networks"
+rs -> rt: "writes routes"
+rt -> tgw: "no automatic routes:\nadd static ones"
 ```
 
-## Bare-Metal Host Model
+## Two ways to get VCF
 
-EVS runs ESX on EC2 bare-metal instances in your VPC. The supported instance types are listed in [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html) (instance-store sizes from the [EC2 storage-optimized specifications](https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html)). EVS never offered i3en.metal, and vSAN OSA is not supported on EVS.
+| | EVS-deployed | Self-deployed |
+|---|---|---|
+| VCF version | 5.2.1, 5.2.2 | 9.0, 9.1 |
+| Who installs VCF | EVS | You with the VCF Installer, or the tool EDO |
+| Hosts at the start | Exactly 4 | You add them after the environment exists |
+| Licence keys at the start | Needed | Not needed. VCF 9 starts in evaluation mode |
+| NSX Edges and BGP | EVS sets them up | You set them up |
+| Connection for status checks | SDDC Manager, made for you | VCF Operations. You create the connector |
 
-| Instance | vCPU | RAM | NVMe Storage | vSAN Mode |
+After that, both modes are the same in one point: **you** patch and upgrade VCF.
+
+## Hosts
+
+A host is a whole EC2 server. Nobody else runs on it.
+
+| Type | vCPU | Memory | Local disks | VCF |
 |---|---|---|---|---|
-| i4i.metal | 128 | 1,024 GiB | 30 TB (8 × 3,750 GB) | ESA (VCF 5.2.x and 9.x) |
-| i7i.metal-24xl | 96 | 768 GiB | 22.5 TB (6 × 3,750 GB) | ESA (VCF 5.2.x and 9.x) |
-| i7i.metal-48xl | 192 | 1,536 GiB | 45 TB (12 × 3,750 GB) | ESA (VCF 5.2.2 and 9.x) |
-| r7i.metal-24xl | 96 | 768 GiB | None (diskless) | No vSAN; external principal storage, VCF 9.x only |
-| r7i.metal-48xl | 192 | 1,536 GiB | None (diskless) | No vSAN; external principal storage, VCF 9.x only |
+| i4i.metal | 128 | 1,024 GiB | 30 TB | 5.2.x, 9.x |
+| i7i.metal-24xl | 96 | 768 GiB | 22.5 TB | 5.2.x, 9.x |
+| i7i.metal-48xl | 192 | 1,536 GiB | 45 TB | 5.2.2, 9.x |
+| i7ie.metal-24xl | 96 | 768 GiB | 60 TB | 9.x |
+| r7i.metal-24xl | 96 | 768 GiB | None | 9.x |
+| r7i.metal-48xl | 192 | 1,536 GiB | None | 9.x |
 
-In EVS-deployed mode (VCF 5.2.x), when you create an environment, AWS provisions ESXi on each bare-metal instance automatically. In Self-deployed mode (VCF 9.x) you add hosts and install VCF yourself. You never interact with a bare-metal console or install an OS. By the time the cluster reaches the CREATED state, you have a fully-formed vCenter cluster visible in vSphere Client — hosts joined, vSAN configured, and NSX-T Manager reachable. Each host:
+All hosts in one cluster have to be the same type. The disk sizes are raw. What you can use is [much less](design-standards.md#how-much-space-is-left).
 
-- Runs ESXi directly on hardware (no hypervisor underneath)
-- Has two identically configured ENIs in the VMkernel management VLAN subnet (one active, one standby)
-- Contributes local NVMe disks to a vSAN ESA cluster (diskless r7i hosts use external storage instead)
-- Is billed as an EC2 instance; EVS-deployed mode creates four hosts, Self-deployed mode sets no EVS minimum
+!!! danger "Never use the EC2 console for these hosts"
+    The hosts are listed in EC2 like normal servers. If you stop, start or terminate one there, **the vSAN data on its local disks is lost**. Use the EVS console, the EVS commands, or the vSphere Client.
 
-## VPC Integration
+## Storage
 
-Amazon EVS creates one VLAN subnet per VCF traffic type in your VPC (`--initial-vlans`: vmkManagement, vmManagement, vMotion, vSan, vTep, edgeVTep, nsxUplink, hcx and two expansion VLANs). Each VLAN subnet is /28 to /24 and cannot be changed after the environment is created. Each host gets two identically configured ENIs in the VMkernel management VLAN subnet, one active and one standby ([create-environment](https://docs.aws.amazon.com/cli/latest/reference/evs/create-environment.html), [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)).
+- **Hosts with local disks** use vSAN ESA. The older vSAN type, OSA, isn't supported.
+- **Hosts without disks (r7i)** use external storage, such as Amazon FSx for NetApp ONTAP or FSx for OpenZFS.
+- ESX itself starts from a small EBS volume.
 
-| VMkernel | Purpose | Subnet |
+Local disks live only as long as the server. That's why a host has to be replaced **before** AWS takes its hardware out of service.
+
+## Networks
+
+EVS creates **10 VLAN subnets** in your VPC. You choose the address ranges once. They can't be changed or added later.
+
+| VLAN subnet | What it carries |
+|---|---|
+| `vmkManagement` | Management of the ESX hosts |
+| `vmManagement` | vCenter, SDDC Manager, NSX Manager |
+| `vMotion` | Moving running VMs |
+| `vSan` | Storage traffic between hosts |
+| `vTep`, `edgeVTep` | NSX tunnels of hosts and Edge nodes |
+| `nsxUplink` | Tier-0 to VPC Route Server |
+| `hcx` | HCX |
+| `expansionVlan1`, `expansionVlan2` | Spare, for example for NSX Federation |
+
+Your own VMs **don't** go into these subnets. They go onto NSX segments.
+
+Three things surprise VMware people:
+
+1. **Security groups don't work here.** Only network ACLs filter traffic in the VLAN subnets.
+2. **Route tables matter.** After creation you have to link the VLAN subnets to a route table yourself. Without that, NSX has no connection.
+3. **The transit gateway doesn't learn NSX routes.** You add each VM network by hand.
+
+## Routing with VPC Route Server
+
+VPC Route Server speaks BGP with the Tier-0 gateway. It writes the VM networks into the VPC route tables. If the active Edge node fails, the other one takes over and the routes change.
+
+- One Tier-0 gateway per environment, on two Edge nodes in Active/Standby mode.
+- Two Route Server endpoints, both in the service access subnet.
+- No BFD, only the normal BGP keepalive. A failover isn't instant, so test how your applications react.
+
+## Who does what
+
+| Task | AWS | You |
 |---|---|---|
-| Management | ESXi host management, DCUI access, vCenter communication | vmkManagement VLAN (/28 to /24) |
-| vMotion | Live VM migration traffic between hosts | vMotion VLAN (/28 to /24) |
-| vSAN | vSAN storage traffic between hosts | vSan VLAN (/28 to /24) |
-| VTEP | NSX-T Geneve tunnel endpoints for overlay traffic | vTep VLAN (/28 to /24) |
+| Server hardware and firmware | Yes | |
+| Tell you about planned maintenance | Yes | Replace the host in time |
+| First VCF installation | Only 5.2.x | 9.x |
+| Patches and upgrades of VCF | | Yes |
+| Watch the hosts, vSAN and NSX | | Yes |
+| Backup | | Yes |
+| Routes, network ACLs, DNS | | Yes |
 
-The VPC route table is the underlay. It controls how bare-metal ENIs reach other subnets, Direct Connect, or Transit Gateway. NSX-T is a pure overlay that tunnels workload traffic inside Geneve frames on top of the VPC underlay — you never configure VPC routes for individual workload VM IPs; you only route the T0 uplink ENI.
+## Sources
 
-```text
-VPC → Subnet per VMkernel type:
-  Management subnet: vCenter, SDDC Manager, ESXi DCUI, vSAN management VMkernel
-  VTEP subnet:       NSX-T Geneve tunnel traffic between hosts
-  VM network:        T1 router downlinks; workload VM traffic exits via T0 → ENI → VPC routing
-  Transit Gateway:   Connect EVS VPC to other VPCs or on-premises via Direct Connect
-```
-
-## vSAN Architecture
-
-EVS clusters use vSAN ESA; vSAN OSA is not supported ([VCF feature support](https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html)). Diskless r7i hosts (VCF 9.x) have no vSAN and use external principal storage such as Amazon FSx for NetApp ONTAP.
-
-**ESA (Express Storage Architecture)** — used on all EVS hosts with local NVMe. All NVMe drives form a single storage pool; there is no separate cache tier. Compression and deduplication are built into the I/O path and run inline. ESA delivers lower latency and higher throughput than OSA for the same raw capacity, and is the recommended choice for new EVS deployments.
-
-vSAN protection is governed by Storage Policy Based Management (SPBM) policies:
-
-| Policy | Method | Min Hosts | Failure Tolerance |
-|---|---|---|---|
-| RAID-1 FTT=1 | Mirroring (2 copies) | 3 | 1 host failure |
-| RAID-5 FTT=1 | Erasure coding (4+1P) | 4 | 1 host failure, less capacity used |
-| RAID-6 FTT=2 | Erasure coding (4+2P) | 6 | 2 host failures |
-| RAID-1 FTT=2 | Mirroring (3 copies) | 5 | 2 host failures |
-
-```bash
-# EVS uses vSAN ESA only (OSA is not supported)
-# Hosts with local NVMe (i4i, i7i) run vSAN ESA; set FTT >= 1 at VCF bringup
-# EVS-deployed mode starts with 4 hosts; Broadcom recommends 4+ for production
-
-# Storage policy example for EVS workloads
-# SPBM policy: RAID-1 FTT=1 (2 copies; 1 host failure tolerated)
-# An EVS environment runs in one Availability Zone (no multi-AZ stretched cluster)
-```
-
-## NSX-T Overlay Network
-
-NSX-T on EVS uses the Geneve tunneling protocol. Each ESXi host has a dedicated VTEP ENI attached in the VTEP subnet. Geneve frames encapsulate workload VM traffic and are forwarded between hosts through VPC routing — the VPC treats the frames as ordinary IP packets.
-
-The logical router topology follows a two-tier model:
-
-- **T0 Gateway (Tier-0)**: the north-south perimeter router. Its uplinks sit on the NSX uplink VLAN subnet, where the NSX Edges peer over BGP with two Amazon VPC Route Server endpoints (`--connectivity-info` takes the two route server peer IDs). Route Server learns the workload segment CIDRs the T0 advertises and propagates them into the associated VPC route tables. This is how on-premises hosts or other VPC resources reach EVS workload VMs.
-- **T1 Gateways (Tier-1)**: one per tenant, application, or network zone. T1 routers connect to logical segments on the south side and peer with the T0 on the north side. Distributed routing happens at the hypervisor level; inter-segment traffic never leaves the host for east-west flows.
-
-```text
-NSX-T on EVS uses Geneve tunnels over dedicated ENIs:
-
-  On-premises DC → Direct Connect → Transit Gateway → VPC (T0 uplink)
-                                           T0 Router (BGP to VPC Route Server)
-                                           T1 Routers (per tenant/segment)
-                                           Logical Segments (VM networks)
-                                           Distributed Firewall (micro-segmentation)
-
-Key difference from on-prem: No physical switches managed by you.
-AWS VPC routing tables = underlay network. NSX-T is pure overlay on top.
-```
-
-## VCF Management Stack
-
-All VCF management components run as VMs on the EVS cluster itself — they consume vSAN storage (or external principal storage on diskless hosts) and ESXi compute from the same cluster they manage. In EVS-deployed mode (VCF 5.2.x) AWS provisions these VMs as part of environment creation; in Self-deployed mode (VCF 9.x) you deploy them with the VCF Installer.
-
-| Component | Role | HA Model |
-|---|---|---|
-| SDDC Manager | Host lifecycle, patching, upgrades, VCF domain management | Single VM; protected by vSphere HA |
-| vCenter Server | VM inventory, DRS, vSphere HA, vSAN cluster management | Single VM; VCHA optional for active-passive HA |
-| NSX Manager (3-node) | SDN control plane, policy API, distributed firewall enforcement | 3-node active-active cluster; N+1 resilience |
-| NSX Edge nodes | T0/T1 data plane for north-south traffic, BGP peering | One Edge cluster of two Edge nodes, Active/Standby (one Tier-0 per environment) |
-
-SDDC Manager controls the entire VCF domain lifecycle: host commissioning, decommissioning, VCF bundle downloads, and coordinated upgrades across vCenter, NSX, and ESXi. Because SDDC Manager runs inside the cluster, you access it through the management subnet — the same ENI used for vCenter access.
-
-## VCF Component Versions
-
-EVS supports VCF 5.2.1/5.2.2 (EVS-deployed) and, since 2026-07-06, VCF 9.0 and 9.1 (Self-deployed) — see [Supported VCF versions](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html). Per [Update and upgrade](https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html), AWS manages:
-- The EC2 bare-metal hosts and their firmware (scheduled maintenance)
-- The initial VCF installation in EVS-deployed mode only
-
-You manage:
-- AWS networking after deployment (route tables, security groups, NACLs, Route Server)
-- ESX host health monitoring and remediation (replace a failed host through the EVS console or API)
-- VCF lifecycle (patches, updates and upgrades)
-- VM workloads
-- NSX-T policies
-- vSAN storage policies
+- [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html)
+- [NSX Edge and Route Server design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html)
+- [Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)
+- [VCF feature support](https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html)
 
 ## See also
 
-- [Amazon EVS — Design Standards](../design-standards/)
-- [Amazon EVS — Deploy](../../deploy/)
-- [Amazon EVS — Integrations](../integrations/)
+- [Design](design-standards.md)
+- [Ports](ports.md)

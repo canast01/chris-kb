@@ -2,127 +2,159 @@
 tags:
   - aws
   - operations
-description: "EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and..."
+  - health-check
+  - vmware
+description: "A daily check routine for Amazon EVS with commands and expected results, plus alerts for failed hosts and planned maintenance."
 ---
-# Amazon EVS — Health Checks
+# Amazon EVS: Health Checks
 
 <div class="kb-summary">
-EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and capacity review.
+EVS checks only a few things by itself: the connection, the number of hosts and the licence. You check vSAN, NSX, routes and backups.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
+```d2
+direction: right
+
+aws: "AWS side" {
+  s: "EVS status"
+  h: "Server checks\nand events"
+  b: "BGP"
+}
+vm: "VMware side" {
+  v: "vSAN"
+  n: "NSX"
+  a: "Alarms"
+}
+bk: "Backups"
+
+aws -> vm -> bk
+```
+
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- AWS CLI, signed in to the right account and Region: `aws sts get-caller-identity`
+- Read access to vCenter and NSX
+- The date of the last good backup, from your backup software
 
 ## Run This Routine
 
-```bash
-CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-#!/bin/bash
-# EVS Daily Health Check
-
-ENV_ID="${EVS_ENV_ID:?Set EVS_ENV_ID}"
-VCENTER="${VCENTER_HOST:?Set VCENTER_HOST}"
-VCENTER_USER="${VCENTER_USER:-administrator@vsphere.local}"
-
-echo "=== [1] AWS EVS Cluster State ==="
-aws evs get-environment --environment-id "$ENV_ID" \
-  --query '[environment.environmentState, environment.environmentStatus, environment.environmentName]' --output text
-
-echo "=== [2] Host States ==="
-aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'environmentHosts[*].[hostName,instanceType,hostState]' --output table
-
-echo "=== [3] vCenter Host Health (PowerCLI) ==="
-pwsh -Command "
-  Connect-VIServer -Server $VCENTER -User $VCENTER_USER -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null
-  Get-VMHost | Select-Object Name, ConnectionState, PowerState | Format-Table -AutoSize
-  Disconnect-VIServer -Confirm:\$false | Out-Null
-"
-
-echo "=== [4] vSAN Health Summary ==="
-pwsh -Command "
-  Connect-VIServer -Server $VCENTER -User $VCENTER_USER -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null
-  \$cluster = Get-Cluster | Select-Object -First 1
-  \$hs = Get-VsanView -Id 'VsanVcClusterHealthSystem-vsan-cluster-health-system'
-  \$summary = \$hs.QueryVsanClusterHealthSummary(\$cluster.Id, \$null, \$null, \$true, \$null, \$null, 'defaultView')
-  \$summary.Groups | ForEach-Object { Write-Host \"\$(\$_.GroupName): \$(\$_.GroupHealth)\" }
-  Disconnect-VIServer -Confirm:\$false | Out-Null
-"
-
-echo "=== [5] NSX-T Manager Health ==="
-NSX_URL="${NSX_MANAGER_URL:?Set NSX_MANAGER_URL}"
-curl -s --cacert "$CA" -u "admin:${NSX_PASSWORD}" "$NSX_URL/api/v1/cluster/status" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"Control cluster: {d['control_cluster_status']['status']}\")"
-
-echo "=== [6] HCX Service Mesh Status ==="
-# Check HCX UI: Interconnect → Service Mesh → all appliances should show Running
-# Or via HCX API:
-curl -s --cacert "$CA" -u "admin:${HCX_PASSWORD}" \
-  "https://${HCX_MANAGER_IP}/hybridity/api/interconnect/links" | \
-  python3 -c "import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"
-
-echo "=== [7] vSAN Capacity ==="
-pwsh -Command "
-  Connect-VIServer -Server $VCENTER -User $VCENTER_USER -Password \$env:VCENTER_PASSWORD -WarningAction SilentlyContinue | Out-Null
-  Get-Datastore -Name *vsan* | Select-Object Name, CapacityGB, FreeSpaceGB,
-    @{N='UsedPct';E={[math]::Round((1-\$_.FreeSpaceGB/\$_.CapacityGB)*100,1)}} | Format-Table -AutoSize
-  Disconnect-VIServer -Confirm:\$false | Out-Null
-"
-```
-
-Vendor reference for this output: [evs-env-status-check](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html), [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Confirm NSX Manager is running and accessible; check firewall rules and verify NSX_MANAGER_URL is correct: `curl -s --cacert "$CA" https://$NSX_MANAGER_URL/api/v1/cluster/status`. |
-
-## Manual Checks
-
-![Manual Checks](../../../../assets/cloud-aws-evs-hc-manual-checks.svg)
+It takes about 10 minutes. Set the ID first:
 
 ```bash
-CA=/path/to/nsx-manager-url-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Check for vSAN resync activity (should be 0 outside of maintenance)
-# PowerCLI:
-# Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks
-
-# Check NSX Manager cluster nodes
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "https://$NSX_MANAGER_URL/api/v1/cluster/nodes" | \
-  python3 -c "import sys,json; [print(f\"{n['display_name']}: {n['manager_role']['mgmt_cluster_listen_addr']['ip_address']}\") for n in json.load(sys.stdin)['results']]"
-
-# Check NSX Edge nodes
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "https://$NSX_MANAGER_URL/api/v1/transport-nodes?node_types=EdgeNode" | \
-  python3 -c "import sys,json; [print(f\"{n['display_name']}: {n.get('node_deployment_state',{}).get('state','unknown')}\") for n in json.load(sys.stdin)['results']]"
+export ENV_ID=<env-id>
 ```
 
-Vendor reference for this output: [plan-nsx-design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html).
+**1. What does EVS say?**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+```bash
+aws evs get-environment --environment-id $ENV_ID \
+  --query 'environment.[environmentState,environmentStatus,checks[?result!=`PASSED`]]'
+```
 
----
+Good: `CREATED`, `PASSED` and an empty list. A VCF 9.x environment **without a connector** shows `UNKNOWN`. That means: nobody is checking. [Create the connector](procedures.md#create-a-connector).
+
+**2. Are all hosts there?**
+
+```bash
+aws evs list-environment-hosts --environment-id $ENV_ID \
+  --query 'environmentHosts[].[hostName,hostState,instanceType,ec2InstanceId]' --output table
+```
+
+Good: every host is `CREATED`.
+
+**3. Is the hardware fine, and is maintenance planned?**
+
+```bash
+IDS=$(aws evs list-environment-hosts --environment-id $ENV_ID --query 'environmentHosts[].ec2InstanceId' --output text)
+aws ec2 describe-instance-status --include-all-instances --instance-ids ${=IDS} \
+  --query 'InstanceStatuses[].[InstanceId,SystemStatus.Status,InstanceStatus.Status,Events[0].Code,Events[0].NotBefore]' --output table
+```
+
+`${=IDS}` is for zsh. In bash, write `$IDS`. Good: `ok`, `ok` and no event. With an event, [replace the host](procedures.md#replace-a-host) before that date.
+
+**4. Are the routes there?**
+
+```bash
+aws ec2 describe-route-server-peers \
+  --query 'RouteServerPeers[].[PeerAddress,State,BgpStatus.Status]' --output table
+```
+
+Good: all peers are `up`.
+
+**5. In the vSphere Client**
+
+| Look at | Good |
+|---|---|
+| Cluster → Monitor → vSAN → Skyline Health | Green, or only the [known harmless ones](../troubleshooting/known-issues.md) |
+| Cluster → Monitor → vSAN → Capacity | Less than 70% used |
+| Cluster → Monitor → vSAN → Resyncing Objects | Empty |
+| Triggered alarms | None new |
+
+**6. In NSX Manager**
+
+System → Fabric → Hosts and Edge nodes: all `Success`. Networking → Tier-0: both BGP neighbors are established.
+
+**7. Backups**
+
+Did the backups of vCenter, NSX, SDDC Manager and the VMs finish last night?
+
+## What to do with a bad result
+
+| Result | Go to |
+|---|---|
+| A check is `FAILED` | [Failed status checks](../troubleshooting/common-issues.md#an-evs-status-check-failed) |
+| Host `impaired` or with an event | [Replace a host](procedures.md#replace-a-host) |
+| vSAN over 70% | [vSAN is getting full](../troubleshooting/common-issues.md#vsan-is-getting-full) |
+| BGP `down` | [Routes](../troubleshooting/common-issues.md#vms-cant-be-reached-from-outside) |
+
+## Alert: planned maintenance
+
+AWS sends an email to the address of the account. Often nobody reads it. Send the event to your team:
+
+```json
+{
+  "source": ["aws.health"],
+  "detail-type": ["AWS Health Event"],
+  "detail": {
+    "service": ["EC2"],
+    "eventTypeCategory": ["scheduledChange"]
+  }
+}
+```
+
+```bash
+aws events put-rule --name evs-host-events --event-pattern file://evs-host-events.json
+aws events put-targets --rule evs-host-events --targets 'Id=1,Arn=<sns-topic-arn>'
+```
+
+The topic needs a policy that allows EventBridge to send. The rule reports **all** EC2 servers in the account, not only EVS hosts.
+
+Make a second rule for EVS itself, for example for the vSAN warning. Use the same pattern with `"service": ["EVS"]` and without `eventTypeCategory`, and check it with a sample event in the EventBridge console.
+
+## Alert: a server fails
+
+One alarm for each host:
+
+```bash
+aws cloudwatch put-metric-alarm --alarm-name evs-esx01-status \
+  --namespace AWS/EC2 --metric-name StatusCheckFailed \
+  --dimensions Name=InstanceId,Value=<instance-id> \
+  --statistic Maximum --period 60 --evaluation-periods 3 --threshold 1 \
+  --comparison-operator GreaterThanOrEqualToThreshold \
+  --alarm-actions <sns-topic-arn>
+```
+
+**Don't add a recover, reboot or stop action.** It would delete the vSAN data of the host. After you replace a host, the alarm needs the new instance ID.
+
+## Sources
+
+- [Monitor environment status](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html)
+- [Get notified about host events](https://docs.aws.amazon.com/evs/latest/userguide/monitor-notifications.html)
+- [Host maintenance and retirement events](https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html)
 
 ## See also
 
-- [Amazon EVS — Common Issues](../../troubleshooting/common-issues/)
-- [Amazon EVS — Procedures](../procedures/)
-- [Amazon EVS — CLI Reference](../cli-reference/)
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [Scripts](scripts.md)
+- [Common issues](../troubleshooting/common-issues.md)

@@ -1,142 +1,132 @@
 ---
 tags:
-  - architecture
   - aws
-description: "EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments."
+  - architecture
+  - vmware
+description: "Design rules for Amazon EVS: address plan, number of hosts, vSAN ESA policies, usable space, high availability and limits."
 ---
-# Amazon EVS — Design Standards
+# Amazon EVS: Design
 
 <div class="kb-summary">
-EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments.
+The address plan, the zone and the VPC can't be changed later. Decide them first and carefully. Host count and policies can still change.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — Design Standards](../../../../assets/cloud-aws-evs-architecture-design-standards.svg)
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+```d2
+direction: down
 
-## Host Type Selection
+fix: "Can't be changed later" {
+  z: "Zone"
+  v: "VPC"
+  s: "Ranges of the\n10 VLAN subnets"
+  h: "HCX public or private"
+}
+chg: "Can change" {
+  n: "Number of hosts"
+  p: "vSAN policies"
+  r: "VM networks in NSX"
+}
 
-| Instance | vCPU | RAM | Raw Storage | Use Case |
-|---|---|---|---|---|
-| i4i.metal | 128 | 1,024 GiB | 30 TB NVMe (8×3,750 GB) | vSAN ESA; VCF 5.2.x and 9.x |
-| i7i.metal-24xl | 96 | 768 GiB | 22.5 TB NVMe (6×3,750 GB) | vSAN ESA; VCF 5.2.x and 9.x |
-| i7i.metal-48xl | 192 | 1,536 GiB | 45 TB NVMe (12×3,750 GB) | vSAN ESA; VCF 5.2.2 and 9.x |
-| r7i.metal-24xl | 96 | 768 GiB | None (diskless) | External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only |
-| r7i.metal-48xl | 192 | 1,536 GiB | None (diskless) | External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only |
-
-Source: [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html); storage from the [EC2 specifications](https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html). EVS never offered i3en.metal or r6i.metal.
-
-- i4i/i7i hosts run vSAN ESA on local NVMe (vSAN OSA is not supported on EVS)
-- All hosts in a VCF cluster must use the same instance type
-
-## Cluster Sizing
-
-```text
-Minimum (EVS-deployed, VCF 5.2.x):
-  4 hosts (EVS creates four at environment creation)
-  vSAN policy: RAID-1 FTT=1
-  Usable capacity: ~50% raw (metadata + slack)
-  (Self-deployed VCF 9.x: no EVS minimum; follow
-   the VCF topology's Broadcom minimum)
-
-Production baseline:
-  4 hosts — FTT=1 can survive 1 host failure
-  Hosts: i4i.metal
-
-Production recommended:
-  6 hosts — allows FTT=2 (2 concurrent host failures tolerated)
-  Or: FTT=1 with capacity headroom for host replacement without evacuation
-
-Maximum:
-  Host count per EVS environment quota
-  (default 5, adjustable; EVS supports up to 32)
+fix -> chg: "decide first"
 ```
 
-## vSAN Policy Selection
+## Address plan
 
-Storage Policy Based Management (SPBM) governs how vSAN protects data. Choose the policy based on the number of hosts in the cluster and the tolerance requirements for each workload.
+| Item | Rule |
+|---|---|
+| VPC | IPv4, /22 or larger, only for this one environment |
+| Service access subnet | /24 recommended |
+| 10 VLAN subnets | /28 to /24 each. `vmkManagement`, `vMotion`, `vSan` and `vTep` have to be the same size |
+| VM networks in NSX | Outside the VPC range |
+| All of them | No overlap with your data center and your other VPCs |
 
-| Policy | Protection Method | Min Hosts Required | Failure Tolerance | Overhead |
-|---|---|---|---|---|
-| RAID-1 FTT=1 | Mirroring — 2 data copies | 3 | 1 host failure | 2× raw space |
-| RAID-5 FTT=1 | Erasure coding (4+1P) | 4 | 1 host failure | 1.33× raw space |
-| RAID-6 FTT=2 | Erasure coding (4+2P) | 6 | 2 host failures | 1.5× raw space |
-| RAID-1 FTT=2 | Mirroring — 3 data copies | 5 | 2 host failures | 3× raw space |
+If every subnet is a /24, you need 11 of them. A /22 has only 4, so take a **/20**.
 
-**When to use each policy:**
+!!! tip "Don't save addresses here"
+    A /28 has 16 addresses, and AWS keeps 5 of them. That leaves room for only 11 hosts, and you can't make the subnet larger later.
 
-- **RAID-1 FTT=1** — dev/test and 3-node clusters where erasure coding is not available; also appropriate for latency-sensitive workloads where EC parity overhead is undesirable.
-- **RAID-5 FTT=1** — the most space-efficient option for single-failure tolerance; use for general production workloads on 4-node or larger clusters.
-- **RAID-6 FTT=2** — recommended for production workloads on 6-node clusters; protects against two simultaneous host failures; best balance of protection and space efficiency at scale.
-- **RAID-1 FTT=2** — maximum protection for tier-1 databases or boot VMs; use when RAID-6 latency overhead is unacceptable and raw capacity is available.
+## Number of hosts
 
-All policies can coexist in the same cluster. Assign policies per VM via vCenter storage policy assignment. Changing a policy on a running VM triggers a background vSAN rebalance.
+- **VCF 5.2.x:** starts with 4 hosts.
+- **VCF 9.x:** follow Broadcom's minimum for your type of installation.
+- Up to 32 hosts per environment. The default quota is **5**, so ask for more early.
+- Plan the quota for **one extra host**. When you replace a host, the new one comes before the old one leaves.
 
-## Stretched Cluster Design
+## vSAN policies
 
-Not supported on Amazon EVS. An EVS environment runs in one Availability Zone: all of its VPC subnets, its hosts and any external storage must be in the same Availability Zone, so a vSAN stretched cluster across AZs (with a witness in a third AZ) cannot be built. Plan recovery from an AZ or environment failure with a second environment in another AZ or Region and a DR tool. See [Plan for resilience and recovery](https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html) and [Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html).
+These numbers are for vSAN **ESA**. Tables for the older OSA show other values.
 
-## VPC and CIDR Design
+| Policy | Failures it survives | Hosts at least | Raw space for 1 TB |
+|---|---|---|---|
+| RAID-1, FTT 1 | 1 | 3 | 2 TB |
+| RAID-5, 2+1 | 1 | 3 | 1.5 TB |
+| RAID-5, 4+1 | 1 | 6 | 1.25 TB |
+| RAID-6, 4+2 | 2 | 6 | 1.5 TB |
+| RAID-1, FTT 2 | 2 | 5 | 3 TB |
 
-```text
-Address plan per EVS environment (one VPC per environment):
+vSAN ESA chooses between the two RAID-5 types by the number of hosts. **FTT 0 isn't allowed on EVS.**
 
-  VPC CIDR: IPv4 /22 or larger (/20+ if every subnet is /24)
-  Service access subnet: /24 recommended
-  10 VLAN subnets created by EVS (--initial-vlans), each /28 to /24:
-    vmkManagement, vmManagement, vMotion, vSan, vTep,
-    edgeVTep, nsxUplink, hcx, expansionVlan1, expansionVlan2
-  Workload VM segments: NSX overlay, routed via T0
+- **4 or 5 hosts:** RAID-5.
+- **6 hosts or more:** RAID-6. It survives a second failure while you replace a host.
 
-Rules:
-  - No overlap with on-premises CIDR ranges
-  - All subnets in one Availability Zone; IPv4 only
-  - Security groups do not apply to VLAN-subnet ENIs; use network ACLs
-  - VLAN subnets cannot be added or resized after creation
-```
+With the minimum number of hosts, vSAN can't rebuild the data after a failure, because there's no free host to rebuild on. One host more solves this.
 
-Sizing rules are in [Plan your VPC and VLAN subnets](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-sizing.html): the VPC CIDR must be /22 or larger, and with a /24 for the service access subnet and each of the 10 VLAN subnets you need 11 /24 blocks, so choose a /20 or larger.
+## How much space is left
 
-Each EVS environment needs its own VPC; a VPC cannot be used by more than one deployed EVS environment. Use CIDR blocks that are unique across your environments.
+Example with 4 × i4i.metal and RAID-5 (2+1):
 
-Amazon EVS supports IPv4 only ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)).
+| Step | Value |
+|---|---|
+| Raw: 4 × 30 TB | 120 TB |
+| Keep 30% free for rebuilds and work space | 84 TB |
+| Divided by 1.5 for RAID-5 | **about 56 TB for VMs** |
 
-## High Availability Design
+Compression can make it more, but don't plan with it. AWS Health warns you when a cluster is **70%** full.
 
-vSphere HA protects workload VMs against host failures. Configure admission control using the percentage-based reservation model rather than the slot-based model — percentage-based correctly accounts for the variable RAM footprint of VCF management VMs.
+## High availability
 
-Recommended admission control settings:
-- Reserve CPU and memory equivalent to 1 host (for 4-node clusters: ~25%; for 6-node: ~17%)
-- Set host isolation response to "Power off and restart VMs" for production clusters
-- Enable datastore heartbeating using the vSAN datastore
+| Risk | Protection |
+|---|---|
+| One host fails | vSphere HA restarts the VMs. Reserve the power of one host (25% with 4 hosts) |
+| Hosts fail together | Partition placement group. You choose it **when you add the first host** |
+| Edge node fails | The second Edge node, on another host |
+| No spare server in the zone | Capacity Reservation, or a spare host in the cluster |
+| The zone fails | A second environment elsewhere, and copies of the VMs there |
 
-| Component | HA Mechanism | Notes |
+**A stretched cluster over two zones isn't possible.** vSphere Fault Tolerance isn't supported either.
+
+## Licences
+
+You bring a VCF subscription from Broadcom. For 4 hosts you need at least:
+
+| Type | Cores | vSAN |
 |---|---|---|
-| vSphere HA | Admission control, percentage-based | Restarts VMs on surviving hosts after host failure |
-| NSX Manager | 3-node active-active cluster | Automatic failover; N+1 resilience; no manual action |
-| SDDC Manager | vSphere HA restart | Single VM; HA restarts it on another host automatically |
-| vCenter VCHA | Active-passive pair + witness | Optional but recommended for production; zero-downtime failover |
-| vSAN | Policy-driven redundancy | Automatic rebuild after host failure; requires ≥30% free capacity |
+| i4i.metal | 256 | 110 TiB |
+| i7i.metal-24xl | 192 | 82 TiB |
+| i7i.metal-48xl | 384 | 164 TiB |
 
-vCenter VCHA (vCenter High Availability) deploys a passive clone of vCenter Server and a witness node. If the active vCenter fails, the passive node promotes automatically within 30-60 seconds. This is optional for EVS but recommended for clusters managing more than 50 VMs.
+One key works in only one environment. Every new host needs more cores, so check the keys before you add one.
 
-## Direct Connect Bandwidth
+## Checklist
 
-![Amazon EVS — Design Standards — Diagram](../../../../assets/cloud-aws-evs-architecture-design-standards-diagram.svg)`
+- [ ] Range is free in the data center and in all VPCs
+- [ ] Subnets are large enough for the hosts of the next years
+- [ ] Quotas raised: hosts, vCPUs, plus one spare host
+- [ ] Transit gateway planned, with static routes for the VM networks
+- [ ] HCX private or over the internet: decided
+- [ ] Placement group: decided
+- [ ] Backup and recovery in another zone: planned
 
-Use Direct Connect dedicated connection (1 Gbps or 10 Gbps) for production. VPN is acceptable for small test clusters.
+## Sources
 
-## Operational Design Rules
-
-- **Maintenance windows**: host upgrades are one host at a time via vSAN evacuation; plan for 30-60 min per host
-- **Replacement nodes**: you replace a failed host through the EVS console or API (add a host, then delete the failed one); vSAN rebuilds data automatically; time depends on data volume
-- **vSAN slack**: keep ≥ 30% free capacity to allow host replacement without policy downgrade
-- **NSX Edge sizing**: for high-throughput workloads use dedicated Edge cluster (separate hosts); don't co-locate Edge VMs on compute hosts
-- **DNS**: create Route 53 private hosted zone or use on-premises DNS reachable via Direct Connect for VCF component names
+- [Plan your VPC and VLAN subnets](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-sizing.html)
+- [Size your environment](https://docs.aws.amazon.com/evs/latest/userguide/plan-sizing.html)
+- [Plan for resilience and recovery](https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html)
+- [VCF licensing](https://docs.aws.amazon.com/evs/latest/userguide/vcf-license-mgmt.html)
+- [RAID-5 and RAID-6 with vSAN ESA (VMware blog)](https://blogs.vmware.com/cloud-foundation/2022/09/02/raid-5-6-with-the-performance-of-raid-1-using-the-vsan-express-storage-architecture/)
 
 ## See also
 
-- [Amazon EVS — How It Works](../how-it-works/)
-- [Amazon EVS — Deploy](../../deploy/)
+- [How it works](how-it-works.md)
+- [Deploy](../deploy/index.md)

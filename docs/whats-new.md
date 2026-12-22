@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Amazon EVS pages rewritten
+
+- All 27 pages about [Amazon EVS](cloud/aws/evs/index.md), VMware Cloud Foundation on AWS, are rewritten: [how it works](cloud/aws/evs/architecture/how-it-works.md), [deploy](cloud/aws/evs/deploy/index.md), [replace a host](cloud/aws/evs/operations/procedures.md), [upgrades](cloud/aws/evs/operations/install-upgrade.md) and [common issues](cloud/aws/evs/troubleshooting/common-issues.md).
+- Mistakes are corrected. The vSAN table showed values for an older vSAN type, some commands didn't exist, and the pages mixed up three and four hosts.
+- New: the i7ie.metal-24xl servers from December 2026, and a [script](cloud/aws/evs/operations/scripts.md) that finds networks your data center can't reach.
+
 ### 2026-12-22 — AWS operations and troubleshooting pages
 
 - 29 more [AWS](cloud/aws/index.md) pages are rewritten: [set up a new organization](cloud/aws/deploy/index.md), architecture, security, [operations](cloud/aws/operations/index.md), [troubleshooting](cloud/aws/troubleshooting/index.md), and the commands for RDS, EKS, Systems Manager and Lambda.

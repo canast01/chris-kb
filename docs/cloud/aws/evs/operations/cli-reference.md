@@ -2,567 +2,165 @@
 tags:
   - aws
   - operations
-description: "AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere operations, NSX-T REST API for network queries, and HCX API for migration..."
+  - cli
+  - vmware
+description: "Command reference for Amazon EVS: aws evs, Route Server and route checks, PowerCLI for vSAN, and esxcli on the hosts."
 ---
-# Amazon EVS — CLI Reference
+# Amazon EVS: Commands
 
 <div class="kb-summary">
-AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere operations, NSX-T REST API for network queries, and HCX API for migration management on EVS bare-metal hosts.
+The most useful commands for EVS, AWS networking, vSphere and ESX. The first tables only read. Commands that change something have their own table.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — CLI Reference](../../../../assets/cloud-aws-evs-operations-cli-reference.svg)
+
+```d2
+direction: right
+
+q: "What do you\nwant to know?"
+a: "aws evs"
+e: "aws ec2"
+p: "PowerCLI"
+x: "esxcli"
+
+q -> a: "environment, hosts,\nconnectors"
+q -> e: "routes, server status"
+q -> p: "VMs, vSAN, cluster"
+q -> x: "one single host"
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+```bash
+aws --version                 # version 2
+aws sts get-caller-identity   # the right account?
+aws configure get region      # the right Region?
+export ENV_ID=<env-id>
+```
 
----
+`aws: error: argument command: Invalid choice` means that your AWS CLI is too old for `evs`.
 
-## EVS CLI Quick Reference
+## Read EVS
 
-| Action | Command |
+| Task | Command |
 |---|---|
-| List all environments | `aws evs list-environments --output table` |
-| Get environment details | `aws evs get-environment --environment-id env-xxx` |
-| List hosts in environment | `aws evs list-environment-hosts --environment-id env-xxx --output table` |
-| Show one host (there is no get-host command) | `aws evs list-environment-hosts --environment-id env-xxx --query "environmentHosts[?hostName=='esxi-host-05']"` |
-| Add a host | `aws evs create-environment-host --environment-id env-xxx --host hostName=esxi-host-05,keyName=my-key,instanceType=i4i.metal` |
-| Remove a host | **Decommission it in SDDC Manager first.** See [delete-environment-host](#delete-environment-host) |
-| List environment VLANs | `aws evs list-environment-vlans --environment-id env-xxx` |
-| List VCF/ESX versions and instance types | `aws evs get-versions` |
-| Create new environment | `aws evs create-environment --cli-input-json file://evs-env.json` |
-| Check environment tags | `aws evs list-tags-for-resource --resource-arn arn:aws:evs:...` |
-| Update environment tags | `aws evs tag-resource --resource-arn arn:aws:evs:... --tags Env=prod` |
+| All environments | `aws evs list-environments` |
+| One environment | `aws evs get-environment --environment-id $ENV_ID` |
+| Hosts | `aws evs list-environment-hosts --environment-id $ENV_ID` |
+| VLAN subnets | `aws evs list-environment-vlans --environment-id $ENV_ID` |
+| Connectors | `aws evs list-environment-connectors --environment-id $ENV_ID` |
+| VCF and ESX versions | `aws evs get-versions` |
 
-The full command list is in the [AWS CLI `evs` reference](https://docs.aws.amazon.com/cli/latest/reference/evs/). Host records are keyed by `hostName`; the API has no host ID, and `delete-environment-host` takes `--host-name`.
-
-## AWS EVS CLI
-
-### list-environments
+Useful short forms:
 
 ```bash
-aws evs list-environments \
-  --query 'environmentSummaries[*].[environmentId,environmentName,environmentState,createdAt]' \
-  --output table
+# State, status, and only the checks that aren't good
+aws evs get-environment --environment-id $ENV_ID \
+  --query 'environment.[environmentState,environmentStatus,checks[?result!=`PASSED`]]'
+
+# Hosts as a table
+aws evs list-environment-hosts --environment-id $ENV_ID \
+  --query 'environmentHosts[].[hostName,ipAddress,hostState,instanceType,ec2InstanceId]' --output table
+
+# VLAN subnets
+aws evs list-environment-vlans --environment-id $ENV_ID \
+  --query 'environmentVlans[].[functionName,vlanId,cidr,subnetId,vlanState]' --output table
+
+# Names of the appliances (VCF 5.2.x)
+aws evs get-environment --environment-id $ENV_ID --query 'environment.vcfHostnames'
 ```
 
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html
-(environmentState is one of CREATING, CREATED, DELETING, DELETED, CREATE_FAILED)
-```
+## Change EVS
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AccessDeniedException` | Ensure the IAM user or role has the `evs:ListEnvironments` permission attached in their policy. |
+| Task | Command | Attention |
+|---|---|---|
+| Add a host | `aws evs create-environment-host` | Costs start. [Steps](procedures.md#add-a-host) |
+| Delete a host | `aws evs delete-environment-host` | Only after decommissioning. [Steps](procedures.md#remove-a-host) |
+| Add a connector | `aws evs create-environment-connector` | Read-only account |
+| Change a connector | `aws evs update-environment-connector` | |
+| Address of the ESX add-on | `aws evs get-depot-url` | The output has a token in it |
+| Elastic IP address for HCX | `aws evs associate-eip-to-vlan` | Only for the `hcx` VLAN |
+| Delete the environment | `aws evs delete-environment` | No way back |
 
-### get-environment
+`create-environment` has many fields. Use a file, as shown in [Deploy](../deploy/index.md#5-create-the-environment).
+
+## Network
 
 ```bash
-aws evs get-environment --environment-id env-abcde12345
+# BGP to the Tier-0 gateway
+aws ec2 describe-route-server-peers \
+  --query 'RouteServerPeers[].[RouteServerPeerId,PeerAddress,State,BgpStatus.Status]' --output table
+
+# Routes that came from NSX
+aws ec2 describe-route-tables --filters Name=vpc-id,Values=<vpc-id> \
+  --query 'RouteTables[].[RouteTableId,Routes[?Origin==`Advertisement`].DestinationCidrBlock]'
+
+# Is a subnet linked to a route table? An empty list means: only to the main table
+aws ec2 describe-route-tables --filters Name=association.subnet-id,Values=<subnet-id> \
+  --query 'RouteTables[].RouteTableId'
+
+# Which route does the transit gateway take for an address?
+aws ec2 search-transit-gateway-routes --transit-gateway-route-table-id <table-id> \
+  --filters Name=route-search.longest-prefix-match,Values=<vm-ip>
 ```
 
-```text title="Sample response (AWS EVS User Guide, abridged)"
-{
- "environment": {
- "environmentId": "env-abcde12345",
- "environmentState": "CREATED",
- "environmentArn": "arn:aws:evs:us-east-2:111122223333:environment/env-abcde12345",
- "environmentName": "testEnv",
- "vpcId": "vpc-1234567890abcdef0",
- "serviceAccessSubnetId": "subnet-01234a1b2cde1234f",
- "vcfVersion": "VCF-5.2.2",
- ...
- }
-}
-Full sample: https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundException` | The environment ID does not exist in this Region or is `DELETED`; verify it with `aws evs list-environments`. |
-    | `AccessDeniedException` | Add the `evs:GetEnvironment` permission to your IAM user or role policy. |
-
-Extract key fields with `--query`:
+## Server status
 
 ```bash
-aws evs get-environment --environment-id env-abcde12345 \
-  --query 'environment.{ID:environmentId,Name:environmentName,State:environmentState,Status:environmentStatus,VcfVersion:vcfVersion,VPCID:vpcId}' \
-  --output table
+aws ec2 describe-instance-status --include-all-instances --instance-ids <instance-id> \
+  --query 'InstanceStatuses[].[SystemStatus.Status,InstanceStatus.Status,Events]'
 ```
 
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-environment.html
-(vcfVersion is VCF-5.2.1, VCF-5.2.2 or SELF_DEPLOYED; environmentStatus is PASSED, FAILED or UNKNOWN)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundException` | Verify the environment ID exists in your Region using `aws evs list-environments`. |
-    | `ValidationException` | The environment ID must match the pattern `env-` followed by 10 alphanumeric characters. |
-
-### create-environment
-
-EVS-deployed mode (Amazon EVS installs VCF 5.2.x and creates four hosts). The required options are `--vpc-id`, `--service-access-subnet-id`, `--vcf-version`, `--terms-accepted` and `--initial-vlans`; EVS-deployed mode also needs `--license-info`, `--hosts` (four), `--connectivity-info` (two route server peer IDs), `--vcf-hostnames` and `--site-id`. For VCF 9.x use `--vcf-version SELF_DEPLOYED`, which does not accept `--license-info`, `--hosts`, `--vcf-hostnames`, `--site-id` or `--connectivity-info`. A complete, vendor-written request is in [Create an environment](https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html).
-
-```bash
-aws evs create-environment \
-  --environment-name evs-prod-cluster \
-  --vpc-id vpc-1234567890abcdef0 \
-  --service-access-subnet-id subnet-01234a1b2cde1234f \
-  --vcf-version VCF-5.2.2 \
-  --terms-accepted \
-  --kms-key-id arn:aws:kms:us-east-1:123456789012:key/mrk-xxx \
-  --license-info solutionKey=00000-00000-00000-abcde-11111,vsanKey=00000-00000-00000-abcde-22222 \
-  --initial-vlans file://initial-vlans.json \
-  --hosts file://hosts.json \
-  --connectivity-info privateRouteServerPeerings=rsp-1234567890abcdef0,rsp-abcdef01234567890 \
-  --vcf-hostnames file://vcf-hostnames.json \
-  --site-id my-site-id
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html
-(the response is an "environment" object with "environmentState": "CREATING")
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ValidationException` | An input fails the API constraints (for example a VLAN CIDR outside /28 to /24, an unsupported `--vcf-version`, or EVS-deployed-only options passed with `SELF_DEPLOYED`); read `fieldList` in the error. |
-    | `AccessDeniedException` | Add `evs:CreateEnvironment` (and the EC2/Secrets Manager/KMS permissions the User Guide lists) to your IAM principal. |
-
-### create-environment-host
-
-```bash
-aws evs create-environment-host \
-  --environment-id env-abcde12345 \
-  --host '{
-    "instanceType": "i4i.metal",
-    "keyName": "evs-cluster-key",
-    "hostName": "evs-host-05",
-    "placementGroupId": "pg-0123456789abcdef0"
-  }'
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/create-environment-host.html
-(the response holds "environmentSummary" and "host"; host.hostState starts as CREATING)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ValidationException` | Check the environment ID, that `instanceType` is supported for the environment's VCF version (VCF 5.2.x: i4i.metal, i7i.metal-24xl, i7i.metal-48xl), and that `placementGroupId` and `dedicatedHostId` are not both set. |
-    | `ThrottlingException` | Retry with backoff. |
-    | `AccessDeniedException` | Add `evs:CreateEnvironmentHost` to your IAM policy. |
-
-### list-environment-hosts
-
-```bash
-aws evs list-environment-hosts --environment-id env-abcde12345 \
-  --query 'environmentHosts[*].[hostName,ipAddress,instanceType,hostState,createdAt]' \
-  --output table
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
-(hostState is one of CREATING, CREATED, UPDATING, DELETING, DELETED, CREATE_FAILED, UPDATE_FAILED;
- instanceType is i4i.metal, i7i.metal-24xl, i7i.metal-48xl, r7i.metal-24xl or r7i.metal-48xl)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundException` | Verify the environment ID is correct using `aws evs list-environments`. |
-    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy. |
-
-Filter only hosts in the `CREATED` state:
-
-```bash
-aws evs list-environment-hosts --environment-id env-abcde12345 \
-  --query 'environmentHosts[?hostState==`CREATED`].[hostName,instanceType,ec2InstanceId]' \
-  --output table
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
-(EVS hosts are always bare-metal instance types; see the list above)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ValidationException` | Verify the environment ID matches the format `env-` followed by 10 alphanumeric characters (check with `aws evs list-environments`). A list call on an environment that is still initializing also returns this error. |
-    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy or assume a role with EVS read access. |
-
-### delete-environment-host
-
-For VCF 5.2.x (EVS-deployed), decommission the host in SDDC Manager first (remove it from its cluster, then decommission it), as described in [Delete a host (VCF 5.x)](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html). Before you remove it, put the ESXi host in vSphere maintenance mode and verify vSAN BytesToSync is 0.
-
-```bash
-aws evs delete-environment-host \
-  --environment-id env-abcde12345 \
-  --host-name esxi-host-05
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/delete-environment-host.html
-(the response holds "environmentSummary" and "host"; host.hostState moves to DELETING, then DELETED)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFoundException` | Verify the environment ID exists with `aws evs list-environments` and that the host name is listed by `aws evs list-environment-hosts`. |
-    | `ValidationException` | Check `--environment-id` and `--host-name` values; the command takes a host name, not an ID. |
-
-Poll until the host is removed:
-
-```bash
-watch -n 30 "aws evs list-environment-hosts --environment-id env-abcde12345 \
-  --query 'environmentHosts[].[hostName,hostState]' --output table"
-```
-
-```text
-Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
-(the deleted host disappears from the list or shows hostState DELETED)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ValidationException` | Verify the environment ID matches the pattern `env-` followed by 10 alphanumeric characters using `aws evs list-environments --query 'environmentSummaries[*].environmentId'`. |
-    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
-
-## vSphere PowerCLI
-
-Connect to vCenter before running any PowerCLI commands:
+## PowerCLI
 
 ```powershell
-$cred = Get-Credential   # asks for the user name and password
-Connect-VIServer -Server vcenter.vcf.internal -Credential $cred
+Connect-VIServer vcenter.evs.example.com      # asks for the password
+
+# Hosts and their versions
+Get-VMHost | Sort-Object Name | Select-Object Name, ConnectionState, Version, Build
+
+# vSAN: space, health, and what is resyncing
+$c = Get-Cluster '<cluster>'
+Get-VsanSpaceUsage -Cluster $c | Select-Object CapacityGB, FreeSpaceGB
+Test-VsanClusterHealth -Cluster $c | Select-Object OverallHealthStatus, OverallHealthDescription
+(Get-VsanResyncingComponent -Cluster $c | Measure-Object).Count
+
+# VMs that don't follow their storage policy
+Get-VM | Get-SpbmEntityConfiguration | Where-Object ComplianceStatus -ne 'compliant'
+
+# Old snapshots
+Get-VM | Get-Snapshot | Where-Object Created -lt (Get-Date).AddDays(-3) | Select-Object VM, Name, Created, SizeGB
+
+Disconnect-VIServer -Confirm:$false
 ```
 
-### Cluster and Host Queries
-
-```powershell
-# All clusters with HA and DRS status
-Get-Cluster | Select Name, HAEnabled, DRSEnabled, @{N="Hosts";E={($_ | Get-VMHost).Count}}
-
-# Hosts in a specific cluster
-Get-Cluster -Name "EVS-Management-Cluster" | Get-VMHost | `
-  Select Name, ConnectionState, PowerState, NumCpu, MemoryTotalGB, MemoryUsageGB
-
-# Hosts filtered by connection state
-Get-VMHost | Where-Object { $_.ConnectionState -eq "Connected" } | `
-  Select Name, NumCpu, MemoryTotalGB
-
-# Hosts with low free memory (flag those with <10% free)
-Get-VMHost | Select Name, MemoryTotalGB, MemoryUsageGB, `
-  @{N="MemFreePct";E={[math]::Round((1-($_.MemoryUsageGB/$_.MemoryTotalGB))*100,1)}} | `
-  Where-Object { $_.MemFreePct -lt 10 }
-```
-
-### VM Queries
-
-```powershell
-# All VMs with host and power state
-Get-VM | Select Name, PowerState, NumCpu, MemoryGB, @{N="Host";E={$_.VMHost.Name}} | Sort Name
-
-# VMs on a specific datastore
-Get-Datastore -Name "vsanDatastore" | Get-VM | Select Name, PowerState, VMHost
-
-# Powered-off VMs only
-Get-VM | Where-Object { $_.PowerState -eq "PoweredOff" } | Select Name, VMHost
-
-# VMs by CPU usage (descending)
-Get-VM | Where-Object { $_.PowerState -eq "PoweredOn" } | `
-  Select Name, @{N="CPUUsageMHz";E={$_.ExtensionData.Summary.QuickStats.OverallCpuUsage}} | `
-  Sort CPUUsageMHz -Descending | Select -First 10
-```
-
-### Datastore Queries
-
-```powershell
-# All datastores with capacity
-Get-Datastore | Select Name, Type, CapacityGB, FreeSpaceGB, `
-  @{N="UsedGB";E={[math]::Round($_.CapacityGB - $_.FreeSpaceGB,1)}}, `
-  @{N="UsedPct";E={[math]::Round((1-($_.FreeSpaceGB/$_.CapacityGB))*100,1)}}
-
-# vSAN datastore free space alert (flag if <20% free)
-Get-Datastore -Name "vsanDatastore" | `
-  Select Name, CapacityGB, FreeSpaceGB, `
-  @{N="FreePct";E={[math]::Round(($_.FreeSpaceGB/$_.CapacityGB)*100,1)}}
-```
-
-### vSAN Health and Resync
-
-```powershell
-# vSAN cluster health summary
-$cluster = Get-Cluster -Name "EVS-Management-Cluster"
-$vsanHealth = Get-VsanView -Id "VsanVcClusterHealthSystem-vsan-cluster-health-system"
-$result = $vsanHealth.QueryVsanClusterHealthSummary($cluster.Id,$null,$null,$true,$null,$null,"defaultView")
-$result.Groups | Select GroupName, GroupHealth
-
-# vSAN disk groups per host
-Get-VsanDiskGroup | Select VMHost, `
-  @{N="CacheDisks";E={($_.ExtensionData.SSD).Count}}, `
-  @{N="CapacityDisks";E={($_.ExtensionData.NonSSD).Count}}
-
-# vSAN resync status (BytesToSync must be 0 before removing a host)
-Get-VsanResyncDashboard -Cluster (Get-Cluster "EVS-Management-Cluster") | `
-  Select BytesToSync, RecoveryETA
-```
-
-### vMotion and Maintenance Mode
-
-!!! danger "Maintenance mode commands removed"
-    A comment said the command did **vSAN full data evacuation**, but `-Evacuate` moves VMs. **It doesn't set how vSAN data is moved.** Another command moved every VM on a host. Amazon EVS clusters use vSAN, so the wrong choice could make data unavailable. If a change may have started, don't repeat or undo it. Check vSAN health and every VM in vCenter, and contact the VMware team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
-
-For maintenance mode, follow the checked steps on the [PowerCLI procedures page](../../../../virtualization/vmware/products/powercli/operations/procedures.md#put-host-in-maintenance-mode). **Choose the vSAN data migration option with the VMware team, using Broadcom's vSAN guide.** To remove a host, see the [procedures page](procedures.md#remove-a-host).
-
-## NSX-T API
-
-Set variables before running curl commands:
-
-```bash
-NSX_MANAGER="https://nsx-manager.vcf.internal"
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-NSX_USER="admin"
-read -rsp 'NSX password: ' NSX_PASS; echo   # typed, not saved in shell history
-# Sends the user name and password through a curl config file, not the command line
-nsx() { curl -s --cacert "$CA" -K <(printf 'user = "%s:%s"\n' "$NSX_USER" "$NSX_PASS") "$@"; }
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: syntax error near unexpected token '!'` | Don't type the password into a command. Use the `read -rsp` line above, which asks for it. |
-
-### Cluster Status
-
-```bash
-nsx \
-  "${NSX_MANAGER}/api/v1/cluster/status" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); \
-  [print(f'{k}: {v}') for k,v in d.items() if k in ['control_cluster_status','mgmt_cluster_status']]"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### Transport Nodes
-
-```bash
-# List all transport nodes
-nsx \
-  "${NSX_MANAGER}/api/v1/transport-nodes" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for n in d.get('results', []):
-    print(n['display_name'], n.get('resource_type',''), n.get('state',''))
-"
-
-# Filter Edge Nodes only
-nsx \
-  "${NSX_MANAGER}/api/v1/transport-nodes?node_types=EdgeNode" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for n in d.get('results', []):
-    print(n['display_name'], n.get('state',''))
-"
-
-# Filter Host Nodes only
-nsx \
-  "${NSX_MANAGER}/api/v1/transport-nodes?node_types=HostNode" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for n in d.get('results', []):
-    print(n['display_name'], n.get('state',''))
-"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### Logical Routers
-
-```bash
-nsx \
-  "${NSX_MANAGER}/api/v1/logical-routers" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for r in d.get('results', []):
-    print(r['display_name'], r['router_type'], r.get('high_availability_mode',''))
-"
-```
-
-
-```text
-Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html
-(an EVS environment has exactly one Tier-0 gateway, on a two-node Active/Standby Edge cluster)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### Firewall Sections
-
-```bash
-nsx \
-  "${NSX_MANAGER}/api/v1/firewall/sections" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for s in d.get('results', []):
-    rule_count = s.get('rule_count', 0)
-    print(f\"{s['display_name']:<40} rules={rule_count:<5} type={s.get('section_type','')}\")
-"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-## HCX API
-
-Set variables before running HCX commands:
-
-```bash
-HCX_MANAGER="https://hcx-cloud.vcf.internal"
-CA=/path/to/hcx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-HCX_USER="administrator@vsphere.local"
-read -rsp 'HCX password: ' HCX_PASS; echo   # typed, not saved in shell history
-```
-
-Authenticate and get a session token:
-
-```bash
-# The password goes in through a pipe, not on the command line
-HCX_TOKEN=$(printf '{"username":"%s","password":"%s"}' "$HCX_USER" "$HCX_PASS" |
-  curl -s --cacert "$CA" -X POST "${HCX_MANAGER}/hybridity/api/sessions" \
-  -H "Content-Type: application/json" --data @- |
-  python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('token',''))")
-unset HCX_PASS
-# Unconfirmed: check where your HCX version returns the session token in Broadcom's HCX API reference
-```
-
-
-```text title="Expected output"
-(no output: the token is stored in HCX_TOKEN. Never print it)
-```
-
-### Service Mesh Status
-
-```bash
-curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" \
-  "${HCX_MANAGER}/hybridity/api/interconnect/links" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for link in d.get('data', []):
-    print(link.get('displayName',''), link.get('status',''), link.get('endpointType',''))
-"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <manager-ip> port 443: Connection refused` | Confirm the HCX Manager is running and accessible at the specified endpoint with `curl -s --cacert "$CA" https://${HCX_MANAGER}/hybridity/api/health`. |
-
-### Migration Job Status
-
-```bash
-curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" \
-  "${HCX_MANAGER}/hybridity/api/vmotion/jobs" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for job in d.get('data', []):
-    print(job.get('displayName',''), job.get('state',''), job.get('progressPercent',''), '%')
-"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the HCX_TOKEN is valid and not expired; check that the API endpoint returns valid JSON by testing `curl -s --cacert "$CA" -H "x-hm-authorization: ${HCX_TOKEN}" "${HCX_MANAGER}/hybridity/api/vmotion/jobs"` directly. |
-
-### Start a vMotion Migration
-
-!!! danger "Migration command removed"
-    The old command **started a live migration** through an HCX API path and request body that we couldn't confirm in Broadcom's HCX API reference. It also skipped the certificate check. If a migration may have started, don't start it again or cancel it in a hurry. Check the migration and the VM in the HCX and vCenter consoles, and contact the VMware team and Broadcom support. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
-
-**Start migrations in the HCX Manager UI**, or with the API steps in Broadcom's HCX guide for your version, after the change is approved.
-
-## esxcli — ESXi Host Diagnostics
-
-SSH to an ESXi host (enable SSH via vCenter or DCUI first):
-
-```bash
-ssh root@evs-host-01.vcf.internal
-```
-
-```bash
-# Storage adapter list
-esxcli storage core adapter list
-
-# vSAN disk list on this host
-esxcli vsan storage list
-
-# NVMe device list (hosts with local NVMe use it for vSAN ESA; r7i hosts are diskless)
-esxcli nvme device list
-
-# VMkernel interface list
-esxcli network ip interface list
-
-# VMkernel routing table
-esxcli network ip route list
-
-# vSAN health check from host level
-esxcli vsan health cluster list
-
-# Test VMkernel reachability (MTU-aware)
-vmkping -I vmk0 <target-ip>
-vmkping -I vmk1 <vtep-gateway-ip>   # NSX-T VTEP VMkernel
-
-# Check NVMe device health
-esxcli nvme device get -A vmhba1
-
-# List running VMs on this host
-vim-cmd vmsvc/getallvms
-```
-
----
+Commands for disk groups are of no use here: vSAN ESA has none.
+
+## On an ESX host
+
+SSH is off by default. Turn it on for the work, and off again afterwards.
+
+| Task | Command |
+|---|---|
+| Version | `esxcli system version get` |
+| Time | `esxcli system ntp get` |
+| vSAN membership | `esxcli vsan cluster get` |
+| vSAN health | `esxcli vsan health cluster list` |
+| Resync | `esxcli vsan debug resync summary get` |
+| Addresses | `esxcli network ip interface ipv4 get` |
+| Test with a full packet | `vmkping -I <vmk> -d -s <size> <address>` |
+| NSX tunnel test | `vmkping ++netstack=vxlan <address-of-the-other-tep>` |
+
+For `vmkping -s`, take the MTU minus 28. For the NSX tunnels with MTU 8500, that's 8472.
+
+## Sources
+
+- [aws evs](https://docs.aws.amazon.com/cli/latest/reference/evs/index.html)
+- [describe-route-server-peers](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-route-server-peers.html)
+- [Origin of a route](https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/route/origin.html)
+- [NSX Edge and Route Server design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html)
 
 ## See also
 
-- [Amazon EVS — Procedures](../procedures/)
-- [Amazon EVS — Scripts](../scripts/)
-- [Amazon EVS — Health Checks](../health-checks/)
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [Scripts](scripts.md)
+- [PowerCLI](../../../../virtualization/vmware/products/powercli/index.md)

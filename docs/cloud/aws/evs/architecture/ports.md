@@ -1,110 +1,130 @@
 ---
 tags:
-  - aws-evs
   - aws
+  - architecture
   - vmware
   - networking
-  - firewall
   - ports
-description: "Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside..."
+description: "Ports for Amazon EVS: what the service needs, what VMware needs between the hosts, and how to write network ACLs for the VLAN subnets."
 ---
-# AWS Elastic VMware Service (EVS) — Ports and Network Requirements
+# Amazon EVS: Ports
 
 <div class="kb-summary">
-Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside customer VPCs. Port requirements are identical to a standard VMware SDDC — traffic flows within the VPC using the same protocols as on-premises VMware.
+Network ACLs are the only AWS filter for the VLAN subnets. They have no memory, so you have to allow the way back too.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![AWS Elastic VMware Service (EVS) — Ports and Network Requirements](../../../../assets/cloud-aws-evs-architecture-ports.svg)
+
+```d2
+direction: right
+
+evs: "EVS service\n(service access subnet)"
+adm: "Your administrators"
+mgmt: "vCenter, NSX,\nSDDC Manager"
+esx: "ESX hosts"
+t0: "NSX Edge nodes"
+rs: "Route Server"
+dns: "DNS servers"
+
+evs -> mgmt: "443, 22"
+evs -> esx: "443, 22"
+evs -> dns: "53"
+adm -> mgmt: "443, 5480"
+mgmt -> esx: "443, 902"
+t0 -> rs: "179"
+```
 
 ## Before you begin
 
-- EVS hosts run inside the customer's **VPC** — all inter-host traffic (vSAN, vMotion, NSX Geneve) is VPC-internal and not subject to AWS internet firewalls.
-- AWS **security groups don't apply** to traffic on the ENIs in EVS VLAN subnets; control it with **network ACLs** (stateless — allow the return traffic too), which must allow the same ports as a standard vSphere deployment plus the traffic EVS requires ([Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)).
-- External access to vCenter and NSX Manager goes through the **VPC** (no internet exposure required — use Direct Connect or Site-to-Site VPN attached to a transit gateway; EVS requires the transit gateway for on-premises connectivity).
-- EC2 instances in the same VPC can access EVS datastores via iSCSI or NFS through the VPC fabric.
+- **Security groups have no effect** in the VLAN subnets.
+- They do work for the service access subnet, for example for Route Server and FSx.
+- If the ports of the first table are blocked, creating the environment **fails**.
 
-## Management Access (VPN/Direct Connect → EVS VPC)
+## What EVS needs
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Admin workstations (via DX/VPN) | vCenter Server | vSphere web client and API |
-| 443 | TCP | Admin workstations (via DX/VPN) | NSX Manager | NSX-T web UI and API |
-| 22 | TCP | Jump hosts | ESXi management IP | ESXi SSH (diagnostics) |
-| 5480 | TCP | Admin workstations | vCenter VCSA | VCSA appliance management UI |
-
-## ESXi Host Ports (VPC-Internal)
-
-| Port | Protocol | Traffic | Purpose |
+| From | To | Port | Why |
 |---|---|---|---|
-| 902 | TCP | vCenter → ESXi | ESXi authd agent |
-| 8000 | TCP | ESXi ↔ ESXi | vMotion migration traffic |
-| 6081 | UDP | ESXi ↔ ESXi | NSX Geneve overlay (TEP traffic) |
-| 12345, 12346 | UDP | ESXi ↔ ESXi | vSAN CMMDS cluster membership |
-| 2233 | TCP | ESXi ↔ ESXi | vSAN RDT data traffic |
-| 3260 | TCP | ESXi ↔ storage | iSCSI (if additional iSCSI storage used) |
-| 2049 | TCP | ESXi ↔ storage | NFS (if NFS datastores used) |
+| EVS | DNS servers | 53 TCP and UDP | Names |
+| EVS | `vmkManagement`, `vmManagement` | 443 TCP | Control |
+| EVS | `vmkManagement`, `vmManagement` | 22 TCP | Control |
+| NSX Edge uplinks | Route Server endpoints | 179 TCP | Routes (BGP) |
 
-## NSX-T (VPC-Internal)
+For VCF 9.x you also need, for the installation:
 
-| Port | Protocol | Source | Destination | Purpose |
+| From | To | Port |
+|---|---|---|
+| `vmManagement` | Internet through the NAT gateway | 443 TCP |
+| `vmkManagement`, `vmManagement` | DNS servers | 53 TCP and UDP |
+| Your jump server | `vmkManagement`, `vmManagement` | 443 TCP |
+
+## What VMware needs
+
+| Traffic | Port |
+|---|---|
+| Administrator to vCenter, NSX Manager, SDDC Manager | 443 TCP |
+| Administrator to the vCenter appliance page | 5480 TCP |
+| vCenter to hosts | 443 TCP, 902 TCP and UDP |
+| vMotion | 8000 TCP |
+| vSAN data | 2233 TCP |
+| vSAN cluster | 12321 UDP |
+| vSphere HA | 8182 TCP and UDP |
+| NSX tunnels | 6081 UDP |
+| Hosts and Edge nodes to NSX Manager | 443, 1234, 1235 TCP |
+
+This is a short list. Broadcom's [ports tool](https://ports.broadcom.com/) has the complete one for your version, including HCX.
+
+## Storage
+
+| Storage | Port |
+|---|---|
+| FSx for OpenZFS, NFS | 111, 2049, 20001–20003 TCP and UDP |
+| FSx for NetApp ONTAP, NFS | 111, 635, 2049, 4045, 4046 TCP and UDP, 4049 UDP |
+| FSx for NetApp ONTAP, iSCSI | 3260 TCP |
+
+These go between the `vmkManagement` subnet and the subnet of the storage.
+
+## Network ACL that's safe to start with
+
+Inside the EVS VPC, allow everything first. Then restrict what comes from **outside**. A missing vSAN port between the hosts can stop your whole storage, so be careful with small rules there.
+
+| Rule | Direction | Source or target | Port | Action |
 |---|---|---|---|---|
-| 443 | TCP | ESXi transport nodes | NSX Manager | MPA — management plane agent connection |
-| 5671 | TCP | ESXi transport nodes | NSX Manager | RabbitMQ — NSX messaging bus |
-| 6081 | UDP | Transport node ↔ Transport node | Geneve overlay traffic (inter-VM east-west) |
-| 179 | TCP | NSX edge nodes | Upstream BGP peer | BGP peering for north-south routing |
+| 100 | In and out | VPC range | All | Allow |
+| 110 | In | Network of the administrators | 443, 5480 TCP | Allow |
+| 110 | Out | Network of the administrators | 1024–65535 TCP | Allow |
+| 120 | Out | Internet | 443 TCP | Allow |
+| 120 | In | Internet | 1024–65535 TCP | Allow |
 
-## AWS EVS API (Outbound — Control Plane)
+Rules for DNS, time, backup and monitoring outside the VPC come on top. NSX filters the traffic of your VMs, see [Hardening](../security/hardening.md).
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Amazon EVS (service access subnet) | Host management VLAN and management VLAN subnets | HTTPS access that EVS requires |
-| 22 | TCP | Amazon EVS (service access subnet) | Host management VLAN and management VLAN subnets | SSH access that EVS requires |
-| 53 | TCP/UDP | Amazon EVS | DNS servers in the DHCP option set | DNS queries from EVS |
-| 179 | TCP | NSX Edge uplink IPs | VPC Route Server endpoints | BGP with Amazon VPC Route Server |
-
-Source: [Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html) (required traffic table, checked 2026-11-26). vSphere Fault Tolerance is not supported on EVS ([VCF feature support](https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html)).
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin (via DX/VPN) | vCenter / NSX Manager | 443, 5480 | Management access — must traverse VPN or Direct Connect |
-| vCenter | ESXi hosts | 443, 902 | vSphere management |
-| ESXi ↔ ESXi (VPC-internal) | ESXi ↔ ESXi | 8000, 2233, 6081, 12345-12346 | vMotion, vSAN, NSX — network ACL on the VLAN subnets (security groups don't apply) |
-| Transport nodes | NSX Manager | 443, 5671 | NSX fabric control |
-| Amazon EVS | Host management + management VLAN subnets | 443, 22 | EVS control-plane access (required) |
+Use a **separate** ACL for the `hcx` subnet if HCX runs over the internet.
 
 ## Verify
 
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From admin workstation (via DX/VPN) — test vCenter
-curl -s -o /dev/null -w "%{http_code}" https://<vcenter-ip>/
-
-# From admin workstation — test NSX Manager
-curl -s -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/
-
-# From ESXi host (VPC-internal) — test vSAN port to peer
-nc -zv <peer-esxi-ip> 2233
-
-# Verify the network ACL on the EVS VLAN subnets allows vSAN ports
-# (security groups don't apply to VLAN-subnet ENIs)
-aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<vlan-subnet-id>
+# Which ACL does a VLAN subnet use, and what does it allow?
+aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<subnet-id> \
+  --query 'NetworkAcls[0].Entries[].[RuleNumber,Egress,Protocol,CidrBlock,RuleAction,PortRange.From,PortRange.To]' --output table
 ```
 
-Vendor reference for this output: [describe-network-acls](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html).
+```bash
+# From your jump server: is the port open?
+nc -zv <vcenter-name> 443
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `Connection to <peer-esxi-ip> port 2233 [tcp/*] failed!` | Verify the peer ESXi host IP is correct, the network ACL on the vSan VLAN subnet allows port 2233 in both directions (NACLs are stateless), and the host is running. |
+# On an ESX host: can it reach another host in the vSAN network?
+vmkping -I <vmk-of-vsan> <vsan-ip-of-the-other-host>
+```
+
+Protocol `6` is TCP, `17` is UDP, `-1` is everything.
+
+## Sources
+
+- [Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)
+- [Broadcom ports tool](https://ports.broadcom.com/)
 
 ## See also
 
-- [AWS EVS — Architecture](../how-it-works/)
-- [AWS — Ports](../architecture/ports.md)
-- [VMware vSphere — Ports](../../../../virtualization/vmware/products/vcenter/architecture/ports.md)
-- [VMware vSAN — Ports](../../../../virtualization/vmware/products/vsan/architecture/ports.md)
-- [VMware NSX — Ports](../../../../virtualization/vmware/products/nsx/architecture/ports.md)
+- [AWS ports](../../architecture/ports.md)
+- [vCenter ports](../../../../virtualization/vmware/products/vcenter/architecture/ports.md)
+- [vSAN ports](../../../../virtualization/vmware/products/vsan/architecture/ports.md)
+- [NSX ports](../../../../virtualization/vmware/products/nsx/architecture/ports.md)

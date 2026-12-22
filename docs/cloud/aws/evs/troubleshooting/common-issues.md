@@ -2,367 +2,178 @@
 tags:
   - aws
   - troubleshooting
-search:
-  boost: 1.5
-description: "Troubleshooting guide for EVS failures: host stuck in non-CREATED state, vSAN degraded health, HCX service mesh down, NSX-T routing failures, and API..."
+  - vmware
+description: "Solve common Amazon EVS problems: failed creation, failed status checks, VMs that cannot be reached, host problems, full vSAN and HCX tunnels."
 ---
-# Amazon EVS — Common Issues
+# Amazon EVS: Common Issues
 
 <div class="kb-summary">
-Troubleshooting guide for EVS failures: host stuck in non-CREATED state, vSAN degraded health, HCX service mesh down, NSX-T routing failures, and API errors.
+The problems that occur most often, with their usual cause. Most of them come from routes, DNS, network ACLs or a host that's newer than its cluster.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — Common Issues](../../../../assets/cloud-aws-evs-troubleshooting-common-issues.svg)
 
 ```d2
 direction: right
 
-A: "Issue Reported" {shape: rectangle}
-C: "Contact AWS Support\nwith host name + env-id" {shape: rectangle}
-F: "Wait for resync\ndo not remove hosts" {shape: rectangle}
-G: "Check vSAN health\ncheck ENI MTU" {shape: rectangle}
-I: "Check DX path\nCheck HCX appliance\nhealth + certs" {shape: rectangle}
-K: "Check T0 BGP state\nCheck VPC route table" {shape: rectangle}
-L: "Check vCenter\nand SDDC Manager logs" {shape: rectangle}
+s: "What do you see?"
+a: "Creation fails"
+b: "Status FAILED"
+c: "VMs can't be reached"
+d: "Host problem"
+e: "vSAN is full"
 
+s -> a: "DNS, routes, quota"
+s -> b: "certificate, password"
+s -> c: "route tables"
+s -> d: "event, version"
+s -> e: "space"
 ```
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-host_stuck_or_failed_state: "Host Stuck or FAILED State" {shape: rectangle}
-vsan_degraded_health: "vSAN Degraded Health" {shape: rectangle}
-hcx_service_mesh_down: "HCX Service Mesh Down" {shape: rectangle}
-nsxt_routing_failure_vm_connectivity: "NSX-T Routing Failure (VM Connectivity)" {shape: rectangle}
-aws_evs_api_errors: "AWS EVS API Errors" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> host_stuck_or_failed_state: investigate
-symptom -> vsan_degraded_health: investigate
-symptom -> hcx_service_mesh_down: investigate
-symptom -> nsxt_routing_failure_vm_connectivity: investigate
-symptom -> aws_evs_api_errors: investigate
-diagnostic_flow -> resolution
-host_stuck_or_failed_state -> resolution
-vsan_degraded_health -> resolution
-hcx_service_mesh_down -> resolution
-nsxt_routing_failure_vm_connectivity -> resolution
-aws_evs_api_errors -> resolution
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- Write down the exact message and the time.
+- Run the [daily routine](../operations/health-checks.md). It often shows the cause.
+- **Don't stop, reboot or delete a host** to solve a problem.
 
----
-
-## Host Stuck or FAILED State
+## Creating the environment fails
 
 ```bash
-# Check host state
-aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'environmentHosts[*].[hostName,hostState,ec2InstanceId]' --output table
-
-# If hostState is CREATE_FAILED or UPDATE_FAILED:
-# 1. DO NOT delete the host immediately — preserve for AWS diagnostics
-# 2. Check CloudTrail for EVS API error events
-aws logs filter-log-events \
-  --log-group-name CloudTrail \
-  --filter-pattern "{ $.eventSource = \"evs.amazonaws.com\" && $.errorCode EXISTS }" \
-  --start-time $(($(date +%s) - 86400))000
-
-# 3. Check if corresponding EC2 instance is impaired
-aws ec2 describe-instance-status \
-  --filters Name=instance-state-name,Values=running \
-  --query 'InstanceStatuses[?SystemStatus.Status!=`ok`]'
-
-# 4. Open AWS support case with host name and environment ID
-# Provide: environment ID, host name, EC2 instance ID, approximate failure timestamp, CloudTrail export
+aws evs get-environment --environment-id <env-id> --query 'environment.[environmentState,stateDetails]'
 ```
 
-Vendor reference for this output: [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ValidationException` from ListEnvironmentHosts | Verify the environment ID is set correctly with `echo $ENV_ID` and matches the format `env-` plus 10 alphanumeric characters. |
-
-Get the host's event history to understand the sequence of state transitions:
-
-```bash
-# Get recent EVS API events for a specific host
-aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=ResourceName,AttributeValue=$HOST_NAME \
-  --start-time $(date -u -v-72H +%Y-%m-%dT%H:%M:%SZ) \
-  --query 'Events[*].[EventTime,EventName,ErrorCode]' \
-  --output table
-
-# Check if the host's ENIs are still attached to the instance
-INSTANCE_ID=$(aws evs list-environment-hosts \
-  --environment-id $ENV_ID \
-  --query "environmentHosts[?hostName=='$HOST_NAME'].ec2InstanceId" --output text)
-
-aws ec2 describe-network-interfaces \
-  --filters Name=attachment.instance-id,Values=$INSTANCE_ID \
-  --query 'NetworkInterfaces[*].[NetworkInterfaceId,Status,Attachment.Status]' \
-  --output table
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | Empty `$INSTANCE_ID` | Verify that `$ENV_ID` and `$HOST_NAME` are set correctly and the host is listed by `aws evs list-environment-hosts`. |
-    | `An error occurred (UnauthorizedOperation) when calling the DescribeNetworkInterfaces operation: You are not authorized to perform this operation` | Ensure your AWS IAM credentials have `ec2:DescribeNetworkInterfaces` and `evs:ListEnvironmentHosts` permissions attached. |
-
-Determining recovery vs replacement:
-- If ENIs are detached or the EC2 instance status shows a system failure, the host needs replacement — you replace it through EVS (add a new host, move it into the cluster, delete the old one; [Replace a host (EVS-deployed)](https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html)); open an AWS Support case if the EVS API fails.
-- If the host's EC2 instance is running and ENIs are attached, the issue may be in the EVS control plane reporting — the host may be recoverable without replacement.
-- Never stop, start or terminate an EVS host from the EC2 console; use the EVS console, CLI or API so the control plane stays consistent (on hosts with local storage, EC2 stop/terminate also loses the vSAN data).
-
-## vSAN Degraded Health
-
-```powershell
-# Get vSAN health status
-$cluster = Get-Cluster -Name "EVS-Management-Cluster"
-$vsanHealth = Get-VsanView -Id "VsanVcClusterHealthSystem-vsan-cluster-health-system"
-$summary = $vsanHealth.QueryVsanClusterHealthSummary($cluster.Id, $null, $null, $true, $null, $null, "defaultView")
-$summary.Groups | Where-Object { $_.GroupHealth -ne "green" } | ForEach-Object {
-    Write-Host "DEGRADED: $($_.GroupName) - $($_.GroupHealth)"
-    $_.Tests | Where-Object { $_.TestHealth -ne "green" } | ForEach-Object {
-        Write-Host "  Test: $($_.TestName) - $($_.TestHealth)"
-    }
-}
-
-# Common vSAN issues:
-# "Performance Service" degraded → enable vSAN Performance Service
-#   Set-VsanClusterConfiguration -VsanClusterConfiguration $vsanConfig -PerformanceServiceEnabled $true
-
-# "vSAN HCL DB up-to-date" → update HCL database in vCenter
-#   vCenter → Cluster → vSAN → Skyline Health → Download HCL DB
-
-# "Network misconfiguration" → check VTEP VMkernel on all hosts
-#   Get-VMHostNetworkAdapter -VMHost * | Where { $_.VsanTrafficEnabled }
-```
-
-Common vSAN health check failures in EVS and their causes:
-
-| Health Check | Failure Cause | Resolution |
+| Problem | Cause | Solution |
 |---|---|---|
-| Network Latency Checks | ENI MTU mismatch; EVS requires jumbo frames (MTU 9000) | Verify VMkernel adapters have MTU 9000; check VPC subnet MTU |
-| Operation Health | vSAN disk group capacity >75% | Expand cluster or migrate VMs off |
-| Hardware Compatibility | NVMe firmware not on HCL | Update HCL DB in vCenter; AWS manages firmware on EVS hosts |
-| vSAN Build Recommendation | VCF patch available | Apply via SDDC Manager lifecycle management |
-| Component Metadata Health | Objects have missing components | Check BytesToSync; wait for resync to complete |
-| ESXi vSAN Health | Host not contributing storage | Check ESXi host state; check disk group status |
+| `VcpuLimitExceeded` | EC2 quota counts vCPUs | 4 × i4i.metal need 512 |
+| More hosts not possible | Quota for hosts, default 5 | Ask for more in Service Quotas |
+| `InsufficientInstanceCapacity` | AWS has no free server in this zone | Capacity Reservation. The zone is fixed by your subnets |
+| DNS error | Record missing, or no PTR record | Test both directions from the service access subnet |
+| Route Server error | Endpoints in the wrong subnet, wrong ASN, address used twice, or a route table without a linked subnet | [Deploy, step 4](../deploy/index.md#4-route-server) |
+| Licence error | Key already used, or too few cores | One key per environment. See [Licences](../architecture/design-standards.md#licences) |
+| No access to images | "Allowed AMIs" is on in the account | Allow provider `amazon` and name `AmazonEVS-*` |
 
-```powershell
-# Get degraded vSAN object details
-$vsanDisk = Get-VsanView -Id "VsanVcClusterHealthSystem-vsan-cluster-health-system"
-$objHealth = $vsanDisk.QueryVsanClusterHealthSummary(
-    $cluster.Id, $null, @("vsanObjectHealth"), $true, $null, $null, "defaultView")
-$objHealth.Groups | ForEach-Object {
-    $_.Tests | ForEach-Object {
-        Write-Host "$($_.TestName): $($_.TestHealth)"
-        if ($_.TestDetails) { Write-Host "  Details: $($_.TestDetails)" }
-    }
-}
+## An EVS status check failed
 
-# Check BytesToSync across all disk groups
-Get-VsanDiskGroup | ForEach-Object {
-    $resync = $_ | Get-VsanResyncingComponent
-    if ($resync) { Write-Host "$($_.VMHost.Name): BytesToSync=$($resync | Measure-Object -Sum BytesToSync | Select -Expand Sum)" }
-}
-```
-
-## HCX Service Mesh Down
-
-```bash
-CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Verify HCX interconnect status
-curl -s --cacert "$CA" -u "admin:$HCX_PASSWORD" \
-  "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | \
-  python3 -c "
-import sys, json
-for link in json.load(sys.stdin).get('items', []):
-    print(f\"{link['label']}: {link['status']}\")
-"
-
-# Common causes:
-# a) Direct Connect down → check DX connection in AWS console
-aws directconnect describe-connections --query 'connections[*].[connectionName,connectionState]'
-
-# b) HCX appliance IP unreachable → verify the network ACL on the hcx VLAN subnet
-#    allows UDP 4500, UDP 500 both ways (security groups don't apply to VLAN subnets)
-aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=subnet-hcx \
-  --query 'NetworkAcls[*].Entries'
-
-# c) Certificate expired → regenerate service mesh certificates
-#    HCX Manager UI → Interconnect → Service Mesh → Actions → Redeploy
-```
-
-Vendor reference for this output: [describe-network-acls](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | Empty `NetworkAcls` list | Replace `subnet-hcx` with the hcx VLAN subnet ID from `aws evs list-environment-vlans --environment-id $ENV_ID`. |
-
-To restart individual HCX appliances without redeploying the entire service mesh:
-
-```bash
-CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# From vCenter, power cycle the specific HCX appliance VM
-# HCX appliance VMs are named: HCX-IX-*, HCX-NE-*, HCX-WO-*
-
-# Via PowerCLI:
-$hcxVm = Get-VM | Where-Object { $_.Name -like "HCX-IX-*" }
-Stop-VM -VM $hcxVm -Confirm:$false
-Start-Sleep -Seconds 30
-Start-VM -VM $hcxVm
-
-# Monitor HCX service mesh recovery (takes 3-5 min after appliance restart)
-watch -n 30 "curl -s --cacert "$CA" -u admin:$HCX_PASSWORD https://$HCX_MANAGER_IP/hybridity/api/interconnect/links | python3 -c \"import sys,json; [print(f'{l[\\\"label\\\"]}: {l[\\\"status\\\"]}') for l in json.load(sys.stdin).get('items',[])]\" "
-```
-
-Common HCX outage causes:
-
-| Cause | Symptom | Fix |
+| Problem | Cause | Solution |
 |---|---|---|
-| Stale NTP (clock drift > 5 min) | Service mesh stuck "Connecting" | Sync NTP on HCX Manager and cloud-side VMs |
-| Certificate expiry | Service mesh shows "Certificate error" | HCX UI → Interconnect → Service Mesh → Redeploy |
-| VCF password rotation | HCX cloud credentials rejected | Update HCX cloud site credentials after vCenter password change |
-| DX circuit down | All tunnels show "Down" | Check DX in AWS console; failover to backup circuit |
+| `REACHABILITY` | EVS doesn't reach SDDC Manager: DNS, network ACL, expired certificate, or it's off | Check in this order. While it fails, you **can't add hosts** |
+| `HOST_COUNT` | Too few hosts | Add one |
+| `KEY_REUSE` | The key is used in another environment | Use another key in SDDC Manager |
+| `KEY_COVERAGE` | Too few cores or too little vSAN in the licence, or no key assigned to vCenter | Add keys in SDDC Manager and assign them |
+| `…_REACHABILITY` of a connector | Password changed, secret without the tag, or a name that can't be found | Update the secret. It needs the tag `EvsAccess` = `true` |
+| `UNKNOWN` with VCF 9.x | No connector | [Create one](../operations/procedures.md#create-a-connector) |
 
-## NSX-T Routing Failure (VM Connectivity)
+If `REACHABILITY` fails, the licence checks fail too. Solve `REACHABILITY` first.
 
-```bash
-CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Symptoms: VMs on NSX-T segments can't communicate with VPC resources or on-premises
+## VMs can't be reached from outside
 
-# 1. Check T0 router BGP status (peers are the two VPC Route Server endpoints; should be Established)
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "$NSX_URL/api/v1/logical-routers?router_type=TIER0" | \
-  python3 -c "import sys,json; [print(f\"{r['display_name']}: {r['id']}\") for r in json.load(sys.stdin)['results']]"
+Go from the inside to the outside, and stop at the first point that's wrong:
 
-# Get T0 BGP neighbors
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "$NSX_URL/api/v1/logical-routers/<t0-id>/routing/bgp/neighbors/status" | \
-  python3 -c "
-import sys,json
-for n in json.load(sys.stdin).get('results',[]):
-    print(f\"{n['neighbor_address']}: {n['connection_state']}\")
-"
-
-# 2. Verify Route Server-propagated routes in the VPC route table (VLAN subnets must be
-#    explicitly associated with a route table after creation) and static TGW routes
-aws ec2 describe-route-tables \
-  --filters Name=vpc-id,Values=$EVS_VPC_ID \
-  --query 'RouteTables[*].Routes[?DestinationCidrBlock!=`local`]'
-
-# 3. Ping from NSX-T Edge node to VPC gateway
-# NSX-T UI → Networking → Tier-0 Gateways → Edge node → Test Connectivity
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Check T0 BGP neighbor state via the NSX-T Policy API (preferred for NSX-T 3.x+):
+1. **In NSX:** can the VM ping its gateway? If not, look at the segment and the NSX firewall.
+2. **BGP:** are the Route Server peers `up`? If not, compare the ASN on both sides and port 179.
+3. **VPC route table:** is the VM network there, with the origin `Advertisement`? If not, look at route advertisement on Tier-1 and Tier-0, and at the propagation.
+4. **VLAN subnets:** is each one **linked** to a route table? The main table alone isn't enough.
+5. **Transit gateway:** is there a static route for the VM network?
+6. **Direct Connect:** is the network in the allowed prefixes?
+7. **Network ACL:** are both directions open?
 
 ```bash
-CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# List T0 gateways
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "$NSX_URL/policy/api/v1/infra/tier-0s" | \
-  python3 -c "import sys,json; [print(f\"{g['id']}: {g['display_name']}\") for g in json.load(sys.stdin)['results']]"
-
-# Get BGP neighbor state for a T0 gateway
-curl -s --cacert "$CA" -u "admin:$NSX_PASSWORD" \
-  "$NSX_URL/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/<locale-svc-id>/bgp/neighbors/status" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for n in d.get('results', []):
-    print(f\"Neighbor: {n['neighbor_address']} | State: {n['connection_state']} | AS: {n['remote_as_number']}\")"
-
-# Check VPC route table — workload CIDRs are propagated by VPC Route Server from the T0's BGP
-# If the route is missing, check the Route Server peers' BGP state; the transit gateway
-# needs static routes for the NSX overlay networks (it does not learn them)
-aws ec2 describe-route-tables \
-  --filters Name=vpc-id,Values=$EVS_VPC_ID \
-  --query 'RouteTables[*].Routes[?contains(DestinationCidrBlock, `172.16`) || contains(DestinationCidrBlock, `10.`)]'
+aws ec2 describe-route-server-peers --query 'RouteServerPeers[].[PeerAddress,BgpOptions.PeerAsn,State,BgpStatus.Status]' --output table
+aws ec2 describe-route-tables --filters Name=vpc-id,Values=<vpc-id> \
+  --query 'RouteTables[].[RouteTableId,Associations[].SubnetId,Routes[?Origin==`Advertisement`].DestinationCidrBlock]'
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+If only the **data center** can't reach the VMs, begin with point 5. If a **new** network doesn't work but the old ones do, it's nearly always point 5 or 6.
 
-## AWS EVS API Errors
+## Large transfers hang
 
-| Error Code | Meaning | Resolution |
+Ping works, but copying files stops. The packets are too large somewhere on the way.
+
+- NSX uplink: MTU 1500. NSX tunnels: 8500. Transit gateway: at most 8500. VPN: about 1400.
+- Test with `ping -M do -s 1472 <address>` on Linux, or `ping -f -l 1472 <address>` on Windows. Make the number smaller until it works. Add 28, and you have the MTU of the path.
+- Set the MTU of the VMs to 1500, unless you've tested the whole path.
+
+## A host is not responding
+
+1. Look at the server and at planned events:
+
+    ```bash
+    aws ec2 describe-instance-status --include-all-instances --instance-ids <instance-id> \
+      --query 'InstanceStatuses[].[SystemStatus.Status,InstanceStatus.Status,Events]'
+    ```
+
+2. **`SystemStatus` is `impaired`:** the hardware has a problem. [Replace the host](../operations/procedures.md#replace-a-host) and open a case with AWS.
+3. **Both are `ok`:** look at DNS, the network ACL and the certificate. Then use the [serial console](diagnostics.md#a-host-without-a-network).
+4. vSphere HA has started the VMs on other hosts. Check that all of them run.
+
+Is only the display in vCenter wrong, and the VMs still run? Right-click the host → Connection → Connect.
+
+## A new host can't join the cluster
+
+| Problem | Cause | Solution |
 |---|---|---|
-| `AccessDeniedException` | IAM role lacks required evs:* permission | Verify IAM policy includes the specific action and resource ARN |
-| `ResourceNotFoundException` | Environment ID or host name does not exist (or is DELETED) | Verify with `aws evs list-environments` / `list-environment-hosts` |
-| `ValidationException` | Request parameters malformed | Check AWS CLI version; verify JSON structure of request body |
-| `InternalFailure` / `ServiceUnavailable` | AWS-side EVS control plane error | Retry with exponential backoff; open support case if persistent |
-| `ThrottlingException` | API call rate exceeded | Add jitter and backoff to automation scripts; EVS API limit is low |
+| "Not compatible with the cluster image" | The new host has a newer EVS add-on | Update the cluster image first, see below |
+| SDDC Manager: host validation fails | The cluster has a newer ESX than the new host | Bring the new host to the version of the cluster with vLCM, then commission it. [Steps from AWS](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html) |
+| Host can't be found | DNS record missing | Both directions |
 
-```bash
-# Common API error: AccessDeniedException
-# Fix: verify the IAM policy grants the needed evs: action on the environment ARN
+**Update the cluster image:**
 
-# Host creation fails when the Host count per EVS environment quota is too low
-# List the EVS quotas (service code: evs) and their codes
-aws service-quotas list-service-quotas --service-code evs \
-  --query 'Quotas[*].{Name:QuotaName,Code:QuotaCode,Value:Value}' --output table
+1. In the vSphere Client, create an empty temporary cluster. Choose "Import image from an existing host" and select the new host.
+2. Delete the temporary cluster. The add-on stays in Lifecycle Manager.
+3. Your cluster → Updates → Image → Edit. Choose the new version of the add-on and save.
+4. In SDDC Manager, start the failed task again.
 
-# Request quota increase (use the QuotaCode returned above)
-aws service-quotas request-service-quota-increase \
-  --service-code evs \
-  --quota-code <quota-code> \
-  --desired-value 10
-```
+This **restarts all hosts**, one after the other. Plan a time for it.
 
+## vSAN is getting full
 
-```text
-Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/service-quotas-evs.html
-(quota names: "Environment count per AWS account" default 3, "Host count per EVS environment" default 5)
-```
+AWS Health reports `AWS_EVS_VSAN_CAPACITY_WARNING` at 70%. At this point, vSAN may not have enough space to rebuild data after a failure.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AccessDeniedException` from ListServiceQuotas | Add `servicequotas:ListServiceQuotas` and `servicequotas:RequestServiceQuotaIncrease` permissions to the IAM user or role. |
-    | `NoSuchResourceException` / invalid quota code | Use the `QuotaCode` returned by `list-service-quotas --service-code evs`. |
+1. Cluster → Monitor → vSAN → Capacity: what uses the space?
+2. Delete old snapshots. Often that's enough:
 
----
+    ```powershell
+    Get-VM | Get-Snapshot | Sort-Object SizeGB -Descending | Select-Object -First 20 VM, Name, Created, SizeGB
+    ```
 
-## See also
+3. Look for VMs that nobody needs. Ask the owners before you delete them.
+4. Is RAID-1 used where RAID-5 or RAID-6 would be enough? The change needs **extra** space while it runs, so do it one VM at a time.
+5. Add a host, or move VMs to external storage.
 
-- [Amazon EVS — Diagnostics](../diagnostics/)
-- [Amazon EVS — Escalation](../escalation/)
-- [Amazon EVS — Health Checks](../../operations/health-checks/)
+Does the warning say that the space can't be read? Then the account of the connector has too few rights.
+
+## HCX tunnel is down
+
+1. HCX → Interconnect → Service Mesh → Run Diagnostics. It names the blocked port.
+2. Private way: are route and network ACL open for the `hcx` subnet, UDP 4500 and TCP 443?
+3. Internet: does every HCX appliance have its Elastic IP address, and does the `hcx` subnet use a **public** route table?
+4. Did somebody change the firewall in the data center?
+
+VMs on a stretched network lose the connection to the other side while the tunnel is down.
+
+## Everything stopped after a new firewall rule
+
+A distributed firewall rule can also block vCenter.
+
+1. If NSX Manager still opens: Security → Distributed Firewall. Turn off the new rule and publish.
+2. If it doesn't open, try from a server **inside** the VPC.
+3. If that fails as well, open an urgent case. Don't restart appliances.
+4. Afterwards, put vCenter on the [exclusion list](../security/hardening.md#2-nsx-firewall).
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- `environmentStatus` is `PASSED`.
+- vSAN is green, and nothing is resyncing.
+- The VM can be reached from the place where the problem was reported. Ask the person.
+- The cause is in the ticket, and there's an alert for the next time.
+
+## Sources
+
+- [Troubleshoot networking](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-networking.html)
+- [Troubleshoot hosts](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html)
+- [Troubleshoot environment status checks](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-status-checks.html)
+
+## See also
+
+- [Diagnostics](diagnostics.md)
+- [Escalation](escalation.md)

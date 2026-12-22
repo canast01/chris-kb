@@ -1,70 +1,83 @@
 ---
 tags:
-  - troubleshooting
-  - aws-evs
   - aws
-  - vmware
+  - troubleshooting
   - known-issues
-description: "Catalog of known AWS EVS bugs and workarounds. EVS runs VMware vSphere, vSAN, and NSX on AWS bare-metal — issues may be at the AWS control plane layer or..."
+  - vmware
+description: "Harmless warnings and fixed limits of Amazon EVS, with cause and solution: HA isolation address, vSAN prechecks, security groups, IPv6, BFD."
 ---
-# AWS Elastic VMware Service (EVS) — Known Issues and Error Codes
+# Amazon EVS: Known Issues
 
 <div class="kb-summary">
-Catalog of known AWS EVS bugs and workarounds. EVS runs VMware vSphere, vSAN, and NSX on AWS bare-metal — issues may be at the AWS control plane layer or within the VMware layer running on top.
+Some warnings on EVS are harmless, and some things simply don't work. This page saves you the search.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![AWS Elastic VMware Service (EVS) — Known Issues and Error Codes](../../../../assets/cloud-aws-evs-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-aws_control_plane: "AWS Control Plane" {shape: rectangle}
-networking: "Networking" {shape: rectangle}
-vmware_layer: "VMware Layer" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+w: "Warning or limit"
+h: "Harmless"
+f: "Has a fix"
+l: "Limit of EVS"
 
-symptom -> aws_control_plane: investigate
-symptom -> networking: investigate
-symptom -> vmware_layer: investigate
-aws_control_plane -> resolution
-networking -> resolution
-vmware_layer -> resolution
+w -> h: "leave it"
+w -> f: "follow the steps"
+w -> l: "design around it"
 ```
+
+Checked on 2026-12-22. AWS changes the service often, so look at the source too.
 
 ## Before you begin
 
-- AWS EVS control plane issues: check AWS Health Dashboard and `evs.<region>.amazonaws.com` API.
-- VMware layer issues (vCenter, vSAN, NSX errors): refer to respective VMware known-issues pages.
-- Security groups don't apply to traffic on the ENIs in EVS VLAN subnets; control that traffic with network ACLs, which are stateless ([Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)).
+Compare the **exact** text. A similar message can have a different cause.
 
-## AWS Control Plane
+## Harmless
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| EVS cluster creation failing: `InsufficientCapacity` | EVS GA | EC2 bare-metal capacity for the chosen instance type unavailable in the AZ | Reserve capacity ahead with EC2 Capacity Reservations ([Reserve capacity for hosts](https://docs.aws.amazon.com/evs/latest/userguide/plan-capacity.html)); the environment's subnets fix the AZ, so changing AZ means a new environment | N/A |
-| EVS API returning `ServiceUnavailableException` | EVS GA | Transient AWS EVS control plane issue | Retry with exponential backoff; check AWS Health Dashboard | N/A |
+| Problem | Cause | Solution |
+|---|---|---|
+| "vSphere HA agent on this host could not reach isolation address" with an **IPv6** address | EVS has no IPv6 | Nothing to do. With an IPv4 address, it's a real problem |
+| Route Server peers are down before the environment exists | There's no NSX yet | Wait until the environment is ready |
 
-## Networking
+---
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Cannot reach vCenter after EVS deployment | EVS GA | Transit gateway / Direct Connect / VPN path not established, or a network ACL on the VLAN subnets blocking 443 | Verify the transit gateway attachment and its static routes (EVS requires a transit gateway for on-premises connectivity); check the network ACL on the VM management VLAN subnet allows TCP 443 and the return traffic ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)) | N/A |
-| vSAN traffic degraded in EVS | EVS GA | A custom network ACL on the vSan VLAN subnet blocking vSAN traffic between hosts (security groups don't apply to VLAN-subnet ENIs) | Allow the vSAN ports (see the Broadcom ports tool) in both directions in the network ACL associated with the VLAN subnets ([network ACL guidance](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)) | N/A |
+## With a fix
 
-## VMware Layer
+| Problem | Cause | Solution |
+|---|---|---|
+| vSAN disk prechecks fail in SDDC Manager 5.2.x | The checks don't fit vSAN ESA | [Broadcom article 369423](https://knowledge.broadcom.com/external/article/369423) |
+| New host doesn't fit the cluster image | New hosts have the newest EVS add-on | [Update the cluster image](common-issues.md#a-new-host-cant-join-the-cluster) |
+| Host validation fails after an ESX update | SDDC Manager compares the versions | Update the new host first |
+| Connector fails after a password change | The secret has the old password | Update the secret |
+| NSX can't be upgraded in SDDC Manager | EVS-deployed environments don't support it | Upgrade in NSX Manager |
 
-For VMware-specific issues within EVS, refer to:
-- [VMware vCenter — Known Issues](../../../../../virtualization/vmware/products/vcenter/troubleshooting/known-issues/)
-- [VMware vSAN — Known Issues](../../../../../virtualization/vmware/products/vsan/troubleshooting/known-issues/)
-- [VMware NSX — Known Issues](../../../../../virtualization/vmware/products/nsx/troubleshooting/known-issues/)
+---
+
+## Limits
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Security group has no effect | It doesn't work in VLAN subnets | Network ACL, and the NSX firewall for VMs |
+| Private VIF or VPC peering doesn't work | Not supported | Transit gateway or Cloud WAN |
+| S3 gateway endpoint doesn't work | Not supported | Interface endpoint |
+| No BFD between NSX and Route Server | Not supported | Normal BGP keepalive, and persistent routes |
+| Only one Tier-0 gateway, two Edge nodes | Limit of EVS | Use the size Large. More Tier-1 gateways are possible |
+| No vSphere Fault Tolerance, no vSAN OSA | Not supported | vSphere HA, vSAN ESA |
+| No cluster over two zones | All subnets are in one zone | Second environment |
+| VLAN subnets can't be changed | Fixed at creation | Plan them [large enough](../architecture/design-standards.md#address-plan) |
+| No EC2 automatic recovery | It would lose the local disks | Replace the host |
 
 ## See also
 
-- [AWS EVS — Common Issues](../common-issues/)
-- [AWS — Known Issues](../../troubleshooting/known-issues.md)
+- [Common issues](common-issues.md)
+- [vCenter known issues](../../../../virtualization/vmware/products/vcenter/troubleshooting/known-issues.md)
+- [vSAN known issues](../../../../virtualization/vmware/products/vsan/troubleshooting/known-issues.md)
+- [NSX known issues](../../../../virtualization/vmware/products/nsx/troubleshooting/known-issues.md)
+
+## Sources
+
+- [Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)
+- [NSX Edge and Route Server design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html)
+- [VCF feature support](https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html)
+- [Troubleshoot hosts](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html)

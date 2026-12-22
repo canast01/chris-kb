@@ -2,308 +2,161 @@
 tags:
   - aws
   - security
-description: "AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles."
+  - iam
+  - vmware
+description: "Rights for Amazon EVS: IAM policies for reading and managing, protection of the hosts in EC2, secrets, and roles in vCenter, NSX and SDDC Manager."
 ---
-# Amazon EVS — Access Control
+# Amazon EVS: Access Control
 
 <div class="kb-summary">
-AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles.
+IAM decides who can create and delete hosts. VMware decides who can use what runs on them. IAM rights don't give rights in vCenter.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — Access Control](../../../../assets/cloud-aws-evs-security-access-control.svg)
+
+```d2
+direction: right
+
+r: "Reader"
+o: "VMware operator"
+a: "EVS administrator"
+evs: "EVS and EC2"
+vc: "vCenter, NSX"
+sec: "Secrets"
+
+r -> evs: "read"
+o -> evs: "read"
+o -> vc: "work"
+a -> evs: "add and delete hosts"
+a -> sec: "read"
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Use roles with IAM Identity Center, not IAM users.
+- AWS has **no** ready-made policy for EVS users. You write your own.
+- Test a new policy with the IAM policy simulator, and then with a test role.
 
----
+## Read only
 
-## AWS IAM for EVS
+Enough for monitoring and for most VMware administrators:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "EVSReadOnly",
       "Effect": "Allow",
       "Action": [
-        "evs:ListEnvironments",
-        "evs:GetEnvironment",
-        "evs:ListEnvironmentHosts",
-        "evs:ListEnvironmentVlans"
+        "evs:Get*",
+        "evs:List*",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInstanceStatus",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeRouteServer*",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeSubnets"
       ],
       "Resource": "*"
-    }
-  ]
-}
-```
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "EVSAdminScoped",
-      "Effect": "Allow",
-      "Action": [
-        "evs:CreateEnvironmentHost",
-        "evs:DeleteEnvironmentHost"
-      ],
-      "Resource": "arn:aws:evs:us-east-1:123456789:environment/env-xxx"
-    }
-  ]
-}
-```
-
-```bash
-# Check IAM role used for EVS operations
-aws sts get-caller-identity
-
-# Verify access to EVS
-aws evs list-environments
-
-# Create IAM role for EVS read-only access (for monitoring/ops team)
-aws iam create-role --role-name EVS-ReadOnly \
-  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::123456789012:root"},"Action":"sts:AssumeRole"}]}'
-# EVS has no AWS managed read-only policy (its only managed policy is the
-# service-linked AmazonEVSServiceRolePolicy); attach the EVSReadOnly JSON above inline
-aws iam put-role-policy --role-name EVS-ReadOnly \
-  --policy-name EVSReadOnly --policy-document file://evs-readonly.json
-```
-
-Vendor reference for this output: [list-environments](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AccessDeniedException` from ListEnvironments | Grant `evs:ListEnvironments` (for example with the EVSReadOnly policy above); AWS publishes no `AmazonEVSFullAccess`/`AmazonEVSReadOnlyAccess` managed policy ([AWS managed policies for Amazon EVS](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-awsmanpol.html)). |
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-## IAM Policy Design
-
-### Minimal Cluster Management Policy
-
-Scope IAM permissions to a specific environment ARN using a condition key. This prevents a compromised role from acting on other EVS environments in the account.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "EVSClusterManagement",
-      "Effect": "Allow",
-      "Action": [
-        "evs:GetEnvironment",
-        "evs:CreateEnvironmentHost",
-        "evs:DeleteEnvironmentHost",
-        "evs:ListEnvironmentHosts"
-      ],
-      "Resource": "arn:aws:evs:us-east-1:123456789012:environment/env-0a1b2c3d4e5f",
-      "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Environment": "production"
-        }
-      }
     },
     {
-      "Sid": "EVSListForDiscovery",
-      "Effect": "Allow",
-      "Action": [
-        "evs:ListEnvironments"
-      ],
+      "Effect": "Deny",
+      "Action": "evs:GetDepotUrl",
       "Resource": "*"
     }
   ]
 }
 ```
 
-### Auditor Read-Only Policy
+The deny is there because the address of the depot has an access token in it.
+
+## Create and manage
+
+Creating an environment needs many EC2 rights, because EVS makes servers, subnets and network cards with **your** rights. AWS publishes the complete policy: [Create and manage an Amazon EVS environment](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-id-based-policy-examples.html). Copy that one and set your Region.
+
+Don't use `ec2:*` instead. It lets the role change every server and network in the account.
+
+## Protect the hosts in EC2
+
+A person with normal EC2 rights can stop an EVS host. That destroys its vSAN data. Two ways to prevent it:
+
+**1. A separate AWS account for EVS.** This is the best way. EC2 administrators of other teams have no access.
+
+**2. A deny for everybody.** Give your hosts a tag, for example `Protect` = `evs`, and add a service control policy:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "EVSAuditReadOnly",
-      "Effect": "Allow",
-      "Action": [
-        "evs:ListEnvironments",
-        "evs:GetEnvironment",
-        "evs:ListEnvironmentHosts",
-        "evs:ListEnvironmentVlans",
-        "evs:ListTagsForResource"
-      ],
-      "Resource": "*"
-    }
-  ]
-}
-```
-
-### Production Guardrail: Deny-Delete SCP
-
-Apply this as a Service Control Policy in AWS Organizations to prevent accidental EVS cluster deletion in tagged production accounts.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "DenyEVSDeleteInProd",
+      "Sid": "DontTouchEvsHosts",
       "Effect": "Deny",
       "Action": [
-        "evs:DeleteEnvironmentHost",
-        "evs:DeleteEnvironment"
+        "ec2:StopInstances",
+        "ec2:RebootInstances",
+        "ec2:TerminateInstances"
       ],
-      "Resource": "*",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
       "Condition": {
-        "StringEquals": {
-          "aws:ResourceTag/Environment": "production"
-        }
+        "StringEquals": { "ec2:ResourceTag/Protect": "evs" },
+        "ArnNotLike": { "aws:PrincipalArn": "arn:aws:iam::*:role/evs-admin" }
       }
     }
   ]
 }
 ```
 
-Attach this SCP to the production OU in AWS Organizations. Even account administrators cannot delete EVS resources tagged `Environment=production` without first removing the tag — which itself can be denied by a separate SCP.
+Replace `evs-admin` with your own role. Service control policies don't limit service-linked roles, so EVS can still work. People who can remove the tag can get around it, so limit `ec2:DeleteTags` as well. Test it on a normal server with the same tag first.
 
-## vSphere RBAC Roles
+Also limit `evs:DeleteEnvironment` and `evs:DeleteEnvironmentHost` to one role that needs a second person's approval.
 
-Standard vSphere roles used in EVS deployments and their intended scope:
+## The role of EVS itself
 
-| Role | Privileges | Scope | Typical Assignment |
+EVS works with the service-linked role `AWSServiceRoleForAmazonEVS`. AWS creates it with the first environment and keeps its rights up to date. You can't change its rights, and you shouldn't delete it.
+
+## Secrets
+
+The secrets of EVS hold the root passwords of the hosts, and with VCF 5.2.x also the passwords of the appliances. With them, a person gets around all roles in vCenter.
+
+- Allow reading only for the EVS administrators.
+- Use your own KMS key. Then you can also control access with the key.
+- CloudTrail records every read. Set an alert for reads outside a change.
+- Only secrets for connectors get the tag `EvsAccess`.
+
+## Roles in VMware
+
+Give rights to **groups** from your directory, not to single people.
+
+| Group | vCenter | NSX | SDDC Manager (5.2.x) |
 |---|---|---|---|
-| Administrator | All vCenter privileges | Global | Platform team only; avoid daily use |
-| Read-Only | View all inventory; no changes | Global | Monitoring systems, audit accounts |
-| No cryptographer | Admin minus crypto operations | Cluster | Admins who should not manage encryption keys |
-| VM-Operator (custom) | Power on/off, console, snapshot | VM folder | Application support teams |
-| VM-Provisioner (custom) | Deploy from template, clone | Datacenter | DevOps CI/CD service accounts |
+| VMware administrators | Administrator | Enterprise Admin | ADMIN |
+| Operators | Own role: start, stop, console, snapshots | Auditor | VIEWER |
+| Network team | Read-only | Network Admin | VIEWER |
+| Security team | Read-only | Security Admin | VIEWER |
+| Backup software | Own role from the manufacturer's list | None | None |
+| EVS connector | Read-only | None | VIEWER |
 
-The `No cryptographer` role is important for EVS environments using vSAN encryption: it prevents operators from accidentally rotating KEKs or disabling encryption while still giving full cluster management access.
-
-```powershell
-# Connect to vCenter
-Connect-VIServer -Server $VCENTER -User administrator@vsphere.local -Password $PASS
-
-# List existing roles
-Get-VIRole | Select Name, Description
-
-# Create a scoped operator role (VM power operations only)
-New-VIRole -Name "VM-Operator" -Privilege (Get-VIPrivilege -Id "VirtualMachine.Interact.PowerOn",
-  "VirtualMachine.Interact.PowerOff", "VirtualMachine.Interact.Suspend",
-  "VirtualMachine.State.CreateSnapshot", "VirtualMachine.State.RemoveSnapshot",
-  "System.View", "System.Anonymous", "System.Read")
-
-# Assign role to AD group on a specific folder (scoped, not global)
-$folder = Get-Folder -Name "Production"
-$principal = "DOMAIN\vsphere-operators"
-New-VIPermission -Entity $folder -Principal $principal -Role "VM-Operator" -Propagate $true
-
-# List current permissions on cluster
-Get-VIPermission -Entity (Get-Cluster) | Select Principal, Role, Propagate
-```
-
-```powershell
-# Create VM-Provisioner role for CI/CD pipelines
-New-VIRole -Name "VM-Provisioner" -Privilege (Get-VIPrivilege -Id `
-  "VirtualMachine.Inventory.Create",
-  "VirtualMachine.Inventory.CreateFromExisting",
-  "VirtualMachine.Config.AddNewDisk",
-  "VirtualMachine.Config.Resource",
-  "VirtualMachine.Interact.PowerOn",
-  "Datastore.AllocateSpace",
-  "Network.Assign",
-  "System.View", "System.Anonymous", "System.Read")
-
-# Assign to CI/CD service account — scope to specific datacenter
-New-VIPermission -Entity (Get-Datacenter -Name "EVS-DC") `
-  -Principal "DOMAIN\svc-cicd" -Role "VM-Provisioner" -Propagate $true
-```
-
-## SDDC Manager Roles
-
-SDDC Manager has its own role system separate from vCenter RBAC. These roles control access to VCF lifecycle operations: cluster expansion, host commissioning, workload domain management, and firmware updates.
-
-| Role | Access Level | Typical User |
-|---|---|---|
-| ADMIN | Full SDDC Manager access; cluster management | Platform team lead |
-| OPERATOR | Read + workflow execution; no destructive operations | Platform engineer |
-| VIEWER | Read-only; dashboard and inventory | Monitoring, security |
-| AUDITOR | Read-only + audit log access | Compliance team |
-
-Role mapping to job functions:
-
-| Job Function | SDDC Manager Role | vCenter Role | AWS IAM |
-|---|---|---|---|
-| Platform team lead | ADMIN | Administrator | EVS full access (scoped) |
-| Platform engineer | OPERATOR | No cryptographer | EVS full access (scoped) |
-| App support | VIEWER | VM-Operator (folder-scoped) | EVS read-only |
-| Security/audit | AUDITOR | Read-Only | EVS read-only |
-| CI/CD pipeline | — | VM-Provisioner (DC-scoped) | No EVS access |
+## Verify
 
 ```bash
-CA=/path/to/sddc-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Add user to SDDC Manager role via API
-curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" \
-  -X POST "https://sddc-manager.vcf.internal/v1/users" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "ops-user@domain.com", "role": {"name": "OPERATOR"}, "type": "USER"}'
-
-# List current SDDC Manager users and roles
-curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" \
-  "https://sddc-manager.vcf.internal/v1/users" | \
-  python3 -c "import sys,json; [print(f\"{u['name']}: {u['role']['name']}\") for u in json.load(sys.stdin)['elements']]"
+# Who can delete hosts? Run it for each important role
+aws iam simulate-principal-policy --policy-source-arn <role-arn> \
+  --action-names evs:DeleteEnvironmentHost ec2:TerminateInstances \
+  --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Invalid role name OPERATOR"}` | Verify the role name matches your VCF version (try ADMIN, OPERATOR, or BACKUP_ADMIN) by listing available roles with `curl -s --cacert "$CA" -u "$SDDC_USER:$SDDC_PASS" "https://sddc-manager.vcf.internal/v1/roles"`. |
+The simulation without more details doesn't take the tag of a server into account. Test the tag rule with a real test server.
 
-## Principle of Least Privilege
+Every quarter: go through the groups with their owners, and remove people who have left the team.
 
-Separate IAM identities by function. Do not use a single IAM role for both EVS cluster management and vSphere VM management — these are independent planes of control.
+## Sources
 
-| Identity | Manages | Does Not Have |
-|---|---|---|
-| `role/evs-cluster-admin` | EVS host add/remove; cluster state | vSphere VM operations; NSX config |
-| `role/evs-readonly` | EVS describe/list | Any mutating evs:* action |
-| `role/vcenter-svc-account` | vCenter API for automation | EVS host lifecycle |
-| AD group `vsphere-operators` | VM power/console in vCenter | vCenter config; ESXi direct access |
-
-Apply SCPs in AWS Organizations to enforce the separation at the account boundary:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "PreventEVSDeletionInProd",
-      "Effect": "Deny",
-      "Action": [
-        "evs:DeleteEnvironment",
-        "evs:DeleteEnvironmentHost"
-      ],
-      "Resource": "*",
-      "Condition": {
-        "ArnNotLike": {
-          "aws:PrincipalArn": "arn:aws:iam::*:role/evs-break-glass"
-        }
-      }
-    }
-  ]
-}
-```
-
-This SCP blocks all EVS deletion except from a designated `evs-break-glass` role that requires MFA to assume and is audited through CloudTrail.
+- [Identity-based policy examples](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-id-based-policy-examples.html)
+- [Service-linked roles](https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html)
+- [Manage secrets](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html)
+- [Effects of service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)
 
 ## See also
 
-- [Amazon EVS — Authentication](../authentication/)
-- [Amazon EVS — Hardening](../hardening/)
+- [AWS access control](../../security/access-control/index.md)
+- [Sign-in](authentication.md)

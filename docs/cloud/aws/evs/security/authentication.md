@@ -2,221 +2,115 @@
 tags:
   - aws
   - security
-description: "vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and..."
+  - authentication
+  - vmware
+description: "Sign-in for Amazon EVS: connect vCenter and NSX to a directory or identity provider, use a second factor, and keep emergency accounts."
 ---
-# Amazon EVS — Authentication
+# Amazon EVS: Sign-In
 
 <div class="kb-summary">
-vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and service account management.
+People sign in twice: to AWS and to the VMware systems. Connect both to the same directory, so that a person who leaves loses both at once.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — Authentication](../../../../assets/cloud-aws-evs-security-authentication.svg)
+
+```d2
+direction: right
+
+idp: "Your directory\n(Entra ID, Okta, AD)"
+ic: "IAM Identity Center"
+vc: "vCenter"
+nsx: "NSX Manager"
+aws: "EVS console"
+em: "Emergency accounts"
+
+idp -> ic: "SAML"
+ic -> aws
+idp -> vc: "OIDC or LDAPS"
+idp -> nsx: "LDAPS"
+em -> vc: "only if the\ndirectory is down"
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Keep one working session of an administrator open while you change sign-in.
+- Test the emergency account first.
+- vCenter needs a way to the directory: DNS, route and network ACL.
+- Have a backup of vCenter.
 
----
+## AWS side
 
-## vCenter SSO Domain
+Use IAM Identity Center with your directory and a second factor. The [AWS page](../../security/authentication/index.md) shows how. This sign-in is good for the EVS console and commands. **It doesn't sign you in to vCenter.**
 
-VCF bootstrap creates a `vsphere.local` SSO domain with a single administrator account (`administrator@vsphere.local`). This account has unrestricted access to all vCenter operations and cannot be deleted.
+## vCenter
 
-Do not use `administrator@vsphere.local` for daily operations. The account has no audit trail linkage to a person, its activity cannot be attributed, and it bypasses any AD-based password policy. Reserve it for break-glass scenarios only and store the password in AWS Secrets Manager with rotation disabled and access tightly restricted.
+Two ways:
 
-Normal operational flow:
-1. Add AD/LDAP as an identity source to vCenter SSO.
-2. Create AD security groups mapped to vCenter roles (e.g., `vsphere-admins`, `vsphere-operators`).
-3. Assign vCenter permissions to the AD groups.
-4. All daily logins use `username@corp.example.com` credentials — fully auditable via AD logs and vCenter events.
-
-## AD/LDAP Integration
-
-Both SDDC Manager and vCenter require separate AD identity source configuration. They share the same underlying AD but are configured independently.
-
-```powershell
-# Add AD as identity source in vCenter SSO
-# vCenter UI → Administration → Single Sign On → Configuration → Identity Sources → Add
-
-# Via API (recommended for automation):
-$body = @{
-  type = "ActiveDirectory"
-  settings = @{
-    userBaseDn = "OU=Users,DC=corp,DC=example,DC=com"
-    groupBaseDn = "OU=Groups,DC=corp,DC=example,DC=com"
-    searchTimeoutSeconds = 300
-    serverEndpoints = @(@{ ldapUrl = "ldap://dc01.corp.example.com:389" })
-    username = "svc-vsphere@corp.example.com"
-    password = $env:AD_SVC_PASSWORD
-  }
-  domainAlias = "corp"
-  name = "corp.example.com"
-}
-# Submit via vCenter REST API: POST /api/vcenter/identity/providers
-
-# Verify AD groups appear in vCenter
-# vCenter → Administration → Single Sign On → Users and Groups → select corp domain
-```
-
-Common errors when adding an AD identity source:
-
-| Error | Likely Cause | Fix |
+| Way | Second factor | Needs |
 |---|---|---|
-| SSL certificate error | vCenter cannot verify LDAP server cert | Use `ldap://` (port 389) or import DC cert into vCenter trusted store |
-| Connection timeout | LDAP port blocked by Security Group | Allow TCP 389 (LDAP) or TCP 636 (LDAPS) from EVS management subnet to DC |
-| Invalid credentials | Service account password wrong or expired | Reset svc-vsphere password; update in vCenter identity source config |
-| Groups not resolving | Wrong `groupBaseDn` | Verify the OU path contains the security groups used for vCenter role assignment |
+| Identity provider (Entra ID, Okta, AD FS, PingFederate) | Yes | vCenter 7 or 8, depending on the provider |
+| Active Directory over LDAPS | No | Certificate of the domain controller |
 
-For LDAPS (port 636), the domain controller's SSL certificate must be trusted by vCenter. Export the root CA certificate and import it via vCenter → Administration → Certificate Management → Trusted Root Certificates.
+The first way is better. IAM Identity Center isn't on Broadcom's list of providers for vCenter, so connect vCenter directly to your own provider.
 
-## NSX-T LDAP Integration
+**Active Directory over LDAPS:**
 
+1. Create an account in the directory that can only read.
+2. In the vSphere Client: Administration → Single Sign On → Configuration → Identity Sources → Add.
+3. Choose "Active Directory over LDAP".
+4. Enter `ldaps://dc01.corp.example.com:636` and a second server.
+5. Upload the certificate of the CA that signed the certificates of the servers.
+6. Give a **group** a role: Administration → Global Permissions.
+7. Sign in with a person of this group in a new browser window.
 
-!!! danger "Directory sign-in commands removed"
-    The old block set up a directory connection using **unencrypted LDAP**, then tested it. Its sign-in password was a placeholder word. **If someone left it unchanged, that public word could have been used as the real password.** It also put an admin password in the command and skipped the certificate check. **If someone used it, contact the security, directory and NSX teams straight away.** Say which system and account were used, and when. Keep any working admin session open, and don't turn off the connection or change the password until they agree. **If someone may have got in without permission, let the security team lead.** **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+Don't use `ldap://` on port 389. Passwords would cross the network in plain text.
 
-**To set up directory sign-ins safely:**
+| Problem | Cause | Solution |
+|---|---|---|
+| Certificate error | The CA is missing or the name doesn't match | Upload the CA. Use the full server name |
+| Timeout | Port 636 is closed in the network ACL, or the route is missing | [Ports](../architecture/ports.md). A security group doesn't matter here |
+| Sign-in works, but vCenter is empty | The group has no role | Global Permissions |
+| "Invalid credentials" for everybody | The password of the read account has expired | Change it in the identity source |
 
-1. Get approval for an account with the least access it needs. Keep its password in approved secure storage.
-2. Use an encrypted connection, and check the directory server's name and certificate. **Don't use unencrypted LDAP or skip the check.**
-3. Keep another tested admin sign-in open, and test emergency access. Save the current settings and plan how to undo the change.
-4. Use NSX's menus and Broadcom's guide for your version. Test people who should have access **and** people who shouldn't. A connection test doesn't prove that their permissions are right.
+## NSX Manager
 
-## AWS IAM Identity Center Integration
+1. System → User Management → LDAP. Add the domain with LDAPS and its certificate.
+2. On User Role Assignment, give groups their roles.
+3. Test with a person who should have access and one who shouldn't.
 
-For organizations using AWS IAM Identity Center (formerly AWS SSO), EVS console and API access is governed through IAM Identity Center permission sets. The vCenter and NSX-T UIs, however, maintain their own SSO — IAM Identity Center does not automatically provide access to these.
+## SDDC Manager and VCF Operations
 
-Architecture of authentication layers:
+- **VCF 5.2.x:** SDDC Manager uses the sign-in of vCenter. Give groups their role under Administration → Users.
+- **VCF 9.x:** VCF Operations has a central sign-in for all parts of VCF.
 
-![Amazon EVS — Authentication — Diagram](../../../../assets/cloud-aws-evs-security-authentication-diagram.svg)
+## Emergency accounts
 
-To connect IAM Identity Center to vCenter SSO using SAML federation:
-1. In vCenter → Administration → SSO → Configuration → Identity Provider, configure an external SAML identity provider.
-2. Point it at the IAM Identity Center SAML metadata URL for the application you create in IAM Identity Center.
-3. Map SAML attributes (e.g., group membership) to vCenter SSO groups.
-4. Assign vCenter roles to those SSO groups.
+`administrator@vsphere.local`, NSX `admin` and the root accounts stay as they are. Nobody uses them for daily work.
 
-This gives users a single login from their corporate IdP that works for both AWS console access and vCenter access.
+1. Long, different passwords in a password safe that works **without** EVS and without your directory.
+2. Two people know how to open it.
+3. An alert when somebody signs in with one of them.
+4. Change the password after each use, and [update the secret](../operations/procedures.md#change-a-password).
+5. Test every half year that they work.
 
-## Service Account Management
+## Accounts for software
 
-EVS requires several service accounts for internal component communication. These are created during VCF bringup and managed by SDDC Manager.
+Backup, monitoring and connectors each get their own account with few rights. Don't share accounts. Otherwise you can't change a password without stopping something else.
 
-| Account | Used By | Managed By | Rotation |
-|---|---|---|---|
-| `administrator@vsphere.local` | vCenter bootstrap; break-glass | Manual | Do not rotate without planning — VCF uses this internally |
-| `svc-vcenter` | SDDC Manager → vCenter API | SDDC Manager | SDDC Manager password rotation workflow |
-| NSX admin local account | NSX-T management API | Manual or SDDC Manager | SDDC Manager password rotation |
-| HCX admin | HCX Manager local auth | Manual | Separate rotation procedure |
-| SDDC Manager admin | VCF API and lifecycle ops | Manual | Manual; store in Secrets Manager |
+## Verify
 
-SDDC Manager can rotate all VCF component passwords (vCenter, NSX-T, ESXi) through a built-in workflow:
+- [ ] A person of each group can sign in and sees only what they should
+- [ ] A person without a group can't sign in
+- [ ] The second factor is asked for
+- [ ] The emergency account works with the directory disconnected
+- [ ] A blocked account in the directory can't sign in any more
 
+## Sources
 
-!!! danger "Command that asked to change a password removed"
-    The old command asked SDDC Manager to change `svc-vcenter`'s password. It didn't include an approval, backup or sign-in test. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the [safe password change plan](../operations/procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
-
-HCX credentials must be rotated separately because HCX Manager stores its own local admin password and the service mesh uses HCX-specific credentials for inter-site authentication:
-
-```bash
-CA=/path/to/hcx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Rotate HCX Manager local admin password
-# HCX Manager UI → Administration → User Management → Edit admin user password
-
-# After changing HCX password, update the stored credential in AWS Secrets Manager
-aws secretsmanager put-secret-value \
-  --secret-id evs/hcx-admin-password \
-  --secret-string '{"username":"admin","password":"NEW_PASSWORD"}'
-
-# Verify HCX service mesh still healthy after rotation
-curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" \
-  "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | \
-  python3 -c "import sys,json; [print(f\"{l['label']}: {l['status']}\") for l in json.load(sys.stdin).get('items',[])]"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: error (at <stdin>:1): Cannot index string with string "items"` | Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with `curl -s --cacert "$CA" -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200` first. |
-
-## AWS Console MFA Enforcement
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "DenyAllExceptListedIfNoMFA",
-      "Effect": "Deny",
-      "NotAction": [
-        "iam:CreateVirtualMFADevice",
-        "iam:EnableMFADevice",
-        "iam:GetUser",
-        "iam:ListMFADevices",
-        "iam:ListVirtualMFADevices",
-        "iam:ResyncMFADevice",
-        "sts:GetSessionToken"
-      ],
-      "Resource": "*",
-      "Condition": {
-        "BoolIfExists": {
-          "aws:MultiFactorAuthPresent": "false"
-        }
-      }
-    }
-  ]
-}
-```
-
-```bash
-# Enforce MFA for EVS operations — attach this policy to the EVS operator role/group
-aws iam put-user-policy \
-  --user-name evs-operator \
-  --policy-name RequireMFA \
-  --policy-document file://require-mfa.json
-
-# Verify MFA is configured for user
-aws iam list-mfa-devices --user-name evs-operator
-```
-
-vCenter SSO cannot enforce MFA natively. The correct approach is to use AD as the identity source and enforce MFA at the AD layer (e.g., Microsoft Entra ID Conditional Access, or Okta MFA for AD-integrated login). When users authenticate to vCenter using their `username@corp.example.com` credentials, MFA is enforced by the IdP before the LDAP bind succeeds. This makes MFA coverage consistent across both AWS console and vSphere access without requiring vCenter-specific MFA configuration.
-
-## SSH Key Management (ESXi Hosts)
-
-```bash
-# EVS hosts use the EC2 key pair for SSH access (DCUI is reachable only via the EC2 serial console).
-# Rotate the key pair periodically:
-
-# 1. Generate new key pair
-aws ec2 create-key-pair --key-name evs-cluster-key-new --output text > evs-cluster-key-new.pem
-chmod 400 evs-cluster-key-new.pem
-
-# 2. Deploy new public key to each ESXi host
-# Note: requires current SSH access or DCUI session
-for HOST in $(aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'environmentHosts[*].hostName' --output text); do
-  echo "Updating key on host: $HOST"
-  # Add new public key to /etc/ssh/keys-root/authorized_keys via current SSH session
-done
-
-# 3. Update EVS host records to reference new key
-# (Next host additions will use the new key name)
-
-# 4. Delete old key pair after verification
-aws ec2 delete-key-pair --key-name evs-cluster-key
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key-new' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+- [Manage secrets](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html)
+- [vCenter identity providers (Broadcom)](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication.html)
 
 ## See also
 
-- [Amazon EVS — Access Control](../access-control/)
-- [Amazon EVS — Hardening](../hardening/)
+- [Access control](access-control.md)
+- [vCenter](../../../../virtualization/vmware/products/vcenter/index.md)

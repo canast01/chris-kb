@@ -2,46 +2,63 @@
 tags:
   - aws
   - operations
-description: "EVS day-2 operations: cluster health, host management, vSAN capacity, lifecycle upgrades, backup procedures, and runbook scripts for routine..."
+  - vmware
+description: "Overview of the Amazon EVS operations pages, with a calendar of daily, weekly, monthly and yearly tasks."
 ---
-# Amazon EVS — Operations
-
-<!-- diagram:evs-operations -->
+# Amazon EVS: Operations
 
 <div class="kb-summary">
-EVS day-2 operations: cluster health, host management, vSAN capacity, lifecycle upgrades, backup procedures, and runbook scripts for routine administration.
+Daily and yearly tasks in an EVS environment. AWS looks after the hardware. Everything from ESX up is your work.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
-![Amazon EVS — Operations — Diagram](../../../../assets/cloud-aws-evs-operations-diagram.svg)
+```d2
+direction: right
+
+d: "Daily\nstatus, events,\nbackups"
+w: "Weekly\nspace, routes"
+m: "Monthly\npatches, quotas"
+y: "Yearly\nrestore test,\nlicences"
+
+d -> w -> m -> y
+```
+
+| How often | Task | Page |
+|---|---|---|
+| Daily | Status, hosts, planned maintenance, backups | [Health checks](health-checks.md) |
+| Weekly | vSAN space, missing routes | [Scripts](scripts.md) |
+| Monthly | New patches, quotas for one spare host | [Updates and upgrades](install-upgrade.md) |
+| Every quarter | Restore a VM as a test | [Backup and restore](backup-restore.md) |
+| Yearly | VCF subscription, support plan, emergency accounts | [Procedures](procedures.md) |
+
 <div class="kb-grid">
-  <a class="kb-card" href="cli-reference/">
-    <span class="kb-card-title">CLI Reference</span>
-    <span class="kb-card-desc">AWS CLI and PowerCLI commands for EVS cluster, host, and vSAN management</span>
-  </a>
   <a class="kb-card" href="health-checks/">
-    <span class="kb-card-title">Health Checks</span>
-    <span class="kb-card-desc">Run This Routine: cluster, vSAN, NSX-T, HCX, and host health verification</span>
+    <span class="kb-card-title">Health checks</span>
+    <span class="kb-card-desc">One routine for every day, and alerts</span>
   </a>
   <a class="kb-card" href="procedures/">
     <span class="kb-card-title">Procedures</span>
-    <span class="kb-card-desc">Add/remove hosts, maintenance mode, vSAN rebalance, NSX policy updates</span>
+    <span class="kb-card-desc">Hosts, passwords, connectors, networks</span>
   </a>
   <a class="kb-card" href="install-upgrade/">
-    <span class="kb-card-title">Lifecycle & Upgrades</span>
-    <span class="kb-card-desc">VCF upgrades via SDDC Manager, ESXi lifecycle, NSX upgrade sequence</span>
+    <span class="kb-card-title">Updates and upgrades</span>
+    <span class="kb-card-desc">Order, add-on, checks before and after</span>
   </a>
   <a class="kb-card" href="backup-restore/">
-    <span class="kb-card-title">Backup & Restore</span>
-    <span class="kb-card-desc">SDDC Manager config backup, vCenter DB backup, VM backup to S3</span>
+    <span class="kb-card-title">Backup and restore</span>
+    <span class="kb-card-desc">Appliances, VMs, another zone</span>
+  </a>
+  <a class="kb-card" href="cli-reference/">
+    <span class="kb-card-title">Commands</span>
+    <span class="kb-card-desc">aws evs, PowerCLI, esxcli</span>
   </a>
   <a class="kb-card" href="scripts/">
     <span class="kb-card-title">Scripts</span>
-    <span class="kb-card-desc">health-check.sh, host-add.sh, vsan-rebalance.sh, hcx-status.sh</span>
+    <span class="kb-card-desc">Daily report, missing routes, vSAN</span>
   </a>
   <a class="kb-card" href="faq/">
-    <span class="kb-card-title">FAQ</span>
-    <span class="kb-card-desc">Frequently asked questions, common issues, and quick answers for day-to-day operations.</span>
+    <span class="kb-card-title">Questions</span>
+    <span class="kb-card-desc">Short answers</span>
   </a>
 </div>

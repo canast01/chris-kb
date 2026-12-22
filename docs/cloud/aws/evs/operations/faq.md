@@ -1,60 +1,112 @@
 ---
 tags:
-  - aws-evs
-  - faq
+  - aws
   - operations
-description: "Common questions about AWS Elastic VMware Service (EVS) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..."
+  - faq
+  - vmware
+description: "Questions and answers about Amazon EVS: versions, upgrades, zones, hosts, storage, backup, licences and support."
 ---
-# AWS Elastic VMware Service (EVS) — Frequently Asked Questions
-
-*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
+# Amazon EVS: Questions
 
 <div class="kb-summary">
-Common questions about AWS Elastic VMware Service (EVS) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to questions that come up again and again.
+
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![AWS Elastic VMware Service (EVS) — Frequently Asked Questions](../../../../assets/cloud-aws-evs-operations-faq.svg)
+
+```d2
+direction: right
+
+q: "Question"
+a: "Hardware,\nEVS, network"
+b: "VCF software"
+c: "Licence keys"
+
+q -> a: "AWS"
+q -> b: "AWS or Broadcom"
+q -> c: "Broadcom"
+```
 
 ## General
 
-**Q: How do I check which vSphere version is running on my EVS cluster?**
-A: Check the host and cluster versions in the vSphere Client, or run `vim-cmd hostsvc/hostsummary` from an ESXi SSH session. `aws evs get-environment --environment-id <id> --query environment.vcfVersion` shows the VCF version the environment was created with (`VCF-5.2.1`, `VCF-5.2.2` or `SELF_DEPLOYED` for VCF 9.x).
+### Is this the same as VMware Cloud on AWS?
 
-**Q: How do I check the current AWS Elastic VMware Service (EVS) version?**
-A: EVS itself has no version number; it is versioned by the VCF release it runs. Use `aws evs get-environment --environment-id <id> --query environment.vcfVersion`, and `aws evs get-versions` to list the VCF and ESX versions available in a Region ([Supported VCF versions](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html)). For the ESX build on a host: `vim-cmd hostsvc/hostsummary | grep version`.
+No. VMware Cloud on AWS is run by Broadcom, which also does the upgrades. EVS runs in **your** account and VPC, and you do the upgrades.
 
-## Configuration
+### Which version do I have?
 
-**Q: What is the default SDDC networking model for EVS and when should it change?**
-A: EVS uses VMware NSX for overlay networking. The default uses GENEVE encapsulation (requires MTU 1600+). Change the uplink profile MTU if your physical network cannot support jumbo frames.
+`aws evs get-environment --environment-id <env-id> --query environment.vcfVersion` shows the version **at creation**. After an upgrade, look in SDDC Manager or VCF Operations. For VCF 9.x, the command only says `SELF_DEPLOYED`.
 
-**Q: How do I enable stretched clusters across two AWS Availability Zones in EVS?**
-A: You can't. An Amazon EVS environment runs in one Availability Zone, and all of its subnets, hosts and external storage must be in that zone ([Plan for resilience and recovery](https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html)). For AZ-level protection, run a second environment in another AZ or Region and replicate with a DR tool.
+### Can I use it for only a few VMs?
 
-## Operations
+You can, but it's expensive. You need several whole servers. For a few VMs, EC2 usually costs much less.
 
-**Q: How do I upgrade the vSphere components in EVS without downtime?**
-A: AWS manages the underlying EC2 bare-metal hardware and firmware; you patch and upgrade the VCF software. vSphere lifecycle upgrades follow the standard VMware vLCM process via the embedded vCenter; include the Amazon EVS custom add-on from the EVS add-on depot in the cluster image ([Update and upgrade](https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html)). Use Maintenance Mode per host; migrate VMs before patching.
+## Setup
 
-**Q: What is the correct procedure to add a new host to an EVS cluster?**
-A: For VCF 5.2.x: create DNS A and PTR records for the host, then in the Amazon EVS console open Environments → your environment → Hosts tab → Create host (or run `aws evs create-environment-host`), one host at a time. EVS creates the host; you then commission it and add it to the cluster in SDDC Manager ([Add a host (VCF 5.x)](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-create-host.html)). For VCF 9.x, see [Add a host (VCF 9.x)](https://docs.aws.amazon.com/evs/latest/userguide/host-add.html).
+### Can I change the VLAN subnets later?
 
-## Troubleshooting
+No. You need a new environment.
 
-**Q: vCenter shows 'Host not responding' for an EVS host. What does it mean?**
-A: Check the host's EC2 status checks and AWS Health events; EVS hosts may be unreachable during AWS scheduled maintenance. If it persists, reach the host's DCUI through the EC2 serial console (the only local-console method EVS supports). Don't use the EC2 console to stop, start or terminate an EVS host — on hosts with local storage this loses the vSAN data; replace a failed host through EVS instead ([Troubleshoot hosts](https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html)).
+### Can a cluster span two zones?
 
-**Q: VM performance degraded in EVS — where do I start?**
-A: Check vCenter performance charts for CPU ready, memory balloon, and storage latency. Review NSX flow logs for network saturation. vSAN on EVS uses the hosts' local NVMe instance store (not EBS); on diskless r7i hosts check the external datastore (for example FSx for NetApp ONTAP) performance.
+No. Use a second environment, and copy the VMs with vSphere Replication or backups.
 
-## Backup and Recovery
+### Can I put VMs directly into a VLAN subnet?
 
-**Q: How often should I back up EVS vCenter configuration?**
-A: Enable file-based backup in VCSA (Administration → Backup) on a daily schedule. EVS vCenter is a standard VCSA — the same backup procedures apply. Store backups in an S3 bucket.
+No. VMs belong on NSX segments.
 
-**Q: Can I restore a single VM from an EVS backup without restoring the entire vCenter?**
-A: Yes — restore via your backup solution (for example Veeam; check that the product supports your VCF version — [Plan backup](https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html)). vCenter itself can be restored from VCSA file-based backup independently of VM workloads.
+### Can I mix server types?
 
-## See Also
+Not in one cluster.
 
-- [AWS Elastic VMware Service (EVS) Operations](index.md)
-- [AWS Elastic VMware Service (EVS) Troubleshooting](../../troubleshooting/index.md)
+## Operation
+
+### Who replaces a broken host?
+
+You do. AWS informs you about planned maintenance. See [Replace a host](procedures.md#replace-a-host).
+
+### Can I reboot a host in the EC2 console?
+
+No. The vSAN data on it would be lost. Use maintenance mode and restart in the vSphere Client. A restart of ESX there keeps the disks.
+
+### Can I turn the hosts off at night to save money?
+
+No. Stopping them deletes the vSAN data. Use Savings Plans or reservations for lower prices.
+
+### Do security groups protect vCenter?
+
+No. In the VLAN subnets, only network ACLs work. For VMs, use the NSX firewall.
+
+### How do I get upgrades without downtime for the VMs?
+
+With enough free hosts, vMotion moves the VMs while ESX is updated. For NSX Edge nodes, expect a short break.
+
+## Storage and backup
+
+### What happens to my data if a host fails?
+
+vSAN has copies on other hosts and starts to rebuild after about an hour, if there's enough space and another host.
+
+### Does AWS back up my VMs?
+
+No. See [Backup and restore](backup-restore.md).
+
+### Can I add storage without adding a host?
+
+Yes, with FSx for NetApp ONTAP or another supported external storage. See [Integrations](../architecture/integrations.md#external-storage).
+
+## Costs and support
+
+### What do I pay for?
+
+The EC2 servers, by the hour or with a longer contract. On top come the VCF subscription from Broadcom, NAT gateway, Route Server, transit gateway, external storage and the support plan.
+
+### Who do I call?
+
+AWS Support for everything. For VCF questions you can also call Broadcom, and for licence keys only Broadcom. See [Escalation](../troubleshooting/escalation.md).
+
+## Sources
+
+- [What is Amazon EVS?](https://docs.aws.amazon.com/evs/latest/userguide/what-is-evs.html)
+- [Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)
+- [Get help from AWS Support and Broadcom](https://docs.aws.amazon.com/evs/latest/userguide/get-help.html)

@@ -1,35 +1,49 @@
 ---
 tags:
-  - architecture
   - aws
-description: "EVS architecture: bare-metal EC2 instances running VCF, VPC-native networking, vSAN HCI storage, NSX-T overlay, and on-premises connectivity via Direct..."
+  - architecture
+  - vmware
+description: "Overview of the Amazon EVS architecture pages: how it works, design rules, connections and ports."
 ---
-# Amazon EVS — Architecture
-
-<!-- diagram:evs-architecture -->
+# Amazon EVS: Architecture
 
 <div class="kb-summary">
-EVS architecture: bare-metal EC2 instances running VCF, VPC-native networking, vSAN HCI storage, NSX-T overlay, and on-premises connectivity via Direct Connect or HCX.
+How EVS is built, what it can't do, and how it connects to your other networks.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
-![Amazon EVS — Architecture — Diagram](../../../../assets/cloud-aws-evs-architecture-diagram.svg)
+```d2
+direction: down
 
+vm: "Your VMs on NSX networks"
+nsx: "NSX: segments, Tier-1, Tier-0"
+esx: "ESX hosts with vSAN or external storage"
+vlan: "10 VLAN subnets in your VPC"
+aws: "EC2 bare metal in one zone"
 
-![Amazon EVS Architecture Overview](../../../../assets/evs-architecture-overview.svg)
+vm -> nsx: "network"
+vm -> esx: "compute and disks"
+nsx -> vlan: "uplink"
+esx -> vlan: "management, vMotion, vSAN"
+esx -> aws: "runs on"
+```
 
 <div class="kb-grid">
   <a class="kb-card" href="how-it-works/">
-    <span class="kb-card-title">How It Works</span>
-    <span class="kb-card-desc">Bare-metal host model, VPC integration, vSAN datastore, NSX-T overlay</span>
+    <span class="kb-card-title">How it works</span>
+    <span class="kb-card-desc">Hosts, storage, networks and the two modes</span>
   </a>
   <a class="kb-card" href="design-standards/">
-    <span class="kb-card-title">Design Standards</span>
-    <span class="kb-card-desc">Cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth</span>
+    <span class="kb-card-title">Design</span>
+    <span class="kb-card-desc">Sizes, address plan, vSAN policies, limits</span>
   </a>
   <a class="kb-card" href="integrations/">
     <span class="kb-card-title">Integrations</span>
-    <span class="kb-card-desc">HCX migration, Direct Connect, AWS native services, IAM</span>
+    <span class="kb-card-desc">Data center, other VPCs, HCX, AWS services</span>
+  </a>
+  <a class="kb-card" href="ports/">
+    <span class="kb-card-title">Ports</span>
+    <span class="kb-card-desc">What your network ACLs have to allow</span>
   </a>
 </div>

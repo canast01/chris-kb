@@ -2,219 +2,209 @@
 tags:
   - aws
   - operations
-description: "Operational scripts for EVS: daily health check, host add/remove workflow, vSAN capacity report, HCX migration status tracker, safe host removal, VCF..."
+  - scripts
+  - vmware
+description: "Read-only scripts for Amazon EVS: a daily status report in Python, a check for missing transit gateway routes, and a vSAN report in PowerCLI."
 ---
-# Amazon EVS — Scripts
+# Amazon EVS: Scripts
 
 <div class="kb-summary">
-Operational scripts for EVS: daily health check, host add/remove workflow, vSAN capacity report, HCX migration status tracker, safe host removal, VCF password rotation, and capacity reporting.
+Three scripts that only read. The first is for every day, the second finds missing transit gateway routes, and the third looks at vSAN.
 
 *Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
-![Amazon EVS — Scripts](../../../../assets/cloud-aws-evs-operations-scripts.svg)
+
+```d2
+direction: right
+
+c: "Scheduler"
+a: "evs_daily.py"
+b: "evs_routes.py"
+v: "vsan-report.ps1"
+r: "Exit code\n0 good, 1 look at it,\n2 check didn't work"
+
+c -> a -> r
+c -> b -> r
+c -> v -> r
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- Python 3.9 or later with a current `boto3`. Use a role, never keys in the script.
+- Rights: `evs:Get*`, `evs:List*`, `ec2:Describe*` and `ec2:SearchTransitGatewayRoutes`.
+- **Exit code 2 isn't good.** It means that nobody checked. Send an alert for 1 and for 2.
 
----
+The two Python scripts were tested with sample data, not with a real environment. Try them by hand first.
 
-## health-check.sh
+## Daily report
 
-!!! danger "Don't use the old health check"
-    In a test with fake **healthy** results, it crashed before it finished its checks. It
-    also skipped certificate checks for NSX and put the password in the command. If the
-    password may have been exposed, have it replaced. The script has been removed, and
-    **there's no tested replacement yet**.
+```python
+#!/usr/bin/env python3
+"""EVS daily report. Reads only. Usage: evs_daily.py <env-id>"""
+import sys
+import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 
-Sign in with approved read-only access, check the AWS account and Region, then run:
 
-```text
-aws evs get-environment --environment-id <environment-id>
-aws evs list-environment-hosts --environment-id <environment-id>
+def pages(call, key, **args):
+    while True:
+        r = call(**args)
+        yield from r.get(key, [])
+        if not r.get('nextToken'):
+            return
+        args['nextToken'] = r['nextToken']
+
+
+def main(env_id):
+    evs, ec2 = boto3.client('evs'), boto3.client('ec2')
+    bad = []
+
+    env = evs.get_environment(environmentId=env_id)['environment']
+    print(f"Environment {env['environmentState']}, status {env.get('environmentStatus')}")
+    if env['environmentState'] != 'CREATED' or env.get('environmentStatus') != 'PASSED':
+        bad.append(f"status is {env.get('environmentStatus')}")
+    for c in env.get('checks', []):
+        if c['result'] != 'PASSED':
+            bad.append(f"check {c['type']} is {c['result']}")
+
+    hosts = {}
+    for h in pages(evs.list_environment_hosts, 'environmentHosts', environmentId=env_id):
+        if h['hostState'] == 'DELETED':
+            continue
+        if h['hostState'] != 'CREATED':
+            bad.append(f"host {h['hostName']} is {h['hostState']}")
+        if h.get('ec2InstanceId'):
+            hosts[h['ec2InstanceId']] = h['hostName']
+    print(f"Hosts: {len(hosts)}")
+    if not hosts:
+        bad.append('no hosts found')
+    else:
+        r = ec2.describe_instance_status(InstanceIds=list(hosts), IncludeAllInstances=True)
+        for s in r['InstanceStatuses']:
+            name = hosts[s['InstanceId']]
+            for kind in ('SystemStatus', 'InstanceStatus'):
+                if s[kind]['Status'] != 'ok':
+                    bad.append(f"{name}: {kind} is {s[kind]['Status']}")
+            for e in s.get('Events', []):
+                if not e.get('Description', '').startswith(('[Completed]', '[Canceled]')):
+                    bad.append(f"{name}: {e['Code']} planned for {e.get('NotBefore')}")
+
+    peers = [p for p in ec2.describe_route_server_peers()['RouteServerPeers']
+             if p['VpcId'] == env['vpcId'] and p['State'] == 'available']
+    print(f"Route Server peers: {len(peers)}")
+    if len(peers) < 2:
+        bad.append(f"only {len(peers)} Route Server peers")
+    for p in peers:
+        if p.get('BgpStatus', {}).get('Status') != 'up':
+            bad.append(f"BGP to {p['PeerAddress']} isn't up")
+
+    for b in bad:
+        print('LOOK:', b)
+    print('RESULT:', 'look at it' if bad else 'good')
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit('Usage: evs_daily.py <env-id>')
+    try:
+        sys.exit(main(sys.argv[1]))
+    except (BotoCoreError, ClientError) as e:
+        print('CHECK DID NOT WORK:', e)
+        sys.exit(2)
 ```
 
-1. Check that both commands worked, and that you're looking at the **right environment**.
-2. Compare **every host** with your approved list. **An error, empty list or missing host
-   doesn't mean healthy.** Check that nothing was cut short.
-3. Check vCenter, vSAN and NSX with the guides for your versions. **AWS status alone
-   doesn't prove they're healthy.**
-4. Keep certificate checks on. Don't put passwords in commands.
-5. If you can't check something, **don't approve the change**.
+## Missing transit gateway routes
 
-## vsan-capacity.ps1
+The transit gateway doesn't learn NSX networks. This script compares the VPC route tables with the transit gateway and lists the networks that your data center can't reach.
+
+```python
+#!/usr/bin/env python3
+"""Finds NSX networks without a transit gateway route. Reads only.
+Usage: evs_routes.py <vpc-id> <tgw-route-table-id>"""
+import ipaddress
+import sys
+import boto3
+from botocore.exceptions import BotoCoreError, ClientError
+
+
+def main(vpc, table):
+    ec2 = boto3.client('ec2')
+    nsx = set()
+    for page in ec2.get_paginator('describe_route_tables').paginate(
+            Filters=[{'Name': 'vpc-id', 'Values': [vpc]}]):
+        for t in page['RouteTables']:
+            for r in t['Routes']:
+                if r.get('Origin') == 'Advertisement' and r.get('DestinationCidrBlock'):
+                    nsx.add(ipaddress.ip_network(r['DestinationCidrBlock']))
+    if not nsx:
+        print('No networks from NSX in this VPC. Is BGP down?')
+        return 1
+
+    missing = 0
+    for net in sorted(nsx):
+        found = ec2.search_transit_gateway_routes(
+            TransitGatewayRouteTableId=table,
+            Filters=[{'Name': 'route-search.supernet-of-match', 'Values': [str(net)]},
+                     {'Name': 'state', 'Values': ['active']}])['Routes']
+        # A default route usually leads to the internet, not to EVS
+        good = [r for r in found if r['DestinationCidrBlock'] != '0.0.0.0/0'
+                and any(a.get('ResourceId') == vpc for a in r.get('TransitGatewayAttachments', []))]
+        print(f"{'ok     ' if good else 'MISSING'} {net}")
+        missing += not good
+    return 1 if missing else 0
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        sys.exit('Usage: evs_routes.py <vpc-id> <tgw-route-table-id>')
+    try:
+        sys.exit(main(*sys.argv[1:]))
+    except (BotoCoreError, ClientError) as e:
+        print('CHECK DID NOT WORK:', e)
+        sys.exit(2)
+```
+
+If one large route covers all VM networks, everything shows `ok`. Direct Connect has its own list of allowed prefixes. The script doesn't check that.
+
+## vSAN report
+
+Run it on a computer that reaches vCenter. It uses a saved, encrypted login. Create the login once with `Get-Credential | Export-Clixml evs-cred.xml`, on Windows, with the account that later runs the script.
 
 ```powershell
-param(
-    [string]$VCenter = $env:VCENTER_HOST,
-    [string]$User    = "administrator@vsphere.local",
-    [string]$Pass    = $env:VCENTER_PASSWORD
-)
+param([Parameter(Mandatory)][string]$Server,
+      [Parameter(Mandatory)][string]$CredentialFile,
+      [int]$MaxUsedPercent = 70)
 
-Connect-VIServer -Server $VCenter -User $User -Password $Pass -WarningAction SilentlyContinue | Out-Null
-
-Get-Datastore -Name *vsan* | ForEach-Object {
-    $ds = $_
-    $usedGB = [math]::Round($ds.CapacityGB - $ds.FreeSpaceGB, 1)
-    $usedPct = [math]::Round($usedGB / $ds.CapacityGB * 100, 1)
-    $status = if ($usedPct -gt 80) { "WARN" } elseif ($usedPct -gt 70) { "INFO" } else { "OK" }
-    [PSCustomObject]@{
-        Datastore   = $ds.Name
-        CapacityGB  = [math]::Round($ds.CapacityGB, 1)
-        UsedGB      = $usedGB
-        FreeGB      = [math]::Round($ds.FreeSpaceGB, 1)
-        UsedPct     = "$usedPct%"
-        Status      = $status
+$ErrorActionPreference = 'Stop'
+$bad = 0
+try {
+    Connect-VIServer $Server -Credential (Import-Clixml $CredentialFile) | Out-Null
+    $clusters = @(Get-Cluster | Where-Object VsanEnabled)
+    if (-not $clusters) { Write-Output 'No vSAN cluster found'; $bad++ }
+    foreach ($c in $clusters) {
+        $s = Get-VsanSpaceUsage -Cluster $c
+        $used = [math]::Round(100 * (1 - $s.FreeSpaceGB / $s.CapacityGB))
+        $sync = @(Get-VsanResyncingComponent -Cluster $c).Count
+        $health = (Test-VsanClusterHealth -Cluster $c).OverallHealthStatus
+        $away = @($c | Get-VMHost | Where-Object ConnectionState -ne 'Connected').Count
+        Write-Output "$($c.Name): $used% used, health $health, $sync resyncing, $away hosts away"
+        if ($used -ge $MaxUsedPercent -or "$health" -notin 'Passed', 'Green' -or $sync -or $away) { $bad++ }
     }
-} | Format-Table -AutoSize
-
-Disconnect-VIServer -Confirm:$false | Out-Null
+}
+catch { Write-Output "CHECK DID NOT WORK: $_"; exit 2 }
+finally { Disconnect-VIServer * -Confirm:$false -ErrorAction SilentlyContinue }
+exit [int]($bad -gt 0)
 ```
 
-## hcx-status.sh
+This one wasn't tested against a real vCenter. A yellow health status also counts as "look at it", so [known harmless warnings](../troubleshooting/known-issues.md) have to be silenced in Skyline Health.
 
-```bash
-CA=/path/to/hcx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-#!/bin/bash
-HCX_IP="${HCX_MANAGER_IP:?Set HCX_MANAGER_IP}"
-HCX_PASS="${HCX_PASSWORD:?Set HCX_PASSWORD}"
+## Sources
 
-echo "=== HCX Service Mesh Status ==="
-curl -s --cacert "$CA" -u "admin:$HCX_PASS" \
-  "https://$HCX_IP/hybridity/api/interconnect/links" | \
-  python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-for link in data.get('items', []):
-    status = link.get('status', 'UNKNOWN')
-    label = link.get('label', 'unknown')
-    icon = '[OK]' if status == 'UP' else '[FAIL]'
-    print(f'  {icon}  {label}: {status}')
-"
-
-echo ""
-echo "=== HCX Version ==="
-curl -s --cacert "$CA" -u "admin:$HCX_PASS" \
-  "https://$HCX_IP/hybridity/api/about" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  Version: {d.get('version','unknown')}\")"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify HCX API is responding by testing `curl -s --cacert "$CA" -u "admin:$HCX_PASS" "https://$HCX_IP/hybridity/api/about"` directly; the endpoint may be unavailable or authentication may have failed. |
-
-## host-remove.sh
-
-!!! danger "Host removal script removed"
-    The old script put a host into maintenance mode, then **deleted it through the Amazon EVS API**. A comment said to decommission it in SDDC Manager first, **but the script didn't check that**. It also treated a resync count of zero as proof that data had moved off the host. **That can be true before any data starts moving**, so it could delete a host that still held vSAN data. If the maintenance mode step failed, the script could still carry on. We worked this out by reading the code, not running it. **If a host may have been deleted, or a removal has started, don't stop, repeat or undo anything.** Don't delete, stop, start or restart other hosts, or use the EC2 console. Contact the VMware team, Broadcom support and AWS support straight away. Say which host, environment and cluster were affected, and when. Check vSAN health and every VM in vCenter. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. The safety steps are general guidance.
-
-**Don't automate host removal.** Follow the steps on the [procedures page](procedures.md#remove-a-host), which come from AWS's guide.
-
-## vcf-password-rotate.sh
-
-**Don't use saved copies of the old script.**
-
-
-!!! danger "Script that asked to change every password removed"
-    The old script listed stored logins, then **asked SDDC Manager to change every password without checking with you first**. It would then list the logins again if the change finished. Stop automation that uses it **before its next run**. If it's already running, **don't stop it suddenly**. It also put a **password in the command** and skipped the certificate check. If a real password was used, tell the security team. The response **might include passwords**, even if a command only shows some of it. We haven't confirmed this, so **treat the whole response as secret**. If anyone fetched it, **contact the security team straight away**. Don't run the command again, or copy or share the output. Let them lead on any password changes with the VMware team and support. If a password change was sent, check SDDC Manager, sign-in, backups and monitoring. **Don't try again, stop it suddenly, restart SDDC Manager or update passwords by hand.** Keep any open admin session open, and contact Broadcom support. For EVS, contact AWS support too. If people or services have lost access, treat it as an outage. Follow the [safe password change plan](procedures.md#plan-a-password-change-safely). This is general safety guidance. It wasn't checked against a VMware or AWS guide.
-
-## evs-capacity-report.sh
-
-Generates a consolidated capacity report covering AWS host inventory, vSAN storage, and VM density.
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-ENV_ID="${EVS_ENV_ID:?Set EVS_ENV_ID}"
-VCENTER="${VCENTER_HOST:?Set VCENTER_HOST}"
-VCENTER_USER="${VCENTER_USER:-administrator@vsphere.local}"
-VCENTER_PASS="${VCENTER_PASSWORD:?Set VCENTER_PASSWORD}"
-CLUSTER_NAME="${CLUSTER_NAME:-EVS-Management-Cluster}"
-WARN_THRESHOLD=80
-REPORT_DATE=$(date +%F)
-
-print_section() {
-  echo ""
-  echo "================================================================"
-  echo "  $1"
-  echo "================================================================"
-}
-
-get_aws_hosts() {
-  aws evs list-environment-hosts --environment-id "$ENV_ID" \
-    --query 'environmentHosts[*].[hostName,instanceType,hostState]' \
-    --output table
-}
-
-get_vsan_capacity() {
-  pwsh -NonInteractive -Command "
-    Connect-VIServer -Server '${VCENTER}' -User '${VCENTER_USER}' -Password '${VCENTER_PASS}' -WarningAction SilentlyContinue | Out-Null
-    Get-Datastore -Name '*vsan*' | ForEach-Object {
-      \$ds = \$_
-      \$usedGB = [math]::Round(\$ds.CapacityGB - \$ds.FreeSpaceGB, 1)
-      \$usedPct = [math]::Round(\$usedGB / \$ds.CapacityGB * 100, 1)
-      \$freeGB = [math]::Round(\$ds.FreeSpaceGB, 1)
-      \$headroomGB = [math]::Round(\$ds.CapacityGB * (1 - ${WARN_THRESHOLD}/100), 1)
-      \$status = if (\$usedPct -gt ${WARN_THRESHOLD}) { 'WARN' } elseif (\$usedPct -gt 70) { 'INFO' } else { 'OK' }
-      Write-Output \"  Datastore : \$(\$ds.Name)\"
-      Write-Output \"  Capacity  : \$([math]::Round(\$ds.CapacityGB,1)) GB\"
-      Write-Output \"  Used      : \${usedGB} GB (\${usedPct}%)\"
-      Write-Output \"  Free      : \${freeGB} GB\"
-      Write-Output \"  Headroom  : \${headroomGB} GB at ${WARN_THRESHOLD}% threshold\"
-      Write-Output \"  Status    : \${status}\"
-    }
-    Disconnect-VIServer -Confirm:\$false | Out-Null
-  " 2>/dev/null
-}
-
-get_vm_count_per_host() {
-  pwsh -NonInteractive -Command "
-    Connect-VIServer -Server '${VCENTER}' -User '${VCENTER_USER}' -Password '${VCENTER_PASS}' -WarningAction SilentlyContinue | Out-Null
-    Get-Cluster -Name '${CLUSTER_NAME}' | Get-VMHost | ForEach-Object {
-      \$h = \$_
-      \$vmCount = (Get-VM -Location \$h).Count
-      \$cpuPct = [math]::Round(\$h.ExtensionData.Summary.QuickStats.OverallCpuUsage / (\$h.NumCpu * 1000) * 100, 1)
-      \$memPct = [math]::Round(\$h.MemoryUsageGB / \$h.MemoryTotalGB * 100, 1)
-      Write-Output \"  \$(\$h.Name)  VMs=\${vmCount}  CPU=\${cpuPct}%  MEM=\${memPct}%\"
-    }
-    Disconnect-VIServer -Confirm:\$false | Out-Null
-  " 2>/dev/null
-}
-
-echo "=== EVS Capacity Report — ${REPORT_DATE} ==="
-echo "  Environment: ${ENV_ID}"
-echo "  vCenter: ${VCENTER}"
-
-print_section "AWS Host Inventory"
-get_aws_hosts
-
-print_section "vSAN Storage Capacity"
-get_vsan_capacity
-
-print_section "VM Count and Resource Usage per Host"
-get_vm_count_per_host
-
-print_section "Report Complete"
-echo "  Generated: $(date)"
-```
-
-Vendor reference for this output: [list-environment-hosts](https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html).
-
----
+- [EVS in boto3](https://docs.aws.amazon.com/boto3/latest/reference/services/evs.html)
+- [SearchTransitGatewayRoutes](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_SearchTransitGatewayRoutes.html)
 
 ## See also
 
-- [Amazon EVS — CLI Reference](../cli-reference/)
-- [Amazon EVS — Procedures](../procedures/)
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [Health checks](health-checks.md)
+- [Commands](cli-reference.md)
