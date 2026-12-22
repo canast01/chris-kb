@@ -1712,16 +1712,21 @@ try:
 except ImportError:
     _rules73 = []
 _compiled73 = [(r['scope'], re.compile(r['pattern']), r) for r in _rules73]
+_seen73 = {}
 if _compiled73:
     for _p in all_md():
         _rel = os.path.relpath(_p, DOCS)
         _active = [c for c in _compiled73 if _rel.startswith(c[0])]
         if not _active:
             continue
+        # Same rules + same line = same answer, so reuse it (about half of all lines repeat).
+        _seen = _seen73.setdefault(tuple(id(c) for c in _active), {})
         for _n, _line in enumerate(open(_p, encoding='utf-8'), 1):
-            for _scope, _rx, _r in _active:
-                if _rx.search(_line):
-                    warn(issues, f'{_rel}:{_n}: {_r["wrong"]} -> {_r["right"]}')
+            _hits = _seen.get(_line)
+            if _hits is None:
+                _hits = _seen[_line] = [_r for _scope, _rx, _r in _active if _rx.search(_line)]
+            for _r in _hits:
+                warn(issues, f'{_rel}:{_n}: {_r["wrong"]} -> {_r["right"]}')
 
 # Found 2026-11-30: an unclosed kb-summary div turned off Markdown for a whole page
 # (its headings, warnings and tables showed as plain text). A line rule can't see this.
