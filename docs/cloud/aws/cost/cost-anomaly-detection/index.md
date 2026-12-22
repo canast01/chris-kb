@@ -1,84 +1,78 @@
 ---
 tags:
   - aws
-description: "AWS Cost Anomaly Detection reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS Cost Anomaly Detection: set up a monitor and messages, judge an anomaly, and know what it doesn't find."
 ---
 # AWS Cost Anomaly Detection
 
 <div class="kb-summary">
-AWS Cost Anomaly Detection reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Anomaly detection learns what's normal for you and reports unusual costs. It's free and takes a few minutes to set up. It finds jumps, but not a slow rise.
 
-*Applies to: AWS*
+*Applies to: AWS Cost Anomaly Detection · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+c: "Costs of each service"
+m: "Monitor\nlearns the pattern"
+n: "Normal"
+a: "Anomaly\nwith the likely cause"
+s: "Message\nfrom 100 dollars"
+f: "Your answer:\nreal or not?"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+c -> m
+m -> n
+m -> a -> s -> f
+f -> m: "learns from it"
 ```
 
-## Overview
-
-AWS Cost Anomaly Detection notes for day-to-day infrastructure operations.
-
-## Where It Fits
-
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
-
-## Health Commands
+## Set it up
 
 ```bash
-# Add environment-specific commands here
+aws ce create-anomaly-monitor --anomaly-monitor '{"MonitorName":"services","MonitorType":"DIMENSIONAL","MonitorDimension":"SERVICE"}'
+
+aws ce create-anomaly-subscription --anomaly-subscription '{
+  "SubscriptionName": "daily", "Frequency": "DAILY",
+  "MonitorArnList": ["<monitor-arn>"],
+  "Subscribers": [{"Type": "EMAIL", "Address": "team-cloud@example.com"}],
+  "ThresholdExpression": {"Dimensions": {"Key": "ANOMALY_TOTAL_IMPACT_ABSOLUTE", "MatchOptions": ["GREATER_THAN_OR_EQUAL"], "Values": ["100"]}}}'
 ```
 
-## Common Issues
+- Create it in the management account, then it covers all accounts.
+- The monitor for all services is the best start. Others can watch single accounts, tags or cost categories.
+- For messages at once (`IMMEDIATE`), you need an SNS topic. Emails come daily or weekly.
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+## A message came
 
-## Operational Tasks
+1. Open the anomaly. It shows the service, the account, the Region and the usage type.
+2. Is there an explanation, such as a new project, a load test or a migration?
+3. If not, look in [Cost Explorer](../cost-explorer/index.md) and [CloudTrail](../../monitoring/cloudtrail/index.md) for what was created.
+4. Unknown servers in an unusual Region? Then think of a [stolen access key](../../identity/access-keys/index.md#a-key-was-published), and act immediately.
+5. Mark the anomaly as *accurate* or *not an issue*. The model learns from it.
 
-| Task | Command |
+```bash
+aws ce get-anomalies --date-interval StartDate=2026-12-01,EndDate=2026-12-22 \
+  --query 'Anomalies[].[AnomalyStartDate,Impact.TotalImpact,RootCauses[0].Service,RootCauses[0].LinkedAccount,RootCauses[0].UsageType]' --output table
+```
+
+## What it doesn't find
+
+| Case | Use |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| Costs rise slowly every month | Monthly comparison in Cost Explorer |
+| Something has always been too expensive | Cost Optimization Hub |
+| A problem within the last hours | A CloudWatch alarm for the cause, for example the number of servers |
+| Services without history | [Budget](../budgets/index.md) |
 
-## Upgrade Notes
+The data comes with a delay of up to 24 hours.
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+## Sources
 
-## Best Practices
+- [Anomaly detection](https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html)
+- [Get started](https://docs.aws.amazon.com/cost-management/latest/userguide/getting-started-ad.html)
 
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+## See also
+
+- [Budgets](../budgets/index.md)
+- [Cost Explorer](../cost-explorer/index.md)

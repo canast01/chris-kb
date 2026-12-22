@@ -1,65 +1,85 @@
 ---
 tags:
   - aws
-description: "AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes."
+description: "AWS Cost Explorer: find out why the bill went up in five steps, which cost view to use, and the same questions from the command line."
 ---
 # AWS Cost Explorer
 
 <div class="kb-summary">
-AWS Cost Explorer reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.
+Cost Explorer shows what you paid, for which service, in which account and on which day. To find a cause, group by service first, and then by usage type.
 
-*Applies to: AWS*
+*Applies to: AWS Cost Explorer · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-daily_checks: "Daily Checks" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-maintenance_notes: "Maintenance Notes" {shape: rectangle}
+a: "Costs are higher"
+d: "By day:\nsince when?"
+s: "By service:\nwhat?"
+c: "By account and Region:\nwhere?"
+u: "By usage type:\nwhy exactly?"
+t: "CloudTrail:\nwho?"
 
-daily_checks -> operational_tasks: uses
-operational_tasks -> common_issues: uses
-common_issues -> maintenance_notes: uses
+a -> d -> s -> c -> u -> t
 ```
 
-## Overview
+## Why did it go up?
 
-AWS Cost Explorer is a core cloud infrastructure service used for production operations, automation, monitoring, and platform support.
+1. Set *Granularity* to **Daily**, for the last 30 days. Is it a jump, a slow rise, or a single day?
+2. Group by **Service**.
+3. Filter this service, and group by **Linked account**, then by **Region**.
+4. Group by **Usage type**. This shows the real reason:
 
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Review service health |  |  |
-| Check active alerts |  |  |
-| Validate access permissions |  |  |
-| Confirm backup or recovery coverage where applicable |  |  |
-| Review recent configuration changes |  |  |
-
-## Operational Tasks
-
-| Task | Command |
+| Usage type contains | Meaning |
 |---|---|
-| Confirm resource status |  |
-| Review logs and metrics |  |
-| Validate security configuration |  |
-| Check cost or capacity trends |  |
-| Document changes |  |
+| `BoxUsage` | EC2 servers, on demand |
+| `EBS:VolumeUsage`, `EBS:SnapshotUsage` | Disks, snapshots |
+| `NatGateway-Bytes` | Traffic through NAT |
+| `DataTransfer-Out-Bytes` | Traffic to the internet |
+| `DataTransfer-Regional-Bytes` | Traffic between zones |
+| `DataProcessing-Bytes` | Logs that were written |
+| `TimedStorage` | Storage in S3 or logs |
 
-## Common Issues
+5. Look in [CloudTrail](../../monitoring/cloudtrail/index.md) at who created something on this day.
 
-| Symptom | Likely Cause | Action |
+## Which view of the costs?
+
+| View | Shows | Use |
 |---|---|---|
-| Access denied | IAM or RBAC issue | Review permissions |
-| Service unavailable | Regional or dependency issue | Check service health |
-| High cost | Resource growth or unused assets | Review usage and tagging |
-| Connectivity failure | Network or security rule issue | Validate routes and rules |
+| Unblended | What was charged on that day | Default, same as the bill |
+| **Amortized** | Prepayments spread over the time | Comparing months, with Savings Plans |
+| Net | After discounts | With special contracts |
 
-## Maintenance Notes
+If a month has a strange peak on the first day, it's often a prepayment or the monthly fees. Then look at *amortized*.
 
-- Review configuration before changes
-- Validate rollback plan
-- Test in non-production where possible
-- Confirm monitoring after changes
+## On the command line
+
+```bash
+aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY \
+  --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
+  --query 'ResultsByTime[].Groups[].[Keys[0],Metrics.UnblendedCost.Amount]' --output text | sort -t$'\t' -k2 -rn | head
+```
+
+The end date isn't included. Each call of this API costs one cent, so don't call it in a loop. The console is free.
+
+## Good to know
+
+- Data is up to 24 hours old. The current month changes until the bill is final.
+- Costs of a single resource are only shown for the last 14 days, and only after you turn it on in the settings.
+- For every detail over a long time, use **Data Exports** (Cost and Usage Report) to S3, and search it with Athena.
+- Credits can hide the real costs. Exclude the *charge type* "Credit" to see them.
+
+## Every month
+
+Compare with the month before, write down the three largest changes with a reason, and give each one to an owner.
+
+## Sources
+
+- [Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)
+- [Data Exports](https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html)
+
+## See also
+
+- [Cost allocation tags](../cost-allocation-tags/index.md)
+- [Anomaly detection](../cost-anomaly-detection/index.md)

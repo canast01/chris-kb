@@ -1,84 +1,108 @@
 ---
 tags:
   - aws
-description: "AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS Patch Manager: baselines, patch policies, scan and install by hand, compliance reports, and why a patched server still shows missing updates."
 ---
 # AWS Patch Manager
 
 <div class="kb-summary">
-AWS Patch Manager reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Patch Manager looks for missing updates and installs them on a schedule. A baseline decides which updates are approved. Scan daily, install weekly, and test servers go first.
 
-*Applies to: AWS*
+*Applies to: AWS Systems Manager Patch Manager · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+b: "Patch baseline\nwhat is approved"
+p: "Patch policy\nwhen and where"
+s: "Scan\nevery day"
+t: "Install on test\nSunday"
+r: "Install on production\na week later"
+c: "Compliance report"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+b -> p
+p -> s -> c
+p -> t -> r -> c
 ```
 
-## Overview
+## Before you begin
 
-AWS Patch Manager notes for day-to-day infrastructure operations.
+Each server has to be [connected to Systems Manager](../systems-manager/index.md), and must reach its update source: Windows Update or WSUS, or the package repositories. Patch Manager doesn't deliver the packages itself.
 
-## Where It Fits
+## Baseline
 
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
-
-## Health Commands
+The baselines from AWS are different for each system. Many approve security updates **7 days** after their release. Look at yours:
 
 ```bash
-# Add environment-specific commands here
+aws ssm describe-patch-baselines --filters Key=OWNER,Values=Self --output table
+aws ssm get-default-patch-baseline --operating-system AMAZON_LINUX_2023
 ```
 
-## Common Issues
+With your own baseline, you choose the types of updates, the waiting time, and exceptions. For urgent updates, add the name to the approved patches, so nobody has to wait.
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+## Schedule
 
-## Operational Tasks
-
-| Task | Command |
+| Way | For |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| **Patch policy** (Quick Setup) | Recommended. One setting for many accounts and Regions |
+| Maintenance window | A fixed time with more steps before and after |
+| **Patch now** | One time, urgent |
 
-## Upgrade Notes
+The defaults of a patch policy are a scan every day at 01:00 UTC, and an installation on Sunday at 02:00 UTC. Without **Reboot if needed**, new kernels only become active after the next restart.
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+Don't use several ways for the same servers. The last scan overwrites the result of the others, and with different baselines the report changes for no visible reason.
 
-## Best Practices
+## By hand
 
-| Recommendation | Detail |
+```bash
+# Only look
+aws ssm send-command --document-name AWS-RunPatchBaseline --targets Key=tag:environment,Values=test \
+  --parameters Operation=Scan
+
+# Install, restart if needed, and stop at the first error
+aws ssm send-command --document-name AWS-RunPatchBaseline --targets Key=tag:environment,Values=test \
+  --parameters Operation=Install,RebootOption=RebootIfNeeded --max-concurrency 25% --max-errors 1
+```
+
+!!! warning "This can restart servers"
+    Members of a cluster must not restart at the same time. Give them different tags or times. Make a snapshot before large updates.
+
+`AWS-RunPatchBaselineWithHooks` can run your own scripts before and after, for example to take a server out of the load balancer.
+
+## Results
+
+```bash
+aws ssm describe-instance-patch-states --instance-ids <instance-id> \
+  --query 'InstancePatchStates[].[InstanceId,OperationEndTime,InstalledCount,MissingCount,FailedCount,InstalledPendingRebootCount]' --output table
+
+aws ssm describe-instance-patches --instance-id <instance-id> --filters Key=State,Values=Missing,Failed \
+  --query 'Patches[].[Title,Severity,State]' --output table
+```
+
+A server that isn't connected **doesn't appear as missing patches**. So also compare the number of servers in the report with the number in EC2.
+
+## Problems
+
+| What you see | Cause |
 |---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+| Installed, but still not compliant | A restart is pending |
+| Updates missing in the report | Not approved yet, or outside the baseline |
+| Failed on Linux | Repository can't be reached, disk full, or another package process is running |
+| Failed on Windows | Look at the output of the command, and the Windows Update log |
+| Nothing happens | The server isn't connected, or the tag is wrong |
+
+The log on Linux is in `/var/log/amazon/ssm/`.
+
+For Auto Scaling groups, don't patch the running servers. Build a [new image](../amis/index.md) and replace them.
+
+## Sources
+
+- [Patch policies](https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-policies.html)
+- [Set up a patch policy](https://docs.aws.amazon.com/systems-manager/latest/userguide/quick-setup-patch-manager.html)
+- [AWS-RunPatchBaseline](https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-aws-runpatchbaseline.html)
+
+## See also
+
+- [Systems Manager](../systems-manager/index.md)
+- [Inspector](../../security/inspector/index.md)

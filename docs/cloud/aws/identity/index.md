@@ -1,50 +1,39 @@
 ---
 tags:
   - aws
-description: "AWS IAM governs every API call in the platform. The principle of least privilege is enforced through roles (not users), customer-managed policies with..."
+description: "AWS identity in plain words: people sign in with Identity Center, programs use roles, and access keys are the last choice."
 ---
 # AWS Identity
 
 <div class="kb-summary">
-AWS IAM governs every API call in the platform. The principle of least privilege is enforced through roles (not users), customer-managed policies with Permission Boundaries, and SCPs at the org level. Access Analyzer, Access Advisor, and Credential Reports feed the quarterly permission review cycle.
+People sign in through IAM Identity Center, and programs use roles. Both get access that ends by itself. Permanent access keys are the last choice, because they're the ones that get stolen.
 
-*Applies to: AWS*
+*Applies to: AWS IAM · IAM Identity Center*
 </div>
 
-![AWS Identity — Diagram](../../../assets/cloud-aws-identity-diagram.svg)
+```d2
+direction: right
 
-![AWS Identity Architecture](../../../assets/aws-identity-overview.svg)
+p: "People"
+i: "IAM Identity Center\nwith MFA"
+w: "Servers, Lambda,\ncontainers"
+g: "GitHub, GitLab"
+o: "Servers in the office"
+r: "Roles\naccess for some hours"
+a: "AWS services"
+
+p -> i -> r
+w -> r
+g -> r: "OIDC"
+o -> r: "Roles Anywhere,\ncertificate"
+r -> a
+```
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="iam/">
-  <strong>IAM</strong>
-  <span>Identity and access management basics, review, and cleanup.</span>
-</a>
-
-<a class="kb-card" href="iam-roles/">
-  <strong>IAM Roles</strong>
-  <span>Role trust, permissions, instance profiles, and cross-account use.</span>
-</a>
-
-<a class="kb-card" href="iam-policies/">
-  <strong>IAM Policies</strong>
-  <span>Policy structure, least privilege, testing, and review.</span>
-</a>
-
-<a class="kb-card" href="access-keys/">
-  <strong>Access Keys</strong>
-  <span>Key inventory, rotation, ownership, and cleanup.</span>
-</a>
-
-<a class="kb-card" href="permission-review/">
-  <strong>Permission Review</strong>
-  <span>Access review workflow and least privilege validation.</span>
-</a>
-
-<a class="kb-card" href="cross-account-access/">
-  <strong>Cross-Account Access</strong>
-  <span>Role assumption, trust policy, and account boundary checks.</span>
-</a>
-
+<a class="kb-card" href="iam/"><strong>IAM</strong><span>Terms, first settings and the root user.</span></a>
+<a class="kb-card" href="iam-roles/"><strong>IAM roles</strong><span>Who may use a role, and what may it do?</span></a>
+<a class="kb-card" href="iam-policies/"><strong>IAM policies</strong><span>Read, write and test rules.</span></a>
+<a class="kb-card" href="access-keys/"><strong>Access keys</strong><span>Find, exchange and get rid of them.</span></a>
+<a class="kb-card" href="permission-review/"><strong>Permission review</strong><span>Remove what nobody uses.</span></a>
+<a class="kb-card" href="cross-account-access/"><strong>Cross-account access</strong><span>Work safely in several accounts.</span></a>
 </div>

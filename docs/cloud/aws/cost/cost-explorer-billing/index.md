@@ -1,84 +1,83 @@
 ---
 tags:
   - aws
-description: "AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS billing: when the bill is ready, who may see it, how discounts are shared between accounts, payment problems, and mistakes on the bill."
 ---
-# AWS Cost Explorer / Billing
+# AWS Billing
 
 <div class="kb-summary">
-AWS Cost Explorer / Billing reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+The bill for a month is final some days after the month ends. In an organization, the management account pays for all. This page is about bills and access. For the reasons of costs, see Cost Explorer.
 
-*Applies to: AWS*
+*Applies to: AWS Billing and Cost Management · AWS Organizations*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+a: "Account shop-prod"
+b: "Account shop-test"
+c: "Account network"
+m: "Management account\none bill"
+p: "Payment"
+e: "Data Exports\ndetails in S3"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+a -> m
+b -> m
+c -> m
+m -> p
+m -> e
 ```
 
-## Overview
+## Who may see costs?
 
-AWS Cost Explorer / Billing notes for day-to-day infrastructure operations.
+IAM users and roles can't see the billing pages at first, not even administrators:
 
-## Where It Fits
+1. Sign in as the **root user** of the account.
+2. Open **Account**, and activate *IAM user and role access to Billing information*.
+3. Give the role a policy, for example `AWSBillingReadOnlyAccess`.
 
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
+The management account decides whether member accounts see their own costs (*Cost Management preferences*).
 
-## Daily Checks
+## Where do I find …?
 
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
-
-## Health Commands
-
-```bash
-# Add environment-specific commands here
-```
-
-## Common Issues
-
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
-
-## Operational Tasks
-
-| Task | Command |
+| Question | Page |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| The bill as a PDF | **Bills** or **Invoices** |
+| What did each account cost? | **Bills > Charges by account** |
+| Address, tax number | **Tax settings** |
+| Payment method, open bills | **Payments** |
+| Credits, and until when | **Credits** |
+| Free limits | **Free tier** |
 
-## Upgrade Notes
+## Shared discounts
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+Savings Plans and Reserved Instances of one account also help the other accounts, if something is left over. Volume prices count for all accounts together. In *Billing preferences*, you can turn off sharing for single accounts.
 
-## Best Practices
+This can surprise a team: its costs change although it did nothing, because another team uses the discount now.
 
-| Recommendation | Detail |
+## Typical questions
+
+| Question | Answer |
 |---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+| I deleted everything, and still pay | Snapshots, public addresses, logs, KMS keys, NAT gateways, or things in **another Region**. Cost Explorer, grouped by Region, shows it |
+| A stopped server costs money | Its disks and its public address do |
+| The bill is different from Cost Explorer | Taxes, rounding, credits, or the month isn't final yet |
+| A Marketplace product appears | It has its own contract. End it under **AWS Marketplace > Manage subscriptions** |
+| An unknown Region or service | Check whether [an access key was stolen](../../identity/access-keys/index.md#a-key-was-published) |
+
+If you think that a charge is wrong, open a case with the type **Account and billing**. This is free in every support plan.
+
+## Payment failed
+
+Accounts with open bills can be suspended. The emails go to the address of the management account and to the **billing contact**. Enter a team address there, and check the end date of the credit card.
+
+## Sources
+
+- [Billing](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html)
+- [Access to billing](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/control-access-billing.html)
+- [One bill for all accounts](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html)
+
+## See also
+
+- [Cost Explorer](../cost-explorer/index.md)
+- [AWS Organizations](../../governance/aws-organizations/index.md)

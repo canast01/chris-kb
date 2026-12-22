@@ -1,84 +1,93 @@
 ---
 tags:
   - aws
-description: "AWS Reserved Instances reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS Reserved Instances: when they still make sense, standard or convertible, databases, unused reservations, and what happens at the end."
 ---
 # AWS Reserved Instances
 
 <div class="kb-summary">
-AWS Reserved Instances reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+A Reserved Instance is a discount for a certain server type, not a real server. For EC2, Savings Plans are usually better. For databases, compare both, because a reservation can save more.
 
-*Applies to: AWS*
+*Applies to: Amazon EC2 · Amazon RDS · AWS CLI v2*
 </div>
 
 ```d2
 direction: down
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+q: "What runs all the time?"
+e: "EC2, Fargate, Lambda"
+d: "Database, cache"
+s: "Savings Plan"
+c: "Will the type or engine\nchange in this time?"
+db: "Database Savings Plan"
+ri: "Reserved Instance"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+q -> e -> s
+q -> d -> c
+c -> db: "maybe"
+c -> ri: "no"
 ```
 
-## Overview
+## Compared
 
-AWS Reserved Instances notes for day-to-day infrastructure operations.
-
-## Where It Fits
-
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
+| | Reserved Instance | Savings Plan |
 |---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
+| You promise | A certain type in a Region | An amount per hour |
+| Another family | Only *convertible*, by an exchange | By itself with Compute |
+| Fargate, Lambda | No | Yes |
+| Reserves capacity | Only with a certain **zone** | No |
+| Can be sold | EC2 *standard*, with limits | No |
 
-## Health Commands
+## EC2: two classes
+
+| Class | Saves up to | Change |
+|---|---|---|
+| Standard | 72 % | Only zone and size within the family (Linux) |
+| Convertible | 66 % | Exchange for another type of the same or higher value |
+
+For Linux with shared hardware, a regional reservation also works for other sizes of the family: one `m7i.xlarge` covers two `m7i.large`.
+
+## Databases
+
+RDS, ElastiCache, OpenSearch and Redshift have their own reservations. A reservation is only for **one** engine and one family. Check before you buy:
+
+- Will the engine or the family stay the same for one or three years?
+- Multi-AZ needs twice as much.
+- Storage and backups aren't included.
 
 ```bash
-# Add environment-specific commands here
+aws rds describe-reserved-db-instances \
+  --query 'ReservedDBInstances[].[DBInstanceClass,ProductDescription,DBInstanceCount,MultiAZ,State,StartTime,Duration]' --output table
 ```
 
-## Common Issues
+## Is a reservation unused?
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+```bash
+aws ce get-reservation-utilization --time-period Start=2026-11-01,End=2026-12-01 \
+  --group-by Type=DIMENSION,Key=SUBSCRIPTION_ID \
+  --query 'UtilizationsByTime[].Groups[].[Attributes.instanceType,Utilization.UtilizationPercentage,Utilization.UnusedHours]' --output table
+aws ec2 describe-reserved-instances --filters Name=state,Values=active \
+  --query 'ReservedInstances[].[InstanceType,InstanceCount,Scope,ProductDescription,End]' --output table
+```
 
-## Operational Tasks
+Common reasons:
 
-| Task | Command |
-|---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+- The servers got a new type.
+- Another operating system: Linux, Windows and Red Hat are different.
+- It's tied to a zone (*Availability Zone*), and the servers run in another one. For EC2, you can change it to the whole Region.
+- Sharing between the accounts is turned off.
 
-## Upgrade Notes
+## The end
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+A reservation ends quietly. The server keeps running, but at the normal price from this hour on. Set a warning in Cost Explorer (*Reservations > Overview*) 60 days before, and then decide: a Savings Plan, a new reservation or nothing.
 
-## Best Practices
+## Sources
 
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+- [Reserved Instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html)
+- [Reservations for RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html)
+- [Savings Plan or Reserved Instance?](https://repost.aws/knowledge-center/ec2-savings-plan-reserved-instances)
+
+## See also
+
+- [Savings Plans](../savings-plans/index.md)
+- [Budgets](../budgets/index.md)

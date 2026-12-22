@@ -1,84 +1,123 @@
 ---
 tags:
   - aws
-description: "AWS Cross-Account Access reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS cross-account access: a role with trust on both sides, external ID for partners, resource policies, profiles for the CLI, and error search."
 ---
 # AWS Cross-Account Access
 
 <div class="kb-summary">
-AWS Cross-Account Access reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+To work in another account, you take on a role there. Both sides have to agree: the other account trusts you, and your own account lets you go.
 
-*Applies to: AWS*
+*Applies to: AWS IAM · AWS STS · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+a: "Account A" {
+  u: "Role of the program"
+  p: "May use\nsts:AssumeRole"
+  u -> p
+}
+b: "Account B" {
+  t: "Trust policy\ntrusts account A"
+  r: "Role with rights\nin account B"
+  t -> r
+}
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+a.p -> b.t: "AssumeRole"
 ```
 
-## Overview
+## For your own people
 
-AWS Cross-Account Access notes for day-to-day infrastructure operations.
+Use **IAM Identity Center**. It creates the roles in all accounts and shows them on one page. The rest of this page is for programs and partners.
 
-## Where It Fits
+## Set it up
 
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
+**Account B**: a role with this trust policy.
 
-## Daily Checks
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::<account-a>:role/deploy" },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
 
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
+`arn:aws:iam::<account-a>:root` doesn't mean the root user, but the **whole account A**. Then the administrators there decide who may use the role.
 
-## Health Commands
+**Account A**: the role `deploy` needs this right.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::<account-b>:role/deploy-target" }
+  ]
+}
+```
+
+## Use it
+
+In `~/.aws/config`, and the CLI changes the role by itself:
+
+```ini
+[profile target]
+role_arn = arn:aws:iam::<account-b>:role/deploy-target
+source_profile = default
+```
 
 ```bash
-# Add environment-specific commands here
+aws sts get-caller-identity --profile target      # has to show account B
 ```
 
-## Common Issues
+## For another company
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+Give a partner a role, never an access key. Ask for their account number, and add an **external ID** that the partner creates for each customer:
 
-## Operational Tasks
+```json
+"Condition": { "StringEquals": { "sts:ExternalId": "<id-from-the-partner>" } }
+```
 
-| Task | Command |
-|---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+Without it, another customer of the same partner could enter your role number there and reach your account. It isn't a password, but it prevents this mix-up.
 
-## Upgrade Notes
+Write down who the partner is, what they may do, and until when. Check it every year.
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+## Without a role: resource policies
 
-## Best Practices
+S3 buckets, KMS keys, SQS queues, SNS topics, Lambda functions and secrets can allow another account directly. Then the program keeps its own rights at the same time, which helps when copying between two accounts.
 
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+Limit the access to your organization:
+
+```json
+"Condition": { "StringEquals": { "aws:PrincipalOrgID": "<organization-id>" } }
+```
+
+For subnets, Transit Gateways and similar things, use AWS Resource Access Manager.
+
+## Doesn't work
+
+1. `aws sts get-caller-identity`: is it really the role that you expect?
+2. Trust policy in B: is the account number right? Does a condition (MFA, external ID, organization) stop you?
+3. Policy in A: is `sts:AssumeRole` allowed for **this** role?
+4. SCPs of both accounts.
+5. The role works, but not the data: KMS keys need the right in the **key policy** too. AWS managed keys (`aws/s3`, `aws/ebs`) can't be used from another account.
+6. S3 files written by another account may belong to that account. Set *Object Ownership* to **Bucket owner enforced**.
+
+In CloudTrail of account B, look for `AssumeRole`. If there's no event, look in account A.
+
+## Sources
+
+- [Access with roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html)
+- [External ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html)
+- [Decision for two accounts](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html)
+
+## See also
+
+- [IAM roles](../iam-roles/index.md)
+- [Account structure](../../governance/account-structure/index.md)

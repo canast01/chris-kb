@@ -2,81 +2,104 @@
 tags:
   - aws
   - networking
-description: "An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything..."
+description: "Amazon VPC: plan the address range, choose between peering, Transit Gateway and PrivateLink, connect the office, and important limits."
 ---
 # AWS VPC
 
 <div class="kb-summary">
-An AWS Virtual Private Cloud (VPC) is your own isolated private network inside AWS. You control the IP ranges, subnets, routing, and security. Everything you run in AWS lives inside a VPC.
+The address range is the most important decision, because overlapping networks can't be connected directly later. Plan it for all accounts and the office together.
 
-*Applies to: AWS*
+*Applies to: Amazon VPC · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-vpc_anatomy: "VPC Anatomy" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-vpc_subnet_architecture: "VPC Subnet Architecture" {shape: rectangle}
-aws_network_connectivity_options: "AWS Network Connectivity Options" {shape: rectangle}
-route_53_routing_policies: "Route 53 Routing Policies" {shape: rectangle}
+t: "Transit Gateway"
+a: "VPC production\n10.20.0.0/16"
+b: "VPC test\n10.21.0.0/16"
+c: "VPC shared services\n10.22.0.0/16"
+o: "Office\n10.0.0.0/16"
 
-vpc_anatomy -> daily_checks: uses
-daily_checks -> common_issues: uses
-common_issues -> vpc_subnet_architecture: uses
-vpc_subnet_architecture -> aws_network_connectivity_options: uses
-aws_network_connectivity_options -> route_53_routing_policies: uses
+a -> t
+b -> t
+c -> t
+o -> t: "VPN or\nDirect Connect"
 ```
 
-## VPC Anatomy
+## Plan addresses
 
----
+- Use a private range: `10.0.0.0/8`, `172.16.0.0/12` or `192.168.0.0/16`.
+- A VPC can have a size from `/28` to `/16`. A `/16` for production isn't too much, because containers need many addresses.
+- Avoid `172.17.0.0/16`. Docker uses it, and some AWS services do too.
+- Write down which range belongs to whom, in a table or in Amazon VPC IPAM.
+- You can add more ranges later, but you can't change the first one.
 
-## Daily Checks
+## Show what's there
 
 ```bash
-# List VPCs in current region
-aws ec2 describe-vpcs --query 'Vpcs[*].[VpcId,CidrBlock,Tags[?Key==`Name`].Value|[0]]' --output table
-
-# List subnets
-aws ec2 describe-subnets --query 'Subnets[*].[SubnetId,VpcId,CidrBlock,AvailabilityZone,MapPublicIpOnLaunch]' --output table
-
-# Check route tables
-aws ec2 describe-route-tables --query 'RouteTables[*].[RouteTableId,VpcId,Routes[*].[DestinationCidrBlock,GatewayId]]' --output text
-
-# Check internet gateways
-aws ec2 describe-internet-gateways --query 'InternetGateways[*].[InternetGatewayId,Attachments[*].VpcId]' --output table
-
-# Check NAT gateways and their state
-aws ec2 describe-nat-gateways --query 'NatGateways[*].[NatGatewayId,VpcId,State,SubnetId]' --output table
-
-# Check VPN connections
-aws ec2 describe-vpn-connections --query 'VpnConnections[*].[VpnConnectionId,State,VgwTelemetry[*].[OutsideIpAddress,Status]]' --output text
+aws ec2 describe-vpcs --query 'Vpcs[].[VpcId,CidrBlock,IsDefault,Tags[?Key==`Name`]|[0].Value]' --output table
+aws ec2 describe-subnets --filters Name=vpc-id,Values=<vpc-id> \
+  --query 'Subnets[].[SubnetId,CidrBlock,AvailabilityZone,AvailableIpAddressCount]' --output table
 ```
 
----
+Every Region has a **default VPC** with public subnets only. Don't use it for production.
 
-## Common Issues
+## Connect networks
 
-| Symptom | Likely Cause | Check |
+| Way | For | Remember |
 |---|---|---|
-| EC2 can't reach internet | Missing IGW route or no public IP | Route table — does 0.0.0.0/0 point to IGW? |
-| Private subnet EC2 can't reach internet | Missing NAT Gateway or route | Route table — does 0.0.0.0/0 point to NAT GW? |
-| Can't SSH/RDP to EC2 | Security group blocking port 22/3389 | Security group inbound rules |
-| Two subnets can't talk to each other | Missing route or NACL blocking | Route table + NACL rules |
-| On-prem can't reach VPC | VPN tunnel down or BGP issue | VPN connection status + BGP session |
-| EC2 can't reach on-prem | Missing route to on-prem CIDR via VGW | Route table — is on-prem CIDR routed to VGW? |
+| Peering | Two or three VPCs | Not passed on: if A is connected to B, and B to C, A still can't reach C |
+| **Transit Gateway** | Many VPCs and the office | Costs per connection and per GB |
+| PrivateLink | Offer one service, not the whole network | Also works with overlapping addresses |
+| VPN | Office, quickly and cheaply | Two tunnels. Use both |
+| Direct Connect | Office, constant speed | Takes weeks to order. Not encrypted by itself. Add a second line or a VPN |
 
----
+All ways need three things: the connection, **routes on both sides**, and open security groups.
 
-## VPC Subnet Architecture
+## Two DNS settings
 
----
+Private names only work if both are on. Endpoints and private zones need them:
 
-## AWS Network Connectivity Options
+```bash
+aws ec2 modify-vpc-attribute --vpc-id <vpc-id> --enable-dns-support
+aws ec2 modify-vpc-attribute --vpc-id <vpc-id> --enable-dns-hostnames
+```
 
----
+The DNS server of a VPC is the base address plus two, for example `10.20.0.2`, and also `169.254.169.253`.
 
-## Route 53 Routing Policies
+## VPN to the office
 
+```bash
+aws ec2 describe-vpn-connections \
+  --query 'VpnConnections[].VgwTelemetry[].[OutsideIpAddress,Status,StatusMessage,LastStatusChange]' --output table
+```
+
+| Problem | Check |
+|---|---|
+| Tunnel `DOWN` | Shared key, encryption settings, and UDP 500 and 4500 at the office firewall |
+| Tunnel `UP`, but no traffic | Route to the office in the [route table](../route-tables/index.md), and the way back at the office |
+| Small packets work, large ones don't | Packet size. Set the TCP MSS at the office router to 1379 or lower |
+| Fails now and then | AWS replaces a tunnel during maintenance. Use both |
+
+## Limits
+
+| Limit | At first |
+|---|---|
+| VPCs per Region | 5 |
+| Address ranges per VPC | 5 |
+| Subnets per VPC | 200 |
+| Active peerings per VPC | 50 |
+
+You can ask for more in Service Quotas.
+
+## Sources
+
+- [VPC quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html)
+- [Address ranges of a VPC](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html)
+- [Ways to connect VPCs](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/welcome.html)
+
+## See also
+
+- [Subnets](../subnets/index.md)
+- [VPC commands](../../cli-reference/vpc/index.md)

@@ -2,84 +2,122 @@
 tags:
   - aws
   - networking
-description: "AWS Route 53 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "Amazon Route 53: alias records, failover with health checks, private zones, DNS between office and AWS, and safe changes."
 ---
 # AWS Route 53
 
 <div class="kb-summary">
-AWS Route 53 reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+Route 53 is the DNS service of AWS. It answers names on the internet and inside your VPCs, and can switch to another site if a health check fails. Lower the TTL before you change something important.
 
-*Applies to: AWS*
+*Applies to: Amazon Route 53 · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+u: "User asks\nwww.example.com"
+r: "Route 53"
+h: "Health check"
+a: "Primary site"
+b: "Second site"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+u -> r
+h -> a: "tests every\n30 seconds"
+h -> r: "healthy?"
+r -> a: "yes"
+r -> b: "no" {style.stroke-dash: 4}
 ```
 
-## Overview
+## Alias or CNAME?
 
-AWS Route 53 notes for day-to-day infrastructure operations.
-
-## Where It Fits
-
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
+| | Alias | CNAME |
 |---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
+| Points to | AWS resources, such as load balancers, CloudFront or S3 websites | Any name |
+| Also for `example.com` itself | **Yes** | No |
+| Costs of requests | Free for AWS resources | Normal |
 
-## Health Commands
+Use an alias for AWS resources. Never enter the IP address of a load balancer, because it changes.
+
+## Routing
+
+| Policy | Use |
+|---|---|
+| Simple | One target |
+| Failover | Primary and second site |
+| Weighted | Send 5 % to a new version |
+| Latency | The fastest Region for the user |
+| Geolocation | By country, for example for legal reasons. Also set a *default* |
+
+## Failover
+
+1. Create a health check for the **primary** site. It has to be reachable from the internet. Allow the addresses of the Route 53 checkers in the firewall.
+2. Create two records with the same name: *Primary* with the health check, and *Secondary*.
+3. For alias records, turn on **Evaluate target health**.
+4. Use a TTL of 60 seconds.
 
 ```bash
-# Add environment-specific commands here
+aws route53 list-health-checks --query 'HealthChecks[].[Id,HealthCheckConfig.FullyQualifiedDomainName,HealthCheckConfig.Type]' --output table
+aws route53 get-health-check-status --health-check-id <id> --query 'HealthCheckObservations[].StatusReport.Status'
 ```
 
-## Common Issues
+If **all** records are unhealthy, Route 53 answers as if all were healthy. For private addresses, base the health check on a CloudWatch alarm. Some programs keep an address longer than the TTL, so test the switch.
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+## Change a record safely
 
-## Operational Tasks
+```bash
+# Save all first
+aws route53 list-resource-record-sets --hosted-zone-id <zone-id> > zone-backup.json
 
-| Task | Command |
+aws route53 change-resource-record-sets --hosted-zone-id <zone-id> --change-batch '{
+  "Changes": [{"Action": "UPSERT", "ResourceRecordSet":
+    {"Name": "app.example.com", "Type": "A", "TTL": 300, "ResourceRecords": [{"Value": "203.0.113.10"}]}}]}'
+aws route53 get-change --id <change-id> --query ChangeInfo.Status       # wait for INSYNC
+```
+
+1. Lower the TTL to 60 seconds, and wait as long as the **old** TTL lasts.
+2. Change the record and test it.
+3. Raise the TTL again.
+
+## Private zones
+
+A private zone only answers inside the VPCs that are connected to it. If a private and a public zone have the same name, the private one wins inside. A name that's missing there gives `NXDOMAIN`, even if it exists on the internet. This surprises many people.
+
+## Office and AWS
+
+| Direction | Needs |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| Office asks for names in AWS | Resolver **inbound** endpoint. The DNS server of the office forwards to it |
+| AWS asks for names of the office | Resolver **outbound** endpoint and a rule for `corp.example.com` |
 
-## Upgrade Notes
+Both need port 53, TCP **and** UDP, in the security groups and at the office firewall.
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+## Problems
 
-## Best Practices
+```bash
+dig app.example.com                                  # what does my DNS server say?
+dig app.example.com @<name-server-of-the-zone>       # what does Route 53 say?
+dig example.com NS +short                            # does the registrar use the right name servers?
+```
 
-| Recommendation | Detail |
+| What you see | Cause |
 |---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+| Works at Route 53, but not for users | Wrong name servers at the registrar, or the old answer is still cached |
+| `NXDOMAIN` only inside the VPC | Private zone with the same name |
+| `SERVFAIL` | DNSSEC is wrong, or the target of a forwarding rule doesn't answer |
+| Private name isn't found | The VPC isn't connected to the zone, or its [DNS settings](../vpc/index.md#two-dns-settings) are off |
+
+General help is on the [DNS page](../../../../networking/protocols/dns/index.md).
+
+!!! danger "Names that point to nothing"
+    If you delete an S3 website, an IP address or a cloud service, delete its DNS record **first**. Otherwise somebody else can take over the address and use your name.
+
+## Sources
+
+- [Routing policies](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)
+- [Health checks and failover](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
+- [Resolver](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html)
+
+## See also
+
+- [Load balancer](../elastic-load-balancer/index.md)
+- [VPC](../vpc/index.md)

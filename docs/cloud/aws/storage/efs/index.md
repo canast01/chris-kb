@@ -1,84 +1,115 @@
 ---
 tags:
   - aws
-description: "AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "Amazon EFS: mount it with encryption, choose the throughput mode, use access points, and solve mount timeouts, access errors and slow small files."
 ---
 # AWS EFS
 
 <div class="kb-summary">
-AWS EFS reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+EFS is an NFS share for Linux that grows by itself. Mount problems are nearly always a security group. If it's slow, it's usually many small files.
 
-*Applies to: AWS*
+*Applies to: Amazon EFS · NFS 4.1 · amazon-efs-utils*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+a: "Server\nzone a"
+b: "Server\nzone b"
+ma: "Mount target\nzone a"
+mb: "Mount target\nzone b"
+e: "EFS file system"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+a -> ma: "TCP 2049"
+b -> mb: "TCP 2049"
+ma -> e
+mb -> e
 ```
 
-## Overview
-
-AWS EFS notes for day-to-day infrastructure operations.
-
-## Where It Fits
-
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
-
-## Health Commands
+## Mount it
 
 ```bash
-# Add environment-specific commands here
+sudo dnf install amazon-efs-utils                         # Amazon Linux
+sudo mount -t efs -o tls <file-system-id>:/ /mnt/shared
+df -hT /mnt/shared
 ```
 
-## Common Issues
+Permanently, in `/etc/fstab`:
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+```text
+<file-system-id>:/ /mnt/shared efs _netdev,tls,nofail 0 0
+```
 
-## Operational Tasks
+`_netdev` waits for the network, and `nofail` lets the server start even if EFS can't be reached. Test the line with `sudo mount -a` **before** the next restart.
 
-| Task | Command |
+The share looks endless (8 EiB in `df`). That's normal. You pay for what's stored.
+
+## Doesn't mount
+
+| Message | Cause |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| `Connection timed out` | The security group of the **mount target** has to allow TCP 2049 from the servers |
+| `Failed to resolve …` | DNS in the VPC is off, or there's no mount target in this zone |
+| `access denied by server` | The file system policy, or the role is missing `elasticfilesystem:ClientMount`. Add the option `iam` |
+| `Permission denied` when writing | Linux rights: at the beginning, only `root` may write. `ClientWrite` is needed with IAM |
 
-## Upgrade Notes
+```bash
+aws efs describe-mount-targets --file-system-id <file-system-id> \
+  --query 'MountTargets[].[AvailabilityZoneName,IpAddress,LifeCycleState,MountTargetId]' --output table
+aws efs describe-mount-target-security-groups --mount-target-id <mount-target-id>
+nc -zv <mount-target-ip> 2049
+```
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+The log of the mount helper is in `/var/log/amazon/efs/mount.log`. General help is on the [NFS page](../../../../networking/protocols/nfs/index.md).
 
-## Best Practices
+## Throughput mode
 
-| Recommendation | Detail |
+| Mode | For |
 |---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+| **Elastic** (recommended) | Changing or unknown load. You pay for the data you read and write |
+| Provisioned | Constant high load |
+| Bursting | Speed grows with the amount of stored data. Uses credits |
+
+A small share with *Bursting* suddenly gets slow when `BurstCreditBalance` is 0. Change the mode:
+
+```bash
+aws efs update-file-system --file-system-id <file-system-id> --throughput-mode elastic
+```
+
+## Still slow
+
+Each operation goes over the network and to several zones. Many small files, one after the other, are therefore always slow.
+
+- Work with several processes at once. For copying, use `fpsync` or AWS DataSync instead of `cp -r`.
+- Pack small files into an archive.
+- Don't put program code, Git folders or databases on EFS. Use EBS.
+- Look at the metric `PercentIOLimit`. Near 100, the file system has reached its limit for operations. *Elastic* allows the most.
+
+## Access points
+
+An access point gives an application its own folder and a fixed user. That's useful for containers and Lambda:
+
+```bash
+aws efs create-access-point --file-system-id <file-system-id> \
+  --posix-user Uid=1001,Gid=1001 \
+  --root-directory 'Path=/shop,CreationInfo={OwnerUid=1001,OwnerGid=1001,Permissions=750}'
+sudo mount -t efs -o tls,accesspoint=<access-point-id> <file-system-id>:/ /mnt/shop
+```
+
+## Costs and protection
+
+- **Lifecycle**: moves files that aren't read to *Infrequent Access* and *Archive*. Reading them costs a fee.
+- **Backup**: turn on [AWS Backup](../../backup/aws-backup/index.md). There are no snapshots in EFS itself.
+- **Replication**: a copy in another Region that can only be read, until you stop the replication.
+- **Encryption** at rest can only be chosen when you create it.
+
+## Sources
+
+- [Performance of EFS](https://docs.aws.amazon.com/efs/latest/ug/performance.html)
+- [Troubleshoot mounting](https://docs.aws.amazon.com/efs/latest/ug/troubleshooting-efs-mounting.html)
+- [Access points](https://docs.aws.amazon.com/efs/latest/ug/efs-access-points.html)
+
+## See also
+
+- [FSx](../fsx/index.md)
+- [Security groups](../../networking/security-groups/index.md)

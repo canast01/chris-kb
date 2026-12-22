@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — AWS section rewritten
+
+- 80 [AWS](cloud/aws/index.md) pages are new. 60 of them were empty templates without any real content. They now explain each service in plain words, with a diagram, commands and help for typical problems.
+- Good places to start: [a connection fails](cloud/aws/networking/index.md#a-connection-fails), [Access Denied](cloud/aws/identity/iam-policies/index.md#access-denied), [a key was published](cloud/aws/identity/access-keys/index.md#a-key-was-published), and [why did the bill go up?](cloud/aws/cost/cost-explorer/index.md#why-did-it-go-up)
+- Changes in 2026 are included: Audit Manager and CloudTrail Lake are closed to new customers, and certificates from Certificate Manager are now valid for 198 days.
+- An empty template page can't be published any more. The site check stops it.
+
 ### 2026-12-22 — Protocols section rewritten
 
 - All 73 [protocol](networking/protocols/index.md) pages are new: DNS, DHCP, NTP, TLS, LDAP, SMB, NFS, iSCSI, Fibre Channel, SNMP, syslog, email and APIs. Each has a diagram, working commands and links to its sources.

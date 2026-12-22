@@ -3943,4 +3943,10 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'networking/protocols/tls/', 'pattern': 'vcert renew --pickup-id', 'wrong': 'vcert renew --pickup-id', 'right': 'vcert renew --id or --thumbprint', 'source': 'https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md'},
  {'scope': 'networking/protocols/email-relay/', 'pattern': '^\\s*smtp_use_tls\\s*=', 'wrong': '^\\s*smtp_use_tls\\s*=', 'right': 'smtp_tls_security_level', 'source': 'https://www.postfix.org/DEPRECATION_README.html'},
  {'scope': 'networking/protocols/', 'pattern': '-u admin -padmin\\b', 'wrong': '-u admin -padmin\\b', 'right': 'Never show or use the default password', 'source': 'https://proxysql.com/documentation/'},
+ # cloud/aws rewrite, 2026-12-22
+ {'scope': '', 'pattern': 'Use this page for build work, support checks', 'wrong': 'Use this page for build work, support checks', 'right': 'Empty template text: write real content or remove the page', 'source': 'general quality rule'},
+ {'scope': '', 'pattern': 'Add environment-specific commands here', 'wrong': 'Add environment-specific commands here', 'right': 'Empty template text: write real commands', 'source': 'general quality rule'},
+ {'scope': '', 'pattern': '^\\| Keep naming consistent\\. \\| Keep naming consistent', 'wrong': '^\\| Keep naming consistent\\. \\| Keep naming consistent', 'right': 'Empty template text', 'source': 'general quality rule'},
+ {'scope': '', 'pattern': '^where_it_fits: "Where It Fits"', 'wrong': '^where_it_fits: "Where It Fits"', 'right': 'A diagram has to show how the product works, not the headings of the page', 'source': 'general quality rule'},
+ {'scope': 'cloud/aws/', 'pattern': '^component_a: "Component A"', 'wrong': '^component_a: "Component A"', 'right': 'A diagram has to show real parts', 'source': 'general quality rule'},
 ]

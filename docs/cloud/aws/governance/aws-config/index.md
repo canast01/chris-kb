@@ -1,84 +1,117 @@
 ---
 tags:
   - aws
-description: "AWS AWS Config reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS Config: turn it on for all accounts, rules and conformance packs, see who changed what, correct findings, and keep the costs low."
 ---
-# AWS AWS Config
+# AWS Config
 
 <div class="kb-summary">
-AWS AWS Config reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+AWS Config writes down every change of your resources and checks them against rules. It answers "what did this look like last week?" and "which buckets break our rules?". It reports, but doesn't prevent.
 
-*Applies to: AWS*
+*Applies to: AWS Config · AWS CLI v2*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+r: "Resource changes"
+c: "Recorder\nin each Region"
+h: "History\nin S3"
+u: "Rules"
+f: "Compliant or\nnon-compliant"
+a: "Aggregator\nall accounts"
+s: "Correct it with\nSystems Manager"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+r -> c -> h
+c -> u -> f -> a
+f -> s
 ```
 
-## Overview
-
-AWS AWS Config notes for day-to-day infrastructure operations.
-
-## Where It Fits
-
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
-
-## Health Commands
+## Does it work?
 
 ```bash
-# Add environment-specific commands here
+aws configservice describe-configuration-recorder-status \
+  --query 'ConfigurationRecordersStatus[].[name,recording,lastStatus,lastErrorMessage]' --output table
+aws configservice describe-delivery-channel-status --query 'DeliveryChannelsStatus[].configHistoryDeliveryInfo'
 ```
 
-## Common Issues
+Config works per Region and account. Record worldwide resources such as IAM in **one** Region only, otherwise you pay several times.
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+Turn it on for all accounts through AWS Organizations, Control Tower or CloudFormation StackSets, and collect the results in an **aggregator** in the security account.
 
-## Operational Tasks
+## What broke the rules?
 
-| Task | Command |
+```bash
+aws configservice describe-compliance-by-config-rule --compliance-types NON_COMPLIANT \
+  --query 'ComplianceByConfigRules[].[ConfigRuleName,Compliance.ComplianceContributorCount.CappedCount]' --output table
+
+aws configservice get-compliance-details-by-config-rule --config-rule-name <rule> --compliance-types NON_COMPLIANT \
+  --query 'EvaluationResults[].EvaluationResultIdentifier.EvaluationResultQualifier.[ResourceType,ResourceId]' --output table
+```
+
+## Good rules to start with
+
+| Rule | Finds |
 |---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+| `s3-bucket-public-read-prohibited` | Public buckets |
+| `restricted-ssh` | SSH open to the world |
+| `encrypted-volumes` | Volumes without encryption |
+| `iam-user-mfa-enabled` | Users without MFA |
+| `rds-storage-encrypted` | Databases without encryption |
+| `required-tags` | Missing tags |
+| `ec2-stopped-instance` | Servers that nobody uses |
 
-## Upgrade Notes
+If you use [Security Hub](../../security/security-hub/index.md), it brings many of these checks with it. Don't create them twice.
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+A **conformance pack** is a set of rules, for example for CIS. A *managed* pack is kept up to date by AWS.
 
-## Best Practices
+## Who changed it?
 
-| Recommendation | Detail |
+```bash
+aws configservice get-resource-config-history --resource-type AWS::EC2::SecurityGroup --resource-id <group-id> \
+  --limit 5 --query 'configurationItems[].[configurationItemCaptureTime,configurationItemStatus]' --output table
+```
+
+In the console, the **timeline** of a resource shows the difference and the CloudTrail event with the name of the person.
+
+You can also ask with SQL about the current state:
+
+```bash
+aws configservice select-resource-config --expression \
+  "SELECT resourceId, configuration.instanceType WHERE resourceType = 'AWS::EC2::Instance' AND configuration.instanceType LIKE 't2%'"
+```
+
+## Correct it automatically
+
+A rule can start a Systems Manager automation, for example `AWS-DisablePublicAccessForSecurityGroup`.
+
+!!! warning "Start by hand"
+    An automatic correction can cut a connection that's needed. First let people start it with a click. Turn on *automatic* only for clear cases.
+
+## Costs
+
+You pay for each recorded change and for each check of a rule. Some things change all the time:
+
+- Record **daily** instead of continuously, if you don't need every change at once. You can choose this per resource type. Firewall Manager needs *continuous*.
+- Leave out types that change constantly and that nobody looks at, such as network interfaces with many containers.
+- Find the reason in Cost Explorer by *usage type*.
+
+## Problems
+
+| Problem | Cause |
 |---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+| Nothing is recorded | The recorder is stopped, or its role lacks rights |
+| No files in S3 | Bucket policy or KMS key |
+| A rule shows "no resources in scope" | The type isn't recorded |
+| Old result | Start it: `aws configservice start-config-rules-evaluation --config-rule-names <rule>` |
+
+## Sources
+
+- [What is recorded?](https://docs.aws.amazon.com/config/latest/developerguide/select-resources.html)
+- [Managed rules](https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html)
+- [Managed conformance packs](https://docs.aws.amazon.com/config/latest/developerguide/managed-conformance-packs-how-it-works.html)
+
+## See also
+
+- [CloudTrail](../../monitoring/cloudtrail/index.md)
+- [Compliance review](../compliance-review/index.md)

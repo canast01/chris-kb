@@ -1,84 +1,99 @@
 ---
 tags:
   - aws
-description: "AWS Account Structure reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections."
+description: "AWS account structure: why several accounts, a simple plan to start with, names and email addresses, what each new account needs, and typical mistakes."
 ---
 # AWS Account Structure
 
 <div class="kb-summary">
-AWS Account Structure reference covering Overview, Where It Fits, Daily Checks, Health Commands, Common Issues and 3 more sections.
+An account is the strongest wall in AWS: for rights, for limits and for costs. Separate at least production, test, logs and backups.
 
-*Applies to: AWS*
+*Applies to: AWS Organizations · AWS Control Tower*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-where_it_fits: "Where It Fits" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-health_commands: "Health Commands" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-upgrade_notes: "Upgrade Notes" {shape: rectangle}
+m: "Management\nbilling"
+l: "Log archive\nnobody deletes"
+s: "Security\nGuardDuty, Security Hub"
+n: "Network\nTransit Gateway, DNS"
+b: "Backup\nother administrators"
+p: "Shop production"
+t: "Shop test"
 
-where_it_fits -> daily_checks: uses
-daily_checks -> health_commands: uses
-health_commands -> common_issues: uses
-common_issues -> operational_tasks: uses
-operational_tasks -> upgrade_notes: uses
+p -> l: "logs"
+t -> l: "logs"
+s -> p: "watches"
+s -> t: "watches"
+p -> n
+t -> n
+p -> b: "copies"
 ```
 
-## Overview
+## Why not only one account?
 
-AWS Account Structure notes for day-to-day infrastructure operations.
+- A mistake in test can't touch production.
+- A stolen key only opens one account.
+- Many limits count per account. A test can't use them up for production.
+- The bill shows immediately who causes which costs.
 
-## Where It Fits
+## Start with these
 
-Use this page for build work, support checks, troubleshooting, standards, and operational review.
-
-## Daily Checks
-
-| Check | Command | Notes |
+| Account | What's inside | Who has access |
 |---|---|---|
-| Confirm service health. |  |  |
-| Review alerts. |  |  |
-| Check recent changes. |  |  |
-| Confirm capacity and performance are within normal range. |  |  |
+| Management | Organization and bill | Two or three people |
+| Log archive | CloudTrail and Config of all accounts | Almost nobody, read only |
+| Security | GuardDuty, Security Hub, Inspector | Security team |
+| Network | Transit Gateway, VPN, central DNS | Network team |
+| Backup | Locked copies | Other people than those of production |
+| For each application: production and test | The application | Its team |
 
-## Health Commands
+A small company can begin with fewer: management, logs with security, production, test. Backups should be separate from the start.
 
-```bash
-# Add environment-specific commands here
-```
+## Rules for the OUs
 
-## Common Issues
+- Build OUs by **rules**, not by departments. Departments change.
+- Keep it flat. Two or three levels are enough.
+- Attach policies to OUs, not to single accounts.
+- Create an OU for tests of policies, and one for accounts that will be closed.
 
-- Misconfiguration after change work.
-- Missing access or permissions.
-- Alert noise without clear ownership.
-- Drift from documented standards.
+## Names
 
-## Operational Tasks
+| Thing | Pattern | Example |
+|---|---|---|
+| Account | `<application>-<environment>` | `shop-prod` |
+| Email | `aws+<account>@<company>` | `aws+shop-prod@example.com` |
 
-| Task | Command |
-|---|---|
-| Review current configuration. |  |
-| Validate dependencies. |  |
-| Record changes. |  |
-| Confirm monitoring coverage. |  |
+The email must reach a team and has to work for years. Whoever reads it can reset the root password.
 
-## Upgrade Notes
+## Each new account
 
-- Check release notes before upgrades.
-- Validate backup or rollback options.
-- Confirm maintenance window and communication plan.
-- Test after the change.
+1. OU, owner, cost center and email are written down.
+2. Root user: MFA, or removed centrally. No keys.
+3. Contacts for billing, operations and security are entered.
+4. CloudTrail, Config, GuardDuty and Security Hub are on. Best automatically, for the whole organization.
+5. Block public access for S3, EBS snapshots and AMIs. Encrypt EBS by default.
+6. The default VPC is deleted.
+7. The address range comes from the [common plan](../../networking/vpc/index.md#plan-addresses).
+8. A [budget](../../cost/budgets/index.md) with an alarm.
+9. Access through IAM Identity Center.
 
-## Best Practices
+**AWS Control Tower** or a pipeline with Terraform should do this. By hand, steps are forgotten.
 
-| Recommendation | Detail |
-|---|---|
-| Keep naming consistent. | Keep naming consistent. |
-| Document ownership. | Document ownership. |
-| Use least privilege access. | Use least privilege access. |
-| Validate changes after implementation. | Validate changes after implementation. |
+## Typical mistakes
+
+- Applications in the management account. SCPs don't work there.
+- Email addresses of people who have left the company.
+- Accounts without an owner. Check the list twice a year.
+- Too many accounts without automation.
+
+## Sources
+
+- [Several accounts: whitepaper](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)
+- [AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html)
+
+## See also
+
+- [AWS Organizations](../aws-organizations/index.md)
+- [Cross-account access](../../identity/cross-account-access/index.md)
