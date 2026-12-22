@@ -1,47 +1,41 @@
 ---
+description: "ECS and ObjectScale version history."
 tags:
   - dell
-description: "Version history and release notes for Dell ECS."
----
-# Dell ECS — Release Notes
 
-*Applies to: Dell EMC Storage*
+---
+# ObjectScale (formerly ECS) — Release Notes
 
 <div class="kb-summary">
-Version history and release notes for Dell ECS.
+ECS and ObjectScale versions covered by this section: ECS 3.8 (December 2022), ECS 3.8.1 (April 2024) and the move to ObjectScale 4.0.
+
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
 
-![Release Notes](../../../../assets/ecs-release-notes.svg)
+## Before you begin
 
-## Version History
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+```mermaid
+flowchart LR
+    A["ECS 3.8<br/>Dec 2022"] --> B["ECS 3.8.1<br/>Apr 2024"] --> C["ObjectScale 4.0"]
+```
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 3.8 | 2024-Q2 | ECS 3.8 — HDFS connector v2, S3 object lock GA | Not yet verified |
-| 3.7 | 2023-Q3 | ECS 3.7 — IAM compatibility improvements | Not yet verified |
-| 3.6 | 2022-Q4 | ECS 3.6 — multi-region federation | Not yet verified |
-| 3.5 | 2022-Q1 | ECS 3.5 — NFS v4 protocol support | Not yet verified |
-| 3.4 | 2021-Q2 | ECS 3.4 — REST management API v3 | Not yet verified |
+- Earlier versions of this page listed a 3.9 release that doesn't exist and wrong dates.
 
-## Key Terminology
+## Versions
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+| Version | Date | Source |
+|---|---|---|
+| ECS 3.8 | December 2022 | Data Access Guide revision history |
+| ECS 3.8.1 | April 2024 | Data Access Guide revision history |
+| ObjectScale 4.0 | By March 2025 | [Dell KB 000296965](https://www.dell.com/support/kbdoc/en-us/000296965/ecs-rebranding-to-objectscale) |
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+ECS 3.5, 3.6 and 3.7 also appear in the guide's key manager support table. Check Dell's ObjectScale
+release notes for later 4.x releases and their dates.
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+## What Changed in 4.0
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
-
-## Upgrade Path
-
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Dell KB 000296965 lists better space reclamation and smarter rebalancing when nodes are added. Everything
+in ECS rolls forward, including the user interface and APIs.

@@ -1,68 +1,56 @@
 ---
+description: "ObjectScale (formerly ECS) S3 error codes."
 tags:
   - troubleshooting
   - ecs
   - dell
   - known-issues
-description: "Catalog of known ECS (Elastic Cloud Storage) bugs, error codes, and workarounds covering S3 API, geo-replication, and cluster health."
+
 ---
-# Dell ECS — Known Issues and Error Codes
+# ObjectScale (formerly ECS) — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known ECS (Elastic Cloud Storage) bugs, error codes, and workarounds covering S3 API, geo-replication, and cluster health.
+S3 error codes ObjectScale (formerly ECS) returns, from the Data Access Guide, with what they mean and what to check.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS — Known Issues and Error Codes](../../../../../assets/storage-dell-ecs-troubleshooting-known-issues.svg)
 
+## Error Codes
 
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-s3_api: "S3 API" {shape: rectangle}
-georeplication: "Geo-Replication" {shape: rectangle}
-cluster_health: "Cluster Health" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> s3_api: investigate
-symptom -> georeplication: investigate
-symptom -> cluster_health: investigate
-s3_api -> resolution
-georeplication -> resolution
-cluster_health -> resolution
+```mermaid
+flowchart LR
+    R["S3 request"] --> E["Error code + HTTP status"] --> M["Meaning"]
 ```
 
-## Before you begin
+## S3 Error Codes
 
-- ECS alerts appear in ECS Portal → Dashboard → Alerts.
-- `ecscli` for cluster management; `managementAPI` on port 9101 for REST API.
-- Geo-replication issues always involve port 9011 between sites.
+| Code | HTTP | Meaning |
+|---|---|---|
+| AccessDenied | 403 | Access denied |
+| InvalidAccessKeyId | 403 | The access key ID doesn't exist |
+| SignatureDoesNotMatch | 403 | Signature mismatch; check the secret access key and signing method |
+| RequestTimeTooSkewed | 403 | Request time is too far from server time |
+| NoNamespaceForAnonymousRequest | 403 | No namespace in the request; use a base URL or `x-emc-namespace` |
+| BucketAlreadyExists | 409 | Name taken; bucket names are shared by all users of the system |
+| BucketNotEmpty | 409 | The bucket isn't empty |
+| ObjectUnderRetention | 409 | The object is under retention and can't be deleted or changed |
+| AccessModeNotSupported | 409 | The bucket doesn't support file access, or the access mode isn't allowed |
+| InvalidBucketState | 409 | Not valid for the bucket's current state |
+| TooManyBuckets | 400 | More buckets than allowed |
+| VpoolAccessNotAllowed | 400 | The bucket's replication group can't be reached from S3 |
+| NoDataStoreForVirtualPool | 404 | No data store for the bucket's replication group |
+| MetadataSearchNotEnabled | 405 | Metadata search isn't on for the bucket |
+| NotImplemented | 501 | The requested function isn't implemented |
+| InsufficientStorage | 507 | Not enough space on disk |
+| SlowDown | 503 | Reduce the request rate |
+| ServiceUnavailable | 503 | Reduce the request rate |
 
-## S3 API
+The full list is in the guide's S3 error codes table. Swift, Atmos, CAS and IAM have their own error tables.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| S3 `403 Forbidden` for valid credentials | ECS 3.x | User not in correct S3 object user group or namespace | Verify user namespace mapping in ECS Portal → Manage → Users | N/A |
-| S3 multipart upload returning `400 Bad Request` | ECS 3.x | Part size below ECS minimum (5 MB for all except last part) | Ensure all parts except last are ≥5 MB | N/A |
-| `404 NoSuchBucket` immediately after bucket create | ECS 3.x | Consistency delay on new bucket; client retried too fast | Retry S3 operation after 1–2 seconds; ECS has eventual consistency for metadata | N/A |
-
-## Geo-Replication
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Geo-replication `Link Down` | ECS 3.x | TCP 9011 blocked between ECS sites | Verify TCP 9011 open between all ECS nodes across sites | N/A |
-| Replication lag growing after network event | ECS 3.x | Backlog built up during outage | Lag clears automatically after connectivity restored; no manual action required | N/A |
-
-## Cluster Health
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Disk failed` alert — cluster healthy | ECS 3.x | Single disk failure; ECS re-protecting data | Replace disk; no data loss as long as cluster has sufficient nodes online | N/A |
-| ZooKeeper quorum lost: `Cassandra not available` | ECS 3.x | Multiple nodes offline simultaneously | Restore node count to ≥3 in ZooKeeper quorum; check Cassandra ring | N/A |
+---
 
 ## See also
 

@@ -1,154 +1,53 @@
 ---
+description: "ObjectScale (formerly ECS) design decisions to make before go-live."
 tags:
   - architecture
   - dell
-description: "Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more..."
+
 ---
-# Dell ECS — Standards
+# ObjectScale (formerly ECS) — Design Standards
 
 <div class="kb-summary">
-Standards reference covering Sizing and Capacity Model, Sizing by Workload, Network Sizing, Naming Conventions, Build and Deployment Baseline and 4 more sections.
+Design rules for ObjectScale (formerly ECS) that the Data Access Guide makes hard to change later: compliance is set when a namespace is created, IAM needs every VDC upgraded, and file system buckets lose S3 features.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS — Standards](../../../../../assets/storage-dell-ecs-architecture-design-standards.svg)
 
-## Sizing and Capacity Model
+## Before you begin
 
-ECS nodes are standardised appliance configurations (ECS U-Series, CX-Series). Raw capacity is converted to usable capacity after erasure coding overhead (approximately 1.33× raw for 12+4 EC) and a 30% overhead reservation for metadata, journals, and rebuild workspace.
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-| Metric | Guideline |
-|---|---|
-| Minimum cluster size | 4 nodes per VDC for production (required for 12+4 EC) |
-| Target utilisation threshold | 70% of usable capacity — plan expansion before this point |
-| Hard-limit concern | ECS performance degrades significantly above 85% utilisation |
-| Geo-replication node count | Each VDC must independently satisfy minimum node requirements |
-| Storage per node | Typically 60–90 × 8 TB, 12 TB, or 20 TB HDDs per node in dense configurations |
-
-**Usable capacity formula:**
-
-```text
-Raw capacity = nodes × disks_per_node × disk_size_TB
-EC overhead factor = 1.33 (for 12+4); 1.20 (for 10+2)
-Metadata/journal reservation = 30% of raw after EC
-Usable capacity ≈ (Raw × (1 / EC_overhead_factor)) × 0.70
+```mermaid
+flowchart LR
+    D["Decide per namespace"] --> C["Compliance?"]
+    D --> E["Encryption?"]
+    D --> A["ADO and Object Lock?"]
 ```
 
-Example: 8-node cluster, 60 × 12 TB disks per node, 12+4 EC:
-- Raw: 8 × 60 × 12 = 5,760 TB
-- After EC: 5,760 / 1.33 ≈ 4,331 TB
-- After 30% reservation: 4,331 × 0.70 ≈ 3,032 TB usable
+- Earlier versions of this page listed a 3.9 release and standards the guide doesn't support.
 
-Plan node additions in increments of at least one full row (4 nodes minimum) to maintain erasure coding stripe width and avoid rebalancing penalties.
+## Decide Before Creating a Namespace
 
-## Sizing by Workload
-
-| Workload Type | Key Sizing Driver | Guidance |
-|---|---|---|
-| Backup target (Veeam, Commvault) | Ingest bandwidth and retention period | Size WAN / network for peak ingest rate; size capacity for daily ingest × retention days |
-| Analytics data lake | Random read IOPS and object count | ECS performs best with objects > 1 MB; avoid large numbers of tiny objects |
-| Compliance archival | Capacity and retention period | Size for total data volume + annual growth; enable Object Lock; no performance SLA required |
-| Active media / streaming | Throughput (MB/s) | Size for concurrent stream count × bitrate; use load balancer for even node distribution |
-| Multi-tenant (namespaces) | Per-namespace quota and isolation | Set hard quotas per namespace; model each team's capacity independently |
-
-## Network Sizing
-
-| Traffic Type | Bandwidth Guidance |
+| Decision | Why it matters |
 |---|---|
-| Intra-cluster EC traffic | Minimum 10 GbE per node (bonded 2 × 10 GbE for production) |
-| Client S3 traffic | Size the load balancer uplink for peak client throughput × node count |
-| Geo-replication (async) | Size inter-site WAN for 110% of peak ingest rate to allow replication to keep pace |
-| Geo-replication (sync) | Size inter-site WAN for 200%+ of peak ingest rate; synchronous replication doubles the write traffic on the WAN |
-| Management | 1 GbE per node is sufficient; management traffic is low-volume |
+| Compliance | Only at namespace creation; can't be turned off; every bucket then needs retention greater than zero |
+| Encryption | Set per namespace (`is_encryption_enabled`); see [Encryption](../security/encryption.md) |
+| Replication group | The namespace default (`default_data_services_vpool`) decides where data lives |
+| ADO with Object Lock | Allowed only after an administrator accepts the data-loss risk during a site outage |
 
-## Naming Conventions
+## Decide Per Bucket
 
-| Object | Convention | Example |
-|---|---|---|
-| VDC name | `<site-code>-ecs-vdc<n>` | `lon01-ecs-vdc1` |
-| Replication group | `<primary-site>-<secondary-site>-rg<n>` | `lon01-ams01-rg1` |
-| Namespace | `<team>-<env>` (lowercase, hyphen-separated) | `analytics-prod` |
-| Bucket | `<namespace>-<purpose>` or `<namespace>-<purpose>-<tier>` | `analytics-prod-raw`, `analytics-prod-archive` |
-| IAM object user | `svc-<app>-<env>` (lowercase) | `svc-veeam-prod`, `svc-spark-prod` |
-| ECS node hostname | `<site>-ecs-n<node-number>` | `lon01-ecs-n01`, `lon01-ecs-n02` |
-| Management service account | `svc-ecs-mgmt` | — |
-| Replication policy profile | `<rpo>-<consistency>` | `15min-async`, `0min-sync` |
-| Lifecycle policy ID | `<purpose>-<action>-<days>d` | `versioned-expire-90d`, `mpu-abort-7d` |
-| Audit bucket | `<namespace>-access-logs` | `analytics-prod-access-logs` |
+- File system access (NFS/HDFS) removes lifecycle, bucket policies and IAM. Keep S3-only data in
+  separate buckets.
+- Use versioning with lifecycle expiration to keep deleted data for a period. Lifecycle supports
+  expiration only, and at most 1,000 rules per bucket.
+- Retention set by ECS must not be longer than the retention your application sets. A longer ECS
+  retention causes application errors.
 
-S3 bucket names must comply with S3 naming rules: 3–63 characters, lowercase letters, numbers, and hyphens only. Do not use dots (`.`) in bucket names — they cause virtual-hosted-style TLS certificate matching issues.
+## Users
 
-## Build and Deployment Baseline
-
-- Deploy ECS via the Dell ECS Installation and Configuration Guide; do not deviate from the supported hardware bill of materials
-- Each VDC must have a minimum of 4 nodes for production; 3-node clusters are not supported for the default 12+4 erasure coding scheme
-- All nodes in a VDC must run the same ECS software version; mixed-version clusters are unsupported
-- Assign a dedicated management IP and data IP per node; separate management and data traffic onto different VLANs or NICs
-- Configure NTP on all nodes to a consistent time source — ECS geo-replication consistency depends on clock synchronisation across VDCs; NTP offset should not exceed 100ms between nodes
-- Enable syslog forwarding from ECS nodes to a centralised log management platform at deployment
-- Create a dedicated management service account (`svc-ecs-mgmt`) for API automation; never use `sysadmin` in automation scripts
-- Document the replication group topology (VDC names, replication mode, RPO) in the site runbook before go-live
-- Configure namespace and bucket quotas from the outset; unconstrained namespaces are a capacity risk
-- Replace self-signed TLS certificates on the Management API and S3 endpoint before connecting production applications
-- Register all ECS nodes in the Dell Support portal under the active support contract before go-live
-
-## Replication Group Design
-
-![Replication Group Design](../../../../../assets/storage-dell-ecs-architecture-design-standards-mermaid-svg.svg)
-
-| Decision | Guidance |
-|---|---|
-| Number of VDCs per replication group | Minimum 2 for geo-redundancy; 3 for active-active-active topology |
-| Replication mode | Async for most workloads; Sync for compliance/financial data where RPO must be zero |
-| RPO targets | Document the RPO target per replication group in the runbook; align with business requirements |
-| Bandwidth throttling | Configure per-replication-group bandwidth limits to prevent replication from saturating WAN links during business hours |
-| Temporary Site Failure behaviour | `is_stale_allowed: true` for HA (reads served from stale local copy during TSF); `false` for strong consistency (reads may fail during TSF) |
-
-## IAM Design Principles
-
-| Principle | Implementation |
-|---|---|
-| One object user per application | Never share S3 credentials between applications |
-| Least-privilege bucket policies | Grant only the S3 actions required by the application; no `Action: "*"` |
-| No wildcard bucket resources | Restrict policy resources to specific buckets, not `arn:aws:s3:::*` |
-| Separate users for read and write | Create read-only users for reporting tools; create read-write users for ingest applications |
-| No shared credentials for humans | Human access to S3 data should use short-lived presigned URLs, not permanent access keys |
-| Key rotation schedule | Rotate all object user access keys every 12 months; document rotation dates in the IAM registry |
-
-## Configuration Checklist
-
-- [ ] All nodes visible in ECS Portal → Hardware with status `GOOD`
-- [ ] NTP configured and synchronised on all nodes (`date` output matches across nodes to within 100ms)
-- [ ] Syslog forwarding configured and events visible in the SIEM
-- [ ] Management REST API accessible over HTTPS on port 4443; self-signed certificate replaced with a signed certificate
-- [ ] S3 API endpoint TLS certificate is signed and trusted by consuming applications
-- [ ] Admin service account `svc-ecs-mgmt` created; default `sysadmin` password changed
-- [ ] HTTP (port 9021 plain HTTP) disabled in production; HTTPS only
-- [ ] TLS 1.2 minimum enforced; TLS 1.0 and 1.1 disabled
-- [ ] Replication group created and remote VDC connectivity verified (geo-replication lag = 0 at steady state)
-- [ ] Each namespace has an assigned replication group and a hard quota
-- [ ] Bucket versioning enabled only on buckets with a corresponding lifecycle policy to expire non-current versions
-- [ ] Lifecycle policies configured on all versioned buckets (non-current version expiration + MPU abort)
-- [ ] Baseline `GET /vdc/nodes` and `GET /vdc/capacity` outputs captured and stored in the runbook
-- [ ] SNMP or syslog alerting configured for node or disk failure events
-- [ ] IAM users created per application with least-privilege bucket policies; no wildcard actions in production bucket policies
-- [ ] Geo-replication tested: write an object to one VDC and confirm it is readable from the remote VDC
-- [ ] ECS nodes registered in the Dell Support portal under the active support contract
-- [ ] CloudIQ connectivity configured (ECS 3.9+) for capacity analytics and proactive alerts
-- [ ] Access logging enabled on all buckets with compliance or audit requirements
-- [ ] Certificate expiry dates recorded in the monitoring system with 30-day advance alert
-
-## Change Management Standards
-
-| Change Type | Required Pre-Conditions | Approval Level |
-|---|---|---|
-| Bucket/namespace creation | Change record; pre-change health check passed | Standard change (pre-approved) |
-| IAM user creation or deletion | Change record; justification documented | Standard change |
-| Software upgrade | Pre-change health check; change window; application team notification | Normal change |
-| Node addition | Pre-change health check; capacity headroom verified | Normal change |
-| Replication group modification | Pre-change health check; impact assessed; approval from storage lead | Normal change |
-| Disk replacement | ECS Portal guided procedure; change record | Emergency change (if unplanned) |
-| VDC decommission | Full data migration verified; all replication groups updated; application teams confirmed | Major change |
+- Use IAM users and roles for new S3 applications once every VDC is upgraded. Legacy object users keep working unchanged.
 
 ---
 

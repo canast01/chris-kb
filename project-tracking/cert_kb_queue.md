@@ -7352,7 +7352,10 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/data-domain
 - [x] storage/products/dell/dell-aiops
   - B1 (2026-12-02, ai1 + ai2, all 24 pages rewritten): almost all content was invented (wrong API hosts api.cloudiq.dell.com / cloudiq.apis.dell.com, write calls on a read-only API, made-up settings pages, version table 1.0-2.4, roles, recommendation priorities, confidence scores, model feedback). Rebuilt from Dell white paper H15691, the Dell AIOps Collector Security Configuration Guide, AIOps REST API guide 1.1.0 values and SCG 5.x ports already checked on apex-storage-as-a-service. Nothing run against a live tenant. OPEN: Collector ports to vCenter/switches not in the docs; data retention/location not in the docs.
-- [ ] storage/products/dell/ecs
+- [x] storage/products/dell/ecs
+  - B1 (2026-12-10, ecs1, PARTIAL): 22 pages rewritten from the ECS 3.8.x Data Access Guide and KB 000296965 only.
+    Removed ecscli (87 lines), a 3.9 release, wrong dates and invented REST paths. Admin/install topics need the
+    ECS Administration Guide or ObjectScale 4.x guides (not on the Mac yet) - redo those pages when they arrive.
 - [x] storage/products/dell/fod
 - [x] storage/products/dell/powermax
   - Pass 1 (2026-12-02, pm1): invalid SE commands replaced (checked vs SE 10.5/10.0/10.4 guides), drives -> symdisk, set ttl, versions 10.0-10.5, EOL/9.x removed, Check 73 rules. OPEN: symstat options (46 uses) not in local guides; verify vs SE CLI reference, then tick.

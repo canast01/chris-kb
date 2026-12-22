@@ -1,4 +1,5 @@
 ---
+description: "ObjectScale (formerly ECS) client and management ports."
 tags:
   - ecs
   - dell
@@ -6,89 +7,48 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Dell ECS (Elastic Cloud Storage). Covers S3-compatible object API, management UI, and inter-node cluster communication."
+
 ---
-# Dell ECS — Ports and Network Requirements
+# ObjectScale (formerly ECS) — Ports
 
 <div class="kb-summary">
-Firewall port reference for Dell ECS (Elastic Cloud Storage). Covers S3-compatible object API, management UI, and inter-node cluster communication.
+Ports clients use to reach ObjectScale (formerly ECS): S3 9020/9021, Atmos 9022/9023, Swift 9024/9025 and the Management REST API on 4443.
 
-*Applies to: Dell ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS — Ports and Network Requirements](../../../../../assets/storage-dell-ecs-architecture-ports.svg)
 
-## Inbound — Management
+## Before you begin
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin workstations | ECS management portal UI and REST API |
-| 22 | TCP | Jump hosts | SSH — ECS node OS access |
-| 9101 | TCP | Admin workstations | ECS management API (Metering, provisioning) |
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-## Object Access (S3 API)
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 9020 | TCP | S3 clients | S3 HTTP object API |
-| 9021 | TCP | S3 clients | S3 HTTPS object API |
-
-## Inter-Node Cluster Communication
-
-ECS uses several internal ports between nodes. These should be on a dedicated private network with no external firewall.
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 9094 | TCP | ECS nodes | Inter-node object data communication |
-| 4443 | TCP | ECS nodes | Inter-node management |
-| 2181 | TCP | ECS nodes | ZooKeeper (internal coordination) |
-| 9160 | TCP | ECS nodes | Cassandra metadata |
-
-## Outbound
-
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 162 | UDP | SNMP receiver | SNMP traps |
-| 514 | UDP | Syslog | Event log forwarding |
-| 123 | UDP | NTP | Time sync |
-| 443 | TCP | cloudiq.dell.com | CloudIQ telemetry |
-
-## Geo-Replication (Multi-Site)
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 9011 | TCP | ECS site A ↔ ECS site B | ECS geo-replication data |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin clients | ECS mgmt IP | 443, 9101 | Management |
-| S3 clients | ECS data IPs | 9020/9021 | Object API |
-| ECS nodes | ECS nodes | 9094, 4443 | Cluster internal — dedicated VLAN |
-| ECS site A | ECS site B | 9011 | Geo-replication |
-
-## Verify
-
-```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From S3 client — test object API
-curl -s -o /dev/null -w "%{http_code}" https://<ecs-data-ip>:9021/
-
-# From admin workstation — test management portal
-curl -s -o /dev/null -w "%{http_code}" https://<ecs-mgmt-ip>/login
+```mermaid
+flowchart LR
+    C["Clients"] -->|"9020 / 9021"| S["S3"]
+    C -->|"9024 / 9025"| W["Swift"]
+    A["Admins"] -->|"4443"| M["Management REST API"]
 ```
 
+- Earlier versions of this page listed ports that the guide doesn't document.
 
-```text title="Expected output"
-200
-200
-```
+## Client and Management Ports
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <ecs-data-ip> port 9021: Connection refused` | Verify the ECS data node is running and port 9021 is listening with `netstat -tlnp | grep 9021` on the ECS node. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+| Service | HTTP | HTTPS | Source |
+|---|---|---|---|
+| S3 | 9020 | 9021 | Data Access Guide, S3 chapter |
+| Atmos | 9022 | 9023 | Data Access Guide, Atmos chapter |
+| Swift | 9024 | 9025 | Data Access Guide, Swift chapter |
+| Management REST API | — | 4443 | Data Access Guide, Management REST API chapter |
+
+Prefer the HTTPS ports. Ports between nodes and sites, for NFS and HDFS, and for the web portal are in
+other Dell ECS guides, which weren't available for this page.
+
+## Multiple Data IPs
+
+From ECS 3.6.1, S3 can listen on a second data IP (data2) by default. On earlier releases, ask Dell Support.
+
+---
+
 ## See also
 
 - [Dell ECS — Architecture](../how-it-works/)

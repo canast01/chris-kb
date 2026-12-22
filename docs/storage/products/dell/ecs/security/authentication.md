@@ -1,230 +1,73 @@
 ---
+description: "ObjectScale (formerly ECS) management, S3, Swift and STS authentication."
 tags:
   - dell
   - security
-description: "Authentication reference covering User Model Overview, Local Accounts, LDAP / Active Directory, S3 Object User Authentication, Audit Logging and 1 more..."
+
 ---
-# Dell ECS — Authentication
+# ObjectScale (formerly ECS) — Authentication
 
 <div class="kb-summary">
-Authentication reference covering User Model Overview, Local Accounts, LDAP / Active Directory, S3 Object User Authentication, Audit Logging and 1 more sections.
+How clients sign in to ObjectScale (formerly ECS): management users get an X-SDS-AUTH-TOKEN from port 4443, S3 clients sign with AWS Signature V2 or V4, Swift clients use v1, v2 or Keystone v3, and IAM roles use STS and SAML.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS — Authentication](../../../../../assets/storage-dell-ecs-security-authentication.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
----
+```mermaid
+flowchart LR
+    U["Admin"] -->|"GET /login :4443"| T["X-SDS-AUTH-TOKEN"]
+    A["S3 app"] -->|"SigV4"| S["S3 :9021"]
+```
 
-## User Model Overview
+- Earlier versions of this page used an `ecscli` tool and put passwords in commands.
 
-ECS has two distinct authentication contexts: **management plane** (portal/API administration) and **data plane** (S3/Swift/CAS object access). These use different identity sources and credential types.
-
-![User Model Overview](../../../../../assets/storage-dell-ecs-security-authentication-mermaid-svg.svg)
-
-| Context | User Type | Credential Type | Identity Source |
-|---|---|---|---|
-| Management plane | System Admin, System Monitor | Username + password | Local ECS accounts or LDAP/AD |
-| Namespace management | Namespace Admin, Namespace User | Username + password | Local ECS accounts or LDAP/AD (per namespace) |
-| Data plane (S3/Swift) | Object User | Access Key + Secret Key | Local ECS only (S3 sigv4) |
-
-## Local Accounts
-
-ECS provides built-in local management accounts:
-
-- **sysadmin**: Default system administrator account. Change the default password immediately after deployment and restrict use to break-glass scenarios only. Do not embed `sysadmin` credentials in automation scripts.
-- **Management service accounts**: Create named service accounts (e.g., `svc-ecs-mgmt`) for automation and API access via ECS Portal → Users → Management Users → Add User.
-
-**Password policy recommendations:**
-
-| Setting | Recommendation |
-|---|---|
-| Minimum length | 16 characters |
-| Complexity | Mixed case, digits, symbols |
-| Rotation | Every 90 days for management accounts |
-| Break-glass accounts | `sysadmin` stored in a physical vault or privileged access workstation (PAW); audited on each use |
+## Management REST API Token
 
 ```bash
-CA=/path/to/ecs-node-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Authenticate to the Management REST API with a named service account
-TOKEN=$(curl -s --cacert "$CA" -u svc-ecs-mgmt \
-  -D - "https://<ecs-node>:4443/login" \
-  | grep "X-SDS-AUTH-TOKEN" | awk '{print $2}' | tr -d '\r')
-
-# Verify which user the token belongs to
-curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
-  "https://<ecs-node>:4443/user/whoami" | python3 -m json.tool
-
-# Invalidate the session token when done
-curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $TOKEN" \
-  "https://<ecs-node>:4443/logout"
+ECS=ecs.example.com     # a node or the management load balancer
+CA=ecs-ca.pem             # the CA that signed the ECS management certificate
+( umask 077
+  curl -s --cacert "$CA" -u admin_user -D - -o /dev/null "https://$ECS:4443/login" \
+    | awk -F': ' 'tolower($1)=="x-sds-auth-token"{print $2}' | tr -d '\r' > ~/.ecs-token )
+test -s ~/.ecs-token || echo "Login failed: no token returned"
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $(cat ~/.ecs-token)" -H "Accept: application/json" "https://$ECS:4443/user/whoami"
+curl -s --cacert "$CA" -H "X-SDS-AUTH-TOKEN: $(cat ~/.ecs-token)" "https://$ECS:4443/logout"; rm -f ~/.ecs-token
 ```
 
-
-```text title="Expected output"
-{
-  "user": "svc-ecs-mgmt",
-  "uid": "urn:storageos:Identity:00a1b2c3-d4e5-6f7g-8h9i-0j1k2l3m4n5o:1",
-  "common_name": "svc-ecs-mgmt",
-  "distinguished_name": "cn=svc-ecs-mgmt,ou=service-accounts,dc=ecs,dc=local",
-  "groups": [
-    "ecs-admins",
-    "ecs-operators"
-  ],
-  "is_system_admin": true,
-  "is_audit_admin": false
-}
+```text title="What to look for"
+whoami shows your user name, namespace and roles. "Login failed" means a wrong user, password or certificate.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: command not found` | Use `python3 -m json.tool` instead of `jq` for JSON formatting, or install jq with `apt-get install jq` / `yum install jq`. |
-    | `grep: X-SDS-AUTH-TOKEN: No such file or directory` | Ensure the `-D -` flag is present in the login curl command to write headers to stdout; verify the ECS node hostname/IP is correct and port 4443 is accessible. |
-## LDAP / Active Directory
-
-ECS can delegate management user authentication to an external LDAP or Active Directory service for namespace-level access. This is configured per namespace and enables existing AD groups to be mapped to ECS roles without creating individual local accounts.
-
-**Key facts:**
-- LDAP integration applies to management console users only — S3 object users always authenticate with local access keys
-- LDAP is configured independently per namespace; different namespaces can reference different LDAP domains
-- Supported protocols: LDAP (TCP 389) and LDAPS (TCP 636)
-- Group-to-role mapping is defined per namespace: AD groups map to Namespace Admin or Namespace User roles
-
-**Configuration steps:**
-
-1. Navigate to ECS Portal → Manage → Namespaces → select namespace → Edit
-2. Open the **Authentication Domain** section
-3. Enter the LDAP server address and port (use LDAPS port 636 for encrypted LDAP)
-4. Enter the Base DN for the user search (e.g., `OU=ECS-Users,DC=corp,DC=example,DC=com`)
-5. Enter bind credentials (a read-only service account in AD with permission to search the OU)
-6. Map AD group names to ECS namespace roles:
-   - `ECS-Namespace-Admins` → Namespace Admin
-   - `ECS-Namespace-Viewers` → Namespace User
-7. Use the **Test** button to validate authentication before saving
-
-**LDAP configuration parameters:**
-
-| Parameter | Description | Example |
-|---|---|---|
-| Server URL | LDAP/LDAPS endpoint | `ldaps://dc01.corp.example.com:636` |
-| Base DN | Root of the user search | `OU=ServiceAccounts,DC=corp,DC=example,DC=com` |
-| Bind DN | Service account for LDAP queries | `CN=svc-ecs-ldap,OU=ServiceAccounts,DC=corp,DC=example,DC=com` |
-| Bind password | Password for the bind account | Stored in ECS (encrypted at rest) |
-| Group attribute | Attribute containing group membership | `memberOf` |
-| Name attribute | Attribute containing the username | `sAMAccountName` |
-
-## S3 Object User Authentication
-
-S3 access to ECS is authenticated using AWS Signature Version 4 (SigV4) with access key / secret key pairs (IAM-style):
-
-- Object users and their keys are managed per namespace in ECS Portal → Manage → Users → Object Users
-- Each application or service should have its own dedicated object user — do not share S3 credentials
-- Secret keys are shown only once at creation; store them immediately in a secrets manager (HashiCorp Vault, AWS Secrets Manager, or equivalent)
-- Rotate secret keys every 12 months per policy, or immediately upon suspected compromise
-
-**Key lifecycle procedure:**
-
-```bash
-# Step 1: Create a new secret key alongside the existing one
-ecscli user secret-key create \
-  --namespace analytics-prod \
-  --name svc-spark-prod
-# Record the new access key and secret key from the output
-
-# Step 2: Update the application or secrets manager with the new key
-# Step 3: Verify the application is successfully using the new key (check S3 access logs)
-
-# Step 4: Delete the old key (replace <old-key-id> with the key ID from list output)
-ecscli user secret-key list \
-  --namespace analytics-prod \
-  --name svc-spark-prod
-ecscli user secret-key delete \
-  --namespace analytics-prod \
-  --name svc-spark-prod \
-  --secret-key <old-key-id>
-```
-
-
-```text title="Expected output"
-Creating new secret key for user svc-spark-prod in namespace analytics-prod...
-Access Key ID: AKIAIOSFODNN7EXAMPLE
-Secret Access Key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-Key created successfully at 2024-01-15T09:42:17Z
-
-Secret Keys for svc-spark-prod:
-Key ID                          Created                 Status
-----                            -------                 ------
-AKIAIOSFODNN7EXAMPLE            2024-01-15T09:42:17Z    Active
-AKIAIOSFODNN6OLDKEY             2023-11-20T14:28:03Z    Active
-
-Deleting secret key AKIAIOSFODNN6OLDKEY...
-Secret key deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: user 'svc-spark-prod' not found in namespace 'analytics-prod'` | Verify the namespace and username exist by running `ecscli user list --namespace analytics-prod`. |
-    | `Error: secret key <old-key-id> is currently in use and cannot be deleted` | Confirm the new key is actively being used by the application before attempting deletion, or wait for in-flight requests to complete. |
-**Object user restrictions:**
-
-| Restriction | Detail |
+| Rule | Value |
 |---|---|
-| Namespace scope | Object users exist within a single namespace; they cannot cross namespace boundaries |
-| Bucket policies | Use bucket policies to restrict which buckets and actions an object user can access |
-| Maximum keys per user | ECS supports up to 2 active access keys per object user — enables zero-downtime key rotation |
-| No console access | Object users cannot log in to the ECS Portal; they are data-plane only |
+| Token lifetime | 8 hours |
+| Idle timeout | 2 hours |
+| Tokens per user | 100 at most; log out, or use `/logout?force=true` to end all of your sessions |
+| Expired token | 401, or a 302 redirect to `/login` |
 
-## Audit Logging
+`curl -u admin_user` prompts for the password, so it doesn't appear in the command or shell history.
 
-ECS generates audit logs for all administrative actions and optionally for object access.
+## S3
 
-**Management audit log:**
-- Location: ECS Portal → Monitoring → Audit
-- Covers: namespace/bucket create/modify/delete, IAM changes, user login/logout, system configuration changes
-- Export as CSV or JSON for compliance reviews
-- Forward via syslog to SIEM for real-time alerting on privileged actions
+- AWS Signature V2 and V4 are both accepted. With V4, the service is always `s3` and the region can be
+  any string; ECS uses the region the client sends.
+- Send `x-emc-namespace`, or use a namespace base URL, when the namespace isn't the user's default.
+- Large clock differences fail with `RequestTimeTooSkewed`; keep NTP working on clients.
 
-**Object access log:**
-- Enable per-bucket: ECS Portal → Manage → Buckets → select bucket → Edit → Access Logging
-- Access log records are written to a designated audit bucket (must exist before enabling)
-- Log format: S3-compatible access log format (compatible with standard log parsing tools)
-- Retention: ECS does not enforce audit log retention — configure lifecycle policies on the audit bucket
+## Swift
 
-**Syslog forwarding:**
+Swift users are created in the portal. ECS supports Swift v1 authentication, a limited Swift v2
+(Keystone) identity service where only namespace-scoped tokens work, and Keystone v3 integration.
 
-```yaml
-ECS Portal → Settings → Syslog
-  - Syslog server: <SIEM-IP-or-FQDN>
-  - Port: 514 (UDP) or 514/TCP
-  - Protocol: UDP or TCP
-  - Severity filter: INFO and above (for all events); WARNING and above (for alerts only)
-```
+## IAM, STS and SAML
 
-**Key events to alert on in the SIEM:**
-
-| Event | Severity | Alert Action |
-|---|---|---|
-| `sysadmin` login | WARNING | Verify break-glass access; investigate if unexpected |
-| IAM user created or deleted | INFO | Validate against change record |
-| Bucket policy modified | INFO | Validate against change record |
-| Node status change to DEGRADED | ERROR | Immediate investigation |
-| Certificate expiry warning | WARNING | Schedule certificate renewal |
-| Namespace quota exceeded | WARNING | Increase quota or expire data |
----
-
-## Related Reference
-
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
+IAM roles give temporary credentials through `AssumeRole` (same or cross account), `AssumeRoleWithSAML`
+with a SAML identity provider, or `GetFederationToken`.
 
 ---
 

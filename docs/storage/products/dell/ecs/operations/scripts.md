@@ -1,83 +1,60 @@
 ---
+description: "Read-only ObjectScale (formerly ECS) health snapshot script."
 tags:
   - dell
   - operations
-description: "Why the Dell ECS scripts were removed, and how to check the system by hand."
+
 ---
-# Dell ECS — Scripts
+# ObjectScale (formerly ECS) — Scripts
 
 <div class="kb-summary">
-Why the Dell ECS scripts were removed, and how to check the system by hand.
+A read-only script that saves ObjectScale (formerly ECS) health data from the Management REST API to a dated folder and reports UNKNOWN if a call fails.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS — Scripts](../../../../../assets/storage-dell-ecs-operations-scripts.svg)
-
----
 
 ## Before you begin
 
-- **Access:** sign in to Dell ECS with your own account. View-only access is enough for most of these checks
-- **Guide:** have the vendor's guide for your exact model and software version
-- **List:** know every part, connection and replica you expect to see
-- **Stop if:** anything is blank, missing, out of date or unclear. Don't start or sign off a change
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
----
-
-## Why the scripts were removed
-
-!!! danger "All five scripts were removed. Don't use saved or scheduled copies"
-    **At least one could say everything was fine when it had no useful data.** Check the system by hand today. Set up alerts another way and test that they arrive, **then** turn off the old copies. Check by hand until then. Recheck any change that one of these scripts helped approve or sign off.
-
-We tested two of the five scripts with **fake** commands that couldn't connect to any system. They all gave the right answer for healthy and faulty test data, but could also give a false pass. The other 3 weren't tested, so they were removed too. These tests used sample data, not a real system.
-
-| Script | False result |
-|---|---|
-| Pre-change check | **"Safe to proceed"** when every check after login failed, was blank or returned an error message |
-| Daily check | **"STATUS: OK"** in the same three cases |
-
-**Why this happened:** the scripts only looked for signs of a problem. If they got no useful data, they found no problems and passed. The S3 check **wrote a test object to a bucket, then deleted it**. Don't run it on a real bucket. It wasn't tested. If it was used, ask the bucket's owner to look for leftover test objects. **Don't delete anything until they've confirmed what it is.**
-
-## Check Dell ECS by hand
-
-```d2
-direction: down
-
-list: "List everything you expect to see\nNodes, drives, controllers and replication" {shape: rectangle}
-data: "Did every check give a complete,\nclear and up-to-date result?" {shape: diamond}
-unknown: "Treat it as UNKNOWN\nDon't start or sign off a change" {shape: rectangle}
-fault: "Are there any faults or warnings,\nor is anything missing?" {shape: diamond}
-help: "Tell the storage team\nContact the vendor's support team" {shape: rectangle}
-person: "Someone checks the results\nusing the vendor's guide" {shape: rectangle}
-
-list -> data
-data -> unknown: "No or not sure"
-unknown -> help
-data -> fault: "Yes"
-fault -> help: "Yes or not sure"
-fault -> person: "No"
+```mermaid
+flowchart LR
+    S["ecs-health.sh"] -->|"GET only"| M["Management REST API :4443"] --> F["Dated JSON files"]
 ```
 
-*This is a general safety rule, not a vendor procedure.*
+- Earlier versions of this page used an `ecscli` tool.
+- Use a management user that can read the dashboard, alerts and capacity.
 
-1. Use the system's own management tools. Make sure you're on the **right system** and the data is **up to date**.
-2. **Nodes:** every expected node is listed and healthy, with no alerts.
-3. **Disks and space:** every disk, storage pool and storage space figure is shown.
-4. **Replication:** every expected link is working, and no data is waiting longer than it should.
-5. **Apps:** ask the app owners to check that their S3 access works.
-6. **If anything is missing, out of date, faulty or unclear, stop.** Don't restart, reset, remove or delete anything to clear a problem. Contact the vendor's support team.
+## ecs-health.sh
 
-**If a change is already running,** don't stop it suddenly. Check the system directly, and contact the vendor's support team if you aren't sure.
+```bash
+#!/usr/bin/env bash
+# Read-only ECS health snapshot: logs in, saves five Management REST API responses, logs out.
+# Usage: ECS=ecs.example.com CA=ecs-ca.pem ECS_USER=monitor_user ./ecs-health.sh
+set -u
+: "${ECS:?set ECS}" "${CA:?set CA}" "${ECS_USER:?set ECS_USER}"
+OUT="ecs-health-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"; umask 077
+TOKEN=$(curl -s --cacert "$CA" -u "$ECS_USER" -D - -o /dev/null "https://$ECS:4443/login" \
+  | awk -F': ' 'tolower($1)=="x-sds-auth-token"{print $2}' | tr -d '\r')
+[ -n "$TOKEN" ] || { echo "UNKNOWN: login failed"; exit 3; }
+rc=0
+for p in /dashboard/zones/localzone /vdc/alerts /object/capacity /tempfailedzone/ /vdc/nodes; do
+  f="$OUT/$(echo "$p" | tr -c 'a-z0-9\n' '_' | sed 's/^_//;s/_$//').json"
+  code=$(curl -s --cacert "$CA" -o "$f" -w '%{http_code}' -H "X-SDS-AUTH-TOKEN: $TOKEN" \
+         -H "Accept: application/json" "https://$ECS:4443$p")
+  if [ "$code" = 200 ]; then echo "OK      $p -> $f"; else echo "UNKNOWN $p (HTTP $code)"; rc=3; fi
+done
+curl -s --cacert "$CA" -o /dev/null -H "X-SDS-AUTH-TOKEN: $TOKEN" "https://$ECS:4443/logout"
+echo "Review the files in $OUT"; exit $rc
+```
 
-## If you write your own checks
+```text title="What to look for"
+OK lines name each saved file. UNKNOWN (exit 3) means a login or call failed; nothing was changed.
+```
 
-- Return **UNKNOWN** and an error code for failed commands, timeouts, error messages, and blank, incomplete or unexpected results. A table with only header rows isn't a pass.
-- Check that you got **every expected item**. Only accept healthy values listed in the vendor's guide for your version.
-- **Don't treat "no faults found" as a pass.** The check must also prove that it got complete, up-to-date data.
-- Don't hide errors, for example with `2>/dev/null` or `|| true`. Save each command's result before doing anything else.
-- Never put passwords or access tokens in scripts or commands, or turn off certificate or SSH host key checks.
-- Don't write, change or delete anything during a check.
-- Test healthy, faulty, failed, blank, header-only and error results. Then test it safely on a real system. **A script can't approve a change. Someone must check the results.**
+The script only reads. `curl -u` prompts for the password, and the files are readable only by you.
+It was tested with a fake `curl`: a good run, a failed login and a failing call. It hasn't been run against a real system.
 
 ---
 

@@ -9,7 +9,7 @@ description: "Dell ECS — Security reference: Authentication, Access Control, E
 <div class="kb-summary">
 Dell ECS — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
 
 <div class="kb-grid kb-grid-3">

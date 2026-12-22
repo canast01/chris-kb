@@ -9,7 +9,7 @@ description: "Dell ECS — Operations reference: Health Checks, Procedures, CLI 
 <div class="kb-summary">
 Dell ECS — Operations reference: Health Checks, Procedures, CLI Reference, Install & Upgrade, and 2 more.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
 
 <div class="kb-grid kb-grid-3">

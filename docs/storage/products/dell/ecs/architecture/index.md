@@ -9,7 +9,7 @@ description: "Scale-out software-defined object storage on commodity x86 nodes. 
 <div class="kb-summary">
 Scale-out software-defined object storage on commodity x86 nodes. Exposes S3, Swift, Atmos, and CAS APIs; protects data within a site using erasure coding; replicates geo-distributed across Virtual Data Centers linked in replication groups.
 
-*Applies to: ECS 3.x*
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
 
 ![Dell ECS — Architecture — Diagram](../../../../../assets/storage-dell-ecs-architecture-diagram.svg)

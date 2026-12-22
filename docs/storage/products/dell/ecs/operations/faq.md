@@ -1,60 +1,53 @@
 ---
+description: "ObjectScale (formerly ECS) frequently asked questions."
 tags:
   - dell-ecs
   - faq
   - operations
-description: "Common questions about Dell ECS (Elastic Cloud Storage) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..."
----
-# Dell ECS (Elastic Cloud Storage) — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
+---
+# ObjectScale (formerly ECS) — FAQ
 
 <div class="kb-summary">
-Common questions about Dell ECS (Elastic Cloud Storage) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Common questions about ObjectScale (formerly ECS): the rename, versions, ports, ecscli, IAM, lifecycle limits and compliance.
+
+*Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
-![Dell ECS (Elastic Cloud Storage) — Frequently Asked Questions](../../../../../assets/storage-dell-ecs-operations-faq.svg)
 
-## General
+## Answers
 
-**Q: What ECS version is recommended for new deployments?**
-A: ECS 3.8.x is the current recommendation. Check with `ecs version` CLI or via ECS Management Portal → System → Software Version.
+<!-- b1-ecs -->
+Facts come from Dell's *ECS 3.8.x Data Access Guide* (Rev 1.3, June 2025) and Dell KB 000296965 (ECS rebranding to ObjectScale). Dell's ECS Administration Guide and the ObjectScale 4.x guides were not available for this rewrite, so administration steps that only those guides cover are left out; use Dell's documentation for them. Nothing was run on a real system.
 
-**Q: How do I check the current Dell ECS (Elastic Cloud Storage) version?**
-A: `ecs version`
+```mermaid
+flowchart LR
+    Q["Question"] --> A["Answer"] --> P["Detail page"]
+```
 
-## Configuration
+### Is ECS now called ObjectScale?
 
-**Q: What is the default replication factor for ECS object storage?**
-A: ECS uses erasure coding rather than replication. Default is EC 12+4 for large objects, 2+1 replication for small objects (< 1 MB). Increase parity shards for higher durability requirements; this increases raw storage overhead.
+Yes. ObjectScale 4.0 is the next release for ECS 3.8.x systems, as a software-only update (Dell KB 000296965).
 
-**Q: How do I enable S3 versioning on an ECS bucket?**
-A: Use the S3 API or ECS Management Portal: Bucket → Properties → Versioning → Enable. Versioning allows recovery of overwritten or deleted objects. Note: versioned objects consume additional capacity.
+### Is there a version 3.9?
 
-## Operations
+No. After ECS 3.8.1 (April 2024) comes ObjectScale 4.0 ([Release Notes](../release-notes.md)).
 
-**Q: How do I upgrade ECS without disrupting object storage access?**
-A: ECS supports rolling upgrades — nodes upgrade one at a time. Use the ECS Management Portal → Upgrade to initiate. Data access continues throughout. Schedule during low-activity periods for reduced client impact.
+### Which ports do clients use?
 
-**Q: What is the correct procedure to add a new ECS node to an existing site?**
-A: Add the node hardware, configure networking and hostname. In ECS Management Portal → Nodes → Add Node. ECS rebalances data across the expanded node count automatically. Rebalancing can take hours for large clusters.
+S3 9020/9021, Atmos 9022/9023, Swift 9024/9025 and the Management REST API 4443 ([Ports](../architecture/ports.md)).
 
-## Troubleshooting
+### Is there an `ecscli` command?
 
-**Q: ECS shows 'Storage Pool capacity > 80%'. What does it mean?**
-A: The storage pool is nearing full. ECS performance degrades above 85% utilisation. Plan capacity expansion immediately. Review bucket quotas and lifecycle policies to reduce unnecessary data retention.
+Not in Dell's Data Access Guide. Use the portal or the Management REST API ([Command Reference](cli-reference.md)).
 
-**Q: ECS object PUT/GET performance is degraded — where do I start?**
-A: Check ECS Management Portal → Performance for per-node metrics. Review network bandwidth. Check for rebalancing activity (reduces available IOPS during rebalance). Verify client-side connection pooling is configured.
+### Does IAM work for Swift or NFS?
 
-## Backup and Recovery
+No. IAM applies only to S3, and isn't enabled on CAS or file-system-enabled buckets.
 
-**Q: How do I protect ECS metadata?**
-A: ECS metadata is replicated across nodes within the cluster. For disaster recovery, configure geo-replication to a second ECS site. Back up ECS system configuration weekly via Management Portal → System → Export Configuration.
+### Can lifecycle rules move data to another tier?
 
-**Q: Can I restore a specific object version in ECS?**
-A: Yes — with versioning enabled, use the S3 API: `aws s3api get-object --bucket <name> --key <key> --version-id <vid> output.file`. In ECS Management Portal, browse bucket versions and restore via UI.
+No. ECS supports expiration rules only, up to 1,000 per bucket, and none on file-system-enabled buckets.
 
-## See Also
+### Can I turn on compliance for an existing namespace?
 
-- [Dell ECS (Elastic Cloud Storage) Operations](index.md)
-- [Dell ECS (Elastic Cloud Storage) Troubleshooting](../../../../troubleshooting/index.md)
+No. Compliance is set when the namespace is created and can't be turned off.
