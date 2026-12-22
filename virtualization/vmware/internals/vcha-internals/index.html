@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter HA Internals", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vcha-internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network...", "dateModified": "2026-12-01", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter HA Internals", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vcha-internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
   
 
   
@@ -8144,12 +8144,12 @@
 
 <h1 id="vcenter-ha-internals">vCenter HA Internals<a class="headerlink" href="#vcenter-ha-internals" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic (~4 min RTO) with split-brain prevention via the witness tie-breaker.
+vCenter High Availability (VCHA) deploys three vCenter instances — active, passive, and witness — with database replication over a private HA network. Failover is automatic, but vCenter is down until its services start, with split-brain prevention via the witness tie-breaker.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-<p><img alt="vCenter HA Internals diagram" src="kroki-generated-782f597e-30b5-32a6-92c2-c913f18a6899.svg" /></p>
+<p><img alt="vCenter HA Internals diagram: Active node runs vCenter, Passive node ready to take over, Witness node quorum only, database replication" src="kroki-generated-92ccd775-14b2-3b2c-ab34-3c87401ac14a.svg" /></p>
 <h2 id="3-node-topology">3-Node Topology<a class="headerlink" href="#3-node-topology" title="Permanent link">&para;</a></h2>
 <p>VCHA requires exactly three participants. Each runs as a separate VCSA VM.</p>
 <table>
@@ -8173,75 +8173,35 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 </tr>
 <tr>
 <td>Witness</td>
-<td>Provides quorum only; holds no vCenter state</td>
-<td>HA NIC only (1 vCPU, 8 GB RAM minimum)</td>
+<td>Provides quorum only</td>
+<td>HA NIC only (set to 1 vCPU and 1 GB of memory)</td>
 </tr>
 </tbody>
 </table>
 <p>The three nodes share the same vCenter IP/FQDN via a virtual IP (cluster IP) owned by the active node. On failover, the passive node assumes this cluster IP.</p>
 <h2 id="state-synchronisation">State Synchronisation<a class="headerlink" href="#state-synchronisation" title="Permanent link">&para;</a></h2>
-<p>Two independent replication channels run continuously over the private HA network:</p>
-<p><strong>Database replication — port 8095</strong>
-- vPostgres streaming replication (WAL shipping) from active to passive.
-- Synchronous by default; passive must acknowledge each WAL segment before active commits.
-- Replication lag is monitored; UI shows "In Sync / Out of Sync" under vCenter HA configuration.</p>
-<p><strong>Filesystem sync — DRBD</strong>
-- DRBD (Distributed Replicated Block Device) replicates the VCSA <code>/storage</code> filesystem partitions.
-- Covers configuration files, certificate stores (VECS), and STS LDAP data that live outside vPostgres.
-- DRBD protocol C (synchronous) ensures no write is acknowledged until the passive disk confirms receipt.</p>
-<p><strong>Private HA network requirements:</strong>
-- Dedicated VLAN or dedicated port group; must not traverse a WAN link.
-- Minimum 1 GbE; 10 GbE recommended for large inventories.
-- Latency must be &lt; 10 ms RTT between active and passive.</p>
+<p>The active node sends two kinds of data to the passive node over the private HA network:</p>
+<ul>
+<li><strong>Database:</strong> vCenter's PostgreSQL database is replicated.</li>
+<li><strong>Files:</strong> configuration files are copied with <code>rsync</code>, which uses SSH.</li>
+</ul>
+<p><strong>Keep SSH on.</strong> Broadcom recommends this while vCenter HA is in use. With SSH off, the cluster goes out of sync when <code>rsync</code> is next needed, such as after a failover or a settings change.</p>
+<p><strong>Private HA network requirements:</strong></p>
+<ul>
+<li>A different subnet from the management network</li>
+<li>At least 1 Gbps</li>
+<li>Less than 10 ms of latency between all three nodes</li>
+<li>No WAN link: Broadcom doesn't support one</li>
+</ul>
+<p>Sources: <a href="https://www.vmware.com/docs/availability-of-vcenter-server">Availability of vCenter Server</a> and the <a href="https://knowledge.broadcom.com/external/article/313528/faq-vcenter-high-availability.html">vCenter HA FAQ</a>.</p>
 <h2 id="failover-trigger-and-sequence">Failover Trigger and Sequence<a class="headerlink" href="#failover-trigger-and-sequence" title="Permanent link">&para;</a></h2>
-<p>The FDM (Fault Domain Manager) agent on the passive node monitors active node heartbeats on the HA network.</p>
-<p><strong>Default timing parameters:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Heartbeat interval</td>
-<td>10 s</td>
-<td>Configurable via advanced VCHA settings</td>
-</tr>
-<tr>
-<td>Failure count before promotion</td>
-<td>3</td>
-<td>Consecutive missed heartbeats</td>
-</tr>
-<tr>
-<td>Effective dead-time before action</td>
-<td>30 s</td>
-<td>3 × 10 s</td>
-</tr>
-<tr>
-<td>DB sync completion wait</td>
-<td>Variable</td>
-<td>Passive waits until replication lag = 0</td>
-</tr>
-<tr>
-<td>Total RTO (typical)</td>
-<td>~4 min</td>
-<td>Includes OS boot of services on passive</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Failover sequence:</strong></p>
+<p>The three nodes check each other with heartbeats over the HA network. If the active node or its host fails:</p>
 <ol>
-<li>Passive FDM detects three consecutive missed heartbeats from active.</li>
-<li>Passive queries witness: "Is active reachable from your vantage point?"</li>
-<li>Witness confirms active is unreachable → quorum achieved.</li>
-<li>Passive confirms DB replication lag is 0 (all WAL applied).</li>
-<li>Passive promotes: acquires cluster IP, starts all vCenter services.</li>
-<li>vSphere Client and API calls resume on the new active node.</li>
-<li>Original active (if recovered) rejoins as the new passive in standby.</li>
+<li>The passive node becomes the new active node.</li>
+<li>vCenter services start on it. <strong>This isn't instant.</strong> vCenter is unavailable until they're running.</li>
+<li>When the failed node recovers, it rejoins as the new passive node.</li>
 </ol>
+<p>VMware's paper gives no fixed failover time. Measure it in a planned test and use your own figure. Source: <a href="https://www.vmware.com/docs/availability-of-vcenter-server">Availability of vCenter Server</a>.</p>
 <h2 id="split-brain-prevention">Split-Brain Prevention<a class="headerlink" href="#split-brain-prevention" title="Permanent link">&para;</a></h2>
 <p>The witness is the sole tie-breaker. Split-brain scenarios:</p>
 <table>
@@ -8283,12 +8243,12 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <tbody>
 <tr>
 <td>RTO</td>
-<td>~4 min automated</td>
+<td>Automatic; test it to get your own figure</td>
 <td>Hours (manual restore)</td>
 </tr>
 <tr>
 <td>RPO</td>
-<td>Near-zero (synchronous replication)</td>
+<td>Depends on replication being in sync</td>
 <td>Age of last backup</td>
 </tr>
 <tr>
@@ -8336,7 +8296,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 </tr>
 <tr>
 <td>Witness resource</td>
-<td>1 vCPU, 8 GB RAM, 1 NIC (HA network only)</td>
+<td>1 vCPU and 1 GB of memory; storage isn't reduced</td>
 </tr>
 <tr>
 <td>Active/Passive resource</td>
@@ -8360,7 +8320,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
 <li>Confirm status shows "Healthy" with passive "In Sync".</li>
 <li>Check that all three copies are healthy and in sync, and that a backup has passed a test restore. Get approval, make sure nothing else is changing, and have support contacts ready. Only then, click <strong>Initiate Failover</strong>. <strong>If anything is wrong, stop.</strong></li>
 <li>Confirm the dialog warning that management plane will be briefly unavailable.</li>
-<li>Passive promotes; reconnect vSphere Client to the same cluster IP after ~4 min.</li>
+<li>Passive promotes; reconnect vSphere Client to the same cluster IP once the services have started.</li>
 </ol>
 <p><strong>Don't use an API command that hasn't been checked:</strong></p>
 <div class="admonition danger">
@@ -8404,7 +8364,7 @@ vCenter High Availability (VCHA) deploys three vCenter instances — active, pas
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:50:51 UTC"><span class="timeago" datetime="2026-12-01T20:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:50:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:00:58 UTC"><span class="timeago" datetime="2026-12-22T05:00:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:00:58 UTC">2026-12-22</span>
   </span>
 
     

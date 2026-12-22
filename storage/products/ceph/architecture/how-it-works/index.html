@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7728,7 +7728,7 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
 *Applies to: Red Hat Ceph Storage · Upstream Ceph*
 </div>
 
-<p><img alt="Ceph — How It Works diagram: PRI, SEC1, SEC2, ACK" src="kroki-generated-ee8df553-aecd-3b72-9f5d-1d18822b3bd9.svg" /></p>
+<p><img alt="Ceph — How It Works diagram: Client has the cluster map, Object name and pool give the placement group (PG), CRUSH maps the PG to a set of OSDs, Primary OSD" src="kroki-generated-05c14710-71ce-3a6e-997d-33130f59d5ca.svg" /></p>
 <h2 id="daemon-roles">Daemon Roles<a class="headerlink" href="#daemon-roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -7780,7 +7780,7 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
 </table>
 <h2 id="bluestore-internals">BlueStore Internals<a class="headerlink" href="#bluestore-internals" title="Permanent link">&para;</a></h2>
 <p>BlueStore is the default OSD backend since Ceph Nautilus. It writes directly to raw block devices — no filesystem layer.</p>
-<p><img alt="BlueStore Internals diagram: WAL, DATA" src="kroki-generated-d0351ab6-77d7-3e97-87d6-f04a39c049ce.svg" /></p>
+<p><img alt="BlueStore Internals diagram: Write reaches the OSD, BlueStore, block (main device) Object data, block.db (RocksDB) Metadata and omap keys" src="kroki-generated-d4be60ea-e980-3243-8dc7-f5ada3cb0a10.svg" /></p>
 <table>
 <thead>
 <tr>
@@ -7794,13 +7794,13 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
 <tr>
 <td>WAL</td>
 <td>NVMe/SSD</td>
-<td>1–2 GB per OSD</td>
+<td>Shares the DB device unless you set one</td>
 <td>Absorbs write bursts; prevents HDD seek storms</td>
 </tr>
 <tr>
 <td>DB (RocksDB)</td>
 <td>NVMe/SSD</td>
-<td>4–64 GB per OSD</td>
+<td><a href="https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/">At least 2.5% of the data device</a>; 4% for RGW before Squid</td>
 <td>Stores object metadata, OMAP keys, PG state</td>
 </tr>
 <tr>
@@ -8468,7 +8468,7 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:00:58 UTC"><span class="timeago" datetime="2026-12-22T05:00:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:00:58 UTC">2026-12-22</span>
   </span>
 
     
