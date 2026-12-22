@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN diagnostic commands: check all vSAN health checks from the Skyline Health UI and esxcli, inspect object and component health with esxcli vsan debug...", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN diagnostic commands: check all vSAN health checks from the Skyline Health UI and esxcli, inspect object and component health with esxcli vsan debug...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -10251,88 +10251,22 @@ vSAN diagnostic commands: check all vSAN health checks from the Skyline Health U
 - Include vSAN logs (checkbox in the export dialog)</p>
 <p>This generates a <code>.zip</code> file with all logs consolidated.</p>
 <h3 id="from-vcsa-shell">From VCSA shell<a class="headerlink" href="#from-vcsa-shell" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Generate support bundle from VCSA (SSH to VCSA as root)</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>vc-support.sh<span class="w"> </span>-l<span class="w"> </span>/tmp/vc-support-bundle
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># This generates a .tgz in /tmp — download via SCP or SFTP</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Sign in to vCenter over SSH, type "shell", then run:</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>vc-support<span class="w"> </span>-l
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Generating support bundle, this may take several minutes...
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Collecting vCenter Server logs...
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Collecting inventory data...
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Collecting performance statistics...
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Collecting system information...
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Support bundle generation completed successfully.
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>Bundle location: /tmp/vc-support-bundle-2024-01-15-14-32-45.tgz
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>Bundle size: 487 MB
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>The name of the finished bundle. It's saved in /storage/log.
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Copy it to your computer, then delete it so the log disk doesn't fill up.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vc-support.sh: command not found</code></td>
-<td>Ensure you are logged in as root and the vCenter Server Appliance is fully booted; the script is located in /usr/lib/vmware-vpx/bin/.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Verify the /tmp directory has write permissions (chmod 777 /tmp) or specify an alternate writable directory with sufficient free space.</td>
-</tr>
-<tr>
-<td><code>Disk space low: required 2GB, available 512MB</code></td>
-<td>Free up disk space on the VCSA or redirect the bundle to a mounted NFS/SMB share with adequate capacity.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html">Broadcom KB 330178</a>.</p>
 <h3 id="from-esxi-shell-individual-host">From ESXi shell (individual host)<a class="headerlink" href="#from-esxi-shell-individual-host" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Collect ESXi support bundle with vSAN logs</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>vm-support<span class="w"> </span>--log-level<span class="w"> </span><span class="m">6</span><span class="w"> </span>--vsan
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Output written to /var/tmp/vmsupport/</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="c1"># Transfer to support-accessible location</span>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>scp<span class="w"> </span>/var/tmp/vmsupport/*.tgz<span class="w"> </span>user@jumphost:/tmp/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># On the ESXi host: save the bundle to a datastore with enough free space</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Collecting support information...
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Gathering system logs...
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Collecting vSAN diagnostics...
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Creating support bundle...
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>Support bundle created: /var/tmp/vmsupport/esx-host-prod-01.vmkernel.2024-01-15--14-32-45.tgz (487 MB)
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Compressing logs...
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>Support bundle complete.
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>esx-host-prod-01.vmkernel.2024-01-15--14-32-45.tgz          100%  487MB   12.3MB/s   00:40
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vm-support: command not found</code></td>
-<td>Verify you are running this command directly on an ESXi host (not a vCenter server) with SSH access enabled.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure your SSH key is loaded (<code>ssh-add ~/.ssh/id_rsa</code>) or provide explicit credentials with <code>scp -i /path/to/key</code>.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Wait for the vm-support command to complete fully before attempting the scp transfer, as the bundle may still be writing.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>A normal host bundle already includes the vSAN traces.</strong> Collect one from <strong>every host in the cluster</strong>, then collect the vCenter bundle. Collect the hosts first, because their logs are overwritten sooner.</p>
+<p>From vSAN 8.0 Update 1, <code>vm-support -a Storage:VSANTracesExtended -w &lt;local datastore path&gt;</code> can also collect longer traces. <strong>They can be over 500 GB</strong>, so check the size first and only do this if support asks.</p>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html">Broadcom KB 327035</a>.</p>
 <h3 id="vsan-specific-log-collection">vSAN-specific log collection<a class="headerlink" href="#vsan-specific-log-collection" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Show the vSAN trace configuration (trace file path, rotation, sizes)</span>
 <a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>trace<span class="w"> </span>get
@@ -10399,7 +10333,7 @@ vSAN diagnostic commands: check all vSAN health checks from the Skyline Health U
 </tr>
 <tr>
 <td>Support bundle</td>
-<td><code>vc-support.sh</code> on VCSA + <code>vm-support --vsan</code> on ESXi</td>
+<td><code>vc-support -l</code> on VCSA + <code>vm-support</code> on every ESXi host</td>
 <td>All-in-one — required for VMware SR</td>
 </tr>
 </tbody>
@@ -10441,7 +10375,7 @@ vSAN diagnostic commands: check all vSAN health checks from the Skyline Health U
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 11:34:03 UTC"><span class="timeago" datetime="2026-12-22T11:34:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 11:34:03 UTC">2026-12-22</span>
   </span>
 
     

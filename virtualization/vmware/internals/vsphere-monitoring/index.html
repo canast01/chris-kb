@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter...">
+        <meta name="description" content="vSphere performance limits, log locations, support bundles, vCLS retreat mode, ESXTOP and PowerCLI statistics, with sources.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Monitoring", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter...", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Monitoring", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere performance limits, log locations, support bundles, vCLS retreat mode, ESXTOP and PowerCLI statistics, with sources.", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Monitoring - Chris KB" />
-<meta property="og:description" content="Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter..." />
+<meta property="og:description" content="vSphere performance limits, log locations, support bundles, vCLS retreat mode, ESXTOP and PowerCLI statistics, with sources." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-monitoring/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-monitoring/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Monitoring - Chris KB" />
-<meta property="twitter:description" content="Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter..." />
+<meta property="twitter:description" content="vSphere performance limits, log locations, support bundles, vCLS retreat mode, ESXTOP and PowerCLI statistics, with sources." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-monitoring/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-monitoring-performance-logs-and-skyline" class="md-skip">
+        <a href="#vsphere-monitoring-performance-logs-and-support-bundles" class="md-skip">
           Skip to content
         </a>
       
@@ -8142,15 +8142,16 @@
   
 
 
-<h1 id="vsphere-monitoring-performance-logs-and-skyline">vSphere Monitoring — Performance, Logs, and Skyline<a class="headerlink" href="#vsphere-monitoring-performance-logs-and-skyline" title="Permanent link">&para;</a></h1>
+<h1 id="vsphere-monitoring-performance-logs-and-support-bundles">vSphere Monitoring — Performance, Logs, and Support Bundles<a class="headerlink" href="#vsphere-monitoring-performance-logs-and-support-bundles" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter, support bundle collection, vSphere Cluster Services retreat mode, VMware Skyline proactive monitoring, and hands-on tools including ESXTOP, RESXTOP, and PowerCLI Get-Stat.
+Reference for vSphere observability. Covers performance chart metrics (CPU Ready, memory balloon, disk latency), log file locations on ESXi and vCenter, support bundles, vSphere Cluster Services retreat mode, what replaced VMware Skyline, and tools including ESXTOP, RESXTOP, and PowerCLI Get-Stat.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
 <hr />
-<p><img alt="vSphere Monitoring — Performance, Logs, and Skyline diagram: Threshold boundary" src="kroki-generated-b91875ef-93e0-34a2-a6d6-67e578a0b418.svg" /></p>
+<p><strong>When a VM is slow, check these in order.</strong> The limits are explained further down.</p>
+<p><img alt="vSphere Monitoring — Performance, Logs, and Support Bundles diagram: A VM is slow, 1. CPU (esxtop, press c) %RDY 10 or more for each vCPU" src="kroki-generated-b78783b7-8a05-3c72-bbea-4c67435edb2b.svg" /></p>
 <h2 id="performance-charts">Performance Charts<a class="headerlink" href="#performance-charts" title="Permanent link">&para;</a></h2>
 <p>vCenter performance charts provide metric data for hosts, VMs, clusters, datastores, and networks. Data is available at different time resolutions:</p>
 <table>
@@ -8195,120 +8196,103 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 </tr>
 </tbody>
 </table>
+<p>These are the default settings. The day, week, month and year charts keep averages, so short spikes disappear from them.</p>
 <p><strong>Metric groups available:</strong> CPU, Memory, Disk, Network, Storage I/O (SIOC), Cluster services.</p>
-<p>Real-time data is collected in memory on ESXi hosts. When rolled up to vCenter, averages are stored in the vCenter database (vPostgres). If vCenter is unavailable, real-time data is temporarily lost.</p>
+<p>Each ESXi host collects its own real-time data. vCenter saves the averages in its database.</p>
 <hr />
 <h2 id="cpu-metrics">CPU Metrics<a class="headerlink" href="#cpu-metrics" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Metric</th>
-<th>Description</th>
-<th>Healthy Threshold</th>
-<th>Concern</th>
+<th>What it measures</th>
+<th>When to look closer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>CPU Usage (%)</strong></td>
-<td>Percentage of physical CPU capacity consumed</td>
-<td>&lt; 80% average</td>
-<td>&gt; 90% sustained</td>
+<td>How much CPU is being used</td>
+<td>High for long periods, compared with what's normal for that VM or host</td>
 </tr>
 <tr>
-<td><strong>CPU Ready (ms)</strong></td>
-<td>Time a vCPU spent ready to run but waiting for a physical core</td>
-<td>&lt; 5 ms per 20s interval</td>
-<td>&gt; 10 ms = contention</td>
+<td><strong>CPU Ready</strong></td>
+<td>Time a virtual CPU was ready to run but had to wait for a physical CPU</td>
+<td>5–10% per virtual CPU: take care. <strong>10% or more: act</strong></td>
 </tr>
 <tr>
-<td><strong>CPU Co-Stop (ms)</strong></td>
-<td>Time an SMP VM's vCPU was paused waiting for co-scheduling (Fault Tolerance)</td>
-<td>~0 for non-FT VMs</td>
-<td>Any value in FT VMs = investigate</td>
+<td><strong>CPU Co-Stop</strong></td>
+<td>Time a VM with <strong>several virtual CPUs</strong> was held back so its CPUs stay in step</td>
+<td>3% or more</td>
 </tr>
 <tr>
-<td><strong>CPU Swap-Wait (ms)</strong></td>
-<td>Time vCPUs waited for memory being swapped</td>
-<td>~0</td>
-<td>Any value = memory pressure causing CPU stall</td>
+<td><strong>CPU Swap-Wait</strong></td>
+<td>Time spent waiting for swapped memory to be read from disk</td>
+<td>5% or more. The host is short of memory</td>
 </tr>
 <tr>
-<td><strong>CPU Latency (%)</strong></td>
-<td>Percentage of time waiting for scheduling</td>
-<td>&lt; 5%</td>
-<td>&gt; 10% sustained</td>
+<td><strong>Max Limited (%MLMTD)</strong></td>
+<td>Time a virtual CPU was held back by a <strong>CPU limit</strong></td>
+<td>1% or more. Remove the limit if you can</td>
 </tr>
 </tbody>
 </table>
+<p>The ESXTOP figures are from <a href="https://knowledge.broadcom.com/external/article/308290/esxtop-overview-for-performance-troubles.html">Broadcom KB 308290</a>. They're starting points, not hard limits.</p>
 <h3 id="understanding-cpu-ready">Understanding CPU Ready<a class="headerlink" href="#understanding-cpu-ready" title="Permanent link">&para;</a></h3>
-<p>CPU Ready is the most important CPU contention metric. It measures how long a vCPU was in the "ready" state — meaning it was runnable but no physical CPU was available to schedule it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># ESXTOP — view CPU Ready (field: %RDY)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxtop
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Press 'c' for CPU view</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Look at %RDY column per VM world</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># In batch mode — collect 10 samples at 5-second intervals</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-d<span class="w"> </span><span class="m">5</span><span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/cpu_stats.csv
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># PowerCLI — get CPU Ready metric for a VM</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Get-Stat<span class="w"> </span>-Entity<span class="w"> </span><span class="o">(</span>Get-VM<span class="w"> </span><span class="s2">"web-server-01"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>-Stat<span class="w"> </span>cpu.ready.summation<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>-Start<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-1<span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>-Interval<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Timestamp,<span class="w"> </span>Value
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># esxtop interactive mode (press 'c' for CPU view)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ESXTOP for VMware ESXi 7.0.3 build-19482429 — 14:32:15
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>GID  NAME                NWLD %USED  %RDY %SYS %WAIT %IDLE
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  1  web-server-01        4   18.5   2.3  0.8  1.2  77.2
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  2  db-primary-03        8   42.1   5.7  1.1  3.2  48.0
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  3  app-cache-02         2    8.9   0.4  0.3  0.1  90.3
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  4  monitoring-vm        1   12.4   1.1  0.5  0.8  85.2
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  5  backup-staging       6   31.2   4.2  0.9  2.1  61.6
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a># esxtop batch mode output (first 5 lines of /tmp/cpu_stats.csv)
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>"GID","NAME","NWLD","%USED","%RDY","%SYS","%WAIT","%IDLE"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>1,"web-server-01",4,18.5,2.3,0.8,1.2,77.2
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>1,"web-server-01",4,19.1,2.8,0.9,1.3,75.9
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>1,"web-server-01",4,17.8,1.9,0.7,1.1,78.5
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>1,"web-server-01",4,20.3,3.1,1.0,1.4,74.2
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>...
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a># PowerCLI output
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Timestamp           Value
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>---------           -----
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>2024-01-15 14:32:10 1847
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>2024-01-15 14:52:10 2156
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>2024-01-15 15:12:10 1923
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>2024-01-15 15:32:10 2341
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>vCenter charts show CPU Ready in <strong>milliseconds</strong>, added up over the chart's interval. ESXTOP shows a <strong>percentage</strong>. Always convert before you compare them:</p>
+<p><strong>CPU Ready % = milliseconds ÷ (interval in seconds × 1,000) × 100</strong></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Chart</th>
+<th>Interval</th>
+<th>5% ready is</th>
+<th>10% ready is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>esxtop: command not found</code></td>
-<td>Run esxtop directly on an ESXi host via SSH or vSphere Client console, not from a Windows/Linux management station.</td>
+<td>Real-time</td>
+<td>20 seconds</td>
+<td>1,000 ms</td>
+<td>2,000 ms</td>
 </tr>
 <tr>
-<td><code>Get-Stat : The term 'Get-Stat' is not recognized</code></td>
-<td>Install VMware PowerCLI module with <code>Install-Module -Name VMware.PowerCLI -Force</code> and import it via <code>Import-Module VMware.PowerCLI</code>.</td>
+<td>Past day</td>
+<td>5 minutes</td>
+<td>15,000 ms</td>
+<td>30,000 ms</td>
 </tr>
 <tr>
-<td><code>Exception calling "AddHours" with "1" argument(s): Object reference not set to an instance of an object.</code></td>
-<td>Ensure you are connected to vCenter with <code>Connect-VIServer -Server vcenter.example.com</code> before running Get-Stat.</td>
+<td>Past week</td>
+<td>30 minutes</td>
+<td>90,000 ms</td>
+<td>180,000 ms</td>
+</tr>
+<tr>
+<td>Past month</td>
+<td>2 hours</td>
+<td>360,000 ms</td>
+<td>720,000 ms</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/306576/converting-between-cpu-summation-and-cpu.html">Broadcom KB 306576</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check whether you're reading one CPU or all of them</p>
+<p>The figure for a whole VM adds up all its virtual CPUs. 2,000 ms on the real-time chart is 10% for a VM with 1 virtual CPU, but only 2.5% per CPU for a VM with 4. Divide by the number of virtual CPUs before you compare it with the limits above.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># CPU Ready % for each virtual CPU over the last hour</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"web-server-01"</span><span class="p">)</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-Realtime</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Instance</span> <span class="o">-ne</span> <span class="s1">''</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">Timestamp</span><span class="p">,</span> <span class="n">Instance</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'ReadyPct'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="p">/</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">IntervalSecs</span> <span class="p">*</span> <span class="n">1000</span><span class="p">)</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">2</span><span class="p">)}}</span>
+</code></pre></div>
+<p>To see it live, run <code>esxtop</code> on the host, press <strong>c</strong>, and read <strong>%RDY</strong>. Press <strong>e</strong> and enter the VM's group ID (GID) to see each virtual CPU.</p>
+<p><strong>What causes it:</strong> too many virtual CPUs on the host, VMs with more virtual CPUs than they need, or a CPU limit. Check <strong>%MLMTD</strong> first. If it's above zero, a limit is part of the cause.</p>
+<p><strong>What to do:</strong> remove limits that aren't needed, give oversized VMs fewer virtual CPUs, move VMs to a less busy host, or add hosts.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>CPU Ready threshold is typically &gt; 10 ms per 20-second interval</strong> (or expressed as &gt; 5% in some older references). CPU Ready is caused by too many vCPUs competing for too few physical cores — common with over-provisioned VMs. The fix is to reduce the number of vCPUs on VMs that don't need them, not to add more hosts. <strong>CPU Co-Stop</strong> is specific to Fault Tolerance VMs — it measures synchronization pauses between primary and secondary VMs.</p>
+<p><strong>VCP-DCV Exam Note:</strong> On the real-time chart, <strong>1,000 ms of CPU Ready is 5%</strong>. <strong>Co-Stop</strong> affects any VM with more than one virtual CPU. It isn't a Fault Tolerance metric. High Co-Stop usually means the VM has too many virtual CPUs, or it has <a href="https://knowledge.broadcom.com/external/article/304570/high-costop-cstp-values-seen-during-virt.html">snapshots that are slowing its storage</a>.</p>
 </blockquote>
 <hr />
 <h2 id="memory-metrics">Memory Metrics<a class="headerlink" href="#memory-metrics" title="Permanent link">&para;</a></h2>
@@ -8323,8 +8307,8 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <tbody>
 <tr>
 <td><strong>Active</strong></td>
-<td>Memory the guest OS is actively reading/writing</td>
-<td>True working set size</td>
+<td>An <strong>estimate</strong> of the memory used recently</td>
+<td>How busy the memory is right now</td>
 </tr>
 <tr>
 <td><strong>Consumed</strong></td>
@@ -8334,7 +8318,7 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <tr>
 <td><strong>Balloon</strong></td>
 <td>Memory reclaimed by the balloon driver (vmmemctl)</td>
-<td>Host is memory-pressured; guest is being asked to give back pages</td>
+<td>The host is short of memory, or the VM has reached a memory limit</td>
 </tr>
 <tr>
 <td><strong>Swap (In/Out)</strong></td>
@@ -8343,8 +8327,8 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 </tr>
 <tr>
 <td><strong>Compressed</strong></td>
-<td>Memory compressed into the memory compression cache</td>
-<td>Moderate pressure; less severe than swapping</td>
+<td>Memory squeezed into a smaller space instead of being swapped</td>
+<td>The host is close to swapping</td>
 </tr>
 <tr>
 <td><strong>Overhead</strong></td>
@@ -8356,60 +8340,54 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <h3 id="balloon-driver-operation">Balloon Driver Operation<a class="headerlink" href="#balloon-driver-operation" title="Permanent link">&para;</a></h3>
 <p>When a host runs low on physical memory, the VMkernel inflates the <strong>balloon driver</strong> (vmmemctl) inside the guest OS. The balloon driver allocates guest OS memory pages and holds them — forcing the guest OS to use its own memory management (paging) to reclaim pages. The VMkernel then reclaims those physical pages for other VMs.</p>
 <p>Balloon is preferred over swapping because guest-side paging is more intelligent (the guest knows which pages are truly idle) than VMkernel-level swapping.</p>
-<p>Memory reclamation priority order (from least to most disruptive):
-1. <strong>TPS (Transparent Page Sharing)</strong> — deduplicate identical memory pages across VMs
-2. <strong>Balloon</strong> — ask the guest to free memory via balloon driver
-3. <strong>Compression</strong> — compress pages into memory compression cache
-4. <strong>Swap</strong> — write pages to .vswp disk file (most disruptive)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ESXTOP — view memory metrics (press 'm')</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxtop
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Key columns: MCTLSZ (balloon size MB), SWPWRT/SWPRD (swap activity)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># PowerCLI — get balloon metric</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Get-Stat<span class="w"> </span>-Entity<span class="w"> </span><span class="o">(</span>Get-VMHost<span class="w"> </span><span class="s2">"esxi01.corp.local"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-Stat<span class="w"> </span>mem.vmmemctl.average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-Start<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-2<span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-Interval<span class="w"> </span><span class="m">300</span>
+<p>How ESXi takes memory back, from least to most harmful:</p>
+<ol>
+<li><strong>Page sharing</strong> stores identical memory pages once. By default it only works <strong>inside each VM</strong>, not between VMs (<a href="https://knowledge.broadcom.com/external/article/323624/additional-transparent-page-sharing-mana.html">Broadcom KB 323624</a>).</li>
+<li><strong>Ballooning</strong> asks the guest to give memory back. It needs VMware Tools.</li>
+<li><strong>Compression</strong> squeezes pages that would otherwise be swapped.</li>
+<li><strong>Swapping</strong> writes pages to the VM's <code>.vswp</code> file. This slows the VM down the most.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Balloon and swap for each host in a cluster over the last hour (in KB)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Get-Stat</span> <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">vmmemctl</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">swapused</span><span class="p">.</span><span class="n">average</span> <span class="n">-Realtime</span> <span class="p">|</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="nb">Group-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">.</span><span class="n">Name</span> <span class="p">},</span> <span class="n">MetricId</span> <span class="p">|</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'MaxKB'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Maximum</span><span class="p">).</span><span class="n">Maximum</span><span class="p">}}</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Loaded plugin 'vsanObserver'
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ESXTOP started — press 'm' for memory view
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>GID  NAME             MCTLSZ  SWPWRT  SWPRD  TCHD   NCHD   PSHP   SHPS
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  1  VM-web-01        512.0   0.0     0.0    4096   2048   1024   512
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  2  VM-db-prod       2048.5  128.3   64.1   8192   6144   2560   1280
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  3  VM-app-cache     256.2   0.0     0.0    2048   1024   512    256
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  4  VM-backup        1024.1  256.7   192.4  4096   3072   1536   768
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Timestamp                     Entity         Metric                 Value
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>---------                     ------         ------                 -----
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2024-01-15 14:32:00 -05:00    esxi01.corp... mem.vmmemctl.average   384.50
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024-01-15 14:37:00 -05:00    esxi01.corp... mem.vmmemctl.average   412.25
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>2024-01-15 14:42:00 -05:00    esxi01.corp... mem.vmmemctl.average   398.75
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>2024-01-15 14:47:00 -05:00    esxi01.corp... mem.vmmemctl.average   425.10
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>2024-01-15 14:52:00 -05:00    esxi01.corp... mem.vmmemctl.average   441.80
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>In <code>esxtop</code>, press <strong>m</strong> and look at these columns:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Column</th>
+<th>Meaning</th>
+<th>Look closer at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
+<td><strong>MCTLSZ</strong></td>
+<td>Memory taken back by the balloon driver, in MB</td>
+<td>1 or more</td>
 </tr>
 <tr>
-<td><code>Get-Stat : Cannot bind argument to parameter 'Entity' because it is null.</code></td>
-<td>Verify the ESXi hostname matches exactly and the vCenter account has permissions to query that host.</td>
+<td><strong>SWCUR</strong></td>
+<td>Memory swapped out now, in MB</td>
+<td>1 or more</td>
+</tr>
+<tr>
+<td><strong>SWR/s, SWW/s</strong></td>
+<td>Swap reads and writes happening now</td>
+<td>1 or more</td>
+</tr>
+<tr>
+<td><strong>ZIP/s, UNZIP/s</strong></td>
+<td>Memory being compressed or uncompressed</td>
+<td>1 or more</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p><strong>SWCUR can stay above zero after the shortage ends</strong>, because pages only come back when the VM needs them. If SWR/s and SWW/s are zero, the shortage may be over.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Know what each memory metric means and the reclamation order. <strong>Balloon</strong> means the VMkernel is asking guests to return memory. <strong>Swap</strong> means memory is being written to disk — this indicates severe pressure and will cause noticeable VM performance degradation. <strong>Active memory</strong> is the most accurate measure of a VM's true memory need — a VM with 8 GB allocated but only 500 MB active is a candidate for reclamation.</p>
+<p><strong>VCP-DCV Exam Note:</strong> Know what each metric means and the order above. <strong>Swap</strong> is the worst sign. <strong>Don't cut a VM's memory based on Active alone.</strong> It's a short-term estimate, and databases and Java programs hold memory that it doesn't count. Check inside the guest first.</p>
 </blockquote>
 <hr />
 <h2 id="disk-and-network-metrics">Disk and Network Metrics<a class="headerlink" href="#disk-and-network-metrics" title="Permanent link">&para;</a></h2>
@@ -8418,80 +8396,42 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <thead>
 <tr>
 <th>Metric</th>
-<th>Description</th>
-<th>Healthy</th>
-<th>Concern</th>
+<th>Where the time is spent</th>
+<th>Look closer at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>DAVG (Device Average Latency)</strong></td>
-<td>Latency in the storage device (array or disk) — time from HBA to device acknowledgment</td>
-<td>&lt; 10 ms</td>
-<td>&gt; 20 ms</td>
+<td><strong>DAVG</strong></td>
+<td>Outside the host: adapter, storage network and array</td>
+<td>25 ms or more</td>
 </tr>
 <tr>
-<td><strong>KAVG (Kernel Average Latency)</strong></td>
-<td>Latency in the VMkernel storage stack (queueing in the kernel)</td>
-<td>&lt; 2 ms</td>
-<td>&gt; 4 ms</td>
+<td><strong>KAVG</strong></td>
+<td>Inside ESXi, usually waiting in a queue</td>
+<td>3 ms or more</td>
 </tr>
 <tr>
-<td><strong>GAVG (Guest Average Latency)</strong></td>
-<td>Total latency seen by the guest OS (DAVG + KAVG)</td>
-<td>&lt; 15 ms</td>
-<td>&gt; 25 ms</td>
+<td><strong>GAVG</strong></td>
+<td>What the VM sees: DAVG + KAVG</td>
+<td>25 ms or more</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Interpretation:</strong>
-- High DAVG, low KAVG → problem is in the storage array or fabric
-- High KAVG, low DAVG → problem is VMkernel queuing (queue depth, too many concurrent I/Os)
-- High GAVG with both DAVG and KAVG normal → investigate in-guest I/O patterns</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># ESXTOP — view disk metrics (press 'u' for storage adapter, 'd' for disk)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxtop
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># DAVG, KAVG, GAVG visible in disk device view</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># esxcli — check storage path latency</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>--device<span class="w"> </span>naa.xxxxxx
+<p>These limits are from <a href="https://knowledge.broadcom.com/external/article/308290/esxtop-overview-for-performance-troubles.html">Broadcom KB 308290</a>. <a href="https://knowledge.broadcom.com/external/article/344099/using-esxtop-to-identify-storage-perform.html">KB 344099</a> is stricter and says none of the three should stay above <strong>10 ms</strong>. For flash storage, use the stricter figure and compare with what's normal for your array.</p>
+<p><strong>What the figures tell you:</strong></p>
+<ul>
+<li><strong>High DAVG, low KAVG:</strong> the delay is in the array or the storage network.</li>
+<li><strong>High KAVG:</strong> I/O is queuing in ESXi. Check queue depth and the path policy.</li>
+<li><strong>Both normal, but the application is slow:</strong> look inside the guest.</li>
+</ul>
+<p>In <code>esxtop</code>, press <strong>d</strong> for storage adapters, <strong>u</strong> for storage devices, or <strong>v</strong> for each VM's disks.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the ESXi host: read, write and error counts for one device since the host started</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>--device<span class="w"> </span>naa.xxxxxx
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># ESXTOP — view disk metrics (press 'u' for storage adapter, 'd' for disk)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxtop
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>(esxtop interactive terminal interface launches — real-time monitoring display with columns: DAVG, KAVG, GAVG, CMDS/s, MB/s)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a># esxcli — check storage path latency
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>esxcli storage core device stats get --device naa.6001405abcdef1234567890123456789
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Device naa.6001405abcdef1234567890123456789 Statistics:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  Read Commands: 45821
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  Write Commands: 12340
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  Read Bytes: 2147483648
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  Write Bytes: 536870912
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  Read Latency (us): 1240
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  Write Latency (us): 890
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  IOPS: 1523
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  Throughput (MB/s): 287.4
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Failed commands, reads or writes that keep going up when you run it again.
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>This command shows counts, not latency. Use esxtop for latency.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown device naa.xxxxxx</code></td>
-<td>Replace <code>naa.xxxxxx</code> with the actual NAA identifier from <code>esxcli storage core device list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: esxtop: command not found</code></td>
-<td>Ensure you are connected directly to an ESXi host via SSH or console; esxtop only runs on ESXi, not vCenter.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="network-metrics">Network Metrics<a class="headerlink" href="#network-metrics" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8519,10 +8459,11 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 </tr>
 </tbody>
 </table>
-<p>Dropped packets on receive (Rx) indicate the VM or host cannot consume packets fast enough. Dropped packets on transmit (Tx) indicate the uplink is saturated.</p>
+<p><strong>Dropped receive packets</strong> often mean the VM can't take packets fast enough. <strong>Dropped transmit packets</strong> often mean the network adapter is overloaded.</p>
 <hr />
 <h2 id="log-files">Log Files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
 <h3 id="esxi-key-logs">ESXi Key Logs<a class="headerlink" href="#esxi-key-logs" title="Permanent link">&para;</a></h3>
+<p>The logs are in <code>/var/run/log</code>. <code>/var/log</code> leads to the same files.</p>
 <table>
 <thead>
 <tr>
@@ -8540,12 +8481,12 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <tr>
 <td><strong>vmkwarning.log</strong></td>
 <td><code>/var/log/vmkwarning.log</code></td>
-<td>Warning-level VMkernel messages only</td>
+<td>Warnings and alerts copied from the VMkernel log</td>
 </tr>
 <tr>
 <td><strong>vobd.log</strong></td>
 <td><code>/var/log/vobd.log</code></td>
-<td>VMkernel observation daemon — hardware observation events (CIM)</td>
+<td>VMkernel Observation events, such as lost storage paths or network links</td>
 </tr>
 <tr>
 <td><strong>hostd.log</strong></td>
@@ -8563,11 +8504,6 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <td>Fault Domain Manager — vSphere HA agent events</td>
 </tr>
 <tr>
-<td><strong>storageRM.log</strong></td>
-<td><code>/var/log/storageRM.log</code></td>
-<td>Storage Resource Manager — SIOC events</td>
-</tr>
-<tr>
 <td><strong>shell.log</strong></td>
 <td><code>/var/log/shell.log</code></td>
 <td>ESXi Shell (SSH) command history</td>
@@ -8575,15 +8511,31 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <tr>
 <td><strong>auth.log</strong></td>
 <td><code>/var/log/auth.log</code></td>
-<td>Authentication events — login/logout, sudo</td>
+<td>Successful and failed ESXi Shell sign-ins</td>
 </tr>
 <tr>
 <td><strong>syslog.log</strong></td>
 <td><code>/var/log/syslog.log</code></td>
-<td>General syslog output</td>
+<td>Management services starting, scheduled tasks and console use</td>
+</tr>
+<tr>
+<td><strong>vmksummary.log</strong></td>
+<td><code>/var/log/vmksummary.log</code></td>
+<td>Host starts and stops, and an hourly heartbeat</td>
+</tr>
+<tr>
+<td><strong>esxupdate.log</strong></td>
+<td><code>/var/log/esxupdate.log</code></td>
+<td>Patch and update installs</td>
+</tr>
+<tr>
+<td><strong>vmware.log</strong></td>
+<td>The VM's own folder</td>
+<td>Events for one VM</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/306962/location-of-esxi-log-files.html">Broadcom KB 306962</a>.</p>
 <h3 id="vcenter-key-logs">vCenter Key Logs<a class="headerlink" href="#vcenter-key-logs" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8600,327 +8552,141 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <td>Main vCenter service log — all vCenter operations</td>
 </tr>
 <tr>
-<td><strong>vcsservicemanager.log</strong></td>
-<td><code>/var/log/vmware/vcsservicemanager.log</code></td>
-<td>vCenter service manager — service start/stop, dependency management</td>
-</tr>
-<tr>
-<td><strong>sso/vmware-sts-idmd.log</strong></td>
+<td><strong>SSO logs</strong></td>
 <td><code>/var/log/vmware/sso/</code></td>
-<td>SSO identity management — login, token, federation events</td>
+<td>Sign-in. Start with <code>websso.log</code>, <code>tokenservice.log</code> and <code>vmware-identity-sts.log</code></td>
 </tr>
 <tr>
-<td><strong>eam/eam.log</strong></td>
-<td><code>/var/log/vmware/eam/eam.log</code></td>
-<td>ESX Agent Manager — vCLS agent VM management</td>
+<td><strong>eam.log</strong></td>
+<td><code>/var/log/vmware/eam/</code></td>
+<td>ESX Agent Manager</td>
 </tr>
 <tr>
-<td><strong>content-library/cls.log</strong></td>
+<td><strong>Content Library logs</strong></td>
 <td><code>/var/log/vmware/content-library/</code></td>
-<td>Content Library service events</td>
+<td>Content Library service</td>
+</tr>
+<tr>
+<td><strong>vpxd-svcs.log</strong></td>
+<td><code>/var/log/vmware/vpxd-svcs/</code></td>
+<td>Permissions, tags and other supporting services</td>
 </tr>
 </tbody>
 </table>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/312194/location-of-vcenter-server-log-files.html">Broadcom KB 312194</a> and <a href="https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html">KB 310254</a>.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Key log file associations to memorize: <strong>fdm.log → vSphere HA</strong>. <strong>vpxa.log → ESXi-to-vCenter agent communication</strong>. <strong>vpxd.log → vCenter main service</strong>. <strong>vobd.log → hardware events via CIM</strong>. These are common exam targets. On ESXi, most logs are in <code>/var/log/</code>. On VCSA, most vCenter-specific logs are in <code>/var/log/vmware/</code>.</p>
+<p><strong>VCP-DCV Exam Note:</strong> Learn these pairs: <strong>fdm.log</strong> is vSphere HA, <strong>vpxa.log</strong> is the vCenter agent on the host, <strong>hostd.log</strong> is the host's own management service, and <strong>vpxd.log</strong> is vCenter.</p>
 </blockquote>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># View recent HA events on an ESXi host</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/fdm.log
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Filter for storage errors in vmkernel log</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># View hostd log for specific VM operations</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>grep<span class="w"> </span><span class="s2">"web-server-01"</span><span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># List services and their status on ESXi</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>process<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>log
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On the ESXi host: recent vSphere HA messages</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/fdm.log
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Recent warnings and alerts</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmkwarning.log
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Messages about one VM</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>grep<span class="w"> </span><span class="s2">"web-server-01"</span><span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>2024-01-15T14:32:18.045Z [7F4A2C1B] HA: Received heartbeat from host-02.lab.local (10.20.30.45)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>2024-01-15T14:32:22.112Z [7F4A2C1C] HA: Master election in progress, candidate host-01.lab.local
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>2024-01-15T14:32:25.891Z [7F4A2C1D] HA: Cluster reconfiguration completed, 4 hosts active
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>2024-01-15T14:32:31.456Z [7F4A2C1E] HA: Heartbeat timeout from host-03.lab.local, isolation detected
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>2024-01-15T14:32:35.223Z [7F4A2C1F] HA: VM restart initiated for prod-db-01 on host-01.lab.local
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>^C
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>2024-01-15T10:15:42.123Z cpu0:2048)WARNING: NFS: NFS server 10.50.60.10 not responding
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>2024-01-15T10:16:01.456Z cpu1:2049)ERROR: ScsiDeviceIO: Command 0x28 failed: H:0x0 D:0x2 P:0x0
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>2024-01-15T10:16:15.789Z cpu2:2050)WARNING: VMFS: Heartbeat failed on volume datastore-03
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>2024-01-15T10:16:28.234Z cpu0:2051)ERROR: PSA: Path failover initiated for device naa.60000000000000001
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>2024-01-15T10:16:42.567Z cpu3:2052)FAIL: iSCSI session timeout to target iqn.2020-01.local:storage-01
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>...
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>2024-01-15T09:45:12.234Z [hostd.pl] web-server-01: VM power on initiated by admin@vsphere.local
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>2024-01-15T09:45:15.567Z [hostd.pl] web-server-01: CPU reservation 4000 MHz allocated
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>2024-01-15T09:45:18.891Z [hostd.pl] web-server-01: Memory reservation 8192 MB allocated
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>2024-01-15T09:45:22.123Z [hostd.pl] web-server-01: vNIC 0 connected to vSwitch0
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>2024-01-15T09:45:25.456Z [hostd.pl] web-server-01: VM power on completed successfully
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>...
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>   PID    Name                                   World ID Busy CPU Sys CPU
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>  2048    vmkernel                                    1    0.0%   0.0%
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>  2156    hostd                                    2048    1.2%   0.8%
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>  2234    vpxa                                     2049    0.5%   0.3%
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>  2312    syslog                                   2050    0.1%   0.0%
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>  2401    vobd                                     2051    0.3%   0.2%
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>  2489    wsman                                    2052    0.2%   0.1%
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>The time of the problem. ESXi logs use UTC, so convert from your local time first.
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Messages that repeat, or that start just before the problem.
 </code></pre></div>
+<p><strong>ESXi replaces old log files as new ones are written.</strong> Send logs to a central log server so you still have them after a crash.</p>
 <hr />
 <h2 id="log-bundle-generation">Log Bundle Generation<a class="headerlink" href="#log-bundle-generation" title="Permanent link">&para;</a></h2>
+<p>Support bundles contain host names, IP addresses and settings. Only send them through Broadcom's support site, and delete your copies when the case is closed.</p>
 <h3 id="esxi-support-bundle">ESXi Support Bundle<a class="headerlink" href="#esxi-support-bundle" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Generate support bundle from ESXi CLI (creates .tgz in /var/tmp)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vm-support
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Generate and specify output location</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/datastore1/
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># From vCenter UI: Host → Monitor → Support → Export System Logs</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># This calls vm-support remotely and downloads the bundle</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Using vim-cmd</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>vim-cmd<span class="w"> </span>hostsvc/advopt/view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>diagnostic
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Alternative — use the ESXi DCUI or direct SSH</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>ssh<span class="w"> </span>root@esxi01.corp.local<span class="w"> </span><span class="s2">"vm-support"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span>scp<span class="w"> </span>root@esxi01.corp.local:/var/tmp/esx-*.tgz<span class="w"> </span>.
+<p><strong>From vCenter:</strong> right-click the vCenter or host and choose <strong>Export System Logs</strong>.</p>
+<p><strong>From the host:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Save the bundle to a datastore with enough free space</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/datastore1
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># See the options for your ESXi version</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>vm-support<span class="w"> </span>-h
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Generating support bundle, this may take a few minutes...
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Collecting system logs...
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Collecting system state information...
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Collecting sar data...
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Collecting disk information...
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Collecting network information...
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Support bundle completed successfully.
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Bundle location: /var/tmp/esx-esxi01-2024-01-15-14-32-45.tgz
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Bundle size: 287 MB
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>diagnostic.coreMaxSize = "110"
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>diagnostic.coreMaxFiles = "100"
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>diagnostic.enableFencingClockHosts = "true"
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>diagnostic.heapMaxSize = "512"
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>esx-esxi01-2024-01-15-14-32-45.tgz                    100%  287MB   4.2MB/s   01:08
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vm-support: error: insufficient space on /var/tmp</code></td>
-<td>Specify an alternate writable datastore path with <code>-w /vmfs/volumes/datastore_name/</code> or free space on the host.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Ensure SSH is enabled on the ESXi host and root credentials are correct; verify firewall rules allow port 22 inbound.</td>
-</tr>
-<tr>
-<td><code>vim-cmd: Unknown command</code></td>
-<td>Run the command from the ESXi shell directly (not from vCenter); if using vCenter, use <code>esxcli system syslog config get</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/313542">Broadcom KB 313542</a>.</p>
 <h3 id="vcsa-support-bundle">VCSA Support Bundle<a class="headerlink" href="#vcsa-support-bundle" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># From VAMI (port 5480): Administration → Support → Create Support Bundle</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Download from the VAMI browser interface after generation</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># From VCSA API</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="s2">"https://vcenter.corp.local/api/appliance/support-bundle"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: &lt;session-token&gt;"</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># From VCSA shell</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>vc-support.sh
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Output: /var/tmp/vc-support-*.tgz</span>
+<p>Use any one of these (<a href="https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html">Broadcom KB 330178</a>):</p>
+<ul>
+<li><strong>vSphere Client:</strong> right-click the vCenter, choose <strong>Export System Logs</strong>, and include the vCenter Server logs.</li>
+<li><strong>Management page:</strong> sign in to <code>https://&lt;vcenter&gt;:5480</code>, then choose <strong>Actions → Create Support Bundle</strong>.</li>
+<li><strong>Command line:</strong> sign in to vCenter over SSH, type <code>shell</code>, then run:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vc-support<span class="w"> </span>-l
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>% curl -X POST \
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "https://vcenter.corp.local/api/vcenter/support-bundle" \
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  -H "vmware-api-session-id: 52b20672-3dcc-4a00-8000-000000000001"
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>{
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  "value": "support-bundle-vcenter.corp.local-2024.01.15-14.32.45.tgz",
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  "status": "RUNNING"
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>}
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>% vc-support.sh
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Generating support bundle for vCenter Server 8.0.1.00000...
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Collecting system logs...
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Collecting vCenter services status...
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Collecting database information...
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Collecting network configuration...
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Support bundle created: /var/tmp/vc-support-2024.01.15-14.32.45.tgz
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>Bundle size: 487 MB
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>The name of the finished bundle. It's saved in /storage/log.
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Copy it to your computer, then delete it so the log disk doesn't fill up.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>HTTP/1.1 401 Unauthorized</code></td>
-<td>Ensure the session token is valid and not expired; obtain a fresh token via <code>/api/session</code> endpoint with valid vCenter credentials.</td>
-</tr>
-<tr>
-<td><code>vc-support.sh: command not found</code></td>
-<td>Run the command from the vCenter shell (SSH to VCSA) or use the full path <code>/usr/lib/vmware-vmafd/bin/vc-support.sh</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="vsphere-cluster-services-vcls-retreat-mode">vSphere Cluster Services (vCLS) Retreat Mode<a class="headerlink" href="#vsphere-cluster-services-vcls-retreat-mode" title="Permanent link">&para;</a></h2>
-<p><strong>vSphere Cluster Services (vCLS)</strong> are agent VMs that vCenter automatically deploys into clusters to maintain DRS and HA functionality. Even if vCenter becomes unavailable, vCLS agent VMs keep cluster services running.</p>
-<p>Under normal operation, vCenter deploys 3 vCLS agent VMs per cluster (1 for small clusters). These VMs are managed by vCenter and cannot be manually deleted — vCenter recreates them automatically.</p>
-<h3 id="retreat-mode">Retreat Mode<a class="headerlink" href="#retreat-mode" title="Permanent link">&para;</a></h3>
-<p><strong>Retreat mode</strong> temporarily disables vCLS and removes the agent VMs from a cluster. This is used exclusively for troubleshooting scenarios where vCLS VMs are causing problems (e.g., interfering with maintenance, consuming resources in a resource-constrained environment during troubleshooting).</p>
-<p><strong>Enabling retreat mode (per cluster):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Find the cluster's MoRef ID</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># From PowerCLI:</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="nv">$cluster</span>.ExtensionData.MoRef.Value
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Example output: domain-c123</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Enable retreat mode by modifying cluster advanced setting</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># vCenter UI: Cluster → Configure → vSphere Cluster Service → Retreat Mode</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Or via API — set config.retreatMode = true on the cluster</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># PowerCLI approach</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="nv">$clusterView</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-View<span class="w"> </span><span class="nv">$cluster</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="nv">$spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-Object<span class="w"> </span>VMware.Vim.ClusterConfigSpecEx
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># retreatMode is set via cluster configuration API</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>domain-c123
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>vSphere Cluster Services (vCLS)</strong> are small system VMs that vCenter adds to each cluster. <strong>DRS needs at least one of them running.</strong> vSphere HA uses DRS to choose the best host when it restarts VMs.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Version</th>
+<th>vCLS VMs in a cluster</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Get-Cluster : The term 'Get-Cluster' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
-<td>Load the VMware PowerCLI module first with <code>Import-Module VMware.PowerCLI</code>.</td>
+<td>Before 8.0 Update 3 (External vCLS)</td>
+<td>Up to 3. Clusters with 1 or 2 hosts have 1 or 2</td>
 </tr>
 <tr>
-<td><code>You do not have permission to perform this operation.</code></td>
-<td>Ensure your vCenter user account has Administrator or Cluster Administrator role on the target cluster.</td>
+<td>8.0 Update 3 and later (Embedded vCLS)</td>
+<td>2, or 1 in a single-host cluster</td>
 </tr>
 </tbody>
 </table>
+<p>vCenter looks after these VMs and creates them again if they're removed. Don't change them by hand.</p>
+<p><strong>vCenter 9.0 deprecates vCLS.</strong> Read <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a> before you follow 8.x advice on version 9.</p>
+<h3 id="retreat-mode">Retreat Mode<a class="headerlink" href="#retreat-mode" title="Permanent link">&para;</a></h3>
+<p><strong>Retreat mode</strong> removes the vCLS VMs from one cluster. Use it for a short time, such as to fix broken vCLS VMs or before you delete a cluster.</p>
+<div class="admonition warning">
+<p class="admonition-title">DRS stops working while retreat mode is on</p>
+<ul>
+<li>VMs aren't balanced between hosts.</li>
+<li><strong>VMs don't move off a host by themselves when it enters maintenance mode.</strong></li>
+<li>vSphere HA still restarts VMs, but not always on the best host.</li>
+<li>On a vSAN cluster, the Cluster Service health shows <strong>Degraded</strong>.</li>
+</ul>
 </div>
-<p><strong>Impact of retreat mode:</strong>
-- vCLS agent VMs are powered off and removed
-- <strong>DRS enters manual mode</strong> — automated load balancing stops
-- <strong>HA Optimal Placement is disabled</strong> — HA can still restart VMs but without optimized placement
-- vCenter-level cluster health checks are affected</p>
+<p><strong>To turn it on (7.0 Update 3o, 8.0 Update 2 and later):</strong></p>
+<ol>
+<li>Select the cluster and open <strong>Configure → vSphere Cluster Services → General</strong>.</li>
+<li>Select <strong>Edit vCLS Mode</strong>.</li>
+<li>Choose <strong>Retreat Mode</strong> and select <strong>OK</strong>.</li>
+<li>Wait for the vCLS VMs to disappear.</li>
+</ol>
+<p><strong>To turn it off:</strong> go to the same place and choose <strong>System Managed</strong>. Then check that the vCLS VMs are back and DRS works.</p>
+<p>For older versions, follow the steps in KB 316514.</p>
 <blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> The most common exam question about vCLS retreat mode asks about its <strong>impact on HA</strong>. The correct answer is that <strong>HA Optimal Placement is disabled</strong> when retreat mode is active — HA can still function and restart VMs, but optimal placement decisions require vCLS. Retreat mode is not a permanent setting and should only be used temporarily for troubleshooting.</p>
+<p><strong>VCP-DCV Exam Note:</strong> In vSphere 8, retreat mode means <strong>DRS doesn't work</strong> and <strong>HA restarts VMs without the best placement</strong>. HA itself keeps working.</p>
 </blockquote>
 <hr />
-<h2 id="vmware-skyline">VMware Skyline<a class="headerlink" href="#vmware-skyline" title="Permanent link">&para;</a></h2>
-<p><strong>VMware Skyline</strong> is VMware's proactive support and monitoring platform. It collects telemetry data from vSphere environments and analyzes it against known issue signatures, security advisories, and best practices.</p>
-<h3 id="what-skyline-does">What Skyline Does<a class="headerlink" href="#what-skyline-does" title="Permanent link">&para;</a></h3>
+<h2 id="vmware-skyline-has-ended">VMware Skyline Has Ended<a class="headerlink" href="#vmware-skyline-has-ended" title="Permanent link">&para;</a></h2>
+<p><strong>Broadcom turned off VMware Skyline Advisor on October 4, 2024</strong> and deleted the data it had collected (<a href="https://knowledge.broadcom.com/external/article/319011/vmware-skyline-frequently-asked-question.html">Broadcom KB 319011</a>). If you still have a Skyline Collector, it no longer does anything useful. Follow your change process to remove it, along with its accounts and firewall rules.</p>
+<p><strong>What to use instead:</strong> <strong>Diagnostics for VMware Cloud Foundation</strong>. It checks for known problems, security issues and recommended updates.</p>
 <table>
 <thead>
 <tr>
-<th>Capability</th>
-<th>Description</th>
+<th>Version</th>
+<th>What it covers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Proactive monitoring</strong></td>
-<td>Continuous collection of vSphere telemetry — configurations, logs, performance data</td>
+<td>Aria Operations 8.18</td>
+<td>Only part of the old Skyline checks, mainly findings about missing patches</td>
 </tr>
 <tr>
-<td><strong>Health checks</strong></td>
-<td>Validates environment against VMware-defined health rules</td>
-</tr>
-<tr>
-<td><strong>Advisory recommendations</strong></td>
-<td>Surfaces known issues before they become outages</td>
-</tr>
-<tr>
-<td><strong>Security advisories</strong></td>
-<td>Alerts when installed versions have known CVEs</td>
-</tr>
-<tr>
-<td><strong>Support acceleration</strong></td>
-<td>Pre-populates support tickets with environment context when you open a case</td>
+<td>VCF Operations 9.0 and later</td>
+<td>The full set of Skyline Advisor checks</td>
 </tr>
 </tbody>
 </table>
-<h3 id="skyline-advisor-pro">Skyline Advisor Pro<a class="headerlink" href="#skyline-advisor-pro" title="Permanent link">&para;</a></h3>
-<p>Skyline Advisor Pro is the enhanced tier offering:
-- Custom health checks per environment
-- Integration with your support contract
-- API access for automation
-- Trending analysis and executive-level reporting</p>
-<h3 id="configuring-skyline-data-collection">Configuring Skyline Data Collection<a class="headerlink" href="#configuring-skyline-data-collection" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Skyline Collector is a virtual appliance deployed in your environment</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Configuration is done via the Skyline Collector VAMI (port 5480)</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Verify Skyline Collector connectivity to VMware cloud endpoints</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://sc-collector.vmware.com/ping
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># PowerCLI — check if Skyline health is enabled</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="o">(</span>Get-View<span class="w"> </span>ServiceInstance<span class="o">)</span>.Content.Health
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>{"status":"pong","timestamp":"2024-01-15T09:42:33Z","collector_id":"sc-collector-prod-us-west-2","version":"8.7.2"}
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>HealthSystemManager
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Key                 Value
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>---                 -----
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>systemHealthManager HealthSystemManager
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>numericSensorInfo   {NumericSensorInfo, NumericSensorInfo, NumericSensorInfo...}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>The term 'Get-View' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
-<td>Load the VMware.VimAutomation.Core PowerCLI module with <code>Import-Module VMware.VimAutomation.Core</code> before running Get-View commands.</td>
-</tr>
-<tr>
-<td><code>Unable to connect to the remote server</code></td>
-<td>Verify the Skyline Collector appliance is running and accessible on the network; check firewall rules and DNS resolution for sc-collector.vmware.com.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="relationship-to-aria-operations">Relationship to Aria Operations<a class="headerlink" href="#relationship-to-aria-operations" title="Permanent link">&para;</a></h3>
-<p>VMware Aria Operations (formerly vRealize Operations) and Skyline serve different purposes:
-- <strong>Skyline</strong> — vendor-managed proactive support; VMware analyzes your telemetry against their global knowledge base
-- <strong>Aria Operations</strong> — customer-managed performance and capacity management; you define policies and thresholds; runs in your environment or as SaaS</p>
+<p>See <a href="https://knowledge.broadcom.com/external/article/371661">Broadcom KB 371661</a> for the list of checks.</p>
+<p><strong>vSAN Skyline Health</strong> has a similar name but is a different feature. It's the vSAN health check inside vCenter.</p>
 <hr />
 <h2 id="performance-monitoring-tools">Performance Monitoring Tools<a class="headerlink" href="#performance-monitoring-tools" title="Permanent link">&para;</a></h2>
 <h3 id="esxtop">ESXTOP<a class="headerlink" href="#esxtop" title="Permanent link">&para;</a></h3>
@@ -8928,267 +8694,156 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
 <table>
 <thead>
 <tr>
-<th>ESXTOP View</th>
+<th>ESXTOP view</th>
 <th>Key</th>
-<th>Important Columns</th>
+<th>Important columns</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>CPU</td>
 <td>c</td>
-<td>%USED, %RDY, %CSTP, %MLMTD</td>
+<td>%USED, %RDY, %CSTP, %MLMTD, %SWPWT</td>
 </tr>
 <tr>
 <td>Memory</td>
 <td>m</td>
-<td>MEMSZ, MCTLSZ (balloon), SWPWRT, SWPRD</td>
+<td>MCTLSZ (balloon), SWCUR, SWR/s, SWW/s, N%L</td>
 </tr>
 <tr>
 <td>Network</td>
 <td>n</td>
-<td>MbRX/s, MbTX/s, DRPRX/s, DRPTX/s</td>
+<td>MbTX/s, MbRX/s, %DRPTX, %DRPRX</td>
 </tr>
 <tr>
-<td>Disk/Storage Adapter</td>
-<td>u</td>
-<td>CMDS/s, DAVG, KAVG</td>
-</tr>
-<tr>
-<td>Disk Device</td>
+<td>Storage adapter</td>
 <td>d</td>
-<td>DAVG/cmd, KAVG/cmd, GAVG/cmd</td>
+<td>CMDS/s, DAVG, KAVG, GAVG</td>
 </tr>
 <tr>
-<td>Virtual Disk</td>
+<td>Storage device</td>
+<td>u</td>
+<td>CMDS/s, DAVG, KAVG, GAVG</td>
+</tr>
+<tr>
+<td>VM disks</td>
 <td>v</td>
-<td>RDLATENCY, WRLATENCY</td>
+<td>LAT/rd, LAT/wr</td>
 </tr>
 <tr>
 <td>Power</td>
 <td>p</td>
-<td>PCPU power states</td>
+<td>Power states for each physical CPU</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Interactive ESXTOP</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>esxtop
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Batch mode — 30 samples at 2-second intervals, write to CSV</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span><span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/perf_data.csv
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Replay mode — analyze a previously captured batch file</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>esxtop<span class="w"> </span>-R<span class="w"> </span>/tmp/perf_data.csv
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Filter to specific VM (useful in busy environments)</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>esxtop<span class="w">   </span><span class="c1"># then press 'e' to expand, search by VM name</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Live view. Press V (capital) to show only VMs, h for help, q to quit</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxtop
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Save 30 samples, 10 seconds apart, to a CSV file on a datastore</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-a<span class="w"> </span>-d<span class="w"> </span><span class="m">10</span><span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span>&gt;<span class="w"> </span>/vmfs/volumes/datastore1/esxtop-host01.csv
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Batch mode output (esxtop -b -d 2 -n 30 &gt; /tmp/perf_data.csv):
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>(no output — command completes silently)
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Replay mode output (esxtop -R /tmp/perf_data.csv):
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>ESXTOP REPLAY MODE
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Replaying from: /tmp/perf_data.csv
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Sample 1 of 30 (timestamp: 2024-01-15T14:32:45Z)
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  CPU%USED: 18.5  MEM%USED: 62.3  DISK RD: 1245 MB/s  DISK WR: 342 MB/s
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  VM: prod-web-01  CPU: 12.3%  MEM: 4096 MB  READY: 2.1%
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>  VM: prod-db-02   CPU: 5.2%   MEM: 8192 MB  READY: 0.8%
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>  VM: test-app-03  CPU: 0.9%   MEM: 2048 MB  READY: 0.1%
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>Sample 2 of 30 (timestamp: 2024-01-15T14:32:47Z)
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  CPU%USED: 19.1  MEM%USED: 62.5  DISK RD: 1267 MB/s  DISK WR: 358 MB/s
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>The second command shows nothing until it finishes, after about 5 minutes.
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>The file can be large with -a (all counters). Open it in Windows Performance Monitor or Excel.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Cannot open batch file /tmp/perf_data.csv</code></td>
-<td>Verify the batch file exists and was created successfully with <code>ls -la /tmp/perf_data.csv</code>.</td>
-</tr>
-<tr>
-<td><code>Error: esxtop: command not found</code></td>
-<td>Run esxtop directly on an ESXi host via SSH or vSphere console, not from a remote management station.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied writing to /tmp/perf_data.csv</code></td>
-<td>Ensure the user running esxtop has write permissions to /tmp or specify an alternative writable directory.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Replay mode doesn't read CSV files.</strong> <code>esxtop -R &lt;folder&gt;</code> replays performance snapshots collected by <code>vm-support -p</code>, after you unpack the bundle. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-monitoring-and-performance-8-0/performance-monitoring-utilities-resxtop-and-esxtop/using-replay-mode.html">Using Replay Mode</a>.</p>
 <h3 id="resxtop">RESXTOP<a class="headerlink" href="#resxtop" title="Permanent link">&para;</a></h3>
-<p>RESXTOP is ESXTOP accessed remotely without SSH, using the vSphere CLI. It connects to a host via the vSphere API and presents the same interface as ESXTOP.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># RESXTOP from a remote system with vSphere CLI installed</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>resxtop<span class="w"> </span>--server<span class="w"> </span>esxi01.corp.local<span class="w"> </span>--username<span class="w"> </span>root
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Batch mode collection remotely</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>resxtop<span class="w"> </span>--server<span class="w"> </span>esxi01.corp.local<span class="w"> </span>--batch<span class="w"> </span>output.csv<span class="w"> </span>--samples<span class="w"> </span><span class="m">30</span><span class="w"> </span>--interval<span class="w"> </span><span class="m">5</span>
+<p>RESXTOP is ESXTOP run from another computer, so you don't need SSH on the host. <strong>It only runs on Linux</strong>, and you <a href="https://developer.broadcom.com/tools/vmware-vsphere-resxtop/latest">download it from Broadcom</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Connect straight to a host. It asks for the password</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>resxtop<span class="w"> </span>--server<span class="w"> </span>esxi01.example.com<span class="w"> </span>--username<span class="w"> </span>root
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Connect through vCenter</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>resxtop<span class="w"> </span>--server<span class="w"> </span>vcenter.example.com<span class="w"> </span>--vihost<span class="w"> </span>esxi01.example.com<span class="w"> </span>--username<span class="w"> </span>administrator@vsphere.local
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Save 30 samples, 5 seconds apart</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>resxtop<span class="w"> </span>--server<span class="w"> </span>esxi01.example.com<span class="w"> </span>--username<span class="w"> </span>root<span class="w"> </span>-b<span class="w"> </span>-d<span class="w"> </span><span class="m">5</span><span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span>&gt;<span class="w"> </span>output.csv
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Connected to esxi01.corp.local
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Authenticating as root...
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Authentication successful.
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>RESXTOP 7.0.3 build-19482429
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Press 'q' to quit, 'h' for help
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>   PCPU USED(%): 12.45  PCPU RUN QUEUE: 2.3
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>   MEMORY USAGE(%): 68.92  SWAP USED(MB): 0
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>   DISK READ(MB/s): 45.23  DISK WRITE(MB/s): 12.67
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>   NET RECV(Mbps): 234.5  NET XMIT(Mbps): 89.3
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>Sample 1/30 collected at 2024-01-15 14:32:18
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Sample 2/30 collected at 2024-01-15 14:32:23
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>Sample 3/30 collected at 2024-01-15 14:32:28
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>...
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>Sample 30/30 collected at 2024-01-15 14:34:13
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>Data written to output.csv
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>The same screens and keys as esxtop. Replay mode (-R) isn't available.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to host esxi01.corp.local on port 443</code></td>
-<td>Verify the ESXi hostname is resolvable and accessible, and check firewall rules for port 443.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user root</code></td>
-<td>Confirm the root password is correct and the account is not locked; use <code>--password</code> flag or enter interactively when prompted.</td>
-</tr>
-<tr>
-<td><code>Error: resxtop: command not found</code></td>
-<td>Install the vSphere CLI package (e.g., <code>apt-get install vmware-vsphere-cli</code> on Linux or download from VMware) and ensure it is in your PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>If it asks you to trust a certificate, check that it belongs to your host before you accept it. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-monitoring-and-performance/performance-monitoring-utilities-resxtop-and-esxtop/using-the-resxtop-utility.html">Using the resxtop Utility</a>.</p>
 <h3 id="powercli-get-stat">PowerCLI Get-Stat<a class="headerlink" href="#powercli-get-stat" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Get CPU Ready for a VM over the last hour (20s intervals)</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Get-Stat<span class="w"> </span>-Entity<span class="w"> </span><span class="o">(</span>Get-VM<span class="w"> </span><span class="s2">"db-server-01"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">  </span>-Stat<span class="w"> </span>cpu.ready.summation<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">  </span>-Start<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-1<span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">  </span>-Interval<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Measure-Object<span class="w"> </span>Value<span class="w"> </span>-Average<span class="w"> </span>-Maximum
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Get memory balloon for all hosts in a cluster</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>Get-VMHost<span class="w"> </span>-Location<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="w"> </span><span class="s2">"Production-Cluster"</span><span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>ForEach-Object<span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">  </span>Get-Stat<span class="w"> </span>-Entity<span class="w"> </span><span class="nv">$_</span><span class="w"> </span>-Stat<span class="w"> </span>mem.vmmemctl.average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="w">    </span>-Start<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-1<span class="o">)</span><span class="w"> </span>-Interval<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>EntityId,<span class="w"> </span>Timestamp,<span class="w"> </span>Value<span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort-Object<span class="w"> </span>Value<span class="w"> </span>-Descending
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="c1"># Get disk DAVG for a datastore</span>
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>Get-Stat<span class="w"> </span>-Entity<span class="w"> </span><span class="o">(</span>Get-Datastore<span class="w"> </span><span class="s2">"vSAN-Datastore"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="w">  </span>-Stat<span class="w"> </span>datastore.totalReadLatency.average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="w">  </span>-Start<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-4<span class="o">)</span><span class="w"> </span>-Interval<span class="w"> </span><span class="m">300</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Which real-time counters does this VM have?</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-StatType</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"db-server-01"</span><span class="p">)</span> <span class="n">-Realtime</span> <span class="p">|</span> <span class="nb">Sort-Object</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c"># Average and highest CPU use over the last hour</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"db-server-01"</span><span class="p">)</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">usage</span><span class="p">.</span><span class="n">average</span> <span class="n">-Realtime</span> <span class="p">|</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Instance</span> <span class="o">-eq</span> <span class="s1">''</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span> <span class="n">-Maximum</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c"># The last 7 days, in 30-minute averages</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"db-server-01"</span><span class="p">)</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">usage</span><span class="p">.</span><span class="n">average</span> <span class="p">`</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>  <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)</span> <span class="n">-IntervalMins</span> <span class="n">30</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Count             : 180
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Average           : 1247.33
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Maximum           : 8934
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>EntityId                             Timestamp            Value
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>--------                             ---------            -----
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>HostSystem-host-42                   2024-01-15 14:32:00  2847.5
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>HostSystem-host-38                   2024-01-15 14:27:00  1923.2
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>HostSystem-host-41                   2024-01-15 14:22:00  1456.8
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>HostSystem-host-39                   2024-01-15 14:17:00   892.3
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>HostSystem-host-40                   2024-01-15 14:12:00   445.1
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>Timestamp            Value
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>---------            -----
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>2024-01-15 14:45:30  3.847
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>2024-01-15 14:40:30  3.621
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>2024-01-15 14:35:30  2.934
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>2024-01-15 14:30:30  2.156
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>2024-01-15 14:25:30  1.823
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VM : The term 'Get-VM' is not recognized</code></td>
-<td>Load the VMware PowerCLI module with <code>Import-Module VMware.VimAutomation.Core</code> before running these commands.</td>
-</tr>
-<tr>
-<td><code>You are not currently connected to any vCenter servers</code></td>
-<td>Connect to vCenter first using <code>Connect-VIServer -Server &lt;vcenter-fqdn&gt;</code> with appropriate credentials.</td>
-</tr>
-<tr>
-<td><code>Get-Stat : A parameter cannot be found that matches parameter name 'Interval'</code></td>
-<td>Use <code>-IntervalSecs</code> instead of <code>-Interval</code> for the time period in seconds.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>Use <strong><code>-Realtime</code></strong> for 20-second samples. They only go back about an hour.</li>
+<li>Use <strong><code>-IntervalMins</code></strong> or <strong><code>-IntervalSecs</code></strong> for older data. There's no <code>-Interval</code> option.</li>
+<li>If a counter returns nothing for older data, vCenter may not be saving it. Check with <code>Get-StatType</code>.</li>
+</ul>
+<p>Source: <a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/get-stat">Get-Stat reference</a>.</p>
 <h3 id="key-metrics-summary-table">Key Metrics Summary Table<a class="headerlink" href="#key-metrics-summary-table" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Metric</th>
-<th>Tool</th>
-<th>Threshold</th>
-<th>Action If Exceeded</th>
+<th>ESXTOP column</th>
+<th>Look closer at</th>
+<th>First things to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>CPU Ready</td>
-<td>ESXTOP %RDY, vCenter charts</td>
-<td>&gt; 10 ms / 20s interval</td>
-<td>Reduce vCPU count, add hosts</td>
+<td>%RDY</td>
+<td>10% per virtual CPU (1,000 ms on the real-time chart is 5%)</td>
+<td>CPU limits, oversized VMs, a busy host</td>
 </tr>
 <tr>
 <td>CPU Co-Stop</td>
-<td>ESXTOP %CSTP</td>
-<td>&gt; 0 on FT VMs</td>
-<td>Review FT secondary placement</td>
+<td>%CSTP</td>
+<td>3%</td>
+<td>Too many virtual CPUs, or snapshots</td>
 </tr>
 <tr>
-<td>Memory Balloon</td>
-<td>ESXTOP MCTLSZ, mem.vmmemctl</td>
-<td>Any sustained value</td>
-<td>Add RAM to host, reduce VM allocation</td>
+<td>CPU limit</td>
+<td>%MLMTD</td>
+<td>1%</td>
+<td>Remove the limit</td>
 </tr>
 <tr>
-<td>Memory Swap Write</td>
-<td>ESXTOP SWPWRT</td>
-<td>&gt; 0</td>
-<td>Immediate attention — add RAM</td>
+<td>Balloon</td>
+<td>MCTLSZ</td>
+<td>1 MB</td>
+<td>Host memory, and memory limits on the VM</td>
 </tr>
 <tr>
-<td>Disk DAVG</td>
-<td>ESXTOP disk view</td>
-<td>&gt; 20 ms</td>
-<td>Array performance investigation</td>
+<td>Swapping now</td>
+<td>SWR/s, SWW/s</td>
+<td>1</td>
+<td>Host memory. Act quickly</td>
 </tr>
 <tr>
-<td>Disk KAVG</td>
-<td>ESXTOP disk view</td>
-<td>&gt; 4 ms</td>
-<td>Reduce VMkernel queue depth</td>
+<td>Device latency</td>
+<td>DAVG</td>
+<td>25 ms (10 ms for the stricter limit)</td>
+<td>Array and storage network</td>
 </tr>
 <tr>
-<td>Network Dropped Rx</td>
-<td>ESXTOP DRPRX/s</td>
-<td>&gt; 0 sustained</td>
-<td>Increase VM network buffer, check NIC saturation</td>
+<td>Kernel latency</td>
+<td>KAVG</td>
+<td>3 ms</td>
+<td>Queue depth and path policy</td>
+</tr>
+<tr>
+<td>Dropped packets</td>
+<td>%DRPTX, %DRPRX</td>
+<td>1%</td>
+<td>Network adapter load, guest network driver</td>
+</tr>
+<tr>
+<td>Local memory</td>
+<td>N%L</td>
+<td>Below 80%</td>
+<td>NUMA placement and VM size</td>
 </tr>
 </tbody>
 </table>
@@ -9223,7 +8878,7 @@ Reference for vSphere observability. Covers performance chart metrics (CPU Ready
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 11:34:03 UTC"><span class="timeago" datetime="2026-12-22T11:34:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 11:34:03 UTC">2026-12-22</span>
   </span>
 
     

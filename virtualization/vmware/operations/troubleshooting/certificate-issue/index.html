@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/certificate-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and...", "dateModified": "2026-12-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/certificate-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8031,13 +8031,15 @@ Diagnosing and resolving certificate errors across the VMware platform — VCSA 
 </tbody>
 </table>
 </div>
-<p><strong>If STS cert is expired</strong> — this requires special remediation:</p>
+<p><strong>If the STS signing certificate has expired:</strong></p>
 <ol>
-<li>Reference VMware KB 79248 for the <code>fixsts.sh</code> procedure.</li>
-<li>This requires SSH access to VCSA as root.</li>
-<li>The STS cert is replaced via LDAP update or the <code>fixsts.sh</code> script depending on vCenter version.</li>
-<li>After replacement, restart all vCenter services.</li>
+<li>Take a powered-off snapshot of vCenter, or make sure you have a good backup. If you use Enhanced Linked Mode, do this for <strong>every</strong> linked vCenter at the same time.</li>
+<li>Download <strong>vCert</strong> from <a href="https://knowledge.broadcom.com/external/article/385107">Broadcom KB 385107</a> and copy it to vCenter.</li>
+<li>Sign in to vCenter over SSH as root and run it.</li>
+<li>Use its menu to check the certificates, then replace the STS signing certificate.</li>
+<li>Restart the services when vCert asks, then test a sign-in.</li>
 </ol>
+<p>See <a href="../../../internals/certificate-chain/">Certificate Chain</a> for how the certificates fit together.</p>
 <hr />
 <h2 id="product-integration-broken-after-certificate-change">Product Integration Broken After Certificate Change<a class="headerlink" href="#product-integration-broken-after-certificate-change" title="Permanent link">&para;</a></h2>
 <p><strong>Affected integrations:</strong> Aria Operations, Aria Ops for Logs, Veeam, SRM, NSX, Horizon.</p>
@@ -8318,7 +8320,7 @@ Diagnosing and resolving certificate errors across the VMware platform — VCSA 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 11:34:03 UTC"><span class="timeago" datetime="2026-12-22T11:34:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 11:34:03 UTC">2026-12-22</span>
   </span>
 
     

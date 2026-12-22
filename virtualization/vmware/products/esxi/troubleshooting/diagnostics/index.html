@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli for live storage and network state, run esxtop in batch mode to capture...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli for live storage and network state, run esxtop in batch mode to capture...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9647,35 +9647,14 @@ ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli
 </div>
 <hr />
 <h2 id="step-7-collect-support-bundle-for-vmware-sr">Step 7 — Collect support bundle for VMware SR<a class="headerlink" href="#step-7-collect-support-bundle-for-vmware-sr" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># On the ESXi host</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vm-support<span class="w"> </span>-n<span class="w"> </span>-w<span class="w"> </span>/tmp/
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Output: /tmp/esx-&lt;hostname&gt;-&lt;date&gt;.tgz</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># -n = no interactive prompt; -w = output directory</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Transfer to a workstation</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>scp<span class="w"> </span>root@&lt;esxi-host&gt;:/tmp/esx-*.tgz<span class="w"> </span>/local/path/
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Alternative: vSphere Client</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Host → Actions → Export System Logs</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># This downloads logs from vCenter for both the host and vCenter itself</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Include in VMware SR:</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># - vm-support bundle .tgz</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># - esxtop CSV if performance is involved</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># - Specific error lines from vmkernel.log and hostd.log</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># - Time window and VM/datastore names involved</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># On the ESXi host: save the bundle to a datastore with enough free space</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Generating support bundle for host esx-prod-01.lab.local...
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Collecting system information...
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Collecting log files...
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Collecting performance data...
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Creating bundle...
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Support bundle created: /tmp/esx-prod-01-2024-01-15-14-32-45.tgz
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Bundle size: 287 MB
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>root@esx-prod-01:/tmp# scp root@esx-prod-01:/tmp/esx-*.tgz /local/path/
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>esx-prod-01-2024-01-15-14-32-45.tgz                100%  287MB   8.2MB/s   00:35
+<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
 </code></pre></div>
+<p>You can also right-click the host in the vSphere Client and choose <strong>Export System Logs</strong>.</p>
+<p><strong>Send with the support request:</strong> the bundle, an esxtop CSV file if it's a performance problem, the exact error lines, the time of the problem (with the time zone), and the names of the VMs and datastores.</p>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/313542">Broadcom KB 313542</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -9692,7 +9671,7 @@ ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli
 </tr>
 <tr>
 <td><code>No such file or directory</code></td>
-<td>Run <code>vm-support -n -w /tmp/</code> first to generate the bundle before attempting to transfer it.</td>
+<td>Run <code>vm-support</code> first to create the bundle before attempting to transfer it.</td>
 </tr>
 <tr>
 <td><code>Disk space exhausted</code></td>
@@ -9779,7 +9758,7 @@ ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 19:49:49 UTC"><span class="timeago" datetime="2026-12-01T19:49:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 19:49:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 11:34:03 UTC"><span class="timeago" datetime="2026-12-22T11:34:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 11:34:03 UTC">2026-12-22</span>
   </span>
 
     
