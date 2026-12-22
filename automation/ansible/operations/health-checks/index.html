@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Health Checks", "url": "https://chrisanastasiadis.com/automation/ansible/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Health Checks", "url": "https://chrisanastasiadis.com/automation/ansible/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7585,154 +7585,15 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see the per-command references: https://docs.ansible.com/ansible/latest/cli/ansible.html, https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html, https://github.com/ansible/awx/tree/devel/awxkit
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ansible-inventory: error: unrecognized arguments: -i &lt;inventory&gt;</code></td>
-<td>Replace <code>&lt;inventory&gt;</code> with actual inventory path (e.g., <code>-i /etc/ansible/hosts</code> or <code>-i inventory/production/</code>).</td>
-</tr>
-<tr>
-<td><code>ERROR! Decryption failed</code></td>
-<td>Verify vault password file exists and contains correct password, or use <code>--ask-vault-pass</code> instead of <code>--vault-password-file</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR! the playbook: &lt;playbook.yml&gt; could not be found</code></td>
-<td>Confirm playbook path is correct and file exists in current working directory or use absolute path.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Count hosts per group</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"hosts"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>3
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ansible-inventory: command not found</code></td>
-<td>Install ansible with <code>pip install ansible</code> or <code>apt install ansible</code>.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Verify the inventory file path exists and use the correct <code>-i</code> flag syntax (e.g., <code>-i ./hosts</code> or <code>-i /etc/ansible/hosts</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Validate inventory syntax</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>--yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>--yaml
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>all:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  children:
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    ungrouped: {}
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    webservers:
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>      hosts:
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        web01.prod.internal:
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>          ansible_host: 192.168.1.42
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>          ansible_user: deploy
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>          ansible_port: 22
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>        web02.prod.internal:
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>          ansible_host: 192.168.1.43
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>          ansible_user: deploy
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>          ansible_port: 22
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    databases:
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>      hosts:
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>        db01.prod.internal:
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>          ansible_host: 192.168.2.10
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>          ansible_user: dbadmin
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>          ansible_port: 3306
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    monitoring:
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>      hosts:
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>        monitor01.prod.internal:
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>          ansible_host: 192.168.3.5
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>          ansible_user: monitor
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>          ansible_port: 22
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  vars:
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>    ansible_become: true
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>    ansible_become_method: sudo
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[WARNING]: Unable to parse &lt;inventory&gt; as an inventory source</code></td>
-<td>Verify the inventory file path is correct and the file exists in the current directory or use an absolute path.</td>
-</tr>
-<tr>
-<td><code>[ERROR]: Unable to parse &lt;inventory&gt; as YAML</code></td>
-<td>Check that the inventory file is valid YAML with proper indentation and syntax using <code>yamllint &lt;inventory&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>[WARNING]: No inventory was parsed</code></td>
-<td>Ensure the inventory file contains at least one host or group definition; an empty file will produce this warning.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check for unreachable hosts in a dry run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"UNREACHABLE|FAILED"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"UNREACHABLE|FAILED"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>web-prod-01 | SUCCESS =&gt; {"ansible_facts": {"discovered_interpreter_python": "/usr/bin/python3"}, "ping": "pong"}
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>db-backup-02 | UNREACHABLE! =&gt; {
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    "changed": false,
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    "msg": "Failed to connect to the host via ssh: ssh: connect to host 10.42.18.55 port 22: Connection timed out",
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    "unreachable": true
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>}
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>cache-node-03 | FAILED! =&gt; {
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    "msg": "Aborting, target uses selinux without python selinux bindings installed",
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    "failed": true
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>}
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>lb-secondary-04 | SUCCESS =&gt; {"ping": "pong"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Failed to connect to the host via ssh: ssh: connect to host 10.42.18.55 port 22: Connection timed out</code></td>
-<td>Verify the target host is online, SSH port 22 is open, and network connectivity exists from the Ansible control node.</td>
-</tr>
-<tr>
-<td><code>Aborting, target uses selinux without python selinux bindings installed</code></td>
-<td>Install the <code>python3-selinux</code> package on the target host or disable SELinux enforcement temporarily.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure the SSH key specified in the inventory or ansible.cfg is correct and the target host has the public key in <code>~/.ssh/authorized_keys</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key health indicators</strong></p>
 <table>
 <thead>
@@ -7769,169 +7630,16 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 <h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
 <p>SSH connectivity must be confirmed before any playbook run. Unreachable hosts cause partial execution and can leave managed systems in an inconsistent state.</p>
 <p><strong>Ping all hosts</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>node-web-01 | SUCCESS =&gt; {
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    "ansible_facts": {
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    },
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    "changed": false,
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    "ping": "pong"
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>}
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>node-web-02 | SUCCESS =&gt; {
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    "ansible_facts": {
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    },
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    "changed": false,
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    "ping": "pong"
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>}
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>node-db-01 | SUCCESS =&gt; {
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    "ansible_facts": {
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>    },
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>    "changed": false,
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    "ping": "pong"
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>}
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>node-cache-01 | UNREACHABLE! =&gt; {
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>    "changed": false,
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    "msg": "Failed to connect to the host via ssh: ssh: connect to host 10.42.8.15 port 22: Connection timed out",
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>    "unreachable": true
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[WARNING]: Unable to parse &lt;inventory&gt; as an inventory source</code></td>
-<td>Verify the inventory file path is correct and readable with <code>cat &lt;inventory&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>fatal: [node-web-01]: UNREACHABLE! =&gt; ... Connection refused</code></td>
-<td>Ensure SSH is running on the target host and the control node has network connectivity and correct SSH keys configured.</td>
-</tr>
-<tr>
-<td><code>[ERROR]: Inventory parsing failed: expected key=value pairs</code></td>
-<td>Check that the inventory file uses valid INI or YAML syntax with proper host definitions.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Ping a specific group</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ansible<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ansible<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>web-server-01 | SUCCESS =&gt; {
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    "ansible_facts": {
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    },
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    "changed": false,
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    "ping": "pong"
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>}
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>web-server-02 | SUCCESS =&gt; {
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    "ansible_facts": {
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    },
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    "changed": false,
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    "ping": "pong"
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>}
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>db-server-01 | SUCCESS =&gt; {
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    "ansible_facts": {
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>        "discovered_interpreter_python": "/usr/bin/python3"
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>    },
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    "changed": false,
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>    "ping": "pong"
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>}
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>cache-server-01 | UNREACHABLE! =&gt; {
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>    "changed": false,
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>    "msg": "Failed to connect to the host via ssh: ssh: connect to host 10.2.14.87 port 22: Connection timed out",
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>    "unreachable": true
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[WARNING]: Unable to parse &lt;inventory&gt; as an inventory source</code></td>
-<td>Verify the inventory file path is correct and readable with <code>cat &lt;inventory&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>fatal: [&lt;hostname&gt;]: UNREACHABLE! =&gt; {"msg": "Failed to connect to the host via ssh"}</code></td>
-<td>Confirm SSH connectivity to the host with <code>ssh -vvv &lt;hostname&gt;</code> and verify the host is online and port 22 is open.</td>
-</tr>
-<tr>
-<td><code>[ERROR]: Syntax Error while loading YAML from &lt;inventory&gt;</code></td>
-<td>Check the inventory file for YAML formatting errors using <code>ansible-inventory -i &lt;inventory&gt; --list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Test with verbose output to see SSH details</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>-vvv<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"SSH|ESTABLISH|FAILED"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>-vvv<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"SSH|ESTABLISH|FAILED"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>&lt;192.168.1.10&gt; ESTABLISH SSH connection for user=ansible
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>&lt;192.168.1.11&gt; ESTABLISH SSH connection for user=ansible
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>&lt;192.168.1.12&gt; ESTABLISH SSH connection for user=ansible
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>&lt;192.168.1.15&gt; FAILED! =&gt; {
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    "msg": "Failed to connect to the host via ssh: ssh: connect to host 192.168.1.15 port 22: Connection refused"
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>}
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>&lt;192.168.1.20&gt; ESTABLISH SSH connection for user=ansible
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>&lt;192.168.1.21&gt; ESTABLISH SSH connection for user=ansible
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Failed to connect to the host via ssh: ssh: connect to host &lt;IP&gt; port 22: Connection refused</code></td>
-<td>Verify the target host is running and SSH daemon is listening on port 22, or check firewall rules blocking the connection.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure the SSH key specified in ansible.cfg or -u flag exists and has correct permissions (600), and the public key is in the target's ~/.ssh/authorized_keys.</td>
-</tr>
-<tr>
-<td><code>[Errno -2] Name or service not known</code></td>
-<td>Verify the hostname in your inventory file resolves correctly by running <code>getent hosts &lt;hostname&gt;</code> or use IP addresses instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check SSH key and user</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"whoami"</span><span class="w"> </span>--become
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>node1.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>root
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>node2.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>root
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>node3.staging | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>root
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>db-primary.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>root
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>cache-01.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>root
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"whoami"</span><span class="w"> </span>--become
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7947,52 +7655,12 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 <td><code>fatal: [node1.prod]: FAILED! =&gt; {"msg": "Missing sudo password"}</code></td>
 <td>Add <code>-K</code> (<code>--ask-become-pass</code>) to prompt for the become password, or configure passwordless sudo with <code>NOPASSWD</code>.</td>
 </tr>
-<tr>
-<td><code>fatal: [node2.prod]: FAILED! =&gt; {"msg": "Unable to parse /etc/ansible/hosts as an inventory source"}</code></td>
-<td>Verify the inventory file path is correct and readable with <code>cat &lt;inventory&gt;</code> before running the command.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <p><strong>Verify Python interpreter on managed nodes</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"python3 --version"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"python3 --version"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>node-web-01 | CHANGED | rc=0 &gt;&gt;
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Python 3.11.7
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>node-web-02 | CHANGED | rc=0 &gt;&gt;
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Python 3.10.12
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>node-db-01 | CHANGED | rc=0 &gt;&gt;
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>Python 3.9.18
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>node-cache-01 | CHANGED | rc=0 &gt;&gt;
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>Python 3.11.7
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>node-app-03 | FAILED | rc=127 &gt;&gt;
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>/bin/sh: 1: python3: not found
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[Errno 2] No such file or directory</code></td>
-<td>Verify the inventory file path is correct and readable with <code>cat &lt;inventory&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>fatal: [node-app-03]: UNREACHABLE! =&gt; {"msg": "Failed to connect to the host via ssh"}</code></td>
-<td>Ensure SSH connectivity to all hosts with <code>ansible all -i &lt;inventory&gt; -m ping</code> and verify SSH keys/credentials are configured.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key health indicators</strong></p>
 <table>
 <thead>
@@ -8029,156 +7697,17 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 <h2 id="vault-and-secrets">Vault and Secrets<a class="headerlink" href="#vault-and-secrets" title="Permanent link">&para;</a></h2>
 <p>Ansible Vault encrypts sensitive variables. Confirm that vault-encrypted files can be decrypted and that vault passwords are accessible to the automation process.</p>
 <p><strong>Test vault decryption</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ansible-vault<span class="w"> </span>view<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ansible-vault<span class="w"> </span>view<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>---
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a># Ansible vault file contents
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>db_password: "p@ssw0rd_prod_2024"
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>api_key: "sk-proj-abc123def456ghi789jkl"
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>ssl_cert_path: "/etc/ssl/certs/prod.crt"
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>redis_host: "redis-prod-01.internal"
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>redis_port: 6379
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>backup_s3_bucket: "company-backups-prod"
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>slack_webhook_url: "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX"
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>---
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Decryption failed</code></td>
-<td>Verify the vault password file exists and contains the correct password used to encrypt the file.</td>
-</tr>
-<tr>
-<td><code>[Errno 2] No such file or directory: '&lt;encrypted-file&gt;'</code></td>
-<td>Confirm the encrypted file path is correct and the file exists in the current directory or provide an absolute path.</td>
-</tr>
-<tr>
-<td><code>[Errno 13] Permission denied: '&lt;vault-pass&gt;'</code></td>
-<td>Ensure the vault password file is readable by the current user with <code>chmod 600 &lt;vault-pass&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Verify vault-encrypted variable is readable in a playbook context</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>debug<span class="w"> </span>-a<span class="w"> </span><span class="s2">"var=&lt;vault_variable&gt;"</span><span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>debug<span class="w"> </span>-a<span class="w"> </span><span class="s2">"var=&lt;vault_variable&gt;"</span><span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>prod-web-01 | SUCCESS =&gt; {
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    "vault_variable": "db_password_prod_2024"
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>}
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>prod-web-02 | SUCCESS =&gt; {
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>    "vault_variable": "db_password_prod_2024"
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>}
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>prod-db-01 | SUCCESS =&gt; {
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>    "vault_variable": "db_password_prod_2024"
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>}
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>staging-web-01 | SUCCESS =&gt; {
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>    "vault_variable": "db_password_prod_2024"
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>}
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>staging-db-01 | SUCCESS =&gt; {
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>    "vault_variable": "db_password_prod_2024"
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>}
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>PLAY RECAP *********************************************************************
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>prod-web-01                : ok=1    changed=0    unreachable=0    failed=0
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>prod-web-02                : ok=1    changed=0    unreachable=0    failed=0
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>prod-db-01                 : ok=1    changed=0    unreachable=0    failed=0
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>staging-web-01             : ok=1    changed=0    unreachable=0    failed=0
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>staging-db-01              : ok=1    changed=0    unreachable=0    failed=0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR! Decryption failed</code></td>
-<td>Verify the vault password file is correct and matches the vault that encrypted the variable.</td>
-</tr>
-<tr>
-<td><code>fatal: [prod-web-01]: FAILED! =&gt; {"msg": "The variable &lt;vault_variable&gt; is undefined"}</code></td>
-<td>Ensure the variable name is spelled correctly and exists in your group_vars or host_vars encrypted files.</td>
-</tr>
-<tr>
-<td><code>[Errno 2] No such file or directory: '&lt;inventory&gt;'</code></td>
-<td>Provide the correct path to your inventory file (e.g., <code>inventory/production.ini</code> or <code>inventory/hosts.yml</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Re-key vault file (rotate vault password)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>ansible-vault<span class="w"> </span>rekey<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;old-vault-pass&gt;<span class="w"> </span>--new-vault-password-file<span class="w"> </span>&lt;new-vault-pass&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ansible-vault<span class="w"> </span>rekey<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;old-vault-pass&gt;<span class="w"> </span>--new-vault-password-file<span class="w"> </span>&lt;new-vault-pass&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Rekey successful
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Decryption failed</code></td>
-<td>Verify the old vault password file is correct and the encrypted file hasn't been corrupted.</td>
-</tr>
-<tr>
-<td><code>[Errno 2] No such file or directory: '&lt;old-vault-pass&gt;'</code></td>
-<td>Ensure the old vault password file path is absolute or relative to your current working directory, and the file exists.</td>
-</tr>
-<tr>
-<td><code>[Errno 13] Permission denied: '&lt;new-vault-pass&gt;'</code></td>
-<td>Make sure the new vault password file is readable (chmod 600) and owned by the user running ansible-vault.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>List all vault-encrypted files in the project</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">'\$ANSIBLE_VAULT'</span><span class="w"> </span>.<span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yml"</span><span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yaml"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">'\$ANSIBLE_VAULT'</span><span class="w"> </span>.<span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yml"</span><span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yaml"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>./roles/database/defaults/main.yml
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>./roles/security/vars/encrypted.yml
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>./roles/monitoring/group_vars/production.yml
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>./roles/networking/host_vars/router-01.yml
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>./playbooks/deploy-prod.yml
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>./inventories/staging/group_vars/webservers.yml
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Ensure the command is run from the Ansible project root directory where YAML files exist.</td>
-</tr>
-<tr>
-<td><code>grep: ./roles: No such file or directory</code></td>
-<td>Verify the directory structure exists; if running in a different location, provide the correct path to the Ansible project.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key health indicators</strong></p>
 <table>
 <thead>
@@ -8215,9 +7744,9 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 <h2 id="awx-automation-platform">AWX / Automation Platform<a class="headerlink" href="#awx-automation-platform" title="Permanent link">&para;</a></h2>
 <p>AWX (open source) and Red Hat Ansible Automation Platform (AAP) provide a centralised job scheduler, RBAC, and credential store. Health checks here focus on service availability and job queue status.</p>
 <p><strong>List recent failed jobs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failed<span class="w"> </span>--order_by<span class="o">=</span>-finished
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failed<span class="w"> </span>--order_by<span class="o">=</span>-finished
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8230,81 +7759,27 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 </thead>
 <tbody>
 <tr>
-<td><code>Error: The provided token is invalid or expired</code></td>
-<td>Re-authenticate with <code>awx login</code> using valid credentials.</td>
-</tr>
-<tr>
 <td><code>Error: No such option: --status</code></td>
 <td>Verify AWX CLI version supports the <code>--status</code> flag; update with <code>pip install --upgrade awxkit</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to http://localhost:8052</code></td>
-<td>Ensure AWX controller is running and accessible; check <code>awx config host</code> points to correct URL.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p><strong>List running jobs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>running
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>running
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The server could not be reached</code></td>
-<td>Verify AWX/Tower is running and accessible, then check your AWX_HOST and AWX_VERIFY_SSL environment variables.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid OAuth2 token</code></td>
-<td>Re-authenticate using <code>awx login</code> with valid credentials for your AWX instance.</td>
-</tr>
-<tr>
-<td><code>Error: You do not have permission to perform this action</code></td>
-<td>Ensure your AWX user account has the "System Auditor" or "Admin" role to view job status.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check AWX service pods (Kubernetes deployment)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>awx
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>awx
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "pods" on API group ""</code></td>
-<td>Verify the Kubernetes cluster is accessible with <code>kubectl cluster-info</code> and check your kubeconfig context.</td>
-</tr>
-<tr>
-<td><code>Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:default:default" cannot list resource "pods" in API group "" in the namespace "awx"</code></td>
-<td>Ensure your service account has RBAC permissions by applying the appropriate ClusterRole and ClusterRoleBinding for pod listing.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>All pods should show <code>Running</code> status. Pods in <code>CrashLoopBackOff</code> or <code>Error</code> state require immediate investigation.</p>
 <p><strong>Check AWX capacity (forks headroom)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>awx<span class="w"> </span>instances<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>awx<span class="w"> </span>instances<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8319,14 +7794,6 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
 <tr>
 <td><code>Error: The server could not be reached</code></td>
 <td>Verify the AWX API endpoint is accessible and the AWX pods are running (<code>kubectl get pods -n awx</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Invalid credentials or authentication token</code></td>
-<td>Ensure your AWX authentication token is valid by checking <code>awx config</code> and re-authenticating with <code>awx login</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command not found: awx</code></td>
-<td>Install the AWX CLI tool with <code>pip install awxkit</code> or verify it is in your PATH.</td>
 </tr>
 </tbody>
 </table>
@@ -8412,7 +7879,7 @@ Health Checks reference covering Inventory Health, Connectivity, Vault and Secre
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

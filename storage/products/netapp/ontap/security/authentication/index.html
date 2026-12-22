@@ -8698,66 +8698,27 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <p>Always lock the <code>diag</code> account on production clusters:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>security<span class="w"> </span>login<span class="w"> </span>lock<span class="w"> </span>-username<span class="w"> </span>diag<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "diag" is not a valid user on vserver "cluster-prod"</code></td>
-<td>Verify the username exists with <code>security login show</code> before locking.</td>
-</tr>
-<tr>
-<td><code>Error: This operation is not permitted: user "admin" cannot lock built-in user "diag"</code></td>
-<td>Use a cluster admin account or check if the user role permits lock operations.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="ssh-public-key-authentication">SSH Public Key Authentication<a class="headerlink" href="#ssh-public-key-authentication" title="Permanent link">&para;</a></h2>
 <p>Public key authentication is required for admin accounts and service accounts in production environments. Password authentication for SSH should be disabled for the <code>admin</code> account once key access is confirmed.</p>
 <h3 id="adding-public-keys">Adding Public Keys<a class="headerlink" href="#adding-public-keys" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Add a public key for an existing user account</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>-username<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-rsa AAAA...rest_of_key...user@host"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Add an Ed25519 key (preferred for new keys)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span>-username<span class="w"> </span>svc-ansible<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...key...user@host"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># List all configured public keys</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Show public keys for a specific user</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Public Key created.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Public Key created.
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Index Username                   Algorithm  Fingerprint
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>----- -------------------------- ---------- ----------------------------------------
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>0     admin                      rsa        SHA256:KxZ9pL2mN8vQ3rT5wY7aB1cD4eF6gH9jK0lM2nO4pQ
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>1     admin                      rsa        SHA256:9mK8lJ7iH6gF5dE4cR3bQ2aP1oN0mL9kJ8iH7gF6e
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>0     svc-ansible                ed25519    SHA256:TpQ1rS2tU3vW4xY5zA6bB7cC8dD9eE0fF1gG2hH3iI
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>0     diag                       rsa        SHA256:MnO9pQ0rR1sS2tT3uU4vV5wW6xX7yY8zA9bB0cC1dD
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Index Username                   Algorithm  Fingerprint
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>----- -------------------------- ---------- ----------------------------------------
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>0     admin                      rsa        SHA256:KxZ9pL2mN8vQ3rT5wY7aB1cD4eF6gH9jK0lM2nO4pQ
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>1     admin                      rsa        SHA256:9mK8lJ7iH6gF5dE4cR3bQ2aP1oN0mL9kJ8iH7gF6e
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Add a public key for an existing user account</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>-username<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-rsa AAAA...rest_of_key...user@host"</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Add an Ed25519 key (preferred for new keys)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span>-username<span class="w"> </span>svc-ansible<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...key...user@host"</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># List all configured public keys</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Show public keys for a specific user</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8773,10 +8734,6 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <td><code>Error: Entry already exists at index 0</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
-<tr>
-<td><code>Error: Invalid public key format</code></td>
-<td>Ensure the key string is complete and properly formatted (starts with <code>ssh-rsa</code>, <code>ssh-ed25519</code>, or <code>ecdsa-sha2-nistp256</code>).</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -8785,142 +8742,60 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <p class="admonition-title">Command that removed the admin account's password login over SSH removed</p>
 <p>The reminder to test the SSH key was only a comment. Pasting the whole block skipped the test, so <strong>it could block the admin account from signing in over SSH</strong>. If anyone used it, keep any open admin session open. Test SSH key sign-in from a <strong>separate</strong> session, and check that another approved administrator can sign in. <strong>If you're locked out, don't restart or reset anything.</strong> Contact NetApp support. Before any change, use NetApp's guide for your version. Get approval, test the key <strong>and</strong> another way to sign in, and agree how you'd recover. This is general safety guidance, not a vendor procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show the admin account's sign-in methods and SSH keys</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Show the admin account's sign-in methods and SSH keys</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <h3 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Add the new key (index 1) before removing the old one</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span>-username<span class="w"> </span>admin<span class="w"> </span>-index<span class="w"> </span><span class="m">1</span><span class="w"> </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...new_key"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># After confirming new key works, delete the old key</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>delete<span class="w"> </span>-username<span class="w"> </span>admin<span class="w"> </span>-index<span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Add the new key (index 1) before removing the old one</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span>-username<span class="w"> </span>admin<span class="w"> </span>-index<span class="w"> </span><span class="m">1</span><span class="w"> </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...new_key"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># After confirming new key works, delete the old key</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>delete<span class="w"> </span>-username<span class="w"> </span>admin<span class="w"> </span>-index<span class="w"> </span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(no output — command completes silently)
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>(no output — command completes silently)
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: entry already exists</code></td>
-<td>Verify the public key doesn't already exist for this user with <code>security login publickey show -username admin</code>.</td>
-</tr>
-<tr>
-<td><code>Error: cannot delete the last public key for user</code></td>
-<td>Ensure at least one valid public key remains; create the new key and test SSH access before deleting the old one.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="active-directory-cifs-authentication">Active Directory / CIFS Authentication<a class="headerlink" href="#active-directory-cifs-authentication" title="Permanent link">&para;</a></h2>
 <p>Joining an SVM to Active Directory enables CIFS/SMB file access using Kerberos authentication and allows domain accounts to be used for ONTAP management login.</p>
 <h3 id="joining-an-svm-to-active-directory">Joining an SVM to Active Directory<a class="headerlink" href="#joining-an-svm-to-active-directory" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Join an SVM to Active Directory for CIFS/SMB</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Requires Domain Admin credentials at join time</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-cifs-server<span class="w"> </span>&lt;netbios-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>-domain<span class="w"> </span>&lt;domain.corp&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span>-ou<span class="w"> </span><span class="s2">"OU=StorageServers,DC=domain,DC=corp"</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Verify CIFS domain join and DC connectivity</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Check AD join status</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>ad-status
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Check which DCs the SVM is communicating with</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Join an SVM to Active Directory for CIFS/SMB</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Requires Domain Admin credentials at join time</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span>-cifs-server<span class="w"> </span>&lt;netbios-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span>-domain<span class="w"> </span>&lt;domain.corp&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span>-ou<span class="w"> </span><span class="s2">"OU=StorageServers,DC=domain,DC=corp"</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Verify CIFS domain join and DC connectivity</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Check AD join status</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>ad-status
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Check which DCs the SVM is communicating with</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Vserver: svm_prod_01
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>CIFS Server Name: NAS-PROD-01
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Domain: domain.corp
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Organizational Unit: OU=StorageServers,DC=domain,DC=corp
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Domain Workgroup: DOMAIN
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Status: joined
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Vserver            AD-Status
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>------------------ ----------
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>svm_prod_01        joined
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Server Name          Address         Preferred
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>-------------------- --------------- ---------
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>dc01.domain.corp     192.168.10.45   true
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>dc02.domain.corp     192.168.10.46   false
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>dc03.domain.corp     192.168.10.47   false
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>CIFS server "NAS-PROD-01" already exists on Vserver "svm_prod_01".</code></td>
-<td>Verify the SVM is not already domain-joined using <code>vserver cifs show -vserver &lt;svm&gt;</code> before attempting to create a new CIFS server.</td>
-</tr>
-<tr>
-<td><code>Failed to join domain "domain.corp": Authentication failed (Kerberos error 24)</code></td>
-<td>Confirm Domain Admin credentials are correct and the SVM has network connectivity to at least one domain controller on port 389 (LDAP) and 88 (Kerberos).</td>
-</tr>
-<tr>
-<td><code>Failed to join domain "domain.corp": The specified organizational unit does not exist.</code></td>
-<td>Verify the OU path exists in Active Directory and use the correct DN format (e.g., <code>OU=StorageServers,DC=domain,DC=corp</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="domain-account-management-login">Domain Account Management Login<a class="headerlink" href="#domain-account-management-login" title="Permanent link">&para;</a></h3>
 <p>Domain accounts can be granted ONTAP management access without requiring a local account:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Grant an AD user SSH access with a specific role</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span><span class="s2">"DOMAIN\\admin-user"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>-authentication-method<span class="w"> </span>domain<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Grant an AD group access (ONTAP 9.8+)</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span><span class="s2">"DOMAIN\\StorageAdmins"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">    </span>-authentication-method<span class="w"> </span>domain<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># Verify domain login configuration</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-authentication-method<span class="w"> </span>domain
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>cluster1::&gt; security login create -user-or-group-name "DOMAIN\admin-user" -application ssh -authentication-method domain -role admin -vserver cluster1
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>(no output — command completes silently)
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>cluster1::&gt; security login create -user-or-group-name "DOMAIN\StorageAdmins" -application ssh -authentication-method domain -role admin -vserver cluster1
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>(no output — command completes silently)
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>cluster1::&gt; security login show -authentication-method domain
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Vserver: cluster1
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>                                                 Authentication             Acct
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>User/Group Name              Application Method    Locked Role Name
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>---------------------------- ----------- --------- ------ ----------------
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>DOMAIN\admin-user            ssh         domain     false  admin
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>DOMAIN\StorageAdmins         ssh         domain     false  admin
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>2 entries were displayed.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Grant an AD user SSH access with a specific role</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span><span class="s2">"DOMAIN\\admin-user"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>-authentication-method<span class="w"> </span>domain<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Grant an AD group access (ONTAP 9.8+)</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span><span class="s2">"DOMAIN\\StorageAdmins"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">    </span>-authentication-method<span class="w"> </span>domain<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">    </span>-role<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Verify domain login configuration</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-authentication-method<span class="w"> </span>domain
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8932,14 +8807,6 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Error: "DOMAIN\admin-user" is not a valid user name</code></td>
-<td>Escape the backslash properly in your shell context or use single quotes around the username string.</td>
-</tr>
-<tr>
-<td><code>Error: This user already exists</code></td>
-<td>The login entry already exists; use <code>security login modify</code> to change its role or authentication method instead.</td>
-</tr>
 <tr>
 <td><code>Error: Domain authentication is not configured</code></td>
 <td>For cluster (admin SVM) domain accounts, configure an authentication tunnel through a CIFS-enabled data SVM with <code>security login domain-tunnel create -vserver &lt;data_svm&gt;</code>.</td>
@@ -8951,49 +8818,28 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <h2 id="ldap-integration">LDAP Integration<a class="headerlink" href="#ldap-integration" title="Permanent link">&para;</a></h2>
 <p>LDAP is used for name service lookups — resolving NFS UIDs and GIDs to usernames, and mapping Windows SIDs to UNIX IDs for mixed-security volumes.</p>
 <h3 id="ldap-client-configuration">LDAP Client Configuration<a class="headerlink" href="#ldap-client-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create an LDAP client configuration</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>client<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>-servers<span class="w"> </span>&lt;ldap-server-ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span>-base-dn<span class="w"> </span><span class="s2">"DC=domain,DC=corp"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span>-schema<span class="w"> </span>RFC-2307<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span>-bind-dn<span class="w"> </span><span class="s2">"CN=svc-ontap-ldap,OU=Service Accounts,DC=domain,DC=corp"</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Set the bind password (prompted)</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>client<span class="w"> </span>modify-bind-password<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Apply LDAP client config to the SVM</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">    </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="c1"># Show LDAP configuration for an SVM</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="c1"># Test LDAP connectivity</span>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>LDAP client configuration created successfully.
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>LDAP configuration applied to SVM.
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Vserver: svm-prod-01
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Client Config: ldap-corp-primary
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Servers: 10.50.12.45
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Base DN: DC=domain,DC=corp
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Bind DN: CN=svc-ontap-ldap,OU=Service Accounts,DC=domain,DC=corp
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Schema: RFC-2307
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Client Enabled: true
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Query Timeout: 3 seconds
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Bind Timeout: 3 seconds
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>LDAP connectivity check results:
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Server: 10.50.12.45
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>Port: 389
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>Status: up
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>Response Time: 142ms
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>Bind Status: successful
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Create an LDAP client configuration</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>client<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span>-servers<span class="w"> </span>&lt;ldap-server-ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span>-base-dn<span class="w"> </span><span class="s2">"DC=domain,DC=corp"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>-schema<span class="w"> </span>RFC-2307<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>-bind-dn<span class="w"> </span><span class="s2">"CN=svc-ontap-ldap,OU=Service Accounts,DC=domain,DC=corp"</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Set the bind password (prompted)</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>client<span class="w"> </span>modify-bind-password<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Apply LDAP client config to the SVM</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">    </span>-client-config<span class="w"> </span>&lt;ldap-config-name&gt;
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="c1"># Show LDAP configuration for an SVM</span>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="c1"># Test LDAP connectivity</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ldap<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9009,105 +8855,54 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <td><code>Error: "LDAP client config &lt;ldap-config-name&gt; already exists"</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
-<tr>
-<td><code>Error: "LDAP server &lt;ldap-server-ip&gt; is unreachable"</code></td>
-<td>Verify network connectivity to the LDAP server, check firewall rules for port 389/636, and confirm the IP address is correct.</td>
-</tr>
-<tr>
-<td><code>Error: "Invalid bind DN or password"</code></td>
-<td>Verify the bind account credentials and DN format match your Active Directory structure using <code>ldapsearch</code> from a test client.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <h3 id="name-service-switch">Name Service Switch<a class="headerlink" href="#name-service-switch" title="Permanent link">&para;</a></h3>
 <p>The name service switch defines the order in which ONTAP resolves user and group information:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Show name service lookup order</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Configure lookup order (files first, then LDAP for passwd/group)</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span>-database<span class="w"> </span>passwd<span class="w"> </span>-sources<span class="w"> </span>files,ldap
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>-database<span class="w"> </span>group<span class="w"> </span>-sources<span class="w"> </span>files,ldap
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>-database<span class="w"> </span>netgroup<span class="w"> </span>-sources<span class="w"> </span>files,ldap
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show name service lookup order</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Configure lookup order (files first, then LDAP for passwd/group)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>-database<span class="w"> </span>passwd<span class="w"> </span>-sources<span class="w"> </span>files,ldap
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span>-database<span class="w"> </span>group<span class="w"> </span>-sources<span class="w"> </span>files,ldap
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>ns-switch<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span>-database<span class="w"> </span>netgroup<span class="w"> </span>-sources<span class="w"> </span>files,ldap
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Vserver: svm-prod-01
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Database    Sources
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>----------  ----------------
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>hosts       files,dns
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>passwd      files,ldap
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>group       files,ldap
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>netgroup    files,ldap
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>services    files
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>netmasks    files
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>protocols   files
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>rpc         files
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>ethers      files
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>bootparams  files
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>(no output — command completes silently)
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>(no output — command completes silently)
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "svm-prod-01" is not a valid vserver name</code></td>
-<td>Verify the SVM name exists with <code>vserver show</code> and use the correct name in the <code>-vserver</code> parameter.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid value specified for option "sources": "files,ldap"</code></td>
-<td>Ensure LDAP is configured on the SVM first with <code>vserver services name-service ldap client create</code> before adding it to ns-switch sources.</td>
-</tr>
-<tr>
-<td><code>Error: Access denied. Insufficient privileges to perform the requested operation</code></td>
-<td>Run the commands with cluster admin credentials or ensure your role has <code>vserver-admin</code> privileges.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="snmpv3-authentication">SNMPv3 Authentication<a class="headerlink" href="#snmpv3-authentication" title="Permanent link">&para;</a></h2>
 <p>SNMP is used for monitoring integration (Nagios, Zabbix, Prometheus via SNMP exporters). Only SNMPv3 should be used in production — SNMPv1 and v2c transmit community strings in plaintext.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Configure an SNMPv3 user (USM). ONTAP prompts for engine ID, authentication</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># protocol/password and privacy protocol (choose aes128)/password.</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-user-or-group-name<span class="w"> </span>snmpv3monitor<span class="w"> </span>-application<span class="w"> </span>snmp<span class="w"> </span>-authentication-method<span class="w"> </span>usm
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Add an SNMPv3 trap host (monitoring server)</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>add<span class="w"> </span>-peer-address<span class="w"> </span>&lt;monitoring-host-ip&gt;<span class="w"> </span>-usm-username<span class="w"> </span>snmpv3monitor
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Verify SNMP configuration</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-application<span class="w"> </span>snmp
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Delete all SNMPv1/v2c community strings</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>public
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>&lt;any-other-community&gt;
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c1"># Confirm no v1/v2c communities remain</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>show
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="c1"># Expected: no entries</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Configure an SNMPv3 user (USM). ONTAP prompts for engine ID, authentication</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># protocol/password and privacy protocol (choose aes128)/password.</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-user-or-group-name<span class="w"> </span>snmpv3monitor<span class="w"> </span>-application<span class="w"> </span>snmp<span class="w"> </span>-authentication-method<span class="w"> </span>usm
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Add an SNMPv3 trap host (monitoring server)</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>add<span class="w"> </span>-peer-address<span class="w"> </span>&lt;monitoring-host-ip&gt;<span class="w"> </span>-usm-username<span class="w"> </span>snmpv3monitor
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Verify SNMP configuration</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-application<span class="w"> </span>snmp
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Delete all SNMPv1/v2c community strings</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>public
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>&lt;any-other-community&gt;
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="c1"># Confirm no v1/v2c communities remain</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>show
+<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="c1"># Expected: no entries</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a># security login create prompts (vendor example, authPriv):
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Enter the authoritative entity's EngineID [local EngineID]:
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Which authentication protocol do you want to choose (none, md5, sha, sha2-256, sha512) [none]:
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>Enter the authentication protocol password (minimum 8 characters long):
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Enter the authentication protocol password again:
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Which privacy protocol do you want to choose (none, des, aes128) [none]:
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Enter privacy protocol password (minimum 8 characters long):
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Enter privacy protocol password again:
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a># Source: https://docs.netapp.com/us-en/ontap/networking/configure_snmpv3_users_in_a_cluster.html
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a># Other commands: output varies; see https://docs.netapp.com/us-en/ontap-cli/system-snmp-show.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a># security login create prompts (vendor example, authPriv):
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Enter the authoritative entity's EngineID [local EngineID]:
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Which authentication protocol do you want to choose (none, md5, sha, sha2-256, sha512) [none]:
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Enter the authentication protocol password (minimum 8 characters long):
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Enter the authentication protocol password again:
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>Which privacy protocol do you want to choose (none, des, aes128) [none]:
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>Enter privacy protocol password (minimum 8 characters long):
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>Enter privacy protocol password again:
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a># Source: https://docs.netapp.com/us-en/ontap/networking/configure_snmpv3_users_in_a_cluster.html
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a># Other commands: output varies; see https://docs.netapp.com/us-en/ontap-cli/system-snmp-show.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9122,14 +8917,6 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <tr>
 <td><code>Error: SNMP user "snmpv3monitor" already exists</code></td>
 <td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid IP address &lt;monitoring-host-ip&gt;</code></td>
-<td>Replace <code>&lt;monitoring-host-ip&gt;</code> with a valid IPv4 address (e.g., 192.168.45.120) and ensure the monitoring host is reachable from the cluster.</td>
-</tr>
-<tr>
-<td><code>Error: Community string "public" does not exist</code></td>
-<td>Verify the community name exists first by running <code>system snmp community show</code> before attempting deletion.</td>
 </tr>
 </tbody>
 </table>
@@ -9165,22 +8952,13 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 <h2 id="saml-sso-for-system-manager">SAML SSO for System Manager<a class="headerlink" href="#saml-sso-for-system-manager" title="Permanent link">&para;</a></h2>
 <p>ONTAP 9.8+ supports SAML 2.0-based single sign-on for the System Manager web UI. This integrates with enterprise identity providers (ADFS, Okta, Azure AD) to enforce corporate MFA and session policies.</p>
 <h3 id="saml-configuration-overview">SAML Configuration Overview<a class="headerlink" href="#saml-configuration-overview" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Enable SAML on the cluster</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>security<span class="w"> </span>saml-sp<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>-idp-uri<span class="w"> </span>&lt;idp-metadata-url&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>-sp-host<span class="w"> </span>&lt;cluster-management-fqdn&gt;
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Show SAML SP configuration (includes the configured IdP URI)</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>security<span class="w"> </span>saml-sp<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>SAML Service Provider created successfully.
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Vserver: cluster
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>IdP URI: https://idp.example.com/metadata.xml
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>SP Host: cluster-mgmt.example.com
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>Enabled: true
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>Binding: urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>NameID Format: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Enable SAML on the cluster</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>security<span class="w"> </span>saml-sp<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span>-idp-uri<span class="w"> </span>&lt;idp-metadata-url&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span>-sp-host<span class="w"> </span>&lt;cluster-management-fqdn&gt;
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Show SAML SP configuration (includes the configured IdP URI)</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>security<span class="w"> </span>saml-sp<span class="w"> </span>show
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9193,16 +8971,8 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Invalid IdP metadata URL format</code></td>
-<td>Verify the <code>-idp-uri</code> parameter is a valid HTTPS URL and the metadata endpoint is accessible from the cluster.</td>
-</tr>
-<tr>
 <td><code>Error: SAML SP already exists on vserver "cluster"</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot resolve cluster management FQDN</code></td>
-<td>Ensure the <code>-sp-host</code> parameter matches the cluster's management interface FQDN and is resolvable in DNS.</td>
 </tr>
 </tbody>
 </table>
@@ -9214,119 +8984,36 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 4. Test login via System Manager — ONTAP redirects to the IdP for authentication</p>
 <h3 id="saml-bypass-break-glass">SAML Bypass (Break-Glass)<a class="headerlink" href="#saml-bypass-break-glass" title="Permanent link">&para;</a></h3>
 <p>SAML enforcement locks out password-based System Manager login. Maintain a local <code>admin</code> account with SSH key access as a break-glass method in case the IdP is unavailable.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># SAML applies to HTTP (System Manager) only</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># SSH with local admin account always works regardless of SAML state</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># Verify local admin SSH key access before enabling SAML</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin<span class="w"> </span>-application<span class="w"> </span>ssh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># SAML applies to HTTP (System Manager) only</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># SSH with local admin account always works regardless of SAML state</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Verify local admin SSH key access before enabling SAML</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>admin<span class="w"> </span>-application<span class="w"> </span>ssh
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Vserver: cluster1
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Username: admin
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Application: ssh
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Authentication-method: publickey
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>Role: admin
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>Locked: false
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Expire-time: -
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>Comment: -
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "admin" is not a valid username for Vserver "cluster1"</code></td>
-<td>Verify the username exists with <code>security login show</code> and use the correct Vserver name with <code>-vserver</code> parameter if in a multi-Vserver environment.</td>
-</tr>
-<tr>
-<td><code>Error: entry doesn't exist</code></td>
-<td>Ensure an SSH public key is already configured for the admin user with <code>security login publickey load-from-uri</code> or <code>security login publickey create</code> before enabling SAML.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="kerberos-for-nfs">Kerberos for NFS<a class="headerlink" href="#kerberos-for-nfs" title="Permanent link">&para;</a></h2>
 <p>NFSv4.1 with Kerberos (krb5, krb5i, krb5p) provides strong authentication and optional integrity/privacy for NFS data. This is required in environments with compliance mandates for in-flight encryption of NAS traffic.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Check NFS Kerberos configuration on an SVM</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Enable Kerberos on a specific NFS LIF</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>interface<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="w">    </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="w">    </span>-spn<span class="w"> </span>nfs/&lt;lif_fqdn&gt;@&lt;KERBEROS_REALM&gt;
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Show Kerberos realms configured</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>realm<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># Create a Kerberos realm configuration</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>realm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="w">    </span>-realm<span class="w"> </span>&lt;KERBEROS_REALM&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="w">    </span>-kdc-vendor<span class="w"> </span>Microsoft<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="w">    </span>-kdc-ip<span class="w"> </span>&lt;domain-controller-ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a><span class="w">    </span>-kdc-port<span class="w"> </span><span class="m">88</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a><span class="w">    </span>-adserver-ip<span class="w"> </span>&lt;domain-controller-ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a><span class="w">    </span>-adserver-name<span class="w"> </span>&lt;dc-hostname&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Check NFS Kerberos configuration on an SVM</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Enable Kerberos on a specific NFS LIF</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>interface<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">    </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">    </span>-spn<span class="w"> </span>nfs/&lt;lif_fqdn&gt;@&lt;KERBEROS_REALM&gt;
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># Show Kerberos realms configured</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>realm<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="c1"># Create a Kerberos realm configuration</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>kerberos<span class="w"> </span>realm<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="w">    </span>-realm<span class="w"> </span>&lt;KERBEROS_REALM&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">    </span>-kdc-vendor<span class="w"> </span>Microsoft<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">    </span>-kdc-ip<span class="w"> </span>&lt;domain-controller-ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="w">    </span>-kdc-port<span class="w"> </span><span class="m">88</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="w">    </span>-adserver-ip<span class="w"> </span>&lt;domain-controller-ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="w">    </span>-adserver-name<span class="w"> </span>&lt;dc-hostname&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Vserver: svm-prod-01
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>LIF: nfs_lif_01
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Kerberos Enabled: true
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>SPN: nfs/nfs-prod-01.corp.local@CORP.LOCAL
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>Realm: CORP.LOCAL
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Vserver: svm-prod-01
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>LIF: nfs_lif_01
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>SPN: nfs/nfs-prod-01.corp.local@CORP.LOCAL
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>Status: enabled
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>Vserver: svm-prod-01
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>Realm: CORP.LOCAL
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>KDC Vendor: Microsoft
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>KDC IP: 192.168.1.50
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>KDC Port: 88
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>AD Server IP: 192.168.1.50
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>AD Server Name: dc-01.corp.local
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>Vserver: svm-prod-01
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>Realm: CORP.LOCAL
-<a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a>KDC Vendor: Microsoft
-<a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a>KDC IP: 192.168.1.50
-<a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a>KDC Port: 88
-<a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>AD Server IP: 192.168.1.50
-<a id="__codelineno-25-26" name="__codelineno-25-26" href="#__codelineno-25-26"></a>AD Server Name: dc-01.corp.local
-<a id="__codelineno-25-27" name="__codelineno-25-27" href="#__codelineno-25-27"></a>Status: created
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Kerberos realm CORP.LOCAL already exists</code></td>
-<td>Check existing realms with <code>vserver nfs kerberos realm show</code> before creating a new one.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: LIF nfs_lif_01 is not configured for NFS</code></td>
-<td>Ensure the LIF has NFS protocol enabled using <code>vserver nfs create</code> or <code>network interface modify</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Cannot resolve KDC hostname or IP address unreachable</code></td>
-<td>Verify network connectivity to the domain controller IP and confirm the KDC port 88 is open in firewall rules.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Kerberos security flavors for NFS exports:</p>
 <table>
 <thead>
@@ -9359,41 +9046,14 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
 </tbody>
 </table>
 <p>Configure the required flavor in the NFS export policy rule:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span>-policyname<span class="w"> </span>&lt;policy&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">    </span>-ruleindex<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">    </span>-rorule<span class="w"> </span>krb5p<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">    </span>-rwrule<span class="w"> </span>krb5p<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">    </span>-superuser<span class="w"> </span>krb5p
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>-policyname<span class="w"> </span>&lt;policy&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>-ruleindex<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span>-rorule<span class="w"> </span>krb5p<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span>-rwrule<span class="w"> </span>krb5p<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span>-superuser<span class="w"> </span>krb5p
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "krb5p" is not a valid value for this parameter</code></td>
-<td>Use valid authentication methods like <code>krb5</code>, <code>krb5i</code>, <code>sys</code>, or <code>none</code> instead of <code>krb5p</code>.</td>
-</tr>
-<tr>
-<td><code>Error: policy &lt;policy&gt; does not exist</code></td>
-<td>Verify the policy name is correct and exists on the SVM using <code>vserver export-policy show -vserver &lt;svm&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: rule index 1 does not exist in policy &lt;policy&gt;</code></td>
-<td>Check available rule indices with <code>vserver export-policy rule show -vserver &lt;svm&gt; -policyname &lt;policy&gt;</code> before modifying.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9429,7 +9089,7 @@ Authentication in ONTAP controls how administrators and service accounts gain ac
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

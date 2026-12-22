@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Escalation", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologies support: what data to collect, how to collect RPA support bundles...", "dateModified": "2026-12-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Escalation", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologies support: what data to collect, how to collect RPA support bundles...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9202,27 +9202,6 @@ How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologie
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify the RPA IP address is correct and the management interface is reachable with <code>ping &lt;rpa-site-a-ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the account has not been locked after failed login attempts.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Collect from every RPA at both Site A and Site B. The version and serial must match (or a version mismatch may itself be the issue).</p>
 <h3 id="2-capture-consistency-group-state-and-lag">2. Capture consistency group state and lag<a class="headerlink" href="#2-capture-consistency-group-state-and-lag" title="Permanent link">&para;</a></h3>
 <p>In the RecoverPoint Management Console:
@@ -9239,23 +9218,6 @@ How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologie
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: RPA connection failed — unable to reach management interface</code></td>
-<td>Verify RPA management IP is reachable and SSH/CLI service is running with <code>ping &lt;rpa-mgmt-ip&gt;</code> and check firewall rules.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="3-check-journal-fill-level-and-link-state">3. Check journal fill level and link state<a class="headerlink" href="#3-check-journal-fill-level-and-link-state" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># SSH to RPA</span>
@@ -9271,27 +9233,6 @@ How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologie
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to RPA at &lt;ip_address&gt;. Connection refused.</code></td>
-<td>Verify RPA IP address is correct and SSH connectivity exists; check firewall rules and RPA service status with <code>systemctl status recoverpoint</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'. Permission denied.</code></td>
-<td>Confirm SSH credentials are correct and the user account has CLI access privileges; reset password via RPA web UI if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="4-collect-system-information-logs">4. Collect system information (logs)<a class="headerlink" href="#4-collect-system-information-logs" title="Permanent link">&para;</a></h3>
 <p>Dell's Administrator's Guide collects logs in Unisphere for RecoverPoint:</p>
 <ol>
@@ -9438,31 +9379,6 @@ How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologie
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command not found: get</code></td>
-<td>Verify you are connected to the RPA CLI console via SSH and have proper shell access; use <code>ssh admin@&lt;rpa-ip&gt;</code> if needed.</td>
-</tr>
-<tr>
-<td><code>journal_2: 89% full (WARNING)</code></td>
-<td>Initiate an immediate journal consistency check and consider expanding journal capacity or reducing RPO to prevent journal overflow.</td>
-</tr>
-<tr>
-<td><code>rpa_node_3: DEGRADED (disk_usage: 94%)</code></td>
-<td>Check <code>/var/log</code> and <code>/var/cache</code> for oversized files and purge old logs, or add storage capacity to the affected node.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
 <table>
@@ -9547,7 +9463,7 @@ How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologie
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

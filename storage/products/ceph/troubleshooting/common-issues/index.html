@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and stuck, slow requests, nearfull/full cluster, clock skew, MON quorum loss...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and stuck, slow requests, nearfull/full cluster, clock skew, MON quorum loss...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7771,48 +7771,6 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># If OOM: increase osd_memory_target</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_memory_target<span class="w"> </span>6G<span class="w">  </span><span class="c1"># adjust per available RAM</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>HEALTH_WARN 1 osds down
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>osd.5                down weight 1.0
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>   host ceph-node-02
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        osd.5            down weight 1.0
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Dec 15 14:32:18 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:32:18.456+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(audit) log [WRN] : slow request 30.245s
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Dec 15 14:32:45 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:32:45.123+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(default) log [ERR] : EIO: error reading /var/lib/ceph/osd/ceph-5/current
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Dec 15 14:33:02 ceph-node-02 ceph-osd[8924]: 2024-12-15T14:33:02.789+0000 7f8a2c3d5600 -1 osd.5 0 log_channel(default) log [ERR] : mark_down_peers: osd.5 down
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>SMART Health Status: PASSED
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Reallocated_Sector_Ct   0x0033   100   100   036    Pre-fail  Never       0
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Pending_Sector_Ct       0x0022   100   100   030    Old_age   Never       0
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Offline_Uncorrectable   0x0010   100   100   097    Offline   Never       0
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Restarting daemon osd.5 on host ceph-node-02
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>osd.5: commit_latency_ms 45.2 apply_latency_ms 127.8
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>osd.6: commit_latency_ms 12.1 apply_latency_ms 34.5
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>[  245.123] Out of memory: Kill process 8924 (ceph-osd) score 612 or sacrifice child
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>[  245.456] Killed process 8924 (ceph-osd) total-vm:8192456kB, anon-rss:7856320kB, file-rss:0kB, shmem-rss:0kB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unable to get daemon logs: No such container for osd.5</code></td>
-<td>Verify the OSD exists with <code>ceph osd ls</code> and use correct daemon name format <code>osd.N</code>.</td>
-</tr>
-<tr>
-<td><code>Error: DEVICE FAILED [90%] Reallocated_Sector_Ct</code></td>
-<td>Replace the disk immediately following the OSD replacement procedure, as sector reallocation indicates imminent disk failure.</td>
-</tr>
-<tr>
-<td><code>command not found: smartctl</code></td>
-<td>Install smartmontools package with <code>apt install smartmontools</code> (Debian/Ubuntu) or <code>yum install smartmontools</code> (RHEL/CentOS).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="health_err-osd-full">HEALTH_ERR: OSD Full<a class="headerlink" href="#health_err-osd-full" title="Permanent link">&para;</a></h2>
 <p>When the cluster hits the <code>full ratio</code> (default 95%), all writes are blocked including replication and recovery.</p>
 <div class="admonition danger">
@@ -7820,12 +7778,12 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 <p>Ceph stops writes to <strong>protect your data</strong>. Don't go around that limit, and don't
 change <code>min_size</code> to free space. That doesn't free any, and it can put data at risk.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>df
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>full_ratio
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>df
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>full_ratio
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 </code></pre></div>
 <ol>
 <li>Stop or slow down the workloads that are writing data. Find out if one OSD is much fuller than the others, or if an OSD has failed.</li>
@@ -7834,215 +7792,82 @@ change <code>min_size</code> to free space. That doesn't free any, and it can pu
 <li>Don't delete images, pools or snapshots unless their owner agrees and you have a tested backup.</li>
 </ol>
 <h2 id="slow-ops-high-latency">Slow Ops / High Latency<a class="headerlink" href="#slow-ops-high-latency" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Symptoms: HEALTH_WARN "X requests are blocked"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>SLOW_OPS
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>perf<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10<span class="w">  </span><span class="c1"># sort by commit_latency; high value = disk issue</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check disk I/O on OSD host (await &gt; 50 ms = disk saturated)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>iostat<span class="w"> </span>-dx<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^sd|Device"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Test cluster network bandwidth (expect ≥ 10 Gbps on 10 GbE)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>iperf3<span class="w"> </span>-c<span class="w"> </span>ceph-node2<span class="w"> </span>-t<span class="w"> </span><span class="m">10</span><span class="w"> </span>-P<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Check BlueStore WAL/DB usage</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"wal|db|commit"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Temporarily disable scrubbing if it is contributing to latency</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Re-enable after resolving: ceph osd unset noscrub</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Limit recovery I/O to reduce impact on client ops</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_max_backfills<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_recovery_max_active_hdd<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># Check slow op details (shows which object and which client)</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>dump_ops_in_flight
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>dump_historic_ops
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>SLOW_OPS 12 slow ops, oldest one blocked for 157 sec, osd.5 has slow ops
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>     osd.5       3.45 GiB / 1.82 TiB   0.19  [SLOW_OPS]
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>     osd.3       2.91 GiB / 1.82 TiB   0.16  
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>     osd.7       2.12 GiB / 1.82 TiB   0.14  
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>     osd.1       1.89 GiB / 1.82 TiB   0.11  
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>     osd.2       1.56 GiB / 1.82 TiB   0.09  
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>...
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Device:         rrqm/s   wrqm/s     r/s     w/s    rMB/s    wMB/s avgrq-sz avgqu-sz   await  svctm  %util
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>sda              0.00    12.40   156.20  89.50   312.45   178.90   128.5     8.42   67.3   3.2   78.5
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sdb              0.00     8.10   142.10  76.30   284.20   152.10   125.2     7.15   62.1   2.9   71.2
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>sdc              0.00     5.20    98.50  45.20   196.80   90.40    120.1     4.23   45.8   2.1   48.3
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>Connecting to host ceph-node2, port 5201
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>[  5]   0.00-10.00  sec  12.8 GBytes  11.0 Gbps                  sender
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>[  5]   0.00-10.00  sec  12.7 GBytes  10.9 Gbps                  receiver
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>{
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  "bluestore_wal_total_bytes": 2147483648,
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  "bluestore_wal_used_bytes": 1678901248,
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  "bluestore_db_total_bytes": 10737418240,
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  "bluestore_db_used_bytes": 8589934592,
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  "commit_latency_ms": 245
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>}
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>noscrub,nodeep-scrub set
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>set osd_max_backfills to 1
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>set osd_recovery_max_active_hdd to 2
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>{
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>  "ops": [
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    {
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>      "description": "osd_op(client.12345.0:1 rbd_data.1a2b3c4d5e6f7g8h9i0j_0000000000000001 [write 0~4194304] 0x1, snapid=0, op_flags=0, mtime=2024-01-15T10:23:45.123456+0000)",
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>      "initiated_at": "2024-01-15T10:23:42.987654+0000",
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>      "age": 2.135802,
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>      "duration": 2.135802
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>    }
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>  ]
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>}
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>
-<a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>Historic ops (last 20):
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>  osd_op(client.12346.0:2 rbd_data.1a2b3c4d5e6f7
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Symptoms: HEALTH_WARN "X requests are blocked"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>SLOW_OPS
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>perf<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10<span class="w">  </span><span class="c1"># sort by commit_latency; high value = disk issue</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check disk I/O on OSD host (await &gt; 50 ms = disk saturated)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>iostat<span class="w"> </span>-dx<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^sd|Device"</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Test cluster network bandwidth (expect ≥ 10 Gbps on 10 GbE)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>iperf3<span class="w"> </span>-c<span class="w"> </span>ceph-node2<span class="w"> </span>-t<span class="w"> </span><span class="m">10</span><span class="w"> </span>-P<span class="w"> </span><span class="m">4</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Check BlueStore WAL/DB usage</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"wal|db|commit"</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Temporarily disable scrubbing if it is contributing to latency</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Re-enable after resolving: ceph osd unset noscrub</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># Limit recovery I/O to reduce impact on client ops</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_max_backfills<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_recovery_max_active_hdd<span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c1"># Check slow op details (shows which object and which client)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>dump_ops_in_flight
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>dump_historic_ops
 </code></pre></div>
 <h2 id="pg-degraded-undersized-stuck">PG Degraded / Undersized / Stuck<a class="headerlink" href="#pg-degraded-undersized-stuck" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check PG status</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">                    </span><span class="c1"># all stuck PGs</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>unclean<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">  </span><span class="c1"># identify PGs and their OSDs</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># PG states requiring action:</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># active+degraded   = Some replicas missing; cluster recovering; usually self-resolves</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># inactive          = No primary OSD; I/O blocked; urgent — check which OSD is down</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># stale             = Primary OSD hasn't reported in; check MON-OSD connectivity</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># incomplete        = Not enough OSDs to form a quorum for the PG; data at risk</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># active+undersized = Replica count below min_size (one or more OSDs down)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Find which OSDs are mapped to a specific PG</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>ceph<span class="w"> </span>pg<span class="w"> </span>map<span class="w"> </span><span class="m">1</span>.5a<span class="w">    </span><span class="c1"># shows: osd.[primary] [osd.secondary, ...]</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Don't start with "ceph pg repair". Find out what's wrong first (see Procedures).</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Identify which OSDs are down causing undersized PGs</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"down|out"</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># If an OSD is lost and any PG is inactive or incomplete, STOP and get help. Keep the disk.</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># Don't lower min_size to get writes working again: it can cause data loss.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check PG status</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">                    </span><span class="c1"># all stuck PGs</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>unclean<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">  </span><span class="c1"># identify PGs and their OSDs</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># PG states requiring action:</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># active+degraded   = Some replicas missing; cluster recovering; usually self-resolves</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># inactive          = No primary OSD; I/O blocked; urgent — check which OSD is down</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># stale             = Primary OSD hasn't reported in; check MON-OSD connectivity</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># incomplete        = Not enough OSDs to form a quorum for the PG; data at risk</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># active+undersized = Replica count below min_size (one or more OSDs down)</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Find which OSDs are mapped to a specific PG</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>ceph<span class="w"> </span>pg<span class="w"> </span>map<span class="w"> </span><span class="m">1</span>.5a<span class="w">    </span><span class="c1"># shows: osd.[primary] [osd.secondary, ...]</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Don't start with "ceph pg repair". Find out what's wrong first (see Procedures).</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Identify which OSDs are down causing undersized PGs</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"down|out"</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># If an OSD is lost and any PG is inactive or incomplete, STOP and get help. Keep the disk.</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># Don't lower min_size to get writes working again: it can cause data loss.</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error ENOENT: pg 1.5a not found</code></td>
-<td>Verify the PG ID exists with <code>ceph pg stat</code> and use the correct hexadecimal format (e.g., <code>1.5a</code> not <code>1.90</code>).</td>
-</tr>
-<tr>
-<td><code>Error EPERM: you do not have permission to perform this operation</code></td>
-<td>Run the command with appropriate Ceph admin privileges or use <code>sudo</code> if the client is not in the ceph group.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="clock-skew">Clock Skew<a class="headerlink" href="#clock-skew" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># MONs require clock sync within 0.05 s (50 ms); &gt; 1 s can cause MON election failures</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>CLOCK_SKEW
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show per-MON skew values</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>ceph<span class="w"> </span>time-sync-status
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check NTP on affected nodes</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Fix: restart chrony if drifted</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>systemctl<span class="w"> </span>status<span class="w"> </span>chronyd
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>chronyd
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># Check clock difference between MON nodes</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>ceph<span class="w"> </span>mon<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/^[0-9]/{print $3}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">: "</span><span class="p">;</span><span class="w"> </span>ssh<span class="w"> </span><span class="nv">$host</span><span class="w"> </span>date<span class="w"> </span>-u<span class="w"> </span>+%T
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="k">done</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Verify MON clock skew after fix</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"CLOCK|TIME"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># MONs require clock sync within 0.05 s (50 ms); &gt; 1 s can cause MON election failures</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>CLOCK_SKEW
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Show per-MON skew values</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ceph<span class="w"> </span>time-sync-status
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Check NTP on affected nodes</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>chronyc<span class="w"> </span>tracking
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Fix: restart chrony if drifted</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>systemctl<span class="w"> </span>status<span class="w"> </span>chronyd
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>chronyd
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Check clock difference between MON nodes</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>ceph<span class="w"> </span>mon<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/^[0-9]/{print $3}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">: "</span><span class="p">;</span><span class="w"> </span>ssh<span class="w"> </span><span class="nv">$host</span><span class="w"> </span>date<span class="w"> </span>-u<span class="w"> </span>+%T
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="k">done</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Verify MON clock skew after fix</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"CLOCK|TIME"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>HEALTH_WARN Monitors are allowing insecure connections
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    CLOCK_SKEW clock skew detected on mon.ceph-mon-02
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>      mon.ceph-mon-01 addr 10.0.1.45:6789/0 clock skew 0.012s
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>      mon.ceph-mon-02 addr 10.0.1.46:6789/0 clock skew 0.847s
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>      mon.ceph-mon-03 addr 10.0.1.47:6789/0 clock skew 0.003s
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>ceph-mon-01: 14:32:18
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>ceph-mon-02: 14:32:19
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>ceph-mon-03: 14:32:18
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Reference ID    : 91.1234.5678 (ntp.ubuntu.com)
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Stratum         : 2
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Ref time (UTC)  : Fri Jan 17 14:32:18 2025
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>System time     : 0.000847123 seconds fast of NTP time
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Frequency       : -12.456 ppm
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Residual freq   : +1.234 ppm
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>Residual skew   : 0.847 ppm
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>Root delay      : 0.045123 seconds
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Root dispersion : 0.062456 seconds
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>Update interval : 64.2 seconds
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>Leap status     : Normal
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>Active   : Yes
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>Leap      : Normal
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>Stratum   : 2
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>Address          : 91.190.216.51         Leap  Status     Spike  Raw offset
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>===============================================================================
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>^+ ntp.ubuntu.com                          0  Leap  Normal      -    -0.847ms
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>^- time.cloudflare.com                     3  Leap  Normal      -    +1.234ms
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>^- 91.189.89.198                           2  Leap  Normal      -    -0.456ms
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>● chronyd.service - chrony, an NTP client/server
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>     Loaded: loaded (/lib/systemd/system/chronyd.service; enabled; vendor preset: enabled)
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>     Active: active (running) since Fri 2025-01-17 14:25:33 UTC; 6min ago
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>     Process: 2847 ExecStartPost=/usr/libexec/chrony-helper update-daemon (code=exited, status=0/SUCCESS)
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>   Main PID: 2841 (chronyd)
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>      Tasks: 1 (limit: 4915)
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>     Memory: 2.1M
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>        CPU: 145ms
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>     CGroup: /system.slice/chronyd.service
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>             └─2841 /usr/sbin/chronyd -F -1
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>HEALTH_OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>CLOCK_SKEW clock skew detected on mon.ceph-mon-02</code></td>
-<td>Restart chronyd on the affected MON node and verify NTP synchronization with <code>chronyc tracking</code> shows skew under 50ms.</td>
-</tr>
-<tr>
-<td><code>Connection refused when running ssh $host date</code></td>
-<td>Ensure passwordless SSH is configured between MON nodes or use explicit credentials; verify SSH keys are in place with <code>ssh-keyscan</code>.</td>
-</tr>
-<tr>
-<td><code>chronyd.service is not running</code></td>
-<td>Enable and start the service with <code>systemctl enable chronyd &amp;&amp; systemctl start chronyd</code>, then verify with <code>systemctl status chronyd</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="mon-quorum-lost">MON Quorum Lost<a class="headerlink" href="#mon-quorum-lost" title="Permanent link">&para;</a></h2>
 <p>A MON quorum loss blocks all writes and most reads. Minimum 2 of 3 MONs (or 3 of 5) must be up.</p>
 <div class="admonition danger">
@@ -8092,7 +7917,7 @@ a monitor.</strong> Back up each monitor's data first, and get expert help if yo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 19:49:49 UTC"><span class="timeago" datetime="2026-12-01T19:49:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 19:49:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

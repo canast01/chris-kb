@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Security Hardening", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Security Hardening", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7504,47 +7504,6 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Change default OS root password (if accessible)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>sudo<span class="w"> </span>passwd<span class="w"> </span>root
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@sannav-dc1.corp.example.com's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Last login: Mon Jan 15 14:32:18 2025 from 10.45.82.19
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Welcome to Brocade SANnav Management Server v8.2.1
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sannav-dc1:~$ passwd admin
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Changing password for user admin.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Current password: 
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>New password: 
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Retype new password: 
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>passwd: password updated successfully
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sannav-dc1:~$ sudo passwd root
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>[sudo] password for admin: 
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>New password: 
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Retype new password: 
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>passwd: password updated successfully
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>sannav-dc1:~$
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify SSH is enabled on the SANnav appliance and the admin account exists; check network connectivity to sannav-dc1.corp.example.com.</td>
-</tr>
-<tr>
-<td><code>passwd: Authentication token manipulation error</code></td>
-<td>Ensure the admin user has sufficient privileges and the /etc/shadow file is writable; try the command again after verifying sudo access.</td>
-</tr>
-<tr>
-<td><code>sudo: command not found</code></td>
-<td>SANnav may not have sudo configured; use <code>su -</code> to switch to root directly instead, or contact Brocade support to enable sudo for the admin account.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="admonition danger">
 <p class="admonition-title">SSH settings and restart steps removed</p>
 <p>The old block only allowed two accounts to use SSH, then restarted it <strong>before checking the settings or opening a new session</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the SAN and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
@@ -7560,22 +7519,22 @@
 </ol>
 <p><strong>SANnav OVA:</strong> don't run a general <code>yum update</code>. Broadcom provides <strong>OS update packages for SANnav</strong>, each with its own release notes. To go from 3.0.0 to 3.0.1 on an OVA, update the OS <strong>first</strong>, then run the 3.0.1 prerequisites as root. Follow the <a href="https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes">release notes</a> and the install guide. Make a SANnav backup first.</p>
 <p><strong>Your own RHEL or Rocky server:</strong> check which OS versions your SANnav release supports before you update. Test it on another server first, and check every service in <code>sannavcc</code> afterwards.</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check NTP synchronization</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Expected: "synchronized: yes", NTP service active</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># If not synchronized, configure NTP</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/chrony.conf
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Add: server 10.10.0.10 prefer</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1">#       server 10.10.0.11</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Expected: Reference ID should match your NTP server, offset &lt; 1ms</span>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check NTP synchronization</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>timedatectl<span class="w"> </span>status
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Expected: "synchronized: yes", NTP service active</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># If not synchronized, configure NTP</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/chrony.conf
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Add: server 10.10.0.10 prefer</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">#       server 10.10.0.11</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>chronyc<span class="w"> </span>tracking
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Expected: Reference ID should match your NTP server, offset &lt; 1ms</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>WARNING: This system is for authorized use only.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>All connections are monitored and recorded.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Unauthorized access or use is prohibited and may be subject to legal action.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>WARNING: This system is for authorized use only.
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>All connections are monitored and recorded.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Unauthorized access or use is prohibited and may be subject to legal action.
 </code></pre></div></p>
 <div class="admonition danger">
 <p class="admonition-title">SSH settings and restart steps removed</p>
@@ -7627,7 +7586,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

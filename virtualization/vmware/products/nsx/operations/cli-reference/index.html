@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — CLI Reference", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — CLI Reference", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9169,31 +9169,6 @@
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Not connected to NSX Manager</code></td>
-<td>Run <code>connect &lt;nsx-manager-ip&gt;</code> before executing get commands.</td>
-</tr>
-<tr>
-<td><code>Error: Service 'controller' not found</code></td>
-<td>Verify the service name is correct; use <code>get services</code> to list available services.</td>
-</tr>
-<tr>
-<td><code>Error: Cluster status unavailable - quorum lost</code></td>
-<td>Check network connectivity between cluster nodes and ensure at least 2 of 3 managers are reachable.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check NTP service and configured servers</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>get<span class="w"> </span>service<span class="w"> </span>ntp
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>get<span class="w"> </span>ntp-servers
@@ -9214,10 +9189,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>error: NTP service is not running</code></td>
-<td>Start the NTP service with <code>start service ntp</code> before configuring servers.</td>
-</tr>
 <tr>
 <td><code>error: invalid NTP server address</code></td>
 <td>Verify the NTP server IP is reachable and properly formatted (e.g., <code>set ntp-server 10.45.128.1</code>).</td>
@@ -9277,10 +9248,6 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Invalid server IP address '&lt;syslog_ip&gt;'</code></td>
-<td>Verify the syslog server IP is reachable and correctly formatted (e.g., 192.168.1.50, not 192.168.1.500).</td>
-</tr>
-<tr>
 <td>Logging server not removed</td>
 <td>The removal command must use the same host, port, proto and level as the entry shown by <code>get logging-servers</code>.</td>
 </tr>
@@ -9308,10 +9275,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Error: Connection refused to NSX Manager API</code></td>
-<td>Verify NSX Manager is running and accessible at the configured IP/hostname, and check network connectivity.</td>
-</tr>
 <tr>
 <td><code>Error: Insufficient permissions to view backup configuration</code></td>
 <td>Ensure your user account has an admin role assigned in NSX Manager.</td>
@@ -9342,10 +9305,6 @@
 <tr>
 <td><code>Error: Transport node &lt;id&gt; not found</code></td>
 <td>Verify the node UUID exists by running <code>get transport-nodes status</code> and copy the exact UUID string.</td>
-</tr>
-<tr>
-<td><code>Error: NSX Manager unreachable (connection timeout)</code></td>
-<td>Confirm NSX Manager IP/hostname is reachable with <code>ping</code> and that your nsxcli session credentials are still valid.</td>
 </tr>
 </tbody>
 </table>
@@ -9381,10 +9340,6 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Unable to retrieve tunnel status - Connection timeout</code></td>
-<td>Check network connectivity between TEPs and verify NSX Manager is reachable on port 443.</td>
-</tr>
-<tr>
 <td>Remote TEP missing from <code>get bfd-sessions</code></td>
 <td>Confirm the remote TEP exists (run <code>get vteps</code> on that node) and check TEP VLAN, MTU and routing.</td>
 </tr>
@@ -9403,171 +9358,51 @@
 <a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># TEP uplink binding</span>
 <a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Name                           Version                Install Date
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>nsx-vib                        4.1.2.1-21567890      2024-01-15
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>nsx-esx-vib                    4.1.2.1-21567890      2024-01-15
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>nsx-vxlan                      4.1.2.1-21567890      2024-01-15
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Port ID 0x00000001 -&gt; vmk10 (TEP)
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Port ID 0x00000002 -&gt; vmk11 (VLAN 0)
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>Port ID 0x00000003 -&gt; vmk12 (Management)
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>Name    IPv4 Address      IPv4 Netmask      IPv4 Broadcast    Address Type  DHCP DNS
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>vmk10   192.168.100.42    255.255.255.0     192.168.100.255   STATIC        false
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>vmk11   10.0.0.15         255.255.255.0     10.0.0.255        STATIC        false
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Name                    Enabled Portset          MAC Address        MTU    IPv4 Address
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>vmk10                   true    VDS-NSX-TEP      00:50:56:c0:00:0a  1600   192.168.100.42
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>vmk11                   true    VDS-NSX-VLAN     00:50:56:c0:00:0b  1500   10.0.0.15
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Edge interfaces (uplinks + overlay)</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>get<span class="w"> </span>interfaces
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Geneve overlay interface</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>get<span class="w"> </span>interface<span class="w"> </span>nsx-geneve
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># Uplink state</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth1
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: vmk: No such file or directory</code></td>
-<td>Ensure the grep filter matches your actual VMkernel interface naming convention (vmk10, vmk11, etc.) or remove the filter to see all interfaces.</td>
-</tr>
-<tr>
-<td><code>(Standard Switch) is not a valid VDS</code></td>
-<td>Verify NSX is properly installed and the VDS is configured; run <code>esxcli network vswitch standard list</code> to confirm you're using a distributed switch, not a standard vSwitch.</td>
-</tr>
-<tr>
-<td><code>net-vdl2: command not found</code></td>
-<td>Load the net-vdl2 module with <code>esxcli system module load -m net-vdl2</code> or verify NSX VIBs are fully installed with <code>esxcli software vib list | grep nsx</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Edge interfaces (uplinks + overlay)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>get<span class="w"> </span>interfaces
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Geneve overlay interface</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>get<span class="w"> </span>interface<span class="w"> </span>nsx-geneve
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Uplink state</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Before putting ESXi host in maintenance mode:</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># 1. Check no active vSAN resync</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># 2. Check the transport node status (nsxcli on NSX Manager)</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>nsxcli
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>get<span class="w"> </span>transport-node<span class="w"> </span>&lt;uuid&gt;<span class="w"> </span>status
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># 3. After host in maintenance mode — confirm tunnels reconverged (on an Edge node)</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>get<span class="w"> </span>bfd-sessions
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Interface: nsx-geneve
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>  Enabled: true
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>  MTU: 1600
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>  MAC Address: 02:50:56:b0:12:34
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>  IP Address: 169.254.169.1/24
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>  State: up
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Interface: fp-eth0
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>  Enabled: true
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>  MTU: 1500
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>  MAC Address: 00:0c:29:a1:b2:c3
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>  IP Address: 10.0.1.10/24
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>  State: up
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>  Speed: 10000 Mbps
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>Interface: fp-eth1
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>  Enabled: true
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>  MTU: 1500
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>  MAC Address: 00:0c:29:a1:b2:c4
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>  IP Address: 10.0.2.10/24
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>  State: down
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>  Speed: 0 Mbps
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Interface fp-eth1 not found</code></td>
-<td>Verify the uplink interface name matches your NSX Edge configuration with <code>get interfaces</code> and check physical NIC connectivity.</td>
-</tr>
-<tr>
-<td><code>nsx-geneve: State down, MTU mismatch detected</code></td>
-<td>Ensure the Geneve overlay MTU (typically 1600) is configured on upstream switches and that the NSX Controller cluster is reachable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Before putting ESXi host in maintenance mode:</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># 1. Check no active vSAN resync</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># 2. Check the transport node status (nsxcli on NSX Manager)</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>nsxcli
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>get<span class="w"> </span>transport-node<span class="w"> </span>&lt;uuid&gt;<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>nsxcli
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># List all logical switches / segments</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>get<span class="w"> </span>logical-switches
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Detail for a specific segment (VNI, replication mode, transport zone)</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;
 <a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1"># 3. After host in maintenance mode — confirm tunnels reconverged (on an Edge node)</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>get<span class="w"> </span>bfd-sessions
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1"># Traffic statistics for a segment</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;<span class="w"> </span>stats
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vsan debug resync list: Unknown command or namespace</code></td>
-<td>Verify the ESXi host has vSAN enabled and the command should be <code>esxcli vsan debug resync list</code> run directly on the host, not through vCenter.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>nsxcli
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># List all logical switches / segments</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>get<span class="w"> </span>logical-switches
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># On an NSX Edge node: ports on all logical switches, and one port's detail/stats</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>ports
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>port<span class="w"> </span>&lt;port-uuid&gt;
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>port<span class="w"> </span>&lt;port-uuid&gt;<span class="w"> </span>stats
 <a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># Detail for a specific segment (VNI, replication mode, transport zone)</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="c1"># Traffic statistics for a segment</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;<span class="w"> </span>stats
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># On an ESXi host (nsxcli): status of logical switch ports on this host</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>get<span class="w"> </span>logical-switch-port<span class="w"> </span>status
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Logical switch &lt;id&gt; not found</code></td>
-<td>Verify the segment ID exists by running <code>get logical-switches</code> and confirm the exact ID spelling.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># On an NSX Edge node: ports on all logical switches, and one port's detail/stats</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>ports
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>port<span class="w"> </span>&lt;port-uuid&gt;
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>port<span class="w"> </span>&lt;port-uuid&gt;<span class="w"> </span>stats
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># On an ESXi host (nsxcli): status of logical switch ports on this host</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>get<span class="w"> </span>logical-switch-port<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9583,27 +9418,23 @@
 <td><code>error: logical port &lt;id&gt; not found</code></td>
 <td>Verify the port UUID exists by running <code>get logical-switch ports</code> and confirm the exact UUID format.</td>
 </tr>
-<tr>
-<td><code>error: insufficient permissions for this operation</code></td>
-<td>Ensure your NSX user account has the Enterprise Administrator or Network Administrator role assigned.</td>
-</tr>
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Segment detail, including the VNI (needed for packet analysis)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Which transport nodes have joined this segment?</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;<span class="w"> </span>transport-node-table
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Is the Geneve tunnel healthy? (Edge node: BFD sessions to remote TEPs)</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>get<span class="w"> </span>bfd-sessions
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># On the ESXi host — confirm Geneve encap</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vmk
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;tep_subnet&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Segment detail, including the VNI (needed for packet analysis)</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Which transport nodes have joined this segment?</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;vni-or-uuid&gt;<span class="w"> </span>transport-node-table
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Is the Geneve tunnel healthy? (Edge node: BFD sessions to remote TEPs)</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>get<span class="w"> </span>bfd-sessions
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># On the ESXi host — confirm Geneve encap</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vmk
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;tep_subnet&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9626,14 +9457,12 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Check replication mode for a segment</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>replication
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Check replication mode for a segment</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>replication
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>replication-mode: source
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>replication-mode-status: active
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>replication-lag-ms: 12
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>replication-peer-count: 2
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>replication-sync-status: in-sync
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>nsxcli
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>get<span class="w"> </span>logical-routers
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="c1"># Output includes: UUID, VRF ID, type (TIER0 / TIER1), and Edge cluster</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9645,49 +9474,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>get: command not found</code></td>
-<td>Source the NSX CLI environment or use the full path to the NSX management API client tool.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input) is empty</code></td>
-<td>Verify the logical switch ID exists and is accessible by running <code>get logical-switch &lt;id&gt;</code> without grep to confirm the segment is present.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>nsxcli
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="c1"># Output includes: UUID, VRF ID, type (TIER0 / TIER1), and Edge cluster</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>NSX CLI (version 3.2.1.0)
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Connected to: nsx-manager-01.lab.local
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Logical Routers:
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>UUID                                  VRF ID  Type    Edge Cluster
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>────────────────────────────────────  ──────  ──────  ─────────────────────
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>550e8400-e29b-41d4-a716-446655440000  0       TIER0   edge-cluster-prod-01
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>6ba7b810-9dad-11d1-80b4-00c04fd430c8  1       TIER1   edge-cluster-prod-01
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>6ba7b811-9dad-11d1-80b4-00c04fd430c8  2       TIER1   edge-cluster-prod-01
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>7ce9d810-1f2a-42c5-b8d9-12a34b5c6d7e  3       TIER0   edge-cluster-prod-02
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>8df4e920-2g3b-53d6-c9e0-23b45c6d7e8f  4       TIER1   edge-cluster-prod-02
-<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>
-<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a>Total: 5 logical routers
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: not authenticated to NSX Manager</code></td>
-<td>Run <code>nsxcli connect &lt;manager-ip&gt;</code> and provide valid credentials before executing commands.</td>
-</tr>
 <tr>
 <td><code>error: edge-cluster not found or unreachable</code></td>
 <td>Verify the edge cluster is deployed and healthy using <code>get edge-cluster status</code> on an Edge node and check network connectivity to edge nodes.</td>
@@ -9695,103 +9481,27 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># List all router VRFs on this Edge</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Enter a specific router's VRF</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>vrf<span class="w"> </span>&lt;vrf_id&gt;
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># Exit VRF context</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="nb">exit</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># List all router VRFs on this Edge</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>get<span class="w"> </span>logical-routers
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Enter a specific router's VRF</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>vrf<span class="w"> </span>&lt;vrf_id&gt;
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Exit VRF context</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="nb">exit</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>edge-1&gt; get logical-routers
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Logical Router ID                          Name                    Status
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>lr-1                                       prod-router-01          UP
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>lr-2                                       dr-router-west          UP
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>lr-3                                       test-router-02          DOWN
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>lr-4                                       mgmt-router             UP
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>edge-1&gt; vrf lr-1
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>edge-1(lr-1)&gt; 
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>edge-1(lr-1)&gt; exit
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>edge-1&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unknown command: get logical-routers</code></td>
-<td>Ensure you are in the correct NSX Edge CLI context (not in a sub-menu like <code>vrf</code> or <code>routing</code>); use <code>exit</code> to return to the main prompt first.</td>
-</tr>
-<tr>
-<td><code>Invalid VRF ID: lr-99</code></td>
-<td>Verify the VRF ID exists by running <code>get logical-routers</code> and use the exact ID from the "Logical Router ID" column.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Show routing table (all protocols)</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>vrf<span class="w"> </span>&lt;vrf_id&gt;
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>get<span class="w"> </span>route
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="c1"># Detailed route table (next-hop, preference, metric)</span>
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>get<span class="w"> </span>route<span class="w"> </span>detail
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="c1"># Filter for a specific prefix</span>
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>get<span class="w"> </span>route<span class="w"> </span>&lt;prefix&gt;/&lt;mask&gt;
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="c1"># Forwarding information base (FIB)</span>
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>get<span class="w"> </span>forwarding
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>vrf 0
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>get route
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>Codes: K - kernel, C - connected, S - static, R - RIP, B - BGP, O - OSPF, IA - OSPF inter area
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>       E1 - OSPF external type 1, E2 - OSPF external type 2
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>       * - candidate default
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>B   10.0.0.0/8 [200/0] via 192.168.1.254, eth0, 00:45:23
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>C   192.168.1.0/24 is directly connected, eth0
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>S   172.16.0.0/12 [1/0] via 10.50.1.1, eth1, 02:13:45
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>O   10.20.0.0/16 [110/100] via 192.168.1.1, eth0, 01:22:10
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>B   10.30.0.0/16 [200/50] via 10.50.1.254, eth1, 00:18:33
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>
-<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>get route detail
-<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>
-<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>Routing entry for 10.0.0.0/8
-<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>  Known via "bgp 65001", distance 200, metric 0, best
-<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>  Last update 00:45:23 ago
-<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a>  * 192.168.1.254, via eth0, weight 1
-<a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a>
-<a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a>Routing entry for 192.168.1.0/24
-<a id="__codelineno-35-24" name="__codelineno-35-24" href="#__codelineno-35-24"></a>  Known via "connected", distance 0, metric 0
-<a id="__codelineno-35-25" name="__codelineno-35-25" href="#__codelineno-35-25"></a>  * directly connected, via eth0
-<a id="__codelineno-35-26" name="__codelineno-35-26" href="#__codelineno-35-26"></a>
-<a id="__codelineno-35-27" name="__codelineno-35-27" href="#__codelineno-35-27"></a>get route 10.20.0.0/16
-<a id="__codelineno-35-28" name="__codelineno-35-28" href="#__codelineno-35-28"></a>
-<a id="__codelineno-35-29" name="__codelineno-35-29" href="#__codelineno-35-29"></a>Routing entry for 10.20.0.0/16
-<a id="__codelineno-35-30" name="__codelineno-35-30" href="#__codelineno-35-30"></a>  Known via "ospf 1", distance 110, metric 100, best
-<a id="__codelineno-35-31" name="__codelineno-35-31" href="#__codelineno-35-31"></a>  Last update 01:22:10 ago
-<a id="__codelineno-35-32" name="__codelineno-35-32" href="#__codelineno-35-32"></a>  * 192.168.1.1, via eth0, weight 1
-<a id="__codelineno-35-33" name="__codelineno-35-33" href="#__codelineno-35-33"></a>
-<a id="__codelineno-35-34" name="__codelineno-35-34" href="#__codelineno-35-34"></a>get forwarding
-<a id="__codelineno-35-35" name="__codelineno-35-35" href="#__codelineno-35-35"></a>
-<a id="__codelineno-35-36" name="__codelineno-35-36" href="#__codelineno-35-36"></a>Codes: &gt; - selected route, * - FIB route, r - recursive
-<a id="__codelineno-35-37" name="__codelineno-35-37" href="#__codelineno-35-37"></a>
-<a id="__codelineno-35-38" name="__codelineno-35-38" href="#__codelineno-35-38"></a>&gt;*  10.0.0.0/8 [200/0] via 192.168.1.254, eth0
-<a id="__codelineno-35-39" name="__codelineno-35-39" href="#__codelineno-35-39"></a>&gt;*  192.168.1.0/24 is directly connected, eth0
-<a id="__codelineno-35-40" name="__codelineno-35-40" href="#__codelineno-35-40"></a>&gt;*  172.16.0.0/12 [1/0] via 10.50.1.1, eth1
-<a id="__codelineno-35-41" name="__codelineno-35-41" href="#__codelineno-35-41"></a>&gt;*  10.20.0.0/16 [110/100] via 192.168.1.1, eth0
-<a id="__codelineno-35-42" name="__codelineno-35-42" href="#__codelineno-35-42"></a>&gt;*  10.30.0.0/16 [200/50] via 10.50.1.254, eth1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Show routing table (all protocols)</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>vrf<span class="w"> </span>&lt;vrf_id&gt;
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>get<span class="w"> </span>route
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1"># Detailed route table (next-hop, preference, metric)</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>get<span class="w"> </span>route<span class="w"> </span>detail
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="c1"># Filter for a specific prefix</span>
+<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>get<span class="w"> </span>route<span class="w"> </span>&lt;prefix&gt;/&lt;mask&gt;
+<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>
+<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="c1"># Forwarding information base (FIB)</span>
+<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>get<span class="w"> </span>forwarding
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9807,126 +9517,49 @@
 <td><code>% Invalid VRF &lt;vrf_id&gt;</code></td>
 <td>Verify the VRF ID exists with <code>get logical-routers</code> and use the correct numeric identifier.</td>
 </tr>
-<tr>
-<td><code>% Unknown command: get route detail</code></td>
-<td>Ensure you are in the correct NSX routing context; some platforms require <code>show route detail</code> instead.</td>
-</tr>
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># BGP neighbor summary (all peers, state, prefixes)</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># Detailed view of a specific neighbor</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="c1"># Routes received from a neighbor</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>routes
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="c1"># Routes advertised to a neighbor</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>advertised-routes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># BGP neighbor summary (all peers, state, prefixes)</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Detailed view of a specific neighbor</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="c1"># Routes received from a neighbor</span>
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>routes
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a><span class="c1"># Routes advertised to a neighbor</span>
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>advertised-routes
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>% Invalid command</code></td>
-<td>Verify the NSX Edge or BGP process is running with <code>show bgp summary</code> and confirm you have BGP enabled in the routing configuration.</td>
-</tr>
-<tr>
-<td><code>% Unknown neighbor &lt;neighbor_ip&gt;</code></td>
-<td>Ensure the neighbor IP address is correctly formatted and exists in the BGP configuration; use <code>get bgp neighbor summary</code> to list all configured peers.</td>
-</tr>
-<tr>
-<td><code>% BGP is not running</code></td>
-<td>Enable BGP on the NSX Edge by configuring it in the NSX Manager UI or via API, then retry the command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># Static routes on this gateway</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>get<span class="w"> </span>route<span class="w"> </span>static
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Static routes on this gateway</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>get<span class="w"> </span>route<span class="w"> </span>static
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Vrf             Destination      Next Hop         Distance  Metric  RouteType
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>---             -----------      --------         --------  ------  ---------
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>default         10.0.0.0/8       192.168.1.1      1         0       connected
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>default         172.16.0.0/12    192.168.1.254    10        0       static
-<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>default         192.168.1.0/24   0.0.0.0          0         0       connected
-<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>default         10.20.30.0/24    10.50.60.1       20        0       static
-<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>default         8.8.8.0/24       192.168.1.254    10        0       static
-<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>
-<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>Total: 5 static routes configured
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># All interfaces (uplinks, downlinks, loopback)</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>get<span class="w"> </span>interfaces
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># Specific interface detail</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>get<span class="w"> </span>interface<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a><span class="c1"># Interface counters for all interfaces</span>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>get<span class="w"> </span>interfaces<span class="w"> </span>stats
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a><span class="c1"># Physical (fast-path) port counters, e.g. fp-eth0</span>
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>get<span class="w"> </span>physical-port<span class="w"> </span>&lt;port-name&gt;<span class="w"> </span>stats
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unknown command 'get route static'</code></td>
-<td>Verify you are in the correct NSX CLI context (use <code>configure</code> or <code>show route static</code> depending on your NSX version).</td>
-</tr>
-<tr>
-<td><code>error: permission denied</code></td>
-<td>Ensure your user account has read permissions for routing configuration; contact your NSX administrator to grant the necessary role.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># All interfaces (uplinks, downlinks, loopback)</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>get<span class="w"> </span>interfaces
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="c1"># Specific interface detail</span>
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>get<span class="w"> </span>interface<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>
-<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="c1"># Interface counters for all interfaces</span>
-<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>get<span class="w"> </span>interfaces<span class="w"> </span>stats
-<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>
-<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a><span class="c1"># Physical (fast-path) port counters, e.g. fp-eth0</span>
-<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a>get<span class="w"> </span>physical-port<span class="w"> </span>&lt;port-name&gt;<span class="w"> </span>stats
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Interface &lt;name&gt; not found</code></td>
-<td>Verify the interface name matches output from <code>get interfaces</code> and check for typos.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="admonition danger">
 <p class="admonition-title">Edge maintenance commands removed</p>
 <p>The old block mixed checks with a change that moves traffic to another node. It didn't confirm that the other node was ready or could handle the traffic. <strong>If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.</strong> Say which node, what was run and when. Check traffic, routing and every edge node. <strong>Don't change another node, or change this one's mode again</strong>, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># View only. Run these in the edge node CLI</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>get<span class="w"> </span>edge-cluster<span class="w"> </span>status
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># View only. Run these in the edge node CLI</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>get<span class="w"> </span>edge-cluster<span class="w"> </span>status
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <p><strong>Before an edge node goes into maintenance mode:</strong></p>
 <ol>
@@ -9936,228 +9569,123 @@
 <li>Follow Broadcom's guide for your version, and change <strong>one node at a time</strong>. Test routing and app traffic before starting any work.</li>
 <li><strong>Taking the node out of maintenance mode is a separate change.</strong> Finish the work, check the node and get approval first. Then test traffic again.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Connect to Edge Node via SSH (admin) and run:</span>
-<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>
-<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="c1"># Services running on this edge</span>
-<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>get<span class="w"> </span>services
-<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>get<span class="w"> </span>service<span class="w"> </span>dataplane
-<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>get<span class="w"> </span>service<span class="w"> </span>router
-<a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>
-<a id="__codelineno-44-8" name="__codelineno-44-8" href="#__codelineno-44-8"></a><span class="c1"># Version and system resources</span>
-<a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a>get<span class="w"> </span>version
-<a id="__codelineno-44-10" name="__codelineno-44-10" href="#__codelineno-44-10"></a>get<span class="w"> </span>cpu-stats
-<a id="__codelineno-44-11" name="__codelineno-44-11" href="#__codelineno-44-11"></a>get<span class="w"> </span>memory-stats
-<a id="__codelineno-44-12" name="__codelineno-44-12" href="#__codelineno-44-12"></a>
-<a id="__codelineno-44-13" name="__codelineno-44-13" href="#__codelineno-44-13"></a><span class="c1"># Uplinks and overlay interfaces</span>
-<a id="__codelineno-44-14" name="__codelineno-44-14" href="#__codelineno-44-14"></a>get<span class="w"> </span>interfaces
-<a id="__codelineno-44-15" name="__codelineno-44-15" href="#__codelineno-44-15"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
-<a id="__codelineno-44-16" name="__codelineno-44-16" href="#__codelineno-44-16"></a>
-<a id="__codelineno-44-17" name="__codelineno-44-17" href="#__codelineno-44-17"></a><span class="c1"># Routing (in gateway VRF context)</span>
-<a id="__codelineno-44-18" name="__codelineno-44-18" href="#__codelineno-44-18"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
-<a id="__codelineno-44-19" name="__codelineno-44-19" href="#__codelineno-44-19"></a>get<span class="w"> </span>route
-<a id="__codelineno-44-20" name="__codelineno-44-20" href="#__codelineno-44-20"></a>get<span class="w"> </span>forwarding
-<a id="__codelineno-44-21" name="__codelineno-44-21" href="#__codelineno-44-21"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-44-22" name="__codelineno-44-22" href="#__codelineno-44-22"></a>
-<a id="__codelineno-44-23" name="__codelineno-44-23" href="#__codelineno-44-23"></a><span class="c1"># Connectivity tests from Edge</span>
-<a id="__codelineno-44-24" name="__codelineno-44-24" href="#__codelineno-44-24"></a>ping<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-44-25" name="__codelineno-44-25" href="#__codelineno-44-25"></a>traceroute<span class="w"> </span>&lt;ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Connect to Edge Node via SSH (admin) and run:</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="c1"># Services running on this edge</span>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>get<span class="w"> </span>services
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>get<span class="w"> </span>service<span class="w"> </span>dataplane
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>get<span class="w"> </span>service<span class="w"> </span>router
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="c1"># Version and system resources</span>
+<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>get<span class="w"> </span>version
+<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>get<span class="w"> </span>cpu-stats
+<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>get<span class="w"> </span>memory-stats
+<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>
+<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a><span class="c1"># Uplinks and overlay interfaces</span>
+<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>get<span class="w"> </span>interfaces
+<a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
+<a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a>
+<a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a><span class="c1"># Routing (in gateway VRF context)</span>
+<a id="__codelineno-37-18" name="__codelineno-37-18" href="#__codelineno-37-18"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
+<a id="__codelineno-37-19" name="__codelineno-37-19" href="#__codelineno-37-19"></a>get<span class="w"> </span>route
+<a id="__codelineno-37-20" name="__codelineno-37-20" href="#__codelineno-37-20"></a>get<span class="w"> </span>forwarding
+<a id="__codelineno-37-21" name="__codelineno-37-21" href="#__codelineno-37-21"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
+<a id="__codelineno-37-22" name="__codelineno-37-22" href="#__codelineno-37-22"></a>
+<a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a><span class="c1"># Connectivity tests from Edge</span>
+<a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a>ping<span class="w"> </span>&lt;ip&gt;
+<a id="__codelineno-37-25" name="__codelineno-37-25" href="#__codelineno-37-25"></a>traceroute<span class="w"> </span>&lt;ip&gt;
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>nsxcli
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a><span class="c1"># Distributed firewall status and summary on this host</span>
-<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>get<span class="w"> </span>firewall<span class="w"> </span>status
-<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>get<span class="w"> </span>firewall<span class="w"> </span>summary
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>nsxcli
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a><span class="c1"># Distributed firewall status and summary on this host</span>
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>get<span class="w"> </span>firewall<span class="w"> </span>status
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>get<span class="w"> </span>firewall<span class="w"> </span>summary
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>
+<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="c1"># Firewall rule statistics (hit counts)</span>
+<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>get<span class="w"> </span>firewall<span class="w"> </span>rule-stats
+</code></pre></div></p>
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># List all DFW filters attached to VMs on this host</span>
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>summarize-dvfilter
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>
+<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a><span class="c1"># Output format shows: vmname -&gt; vnic -&gt; filter_name</span>
+<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a><span class="c1"># Example filter name: nic-12345-eth0-vmware-sfw.2</span>
+</code></pre></div></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Get DFW rules applied to a specific filter</span>
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># Show address sets (IP groups, security groups) used in rules</span>
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="c1"># Per-rule hit statistics for a filter</span>
+<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
+<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a>
+<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="c1"># Show service / port-protocol objects</span>
+<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a>vsipioctl<span class="w"> </span>getservices<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
+</code></pre></div>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># Step 1 — find the VM's world ID</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>&lt;vm_name&gt;
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="c1"># Step 2 — list filters and match to VM</span>
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span>&lt;vm_name&gt;
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a><span class="c1"># Step 3 — inspect rules for that filter</span>
+<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name_from_step2&gt;
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a># Sample getrules output:
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>ruleset domain-c12:500  {
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>  rule 1234 at 1 inout protocol any from any to any accept;
+<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>  rule 1235 at 2 inout protocol tcp from addrset sg-web to addrset sg-db port {3306} accept;
+<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>  rule 65535 at 99 inout protocol any from any to any drop;
+<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>}
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="c1"># Confirm DFW is enforced on a VM (filter count &gt; 0)</span>
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>&lt;vm_name&gt;
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a><span class="c1"># Check if a rule is being hit (non-zero pkt count)</span>
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">" 0 pkts"</span>
+<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a>
+<a id="__codelineno-45-7" name="__codelineno-45-7" href="#__codelineno-45-7"></a><span class="c1"># Add VM to DFW exclusion list (NSX Manager only, not CLI)</span>
+<a id="__codelineno-45-8" name="__codelineno-45-8" href="#__codelineno-45-8"></a><span class="c1"># System → Fabric → Nodes → Host Transport Nodes → DFW Exclusion List</span>
+</code></pre></div></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a><span class="c1"># The NSX CLI has no NAT rule listing command; use the Policy API.</span>
+<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a><span class="c1"># NAT rules on a Tier-1 gateway (&lt;nat-id&gt; is USER, DEFAULT, NAT64 ...)</span>
+<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/tier-1s/&lt;t1-id&gt;/nat/USER/nat-rules
 <a id="__codelineno-46-6" name="__codelineno-46-6" href="#__codelineno-46-6"></a>
-<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a><span class="c1"># Firewall rule statistics (hit counts)</span>
-<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>get<span class="w"> </span>firewall<span class="w"> </span>rule-stats
+<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a><span class="c1"># NAT statistics for the Tier-1 gateway</span>
+<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-46-9" name="__codelineno-46-9" href="#__codelineno-46-9"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/tier-1s/&lt;t1-id&gt;/nat/statistics
+<a id="__codelineno-46-10" name="__codelineno-46-10" href="#__codelineno-46-10"></a>
+<a id="__codelineno-46-11" name="__codelineno-46-11" href="#__codelineno-46-11"></a><span class="c1"># Verify interface has correct uplink for NAT (Edge node CLI)</span>
+<a id="__codelineno-46-12" name="__codelineno-46-12" href="#__codelineno-46-12"></a>get<span class="w"> </span>interfaces
+</code></pre></div>
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="c1"># Run on the NSX Edge node that hosts the load balancer</span>
+<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a><span class="c1"># All load balancers on this Edge and their status</span>
+<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>get<span class="w"> </span>load-balancers
+<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a>get<span class="w"> </span>load-balancers<span class="w"> </span>status
+<a id="__codelineno-48-5" name="__codelineno-48-5" href="#__codelineno-48-5"></a>
+<a id="__codelineno-48-6" name="__codelineno-48-6" href="#__codelineno-48-6"></a><span class="c1"># Virtual servers (VIPs) and pools of one load balancer</span>
+<a id="__codelineno-48-7" name="__codelineno-48-7" href="#__codelineno-48-7"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>virtual-servers
+<a id="__codelineno-48-8" name="__codelineno-48-8" href="#__codelineno-48-8"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pools
+<a id="__codelineno-48-9" name="__codelineno-48-9" href="#__codelineno-48-9"></a>
+<a id="__codelineno-48-10" name="__codelineno-48-10" href="#__codelineno-48-10"></a><span class="c1"># Pool member health</span>
+<a id="__codelineno-48-11" name="__codelineno-48-11" href="#__codelineno-48-11"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pools<span class="w"> </span>status
+<a id="__codelineno-48-12" name="__codelineno-48-12" href="#__codelineno-48-12"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pool<span class="w"> </span>&lt;pool-uuid&gt;<span class="w"> </span>status
+<a id="__codelineno-48-13" name="__codelineno-48-13" href="#__codelineno-48-13"></a>
+<a id="__codelineno-48-14" name="__codelineno-48-14" href="#__codelineno-48-14"></a><span class="c1"># Statistics per virtual server</span>
+<a id="__codelineno-48-15" name="__codelineno-48-15" href="#__codelineno-48-15"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>virtual-server<span class="w"> </span>&lt;vs-uuid&gt;<span class="w"> </span>stats
+<a id="__codelineno-48-16" name="__codelineno-48-16" href="#__codelineno-48-16"></a>
+<a id="__codelineno-48-17" name="__codelineno-48-17" href="#__codelineno-48-17"></a><span class="c1"># Check Edge data-plane CPU — LB is Edge-hosted, CPU bound under high load</span>
+<a id="__codelineno-48-18" name="__codelineno-48-18" href="#__codelineno-48-18"></a>get<span class="w"> </span>dataplane<span class="w"> </span>cpu<span class="w"> </span>stats
 </code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="c1"># List all DFW filters attached to VMs on this host</span>
-<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a>summarize-dvfilter
-<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>
-<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a><span class="c1"># Output format shows: vmname -&gt; vnic -&gt; filter_name</span>
-<a id="__codelineno-48-5" name="__codelineno-48-5" href="#__codelineno-48-5"></a><span class="c1"># Example filter name: nic-12345-eth0-vmware-sfw.2</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>VM: web-prod-01
-<a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>  vNIC: eth0 -&gt; nic-12345-eth0-vmware-sfw.2
-<a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>  vNIC: eth1 -&gt; nic-12345-eth1-vmware-sfw.2
-<a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a>VM: db-prod-02
-<a id="__codelineno-49-5" name="__codelineno-49-5" href="#__codelineno-49-5"></a>  vNIC: eth0 -&gt; nic-67890-eth0-vmware-sfw.2
-<a id="__codelineno-49-6" name="__codelineno-49-6" href="#__codelineno-49-6"></a>VM: app-staging-03
-<a id="__codelineno-49-7" name="__codelineno-49-7" href="#__codelineno-49-7"></a>  vNIC: eth0 -&gt; nic-54321-eth0-vmware-sfw.2
-<a id="__codelineno-49-8" name="__codelineno-49-8" href="#__codelineno-49-8"></a>  vNIC: eth1 -&gt; nic-54321-eth1-vmware-sfw.2
-<a id="__codelineno-49-9" name="__codelineno-49-9" href="#__codelineno-49-9"></a>  vNIC: eth2 -&gt; nic-54321-eth2-vmware-sfw.2
-<a id="__codelineno-49-10" name="__codelineno-49-10" href="#__codelineno-49-10"></a>VM: cache-prod-01
-<a id="__codelineno-49-11" name="__codelineno-49-11" href="#__codelineno-49-11"></a>  vNIC: eth0 -&gt; nic-11111-eth0-vmware-sfw.2
-<a id="__codelineno-49-12" name="__codelineno-49-12" href="#__codelineno-49-12"></a>
-<a id="__codelineno-49-13" name="__codelineno-49-13" href="#__codelineno-49-13"></a>Total VMs with DFW filters: 4
-<a id="__codelineno-49-14" name="__codelineno-49-14" href="#__codelineno-49-14"></a>Total vNICs protected: 7
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>summarize-dvfilter: command not found</code></td>
-<td>Ensure you are running this command on an ESXi host with NSX installed, or source the NSX environment setup script first.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with root privileges using <code>sudo summarize-dvfilter</code> or log in as root.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="c1"># Get DFW rules applied to a specific filter</span>
-<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
-<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>
-<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a><span class="c1"># Show address sets (IP groups, security groups) used in rules</span>
-<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
-<a id="__codelineno-50-6" name="__codelineno-50-6" href="#__codelineno-50-6"></a>
-<a id="__codelineno-50-7" name="__codelineno-50-7" href="#__codelineno-50-7"></a><span class="c1"># Per-rule hit statistics for a filter</span>
-<a id="__codelineno-50-8" name="__codelineno-50-8" href="#__codelineno-50-8"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
-<a id="__codelineno-50-9" name="__codelineno-50-9" href="#__codelineno-50-9"></a>
-<a id="__codelineno-50-10" name="__codelineno-50-10" href="#__codelineno-50-10"></a><span class="c1"># Show service / port-protocol objects</span>
-<a id="__codelineno-50-11" name="__codelineno-50-11" href="#__codelineno-50-11"></a>vsipioctl<span class="w"> </span>getservices<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>Rule ID: 1001, Name: Allow-HTTPS-Inbound, Action: ALLOW, Direction: IN
-<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>  Source: 10.0.0.0/8, Destination: 192.168.1.0/24, Service: HTTPS
-<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>  Hit Count: 4521, Last Hit: 2024-01-15 14:32:18
-<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a>
-<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>Rule ID: 1002, Name: Deny-SSH-External, Action: DENY, Direction: IN
-<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>  Source: 0.0.0.0/0, Destination: 192.168.1.50, Service: SSH
-<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a>  Hit Count: 287, Last Hit: 2024-01-15 09:47:02
-<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>
-<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>Rule ID: 1003, Name: Allow-DNS-Out, Action: ALLOW, Direction: OUT
-<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a>  Source: 192.168.1.0/24, Destination: 8.8.8.8, Service: DNS
-<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a>  Hit Count: 18934, Last Hit: 2024-01-15 14:59:41
-<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>
-<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a>Address Set: Corp-Subnets (Security Group)
-<a id="__codelineno-51-14" name="__codelineno-51-14" href="#__codelineno-51-14"></a>  Members: 10.10.0.0/16, 10.20.0.0/16, 10.30.0.0/16
-<a id="__codelineno-51-15" name="__codelineno-51-15" href="#__codelineno-51-15"></a>
-<a id="__codelineno-51-16" name="__codelineno-51-16" href="#__codelineno-51-16"></a>Address Set: DMZ-Servers (IP Group)
-<a id="__codelineno-51-17" name="__codelineno-51-17" href="#__codelineno-51-17"></a>  Members: 192.168.100.10, 192.168.100.11, 192.168.100.12
-<a id="__codelineno-51-18" name="__codelineno-51-18" href="#__codelineno-51-18"></a>
-<a id="__codelineno-51-19" name="__codelineno-51-19" href="#__codelineno-51-19"></a>Service: HTTPS (tcp/443)
-<a id="__codelineno-51-20" name="__codelineno-51-20" href="#__codelineno-51-20"></a>Service: SSH (tcp/22)
-<a id="__codelineno-51-21" name="__codelineno-51-21" href="#__codelineno-51-21"></a>Service: DNS (udp/53)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Filter '&lt;filter_name&gt;' not found in kernel</code></td>
-<td>Verify the filter name matches an active DFW rule set using <code>vsipioctl listfilters</code>.</td>
-</tr>
-<tr>
-<td><code>Error: vsipioctl: command not found</code></td>
-<td>Ensure you are running this command on an NSX Edge or hypervisor with vsipioctl installed; it is not available on management nodes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="c1"># Step 1 — find the VM's world ID</span>
-<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>&lt;vm_name&gt;
-<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>
-<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a><span class="c1"># Step 2 — list filters and match to VM</span>
-<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span>&lt;vm_name&gt;
-<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a>
-<a id="__codelineno-52-7" name="__codelineno-52-7" href="#__codelineno-52-7"></a><span class="c1"># Step 3 — inspect rules for that filter</span>
-<a id="__codelineno-52-8" name="__codelineno-52-8" href="#__codelineno-52-8"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name_from_step2&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a># Sample getrules output:
-<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>ruleset domain-c12:500  {
-<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>  rule 1234 at 1 inout protocol any from any to any accept;
-<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>  rule 1235 at 2 inout protocol tcp from addrset sg-web to addrset sg-db port {3306} accept;
-<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>  rule 65535 at 99 inout protocol any from any to any drop;
-<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>}
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="c1"># Confirm DFW is enforced on a VM (filter count &gt; 0)</span>
-<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>&lt;vm_name&gt;
-<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>
-<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a><span class="c1"># Check if a rule is being hit (non-zero pkt count)</span>
-<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter_name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">" 0 pkts"</span>
-<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>
-<a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a><span class="c1"># Add VM to DFW exclusion list (NSX Manager only, not CLI)</span>
-<a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a><span class="c1"># System → Fabric → Nodes → Host Transport Nodes → DFW Exclusion List</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>2
-<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>filter-web-prod-01: 5847 pkts, 2341092 bytes
-<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>filter-web-prod-02: 12093 pkts, 5672184 bytes
-<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>filter-db-internal: 891 pkts, 156432 bytes
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: (standard input) is empty</code></td>
-<td>Verify the VM name matches exactly (case-sensitive) and the VM has DFW rules applied; run <code>summarize-dvfilter | head</code> to confirm the command works.</td>
-</tr>
-<tr>
-<td><code>vsipioctl: command not found</code></td>
-<td>Ensure you are running this command on the ESXi host where the VM resides, not from NSX Manager or a remote system.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a><span class="c1"># The NSX CLI has no NAT rule listing command; use the Policy API.</span>
-<a id="__codelineno-56-3" name="__codelineno-56-3" href="#__codelineno-56-3"></a><span class="c1"># NAT rules on a Tier-1 gateway (&lt;nat-id&gt; is USER, DEFAULT, NAT64 ...)</span>
-<a id="__codelineno-56-4" name="__codelineno-56-4" href="#__codelineno-56-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-56-5" name="__codelineno-56-5" href="#__codelineno-56-5"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/tier-1s/&lt;t1-id&gt;/nat/USER/nat-rules
-<a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a>
-<a id="__codelineno-56-7" name="__codelineno-56-7" href="#__codelineno-56-7"></a><span class="c1"># NAT statistics for the Tier-1 gateway</span>
-<a id="__codelineno-56-8" name="__codelineno-56-8" href="#__codelineno-56-8"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-56-9" name="__codelineno-56-9" href="#__codelineno-56-9"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/tier-1s/&lt;t1-id&gt;/nat/statistics
-<a id="__codelineno-56-10" name="__codelineno-56-10" href="#__codelineno-56-10"></a>
-<a id="__codelineno-56-11" name="__codelineno-56-11" href="#__codelineno-56-11"></a><span class="c1"># Verify interface has correct uplink for NAT (Edge node CLI)</span>
-<a id="__codelineno-56-12" name="__codelineno-56-12" href="#__codelineno-56-12"></a>get<span class="w"> </span>interfaces
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># Run on the NSX Edge node that hosts the load balancer</span>
-<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a><span class="c1"># All load balancers on this Edge and their status</span>
-<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>get<span class="w"> </span>load-balancers
-<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a>get<span class="w"> </span>load-balancers<span class="w"> </span>status
-<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>
-<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a><span class="c1"># Virtual servers (VIPs) and pools of one load balancer</span>
-<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>virtual-servers
-<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pools
-<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a>
-<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a><span class="c1"># Pool member health</span>
-<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pools<span class="w"> </span>status
-<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>pool<span class="w"> </span>&lt;pool-uuid&gt;<span class="w"> </span>status
-<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a>
-<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a><span class="c1"># Statistics per virtual server</span>
-<a id="__codelineno-58-15" name="__codelineno-58-15" href="#__codelineno-58-15"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>virtual-server<span class="w"> </span>&lt;vs-uuid&gt;<span class="w"> </span>stats
-<a id="__codelineno-58-16" name="__codelineno-58-16" href="#__codelineno-58-16"></a>
-<a id="__codelineno-58-17" name="__codelineno-58-17" href="#__codelineno-58-17"></a><span class="c1"># Check Edge data-plane CPU — LB is Edge-hosted, CPU bound under high load</span>
-<a id="__codelineno-58-18" name="__codelineno-58-18" href="#__codelineno-58-18"></a>get<span class="w"> </span>dataplane<span class="w"> </span>cpu<span class="w"> </span>stats
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10180,23 +9708,52 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a><span class="c1"># Interactive CLI</span>
-<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>nsxcli
-<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>
-<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="c1"># Or single command</span>
-<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>nsxcli<span class="w"> </span>-c<span class="w"> </span><span class="s2">"get managers"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="c1"># Interactive CLI</span>
+<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>nsxcli
+<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>
+<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a><span class="c1"># Or single command</span>
+<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a>nsxcli<span class="w"> </span>-c<span class="w"> </span><span class="s2">"get managers"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>NSX CLI (version 3.2.1.0.0)
-<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>Copyright (c) 2021 VMware, Inc. All rights reserved.
-<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>
-<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>nsxcli&gt; get managers
-<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>Manager ID                           Hostname              IP Address      Status
-<a id="__codelineno-61-6" name="__codelineno-61-6" href="#__codelineno-61-6"></a>a1b2c3d4-e5f6-7890-abcd-ef1234567890 nsx-manager-01.lab   192.168.1.10    UP
-<a id="__codelineno-61-7" name="__codelineno-61-7" href="#__codelineno-61-7"></a>b2c3d4e5-f6a7-8901-bcde-f12345678901 nsx-manager-02.lab   192.168.1.11    UP
-<a id="__codelineno-61-8" name="__codelineno-61-8" href="#__codelineno-61-8"></a>c3d4e5f6-a7b8-9012-cdef-123456789012 nsx-manager-03.lab   192.168.1.12    UP
-<a id="__codelineno-61-9" name="__codelineno-61-9" href="#__codelineno-61-9"></a>
-<a id="__codelineno-61-10" name="__codelineno-61-10" href="#__codelineno-61-10"></a>nsxcli&gt; exit
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a><span class="c1"># Traceflow is launched from the NSX Manager UI:</span>
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a><span class="c1"># Plan &amp; Troubleshoot → Traceflow</span>
+<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a><span class="c1"># Or via the Policy API: list traceflows, then read one's observations</span>
+<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/traceflows
+<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;/observations
 </code></pre></div>
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a><span class="c1"># Capture on uplink (physical interface), displayed on the terminal (Ctrl-C to stop)</span>
+<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0
+<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>
+<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a><span class="c1"># Capture both directions to a file for Wireshark analysis, with a filter expression</span>
+<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0<span class="w"> </span>direction<span class="w"> </span>dual<span class="w"> </span>file<span class="w"> </span>cap.pcap<span class="w"> </span>count<span class="w"> </span><span class="m">1000</span><span class="w"> </span>expression<span class="w"> </span>ip<span class="w"> </span><span class="m">10</span>.0.0.1
+</code></pre></div></p>
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a><span class="c1"># List log files available from the CLI, then view or follow one</span>
+<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>get<span class="w"> </span>log-file<span class="w"> </span>list
+<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>get<span class="w"> </span>log-file<span class="w"> </span>manager.log
+<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>get<span class="w"> </span>log-file<span class="w"> </span>manager.log<span class="w"> </span>follow
+<a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>
+<a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a><span class="c1"># Set log level (Manager node)</span>
+<a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a><span class="nb">set</span><span class="w"> </span>service<span class="w"> </span>manager<span class="w"> </span>logging-level<span class="w"> </span>debug
+<a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a><span class="nb">set</span><span class="w"> </span>service<span class="w"> </span>manager<span class="w"> </span>logging-level<span class="w"> </span>info<span class="w">      </span><span class="c1"># reset after troubleshooting</span>
+</code></pre></div></p>
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a><span class="c1"># Ping from NSX Manager node</span>
+<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
+<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>ping<span class="w"> </span>&lt;destination_ip&gt;
+<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a>ping<span class="w"> </span>&lt;destination_ip&gt;<span class="w"> </span>repeat<span class="w"> </span><span class="m">100</span><span class="w"> </span>size<span class="w"> </span><span class="m">1400</span>
+<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>
+<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a><span class="c1"># Traceroute through overlay</span>
+<a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a>traceroute<span class="w"> </span>&lt;destination_ip&gt;
+<a id="__codelineno-57-8" name="__codelineno-57-8" href="#__codelineno-57-8"></a>
+<a id="__codelineno-57-9" name="__codelineno-57-9" href="#__codelineno-57-9"></a><span class="c1"># Test DNS resolution from Edge</span>
+<a id="__codelineno-57-10" name="__codelineno-57-10" href="#__codelineno-57-10"></a>nslookup<span class="w"> </span>&lt;hostname&gt;
+</code></pre></div></p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -10207,107 +9764,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>nsxcli: command not found</code></td>
-<td>Ensure NSX Manager is installed and the nsxcli binary path is in your $PATH, or run with the full path <code>/opt/vmware/nsx-cli/bin/nsxcli</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to connect to manager at 192.168.1.10:443</code></td>
-<td>Verify network connectivity to the NSX Manager IP and confirm the management interface is up with <code>ping</code> and <code>nc -zv</code>.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user 'admin'</code></td>
-<td>Check your NSX Manager credentials and ensure the user account has CLI access permissions in the NSX Manager UI.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a><span class="c1"># Traceflow is launched from the NSX Manager UI:</span>
-<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a><span class="c1"># Plan &amp; Troubleshoot → Traceflow</span>
-<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a><span class="c1"># Or via the Policy API: list traceflows, then read one's observations</span>
-<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/traceflows
-<a id="__codelineno-62-6" name="__codelineno-62-6" href="#__codelineno-62-6"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-62-7" name="__codelineno-62-7" href="#__codelineno-62-7"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;/observations
-</code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># Capture on uplink (physical interface), displayed on the terminal (Ctrl-C to stop)</span>
-<a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0
-<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>
-<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a><span class="c1"># Capture both directions to a file for Wireshark analysis, with a filter expression</span>
-<a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0<span class="w"> </span>direction<span class="w"> </span>dual<span class="w"> </span>file<span class="w"> </span>cap.pcap<span class="w"> </span>count<span class="w"> </span><span class="m">1000</span><span class="w"> </span>expression<span class="w"> </span>ip<span class="w"> </span><span class="m">10</span>.0.0.1
-</code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># List log files available from the CLI, then view or follow one</span>
-<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>get<span class="w"> </span>log-file<span class="w"> </span>list
-<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>get<span class="w"> </span>log-file<span class="w"> </span>manager.log
-<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a>get<span class="w"> </span>log-file<span class="w"> </span>manager.log<span class="w"> </span>follow
-<a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>
-<a id="__codelineno-66-6" name="__codelineno-66-6" href="#__codelineno-66-6"></a><span class="c1"># Set log level (Manager node)</span>
-<a id="__codelineno-66-7" name="__codelineno-66-7" href="#__codelineno-66-7"></a><span class="nb">set</span><span class="w"> </span>service<span class="w"> </span>manager<span class="w"> </span>logging-level<span class="w"> </span>debug
-<a id="__codelineno-66-8" name="__codelineno-66-8" href="#__codelineno-66-8"></a><span class="nb">set</span><span class="w"> </span>service<span class="w"> </span>manager<span class="w"> </span>logging-level<span class="w"> </span>info<span class="w">      </span><span class="c1"># reset after troubleshooting</span>
-</code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a><span class="c1"># Ping from NSX Manager node</span>
-<a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
-<a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a>ping<span class="w"> </span>&lt;destination_ip&gt;
-<a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a>ping<span class="w"> </span>&lt;destination_ip&gt;<span class="w"> </span>repeat<span class="w"> </span><span class="m">100</span><span class="w"> </span>size<span class="w"> </span><span class="m">1400</span>
-<a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a>
-<a id="__codelineno-68-6" name="__codelineno-68-6" href="#__codelineno-68-6"></a><span class="c1"># Traceroute through overlay</span>
-<a id="__codelineno-68-7" name="__codelineno-68-7" href="#__codelineno-68-7"></a>traceroute<span class="w"> </span>&lt;destination_ip&gt;
-<a id="__codelineno-68-8" name="__codelineno-68-8" href="#__codelineno-68-8"></a>
-<a id="__codelineno-68-9" name="__codelineno-68-9" href="#__codelineno-68-9"></a><span class="c1"># Test DNS resolution from Edge</span>
-<a id="__codelineno-68-10" name="__codelineno-68-10" href="#__codelineno-68-10"></a>nslookup<span class="w"> </span>&lt;hostname&gt;
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a>vrf 1
-<a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a>(no output — command completes silently)
-<a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a>PING 192.168.100.50 (192.168.100.50): 56 data bytes
-<a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a>64 bytes from 192.168.100.50: icmp_seq=0 ttl=64 time=2.341 ms
-<a id="__codelineno-69-5" name="__codelineno-69-5" href="#__codelineno-69-5"></a>64 bytes from 192.168.100.50: icmp_seq=1 ttl=64 time=2.156 ms
-<a id="__codelineno-69-6" name="__codelineno-69-6" href="#__codelineno-69-6"></a>64 bytes from 192.168.100.50: icmp_seq=2 ttl=64 time=2.298 ms
-<a id="__codelineno-69-7" name="__codelineno-69-7" href="#__codelineno-69-7"></a>--- 192.168.100.50 statistics ---
-<a id="__codelineno-69-8" name="__codelineno-69-8" href="#__codelineno-69-8"></a>3 packets transmitted, 3 packets received, 0% packet loss
-<a id="__codelineno-69-9" name="__codelineno-69-9" href="#__codelineno-69-9"></a>round-trip min/avg/max/stddev = 2.156/2.265/2.341/0.076 ms
-<a id="__codelineno-69-10" name="__codelineno-69-10" href="#__codelineno-69-10"></a>
-<a id="__codelineno-69-11" name="__codelineno-69-11" href="#__codelineno-69-11"></a>PING 192.168.100.50 (192.168.100.50): 1400 data bytes
-<a id="__codelineno-69-12" name="__codelineno-69-12" href="#__codelineno-69-12"></a>64 bytes from 192.168.100.50: icmp_seq=0 ttl=64 time=3.847 ms
-<a id="__codelineno-69-13" name="__codelineno-69-13" href="#__codelineno-69-13"></a>64 bytes from 192.168.100.50: icmp_seq=1 ttl=64 time=3.921 ms
-<a id="__codelineno-69-14" name="__codelineno-69-14" href="#__codelineno-69-14"></a>...
-<a id="__codelineno-69-15" name="__codelineno-69-15" href="#__codelineno-69-15"></a>100 packets transmitted, 100 packets received, 0% packet loss
-<a id="__codelineno-69-16" name="__codelineno-69-16" href="#__codelineno-69-16"></a>round-trip min/avg/max/stddev = 3.712/3.889/4.156/0.142 ms
-<a id="__codelineno-69-17" name="__codelineno-69-17" href="#__codelineno-69-17"></a>
-<a id="__codelineno-69-18" name="__codelineno-69-18" href="#__codelineno-69-18"></a>traceroute to 192.168.100.50 (192.168.100.50), 30 hops max, 60 byte packets
-<a id="__codelineno-69-19" name="__codelineno-69-19" href="#__codelineno-69-19"></a> 1  10.0.0.1 (10.0.0.1)  1.234 ms  1.156 ms  1.298 ms
-<a id="__codelineno-69-20" name="__codelineno-69-20" href="#__codelineno-69-20"></a> 2  10.1.0.254 (10.1.0.254)  2.567 ms  2.489 ms  2.634 ms
-<a id="__codelineno-69-21" name="__codelineno-69-21" href="#__codelineno-69-21"></a> 3  192.168.100.50 (192.168.100.50)  3.891 ms  3.756 ms  3.923 ms
-<a id="__codelineno-69-22" name="__codelineno-69-22" href="#__codelineno-69-22"></a>
-<a id="__codelineno-69-23" name="__codelineno-69-23" href="#__codelineno-69-23"></a>Server:     10.0.0.10
-<a id="__codelineno-69-24" name="__codelineno-69-24" href="#__codelineno-69-24"></a>Address:    10.0.0.10#53
-<a id="__codelineno-69-25" name="__codelineno-69-25" href="#__codelineno-69-25"></a>
-<a id="__codelineno-69-26" name="__codelineno-69-26" href="#__codelineno-69-26"></a>Name:   web-server-01.corp.local
-<a id="__codelineno-69-27" name="__codelineno-69-27" href="#__codelineno-69-27"></a>Address: 192.168.100.50
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vrf &lt;lr_id&gt;: command not found</code></td>
-<td>Ensure you are logged into the NSX Edge or Manager CLI (use <code>ssh admin@&lt;nsx-manager-ip&gt;</code> and authenticate first).</td>
-</tr>
-<tr>
-<td><code>PING 192.168.100.50: sendto: No route to host</code></td>
-<td>Verify the logical router is connected to the correct segment and check routing table with <code>get logical-router &lt;lr_id&gt; route</code>.</td>
-</tr>
 <tr>
 <td><code>Server can't find &lt;hostname&gt;: NXDOMAIN</code></td>
 <td>Confirm the DNS forwarder on the Edge with <code>get dns-forwarder status</code> and verify upstream DNS servers are reachable.</td>
@@ -10315,116 +9771,66 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a><span class="c1"># Check BGP session state (run on Edge in gateway VRF)</span>
-<a id="__codelineno-70-2" name="__codelineno-70-2" href="#__codelineno-70-2"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
-<a id="__codelineno-70-3" name="__codelineno-70-3" href="#__codelineno-70-3"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-70-4" name="__codelineno-70-4" href="#__codelineno-70-4"></a>
-<a id="__codelineno-70-5" name="__codelineno-70-5" href="#__codelineno-70-5"></a><span class="c1"># BGP route counts per neighbor</span>
-<a id="__codelineno-70-6" name="__codelineno-70-6" href="#__codelineno-70-6"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;
-<a id="__codelineno-70-7" name="__codelineno-70-7" href="#__codelineno-70-7"></a>
-<a id="__codelineno-70-8" name="__codelineno-70-8" href="#__codelineno-70-8"></a><span class="c1"># Advertised routes to a peer</span>
-<a id="__codelineno-70-9" name="__codelineno-70-9" href="#__codelineno-70-9"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>advertised-routes
-<a id="__codelineno-70-10" name="__codelineno-70-10" href="#__codelineno-70-10"></a>
-<a id="__codelineno-70-11" name="__codelineno-70-11" href="#__codelineno-70-11"></a><span class="c1"># Received routes from a peer</span>
-<a id="__codelineno-70-12" name="__codelineno-70-12" href="#__codelineno-70-12"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>routes
-<a id="__codelineno-70-13" name="__codelineno-70-13" href="#__codelineno-70-13"></a>
-<a id="__codelineno-70-14" name="__codelineno-70-14" href="#__codelineno-70-14"></a><span class="c1"># Full forwarding table</span>
-<a id="__codelineno-70-15" name="__codelineno-70-15" href="#__codelineno-70-15"></a>get<span class="w"> </span>forwarding
-<a id="__codelineno-70-16" name="__codelineno-70-16" href="#__codelineno-70-16"></a>
-<a id="__codelineno-70-17" name="__codelineno-70-17" href="#__codelineno-70-17"></a><span class="c1"># Check for route to a specific prefix</span>
-<a id="__codelineno-70-18" name="__codelineno-70-18" href="#__codelineno-70-18"></a>get<span class="w"> </span>route<span class="w"> </span>&lt;prefix&gt;/&lt;mask&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># Check BGP session state (run on Edge in gateway VRF)</span>
+<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>vrf<span class="w"> </span>&lt;lr_id&gt;
+<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
+<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a>
+<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a><span class="c1"># BGP route counts per neighbor</span>
+<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;
+<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a>
+<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a><span class="c1"># Advertised routes to a peer</span>
+<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>advertised-routes
+<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a>
+<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a><span class="c1"># Received routes from a peer</span>
+<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;neighbor_ip&gt;<span class="w"> </span>routes
+<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a>
+<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a><span class="c1"># Full forwarding table</span>
+<a id="__codelineno-58-15" name="__codelineno-58-15" href="#__codelineno-58-15"></a>get<span class="w"> </span>forwarding
+<a id="__codelineno-58-16" name="__codelineno-58-16" href="#__codelineno-58-16"></a>
+<a id="__codelineno-58-17" name="__codelineno-58-17" href="#__codelineno-58-17"></a><span class="c1"># Check for route to a specific prefix</span>
+<a id="__codelineno-58-18" name="__codelineno-58-18" href="#__codelineno-58-18"></a>get<span class="w"> </span>route<span class="w"> </span>&lt;prefix&gt;/&lt;mask&gt;
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a>vrf 9
-<a id="__codelineno-71-2" name="__codelineno-71-2" href="#__codelineno-71-2"></a>(no output — command completes silently)
-<a id="__codelineno-71-3" name="__codelineno-71-3" href="#__codelineno-71-3"></a>get bgp neighbor summary
-<a id="__codelineno-71-4" name="__codelineno-71-4" href="#__codelineno-71-4"></a>BGP router identifier 10.50.1.1, local AS number 65001
-<a id="__codelineno-71-5" name="__codelineno-71-5" href="#__codelineno-71-5"></a>Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd
-<a id="__codelineno-71-6" name="__codelineno-71-6" href="#__codelineno-71-6"></a>10.40.1.254     4 65000    1247    1243       89    0    0 5d12h34m       847
-<a id="__codelineno-71-7" name="__codelineno-71-7" href="#__codelineno-71-7"></a>10.40.2.254     4 65000    1156    1159       89    0    0 4d08h12m       923
-<a id="__codelineno-71-8" name="__codelineno-71-8" href="#__codelineno-71-8"></a>203.0.113.5     4 64512     892     891       89    0    0 2d03h45m       156
-<a id="__codelineno-71-9" name="__codelineno-71-9" href="#__codelineno-71-9"></a>
-<a id="__codelineno-71-10" name="__codelineno-71-10" href="#__codelineno-71-10"></a>get bgp neighbor 10.40.1.254
-<a id="__codelineno-71-11" name="__codelineno-71-11" href="#__codelineno-71-11"></a>BGP neighbor is 10.40.1.254, remote AS 65000, local AS 65001
-<a id="__codelineno-71-12" name="__codelineno-71-12" href="#__codelineno-71-12"></a>  BGP version 4, remote router ID 10.40.1.1
-<a id="__codelineno-71-13" name="__codelineno-71-13" href="#__codelineno-71-13"></a>  BGP state = Established, up for 5d12h34m
-<a id="__codelineno-71-14" name="__codelineno-71-14" href="#__codelineno-71-14"></a>  Last read 00:00:08, Last write 00:00:12
-<a id="__codelineno-71-15" name="__codelineno-71-15" href="#__codelineno-71-15"></a>  Hold time is 180, keepalive interval is 60 seconds
-<a id="__codelineno-71-16" name="__codelineno-71-16" href="#__codelineno-71-16"></a>  Configured hold time is 180, keepalive interval is 60 seconds
-<a id="__codelineno-71-17" name="__codelineno-71-17" href="#__codelineno-71-17"></a>  Neighbor capabilities:
-<a id="__codelineno-71-18" name="__codelineno-71-18" href="#__codelineno-71-18"></a>    Route refresh: advertised and received(new)
-<a id="__codelineno-71-19" name="__codelineno-71-19" href="#__codelineno-71-19"></a>    Address family IPv4 Unicast: advertised and received
-<a id="__codelineno-71-20" name="__codelineno-71-20" href="#__codelineno-71-20"></a>  Message statistics:
-<a id="__codelineno-71-21" name="__codelineno-71-21" href="#__codelineno-71-21"></a>    Inq depth 0
-<a id="__codelineno-71-22" name="__codelineno-71-22" href="#__codelineno-71-22"></a>    Outq depth 0
-<a id="__codelineno-71-23" name="__codelineno-71-23" href="#__codelineno-71-23"></a>    Sent   Rcvd
-<a id="__codelineno-71-24" name="__codelineno-71-24" href="#__codelineno-71-24"></a>    Opens:  1      1
-<a id="__codelineno-71-25" name="__codelineno-71-25" href="#__codelineno-71-25"></a>    Notifications: 0      0
-<a id="__codelineno-71-26" name="__codelineno-71-26" href="#__codelineno-71-26"></a>    Updates:       1243   1247
-<a id="__codelineno-71-27" name="__codelineno-71-27" href="#__codelineno-71-27"></a>    Keepalives:    0      0
-<a id="__codelineno-71-28" name="__codelineno-71-28" href="#__codelineno-71-28"></a>    Route Refresh: 0      0
-<a id="__codelineno-71-29" name="__codelineno-71-29" href="#__codelineno-71-29"></a>    Total:         1244   1248
-<a id="__codelineno-71-30" name="__codelineno-71-30" href="#__codelineno-71-30"></a>
-<a id="__codelineno-71-31" name="__codelineno-71-31" href="#__codelineno-71-31"></a>get bgp neighbor 10.40.1.254 advertised-routes
-<a id="__codelineno-71-32" name="__codelineno-71-32" href="#__codelineno-71-32"></a>BGP table version is 89, local router ID is 10.50.1.1
-<a id="__codelineno-71-33" name="__codelineno-71-33" href="#__codelineno-71-33"></a>Status codes: s suppressed, d damped, h history, * valid, &gt; best, i - internal,
-<a id="__codelineno-71-34" name="__codelineno-71-34" href="#__codelineno-71-34"></a>              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
-<a id="__codelineno-71-35" name="__codelineno-71-35" href="#__codelineno-71-35"></a>              x best-external, a aggregate, c confed-aggregate, t traffic-engineering, w wrapped
-<a id="__codelineno-71-36" name="__codelineno-71-36" href="#__codelineno-71-36"></a>Origin codes: i - IGP, e - EGP, ? - incomplete
-<a id="__codelineno-71-37" name="__codelineno-71-37" href="#__codelineno-71-37"></a>
-<a id="__codelineno-71-38" name="__codelineno-71-38" href="#__codelineno-71-38"></a>   Network          Next Hop            Metric LocPrf Weight Path
-<a id="__codelineno-71-39" name="__codelineno-71-39" href="#__codelineno-71-39"></a>*&gt; 10.100.0.0/24   10.50.1.1                0         32768 i
-<a id="__codelineno-71-40" name="__codelineno-71-40" href="#__codelineno-71-40"></a>*&gt; 10.101.0.0/24   10.50.1.1                0         32768 i
-<a id="__codelineno-71-41" name="__codelineno-71-41" href="#__codelineno-71-41"></a>*&gt; 10.102.0.0/24   10.50.1.1                0         32768 i
-<a id="__codelineno-71-42" name="__codelineno-71-42" href="#__codelineno-71-42"></a>*&gt; 192.168.10.0/24 10.50.1.1                0         32768 i
-<a id="__codelineno-71-43" name="__codelineno-71-43" href="#__codelineno-71-43"></a>
-<a id="__codelineno-71-44" name="__codelineno-71-44" href="#__codelineno-71-44"></a>get bgp neighbor 10.40.1.254 routes
-<a id="__codelineno-71-45" name="__codelineno-71-45" href="#__codelineno-71-45"></a>BGP table version is 89, local router ID is 10.50.1.1
-<a id="__codelineno-71-46" name="__codelineno-71-46" href="#__codelineno-71-46"></a>Status codes: s suppressed, d damped, h history, * valid, &gt; best, i - internal
-<a id="__codelineno-71-47" name="__codelineno-71-47" href="#__codelineno-71-47"></a>
-<a id="__codelineno-71-48" name="__codelineno-71-48" href="#__codelineno-71-48"></a>   Network          Next Hop            Metric LocPrf Weight Path
-<a id="__codelineno-71-49" name="__codelineno-71-49" href="#__codelineno-71-49"></a>*&gt; 172.16.0.0/16   10.40.1.254              0    100      0 65
+<div class="highlight"><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a><span class="c1"># NSX Manager cluster health</span>
+<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>get<span class="w"> </span>managers
+<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
+<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a>
+<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a><span class="c1"># Individual service status</span>
+<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>get<span class="w"> </span>service<span class="w"> </span>manager
+<a id="__codelineno-59-7" name="__codelineno-59-7" href="#__codelineno-59-7"></a>get<span class="w"> </span>service<span class="w"> </span>http
+<a id="__codelineno-59-8" name="__codelineno-59-8" href="#__codelineno-59-8"></a>get<span class="w"> </span>service<span class="w"> </span>controller
+<a id="__codelineno-59-9" name="__codelineno-59-9" href="#__codelineno-59-9"></a>
+<a id="__codelineno-59-10" name="__codelineno-59-10" href="#__codelineno-59-10"></a><span class="c1"># Transport node connectivity</span>
+<a id="__codelineno-59-11" name="__codelineno-59-11" href="#__codelineno-59-11"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-72-1" name="__codelineno-72-1" href="#__codelineno-72-1"></a><span class="c1"># NSX Manager cluster health</span>
-<a id="__codelineno-72-2" name="__codelineno-72-2" href="#__codelineno-72-2"></a>get<span class="w"> </span>managers
-<a id="__codelineno-72-3" name="__codelineno-72-3" href="#__codelineno-72-3"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-72-4" name="__codelineno-72-4" href="#__codelineno-72-4"></a>
-<a id="__codelineno-72-5" name="__codelineno-72-5" href="#__codelineno-72-5"></a><span class="c1"># Individual service status</span>
-<a id="__codelineno-72-6" name="__codelineno-72-6" href="#__codelineno-72-6"></a>get<span class="w"> </span>service<span class="w"> </span>manager
-<a id="__codelineno-72-7" name="__codelineno-72-7" href="#__codelineno-72-7"></a>get<span class="w"> </span>service<span class="w"> </span>http
-<a id="__codelineno-72-8" name="__codelineno-72-8" href="#__codelineno-72-8"></a>get<span class="w"> </span>service<span class="w"> </span>controller
-<a id="__codelineno-72-9" name="__codelineno-72-9" href="#__codelineno-72-9"></a>
-<a id="__codelineno-72-10" name="__codelineno-72-10" href="#__codelineno-72-10"></a><span class="c1"># Transport node connectivity</span>
-<a id="__codelineno-72-11" name="__codelineno-72-11" href="#__codelineno-72-11"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a><span class="c1"># The NSX CLI has no IP pool commands; use the Policy API</span>
+<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/ip-pools
+<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/ip-pools/&lt;pool-id&gt;/ip-allocations
 </code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-74-1" name="__codelineno-74-1" href="#__codelineno-74-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-74-2" name="__codelineno-74-2" href="#__codelineno-74-2"></a><span class="c1"># The NSX CLI has no IP pool commands; use the Policy API</span>
-<a id="__codelineno-74-3" name="__codelineno-74-3" href="#__codelineno-74-3"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/ip-pools
-<a id="__codelineno-74-4" name="__codelineno-74-4" href="#__codelineno-74-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-74-5" name="__codelineno-74-5" href="#__codelineno-74-5"></a><span class="w">  </span>https://&lt;nsx-mgr&gt;/policy/api/v1/infra/ip-pools/&lt;pool-id&gt;/ip-allocations
+<div class="highlight"><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a><span class="c1"># Node certificates (NSX CLI)</span>
+<a id="__codelineno-63-3" name="__codelineno-63-3" href="#__codelineno-63-3"></a>get<span class="w"> </span>certificate<span class="w"> </span>api
+<a id="__codelineno-63-4" name="__codelineno-63-4" href="#__codelineno-63-4"></a>get<span class="w"> </span>certificate<span class="w"> </span>cluster
+<a id="__codelineno-63-5" name="__codelineno-63-5" href="#__codelineno-63-5"></a>
+<a id="__codelineno-63-6" name="__codelineno-63-6" href="#__codelineno-63-6"></a><span class="c1"># All certificates managed by NSX (API)</span>
+<a id="__codelineno-63-7" name="__codelineno-63-7" href="#__codelineno-63-7"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/trust-management/certificates
 </code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-75-1" name="__codelineno-75-1" href="#__codelineno-75-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-76-2" name="__codelineno-76-2" href="#__codelineno-76-2"></a><span class="c1"># Node certificates (NSX CLI)</span>
-<a id="__codelineno-76-3" name="__codelineno-76-3" href="#__codelineno-76-3"></a>get<span class="w"> </span>certificate<span class="w"> </span>api
-<a id="__codelineno-76-4" name="__codelineno-76-4" href="#__codelineno-76-4"></a>get<span class="w"> </span>certificate<span class="w"> </span>cluster
-<a id="__codelineno-76-5" name="__codelineno-76-5" href="#__codelineno-76-5"></a>
-<a id="__codelineno-76-6" name="__codelineno-76-6" href="#__codelineno-76-6"></a><span class="c1"># All certificates managed by NSX (API)</span>
-<a id="__codelineno-76-7" name="__codelineno-76-7" href="#__codelineno-76-7"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/trust-management/certificates
+<div class="highlight"><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a><span class="c1"># Backup status and history (API; backups are configured under System &gt; Backup &amp; Restore)</span>
+<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/cluster/backups/status
+<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/cluster/backups/history
+<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>
+<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a><span class="c1"># Trigger a manual backup</span>
+<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;nsx-mgr&gt;/api/v1/cluster?action=backup_to_remote"</span>
 </code></pre></div></p>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-78-1" name="__codelineno-78-1" href="#__codelineno-78-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-mgr-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-78-2" name="__codelineno-78-2" href="#__codelineno-78-2"></a><span class="c1"># Backup status and history (API; backups are configured under System &gt; Backup &amp; Restore)</span>
-<a id="__codelineno-78-3" name="__codelineno-78-3" href="#__codelineno-78-3"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/cluster/backups/status
-<a id="__codelineno-78-4" name="__codelineno-78-4" href="#__codelineno-78-4"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx-mgr&gt;/api/v1/cluster/backups/history
-<a id="__codelineno-78-5" name="__codelineno-78-5" href="#__codelineno-78-5"></a>
-<a id="__codelineno-78-6" name="__codelineno-78-6" href="#__codelineno-78-6"></a><span class="c1"># Trigger a manual backup</span>
-<a id="__codelineno-78-7" name="__codelineno-78-7" href="#__codelineno-78-7"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;nsx-mgr&gt;/api/v1/cluster?action=backup_to_remote"</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-79-1" name="__codelineno-79-1" href="#__codelineno-79-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
 </code></pre></div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -10469,7 +9875,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

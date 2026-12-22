@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account, Subscriptions &amp; Resource Groups", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/account/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management.", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Account, Subscriptions &amp; Resource Groups", "url": "https://chrisanastasiadis.com/cloud/azure/cli-reference/account/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8489,87 +8489,17 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Identity</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>ad<span class="w"> </span>signed-in-user<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># az login
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>To sign in, use a web browser to open the page https://microsoft.com/devicelogin and enter the code ABC123DEF to authenticate.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a># az login --service-principal -u &lt;app_id&gt; -p &lt;password&gt; --tenant &lt;tenant&gt;
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>(no output — command completes silently)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a># az login --identity
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>(no output — command completes silently)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a># az account list --output table
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Name                 CloudName    SubscriptionId                        TenantId                          State    IsDefault
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>-------------------  -----------  ------------------------------------  --------------------------------  -------  -----------
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Production           AzureCloud   a1b2c3d4-e5f6-7890-abcd-ef1234567890  12345678-1234-1234-1234-123456789012  Enabled  True
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Development          AzureCloud   f9e8d7c6-b5a4-3210-fedc-ba9876543210  12345678-1234-1234-1234-123456789012  Enabled  False
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Staging              AzureCloud   5a6b7c8d-9e0f-1234-5678-9abcdef01234  12345678-1234-1234-1234-123456789012  Enabled  False
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a># az account show
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>{
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  "environmentName": "AzureCloud",
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  "homeTenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  "isDefault": true,
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  "name": "Production",
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  "state": "Enabled",
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  "user": {
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    "name": "admin@company.com",
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    "type": "user"
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  }
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>}
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a># az account set --subscription &lt;id_or_name&gt;
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>(no output — command completes silently)
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a># az ad signed-in-user show
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>{
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>  "accountEnabled": true,
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>  "displayName": "Admin User",
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  "givenName": "Admin",
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>  "id": "87654321-4321-4321-4321-210987654321",
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>  "mail": "admin@company.com",
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  "surname": "User",
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  "userPrincipalName": "admin@company.com"
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Please run 'az login' to setup account.</code></td>
-<td>Run <code>az login</code> to authenticate before executing other commands.</td>
-</tr>
-<tr>
-<td><code>ERROR: The subscription of '&lt;subscription_id&gt;' does not have a registered provider for namespace 'Microsoft.Compute'.</code></td>
-<td>Register the required resource provider with <code>az provider register --namespace Microsoft.Compute</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR: AADSTS700016: Application with identifier '&lt;app_id&gt;' was not found in the directory.</code></td>
-<td>Verify the app ID, password, and tenant ID are correct and the service principal exists in the target tenant.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="admonition danger">
 <p class="admonition-title">Resource group delete and create commands removed</p>
 <p>Deleting a resource group <strong>asks Azure to delete the resources in it</strong>. The old block used the same placeholder to create and then <strong>delete</strong> a group <strong>without asking</strong>. If someone filled in the name of an existing group, that group could have been deleted. <strong>If someone may have deleted a resource group, contact the cloud, backup and app teams and Microsoft support immediately.</strong> Say which subscription and group, and when it happened. Ask support whether the delete can be stopped or anything recovered. <strong>Don't recreate the group, reuse its names, or delete, move or redeploy anything else</strong> until support says it's safe. Check the activity log and protect any separate backups. Keep the logs, and treat any outage or data loss as an emergency. This is general safety guidance.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List groups and their contents only. Some resources may not be listed</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--output<span class="w"> </span>table
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List groups and their contents only. Some resources may not be listed</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <p><strong>Before anyone deletes a resource group:</strong> check the exact subscription and group with every owner <strong>and a second person</strong>. Check everything in it, what depends on it, locks, backups and legal holds. Test a restore from a backup <strong>outside</strong> the group. If anything still needs it or you aren't sure, <strong>keep it</strong>. If not, get approval and follow Microsoft's current guide. <strong>Never remove a lock or skip the confirmation to save time.</strong></p>
 <p><img alt="Account, Subscriptions &amp; Resource Groups diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
@@ -8601,7 +8531,7 @@ Azure account CLI: `az account set`, `az group create/list/delete`, `az account 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:10:45 UTC"><span class="timeago" datetime="2026-12-01T17:10:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:10:45 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

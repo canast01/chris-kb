@@ -8024,27 +8024,6 @@ skips the waits that protect your data. Don't use either to get past an error. S
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EINVAL: invalid pool name '&lt;pool&gt;'</code></td>
-<td>Replace <code>&lt;pool&gt;</code> with an actual pool name like <code>rbd</code> or <code>cephfs_data</code>, or list pools with <code>ceph osd pool ls</code>.</td>
-</tr>
-<tr>
-<td><code>Error ENOENT: pool does not exist</code></td>
-<td>Verify the pool exists and is not being deleted; check with <code>ceph osd pool ls</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="repair-an-inconsistent-pg">Repair an Inconsistent PG<a class="headerlink" href="#repair-an-inconsistent-pg" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Find out what's wrong before you repair it</p>
@@ -8082,127 +8061,25 @@ copy on the <strong>primary OSD, which could be the damaged one</strong>.</p>
 <a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># 6. Adjust CRUSH weight if needed (should happen automatically)</span>
 <a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/etc/ceph/ceph.pub"
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>/usr/bin/ssh-copy-id: INFO: attempting to log in with the following key(s):
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>/usr/bin/ssh-copy-id: INFO: 1 key sent to root@new-node, trying passwd authentication.
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Number of key(s) added: 1
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Added host 'new-node' with addr '10.0.1.30'
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Scheduling osd.4 (device /dev/sdb) on host 'new-node'
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Scheduling osd.5 (device /dev/sdc) on host 'new-node'
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Every 10.0s: ceph -s                                                    Mon Jan 15 14:32:45 2025
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  cluster:
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    health: HEALTH_WARN
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  services:
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>    mon: 3 daemons, quorum ceph-mon01,ceph-mon02,ceph-mon03 (age 2h)
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>    mgr: ceph-mgr01(active, since 1h), ceph-mgr02(standby, since 1h)
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>    osd: 6 osds: 6 up, 6 in; 145 GiB data, 892 GiB total, 747 GiB avail
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>  data:
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>    pools:   3 pools, 96 pg
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>    objects: 45.2k objects, 142 GiB
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>    usage:   145 GiB used, 747 GiB / 894 GiB avail
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>    pgs:     96 active+clean
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>ID  CLASS  WEIGHT   TYPE NAME          STATUS REWEIGHT PRI-AFF
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>-1         0.87500  root default
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>-3         0.87500      host ceph-node01
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a> 0    ssd  0.43750          osd.0        up  1.00000 1.00000
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a> 1    ssd  0.43750          osd.1        up  1.00000 1.00000
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>-5         0.87500      host new-node
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a> 4    ssd  0.43750          osd.4        up  1.00000 1.00000
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a> 5    ssd  0.43750          osd.5        up  1.00000 1.00000
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ssh-copy-id: ERROR: failed to open ID file '/etc/ceph/ceph.pub': No such file or directory</code></td>
-<td>Generate the SSH key pair on the admin node with <code>ssh-keygen -t rsa -f /etc/ceph/ceph -N ''</code> before copying.</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: osd.X: device /dev/sdb does not exist or is not usable</code></td>
-<td>Verify the device exists on the target node with <code>ssh root@new-node lsblk</code> and ensure it is not already partitioned or in use.</td>
-</tr>
-<tr>
-<td><code>Error: host 'new-node' not found in CRUSH map</code></td>
-<td>Confirm the host was successfully added with <code>ceph orch host ls</code> and check network connectivity to the new node.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="maintenance-mode">Maintenance Mode<a class="headerlink" href="#maintenance-mode" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Before maintenance on an OSD node:</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noout<span class="w">        </span><span class="c1"># prevent OSDs from being marked out during maintenance</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Perform maintenance (patch, reboot, hardware work)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># Verify OSDs come back up after reboot</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat<span class="w">             </span><span class="c1"># all OSDs should be up+in</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Remove noout flag</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noout
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Flags reference:</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># noout      = don't mark OSDs out when they disconnect (maintenance safety)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># noin       = don't mark OSDs in when they reconnect</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># norecover  = suspend recovery</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># nobackfill = suspend backfill</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># norebalance= suspend rebalancing</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Before maintenance on an OSD node:</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noout<span class="w">        </span><span class="c1"># prevent OSDs from being marked out during maintenance</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Perform maintenance (patch, reboot, hardware work)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Verify OSDs come back up after reboot</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat<span class="w">             </span><span class="c1"># all OSDs should be up+in</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Remove noout flag</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noout
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># Flags reference:</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># noout      = don't mark OSDs out when they disconnect (maintenance safety)</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># noin       = don't mark OSDs in when they reconnect</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="c1"># norecover  = suspend recovery</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="c1"># nobackfill = suspend backfill</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="c1"># norebalance= suspend rebalancing</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>set noout
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    osdmap e847: 24 osds: 24 up, 24 in
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>        flags noout
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    pools:   8
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    objects: 2.34M
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    usage:   847 GiB / 960 GiB avail
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    pgs:     672 active+clean
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>unset noout
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    osdmap e851: 24 osds: 24 up, 24 in
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>        flags 
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    pools:   8
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    objects: 2.34M
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    usage:   849 GiB / 960 GiB avail
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    pgs:     672 active+clean
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EACCES: access denied</code></td>
-<td>Ensure you have admin-level ceph credentials (typically run with <code>sudo</code> or as the <code>ceph</code> user with proper keyring permissions).</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: invalid command</code></td>
-<td>Verify the cluster is healthy and reachable; check that <code>ceph.conf</code> is present and <code>MON_HOST</code> is correctly configured.</td>
-</tr>
-<tr>
-<td><code>Error: no monitors available</code></td>
-<td>Confirm at least one monitor is running and network connectivity exists to the monitor nodes (check firewall rules and DNS resolution).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8238,7 +8115,7 @@ copy on the <strong>primary OSD, which could be the damaged one</strong>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

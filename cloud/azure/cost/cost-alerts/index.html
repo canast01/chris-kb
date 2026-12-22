@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Alerts", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management supports multiple alert types to notify teams of unexpected or excessive spending. Alerts complement budgets and provide...", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Alerts", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-alerts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management supports multiple alert types to notify teams of unexpected or excessive spending. Alerts complement budgets and provide...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8417,10 +8417,6 @@ Azure Cost Management supports multiple alert types to notify teams of unexpecte
 <td><code>ResourceNotFound: The resource 'alert-id' does not exist</code></td>
 <td>Verify the alert ID is correct with the list command above and copy the exact alert <code>name</code> value.</td>
 </tr>
-<tr>
-<td><code>AuthorizationFailed: The client 'user@example.com' with object id 'xxxx' does not have authorization to perform action 'Microsoft.CostManagement/alerts/read'</code></td>
-<td>Ensure your user account has the Cost Management Reader or Owner role assigned on the subscription scope.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -8483,10 +8479,6 @@ Azure Cost Management supports multiple alert types to notify teams of unexpecte
 <td><code>ERROR: (ResourceNotFound) The resource 'subscriptions/&lt;subscription-id&gt;/providers/Microsoft.Consumption/budgets/monthly-sub-budget' could not be found.</code></td>
 <td>Verify the budget name and subscription ID are correct using <code>az consumption budget list</code>.</td>
 </tr>
-<tr>
-<td><code>ERROR: The following arguments are required: --scope</code></td>
-<td>Ensure the <code>--scope</code> parameter is provided with a valid subscription path like <code>/subscriptions/12345678-1234-1234-1234-123456789012</code>.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -8527,46 +8519,6 @@ Azure Cost Management supports multiple alert types to notify teams of unexpecte
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-finops<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4g7h-8i9j-0k1l2m3n4o5p/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-cost-critical",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "location": "global",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "name": "ag-cost-critical",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "resourceGroup": "rg-finops",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  "shortName": "cost-crit",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "tags": {}
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>}
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Name              ResourceGroup    ShortName   Location
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>-----------------  ---------------  ----------  ----------
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ag-cost-critical   rg-finops        cost-crit   global
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ag-pagerduty       rg-finops        pd-alert    global
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>ag-slack-notify    rg-finops        slack-ntf   global
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound</code></td>
-<td>Verify the resource group name with <code>az group list</code> and ensure you have access to the subscription.</td>
-</tr>
-<tr>
-<td><code>InvalidEmailAddress</code></td>
-<td>Ensure the email address is properly formatted and use quotes around the email parameter if it contains special characters.</td>
-</tr>
-<tr>
-<td><code>WebhookUrlInvalid</code></td>
-<td>Confirm the webhook URL is accessible and returns a 200 status code by testing with <code>curl -X POST https://hooks.example.com/cost-alert</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="threshold-configuration">Threshold Configuration<a class="headerlink" href="#threshold-configuration" title="Permanent link">&para;</a></h2>
 <p>For budget-based alerts the threshold is a percentage of the budget amount. Thresholds should be set in tiers to give progressive warning.</p>
 <table>
@@ -8607,38 +8559,13 @@ Azure Cost Management supports multiple alert types to notify teams of unexpecte
 </table>
 <h2 id="alert-state-management">Alert State Management<a class="headerlink" href="#alert-state-management" title="Permanent link">&para;</a></h2>
 <p>Alerts have a state of <code>Active</code>, <code>Overridden</code>, <code>Resolved</code>, or <code>Dismissed</code>. Dismissed alerts are suppressed until the next billing period resets.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List active alerts only</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.status=='Active']"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List active alerts only</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.status=='Active']"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The subscription '&lt;subscription-id&gt;' could not be found.</code></td>
-<td>Replace <code>&lt;subscription-id&gt;</code> with your actual subscription ID from <code>az account show --query id -o tsv</code>.</td>
-</tr>
-<tr>
-<td><code>No registered resource provider found for location 'microsoft.costmanagement'.</code></td>
-<td>Register the Cost Management provider with <code>az provider register --namespace Microsoft.CostManagement</code>.</td>
-</tr>
-<tr>
-<td><code>Authorization failed: The client does not have permission to perform action 'microsoft.costmanagement/alerts/read'.</code></td>
-<td>Ensure your Azure account has the Cost Management Reader role assigned at the subscription scope.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="alert-best-practices">Alert Best Practices<a class="headerlink" href="#alert-best-practices" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Always pair anomaly detection with a budget alert — anomaly detection catches unexpected spikes; budgets catch slow overruns.</li>
@@ -8668,7 +8595,7 @@ Azure Cost Management supports multiple alert types to notify teams of unexpecte
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Weekly Checks, Performance Baseline, Network Health, Stretched Cluster Checks, Change Readiness.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Weekly Checks, Performance Baseline, Network Health, Stretched Cluster Checks, Change Readiness.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9292,31 +9292,6 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command: line 1: esxcli: command not found</code></td>
-<td>Run this script directly on an ESXi host via SSH or vSphere CLI, not from a remote management station.</td>
-</tr>
-<tr>
-<td><code>VSAN health cluster get: Unknown command or namespace</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster; run <code>esxcli vsan cluster get</code> first to confirm vSAN is active.</td>
-</tr>
-<tr>
-<td><code>vmkping: Unknown host &lt;host2-vsan-ip&gt;</code></td>
-<td>Replace <code>&lt;host2-vsan-ip&gt;</code> and <code>&lt;host3-vsan-ip&gt;</code> with actual vSAN VMkernel IP addresses (e.g., 192.168.10.52).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>What to look for:</strong></p>
 <table>
 <thead>
@@ -9390,52 +9365,6 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Disk group congestion (should be 0 per group)</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"congestion\|Disk Group"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Is SSD: true
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Disk Group UUID: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Display Name: naa.5001405a1b2c3d4e
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Tier: Cache
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Health: Healthy
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Is SSD: false
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Disk Group UUID: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Display Name: naa.6006048b1a2b3c4d
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Tier: Capacity
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Health: Healthy
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>SMART Information for Device naa.5001405a1b2c3d4e:
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>   Reallocated Sectors: 0
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>   Pending Sectors: 0
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>   Uncorrectable Errors: 0
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>   Power On Hours: 12847
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>   Temperature: 38C
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2024-01-15T09:23:14.567Z cpu2:2048)LSOM: [lsom-diskgroup-uuid:564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d] Disk naa.6006048b1a2b3c4d recovered from transient error
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>2024-01-15T10:45:22.891Z cpu5:4096)LSOM: Diskgroup health check passed
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>Disk Group: 564d5c6b-a1f2-4e8c-9d3a-7b2c1e9f5a4d
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>   Congestion: 0
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>   Disk Group Status: Healthy
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan storage list</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster, then run <code>esxcli vsan cluster get</code> to confirm vSAN status.</td>
-</tr>
-<tr>
-<td><code>SMART Information for Device naa.xxxxxxxxxxxxxxxx: Device not found</code></td>
-<td>Replace the placeholder naa ID with an actual device from the first command's output (e.g., <code>naa.5001405a1b2c3d4e</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Disk states to know:</strong></p>
 <table>
 <thead>
@@ -9471,48 +9400,23 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
 <hr />
 <h2 id="object-health">Object Health<a class="headerlink" href="#object-health" title="Permanent link">&para;</a></h2>
 <p><img alt="Object Health" src="../../../../../../assets/virtualization-vmware-vsan-hc-object-health.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Count of objects by health state</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># List all non-healthy objects with UUIDs</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Healthy"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Show detail for a specific object (get UUID from above)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Objects with absent components (quick degradation indicator)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"absent"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Resync detail — which objects are currently rebuilding</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Count of objects by health state</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># List all non-healthy objects with UUIDs</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Healthy"</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Show detail for a specific object (get UUID from above)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Objects with absent components (quick degradation indicator)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"absent"</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Resync detail — which objects are currently rebuilding</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unknown command or namespace vsan debug object</code></td>
-<td>Ensure VSAN is enabled on the cluster and you are running this command on a VSAN-enabled ESXi host with proper permissions.</td>
-</tr>
-<tr>
-<td><code>Object UUID not found: &lt;object-uuid&gt;</code></td>
-<td>Verify the UUID is correct and copied completely without whitespace; use the grep output directly or wrap the UUID in quotes.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with root privileges or ensure your account has the Administrator role in vCenter for the VSAN cluster.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Object states:</strong></p>
 <table>
 <thead>
@@ -9692,53 +9596,10 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run from each host — test against all other vSAN vmk IPs</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;host2-vsan-ip&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;host3-vsan-ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Run from each host — test against all other vSAN vmk IPs</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;host2-vsan-ip&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;host3-vsan-ip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PING 192.168.100.52 (192.168.100.52): 8972 data bytes
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>8980 bytes from 192.168.100.52: icmp_seq=0 ttl=64 time=1.234 ms
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>8980 bytes from 192.168.100.52: icmp_seq=1 ttl=64 time=1.156 ms
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>8980 bytes from 192.168.100.52: icmp_seq=2 ttl=64 time=1.289 ms
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>8980 bytes from 192.168.100.52: icmp_seq=3 ttl=64 time=1.198 ms
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>--- 192.168.100.52 statistics ---
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>4 packets transmitted, 4 packets received, 0% packet loss
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>round-trip min/avg/max = 1.156/1.219/1.289 ms
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>PING 192.168.100.53 (192.168.100.53): 8972 data bytes
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>8980 bytes from 192.168.100.53: icmp_seq=0 ttl=64 time=2.412 ms
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>8980 bytes from 192.168.100.53: icmp_seq=1 ttl=64 time=2.367 ms
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>8980 bytes from 192.168.100.53: icmp_seq=2 ttl=64 time=2.445 ms
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>8980 bytes from 192.168.100.53: icmp_seq=3 ttl=64 time=2.389 ms
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>--- 192.168.100.53 statistics ---
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>4 packets transmitted, 4 packets received, 0% packet loss
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>round-trip min/avg/max = 2.367/2.403/2.445 ms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>PING &lt;host2-vsan-ip&gt; (&lt;host2-vsan-ip&gt;): sendto: No route to host</code></td>
-<td>Verify vmk2 is configured on the vSAN network and the target IP is reachable; check routing table with <code>esxcli network ip route ipv4 list</code>.</td>
-</tr>
-<tr>
-<td><code>PING &lt;host2-vsan-ip&gt; (&lt;host2-vsan-ip&gt;): 0 packets transmitted, 0 packets received, 100% packet loss</code></td>
-<td>Confirm vmk2 interface is up with <code>esxcli network ip interface list</code> and verify vSAN network VLAN is correctly tagged on the switch port.</td>
-</tr>
-<tr>
-<td><code>vmkping: Unknown interface vmk2</code></td>
-<td>Create or enable vmk2 on the vSAN network using vSphere Client or <code>esxcli network ip interface add -i vmk2 -p &lt;vsan-portgroup&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="stretched-cluster-checks">Stretched Cluster Checks<a class="headerlink" href="#stretched-cluster-checks" title="Permanent link">&para;</a></h2>
 <p><img alt="Stretched Cluster Checks" src="../../../../../../assets/virtualization-vmware-vsan-hc-stretched-cluster-checks.svg" /></p>
@@ -9779,8 +9640,8 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Check witness appliance connectivity</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcStretchedClusterSystem-vsan-stretched-cluster-system"</span> <span class="p">|</span> <span class="p">%{</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetWitnessHosts</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Check witness appliance connectivity</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcStretchedClusterSystem-vsan-stretched-cluster-system"</span> <span class="p">|</span> <span class="p">%{</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetWitnessHosts</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)}</span>
 </code></pre></div>
 <hr />
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
@@ -9869,7 +9730,7 @@ Health Checks reference covering Weekly Checks, Performance Baseline, Network He
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

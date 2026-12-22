@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN hardening covers the security baseline configuration applied to the ESXi hosts that form the vSAN cluster, the vCenter managing the cluster, and the...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN hardening covers the security baseline configuration applied to the ESXi hosts that form the vSAN cluster, the vCenter managing the cluster, and the...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9396,205 +9396,54 @@ vSAN hardening covers the security baseline configuration applied to the ESXi ho
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Disable SSH banner suppression (show legal notice)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Config/Etc/motd<span class="w"> </span>-s<span class="w"> </span><span class="s2">"Authorized access only. Activity monitored."</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Operation completed successfully.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Operation completed successfully.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Operation completed successfully.
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Operation completed successfully.
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Operation completed successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or setting '/UserVars/ESXiShellInteractiveTimeOut'</code></td>
-<td>Verify the exact parameter name with <code>esxcli system settings advanced list | grep -i timeout</code> as the setting may differ by ESXi version.</td>
-</tr>
-<tr>
-<td><code>Error: Ruleset 'sshServer' does not exist</code></td>
-<td>Use <code>esxcli network firewall ruleset list</code> to confirm the correct ruleset name (typically <code>sshServer</code> on ESXi 6.5+, but may vary).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="esxi-firewall">ESXi Firewall<a class="headerlink" href="#esxi-firewall" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all enabled firewall rules</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"true\s"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify vSAN-required ports are open</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"vSAN|CMMDS|FaultTolerance"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Close rules not required in your environment</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>ntpClient<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>DHCPv6<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w">    </span><span class="c1"># if IPv6 not in use</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>httpClient<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w">  </span><span class="c1"># if not using vSAN HCL check</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all enabled firewall rules</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"true\s"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Verify vSAN-required ports are open</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"vSAN|CMMDS|FaultTolerance"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Close rules not required in your environment</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>ntpClient<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>DHCPv6<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w">    </span><span class="c1"># if IPv6 not in use</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>httpClient<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w">  </span><span class="c1"># if not using vSAN HCL check</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Name                    Enabled
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>------                  -------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>syslog                  true
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ntpClient               true
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>CIMHttpsServer          true
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>vpxHeartbeats           true
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>vSAN                    true
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>CMMDS                   true
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>vSphere-Client          true
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>...
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Name                    Enabled
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>------                  -------
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>vSAN                    true
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>CMMDS                   true
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>FaultTolerance          true
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>(no output — command completes silently)
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>(no output — command completes silently)
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or malformed command</code></td>
-<td>Verify the ruleset-id exists by running <code>esxcli network firewall ruleset list</code> and use the exact name from the output.</td>
-</tr>
-<tr>
-<td><code>Error: This operation requires elevated privileges</code></td>
-<td>Run the commands as root or with appropriate ESXi administrative credentials.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="account-and-password-policies">Account and Password Policies<a class="headerlink" href="#account-and-password-policies" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Set password complexity requirements (DCUI → Security Profile → Password Policy)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Or via advanced settings</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/PasswordQualityControl<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>-s<span class="w"> </span><span class="s2">"min=disabled,disabled,disabled,disabled,15 similar=deny retry=3 max=64"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Set account lockout after 5 failed attempts</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountLockFailures<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountUnlockTime<span class="w"> </span>-i<span class="w"> </span><span class="m">900</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Set password history (prevent reuse of last 5 passwords)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/PasswordHistory<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Set password complexity requirements (DCUI → Security Profile → Password Policy)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Or via advanced settings</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/PasswordQualityControl<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>-s<span class="w"> </span><span class="s2">"min=disabled,disabled,disabled,disabled,15 similar=deny retry=3 max=64"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Set account lockout after 5 failed attempts</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountLockFailures<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountUnlockTime<span class="w"> </span>-i<span class="w"> </span><span class="m">900</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Set password history (prevent reuse of last 5 passwords)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/PasswordHistory<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(no output — command completes silently)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>(no output — command completes silently)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option /Security/PasswordQualityControl</code></td>
-<td>Verify the advanced setting name matches your ESXi version (some versions use <code>/Security/PasswordQuality</code> without <code>Control</code>); check <code>esxcli system settings advanced list | grep -i password</code> to confirm available options.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid value for option /Security/AccountLockFailures: value must be an integer</code></td>
-<td>Remove the <code>-i</code> flag if the parameter expects a string, or ensure the value is a valid integer without quotes.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Via host profile (recommended for cluster-wide enforcement):</strong></p>
 <p>vSphere Client → Policies and Profiles → Host Profiles → Edit Profile → Security and Services → Security Settings → Password Policies</p>
 <h3 id="limit-root-account">Limit Root Account<a class="headerlink" href="#limit-root-account" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Disable root login via SSH (requires named accounts or PAM integration)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Edit /etc/ssh/sshd_config (persistent across reboots via /etc/ssh/keys-root/ only during session)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Better approach: use ESXi host profile to manage root access</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Check current root login setting</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>grep<span class="w"> </span>PermitRootLogin<span class="w"> </span>/etc/ssh/sshd_config
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Disable root login via SSH (requires named accounts or PAM integration)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Edit /etc/ssh/sshd_config (persistent across reboots via /etc/ssh/keys-root/ only during session)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Better approach: use ESXi host profile to manage root access</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check current root login setting</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>grep<span class="w"> </span>PermitRootLogin<span class="w"> </span>/etc/ssh/sshd_config
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PermitRootLogin no
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: /etc/ssh/sshd_config: No such file or directory</code></td>
-<td>This command runs on ESXi hosts where SSH config is located at <code>/etc/ssh/sshd_config</code>; verify SSH is enabled on the host and you are connected to the correct ESXi system.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command as root or with <code>sudo</code> since <code>/etc/ssh/sshd_config</code> requires elevated privileges to read on some ESXi versions.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>From ESXi 8.0, the <code>PermitRootLogin</code> option can be set to <code>no</code> with named admin accounts defined. Document this change before applying — losing root SSH access to all hosts simultaneously is a recovery scenario.</p>
 <h3 id="audit-logging-to-syslog">Audit Logging to Syslog<a class="headerlink" href="#audit-logging-to-syslog" title="Permanent link">&para;</a></h3>
 <p>All ESXi security events should ship to a central syslog server (SIEM):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Configure remote syslog</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://siem.example.com:514
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Verify syslog is shipping</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Open firewall for syslog</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Configure remote syslog</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://siem.example.com:514
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Verify syslog is shipping</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Open firewall for syslog</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(no output — command completes silently)
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>(no output — command completes silently)
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Loghost: udp://siem.example.com:514
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Default Network Retry Timeout: 180
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Default Network Retry Attempts: 3
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Queue Drop Mark: 90
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option --loghost</code></td>
-<td>Use <code>--loghost=</code> syntax without spaces (e.g., <code>--loghost=udp://siem.example.com:514</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Unable to resolve hostname siem.example.com</code></td>
-<td>Verify DNS resolution on the ESXi host with <code>esxcli network ip dns server list</code> and ensure the SIEM server hostname is correct.</td>
-</tr>
-<tr>
-<td><code>Error: Ruleset syslog not found</code></td>
-<td>The ruleset name is <code>syslog</code> but may not exist on all ESXi versions; use <code>esxcli network firewall ruleset list</code> to confirm the exact ruleset name.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key events to monitor in syslog:</strong></p>
 <ul>
 <li><code>SSH login</code></li>
@@ -9606,62 +9455,25 @@ vSAN hardening covers the security baseline configuration applied to the ESXi ho
 </ul>
 <h3 id="ntp-configuration">NTP Configuration<a class="headerlink" href="#ntp-configuration" title="Permanent link">&para;</a></h3>
 <p>vSAN requires clock synchronisation within 500 milliseconds across all cluster hosts. Clock drift causes CMMDS partitioning, health check failures, and object resync issues.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Configure NTP servers</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.example.com<span class="w"> </span>--server<span class="w"> </span>ntp2.example.com
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Enable NTP</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Verify NTP status</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>ntpq<span class="w"> </span>-p<span class="w">   </span><span class="c1"># shows NTP peer status</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Configure NTP servers</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.example.com<span class="w"> </span>--server<span class="w"> </span>ntp2.example.com
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Enable NTP</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Verify NTP status</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>ntpq<span class="w"> </span>-p<span class="w">   </span><span class="c1"># shows NTP peer status</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(no output — command completes silently)
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>(no output — command completes silently)
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Enabled: true
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>ConfigFile: /etc/ntp.conf
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Servers: ntp1.example.com,ntp2.example.com
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Current Time: 2024-01-15T14:32:47Z
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Timezone: UTC
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>NTP Synchronized: true
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>     remote           refid      st t when poll reach   delay   offset  jitter
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>==============================================================================
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>*ntp1.example.co 10.0.0.1         2 u   64  128  377   12.456   -1.234   2.105
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>+ntp2.example.co 10.0.0.2         2 u   62  128  377   15.789    0.567   1.892
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>-ntp.ubuntu.com  216.239.35.0     2 u  126  128  377   48.234   12.456   5.234
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify that NTP servers are reachable from the ESXi host and that firewall rules allow UDP port 123 outbound.</td>
-</tr>
-<tr>
-<td><code>Error: Unable to set NTP servers</code></td>
-<td>Ensure you have root/administrator privileges and that the ESXi host is not in lockdown mode.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Via host profile:</strong>
 Host Profiles → Security and Services → Time Configuration → NTP Configuration</p>
 <hr />
 <h2 id="vcenter-hardening">vCenter Hardening<a class="headerlink" href="#vcenter-hardening" title="Permanent link">&para;</a></h2>
 <h3 id="vcsa-appliance-settings">VCSA Appliance Settings<a class="headerlink" href="#vcsa-appliance-settings" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># SSH to VCSA (disable after configuration)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Set session timeout in SSO</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># vSphere Client → vCenter → Administration → SSO → Configuration → Session → Timeout</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># SSH to VCSA (disable after configuration)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Set session timeout in SSO</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># vSphere Client → vCenter → Administration → SSO → Configuration → Session → Timeout</span>
 </code></pre></div>
 <p><strong>Disable unnecessary services on VCSA:</strong></p>
 <p>From VCSA management UI (<code>https://vcenter:5480</code>):
@@ -9669,75 +9481,24 @@ Host Profiles → Security and Services → Time Configuration → NTP Configura
 - Disable SFTP, FTP, Telnet if enabled</p>
 <p><strong>Enable VCSA audit logging:</strong></p>
 <p>VCSA ships audit logs to <code>/var/log/audit/</code>. Forward via rsyslog to SIEM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># On VCSA shell — configure rsyslog to forward to SIEM</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/vmware-syslog/syslog.conf<span class="w"> </span><span class="s">&lt;&lt; EOF</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="s">*.* @siem.example.com:514</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="s">EOF</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>/etc/init.d/rsyslog<span class="w"> </span>restart
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On VCSA shell — configure rsyslog to forward to SIEM</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/vmware-syslog/syslog.conf<span class="w"> </span><span class="s">&lt;&lt; EOF</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s">*.* @siem.example.com:514</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s">EOF</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>/etc/init.d/rsyslog<span class="w"> </span>restart
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>(no output — command completes silently)
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a> * Stopping rsyslog                                             [ OK ]
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a> * Starting rsyslog                                             [ OK ]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cat: /etc/vmware-syslog/syslog.conf: Permission denied</code></td>
-<td>Run the commands with <code>sudo</code> or as root user.</td>
-</tr>
-<tr>
-<td><code>Job for rsyslog.service failed because the control process exited with error code.</code></td>
-<td>Verify the syslog.conf syntax is correct and the SIEM server address is reachable with <code>telnet siem.example.com 514</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="tls-and-cipher-configuration">TLS and Cipher Configuration<a class="headerlink" href="#tls-and-cipher-configuration" title="Permanent link">&para;</a></h3>
 <p>vCenter uses TLS 1.2 minimum from vSphere 7.0. Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># From VCSA shell — check enabled TLS versions</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>tls
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From VCSA shell — check enabled TLS versions</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>tls
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>TLSv1.2
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>TLSv1.3
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Certificate CN=vcsa-01.corp.local, OU=VMware, O=VMware, C=US
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>Issuer CN=VMware-Root-CA, OU=VMware, O=VMware, C=US
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not connect to local certificate store</code></td>
-<td>Ensure the vmafd service is running with <code>systemctl status vmafd</code> and restart if needed.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify the MACHINE_SSL_CERT store exists by running <code>vecs-cli store list</code> first to confirm certificate stores are accessible.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Disable weak ciphers via the vSphere Client:
 vCenter → Configure → Advanced Settings → search for <code>config.tls</code> and <code>config.ssl</code></p>
 <h3 id="limit-vcenter-api-access">Limit vCenter API Access<a class="headerlink" href="#limit-vcenter-api-access" title="Permanent link">&para;</a></h3>
 <p>Restrict access to the vCenter management plane:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># vSphere Client → vCenter → Configure → Firewall</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># Restrict inbound HTTPS/443 to management network only</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># This is typically done at the network layer (firewall/NSX)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># vSphere Client → vCenter → Configure → Firewall</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Restrict inbound HTTPS/443 to management network only</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># This is typically done at the network layer (firewall/NSX)</span>
 </code></pre></div>
 <p>At the network layer, vCenter management traffic (HTTPS/443) should only be reachable from:
 - Admin workstations on the management VLAN.
@@ -9747,16 +9508,16 @@ vCenter → Configure → Advanced Settings → search for <code>config.tls</cod
 <h2 id="vsan-specific-hardening-settings">vSAN-Specific Hardening Settings<a class="headerlink" href="#vsan-specific-hardening-settings" title="Permanent link">&para;</a></h2>
 <h3 id="enable-data-in-transit-encryption">Enable Data-in-Transit Encryption<a class="headerlink" href="#enable-data-in-transit-encryption" title="Permanent link">&para;</a></h3>
 <p>Encrypt all vSAN host-to-host data traffic to prevent packet capture on the vSAN network:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nv">$config</span> <span class="p">=</span> <span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="nb">Set-VsanClusterConfiguration</span> <span class="n">-Configuration</span> <span class="nv">$config</span> <span class="n">-DataInTransitEncryptionEnabled</span> <span class="nv">$true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$config</span> <span class="p">=</span> <span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">Set-VsanClusterConfiguration</span> <span class="n">-Configuration</span> <span class="nv">$config</span> <span class="n">-DataInTransitEncryptionEnabled</span> <span class="nv">$true</span>
 </code></pre></div>
 <h3 id="enable-data-at-rest-encryption">Enable Data-at-Rest Encryption<a class="headerlink" href="#enable-data-at-rest-encryption" title="Permanent link">&para;</a></h3>
 <p>See the Encryption page for full KMS setup. Enable only after KMS is configured and validated:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nb">Set-VsanClusterConfiguration</span> <span class="p">`</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>    <span class="n">-Configuration</span> <span class="nv">$config</span> <span class="p">`</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    <span class="n">-EncryptionEnabled</span> <span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="n">-KmsCluster</span> <span class="p">(</span><span class="nb">Get-KeyManagementServer</span> <span class="s2">"prod-kms"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Set-VsanClusterConfiguration</span> <span class="p">`</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">-Configuration</span> <span class="nv">$config</span> <span class="p">`</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">-EncryptionEnabled</span> <span class="nv">$true</span> <span class="p">`</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="n">-KmsCluster</span> <span class="p">(</span><span class="nb">Get-KeyManagementServer</span> <span class="s2">"prod-kms"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="disable-vsan-iscsi-target-service-if-not-used">Disable vSAN iSCSI Target Service (if Not Used)<a class="headerlink" href="#disable-vsan-iscsi-target-service-if-not-used" title="Permanent link">&para;</a></h3>
 <p>vSAN iSCSI target service allows non-vSphere hosts to access vSAN as an iSCSI block store. If not in use, disable it to reduce attack surface.</p>
@@ -9770,9 +9531,9 @@ vCenter → Configure → Advanced Settings → search for <code>config.tls</cod
 </ul>
 <h3 id="check-vsan-disk-format-version">Check vSAN Disk Format Version<a class="headerlink" href="#check-vsan-disk-format-version" title="Permanent link">&para;</a></h3>
 <p>Keep vSAN disk format at the current version for each vSAN release. Older disk format versions lack security and performance improvements.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># Check disk format version</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>    <span class="nb">Select </span><span class="n">DiskFormatVersion</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c"># Check disk format version</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="nb">Select </span><span class="n">DiskFormatVersion</span>
 </code></pre></div>
 <p>Upgrade disk format after cluster upgrades:
 vSphere Client → Cluster → Configure → vSAN → Advanced Options → Disk Format Version → Upgrade</p>
@@ -9921,7 +9682,7 @@ vSphere Client → Cluster → Configure → vSAN → Advanced Options → Disk 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 00:21:01 UTC"><span class="timeago" datetime="2026-12-02T00:21:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 00:21:01 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

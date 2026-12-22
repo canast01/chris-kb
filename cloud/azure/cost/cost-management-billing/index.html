@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Management and Billing", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing...", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Management and Billing", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8385,31 +8385,6 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The provided scope '/subscriptions/&lt;subscription-id&gt;' is invalid.</code></td>
-<td>Replace <code>&lt;subscription-id&gt;</code> with your actual subscription ID from <code>az account show --query id -o tsv</code>.</td>
-</tr>
-<tr>
-<td><code>Invalid value for '--time-period-from': '2026-04-01' (type: CLIError)</code></td>
-<td>Use ISO 8601 format <code>YYYY-MM-DDT00:00:00Z</code> or ensure the date is not in the future relative to your billing period.</td>
-</tr>
-<tr>
-<td><code>The dataset aggregation or grouping is malformed.</code></td>
-<td>Validate JSON syntax in the aggregation and grouping parameters; use single quotes around the entire JSON string and escape inner quotes properly.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="common-cost-dimensions">Common Cost Dimensions<a class="headerlink" href="#common-cost-dimensions" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8475,16 +8450,8 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
 </thead>
 <tbody>
 <tr>
-<td><code>The billing account '&lt;billing-account-id&gt;' does not exist or you do not have access to it.</code></td>
-<td>Verify the billing account ID with <code>az billing account list</code> and ensure your account has the required Billing Reader role.</td>
-</tr>
-<tr>
 <td><code>The specified billing profile '&lt;billing-profile-id&gt;' was not found.</code></td>
 <td>Confirm the billing profile ID exists under the specified billing account using <code>az billing profile list --account-name &lt;billing-account-name&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Authorization failed: User does not have permission to perform action 'Microsoft.Billing/billingAccounts/read'.</code></td>
-<td>Request Billing Reader or higher role assignment from your Azure subscription administrator.</td>
 </tr>
 </tbody>
 </table>
@@ -8529,14 +8496,6 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>InvalidResourceId : The resource ID is invalid or does not exist.</code></td>
-<td>Verify the storage account resource ID and subscription ID are correct and the storage account exists in the specified resource group.</td>
-</tr>
-<tr>
-<td><code>StorageAccountAccessDenied : The managed identity does not have access to the storage account.</code></td>
-<td>Ensure the storage account's access control (IAM) grants the Cost Management service principal "Storage Blob Data Contributor" role on the container.</td>
-</tr>
 <tr>
 <td><code>InvalidScope : The provided scope is not valid for this operation.</code></td>
 <td>Confirm the subscription ID in the scope parameter matches your active subscription and is formatted as <code>/subscriptions/&lt;sub-id&gt;</code>.</td>
@@ -8585,52 +8544,6 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="s1">    }</span>
 <a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="s1">  }'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.CostManagement/query/2024-01-15",
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  "name": "2024-01-15",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  "type": "Microsoft.CostManagement/query",
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  "properties": {
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    "nextLink": null,
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    "columns": [
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>      {"name": "ServiceName", "type": "Dimension"},
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>      {"name": "Cost", "type": "Number"}
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    ],
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    "rows": [
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>      ["Azure Virtual Machines", 1247.89],
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>      ["Azure Storage", 342.56],
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>      ["Azure SQL Database", 189.23],
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>      ["Azure App Service", 67.45],
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>      ["Bandwidth", 23.12],
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>      ...
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    ]
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>  }
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The subscription '&lt;sub-id&gt;' could not be found.</code></td>
-<td>Replace <code>&lt;sub-id&gt;</code> with your actual subscription ID from <code>az account show --query id</code>.</td>
-</tr>
-<tr>
-<td><code>Authorization failed for template deployment. The client '&lt;client-id&gt;' with object id '&lt;object-id&gt;' does not have permission to perform action 'Microsoft.CostManagement/query/action' over scope '/subscriptions/&lt;sub-id&gt;'.</code></td>
-<td>Assign the "Cost Management Reader" role to your user or service principal via <code>az role assignment create --assignee &lt;principal-id&gt; --role "Cost Management Reader" --scope /subscriptions/&lt;sub-id&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Invalid JSON in request body</code></td>
-<td>Validate the JSON syntax in the <code>--body</code> parameter using a JSON linter or ensure all quotes are properly escaped.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="key-metrics-to-track">Key Metrics to Track<a class="headerlink" href="#key-metrics-to-track" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8690,7 +8603,7 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

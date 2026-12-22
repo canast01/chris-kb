@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Diagnostics", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service health with appmgr status, query the REST health API, inspect PostgreSQL...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Diagnostics", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service health with appmgr status, query the REST health API, inspect PostgreSQL...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7701,23 +7701,6 @@ Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service 
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>appmgr: command not found</code></td>
-<td>SSH as root and source the DCNM environment with <code>source /opt/dcnm/bin/env.sh</code> or verify DCNM is installed in <code>/opt/dcnm</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-2-authenticate-and-check-rest-api">Step 2 — Authenticate and check REST API<a class="headerlink" href="#step-2-authenticate-and-check-rest-api" title="Permanent link">&para;</a></h2>
 <p>The old examples here weren't reliable. Their login check passed <strong>even when the login failed</strong>, and they turned off certificate checks. Cisco's <a href="https://developer.cisco.com/docs/data-center-network-manager/10-3-1/">REST guide for DCNM 10.3(1)</a> uses a <code>DCNM-Token</code> header, not cookies. If you still need the API, check the API docs for your version. Otherwise, use the new API when you move to NDFC.</p>
@@ -7764,356 +7747,95 @@ Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service 
 <a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="c1"># DCNM GUI → Administration → Settings → Data Retention</span>
 <a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="c1"># Reduce performance data retention to 14 days</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/tmp/.s.PGSQL.5432 - accepting connections
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql (12.15, server 12.15)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Type "help" for help.
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sane=&gt; SELECT relname, pg_size_pretty(pg_relation_size(relid)) AS size FROM pg_catalog.pg_statio_user_tables ORDER BY pg_relation_size(relid) DESC LIMIT 20;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>         relname          |   size
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>--------------------------+---------
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> fabric_inventory         | 2847 MB
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a> device_config_history    | 1923 MB
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a> event_log                | 1456 MB
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a> policy_rules             | 892 MB
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a> interface_stats          | 756 MB
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a> audit_trail              | 634 MB
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a> ...
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>(20 rows)
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>sane=&gt; SELECT pid, now() - query_start AS duration, state, left(query, 100) FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC LIMIT 10;
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a> pid  | duration | state  | left
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>------+----------+--------+------
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a> 4521 | 00:02:34 | active | SELECT * FROM fabric_inventory WHERE fabric_id = $1
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a> 4598 | 00:01:12 | active | VACUUM ANALYZE event_log
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>(2 rows)
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>sane=&gt; SELECT relname, n_dead_tup, n_live_tup, round(n_dead_tup::numeric/greatest(n_live_tup,1)*100, 1) AS dead_pct FROM pg_stat_user_tables WHERE n_dead_tup &gt; 10000 ORDER BY n_dead_tup DESC;
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>      relname       | n_dead_tup | n_live_tup | dead_pct
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>--------------------+------------+------------+----------
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a> event_log          |      48932 |     892145 |      5.5
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a> device_config_hist |      23456 |     156234 |     15.0
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>(2 rows)
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>sane=&gt; \q
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>VACUUM ANALYZE event_log
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>VACUUM ANALYZE device_config_history
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>VACUUM ANALYZE fabric_inventory
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>vacuumdb: vacuuming database "sane"
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>vacuumdb: vacuuming database "pmdb"
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>vacuumdb: vacuuming database "postgres"
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>psql (12.15, server 12.15)
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>Type "help" for help.
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>pmdb=&gt; SELECT pg_size_pretty(pg_database_size('pmdb'));
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a> pg_size_pretty
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>----------------
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a> 47 GB
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>(1 row)
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>pmdb=&gt; SELECT min(collecttime), max(collecttime) FROM pmdata;
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>       min        |       max
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a>------------------+------------------
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a> 2024-01-15 08:22 | 2024-03-18 14:56
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a>(1 row)
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>pmdb=&gt; \q
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>psql: error: could not translate host name "localhost" to address: Name or service not known</code></td>
-<td>Verify PostgreSQL service is running with <code>systemctl status postgresql</code> and check <code>/etc/postgresql/*/main/postgresql.conf</code> for listen_addresses setting.</td>
-</tr>
-<tr>
-<td><code>ERROR: permission denied for schema public</code></td>
-<td>Ensure the postgres user has proper schema permissions by running <code>psql -U postgres -c "GRANT ALL ON SCHEMA public TO postgres;"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-4-test-switch-connectivity">Step 4 — Test switch connectivity<a class="headerlink" href="#step-4-test-switch-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test SSH from DCNM to a managed switch</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>-v<span class="w"> </span>-o<span class="w"> </span><span class="nv">ConnectTimeout</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">StrictHostKeyChecking</span><span class="o">=</span>yes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>dcnm_mgmt@&lt;switch-ip&gt;<span class="w"> </span><span class="s1">'show version brief'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Expected: MDS or NX-OS version string; failure = SSH auth or connectivity issue</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Test SNMP v3 GET (confirm DCNM polling credentials work)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>snmpget<span class="w"> </span>-v3<span class="w"> </span>-u<span class="w"> </span>dcnm_poll<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;auth-pass&gt;<span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;priv-pass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>&lt;switch-ip&gt;<span class="w"> </span>sysDescr.0
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Expected: MDS IOS system description string; Error = SNMP credential mismatch</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Confirm SNMP traps are arriving from switches</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span><span class="w"> </span>-c<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Each line = one trap from a switch; no output = switches not sending or firewall blocking</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Capture SNMP trap traffic to file for analysis</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span><span class="w"> </span>-c<span class="w"> </span><span class="m">200</span><span class="w"> </span>-w<span class="w"> </span>/tmp/dcnm-trap-capture.pcap
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Test SSH from DCNM to a managed switch</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh<span class="w"> </span>-v<span class="w"> </span>-o<span class="w"> </span><span class="nv">ConnectTimeout</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">StrictHostKeyChecking</span><span class="o">=</span>yes<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>dcnm_mgmt@&lt;switch-ip&gt;<span class="w"> </span><span class="s1">'show version brief'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Expected: MDS or NX-OS version string; failure = SSH auth or connectivity issue</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Test SNMP v3 GET (confirm DCNM polling credentials work)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>snmpget<span class="w"> </span>-v3<span class="w"> </span>-u<span class="w"> </span>dcnm_poll<span class="w"> </span>-l<span class="w"> </span>authPriv<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>-a<span class="w"> </span>SHA<span class="w"> </span>-A<span class="w"> </span>&lt;auth-pass&gt;<span class="w"> </span>-x<span class="w"> </span>AES<span class="w"> </span>-X<span class="w"> </span>&lt;priv-pass&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>&lt;switch-ip&gt;<span class="w"> </span>sysDescr.0
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Expected: MDS IOS system description string; Error = SNMP credential mismatch</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Confirm SNMP traps are arriving from switches</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span><span class="w"> </span>-c<span class="w"> </span><span class="m">20</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Each line = one trap from a switch; no output = switches not sending or firewall blocking</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Capture SNMP trap traffic to file for analysis</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span><span class="w"> </span>-c<span class="w"> </span><span class="m">200</span><span class="w"> </span>-w<span class="w"> </span>/tmp/dcnm-trap-capture.pcap
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>OpenSSH_7.4, OpenSSL 1.0.2k-fips  26 Jan 2017
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>debug1: Reading configuration data /home/dcnm_mgmt/.ssh/config
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>debug1: Authentications that can continue: publickey,password
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>debug1: Authentication with publickey succeeded.
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Cisco MDS 9148S Multilayer Fabric Switch
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>System uptime is 127 days 14 hours 32 minutes
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Kernel uptime is 127 days 14 hours 28 minutes
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>SNMPv3 User: dcnm_poll
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>SNMP version 3
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sysDescr.0 = STRING: "Cisco NX-OS Software, MDS 9396S"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>tcpdump: listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>22:14:33.445821 IP 10.48.12.55.40821 &gt; 10.48.12.10.162: SNMP, length 156
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>22:14:45.223104 IP 10.48.12.56.41092 &gt; 10.48.12.10.162: SNMP, length 142
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>22:14:57.891456 IP 10.48.12.57.39847 &gt; 10.48.12.10.162: SNMP, length 168
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>23:15:02.334567 IP 10.48.12.58.40156 &gt; 10.48.12.10.162: SNMP, length 151
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>23:15:18.667234 IP 10.48.12.59.38924 &gt; 10.48.12.10.162: SNMP, length 145
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>20 packets captured, 20 packets received by filter, 0 packets dropped by kernel
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>200 packets captured, 200 packets received by filter, 0 packets dropped by kernel
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify the dcnm_mgmt SSH key is installed on the switch and the user exists in the switch's local or TACACS database.</td>
-</tr>
-<tr>
-<td><code>Timeout: No Response from &lt;switch-ip&gt;</code></td>
-<td>Check network connectivity to the switch, confirm the management IP is reachable with <code>ping</code>, and verify firewall rules allow DCNM's IP to the switch.</td>
-</tr>
-<tr>
-<td><code>snmpget: Unknown user name "dcnm_poll"</code></td>
-<td>Confirm the SNMP v3 user exists on the switch by running <code>show snmp user</code> and verify the auth/priv passwords match the DCNM credential store.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-5-debug-discovery-and-fabric-issues">Step 5 — Debug discovery and fabric issues<a class="headerlink" href="#step-5-debug-discovery-and-fabric-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Search discovery log for a specific switch IP</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span><span class="s2">"&lt;switch-ip&gt;"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Look for: "Discovery failed", "unreachable", "auth failed", "timeout"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Enable discovery debug for a specific switch</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>grep<span class="w"> </span><span class="s2">"10.20.1.5"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Check discovery.log for recent errors across all switches</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|unreachable"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Check journalctl for DCNM service-level errors</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>dcnm<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span><span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|fail"</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># System resource snapshot (for performance baseline)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="k">$(</span>date<span class="k">)</span><span class="s2"> ==="</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>free<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>uptime<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Search discovery log for a specific switch IP</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>grep<span class="w"> </span><span class="s2">"&lt;switch-ip&gt;"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Look for: "Discovery failed", "unreachable", "auth failed", "timeout"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Enable discovery debug for a specific switch</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>grep<span class="w"> </span><span class="s2">"10.20.1.5"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Check discovery.log for recent errors across all switches</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|unreachable"</span><span class="w"> </span>/var/log/dcnm/discovery.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Check journalctl for DCNM service-level errors</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>dcnm<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span><span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|fail"</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># System resource snapshot (for performance baseline)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="k">$(</span>date<span class="k">)</span><span class="s2"> ==="</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>free<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>uptime<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-perf.txt
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>2024-01-15 14:32:18.542 [Discovery] INFO: Switch 10.20.1.5 discovered successfully - Model: N9K-C9372PX, Serial: SAL1234ABCD
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>2024-01-15 14:35:42.891 [Discovery] WARN: Switch 10.20.1.5 - SNMP timeout on OID 1.3.6.1.2.1.1.1.0, retrying...
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>2024-01-15 14:36:01.203 [Discovery] INFO: Switch 10.20.1.5 - Inventory sync completed in 2.3s
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>2024-01-15 14:38:15.567 [Discovery] ERROR: Switch 10.20.1.5 - Authentication failed: Invalid credentials for user 'dcnm-admin'
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>2024-01-15 14:40:22.834 [Discovery] WARN: Switch 10.20.1.5 - Unreachable via SSH, falling back to SNMP
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>2024-01-15 14:42:10.456 [Discovery] INFO: Switch 10.20.1.5 - Discovery cycle completed
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>=== Mon Jan 15 14:45:33 UTC 2024 ===
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>              total        used        free      shared  buff/cache   available
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Mem:           31Gi       18Gi       8.2Gi       512Mi       4.8Gi       12Gi
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>/dev/sda1       50G   32G   15G  68% /
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>/dev/sdb1      200G  145G   48G  76% /var/log
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>UpTime: 45 days, 3:22, 4 users, load average: 2.34, 2.18, 2.05
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>avg-cpu:  %user   %nice %system %iowait  %steal   %idle
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>          18.42    0.12    5.67    3.21    0.00   72.58
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>root      1234  0.8  2.1 1456832 65432 ?  Ssl  Jan15  12:34 /opt/dcnm/bin/dcnm-server
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>dcnm      5678  1.2  1.8 945216  54321 ?  Sl   Jan15   8:45 /opt/dcnm/bin/discovery-agent
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: /var/log/dcnm/discovery.log: No such file or directory</code></td>
-<td>Verify DCNM is installed and running with <code>systemctl status dcnm</code>, or check the correct log path with <code>find /var/log -name "*discovery*"</code>.</td>
-</tr>
-<tr>
-<td><code>free: command not found</code></td>
-<td>Install <code>sysstat</code> package with <code>apt-get install sysstat</code> or <code>yum install sysstat</code> depending on your OS.</td>
-</tr>
-<tr>
-<td><code>journalctl: command not found</code></td>
-<td>This system uses syslog instead; check logs with <code>tail -f /var/log/syslog</code> or <code>tail -f /var/log/messages</code> depending on your distribution.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-6-check-ha-replication-status">Step 6 — Check HA replication status<a class="headerlink" href="#step-6-check-ha-replication-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># On either DCNM HA node</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-status.sh
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected output:</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Active Node: 10.10.5.10 (THIS NODE)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Standby Node: 10.10.5.11 (synchronized)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># VIP: 10.10.5.15 (active)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># DB Replication Lag: 0 ms</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Check PostgreSQL replication lag (on standby node)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="s2">SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Expected: &lt; 1 second; &gt; 1 minute = investigate HA link or replication error</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Check HA log for failover events</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/dcnm/ha.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|disconnect\|failover"</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Check Elasticsearch cluster health (unassigned shards = topology data at risk)</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"localhost:9200/_cluster/health?pretty"</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Expected: status=green; yellow=1+ replica unassigned; red=primary shard missing</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># On either DCNM HA node</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-status.sh
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Expected output:</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Active Node: 10.10.5.10 (THIS NODE)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Standby Node: 10.10.5.11 (synchronized)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># VIP: 10.10.5.15 (active)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># DB Replication Lag: 0 ms</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Check PostgreSQL replication lag (on standby node)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="s2">SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Expected: &lt; 1 second; &gt; 1 minute = investigate HA link or replication error</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Check HA log for failover events</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/dcnm/ha.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|disconnect\|failover"</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Check Elasticsearch cluster health (unassigned shards = topology data at risk)</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"localhost:9200/_cluster/health?pretty"</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># Expected: status=green; yellow=1+ replica unassigned; red=primary shard missing</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Active Node: 10.10.5.10 (THIS NODE)
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Standby Node: 10.10.5.11 (synchronized)
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>VIP: 10.10.5.15 (active)
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>DB Replication Lag: 0 ms
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a> replication_lag
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>----------------
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a> 00:00:00.234
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>(1 row)
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>2024-01-15 14:32:18 [WARN] HA heartbeat missed from standby, retrying...
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>2024-01-15 14:35:42 [INFO] Replication lag corrected to 0ms
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>2024-01-15 15:01:09 [INFO] Standby node synchronized successfully
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>{
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>  "cluster_name" : "dcnm-cluster",
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>  "status" : "green",
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>  "timed_out" : false,
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  "number_of_nodes" : 2,
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  "number_of_data_nodes" : 2,
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>  "active_primary_shards" : 24,
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>  "active_replica_shards" : 24,
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>  "unassigned_shards" : 0,
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>  "delayed_unassigned_shards" : 0,
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>  "initializing_shards" : 0,
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>  "relocating_shards" : 0
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed</code></td>
-<td>Verify PostgreSQL is running with <code>systemctl status dcnm-postgres</code> and check network connectivity to the standby node.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to localhost port 9200: Connection refused</code></td>
-<td>Restart Elasticsearch with <code>systemctl restart dcnm-elasticsearch</code> and wait 30 seconds for cluster initialization.</td>
-</tr>
-<tr>
-<td><code>replication_lag</code> shows <code>&gt; 00:01:00</code></td>
-<td>Check HA network link status with <code>ethtool -S &lt;HA_interface&gt;</code> and verify no packet loss on the replication network.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-7-collect-support-bundle-for-cisco-tac">Step 7 — Collect support bundle for Cisco TAC<a class="headerlink" href="#step-7-collect-support-bundle-for-cisco-tac" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Generate DCNM support bundle</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/usr/local/cisco/dcm/dcnm/bin/collect-support-bundle.sh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--output<span class="w"> </span>/tmp/dcnm-support-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Includes: all /var/log/dcnm/ logs, DB schema dump, OS state, DCNM config (masked)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Transfer to workstation</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>scp<span class="w"> </span>root@dcnm-dc1.corp.example.com:/tmp/dcnm-support-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span>./
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Also collect switch show tech-support for each affected switch</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># SSH to each MDS or NX-OS switch:</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>ssh<span class="w"> </span>admin@&lt;switch-ip&gt;
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>show<span class="w"> </span>tech-support<span class="w"> </span>&gt;<span class="w"> </span>/tmp/show-tech-<span class="k">$(</span>hostname<span class="k">)</span>-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="nb">exit</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Transfer the show tech file: scp admin@&lt;switch-ip&gt;:/tmp/show-tech-*.txt ./</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># For the Cisco TAC case, include:</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># - DCNM support bundle .tar.gz</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># - show tech-support from affected switches</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># - Discovery log excerpt (grep for the affected switch IP)</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="c1"># - DCNM version: appmgr version or DCNM UI → About</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="c1"># - Fabric name and switch serial number / IP</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Generate DCNM support bundle</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/local/cisco/dcm/dcnm/bin/collect-support-bundle.sh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--output<span class="w"> </span>/tmp/dcnm-support-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Includes: all /var/log/dcnm/ logs, DB schema dump, OS state, DCNM config (masked)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Transfer to workstation</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>scp<span class="w"> </span>root@dcnm-dc1.corp.example.com:/tmp/dcnm-support-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span>./
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Also collect switch show tech-support for each affected switch</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># SSH to each MDS or NX-OS switch:</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ssh<span class="w"> </span>admin@&lt;switch-ip&gt;
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>show<span class="w"> </span>tech-support<span class="w"> </span>&gt;<span class="w"> </span>/tmp/show-tech-<span class="k">$(</span>hostname<span class="k">)</span>-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nb">exit</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Transfer the show tech file: scp admin@&lt;switch-ip&gt;:/tmp/show-tech-*.txt ./</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># For the Cisco TAC case, include:</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># - DCNM support bundle .tar.gz</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># - show tech-support from affected switches</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># - Discovery log excerpt (grep for the affected switch IP)</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># - DCNM version: appmgr version or DCNM UI → About</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># - Fabric name and switch serial number / IP</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Collecting DCNM support bundle...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Gathering system logs from /var/log/dcnm/...
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Dumping database schema...
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Collecting OS state (uptime, disk, memory)...
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Masking sensitive configuration data...
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Support bundle created: /tmp/dcnm-support-20240315.tar.gz (487 MB)
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>root@dcnm-dc1.corp.example.com's password: 
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>dcnm-support-20240315.tar.gz                          100%  487MB   8.2MB/s   00:59
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Connected to switch mds-fab1-sw01 (10.48.12.45)
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Generating tech-support output (this may take 2-3 minutes)...
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Tech-support file size: 156 MB
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>show tech-support &gt; /tmp/show-tech-mds-fab1-sw01-20240315.txt
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>admin@10.48.12.45's password: 
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>show-tech-mds-fab1-sw01-20240315.txt                  100%  156MB   5.1MB/s   02:34
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>/usr/local/cisco/dcm/dcnm/bin/collect-support-bundle.sh: command not found</code></td>
-<td>Verify DCNM is installed at <code>/usr/local/cisco/dcm/dcnm/</code> or check the correct installation path with <code>find / -name collect-support-bundle.sh 2&gt;/dev/null</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Ensure SSH key is configured for root@dcnm-dc1.corp.example.com or use <code>ssh-copy-id root@dcnm-dc1.corp.example.com</code> to add your public key.</td>
-</tr>
-<tr>
-<td><code>show tech-support: command not found</code></td>
-<td>Confirm you are in NX-OS or MDS CLI mode; if in Linux shell, type <code>exit</code> to return to device CLI or use <code>system bash</code> to access the shell context.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
 <table>
@@ -8191,7 +7913,7 @@ Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 19:49:49 UTC"><span class="timeago" datetime="2026-12-01T19:49:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 19:49:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

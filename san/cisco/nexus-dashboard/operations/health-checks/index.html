@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7843,10 +7843,6 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s2">"</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Alert if &lt; 60 days remaining</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>notBefore=Aug 15 09:22:14 2023 GMT
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>notAfter=Aug 14 09:22:14 2025 GMT
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Expires in 47 days (2025-08-14)
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -7858,14 +7854,6 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
 </thead>
 <tbody>
 <tr>
-<td><code>unable to get local issuer certificate</code></td>
-<td>Add the Nexus Dashboard root CA certificate to your system's trusted store or use <code>openssl s_client -connect nd-dc1.corp.example.com:443 -CAfile /path/to/ca-bundle.crt</code> to bypass validation.</td>
-</tr>
-<tr>
-<td><code>Name or service not known</code></td>
-<td>Verify DNS resolution with <code>nslookup nd-dc1.corp.example.com</code> and ensure the hostname matches your ND deployment's FQDN.</td>
-</tr>
-<tr>
 <td><code>Connection refused</code></td>
 <td>Confirm the Nexus Dashboard UI is running and accessible on port 443 with <code>nc -zv nd-dc1.corp.example.com 443</code> before checking the certificate.</td>
 </tr>
@@ -7873,10 +7861,10 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
 </table>
 </div>
 <p>Log in to a node as <code>rescue-user</code>, then run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>acs<span class="w"> </span>health
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 </code></pre></div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -7914,7 +7902,7 @@ single-node cluster, <code>acs reboot clean</code> can also break the cluster (C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

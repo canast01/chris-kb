@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Subscription and Landing Zone Setup", "url": "https://chrisanastasiadis.com/cloud/azure/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defender for Cloud, Log Analytics, Sentinel, Entra ID baseline, Hub VNet, and...", "dateModified": "2026-12-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Subscription and Landing Zone Setup", "url": "https://chrisanastasiadis.com/cloud/azure/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defender for Cloud, Log Analytics, Sentinel, Entra ID baseline, Hub VNet, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7891,16 +7891,6 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 <p><strong>Enable Management Groups in the tenant:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span><span class="s2">"root-mg"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Tenant Root"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "id": "/providers/Microsoft.Management/managementGroups/root-mg",
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "name": "root-mg",
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  "displayName": "Tenant Root",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  "tenantId": "72f988bf-86f1-41af-91ab-2d7cd011db47",
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  "childrenCount": 0,
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  "children": []
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>}
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -7911,10 +7901,6 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>The user 'user@contoso.com' does not have authorization to perform action 'Microsoft.Management/managementGroups/write' over scope '/providers/Microsoft.Management/managementGroups/root-mg'.</code></td>
-<td>Assign the user the "Management Group Contributor" role at the tenant root scope.</td>
-</tr>
 <tr>
 <td><code>Management group with name 'root-mg' already exists.</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
@@ -7923,68 +7909,27 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </table>
 </div>
 <p><strong>Create the standard hierarchy:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Platform group — subscriptions for shared services</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"platform"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Platform"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Landing Zones group — workload subscriptions</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"landing-zones"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Landing Zones"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Environment sub-groups</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"lz-production"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Production"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"landing-zones"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"lz-dev"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Development"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"landing-zones"</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Sandbox group — unrestricted for experimentation</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"sandbox"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Sandbox"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "id": "/providers/Microsoft.Management/managementGroups/platform",
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "name": "platform",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "displayName": "Platform",
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  "parentId": "/providers/Microsoft.Management/managementGroups/root-mg"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>}
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>{
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  "id": "/providers/Microsoft.Management/managementGroups/landing-zones",
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  "name": "landing-zones",
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  "displayName": "Landing Zones",
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  "parentId": "/providers/Microsoft.Management/managementGroups/root-mg"
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>}
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>{
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  "id": "/providers/Microsoft.Management/managementGroups/lz-production",
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  "name": "lz-production",
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  "displayName": "Production",
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>  "parentId": "/providers/Microsoft.Management/managementGroups/landing-zones"
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>}
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>{
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>  "id": "/providers/Microsoft.Management/managementGroups/lz-dev",
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>  "name": "lz-dev",
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>  "displayName": "Development",
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>  "parentId": "/providers/Microsoft.Management/managementGroups/landing-zones"
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>}
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>{
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>  "id": "/providers/Microsoft.Management/managementGroups/sandbox",
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>  "name": "sandbox",
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>  "displayName": "Sandbox",
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>  "tenantId": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>  "type": "/providers/Microsoft.Management/managementGroups",
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>  "parentId": "/providers/Microsoft.Management/managementGroups/root-mg"
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Platform group — subscriptions for shared services</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"platform"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Platform"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Landing Zones group — workload subscriptions</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"landing-zones"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Landing Zones"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Environment sub-groups</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"lz-production"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Production"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"landing-zones"</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"lz-dev"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Development"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"landing-zones"</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># Sandbox group — unrestricted for experimentation</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"sandbox"</span><span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Sandbox"</span><span class="w"> </span>--parent<span class="w"> </span><span class="s2">"root-mg"</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7996,14 +7941,6 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Management group 'root-mg' not found</code></td>
-<td>Ensure the root management group exists or use your tenant root group ID (typically your tenant name) as the parent.</td>
-</tr>
-<tr>
-<td><code>Insufficient privileges to create management groups</code></td>
-<td>Verify your account has the Management Group Contributor role assigned at the tenant root scope.</td>
-</tr>
 <tr>
 <td><code>Management group 'platform' already exists</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
@@ -8012,336 +7949,72 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </table>
 </div>
 <p><strong>Move subscriptions under the correct MG:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>subscription<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"platform"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>subscription<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"platform"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The subscription '&lt;subscription-id&gt;' could not be found.</code></td>
-<td>Verify the subscription ID is correct and exists in your Azure tenant by running <code>az account subscription list</code>.</td>
-</tr>
-<tr>
-<td><code>You do not have permission to perform action 'Microsoft.Management/managementGroups/subscriptions/write' on scope '/subscriptions/&lt;subscription-id&gt;'.</code></td>
-<td>Ensure your Azure account has Owner or Management Group Contributor role on the "platform" management group.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="configure-azure-policy-at-management-group-level">Configure Azure Policy at Management Group Level<a class="headerlink" href="#configure-azure-policy-at-management-group-level" title="Permanent link">&para;</a></h2>
 <p>Assign security initiatives at the Management Group level so all current and future subscriptions inherit them.</p>
 <p><strong>Assign the Azure Security Benchmark initiative:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"asb-baseline"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Azure Security Benchmark"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--policy-set-definition<span class="w"> </span><span class="s2">"1f3afdf9-d0c9-4c3d-847f-89da613e70a8"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span>--enforcement-mode<span class="w"> </span>DoNotEnforce
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"asb-baseline"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"Azure Security Benchmark"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>--policy-set-definition<span class="w"> </span><span class="s2">"1f3afdf9-d0c9-4c3d-847f-89da613e70a8"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>--enforcement-mode<span class="w"> </span>DoNotEnforce
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "description": null,
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  "displayName": "Azure Security Benchmark",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  "enforcementMode": "DoNotEnforce",
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  "id": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/asb-baseline",
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  "identity": null,
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  "location": null,
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  "metadata": {
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    "createdBy": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    "createdOn": "2024-01-15T09:42:33.847291+00:00",
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    "updatedBy": "12345678-1234-1234-1234-123456789012",
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    "updatedOn": "2024-01-15T09:42:33.847291+00:00"
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  },
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  "name": "asb-baseline",
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  "notScopes": null,
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  "parameters": null,
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>  "policyDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/policySetDefinitions/1f3afdf9-d0c9-4c3d-847f-89da613e70a8",
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>  "scope": "/providers/Microsoft.Management/managementGroups/root-mg",
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>  "type": "Microsoft.Authorization/policyAssignments"
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The policy set definition '1f3afdf9-d0c9-4c3d-847f-89da613e70a8' could not be found.</code></td>
-<td>Verify the policy definition ID exists in your tenant using <code>az policy set-definition list</code> and copy the correct ID.</td>
-</tr>
-<tr>
-<td><code>The scope '/providers/Microsoft.Management/managementGroups/root-mg' is invalid or does not exist.</code></td>
-<td>Confirm the management group exists and use the correct scope format from <code>az account management-group list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Use <code>DoNotEnforce</code> (Audit only) initially. Switch to <code>Default</code> (Deny) after remediating existing findings.</p>
 <p><strong>Assign the CIS Microsoft Azure Foundations initiative:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"cis-azure-foundations"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"CIS Microsoft Azure Foundations Benchmark"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--policy-set-definition<span class="w"> </span><span class="s2">"612b5213-9160-4969-8578-1518bd2a000c"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>--enforcement-mode<span class="w"> </span>DoNotEnforce
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>--name<span class="w"> </span><span class="s2">"cis-azure-foundations"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>--display-name<span class="w"> </span><span class="s2">"CIS Microsoft Azure Foundations Benchmark"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>--policy-set-definition<span class="w"> </span><span class="s2">"612b5213-9160-4969-8578-1518bd2a000c"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>--enforcement-mode<span class="w"> </span>DoNotEnforce
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  "description": null,
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  "displayName": "CIS Microsoft Azure Foundations Benchmark",
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  "enforcementMode": "DoNotEnforce",
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  "id": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/cis-azure-foundations",
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  "identity": null,
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  "location": null,
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  "metadata": {
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    "createdBy": "00000000-0000-0000-0000-000000000000",
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    "createdOn": "2024-01-15T14:32:18.123456Z",
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    "updatedBy": "00000000-0000-0000-0000-000000000000",
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    "updatedOn": "2024-01-15T14:32:18.123456Z"
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  },
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  "name": "cis-azure-foundations",
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>  "notScopes": null,
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>  "policyDefinitionId": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/policySetDefinitions/612b5213-9160-4969-8578-1518bd2a000c",
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>  "scope": "/providers/Microsoft.Management/managementGroups/root-mg",
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>  "type": "Microsoft.Authorization/policyAssignments"
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The policy set definition '612b5213-9160-4969-8578-1518bd2a000c' could not be found.</code></td>
-<td>Verify the policy definition ID exists in your subscription or use <code>az policy set-definition list</code> to find the correct ID.</td>
-</tr>
-<tr>
-<td><code>The user does not have permission to perform action 'Microsoft.Authorization/policyAssignments/write' on scope '/providers/Microsoft.Management/managementGroups/root-mg'.</code></td>
-<td>Ensure your account has Owner or Policy Contributor role on the management group.</td>
-</tr>
-<tr>
-<td><code>Invalid scope '/providers/Microsoft.Management/managementGroups/root-mg': management group 'root-mg' does not exist.</code></td>
-<td>Replace the scope with a valid management group ID from <code>az account management-group list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Review compliance:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--management-group<span class="w"> </span>root-mg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s2">"[].{Policy:policyAssignmentName, Compliant:results.compliantResources, NonCompliant:results.nonCompliantResources}"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>--management-group<span class="w"> </span>root-mg<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s2">"[].{Policy:policyAssignmentName, Compliant:results.compliantResources, NonCompliant:results.nonCompliantResources}"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  {
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    "Policy": "Enforce-HTTPS-Only",
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    "Compliant": 47,
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    "NonCompliant": 3
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  },
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  {
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    "Policy": "Require-Tags-Environment",
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    "Compliant": 89,
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    "NonCompliant": 12
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  },
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  {
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    "Policy": "Deny-Unencrypted-Storage",
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    "Compliant": 156,
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    "NonCompliant": 8
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  },
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  {
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>    "Policy": "Audit-Public-IPs",
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    "Compliant": 203,
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>    "NonCompliant": 19
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>  }
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: The client 'user@contoso.com' with object id '12345678-1234-1234-1234-123456789012' does not have authorization to perform action 'Microsoft.Authorization/policyStates/queryResults/action'</code></td>
-<td>Assign the "Policy Insights Data Writer" or "Reader" role to your user on the management group.</td>
-</tr>
-<tr>
-<td><code>ERROR: Management group 'root-mg' not found.</code></td>
-<td>Verify the management group ID with <code>az account management-group list</code> and use the correct name.</td>
-</tr>
-<tr>
-<td><code>ERROR: No policy state data available for the specified scope.</code></td>
-<td>Ensure policies are assigned to the management group and resources have been evaluated; wait 15–30 minutes after assignment for initial compliance data.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="configure-microsoft-defender-for-cloud">Configure Microsoft Defender for Cloud<a class="headerlink" href="#configure-microsoft-defender-for-cloud" title="Permanent link">&para;</a></h2>
 <p>Enable Defender plans across all subscriptions in the Landing Zones MG.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Enable Defender for Servers (Plan 2)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>--name<span class="w"> </span>VirtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>--tier<span class="w"> </span>Standard<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Enable Defender for Storage</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>StorageAccounts<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Enable Defender for SQL</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>SqlServers<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Enable Defender for App Service</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>AppServices<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enable Defender for Servers (Plan 2)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--name<span class="w"> </span>VirtualMachines<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--tier<span class="w"> </span>Standard<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Enable Defender for Storage</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>StorageAccounts<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Enable Defender for SQL</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>SqlServers<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Enable Defender for App Service</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>AppServices<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.Security/pricings/VirtualMachines",
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  "name": "VirtualMachines",
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  "pricingTier": "Standard",
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  "freeTrialRemainingDays": 0,
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  "type": "Microsoft.Security/pricings"
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>}
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>{
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.Security/pricings/StorageAccounts",
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  "name": "StorageAccounts",
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  "pricingTier": "Standard",
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  "freeTrialRemainingDays": 0,
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  "type": "Microsoft.Security/pricings"
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>}
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>{
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.Security/pricings/SqlServers",
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  "name": "SqlServers",
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>  "pricingTier": "Standard",
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>  "freeTrialRemainingDays": 0,
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  "type": "Microsoft.Security/pricings"
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>}
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>{
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.Security/pricings/AppServices",
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>  "name": "AppServices",
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>  "pricingTier": "Standard",
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>  "freeTrialRemainingDays": 0,
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>  "type": "Microsoft.Security/pricings"
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>(AuthorizationFailed) The client 'user@contoso.com' with object id '12345678-1234-1234-1234-123456789012' does not have authorization to perform action 'Microsoft.Security/pricings/write' over scope '/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.Security/pricings/VirtualMachines'.</code></td>
-<td>Assign the Security Admin or Owner role to the user on the target subscription.</td>
-</tr>
-<tr>
-<td><code>(InvalidRequest) Pricing tier 'Standard' is not valid for resource type 'VirtualMachines'. Valid values are: 'Free', 'Standard'.</code></td>
-<td>Verify the pricing tier name matches the exact case and valid options for the resource type.</td>
-</tr>
-<tr>
-<td><code>(ResourceNotFound) The subscription 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' could not be found.</code></td>
-<td>Replace <code>&lt;subscription-id&gt;</code> with a valid subscription ID from <code>az account list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Configure security contacts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>az<span class="w"> </span>security<span class="w"> </span>contact<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>--emails<span class="w"> </span>security@corp.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>--phone<span class="w"> </span><span class="s2">"+1-555-000-0000"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>--notifications-by-role<span class="w"> </span><span class="s1">'{"state":"On","roles":["Owner"]}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>az<span class="w"> </span>security<span class="w"> </span>contact<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span>--emails<span class="w"> </span>security@corp.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span>--phone<span class="w"> </span><span class="s2">"+1-555-000-0000"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span>--notifications-by-role<span class="w"> </span><span class="s1">'{"state":"On","roles":["Owner"]}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/contact
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/contact
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: (ResourceNotFound) The resource of type 'securityContacts' with name 'default' could not be found.</code></td>
-<td>Ensure you are authenticated with <code>az login</code> and have the correct subscription selected via <code>az account set --subscription &lt;subscription-id&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR: Invalid email address format: security@corp.com</code></td>
-<td>Use a valid email format; verify the domain exists and the email parameter is not malformed.</td>
-</tr>
-<tr>
-<td><code>ERROR: (AuthorizationFailed) The client 'user@corp.com' with object id '...' does not have authorization to perform action 'Microsoft.Security/securityContacts/write' over scope '/subscriptions/...'</code></td>
-<td>Grant the user the Security Admin or Owner role on the subscription using <code>az role assignment create</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="set-up-log-analytics-workspace-and-sentinel">Set Up Log Analytics Workspace and Sentinel<a class="headerlink" href="#set-up-log-analytics-workspace-and-sentinel" title="Permanent link">&para;</a></h2>
 <p>All platform and workload logs should flow into a centralised Log Analytics workspace before Sentinel is enabled.</p>
 <p><strong>Create the Log Analytics workspace:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>log-analytics<span class="w"> </span>workspace<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-monitoring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>--workspace-name<span class="w"> </span>law-platform-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span>--sku<span class="w"> </span>PerGB2018<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span>--retention-time<span class="w"> </span><span class="m">90</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>{
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  "createdDate": "2024-01-15T14:32:47.123456+00:00",
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  "customerId": "d4f8c9e2-7a1b-4d6f-9e3c-2b5a8f1d4c7e",
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  "eTag": "\"0x8DBE8F2C4A5B6C7D\"",
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  "features": {
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>    "clusterResourceId": null,
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>    "disableLocalAuth": false,
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>    "enableLogAccessUsingOnlyResourcePermissions": false
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  },
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourcegroups/rg-platform-monitoring/providers/microsoft.operationalinsights/workspaces/law-platform-prod",
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>  "location": "eastus",
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  "name": "law-platform-prod",
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  "provisioningState": "Succeeded",
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>  "publicNetworkAccessForIngestion": "Enabled",
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>  "publicNetworkAccessForQuery": "Enabled",
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>  "resourceGroup": "rg-platform-monitoring",
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>  "retentionInDays": 90,
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>  "sku": {
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>    "capacityReservationLevel": null,
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>    "lastSkuUpdate": "2024-01-15T14:32:47.123456+00:00",
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>    "maxCapacityReservationLevel": 3000,
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>    "name": "PerGB2018"
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>  },
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>  "tags": {},
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>  "type": "Microsoft.OperationalInsights/workspaces"
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>log-analytics<span class="w"> </span>workspace<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-monitoring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span>--workspace-name<span class="w"> </span>law-platform-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span>--sku<span class="w"> </span>PerGB2018<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span>--retention-time<span class="w"> </span><span class="m">90</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8353,10 +8026,6 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>ResourceGroupNotFound: Resource group 'rg-platform-monitoring' could not be found.</code></td>
-<td>Create the resource group first using <code>az group create --name rg-platform-monitoring --location eastus</code>.</td>
-</tr>
 <tr>
 <td><code>InvalidSkuName: The provided SKU 'PerGB2018' is not valid for this subscription.</code></td>
 <td>Verify available SKUs with <code>az monitor log-analytics workspace list-available-service-tier</code> or use a valid SKU like <code>PerGB2018</code> or <code>CapacityReservation</code>.</td>
@@ -8365,38 +8034,13 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 </table>
 </div>
 <p><strong>Enable Microsoft Sentinel on the workspace:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>az<span class="w"> </span>sentinel<span class="w"> </span>onboarding-state<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-monitoring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>--workspace-name<span class="w"> </span>law-platform-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span>--name<span class="w"> </span>default
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>az<span class="w"> </span>sentinel<span class="w"> </span>onboarding-state<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-monitoring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--workspace-name<span class="w"> </span>law-platform-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>--name<span class="w"> </span>default
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sentinel/onboarding-state
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sentinel/onboarding-state
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound : The resource group 'rg-platform-monitoring' could not be found.</code></td>
-<td>Verify the resource group exists in your subscription using <code>az group list</code> and correct the <code>--resource-group</code> parameter.</td>
-</tr>
-<tr>
-<td><code>InvalidResourceName : The value of the parameter workspaceName is invalid.</code></td>
-<td>Ensure the workspace name contains only alphanumeric characters and hyphens, is 4-63 characters long, and doesn't start with a hyphen.</td>
-</tr>
-<tr>
-<td><code>AuthorizationFailed : The client 'user@example.com' with object id '...' does not have authorization to perform action 'Microsoft.OperationalInsights/workspaces/write'.</code></td>
-<td>Assign the "Log Analytics Contributor" role to your user account on the resource group using <code>az role assignment create</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Connect core data connectors via the Sentinel portal:</strong></p>
 <p>Navigate to Sentinel → Data Connectors and enable:</p>
 <table>
@@ -8429,11 +8073,11 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 <hr />
 <h2 id="configure-entra-id-azure-ad-baseline">Configure Entra ID (Azure AD) Baseline<a class="headerlink" href="#configure-entra-id-azure-ad-baseline" title="Permanent link">&para;</a></h2>
 <p><strong>Enable MFA for all users:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Portal → Entra ID → Security → Conditional Access → New Policy
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Name: Require MFA for All Users
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>Assignments → Users: All Users
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>Access Controls → Grant: Require multi-factor authentication
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>Enable policy: Report-only first, then On
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Portal → Entra ID → Security → Conditional Access → New Policy
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Name: Require MFA for All Users
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Assignments → Users: All Users
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Access Controls → Grant: Require multi-factor authentication
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Enable policy: Report-only first, then On
 </code></pre></div>
 <p><strong>Configure risk-based access:</strong></p>
 <p>Use Conditional Access policies for sign-in and user risk. Microsoft set October 1, 2026 as the retirement date for the legacy ID Protection risk policies. See <a href="https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies">Configure risk policies</a>.</p>
@@ -8445,145 +8089,64 @@ Landing Zone deployment guide: Management Group hierarchy, Azure Policy, Defende
 <li>Enable alerts for permanent role assignments.</li>
 </ol>
 <p><strong>Create Conditional Access policy — block legacy authentication:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Name: Block Legacy Authentication
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Assignments → Users: All Users
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Conditions → Client Apps: Exchange ActiveSync and Other clients (checked)
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Access Controls → Block
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Name: Block Legacy Authentication
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Assignments → Users: All Users
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Conditions → Client Apps: Exchange ActiveSync and Other clients (checked)
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Access Controls → Block
 </code></pre></div>
 <hr />
 <h2 id="set-up-hub-vnet-and-peering">Set Up Hub VNet and Peering<a class="headerlink" href="#set-up-hub-vnet-and-peering" title="Permanent link">&para;</a></h2>
 <p>The Hub-and-Spoke network topology centralises security and routing through the Hub VNet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Create Hub VNet</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">    </span>--name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">    </span>--address-prefix<span class="w"> </span><span class="m">10</span>.0.0.0/16<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="w">    </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="c1"># Hub subnets</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="w">    </span>--name<span class="w"> </span>AzureFirewallSubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="w">    </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.0.1.0/26
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a><span class="w">    </span>--name<span class="w"> </span>AzureBastionSubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a><span class="w">    </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.0.2.0/26
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a><span class="c1"># Create a Spoke VNet</span>
-<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-23" name="__codelineno-22-23" href="#__codelineno-22-23"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-24" name="__codelineno-22-24" href="#__codelineno-22-24"></a><span class="w">    </span>--name<span class="w"> </span>vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-25" name="__codelineno-22-25" href="#__codelineno-22-25"></a><span class="w">    </span>--address-prefix<span class="w"> </span><span class="m">10</span>.1.0.0/16<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-26" name="__codelineno-22-26" href="#__codelineno-22-26"></a><span class="w">    </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-22-27" name="__codelineno-22-27" href="#__codelineno-22-27"></a>
-<a id="__codelineno-22-28" name="__codelineno-22-28" href="#__codelineno-22-28"></a><span class="c1"># Peer Hub to Spoke</span>
-<a id="__codelineno-22-29" name="__codelineno-22-29" href="#__codelineno-22-29"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-30" name="__codelineno-22-30" href="#__codelineno-22-30"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-31" name="__codelineno-22-31" href="#__codelineno-22-31"></a><span class="w">    </span>--name<span class="w"> </span>hub-to-spoke-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-32" name="__codelineno-22-32" href="#__codelineno-22-32"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-33" name="__codelineno-22-33" href="#__codelineno-22-33"></a><span class="w">    </span>--remote-vnet<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-workload-prod/providers/Microsoft.Network/virtualNetworks/vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-34" name="__codelineno-22-34" href="#__codelineno-22-34"></a><span class="w">    </span>--allow-forwarded-traffic<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-35" name="__codelineno-22-35" href="#__codelineno-22-35"></a><span class="w">    </span>--allow-gateway-transit<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-22-36" name="__codelineno-22-36" href="#__codelineno-22-36"></a>
-<a id="__codelineno-22-37" name="__codelineno-22-37" href="#__codelineno-22-37"></a><span class="c1"># Peer Spoke to Hub</span>
-<a id="__codelineno-22-38" name="__codelineno-22-38" href="#__codelineno-22-38"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-39" name="__codelineno-22-39" href="#__codelineno-22-39"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-40" name="__codelineno-22-40" href="#__codelineno-22-40"></a><span class="w">    </span>--name<span class="w"> </span>spoke-to-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-41" name="__codelineno-22-41" href="#__codelineno-22-41"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-42" name="__codelineno-22-42" href="#__codelineno-22-42"></a><span class="w">    </span>--remote-vnet<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-43" name="__codelineno-22-43" href="#__codelineno-22-43"></a><span class="w">    </span>--use-remote-gateways<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create Hub VNet</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>--name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>--address-prefix<span class="w"> </span><span class="m">10</span>.0.0.0/16<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span>--location<span class="w"> </span>eastus
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Hub subnets</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">    </span>--name<span class="w"> </span>AzureFirewallSubnet<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">    </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.0.1.0/26
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">    </span>--name<span class="w"> </span>AzureBastionSubnet<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">    </span>--address-prefixes<span class="w"> </span><span class="m">10</span>.0.2.0/26
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="c1"># Create a Spoke VNet</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="w">    </span>--name<span class="w"> </span>vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a><span class="w">    </span>--address-prefix<span class="w"> </span><span class="m">10</span>.1.0.0/16<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="w">    </span>--location<span class="w"> </span>eastus
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a><span class="c1"># Peer Hub to Spoke</span>
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a><span class="w">    </span>--name<span class="w"> </span>hub-to-spoke-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-33" name="__codelineno-14-33" href="#__codelineno-14-33"></a><span class="w">    </span>--remote-vnet<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-workload-prod/providers/Microsoft.Network/virtualNetworks/vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-34" name="__codelineno-14-34" href="#__codelineno-14-34"></a><span class="w">    </span>--allow-forwarded-traffic<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-35" name="__codelineno-14-35" href="#__codelineno-14-35"></a><span class="w">    </span>--allow-gateway-transit<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-14-36" name="__codelineno-14-36" href="#__codelineno-14-36"></a>
+<a id="__codelineno-14-37" name="__codelineno-14-37" href="#__codelineno-14-37"></a><span class="c1"># Peer Spoke to Hub</span>
+<a id="__codelineno-14-38" name="__codelineno-14-38" href="#__codelineno-14-38"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>peering<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-39" name="__codelineno-14-39" href="#__codelineno-14-39"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-40" name="__codelineno-14-40" href="#__codelineno-14-40"></a><span class="w">    </span>--name<span class="w"> </span>spoke-to-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-41" name="__codelineno-14-41" href="#__codelineno-14-41"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-spoke-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-42" name="__codelineno-14-42" href="#__codelineno-14-42"></a><span class="w">    </span>--remote-vnet<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-43" name="__codelineno-14-43" href="#__codelineno-14-43"></a><span class="w">    </span>--use-remote-gateways<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>{
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>  "addressSpace": {
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>    "addressPrefixes": [
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>      "10.0.0.0/16"
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>    ]
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>  },
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod",
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>  "location": "eastus",
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>  "name": "vnet-hub-prod",
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>  "provisioningState": "Succeeded",
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>  "resourceGroup": "rg-platform-network"
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>}
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>{
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>  "addressPrefix": "10.0.1.0/26",
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/AzureFirewallSubnet",
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>  "name": "AzureFirewallSubnet",
-<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>  "provisioningState": "Succeeded"
-<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>}
-<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>{
-<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>  "addressPrefix": "10.0.2.0/27",
-<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/AzureBastionSubnet",
-<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>  "name": "AzureBastionSubnet",
-<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>  "provisioningState": "Succeeded"
-<a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>}
-<a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a>{
-<a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a>  "addressSpace": {
-<a id="__codelineno-23-27" name="__codelineno-23-27" href="#__codelineno-23-27"></a>    "addressPrefixes": [
-<a id="__codelineno-23-28" name="__codelineno-23-28" href="#__codelineno-23-28"></a>      "10.1.0.0/16"
-<a id="__codelineno-23-29" name="__codelineno-23-29" href="#__codelineno-23-29"></a>    ]
-<a id="__codelineno-23-30" name="__codelineno-23-30" href="#__codelineno-23-30"></a>  },
-<a id="__codelineno-23-31" name="__codelineno-23-31" href="#__codelineno-23-31"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-workload-prod/providers/Microsoft.Network/virtualNetworks/vnet-spoke-prod",
-<a id="__codelineno-23-32" name="__codelineno-23-32" href="#__codelineno-23-32"></a>  "location": "eastus",
-<a id="__codelineno-23-33" name="__codelineno-23-33" href="#__codelineno-23-33"></a>  "name": "vnet-spoke-prod",
-<a id="__codelineno-23-34" name="__codelineno-23-34" href="#__codelineno-23-34"></a>  "provisioningState": "Succeeded",
-<a id="__codelineno-23-35" name="__codelineno-23-35" href="#__codelineno-23-35"></a>  "resourceGroup": "rg-workload-prod"
-<a id="__codelineno-23-36" name="__codelineno-23-36" href="#__codelineno-23-36"></a>}
-<a id="__codelineno-23-37" name="__codelineno-23-37" href="#__codelineno-23-37"></a>{
-<a id="__codelineno-23-38" name="__codelineno-23-38" href="#__codelineno-23-38"></a>  "allowForwardedTraffic": true,
-<a id="__codelineno-23-39" name="__codelineno-23-39" href="#__codelineno-23-39"></a>  "allowGatewayTransit": true,
-<a id="__codelineno-23-40" name="__codelineno-23-40" href="#__codelineno-23-40"></a>  "allowVirtualNetworkAccess": true,
-<a id="__codelineno-23-41" name="__codelineno-23-41" href="#__codelineno-23-41"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/peerings/hub-to-spoke-prod",
-<a id="__codelineno-23-42" name="__codelineno-23-42" href="#__codelineno-23-42"></a>  "name": "hub-to-spoke-prod",
-<a id="__codelineno-23-43" name="__codelineno-23-43" href="#__codelineno-23-43"></a>  "peeringState": "Initiated",
-<a id="__codelineno-23-44" name="__codelineno-23-44" href="#__codelineno-23-44"></a>  "provisioningState": "Succeeded"
-<a id="__codelineno-23-45" name="__codelineno-23-45" href="#__codelineno-23-45"></a>}
-<a id="__codelineno-23-46" name="__codelineno-23-46" href="#__codelineno-23-46"></a>{
-<a id="__codelineno-23-47" name="__codelineno-23-47" href="#__codelineno-23-47"></a>  "allowForwardedTraffic": false,
-<a id="__codelineno-23-48" name="__codelineno-23-48" href="#__codelineno-23-48"></a>  "allowGatewayTransit": false,
-<a id="__codelineno-23-49" name="__codelineno-23-49" href="#__codelineno-23-49"></a>  "allowVirtualNetworkAccess": true,
-<a id="__codelineno-23-50" name="__codelineno-23-50" href="#__codelineno-23-50"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/rg-workload-prod/providers/Microsoft.
-</code></pre></div>
-Deploy Azure Bastion for secure VM access:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>az<span class="w"> </span>network<span class="w"> </span>bastion<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span>--name<span class="w"> </span>bastion-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span>--location<span class="w"> </span>eastus
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>{
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>  "dnsSettings": null,
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>  "etag": "W/\"a1b2c3d4-e5f6-4g7h-8i9j-0k1l2m3n4o5p\"",
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-platform-network/providers/Microsoft.Network/bastionHosts/bastion-hub-prod",
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>  "ipConfigurations": [
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>    {
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-platform-network/providers/Microsoft.Network/bastionHosts/bastion-hub-prod/bastionHostIpConfigurations/IpConf",
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>      "name": "IpConf",
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>      "privateIpAddress": "10.0.1.4",
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>      "privateIpAllocationMethod": "Dynamic",
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>      "publicIpAddress": {
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>        "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-platform-network/providers/Microsoft.Network/publicIPAddresses/pip-bastion-hub-prod",
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>        "resourceGroup": "rg-platform-network"
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>      },
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>      "subnet": {
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>        "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-platform-network/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/AzureBastionSubnet",
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>        "resourceGroup": "rg-platform-network"
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>      }
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>    }
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>  ],
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>  "location": "eastus",
-<a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a>  "name": "bastion-hub-prod",
-<a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a>  "provisioningState": "Succeeded",
-<a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a>  "resourceGroup": "rg-platform-network",
-<a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>  "sku": {
-<a id="__codelineno-25-26" name="__codelineno-25-26" href="#__codelineno-25-26"></a>    "name": "Basic"
-<a id="__codelineno-25-27" name="__codelineno-25-27" href="#__codelineno-25-27"></a>  },
-<a id="__codelineno-25-28" name="__codelineno-25-28" href="#__codelineno-25-28"></a>  "type": "Microsoft.Network/bastionHosts"
-<a id="__codelineno-25-29" name="__codelineno-25-29" href="#__codelineno-25-29"></a>}
+<p>Deploy Azure Bastion for secure VM access:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>az<span class="w"> </span>network<span class="w"> </span>bastion<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-network<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span>--name<span class="w"> </span>bastion-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span>--vnet-name<span class="w"> </span>vnet-hub-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">    </span>--location<span class="w"> </span>eastus
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8595,10 +8158,6 @@ Deploy Azure Bastion for secure VM access:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>(ResourceNotFound) Resource 'Microsoft.Network/virtualNetworks/vnet-hub-prod' under resource group 'rg-platform-network' was not found.</code></td>
-<td>Verify the virtual network name and resource group exist using <code>az network vnet list --resource-group rg-platform-network</code>.</td>
-</tr>
 <tr>
 <td><code>(InvalidResourceReference) The subnet 'AzureBastionSubnet' does not exist in virtual network 'vnet-hub-prod'.</code></td>
 <td>Create the required AzureBastionSubnet with address prefix /26 or larger using <code>az network vnet subnet create --resource-group rg-platform-network --vnet-name vnet-hub-prod --name AzureBastionSubnet --address-prefixes 10.0.1.0/26</code>.</td>
@@ -8609,219 +8168,47 @@ Deploy Azure Bastion for secure VM access:</p>
 <hr />
 <h2 id="enable-azure-backup-vault">Enable Azure Backup Vault<a class="headerlink" href="#enable-azure-backup-vault" title="Permanent link">&para;</a></h2>
 <p>Create a Recovery Services vault for centralised backup management.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-backup<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span>--name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">    </span>--location<span class="w"> </span>eastus
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="c1"># Create a backup policy (daily, 30-day retention)</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-backup<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a><span class="w">    </span>--vault-name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="w">    </span>--name<span class="w"> </span>DailyVMPolicy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="w">    </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="w">    </span>--policy<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="s1">      "schedulePolicy": {"schedulePolicyType": "SimpleSchedulePolicy", "scheduleRunFrequency": "Daily", "scheduleRunTimes": ["2023-01-01T02:00:00Z"]},</span>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="s1">      "retentionPolicy": {"retentionPolicyType": "LongTermRetentionPolicy", "dailySchedule": {"retentionTimes": ["2023-01-01T02:00:00Z"], "retentionDuration": {"count": 30, "durationType": "Days"}}}</span>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a><span class="s1">    }'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-backup<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>--name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>--location<span class="w"> </span>eastus
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># Create a backup policy (daily, 30-day retention)</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>az<span class="w"> </span>backup<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-platform-backup<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">    </span>--vault-name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>--name<span class="w"> </span>DailyVMPolicy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="w">    </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">    </span>--policy<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="s1">      "schedulePolicy": {"schedulePolicyType": "SimpleSchedulePolicy", "scheduleRunFrequency": "Daily", "scheduleRunTimes": ["2023-01-01T02:00:00Z"]},</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="s1">      "retentionPolicy": {"retentionPolicyType": "LongTermRetentionPolicy", "dailySchedule": {"retentionTimes": ["2023-01-01T02:00:00Z"], "retentionDuration": {"count": 30, "durationType": "Days"}}}</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="s1">    }'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>{
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/rg-platform-backup/providers/Microsoft.RecoveryServices/vaults/rsv-platform-prod",
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>  "location": "eastus",
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>  "name": "rsv-platform-prod",
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>  "properties": {
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>    "encryption": {
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>      "keyVaultProperties": null,
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>      "kmsKeyVaultProperties": null
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>    },
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>    "publicNetworkAccess": "Enabled"
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>  },
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>  "resourceGroup": "rg-platform-backup",
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>  "type": "Microsoft.RecoveryServices/vaults"
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>}
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>{
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>  "id": "/subscriptions/12a34b56-c789-0d12-e345-f67890123456/resourceGroups/rg-platform-backup/providers/Microsoft.RecoveryServices/vaults/rsv-platform-prod/backupPolicies/DailyVMPolicy",
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>  "name": "DailyVMPolicy",
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>  "properties": {
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>    "backupManagementType": "AzureIaaSVM",
-<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>    "retentionPolicy": {
-<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a>      "dailySchedule": {
-<a id="__codelineno-27-22" name="__codelineno-27-22" href="#__codelineno-27-22"></a>        "retentionDuration": {
-<a id="__codelineno-27-23" name="__codelineno-27-23" href="#__codelineno-27-23"></a>          "count": 30,
-<a id="__codelineno-27-24" name="__codelineno-27-24" href="#__codelineno-27-24"></a>          "durationType": "Days"
-<a id="__codelineno-27-25" name="__codelineno-27-25" href="#__codelineno-27-25"></a>        },
-<a id="__codelineno-27-26" name="__codelineno-27-26" href="#__codelineno-27-26"></a>        "retentionTimes": [
-<a id="__codelineno-27-27" name="__codelineno-27-27" href="#__codelineno-27-27"></a>          "2023-01-01T02:00:00Z"
-<a id="__codelineno-27-28" name="__codelineno-27-28" href="#__codelineno-27-28"></a>        ]
-<a id="__codelineno-27-29" name="__codelineno-27-29" href="#__codelineno-27-29"></a>      },
-<a id="__codelineno-27-30" name="__codelineno-27-30" href="#__codelineno-27-30"></a>      "retentionPolicyType": "LongTermRetentionPolicy"
-<a id="__codelineno-27-31" name="__codelineno-27-31" href="#__codelineno-27-31"></a>    },
-<a id="__codelineno-27-32" name="__codelineno-27-32" href="#__codelineno-27-32"></a>    "schedulePolicy": {
-<a id="__codelineno-27-33" name="__codelineno-27-33" href="#__codelineno-27-33"></a>      "scheduleRunFrequency": "Daily",
-<a id="__codelineno-27-34" name="__codelineno-27-34" href="#__codelineno-27-34"></a>      "scheduleRunTimes": [
-<a id="__codelineno-27-35" name="__codelineno-27-35" href="#__codelineno-27-35"></a>        "2023-01-01T02:00:00Z"
-<a id="__codelineno-27-36" name="__codelineno-27-36" href="#__codelineno-27-36"></a>      ],
-<a id="__codelineno-27-37" name="__codelineno-27-37" href="#__codelineno-27-37"></a>      "schedulePolicyType": "SimpleSchedulePolicy"
-<a id="__codelineno-27-38" name="__codelineno-27-38" href="#__codelineno-27-38"></a>    }
-<a id="__codelineno-27-39" name="__codelineno-27-39" href="#__codelineno-27-39"></a>  },
-<a id="__codelineno-27-40" name="__codelineno-27-40" href="#__codelineno-27-40"></a>  "resourceGroup": "rg-platform-backup",
-<a id="__codelineno-27-41" name="__codelineno-27-41" href="#__codelineno-27-41"></a>  "type": "Microsoft.RecoveryServices/backupPolicies"
-<a id="__codelineno-27-42" name="__codelineno-27-42" href="#__codelineno-27-42"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound</code></td>
-<td>Verify the resource group exists with <code>az group list</code> and create it if needed using <code>az group create --name rg-platform-backup --location eastus</code>.</td>
-</tr>
-<tr>
-<td><code>InvalidJsonInput</code></td>
-<td>Escape the JSON policy string properly by using single quotes around the entire JSON block or save the policy to a file and reference it with <code>@policy.json</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Enable backup for a VM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>enable-for-vm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">    </span>--vault-name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">    </span>--vm<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="w">    </span>--policy-name<span class="w"> </span>DailyVMPolicy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>enable-for-vm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span>--resource-group<span class="w"> </span>rg-workload-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span>--vault-name<span class="w"> </span>rsv-platform-prod<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span>--vm<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span>--policy-name<span class="w"> </span>DailyVMPolicy
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Command group 'backup protection' is deprecated and will be removed in a future release. Use 'backup protection enable-for-vm' instead.
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Request sent to enable backup protection for VM 'vm-web-prod-01'.
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>{
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-workload-prod/providers/Microsoft.RecoveryServices/vaults/rsv-platform-prod/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-workload-prod;vm-web-prod-01/protectedItems/VM;iaasvmcontainerv2;rg-workload-prod;vm-web-prod-01",
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>  "name": "vm-web-prod-01",
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>  "properties": {
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>    "protectionStatus": "Protected",
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>    "protectionState": "IRPending",
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>    "policyId": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-workload-prod/providers/Microsoft.RecoveryServices/vaults/rsv-platform-prod/backupPolicies/DailyVMPolicy",
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>    "lastBackupStatus": "Pending",
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>    "lastBackupTime": null
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>  },
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>  "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems"
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The resource 'Microsoft.Compute/virtualMachines/vm-web-prod-01' under resource group 'rg-workload-prod' was not found.</code></td>
-<td>Verify the VM name and resource group name are correct using <code>az vm list --resource-group rg-workload-prod</code>.</td>
-</tr>
-<tr>
-<td><code>InvalidPolicyId: The policy 'DailyVMPolicy' was not found in vault 'rsv-platform-prod'.</code></td>
-<td>List available policies with <code>az backup policy list --resource-group rg-workload-prod --vault-name rsv-platform-prod</code> and use an existing policy name.</td>
-</tr>
-<tr>
-<td><code>VaultNotFound: The Recovery Services vault 'rsv-platform-prod' was not found in resource group 'rg-workload-prod'.</code></td>
-<td>Confirm the vault exists and the resource group name is spelled correctly using <code>az backup vault list --resource-group rg-workload-prod</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
 <p><strong>Defender for Cloud Secure Score:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>az<span class="w"> </span>security<span class="w"> </span>secure-scores<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>ascScore
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>az<span class="w"> </span>security<span class="w"> </span>secure-scores<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>ascScore
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/secure-scores
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/secure-scores
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: (ResourceNotFound) The resource 'Microsoft.Security/secureScores/ascScore' under resource group '&lt;subscription&gt;' was not found.</code></td>
-<td>Ensure Azure Security Center is enabled on your subscription and the secure score has been calculated at least once.</td>
-</tr>
-<tr>
-<td><code>ERROR: (AuthorizationFailed) The client '&lt;user&gt;' with object id '&lt;id&gt;' does not have authorization to perform action 'Microsoft.Security/secureScores/read' over scope '/subscriptions/&lt;id&gt;'.</code></td>
-<td>Grant the user or service principal the "Security Reader" or "Owner" role on the subscription using <code>az role assignment create</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Target is 70% or higher before onboarding workloads.</p>
 <p><strong>Policy compliance report:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span>--management-group<span class="w"> </span>root-mg
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span>--management-group<span class="w"> </span>root-mg
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>{
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>  "results": {
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>    "nonCompliantResources": 1247,
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>    "compliantResources": 8934,
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>    "resourceDetails": [
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>      {
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>        "resourceId": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>        "complianceState": "NonCompliant",
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>        "policyAssignmentId": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/enforce-encryption",
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/require-disk-encryption"
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>      },
-<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>      {
-<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>        "resourceId": "/subscriptions/b2c3d4e5-f6a7-5b6c-9d0e-1f2a3b4c5d6e/resourceGroups/dev-rg/providers/Microsoft.Storage/storageAccounts/devstg2024",
-<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>        "complianceState": "NonCompliant",
-<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>        "policyAssignmentId": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/enforce-https",
-<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/require-https-storage"
-<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>      }
-<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>    ],
-<a id="__codelineno-33-19" name="__codelineno-33-19" href="#__codelineno-33-19"></a>    "summary": {
-<a id="__codelineno-33-20" name="__codelineno-33-20" href="#__codelineno-33-20"></a>      "queryResultsUnitCount": 10181,
-<a id="__codelineno-33-21" name="__codelineno-33-21" href="#__codelineno-33-21"></a>      "nonCompliantResourcesCount": 1247,
-<a id="__codelineno-33-22" name="__codelineno-33-22" href="#__codelineno-33-22"></a>      "compliantResourcesCount": 8934
-<a id="__codelineno-33-23" name="__codelineno-33-23" href="#__codelineno-33-23"></a>    }
-<a id="__codelineno-33-24" name="__codelineno-33-24" href="#__codelineno-33-24"></a>  }
-<a id="__codelineno-33-25" name="__codelineno-33-25" href="#__codelineno-33-25"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: The user does not have authorization to perform action 'Microsoft.PolicyInsights/policyStates/summarize/action' over the requested scope.</code></td>
-<td>Ensure your Azure account has Reader or Policy Insights Data Writer role assigned at the management group scope.</td>
-</tr>
-<tr>
-<td><code>ERROR: Management group 'root-mg' not found.</code></td>
-<td>Verify the management group ID exists and use the correct name with <code>az account management-group list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Verify Sentinel is receiving logs:</strong></p>
 <p>Run a KQL query in the Sentinel Logs blade:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="n">AzureActivity</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">OperationNameValue</span>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">count_</span><span class="w"> </span><span class="n">desc</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="p">|</span><span class="w"> </span><span class="k">take</span><span class="w"> </span><span class="mi">20</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">AzureActivity</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">OperationNameValue</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">count_</span><span class="w"> </span><span class="n">desc</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="p">|</span><span class="w"> </span><span class="k">take</span><span class="w"> </span><span class="mi">20</span>
 </code></pre></div>
 <p>Results confirm Azure Activity logs are flowing.</p>
 <p><strong>Test Bastion access:</strong></p>
@@ -8830,67 +8217,9 @@ Deploy Azure Bastion for secure VM access:</p>
 <li>Enter credentials and confirm the browser-based RDP or SSH session opens.</li>
 </ol>
 <p><strong>Verify MG hierarchy and policy assignments:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>root-mg<span class="w"> </span>--expand<span class="w"> </span>--recurse
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>root-mg<span class="w"> </span>--expand<span class="w"> </span>--recurse
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/root-mg"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>{
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>  "displayName": "root-mg",
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>  "id": "/providers/Microsoft.Management/managementGroups/root-mg",
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>  "name": "root-mg",
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>  "tenantId": "72f988bf-86f1-41af-91ab-2d7cd011db47",
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>  "type": "Microsoft.Management/managementGroups",
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>  "children": [
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>    {
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>      "displayName": "Production",
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>      "id": "/providers/Microsoft.Management/managementGroups/prod-mg",
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>      "name": "prod-mg",
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>      "type": "Microsoft.Management/managementGroups"
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>    },
-<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>    {
-<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a>      "displayName": "Staging",
-<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a>      "id": "/providers/Microsoft.Management/managementGroups/staging-mg",
-<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a>      "name": "staging-mg",
-<a id="__codelineno-36-18" name="__codelineno-36-18" href="#__codelineno-36-18"></a>      "type": "Microsoft.Management/managementGroups"
-<a id="__codelineno-36-19" name="__codelineno-36-19" href="#__codelineno-36-19"></a>    }
-<a id="__codelineno-36-20" name="__codelineno-36-20" href="#__codelineno-36-20"></a>  ]
-<a id="__codelineno-36-21" name="__codelineno-36-21" href="#__codelineno-36-21"></a>}
-<a id="__codelineno-36-22" name="__codelineno-36-22" href="#__codelineno-36-22"></a>[
-<a id="__codelineno-36-23" name="__codelineno-36-23" href="#__codelineno-36-23"></a>  {
-<a id="__codelineno-36-24" name="__codelineno-36-24" href="#__codelineno-36-24"></a>    "id": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/audit-storage-https",
-<a id="__codelineno-36-25" name="__codelineno-36-25" href="#__codelineno-36-25"></a>    "name": "audit-storage-https",
-<a id="__codelineno-36-26" name="__codelineno-36-26" href="#__codelineno-36-26"></a>    "type": "Microsoft.Authorization/policyAssignments",
-<a id="__codelineno-36-27" name="__codelineno-36-27" href="#__codelineno-36-27"></a>    "displayName": "Audit Storage HTTPS Only",
-<a id="__codelineno-36-28" name="__codelineno-36-28" href="#__codelineno-36-28"></a>    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9"
-<a id="__codelineno-36-29" name="__codelineno-36-29" href="#__codelineno-36-29"></a>  },
-<a id="__codelineno-36-30" name="__codelineno-36-30" href="#__codelineno-36-30"></a>  {
-<a id="__codelineno-36-31" name="__codelineno-36-31" href="#__codelineno-36-31"></a>    "id": "/providers/Microsoft.Management/managementGroups/root-mg/providers/Microsoft.Authorization/policyAssignments/enforce-tags",
-<a id="__codelineno-36-32" name="__codelineno-36-32" href="#__codelineno-36-32"></a>    "name": "enforce-tags",
-<a id="__codelineno-36-33" name="__codelineno-36-33" href="#__codelineno-36-33"></a>    "type": "Microsoft.Authorization/policyAssignments",
-<a id="__codelineno-36-34" name="__codelineno-36-34" href="#__codelineno-36-34"></a>    "displayName": "Enforce Required Tags"
-<a id="__codelineno-36-35" name="__codelineno-36-35" href="#__codelineno-36-35"></a>  }
-<a id="__codelineno-36-36" name="__codelineno-36-36" href="#__codelineno-36-36"></a>]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Management group 'root-mg' not found.</code></td>
-<td>Verify the management group name with <code>az account management-group list</code> and use the correct name.</td>
-</tr>
-<tr>
-<td><code>ERROR: The user does not have authorization to perform action 'Microsoft.Authorization/policyAssignments/read' over scope '/providers/Microsoft.Management/managementGroups/root-mg'.</code></td>
-<td>Ensure your Azure account has Reader or higher role assigned at the management group scope.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8927,7 +8256,7 @@ Deploy Azure Bastion for secure VM access:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 19:49:49 UTC"><span class="timeago" datetime="2026-12-01T19:49:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 19:49:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

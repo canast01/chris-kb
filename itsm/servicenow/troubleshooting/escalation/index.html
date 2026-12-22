@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Escalation", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Escalation", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8132,15 +8132,6 @@ ServiceNow escalation: how to collect stats.do output and sys_log entries, open 
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Test outbound connectivity from MID Server</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/api/now/table/incident?sysparm_limit<span class="o">=</span><span class="m">1</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>200
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>2024-01-15 09:23:44,512 ERROR [MIDServer] Connection timeout to instance.service-now.com:443 after 30000ms
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>2024-01-15 09:24:12,687 EXCEPTION [HTTPClient] javax.net.ssl.SSLHandshakeException: sun.security.validator.ValidatorException: PKIX path building failed
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>2024-01-15 09:25:01,334 ERROR [Scheduler] Failed to execute probe: com.snc.mid.discovery.DiscoveryProbe
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>2024-01-15 09:26:44,891 WARN [MIDServer] Retrying connection attempt 3 of 5
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>2024-01-15 09:27:15,223 ERROR [Agent] Unable to authenticate: Invalid credentials for user mid_server_user
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>2024-01-15 09:28:33,445 EXCEPTION [WebService] Connection refused to https://instance.service-now.com:443
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>200
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8154,14 +8145,6 @@ ServiceNow escalation: how to collect stats.do output and sys_log entries, open 
 <tr>
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>Connection timeout to instance.service-now.com:443 after 30000ms</code></td>
-<td>Verify network connectivity and firewall rules allow outbound HTTPS from the MID Server host to the ServiceNow instance on port 443.</td>
-</tr>
-<tr>
-<td><code>Unable to authenticate: Invalid credentials for user mid_server_user</code></td>
-<td>Confirm the MID Server user credentials in the ServiceNow instance match the encrypted credentials stored in the MID Server's <code>config.xml</code> file.</td>
 </tr>
 </tbody>
 </table>
@@ -8202,7 +8185,7 @@ ServiceNow escalation: how to collect stats.do output and sys_log entries, open 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

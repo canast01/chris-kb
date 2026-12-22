@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Private Endpoints", "url": "https://chrisanastasiadis.com/cloud/azure/storage/private-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Storage Private Endpoints", "url": "https://chrisanastasiadis.com/cloud/azure/storage/private-endpoints/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Storage Private Endpoints reference covering Overview, Creating a Private Endpoint for Storage, DNS Configuration, Verifying Connectivity, Network...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8453,31 +8453,6 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>(ResourceNotFound) The Resource 'Microsoft.Storage/storageAccounts/stprodblobs01' under resource group 'rg-storage-prod' was not found.</code></td>
-<td>Verify the storage account name and resource group exist with <code>az storage account show --resource-group $RG --name $SA</code>.</td>
-</tr>
-<tr>
-<td><code>(InvalidResourceId) The subnet 'snet-private-endpoints' does not exist in virtual network 'vnet-prod-eastus'.</code></td>
-<td>Confirm the subnet name and VNET name are correct by running <code>az network vnet subnet list --resource-group $RG --vnet-name $VNET</code>.</td>
-</tr>
-<tr>
-<td><code>(BadRequest) Private endpoint cannot be created in a subnet that has a Network Security Group with deny rules for the storage service.</code></td>
-<td>Review and adjust NSG rules on the subnet to allow private endpoint traffic, or temporarily associate a permissive NSG.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Sub-resources (group IDs) per storage service:</p>
 <table>
 <thead>
@@ -8597,25 +8572,6 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{name:name, state:provisioningState, subnet:subnet.id}"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  {
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    "fqdn": "stprodblobs01.blob.core.windows.net",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    "ip": [
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>      "10.2.1.45"
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    ]
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  }
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>]
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>HTTP/1.1 200 OK
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Content-Length: 0
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Content-Type: application/octet-stream
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Date: Wed, 15 Jan 2025 14:32:18 GMT
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Name                          State              Subnet
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>------------------------------  -----------------  -----------------------------------------------
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>stprodblobs01-pe              Succeeded          /subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/subnets/pe-subnet
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>stprodfiles01-pe              Succeeded          /subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Network/virtualNetworks/prod-vnet/subnets/pe-subnet
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8626,10 +8582,6 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>ResourceNotFound : The Resource 'Microsoft.Network/privateEndpoints/stprodblobs01-pe' under resource group 'prod-rg' was not found.</code></td>
-<td>Verify the private endpoint name matches exactly and the resource group variable <code>$RG</code> is set correctly with <code>echo $RG</code>.</td>
-</tr>
 <tr>
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td><strong>Stop. Don't skip the certificate check.</strong> Check the address, DNS and any network proxy with the network and security teams. Only trust the right certificate.</td>
@@ -8642,48 +8594,23 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
 <p class="admonition-title">Steps that could cut off storage access removed</p>
 <p>The old block <strong>blocked other traffic</strong> without first testing the allowed networks. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. <strong>Don't block other traffic until everything has been tested.</strong> This is general safety guidance. The old block also added a private-looking address range. Check Microsoft's current guide to see which addresses the firewall accepts.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Allow access only from selected VNets (service endpoints as fallback)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>network-rule<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--account-name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--vnet-name<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--subnet<span class="w"> </span><span class="nv">$SUBNET</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Verify network rules</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"networkRuleSet"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--output<span class="w"> </span>json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Allow access only from selected VNets (service endpoints as fallback)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>network-rule<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--account-name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--vnet-name<span class="w"> </span><span class="nv">$VNET</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--subnet<span class="w"> </span><span class="nv">$SUBNET</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Verify network rules</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="nv">$RG</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="nv">$SA</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"networkRuleSet"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span>--output<span class="w"> </span>json
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The subnet 'storage-subnet' under virtual network 'prod-vnet' does not have 'Microsoft.Storage' service endpoint enabled.</code></td>
-<td>Enable the service endpoint on the subnet with <code>az network vnet subnet update --resource-group $RG --vnet-name $VNET --name $SUBNET --service-endpoints Microsoft.Storage</code>.</td>
-</tr>
-<tr>
-<td><code>The resource group '$RG' could not be found.</code></td>
-<td>Verify the resource group name is correct and exists in your subscription with <code>az group list --query "[].name"</code>.</td>
-</tr>
-<tr>
-<td><code>The storage account '$SA' could not be found in the specified resource group.</code></td>
-<td>Confirm the storage account name and resource group are correct with <code>az storage account list --resource-group $RG --query "[].name"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8738,7 +8665,7 @@ Azure Storage Private Endpoints reference covering Overview, Creating a Private 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 21:53:26 UTC"><span class="timeago" datetime="2026-12-02T21:53:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 21:53:26 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

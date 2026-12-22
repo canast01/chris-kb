@@ -7951,14 +7951,6 @@ Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, R
 </thead>
 <tbody>
 <tr>
-<td><code>rbd: error: image rbd/vm-disk@backup-2025-01-15 is not protected</code></td>
-<td>Add <code>rbd snap protect &lt;pool&gt;/&lt;image&gt;@&lt;snap&gt;</code> before export-diff to prevent snapshot deletion during incremental operations.</td>
-</tr>
-<tr>
-<td><code>rbd: error: failed to open /mnt/backup/image.img: No such file or directory</code></td>
-<td>Verify the backup file path exists and the mount point is accessible with <code>ls -lh /mnt/backup/</code>.</td>
-</tr>
-<tr>
 <td><code>rbd: error: image rbd/new-image already exists</code></td>
 <td>Use a new image name. <strong>Don't delete the existing one to make room.</strong></td>
 </tr>
@@ -7984,182 +7976,49 @@ Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, R
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>retention<span class="w"> </span>add<span class="w"> </span>/<span class="w"> </span>7d<span class="w">    </span><span class="c1"># keep 7 days</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>list<span class="w"> </span>/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>daily-2026-06-01
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>daily-2026-06-02
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>daily-2026-06-03
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>daily-2026-05-15
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>daily-2026-05-01
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>(no output — command completes silently)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>(no output — command completes silently)
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>SCHEDULE_PATH  SCHEDULE  RETENTION
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>/              1d        7d
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mkdir: cannot create directory '/mnt/cephfs/.snap/daily-2026-06-01': File exists</code></td>
-<td>Use a unique snapshot name or delete the existing snapshot with <code>rmdir /mnt/cephfs/.snap/daily-2026-06-01</code> first.</td>
-</tr>
-<tr>
-<td><code>Error EPERM: permission denied</code></td>
-<td>Ensure the user running the command has write permissions on the CephFS mount and that snapshots are enabled with <code>ceph fs set &lt;fs_name&gt; allow_new_snaps true</code>.</td>
-</tr>
-<tr>
-<td><code>Error: snap_schedule module is not available</code></td>
-<td>Enable the snap_schedule manager module with <code>ceph mgr module enable snap_schedule</code> before scheduling snapshots.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="rgw-bucket-replication-cross-cluster-dr">RGW Bucket Replication (Cross-Cluster DR)<a class="headerlink" href="#rgw-bucket-replication-cross-cluster-dr" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check multi-site sync status on source</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>radosgw-admin<span class="w"> </span>sync<span class="w"> </span>status
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Commit any pending period updates</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>radosgw-admin<span class="w"> </span>period<span class="w"> </span>update<span class="w"> </span>--commit
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Bucket-level replication using S3 API (via AWS CLI pointed at RGW)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-replication<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span>--bucket<span class="w"> </span>&lt;src-bucket&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span>--replication-configuration<span class="w"> </span>file://replicate.json
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Check per-bucket sync status</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>status<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Force sync of a specific bucket</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>run<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check multi-site sync status on source</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>radosgw-admin<span class="w"> </span>sync<span class="w"> </span>status
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Commit any pending period updates</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>radosgw-admin<span class="w"> </span>period<span class="w"> </span>update<span class="w"> </span>--commit
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Bucket-level replication using S3 API (via AWS CLI pointed at RGW)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-replication<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span>--bucket<span class="w"> </span>&lt;src-bucket&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span>--replication-configuration<span class="w"> </span>file://replicate.json
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check per-bucket sync status</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>status<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Force sync of a specific bucket</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>run<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>realm: default
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>zonegroup: us-west
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>zone: us-west-1a
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>metadata syncing: true
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>data syncing: true
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>full sync: false
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>incremental sync: true
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sync-from-zone: (none)
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>source zone syncing: 0 shards, 0 entries
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>destination zone syncing: 0 shards, 0 entries
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>2024-07-15T09:42:18Z 7f8c2a1b9e4d: update period for realm=default, period=8f3c-9a2b-4e1d-7c5a
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>{
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    "ReplicationConfiguration": {
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>        "Role": "arn:aws:iam::123456789012:role/ceph-replication",
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>        "Rules": [
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>            {
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                "ID": "replicate-all",
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>                "Status": "Enabled",
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>                "Priority": 1,
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>                "Destination": {
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>                    "Bucket": "arn:aws:s3:::dest-bucket",
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>                    "ReplicationTime": {
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>                        "Status": "Enabled",
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>                        "Time": {
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>                            "Minutes": 15
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>                        }
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>                    }
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>                }
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>            }
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>        ]
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>    }
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>}
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>bucket sync status for 'prod-data':
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>    full sync: false
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>    incremental sync: true
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>    encrypted: false
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>    syncing shards: 8/8
-<a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>    recovered shards: 8/8
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>    metadata syncing: true
-<a id="__codelineno-5-43" name="__codelineno-5-43" href="#__codelineno-5-43"></a>    data syncing: true
-<a id="__codelineno-5-44" name="__codelineno-5-44" href="#__codelineno-5-44"></a>    last sync marker: 2024-07-15T09:41:52Z
-<a id="__codelineno-5-45" name="__codelineno-5-45" href="#__codelineno-5-45"></a>
-<a id="__codelineno-5-46" name="__codelineno-5-46" href="#__codelineno-5-46"></a>bucket sync run for 'prod-data': OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: bucket 'prod-data' not found</code></td>
-<td>Verify the bucket exists on the source zone with <code>radosgw-admin bucket list</code> and use the correct bucket name.</td>
-</tr>
-<tr>
-<td><code>error: invalid replication configuration: missing Role ARN</code></td>
-<td>Ensure the replicate.json file contains a valid IAM role ARN in the Role field.</td>
-</tr>
-<tr>
-<td><code>error: period update failed: another update in progress</code></td>
-<td>Wait for the previous period update to complete or check <code>radosgw-admin period get</code> to see the current state.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="rbd-mirroring-dr-async-replication">RBD Mirroring (DR / Async Replication)<a class="headerlink" href="#rbd-mirroring-dr-async-replication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enable mirroring on pool (image mode = per-image opt-in)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>image
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Pool mode (all images in pool are mirrored)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>pool
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Enable on specific image (journaling feature required)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd/my-volume<span class="w"> </span>journaling
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># On secondary cluster: import bootstrap token</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>peer<span class="w"> </span>bootstrap<span class="w"> </span>import<span class="w"> </span>rbd<span class="w"> </span>bootstrap-token
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Check mirror status</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>status<span class="w"> </span>rbd
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span>status<span class="w"> </span>rbd/my-volume
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Planned failover: stop all clients, then demote the image on the PRIMARY site first.</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1">#   rbd mirror image demote rbd/my-volume       # on the primary site</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Check that the DR site has caught up, THEN promote it there:</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1">#   rbd mirror image promote rbd/my-volume      # on the DR site</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># If the primary site is down, make sure it can't be used before forcing a promotion.</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Enable mirroring on pool (image mode = per-image opt-in)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>image
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Pool mode (all images in pool are mirrored)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>pool
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Enable on specific image (journaling feature required)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd/my-volume<span class="w"> </span>journaling
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># On secondary cluster: import bootstrap token</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>peer<span class="w"> </span>bootstrap<span class="w"> </span>import<span class="w"> </span>rbd<span class="w"> </span>bootstrap-token
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Check mirror status</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>status<span class="w"> </span>rbd
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span>status<span class="w"> </span>rbd/my-volume
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Planned failover: stop all clients, then demote the image on the PRIMARY site first.</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1">#   rbd mirror image demote rbd/my-volume       # on the primary site</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Check that the DR site has caught up, THEN promote it there:</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1">#   rbd mirror image promote rbd/my-volume      # on the DR site</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># If the primary site is down, make sure it can't be used before forcing a promotion.</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rbd/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rbd/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rbd: error: image rbd/my-volume does not have journaling feature enabled</code></td>
-<td>Enable journaling on the image with <code>rbd feature enable rbd/my-volume journaling</code> before enabling mirroring.</td>
-</tr>
-<tr>
-<td><code>rbd: error: peer rbd-cluster-dr does not exist</code></td>
-<td>Bootstrap import the peer first using <code>rbd mirror pool peer bootstrap import rbd &lt;bootstrap-token&gt;</code> on the secondary cluster.</td>
-</tr>
-<tr>
-<td><code>rbd: error: image rbd/my-volume is not mirrored</code></td>
-<td>Enable mirroring on the image or pool with <code>rbd mirror pool enable rbd image</code> or <code>rbd mirror image enable rbd/my-volume journaling</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="cluster-configuration-backup">Cluster Configuration Backup<a class="headerlink" href="#cluster-configuration-backup" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">These files contain secrets</p>
@@ -8167,29 +8026,29 @@ Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, R
 Encrypt them, limit who can read them, and store them away from the cluster.
 <strong>They don't contain your data</strong>, and they can't rebuild the cluster on their own.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># ceph-config-export.sh DIR - save a copy of the cluster's settings for reference</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Each run makes a new folder. Exit codes: 0 = OK, 3 = failed. Alert on 3.</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>fail<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED: </span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="o">[[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"usage: </span><span class="nv">$0</span><span class="s2"> EXISTING_FOLDER"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nv">DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">/ceph-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"couldn't create a folder"</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>save<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">file</span><span class="o">=</span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2"> (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="o">[[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2"> gave no output (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="o">}</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>save<span class="w"> </span>config.json<span class="w">      </span>ceph<span class="w"> </span>config<span class="w"> </span>dump<span class="w"> </span>--format<span class="w"> </span>json
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>save<span class="w"> </span>config-key.json<span class="w">  </span>ceph<span class="w"> </span>config-key<span class="w"> </span>dump
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>save<span class="w"> </span>auth.keyring<span class="w">     </span>ceph<span class="w"> </span>auth<span class="w"> </span><span class="nb">export</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>save<span class="w"> </span>osd.json<span class="w">         </span>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span>--format<span class="w"> </span>json
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>save<span class="w"> </span>specs.yaml<span class="w">       </span>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w"> </span>--export
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>getcrushmap<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/crush.bin"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"couldn't save the CRUSH map (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="o">[[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/crush.bin"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"the CRUSH map is empty (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$DIR</span><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># ceph-config-export.sh DIR - save a copy of the cluster's settings for reference</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Each run makes a new folder. Exit codes: 0 = OK, 3 = failed. Alert on 3.</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>fail<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED: </span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="o">[[</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"usage: </span><span class="nv">$0</span><span class="s2"> EXISTING_FOLDER"</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nv">DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">/ceph-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"couldn't create a folder"</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>save<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">file</span><span class="o">=</span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2"> (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="o">[[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2"> gave no output (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="o">}</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>save<span class="w"> </span>config.json<span class="w">      </span>ceph<span class="w"> </span>config<span class="w"> </span>dump<span class="w"> </span>--format<span class="w"> </span>json
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>save<span class="w"> </span>config-key.json<span class="w">  </span>ceph<span class="w"> </span>config-key<span class="w"> </span>dump
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>save<span class="w"> </span>auth.keyring<span class="w">     </span>ceph<span class="w"> </span>auth<span class="w"> </span><span class="nb">export</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>save<span class="w"> </span>osd.json<span class="w">         </span>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span>--format<span class="w"> </span>json
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>save<span class="w"> </span>specs.yaml<span class="w">       </span>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w"> </span>--export
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>getcrushmap<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/crush.bin"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"couldn't save the CRUSH map (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="o">[[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/crush.bin"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"the CRUSH map is empty (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$DIR</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Saved: /secure/ceph-2026-11-29.Ab12Cd
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Saved: /secure/ceph-2026-11-29.Ab12Cd
 </code></pre></div>
 <h2 id="restore-from-configuration-backup">Restore from Configuration Backup<a class="headerlink" href="#restore-from-configuration-backup" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
@@ -8299,7 +8158,7 @@ each monitor's old data before replacing it. See "Recovery using OSDs" in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Health Checks", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Health Checks", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Runner Health, Workflow Failures, Secrets and Credentials, Runner Resources.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7591,14 +7591,6 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 </thead>
 <tbody>
 <tr>
-<td><code>gh: repository not found</code></td>
-<td>Replace <code>&lt;owner&gt;/&lt;repo&gt;</code> with actual repository path (e.g., <code>myorg/myrepo</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Not Authorized to access this endpoint</code></td>
-<td>Ensure your GitHub token has <code>repo</code> and <code>admin:repo_hook</code> scopes via <code>gh auth refresh -s repo,admin:repo_hook</code>.</td>
-</tr>
-<tr>
 <td><code>No space left on device</code></td>
 <td>Runner disk is full; SSH to the runner, clean old <code>_work/</code> directories or increase disk allocation.</td>
 </tr>
@@ -7608,137 +7600,21 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 <p><strong>List runners at the organisation level</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/&lt;org&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,status,busy}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "name": "runner-prod-01",
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "status": "online",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "busy": false
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>}
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>{
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  "name": "runner-prod-02",
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  "status": "online",
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  "busy": true
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>}
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>{
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  "name": "runner-staging-01",
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  "status": "offline",
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "busy": false
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>}
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>{
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  "name": "runner-docker-build-01",
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  "status": "online",
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  "busy": false
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>}
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>{
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>  "name": "runner-docker-build-02",
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>  "status": "online",
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>  "busy": true
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found (https://api.github.com/orgs/&lt;org&gt;/actions/runners)</code></td>
-<td>Replace <code>&lt;org&gt;</code> with your actual organization name.</td>
-</tr>
-<tr>
-<td><code>Must have admin or "manage runners" permissions to access this endpoint</code></td>
-<td>Ensure your GitHub token has <code>admin:org_hook</code> and <code>admin:org</code> scopes, or request elevated permissions from an org owner.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check runner version (outdated runners may stop receiving jobs)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,version}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | {name,version}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>One object per runner with "name" and "version" (runner fields: id, runner_group_id, name, os, status, busy, labels, ephemeral, version); see https://docs.github.com/en/rest/actions/self-hosted-runners
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>One object per runner with "name" and "version" (runner fields: id, runner_group_id, name, os, status, busy, labels, ephemeral, version); see https://docs.github.com/en/rest/actions/self-hosted-runners
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: Unauthorized</code></td>
-<td>Verify your GitHub token has <code>admin:org_hook</code> and <code>repo</code> scopes by running <code>gh auth status</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Confirm the owner and repo placeholders are replaced with actual values and the repository exists.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Remove a stale offline runner</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>DELETE<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners/&lt;runner-id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>DELETE<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners/&lt;runner-id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the runner ID exists with <code>gh api /repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners</code> and confirm the owner and repo names are correct.</td>
-</tr>
-<tr>
-<td><code>HTTP 403: Forbidden</code></td>
-<td>Ensure your GitHub token has <code>admin:org_hook</code> and <code>repo</code> permissions by checking <code>gh auth status</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Verify runner labels match workflow <code>runs-on</code> values</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Compare runner labels from API output against runs-on values in workflow files</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | .labels[].name'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"runs-on:"</span><span class="w"> </span>.github/workflows/<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Compare runner labels from API output against runs-on values in workflow files</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/&lt;owner&gt;/&lt;repo&gt;/actions/runners<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.runners[] | .labels[].name'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"runs-on:"</span><span class="w"> </span>.github/workflows/<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install the GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>fatal: not a git repository</code></td>
-<td>Run the commands from the root directory of your cloned repository, or use <code>cd /path/to/repo</code> first.</td>
-</tr>
-<tr>
-<td><code>HTTP 401: Bad credentials</code></td>
-<td>Re-authenticate with <code>gh auth logout &amp;&amp; gh auth login</code> and ensure your token has <code>repo:read</code> and <code>admin:org_hook</code> scopes.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key health indicators</strong></p>
 <table>
 <thead>
@@ -7780,143 +7656,30 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 <h2 id="workflow-failures">Workflow Failures<a class="headerlink" href="#workflow-failures" title="Permanent link">&para;</a></h2>
 <p>Workflow failures should be investigated promptly. Recurring failures in the same workflow indicate a systemic issue rather than a transient one.</p>
 <p><strong>List recent failed runs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install the GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 401: Bad credentials</code></td>
-<td>Re-authenticate with <code>gh auth login</code> and ensure your token has <code>actions:read</code> permissions.</td>
-</tr>
-<tr>
-<td><code>HTTP 403: Resource not accessible by integration</code></td>
-<td>Verify the repository is accessible and your GitHub token has sufficient permissions for the target repository.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>View details of a specific failed run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies; see https://cli.github.com/manual/gh_run_view
+</code></pre></div>
+<p><strong>View logs for a failed run</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log-failed
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies; see https://cli.github.com/manual/gh_run_view
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the run ID is correct and exists in your repository with <code>gh run list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: no GitHub token found</code></td>
-<td>Authenticate with <code>gh auth login</code> or ensure the <code>GITHUB_TOKEN</code> environment variable is set.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>View logs for a failed run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log-failed
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://cli.github.com/manual/gh_run_view
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: the specified run was not found</code></td>
-<td>Verify the run ID is correct by listing recent runs with <code>gh run list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: authentication required</code></td>
-<td>Authenticate with GitHub CLI using <code>gh auth login</code> and ensure you have access to the repository.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>List failed runs for a specific workflow</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>&lt;workflow-filename.yml&gt;<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>&lt;workflow-filename.yml&gt;<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://cli.github.com/manual/gh_run_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install the GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 401: Bad credentials</code></td>
-<td>Re-authenticate with <code>gh auth logout &amp;&amp; gh auth login</code> and ensure your token has <code>actions:read</code> permissions.</td>
-</tr>
-<tr>
-<td><code>no workflows found</code></td>
-<td>Verify the workflow filename matches exactly (case-sensitive) and exists in <code>.github/workflows/</code> directory with <code>gh workflow list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check if a workflow is disabled</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>gh<span class="w"> </span>workflow<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>gh<span class="w"> </span>workflow<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Columns: NAME, STATE, ID (add --all to include disabled workflows); see https://cli.github.com/manual/gh_workflow_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Columns: NAME, STATE, ID (add --all to include disabled workflows); see https://cli.github.com/manual/gh_workflow_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 401: Unauthorized</code></td>
-<td>Re-authenticate with <code>gh auth login</code> or verify your token has <code>workflow</code> scope permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>A workflow marked <code>disabled</code> will not trigger. Re-enable with <code>gh workflow enable &lt;workflow-name&gt;</code>.</p>
 <p><strong>Key health indicators</strong></p>
 <table>
@@ -7954,62 +7717,20 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 <h2 id="secrets-and-credentials">Secrets and Credentials<a class="headerlink" href="#secrets-and-credentials" title="Permanent link">&para;</a></h2>
 <p>Expired or missing secrets cause silent authentication failures during workflow runs. Secrets should be audited on a regular cadence.</p>
 <p><strong>List secrets configured for a repository</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Columns: NAME, UPDATED (names only; values are never returned); see https://cli.github.com/manual/gh_secret_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Columns: NAME, UPDATED (names only; values are never returned); see https://cli.github.com/manual/gh_secret_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install the GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SilentCommandError</code></td>
-<td>Ensure you are authenticated by running <code>gh auth status</code> and re-authenticate with <code>gh auth login</code> if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>This shows secret names only — values are never returned by the API.</p>
 <p><strong>List organisation-level secrets</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span>&lt;org&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span>&lt;org&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Columns: NAME, UPDATED, VISIBILITY; see https://cli.github.com/manual/gh_secret_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Columns: NAME, UPDATED, VISIBILITY; see https://cli.github.com/manual/gh_secret_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: HTTP 404: Not Found (https://api.github.com/orgs/&lt;org&gt;/actions/secrets)</code></td>
-<td>Verify the organization name is correct and you have access to it with <code>gh auth status</code>.</td>
-</tr>
-<tr>
-<td><code>Error: authentication required</code></td>
-<td>Authenticate with GitHub CLI using <code>gh auth login</code> and ensure your token has <code>admin:org_hook</code> scope.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check environment secrets</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--env<span class="w"> </span>&lt;environment-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--env<span class="w"> </span>&lt;environment-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Columns: NAME, UPDATED; see https://cli.github.com/manual/gh_secret_list
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Columns: NAME, UPDATED; see https://cli.github.com/manual/gh_secret_list
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8025,45 +7746,16 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 <td><code>Error: environment not found</code></td>
 <td>Verify the environment name exists with <code>gh api repos/{owner}/{repo}/environments --jq '.environments[].name'</code>.</td>
 </tr>
-<tr>
-<td><code>Error: authentication required</code></td>
-<td>Ensure you are authenticated with <code>gh auth login</code> and have appropriate permissions for the repository.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <p><strong>Identify expiring credentials (manual check)</strong></p>
 <p>Navigate to <strong>Settings → Secrets and variables → Actions</strong> and review each secret's purpose and expected expiry date against your credential rotation schedule.</p>
 <p><strong>Update a secret</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;SECRET_NAME&gt;<span class="w"> </span>--body<span class="w"> </span><span class="s2">"&lt;new-value&gt;"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>gh<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;SECRET_NAME&gt;<span class="w"> </span>--body<span class="w"> </span><span class="s2">"&lt;new-value&gt;"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>✓ Set Actions secret &lt;SECRET_NAME&gt; for &lt;owner&gt;/&lt;repo&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>✓ Set Actions secret &lt;SECRET_NAME&gt; for &lt;owner&gt;/&lt;repo&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the repository exists and you have push access by running <code>gh repo view</code> to confirm your current repository context.</td>
-</tr>
-<tr>
-<td><code>parsing failed: invalid value for '--body' flag</code></td>
-<td>Ensure the secret value is properly quoted and doesn't contain unescaped special characters; use single quotes or escape double quotes with backslashes.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Key health indicators</strong></p>
 <table>
 <thead>
@@ -8100,74 +7792,22 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 <h2 id="runner-resources">Runner Resources<a class="headerlink" href="#runner-resources" title="Permanent link">&para;</a></h2>
 <p>Self-hosted runner hosts require adequate disk, CPU, and memory. Resource exhaustion causes job failures and may leave workspace directories filling up the disk.</p>
 <p><strong>Check disk space on runner host</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Filesystem      Size  Used Avail Use% Mounted on
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>/dev/sda1        50G   32G   18G  64% /
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>df: '/': No such file or directory</code></td>
-<td>Verify the mount point exists and the filesystem is mounted with <code>mount | grep " / "</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with appropriate privileges using <code>sudo df -h /</code> if access is restricted.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Alert if usage exceeds 80%. Runner workspace directories at <code>_work/</code> accumulate artefacts from past runs.</p>
 <p><strong>Clean up stale runner workspaces</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># List workspace directories older than 7 days</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Stop the runner service first: a folder can look old while a job is using files inside it.</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="c1"># Remove stale workspaces</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-exec<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># List workspace directories older than 7 days</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Stop the runner service first: a folder can look old while a job is using files inside it.</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="c1"># Remove stale workspaces</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>find<span class="w"> </span>/home/runner/_work<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-exec<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>/home/runner/_work/repo-service/repo-service
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>/home/runner/_work/api-gateway/api-gateway
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>/home/runner/_work/data-pipeline/data-pipeline
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>/home/runner/_work/legacy-batch/legacy-batch
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>/home/runner/_work/monitoring-stack/monitoring-stack
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>/home/runner/_work/deprecated-tools/deprecated-tools
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>find: '/home/runner/_work/repo-service/repo-service': Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure the runner user has read permissions on all workspace directories.</td>
-</tr>
-<tr>
-<td><code>rm: cannot remove '/home/runner/_work/api-gateway/api-gateway': Directory not empty</code></td>
-<td>Verify no active GitHub Actions jobs are using these directories before running the removal command.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Check runner service status</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># systemd-based runner</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service<span class="w">   </span><span class="c1"># exact name: cat .service in the runner directory</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># systemd-based runner</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>actions.runner.&lt;org&gt;-&lt;repo&gt;.&lt;runnerName&gt;.service<span class="w">   </span><span class="c1"># exact name: cat .service in the runner directory</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8187,9 +7827,9 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 </table>
 </div>
 <p><strong>Check runner process is active</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Runner.Listener
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Runner.Listener
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8201,10 +7841,6 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>grep: (standard input): No such device or address</code></td>
-<td>Ensure the pipe is correctly formed and the <code>ps</code> command completes successfully before piping to <code>grep</code>.</td>
-</tr>
 <tr>
 <td>No <code>Runner.Listener</code> process listed</td>
 <td>The runner is not running; start it with <code>sudo ./svc.sh start</code> from the runner directory.</td>
@@ -8251,121 +7887,56 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 </table>
 <hr />
 <h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Validate using ajv-cli: -s takes a schema FILE, so download the schema first</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>ajv-cli
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>github-workflow.json<span class="w"> </span>https://json.schemastore.org/github-workflow.json
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>ajv<span class="w"> </span>validate<span class="w"> </span>-s<span class="w"> </span>github-workflow.json<span class="w"> </span>-d<span class="w"> </span>.github/workflows/ci.yml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Validate using ajv-cli: -s takes a schema FILE, so download the schema first</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>ajv-cli
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>github-workflow.json<span class="w"> </span>https://json.schemastore.org/github-workflow.json
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>ajv<span class="w"> </span>validate<span class="w"> </span>-s<span class="w"> </span>github-workflow.json<span class="w"> </span>-d<span class="w"> </span>.github/workflows/ci.yml
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ajv: command not found</code></td>
-<td>Run <code>npm install -g ajv-cli</code> before attempting validation, or use <code>npx ajv</code> instead.</td>
-</tr>
-<tr>
-<td><code>.github/workflows/ci.yml invalid</code></td>
-<td>Review the workflow file for schema violations (missing required fields, incorrect indentation, or unsupported keys) and consult the GitHub Actions workflow syntax documentation.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="required-status-checks">Required Status Checks<a class="headerlink" href="#required-status-checks" title="Permanent link">&para;</a></h3>
 <p>Configure branch protection to require workflow jobs to pass before merging.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># Enable branch protection with required checks via gh CLI</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span>/repos/OWNER/REPO/branches/main/protection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">  </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="s">{</span>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="s">  "required_status_checks": {</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="s">    "strict": true,</span>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="s">    "contexts": ["build", "test (3.11)", "test (3.12)"]</span>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="s">  },</span>
-<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a><span class="s">  "enforce_admins": true,</span>
-<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a><span class="s">  "required_pull_request_reviews": {</span>
-<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a><span class="s">    "required_approving_review_count": 1</span>
-<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a><span class="s">  },</span>
-<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a><span class="s">  "restrictions": null</span>
-<a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a><span class="s">}</span>
-<a id="__codelineno-38-15" name="__codelineno-38-15" href="#__codelineno-38-15"></a><span class="s">EOF</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Enable branch protection with required checks via gh CLI</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span>/repos/OWNER/REPO/branches/main/protection<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="w">  </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="s">{</span>
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="s">  "required_status_checks": {</span>
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="s">    "strict": true,</span>
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="s">    "contexts": ["build", "test (3.11)", "test (3.12)"]</span>
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="s">  },</span>
+<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="s">  "enforce_admins": true,</span>
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="s">  "required_pull_request_reviews": {</span>
+<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="s">    "required_approving_review_count": 1</span>
+<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="s">  },</span>
+<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="s">  "restrictions": null</span>
+<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a><span class="s">}</span>
+<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a><span class="s">EOF</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>{
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>  "url": "https://api.github.com/repos/acme-corp/deploy-service/branches/main/protection",
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>  "required_status_checks": {
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>    "url": "https://api.github.com/repos/acme-corp/deploy-service/branches/main/protection/required_status_checks",
-<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>    "strict": true,
-<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>    "contexts": [
-<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>      "build",
-<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>      "test (3.11)",
-<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>      "test (3.12)"
-<a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a>    ]
-<a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a>  },
-<a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a>  "enforce_admins": true,
-<a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a>  "required_pull_request_reviews": {
-<a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>    "url": "https://api.github.com/repos/acme-corp/deploy-service/branches/main/protection/required_pull_request_reviews",
-<a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a>    "required_approving_review_count": 1
-<a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a>  },
-<a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a>  "restrictions": null
-<a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the OWNER and REPO values match your repository path exactly, and that the branch exists.</td>
-</tr>
-<tr>
-<td><code>HTTP 403: Forbidden</code></td>
-<td>Ensure your GitHub token has <code>admin:repo_hook</code> and <code>repo</code> scopes, or use <code>gh auth login</code> to re-authenticate with proper permissions.</td>
-</tr>
-<tr>
-<td><code>HTTP 422: Unprocessable Entity</code></td>
-<td>Confirm that all status check contexts in the "contexts" array match the exact names of checks configured in your CI/CD workflows.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="validating-workflows-in-ci">Validating Workflows in CI<a class="headerlink" href="#validating-workflows-in-ci" title="Permanent link">&para;</a></h3>
 <p>Run actionlint automatically as part of the CI pipeline.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># .github/workflows/lint-workflows.yml</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lint Workflows</span>
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="nt">on</span><span class="p">:</span>
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
-<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'.github/workflows/**'</span>
-<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>
-<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a><span class="w">  </span><span class="nt">actionlint</span><span class="p">:</span>
-<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
-<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
-<a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a>
-<a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a><span class="w">      </span><span class="c1"># rhysd/actionlint ships no action.yml; use its download script</span>
-<a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Download actionlint</span>
-<a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">get_actionlint</span>
-<a id="__codelineno-40-18" name="__codelineno-40-18" href="#__codelineno-40-18"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash &lt;(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)</span>
-<a id="__codelineno-40-19" name="__codelineno-40-19" href="#__codelineno-40-19"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
-<a id="__codelineno-40-20" name="__codelineno-40-20" href="#__codelineno-40-20"></a>
-<a id="__codelineno-40-21" name="__codelineno-40-21" href="#__codelineno-40-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run actionlint</span>
-<a id="__codelineno-40-22" name="__codelineno-40-22" href="#__codelineno-40-22"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.get_actionlint.outputs.executable }} -color</span>
-<a id="__codelineno-40-23" name="__codelineno-40-23" href="#__codelineno-40-23"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># .github/workflows/lint-workflows.yml</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lint Workflows</span>
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="nt">on</span><span class="p">:</span>
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
+<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a><span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
+<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'.github/workflows/**'</span>
+<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>
+<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="w">  </span><span class="nt">actionlint</span><span class="p">:</span>
+<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
+<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>
+<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a><span class="w">      </span><span class="c1"># rhysd/actionlint ships no action.yml; use its download script</span>
+<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Download actionlint</span>
+<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">get_actionlint</span>
+<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash &lt;(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)</span>
+<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
+<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>
+<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run actionlint</span>
+<a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.get_actionlint.outputs.executable }} -color</span>
+<a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bash</span>
 </code></pre></div>
 <h3 id="common-validation-errors-and-fixes">Common Validation Errors and Fixes<a class="headerlink" href="#common-validation-errors-and-fixes" title="Permanent link">&para;</a></h3>
 <table>
@@ -8410,24 +7981,24 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
 </tbody>
 </table>
 <h3 id="pinning-action-versions">Pinning Action Versions<a class="headerlink" href="#pinning-action-versions" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># Avoid using @main or @master — pin to a specific tag or SHA</span>
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span><span class="w">           </span><span class="c1"># semver tag (recommended)</span>
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v7</span>
-<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>
-<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a><span class="w">  </span><span class="c1"># For maximum security, pin to the commit SHA</span>
-<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span class="w">  </span><span class="c1"># v7.0.1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Avoid using @main or @master — pin to a specific tag or SHA</span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span><span class="w">           </span><span class="c1"># semver tag (recommended)</span>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v7</span>
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="w">  </span><span class="c1"># For maximum security, pin to the commit SHA</span>
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span class="w">  </span><span class="c1"># v7.0.1</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># .github/dependabot.yml</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="nt">updates</span><span class="p">:</span>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">package-ecosystem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github-actions</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">    </span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/</span>
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="w">    </span><span class="nt">schedule</span><span class="p">:</span>
-<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">weekly</span>
-<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="w">    </span><span class="nt">groups</span><span class="p">:</span>
-<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="w">      </span><span class="nt">actions</span><span class="p">:</span>
-<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"*"</span><span class="p p-Indicator">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># .github/dependabot.yml</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="nt">updates</span><span class="p">:</span>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">package-ecosystem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github-actions</span>
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="w">    </span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/</span>
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a><span class="w">    </span><span class="nt">schedule</span><span class="p">:</span>
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">weekly</span>
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="w">    </span><span class="nt">groups</span><span class="p">:</span>
+<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a><span class="w">      </span><span class="nt">actions</span><span class="p">:</span>
+<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"*"</span><span class="p p-Indicator">]</span>
 </code></pre></div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -8465,7 +8036,7 @@ Health Checks reference covering Runner Health, Workflow Failures, Secrets and C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

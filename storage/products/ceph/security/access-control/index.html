@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7845,29 +7845,6 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># MDS capabilities (CephFS)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>mds<span class="w"> </span><span class="s1">'allow rw path=/exports/tenant1'</span><span class="w">  </span><span class="c1"># directory-level restriction</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EINVAL: invalid capability string</code></td>
-<td>Verify syntax matches <code>allow|deny &lt;action&gt; [pool=&lt;name&gt;]</code> and check for typos in pool or namespace names.</td>
-</tr>
-<tr>
-<td><code>Error EACCES: permission denied</code></td>
-<td>Ensure the client key has <code>mon 'allow r'</code> capability before attempting OSD or MDS operations; add missing mon capability to the key definition.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="service-account-patterns">Service Account Patterns<a class="headerlink" href="#service-account-patterns" title="Permanent link">&para;</a></h2>
 <p>Never use <code>client.admin</code> in application configuration files. Create a dedicated keyring per application with the minimum required pool access.</p>
 <div class="admonition danger">
@@ -7916,10 +7893,10 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 <p class="admonition-title">Commands that showed Ceph keys removed</p>
 <p>The old block showed the <strong>main Ceph admin key</strong> and a storage device (OSD) key. Adding <code>base64 -d</code> <strong>shows the key as readable text</strong>. Base64 isn't encryption, so Kubernetes secrets still need strict access limits. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't replace or delete it</strong> until they know what uses it and have a tested plan. Bring in the Ceph and OpenShift teams. <strong>Don't show, copy or save these keys.</strong> Use Rook's guide for your version, and give each app its own account with only the access it needs. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List secret names only (this doesn't show what's in them)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>-o<span class="w"> </span>name
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List secret names only (this doesn't show what's in them)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>-o<span class="w"> </span>name
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <h2 id="capability-audit">Capability Audit<a class="headerlink" href="#capability-audit" title="Permanent link">&para;</a></h2>
 <p>Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.</p>
@@ -8038,7 +8015,7 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 13:28:49 UTC"><span class="timeago" datetime="2026-12-01T13:28:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 13:28:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

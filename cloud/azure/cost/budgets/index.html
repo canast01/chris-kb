@@ -8411,10 +8411,6 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
 </thead>
 <tbody>
 <tr>
-<td><code>ERROR: (InvalidRequest) Invalid scope format. Scope must be a valid resource ID.</code></td>
-<td>Replace <code>&lt;subscription-id&gt;</code> with your actual subscription ID (e.g., <code>a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d</code>).</td>
-</tr>
-<tr>
 <td><code>ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.</code></td>
 <td>Ensure your user account has the Cost Management Contributor role assigned on the subscription.</td>
 </tr>
@@ -8481,14 +8477,6 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>ResourceGroupNotFound: The resource group 'rg-team-alpha' could not be found.</code></td>
-<td>Verify the resource group name exists in the subscription using <code>az group list --query "[].name"</code>.</td>
-</tr>
-<tr>
-<td><code>InvalidParameter: The value of parameter 'scope' is invalid.</code></td>
-<td>Ensure the subscription ID is correct and the scope format is exactly <code>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg-name&gt;</code> with no trailing slashes.</td>
-</tr>
 <tr>
 <td><code>AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.Consumption/budgets/write'.</code></td>
 <td>Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription.</td>
@@ -8565,40 +8553,6 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--query<span class="w"> </span>id<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--output<span class="w"> </span>tsv
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "armId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "enabled": true,
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "groupShortName": "budg-alert",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  "location": "global",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "name": "ag-budget-alerts",
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  "resourceGroup": "rg-finops",
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  "tags": {},
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  "type": "Microsoft.Insights/actionGroups"
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>}
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/rg-finops/providers/microsoft.insights/actionGroups/ag-budget-alerts
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound : Resource group 'rg-finops' could not be found.</code></td>
-<td>Create the resource group first with <code>az group create --name rg-finops --location eastus</code>.</td>
-</tr>
-<tr>
-<td><code>InvalidEmailAddress : The email address 'finops@example.com' is invalid or the action cannot be created.</code></td>
-<td>Verify the email address is correctly formatted and the recipient has accepted the action group notification.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="budget-best-practices">Budget Best Practices<a class="headerlink" href="#budget-best-practices" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8652,7 +8606,7 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:01:50 UTC"><span class="timeago" datetime="2026-12-22T07:01:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:01:50 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Resync Mechanics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/resync-mechanics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement...", "dateModified": "2026-11-26", "datePublished": "2026-06-02"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Resync Mechanics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/resync-mechanics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement...", "dateModified": "2026-12-22", "datePublished": "2026-06-02"}</script>
   
 
   
@@ -9335,16 +9335,8 @@ Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives
 </thead>
 <tbody>
 <tr>
-<td><code>Error: VSAN cluster is not enabled on this host</code></td>
-<td>Verify VSAN is enabled on all hosts in the cluster using <code>esxcli vsan cluster get</code>.</td>
-</tr>
-<tr>
 <td><code>Error: Rebalance operation already in progress</code></td>
 <td>Wait for the current rebalance to complete or stop it with <code>Stop-VsanClusterRebalance -Cluster &lt;cluster&gt;</code> before starting a new one.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient resources to start rebalance</code></td>
-<td>Ensure all hosts in the cluster are in maintenance mode is not active and have adequate free capacity (minimum 30% recommended).</td>
 </tr>
 </tbody>
 </table>
@@ -9471,55 +9463,19 @@ Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Shows: bytes remaining + current throughput → estimate ETA</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Cluster UUID: 52e8f4c1-7a2b-4d9e-b1a3-8c6f2e9d1b4a
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Resync Queue Summary:
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Total bytes to resync: 847.3 GB
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Bytes remaining: 412.7 GB
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  Current throughput: 156.2 MB/s
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  Estimated time to completion: 44 minutes 23 seconds
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  Active resync objects: 1247
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  Completed objects: 3891
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  Failed objects: 0
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  Resync rate: 98.7%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan debug resync</code></td>
-<td>Verify vSAN is licensed and enabled on the host with <code>esxcli vsan cluster get</code>, and ensure you are running ESXi 6.5 or later.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Run the command with root privileges or ensure your user account has vSAN administrator role assigned in vCenter.</td>
-</tr>
-<tr>
-<td><code>Error: VSAN is not enabled on this host</code></td>
-<td>Enable vSAN on the host through vCenter UI or confirm the host is part of an active vSAN cluster with <code>esxcli vsan cluster get</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="the-throttle-trading-speed-for-vm-stability">The Throttle: Trading Speed for VM Stability<a class="headerlink" href="#the-throttle-trading-speed-for-vm-stability" title="Permanent link">&para;</a></h2>
 <p>The resync throttle limits the bandwidth (in Mbps) consumed by resync traffic on each host. It protects VM performance during production hours at the cost of slower recovery.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check current throttle</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span>get
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Set to 500 Mbps (valid range 0-512)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Remove throttle — run at full speed (0 = no throttling)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check current throttle</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span>get
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Set to 500 Mbps (valid range 0-512)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Remove throttle — run at full speed (0 = no throttling)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9579,38 +9535,10 @@ Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives
 <h3 id="delta-sync-stale-component">Delta-sync (STALE component)<a class="headerlink" href="#delta-sync-stale-component" title="Permanent link">&para;</a></h3>
 <p>The component still exists on its original disk (host was offline temporarily), but it missed some writes. Only the changed blocks need to be copied — this is significantly faster.</p>
 <p><strong>How vSAN tracks what changed:</strong> When a write is committed to a RAID-1 object, a per-block dirty bitmap is maintained for each component. When a host reconnects, CLOM uses the dirty bitmap to send only the changed blocks.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Resync list shows operation type</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Look for "type" field: DELTA vs FULL</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Resync list shows operation type</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Look for "type" field: DELTA vs FULL</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Resync UUID                          Object UUID                      Type  Progress
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>52a4c8f1-7e3a-4d2b-9f1c-3b8a2c5d9e1f 6f2d1a4c-8b3e-5f9c-2a7d-1e4b3c8f5a9d DELTA 45%
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>7c9e2f3a-1b5d-8a4c-6e2f-9d3a1c5b7e8f a1f4c7e2-3b9d-5a8c-1f6e-4d2a7c9b3e5f DELTA 78%
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>9f1c3e5a-2d7b-4a8f-6c1e-3b9d5f2a7c4e c5a2f8d1-7e3b-9c4a-2f6d-8a1e5b3c7f9d FULL 12%
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>3d6a1f8c-5e2b-9a4d-7c3f-1e8b2a5d9c6f 2e7a4f1c-9b3d-6a8e-5c2f-1d4a7b9e3c6f DELTA 92%
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>1a4c7e9f-3b2d-8f5a-6e1c-4d9b2f3a7c5e 8f2c5a9d-1e7b-4f3a-6c8d-2a9e1b5f3c7d DELTA 56%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: Unknown command or namespace</code></td>
-<td>Ensure you are running this command on an ESXi host with vSAN enabled; the vsan namespace may not be available on non-vSAN clusters.</td>
-</tr>
-<tr>
-<td><code>error: Unable to connect to the local vSAN cluster</code></td>
-<td>Verify the host is part of an active vSAN cluster and has network connectivity to other cluster members.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Delta-sync is why a host that returns from a short reboot syncs in minutes, while a replacement disk might take hours — even if the object sizes are identical.</p>
 <hr />
 <h2 id="resync-and-the-stretched-cluster">Resync and the Stretched Cluster<a class="headerlink" href="#resync-and-the-stretched-cluster" title="Permanent link">&para;</a></h2>
@@ -9621,38 +9549,9 @@ Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives
 - After <code>clomRepairDelay</code>, CLOM rebuilds those components on the preferred site
 - When the partition resolves, CLOM must re-synchronise the isolated site back</p>
 <p>This can trigger large resync volumes after a site partition event. Monitor inter-site bandwidth carefully — the vSAN stretched cluster replication link carries both VM write traffic and resync traffic.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check inter-site resync specifically (stretched cluster)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"remote\|site"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check inter-site resync specifically (stretched cluster)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"remote\|site"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>RemoteSyncProgress: 98.5%
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>RemoteSiteLatency: 12.3ms
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>RemoteSyncObjects: 1247
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>RemoteSyncRate: 45.2 MB/s
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>RemoteSiteStatus: CONNECTED
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>RemoteSyncETA: 2h 14m
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>RemoteSyncErrors: 0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unknown command or namespace vsan debug resync</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster; run <code>esxcli vsan cluster get</code> to confirm vSAN status.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input) is empty</code></td>
-<td>The command executed but returned no results; this typically means no active remote resync is occurring, which is normal during steady state.</td>
-</tr>
-</tbody>
-</table>
-</div>
 
 
 
@@ -9675,7 +9574,7 @@ Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

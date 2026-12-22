@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and...", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -3002,17 +3002,6 @@
     <span class="md-ellipsis">
       
         Step 5 — Check splitter status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#for-array-based-splitters-check-the-splitter-state-with-get_splitter_states-and-the-arrays-own-tools-recoverpoint-doesnt-use-srdf-between-production-and-journal-volumes-so-symrdf-doesnt-check-them" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        For array-based splitters: check the splitter state with get_splitter_states and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so symrdf doesn't check them.
       
     </span>
   </a>
@@ -9103,31 +9092,6 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused — check that the RecoverPoint management appliance is powered on and SSH is enabled on port 22.</code></td>
-<td>Verify network connectivity and appliance status with <code>ping &lt;rpa-management-ip&gt;</code> first.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user admin</code></td>
-<td>Confirm credentials with your RecoverPoint administrator or reset the admin password via the appliance console.</td>
-</tr>
-<tr>
-<td><code>RPA-02 STATUS: Unreachable — communication error</code></td>
-<td>Check network connectivity between management appliance and RPA-02, and verify no firewall rules are blocking the replication network.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>If output shows:</strong>
 - The system status shows an error → check <code>get_events_log</code> for the specific fault
 - One RPA offline → check ESXi host where the RPA VM runs; verify power state and datastore access
@@ -9149,31 +9113,6 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Journal utilization &gt; 80%</code></td>
-<td>Increase journal size on the RPA or reduce write rate to the protected volume by identifying and throttling heavy workloads.</td>
-</tr>
-<tr>
-<td><code>Splitter connectivity lost</code></td>
-<td>Verify the hypervisor/array splitter is running and has network connectivity to the RPA by checking splitter logs and restarting the splitter service if needed.</td>
-</tr>
-<tr>
-<td><code>Link communication error</code></td>
-<td>Check network connectivity between sites using <code>ping</code> and <code>traceroute</code> to the DR site IP, and verify firewall rules allow RPA replication ports (typically 7105-7110).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Decision flow:</strong>
 - <code>Active</code> with high lag → proceed to journal and link diagnostics (Steps 3–4)
 - <code>Paused</code> → identify who paused it; check for maintenance windows; resume only after confirming data is consistent
@@ -9190,27 +9129,6 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Journal statistics unavailable - replication not initialized</code></td>
-<td>Initialize replication for the CG or wait for the initial snapshot to complete before querying journal stats.</td>
-</tr>
-<tr>
-<td><code>Connection timeout: unable to reach RecoverPoint management interface</code></td>
-<td>Confirm network connectivity to the RecoverPoint appliance IP and verify credentials with <code>connect &lt;rp-ip&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>If journal utilization is high (&gt; 60%):</strong>
 1. Check if host I/O to the production LUNs is abnormally elevated
 2. Check WAN link bandwidth in Step 4 — journal drains to DR over the replication link
@@ -9229,31 +9147,6 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to retrieve network status — connection timeout</code></td>
-<td>Verify network connectivity to the RPA management interface and confirm firewall rules allow port 9443 between clusters.</td>
-</tr>
-<tr>
-<td><code>Packet Loss: 2.3% detected on replication link</code></td>
-<td>Check for congested network interfaces, duplex mismatches, or faulty cables; consider reducing replication load or increasing link bandwidth.</td>
-</tr>
-<tr>
-<td><code>RPA Node prod-rpa-02-node2 → prod-rpa-01-node1: UNREACHABLE</code></td>
-<td>Verify the unreachable node is online, check routing tables, and confirm no network ACLs are blocking inter-cluster traffic on port 9898.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>If connectivity is degraded:</strong>
 - Contact the network team to check the WAN link quality between sites
 - Verify QoS policy is applying the correct priority to RecoverPoint replication traffic</p>
@@ -9287,7 +9180,8 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 1. Check network from RPA to ESXi management interface (TCP 7225)
 2. On the ESXi host, verify the splitter VIB is installed:
    - vCenter → Hosts → <code>&lt;host&gt;</code> → Configure → Software → Installed VIBs → search for <code>rp</code></p>
-<h2 id="for-array-based-splitters-check-the-splitter-state-with-get_splitter_states-and-the-arrays-own-tools-recoverpoint-doesnt-use-srdf-between-production-and-journal-volumes-so-symrdf-doesnt-check-them"><strong>For array-based splitters:</strong> check the splitter state with <code>get_splitter_states</code> and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so <code>symrdf</code> doesn't check them.<a class="headerlink" href="#for-array-based-splitters-check-the-splitter-state-with-get_splitter_states-and-the-arrays-own-tools-recoverpoint-doesnt-use-srdf-between-production-and-journal-volumes-so-symrdf-doesnt-check-them" title="Permanent link">&para;</a></h2>
+<p><strong>For array-based splitters:</strong> check the splitter state with <code>get_splitter_states</code> and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so <code>symrdf</code> doesn't check them.</p>
+<hr />
 <h2 id="step-6-collect-support-bundle">Step 6 — Collect support bundle<a class="headerlink" href="#step-6-collect-support-bundle" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Collect logs in Unisphere for RecoverPoint: Admin &gt; System Analysis Tools &gt; Collect System Information</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>admin@&lt;rpa-management-ip&gt;
@@ -9299,31 +9193,6 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Verify SSH credentials and ensure the admin user exists on the RPA management interface with correct network connectivity.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Confirm the RPA management IP address is correct and the support bundle collection completed successfully before attempting SCP download.</td>
-</tr>
-<tr>
-<td><code>Disk quota exceeded</code></td>
-<td>Ensure <code>/tmp/</code> has at least 500 MB free space or specify an alternate download destination with sufficient capacity.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
 <table>
@@ -9381,16 +9250,8 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </thead>
 <tbody>
 <tr>
-<td><code>ssh: Could not resolve hostname &lt;rpa-mgmt-ip&gt;</code></td>
-<td>Replace <code>&lt;rpa-mgmt-ip&gt;</code> with the actual RecoverPoint management IP address (e.g., 192.168.10.45).</td>
-</tr>
-<tr>
 <td><code>Permission denied (publickey,password)</code></td>
 <td>Check the user name and password. Log in with <code>ssh &lt;address&gt; -l admin</code> (or your own CLI user), not as <code>boxmgmt</code>, which opens the Installation Manager menu.</td>
-</tr>
-<tr>
-<td><code>get: command not found</code></td>
-<td>Ensure you are connecting to a RecoverPoint Appliance management interface; these commands only work on the RPA CLI, not standard Linux shells.</td>
 </tr>
 </tbody>
 </table>
@@ -9432,7 +9293,7 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

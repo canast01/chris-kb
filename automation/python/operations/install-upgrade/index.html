@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/python/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/python/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7577,31 +7577,6 @@
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output depends on the pyenv release and the Python build; see https://github.com/pyenv/pyenv#readme
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to pyenv.run port 443: Connection timed out</code></td>
-<td>Verify network connectivity and retry, or manually clone pyenv from https://github.com/pyenv/pyenv.git to ~/.pyenv.</td>
-</tr>
-<tr>
-<td><code>pyenv: command not found</code></td>
-<td>Ensure the shell profile edits were saved and run <code>exec "$SHELL"</code> to reload the shell with updated PATH.</td>
-</tr>
-<tr>
-<td><code>ERROR: The Python ssl extension was not compiled. Missing the OpenSSL lib?</code></td>
-<td>Install required build dependencies with <code>sudo apt-get install libssl-dev libffi-dev python3-dev</code> (Ubuntu/Debian) or <code>brew install openssl</code> (macOS).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 1. Inventory all automation using Python on this host</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>find<span class="w"> </span>/opt<span class="w"> </span>/home<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.py"</span><span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"*/.venv/*"</span><span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"*/__pycache__/*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>find<span class="w"> </span>/etc/cron*<span class="w"> </span>/etc/systemd/system<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.service"</span><span class="w"> </span>-exec<span class="w"> </span>grep<span class="w"> </span>-l<span class="w"> </span>python<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
@@ -7638,14 +7613,6 @@
 <tr>
 <td><code>pyenv: command not found</code></td>
 <td>Install pyenv with <code>curl https://pyenv.run \| bash</code> and add it to your PATH as shown in the <a href="https://github.com/pyenv/pyenv#readme">pyenv README</a>.</td>
-</tr>
-<tr>
-<td><code>ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'</code></td>
-<td>Ensure you are in the correct project directory containing requirements.txt before running pip install.</td>
-</tr>
-<tr>
-<td><code>FAILED tests/integration/test_deploy.py::test_api_connection - ConnectionError: Failed to connect to localhost:8080</code></td>
-<td>Start required test services (database, API mock server) or mark integration tests as skipped with <code>@pytest.mark.skip</code> before running in isolated environments.</td>
 </tr>
 </tbody>
 </table>
@@ -7700,14 +7667,6 @@
 <td><code>pyenv: command not found</code></td>
 <td>Install pyenv (<code>brew install pyenv</code> on macOS, or <code>curl https://pyenv.run \| bash</code>) and add it to your PATH as shown in the <a href="https://github.com/pyenv/pyenv#readme">pyenv README</a>.</td>
 </tr>
-<tr>
-<td><code>ERROR: Could not find a version that satisfies the requirement &lt;package&gt;==X.Y.Z</code></td>
-<td>Check requirements.txt for version pins incompatible with Python 3.12; update or remove version constraints and re-run pip install.</td>
-</tr>
-<tr>
-<td><code>ModuleNotFoundError: No module named 'pytest'</code></td>
-<td>Add pytest to requirements.txt and re-run pip install -r requirements.txt in the activated venv.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -7721,27 +7680,6 @@
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output depends on the dependencies and the current advisory data; see https://github.com/pypa/pip-audit#readme and https://pypi.org/project/safety/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Could not find a version that satisfies the requirement pip-audit</code></td>
-<td>Ensure pip is up to date with <code>pip install --upgrade pip</code> and check your PyPI index connectivity.</td>
-</tr>
-<tr>
-<td><code>ERROR: pip-audit: command not found</code></td>
-<td>Add the pip user bin directory to PATH with <code>export PATH="$HOME/.local/bin:$PATH"</code> or reinstall with <code>pip install --user pip-audit</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check outdated packages</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>pip<span class="w"> </span>list<span class="w"> </span>--outdated
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
@@ -7761,31 +7699,6 @@
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output depends on installed and latest package versions; see https://pip.pypa.io/en/stable/cli/pip_list/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Could not find a version that satisfies the requirement requests==2.32.3</code></td>
-<td>Check PyPI connectivity and verify the package version exists with <code>pip index versions requests</code>.</td>
-</tr>
-<tr>
-<td><code>FAILED tests/ — AssertionError: expected 200 but got 404</code></td>
-<td>Revert the upgrade with <code>pip install -r requirements.txt.bak</code> and investigate breaking API changes in the upgraded package.</td>
-</tr>
-<tr>
-<td><code>awk: command not found</code></td>
-<td>Install awk with your system package manager (<code>apt-get install gawk</code> on Ubuntu or <code>brew install gawk</code> on macOS) or use Python's built-in tools instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show outdated dependencies</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>poetry<span class="w"> </span>show<span class="w"> </span>--outdated
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
@@ -7929,7 +7842,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

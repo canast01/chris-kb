@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate VM Workloads from vSAN to ONTAP NFS", "url": "https://chrisanastasiadis.com/storage/runbooks/vmware-vsan-to-ontap-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate VM Workloads from vSAN to ONTAP NFS", "url": "https://chrisanastasiadis.com/storage/runbooks/vmware-vsan-to-ontap-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM...", "dateModified": "2026-12-22", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7193,52 +7193,6 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ping<span class="w"> </span>&lt;ontap-mgmt-ip&gt;
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ssh<span class="w"> </span>admin@&lt;ontap-mgmt-ip&gt;<span class="w"> </span><span class="s2">"cluster show"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Health Status:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Cluster Name: prod-cluster-01
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Health State: Healthy
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Members: 6
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Data Health: Healthy
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  Memory Health: Healthy
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  Network Health: Healthy
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  Physical Disk Health: Healthy
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>PowerCLI Version: 13.2.0 Build 20348341
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>vCenter Server: vcenter.corp.local
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>vCenter Version: 7.0.3
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>PING 192.168.100.50 (192.168.100.50) 56(84) bytes of data.
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>64 bytes from 192.168.100.50: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>64 bytes from 192.168.100.50: icmp_seq=2 ttl=64 time=1.98 ms
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  Cluster Enabled: true
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  Cluster UUID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  Cluster Serial Number: 4082368759
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>esxcli: Unknown option or subcommand 'health cluster list'</code></td>
-<td>Verify vSAN is licensed and enabled on the cluster; use <code>esxcli vsan cluster list</code> if health subcommand is unavailable.</td>
-</tr>
-<tr>
-<td><code>ssh: connect to host 192.168.100.50 port 22: Connection timed out</code></td>
-<td>Confirm the ONTAP management IP is correct and reachable from the jump host's network segment.</td>
-</tr>
-<tr>
-<td><code>Get-PowerCLIVersion : The term 'Get-PowerCLIVersion' is not recognized</code></td>
-<td>Install PowerCLI module with <code>Install-Module -Name VMware.PowerCLI -Force</code> or ensure the module is imported.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="phase-1-ontap-preparation">Phase 1: ONTAP Preparation<a class="headerlink" href="#phase-1-ontap-preparation" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
@@ -7246,49 +7200,32 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <p>These commands haven't been checked for your ONTAP or VMware version. Some may make changes before a later command fails. Check every name, address, access rule and setting with the storage, network and VMware teams. Get approval, follow NetApp's and Broadcom's guides, and make <strong>one change at a time</strong>. If anything already exists, don't change or replace it. Find out what uses it.</p>
 </div>
 <h3 id="11-create-a-storage-virtual-machine-svm">1.1 Create a Storage Virtual Machine (SVM)<a class="headerlink" href="#11-create-a-storage-virtual-machine-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Connect to ONTAP CLI</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>admin@&lt;ontap-mgmt-ip&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Create SVM for NFS</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-rootvolume<span class="w"> </span>svm_vmware_root<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Assign aggregate to SVM</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>-aggr-list<span class="w"> </span>aggr1_node01,aggr1_node02
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Create NFS LIF (one per node for multipath)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_01<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node01&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-1&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_02<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node02&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-2&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># Enable NFS on SVM</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled<span class="w"> </span>-tcp<span class="w"> </span>enabled
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>admin@ontap-mgmt-01&gt; vserver create -vserver svm_vmware -rootvolume svm_vmware_root -rootvolume-security-style unix -language C.UTF-8 -snapshot-policy default
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>admin@ontap-mgmt-01&gt; vserver modify -vserver svm_vmware -aggr-list aggr1_node01,aggr1_node02
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>(no output — command completes silently)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>admin@ontap-mgmt-01&gt; network interface create -vserver svm_vmware -lif nfs_lif_01 -role data -data-protocol nfs -home-node node01 -home-port e0c -address 192.168.100.45 -netmask 255.255.255.0
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>(no output — command completes silently)
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>admin@ontap-mgmt-01&gt; network interface create -vserver svm_vmware -lif nfs_lif_02 -role data -data-protocol nfs -home-node node02 -home-port e0c -address 192.168.100.46 -netmask 255.255.255.0
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>(no output — command completes silently)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>admin@ontap-mgmt-01&gt; vserver nfs create -vserver svm_vmware -v3 enabled -v4.1 enabled -tcp enabled
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>(no output — command completes silently)
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>admin@ontap-mgmt-01&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Connect to ONTAP CLI</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>admin@&lt;ontap-mgmt-ip&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create SVM for NFS</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-rootvolume<span class="w"> </span>svm_vmware_root<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Assign aggregate to SVM</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>-aggr-list<span class="w"> </span>aggr1_node01,aggr1_node02
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Create NFS LIF (one per node for multipath)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_01<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node01&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-1&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_02<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node02&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-2&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># Enable NFS on SVM</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled<span class="w"> </span>-tcp<span class="w"> </span>enabled
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7304,134 +7241,58 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <td><code>Error: command failed: vserver "svm_vmware" already exists.</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
-<tr>
-<td><code>Error: command failed: Aggregate "aggr1_node01" does not exist.</code></td>
-<td>Run <code>storage aggregate show</code> to list available aggregates and correct the aggregate names in the vserver modify command.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Port "e0c" does not exist on node "node01".</code></td>
-<td>Run <code>network port show -node &lt;node01&gt;</code> to verify the correct port names (typically e0a, e0b, e0c, or e0d).</td>
-</tr>
 </tbody>
 </table>
 </div>
 <h3 id="12-create-nfs-export-policy">1.2 Create NFS Export Policy<a class="headerlink" href="#12-create-nfs-export-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create export policy for ESXi hosts</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Add rules — one per ESXi host subnet or per-host</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy<span class="w"> </span>-clientmatch<span class="w"> </span>&lt;esxi-subnet/mask&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>-protocol<span class="w"> </span>nfs3,nfs4
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-policyname<span class="w"> </span>esxi_nfs_policy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create export policy for ESXi hosts</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Add rules — one per ESXi host subnet or per-host</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy<span class="w"> </span>-clientmatch<span class="w"> </span>&lt;esxi-subnet/mask&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-protocol<span class="w"> </span>nfs3,nfs4
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Verify</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-policyname<span class="w"> </span>esxi_nfs_policy
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(no output — command completes silently)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Vserver: svm_vmware
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Policy Name: esxi_nfs_policy
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Rule Index: 1
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Access Protocol: nfs3,nfs4
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Client Match Spec: 192.168.10.0/24
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>RO Rule: sys
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>RW Rule: sys
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Superuser: sys
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Anonymous User ID: 65534
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "esxi_nfs_policy" does not exist</code></td>
-<td>Ensure the export policy was created successfully in the first command before adding rules.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid client match specification "&lt;esxi-subnet/mask&gt;"</code></td>
-<td>Replace the placeholder with an actual subnet in CIDR notation (e.g., <code>192.168.10.0/24</code>) or a specific host IP.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="13-create-the-nfs-datastore-volume">1.3 Create the NFS Datastore Volume<a class="headerlink" href="#13-create-the-nfs-datastore-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Create volume sized for migration target</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-size<span class="w"> </span>10T<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-export-policy<span class="w"> </span>esxi_nfs_policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>-junction-path<span class="w"> </span>/vol_nfs_ds01
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Enable deduplication and compression</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>on<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>-policy<span class="w"> </span>auto<span class="w"> </span>-compression<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-inline-compression<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Confirm volume is online and exported</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-fields<span class="w"> </span>state,junction-path
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create volume sized for migration target</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node01<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-size<span class="w"> </span>10T<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-export-policy<span class="w"> </span>esxi_nfs_policy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>-junction-path<span class="w"> </span>/vol_nfs_ds01
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Enable deduplication and compression</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>on<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>-policy<span class="w"> </span>auto<span class="w"> </span>-compression<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-inline-compression<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Confirm volume is online and exported</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-fields<span class="w"> </span>state,junction-path
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Volume "vol_nfs_ds01" created successfully.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Efficiency is now enabled on volume "vol_nfs_ds01" of Vserver "svm_vmware".
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Volume modify successful: volume "vol_nfs_ds01" in Vserver "svm_vmware".
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Vserver   Volume         State      Junction-Path
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>--------- -------------- ---------- ----------------------
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>svm_vmware vol_nfs_ds01  online     /vol_nfs_ds01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: aggregate "aggr1_node01" does not exist</code></td>
-<td>Verify the aggregate name with <code>storage aggregate show</code> and use the correct aggregate name in the volume create command.</td>
-</tr>
-<tr>
-<td><code>Error: export policy "esxi_nfs_policy" does not exist</code></td>
-<td>Create the export policy first with <code>vserver export-policy create -vserver svm_vmware -policyname esxi_nfs_policy</code> or use an existing policy name.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot enable efficiency on a volume that is not online</code></td>
-<td>Wait for the volume to transition to online state and retry the efficiency commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="14-mount-nfs-datastore-on-esxi-hosts-via-vcenter">1.4 Mount NFS Datastore on ESXi Hosts via vCenter<a class="headerlink" href="#14-mount-nfs-datastore-on-esxi-hosts-via-vcenter" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># PowerCLI — add NFS datastore to all hosts in cluster</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nv">$hosts</span>   <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$vmhost</span> <span class="k">in</span> <span class="nv">$hosts</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="nb">New-Datastore</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">`</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>      <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">`</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>      <span class="n">-NfsHost</span> <span class="s2">"&lt;nfs-lif-ip-1&gt;"</span> <span class="p">`</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>      <span class="n">-Path</span> <span class="s2">"/vol_nfs_ds01"</span> <span class="p">`</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>      <span class="n">-Nfs</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="nb">Write-Host</span> <span class="s2">"Mounted on </span><span class="p">$(</span><span class="nv">$vmhost</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="p">}</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c"># Verify all hosts see the datastore</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="nb">Get-Datastore</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI — add NFS datastore to all hosts in cluster</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$hosts</span>   <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$vmhost</span> <span class="k">in</span> <span class="nv">$hosts</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">New-Datastore</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">`</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>      <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">`</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>      <span class="n">-NfsHost</span> <span class="s2">"&lt;nfs-lif-ip-1&gt;"</span> <span class="p">`</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>      <span class="n">-Path</span> <span class="s2">"/vol_nfs_ds01"</span> <span class="p">`</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>      <span class="n">-Nfs</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="nb">Write-Host</span> <span class="s2">"Mounted on </span><span class="p">$(</span><span class="nv">$vmhost</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">}</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c"># Verify all hosts see the datastore</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nb">Get-Datastore</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span>
 </code></pre></div>
 <hr />
 <h2 id="phase-2-vm-migration">Phase 2: VM Migration<a class="headerlink" href="#phase-2-vm-migration" title="Permanent link">&para;</a></h2>
@@ -7452,54 +7313,17 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <hr />
 <h2 id="phase-3-validation">Phase 3: Validation<a class="headerlink" href="#phase-3-validation" title="Permanent link">&para;</a></h2>
 <h3 id="31-verify-io-latency-on-ontap">3.1 Verify I/O Latency on ONTAP<a class="headerlink" href="#31-verify-io-latency-on-ontap" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Check NFS volume latency and IOPS (ONTAP CLI)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>nfsv3<span class="w"> </span>-instance<span class="w"> </span>svm_vmware<span class="w"> </span>-counter<span class="w"> </span>avg_latency,total_ops
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Or use qos statistics workload performance show for per-volume breakdown</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Volume utilisation</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>-fields<span class="w"> </span>used,available,percent-used
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Check NFS connections from ESXi hosts</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>nfs<span class="w"> </span>connections<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check NFS volume latency and IOPS (ONTAP CLI)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>nfsv3<span class="w"> </span>-instance<span class="w"> </span>svm_vmware<span class="w"> </span>-counter<span class="w"> </span>avg_latency,total_ops
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Or use qos statistics workload performance show for per-volume breakdown</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Volume utilisation</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-fields<span class="w"> </span>used,available,percent-used
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Check NFS connections from ESXi hosts</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>nfs<span class="w"> </span>connections<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Counter                                 Value
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>avg_latency                             2.14ms
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>total_ops                               487293
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Vserver         Volume          Used       Available  Percent-Used
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>svm_vmware      vol_nfs_ds01    847.3GB    152.7GB    84%
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>Vserver         Client IP       Protocol  Connected Since
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>svm_vmware      192.168.10.42   nfsv3     Mon Nov 13 14:22:15 UTC 2023
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>svm_vmware      192.168.10.43   nfsv3     Mon Nov 13 14:22:18 UTC 2023
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>svm_vmware      192.168.10.44   nfsv3     Mon Nov 13 14:22:21 UTC 2023
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "svm_vmware" is not a valid Vserver name</code></td>
-<td>Verify the SVM name with <code>vserver show</code> and use the correct name in the command.</td>
-</tr>
-<tr>
-<td><code>Error: volume "vol_nfs_ds01" does not exist</code></td>
-<td>Confirm the volume name with <code>volume show -vserver svm_vmware</code> before querying.</td>
-</tr>
-<tr>
-<td><code>Error: Statistics object "nfsv3" is not valid</code></td>
-<td>Use <code>statistics show -object nfsv3 -counter ?</code> to list available counters for your ONTAP version.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="32-verify-datastore-usage-in-vcenter">3.2 Verify Datastore Usage in vCenter<a class="headerlink" href="#32-verify-datastore-usage-in-vcenter" title="Permanent link">&para;</a></h3>
 <p><strong>A blank list doesn't prove that the migration is finished.</strong> The check may have failed or missed something.</p>
 <ol>
@@ -7509,61 +7333,15 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <li>Have each owner test their app, including scheduled jobs, failover and recovery. <strong>Keep vSAN and every copy until all owners agree.</strong></li>
 </ol>
 <h3 id="33-application-level-validation">3.3 Application-Level Validation<a class="headerlink" href="#33-application-level-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># On each migrated VM — confirm disk I/O is healthy</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c1"># Linux</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Windows: Get-Counter "\PhysicalDisk(*)\Avg. Disk sec/Transfer"</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Run a quick fio test inside a migrated VM</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>fio<span class="w"> </span>--name<span class="o">=</span>post-migration-check<span class="w"> </span>--rw<span class="o">=</span>randrw<span class="w"> </span>--bs<span class="o">=</span>4k<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span>--ioengine<span class="o">=</span>libaio<span class="w"> </span>--iodepth<span class="o">=</span><span class="m">16</span><span class="w"> </span>--size<span class="o">=</span>512m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span>--runtime<span class="o">=</span><span class="m">60</span><span class="w"> </span>--filename<span class="o">=</span>/var/tmp/fio.tmp<span class="w"> </span>--output-format<span class="o">=</span>normal
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On each migrated VM — confirm disk I/O is healthy</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c1"># Linux</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Windows: Get-Counter "\PhysicalDisk(*)\Avg. Disk sec/Transfer"</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Run a quick fio test inside a migrated VM</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>fio<span class="w"> </span>--name<span class="o">=</span>post-migration-check<span class="w"> </span>--rw<span class="o">=</span>randrw<span class="w"> </span>--bs<span class="o">=</span>4k<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--ioengine<span class="o">=</span>libaio<span class="w"> </span>--iodepth<span class="o">=</span><span class="m">16</span><span class="w"> </span>--size<span class="o">=</span>512m<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>--runtime<span class="o">=</span><span class="m">60</span><span class="w"> </span>--filename<span class="o">=</span>/var/tmp/fio.tmp<span class="w"> </span>--output-format<span class="o">=</span>normal
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Linux 5.15.0-1234-generic #1234-Ubuntu SMP x86_64
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>avg-cpu:  %user   %nice %system %iowait  %steal   %idle
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>           2.14    0.00    1.08   0.92    0.00   95.86
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>           2.31    0.00    1.19   0.87    0.00   95.63
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>           2.08    0.00    1.05   0.78    0.00   96.09
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>Device            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz %util
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>sda             18.40   12.60     0.73      0.51    0.00     0.00   0.00   0.00   2.14    3.87   0.08   1.24
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>sdb             16.80   11.20     0.67      0.45    0.00     0.00   0.00   0.00   2.31    4.12   0.07   1.18
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>post-migration-check: (g=0): rw=randrw, bs=(R) 4096B-4096B, (W) 4096B-4096B, ioengine=libaio, iodepth=16
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>fio-3.28
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>Starting 1 process
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>post-migration-check: Laying out IO file (one file / 512MiB)
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>Jobs: 1 (f=1): [m(1)][100.0%][r=142MiB/s,w=71MiB/s][r=36.4k,w=18.2k IOPS][eta 00m:00s]
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>post-migration-check: (groupid=0, jobs=1): err= 0: pid=4521
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>  read : io=256.00MiB, bw=142.8MiB/s, iops=36.5k, runt= 1792ms
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>  write: io=256.00MiB, bw=71.4MiB/s, iops=18.3k, runt= 3584ms
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>  cpu  : usr=8.42%, sys=18.76%, ctx=9847, majflt=0, minflt=512
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>  lat (usec): min=12, max=8234, avg=219.45, stdev=412.18
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fio: openat: Permission denied</code></td>
-<td>Run fio with sudo or ensure the VM user has write permissions to /var/tmp.</td>
-</tr>
-<tr>
-<td><code>iostat: command not found</code></td>
-<td>Install sysstat package with <code>apt-get install sysstat</code> (Ubuntu/Debian) or <code>yum install sysstat</code> (RHEL/CentOS).</td>
-</tr>
-<tr>
-<td><code>fio: io_uring not available, falling back to libaio</code></td>
-<td>This is a warning, not an error; libaio will work fine for post-migration validation.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="phase-4-cutover">Phase 4: Cutover<a class="headerlink" href="#phase-4-cutover" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
@@ -7600,9 +7378,9 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
 <p>That could destroy the only copy of newer data, or evidence of what went wrong. <strong>Stop the migration. Don't delete the vSAN copy, unmount the datastore or run a restore.</strong> Protect both copies, find out which VMs are affected, and contact the storage team and NetApp support. Restore to a <strong>new</strong> volume, and have the VM owners check it. This is a general safety rule, not a NetApp procedure.</p>
 </div>
 <p>This command only lists snapshots:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Output varies by system.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by system.
 </code></pre></div>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7636,7 +7414,7 @@ Cross-product runbook for migrating virtual machine workloads from VMware vSAN t
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 23:48:24 UTC"><span class="timeago" datetime="2026-12-01T23:48:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 23:48:24 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

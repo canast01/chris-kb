@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery, image access (enable test copy), failover, and image disable procedure.", "dateModified": "2026-12-03", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery, image access (enable test copy), failover, and image disable procedure.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9456,31 +9456,6 @@ use <strong>Pause Transfer</strong>, not <strong>Disable Group</strong>.</p>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to RPA cluster at 192.168.42.10</code></td>
-<td>Verify network connectivity and that the RecoverPoint management interface is accessible on port 7225.</td>
-</tr>
-<tr>
-<td><code>Error: Group 7a3f8c2e-91b4-4d2a-b6f1-2c5e9d1a4b7f is in Paused state</code></td>
-<td>Resume replication using <code>groups resume &lt;group-id&gt;</code> before confirming production role transition.</td>
-</tr>
-<tr>
-<td><code>Error: Stale image access session detected on copy copy-dr-02</code></td>
-<td>Disconnect the session with <code>image access disconnect &lt;session-id&gt;</code> before proceeding with failover.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <table>
 <thead>
 <tr>
@@ -9601,31 +9576,6 @@ then a failback command) aren't in Dell's guides.</p>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>groups: command not found</code></td>
-<td>Verify you are logged into the RecoverPoint CLI console or source the appropriate environment setup script.</td>
-</tr>
-<tr>
-<td><code>Group &lt;cg_name&gt; not found or invalid</code></td>
-<td>Replace <code>&lt;cg_name&gt;</code> with the actual consistency group name (e.g., <code>production-db-cg</code>) and verify the group exists with <code>groups list</code>.</td>
-</tr>
-<tr>
-<td><code>RPO threshold exceeded: current 450s &gt; SLA 300s</code></td>
-<td>Check replication link bandwidth and target array performance; if persistent, increase journal size or adjust SLA target.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="recovery-rtorpo-reference">Recovery RTO/RPO Reference<a class="headerlink" href="#recovery-rtorpo-reference" title="Permanent link">&para;</a></h3>
 <p><img alt="Recovery RTO/RPO Reference" src="../../../../../../assets/recoverpoint-proc-recovery-rto-rpo-reference.svg" /></p>
 <table>
@@ -9669,27 +9619,6 @@ Unisphere for RecoverPoint:</p>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Group '&lt;cg-name&gt;' not found</code></td>
-<td>Verify the group name with <code>group list</code> and use the exact name from the output.</td>
-</tr>
-<tr>
-<td><code>Error: Connection timeout to RecoverPoint appliance</code></td>
-<td>Check network connectivity to the RecoverPoint management interface and verify credentials are still valid.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Confirm the CG returns to ACTIVE state with all volumes included before closing the change. If the CG shows a degraded state after adding volumes, check storage connectivity and journal capacity.</p>
 <hr />
 <h2 id="perform-an-image-access-test-failover">Perform an Image Access (Test Failover)<a class="headerlink" href="#perform-an-image-access-test-failover" title="Permanent link">&para;</a></h2>
@@ -9751,7 +9680,7 @@ without slowing the production hosts.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 3, 2026 00:33:09 UTC"><span class="timeago" datetime="2026-12-03T00:33:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 3, 2026 00:33:09 UTC">2026-12-03</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

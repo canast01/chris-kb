@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "System Decommission Procedure", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/system-decommission/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Safely removes a server, VM, or cloud instance from production — preventing orphaned monitoring alerts, failed backup jobs, billing waste, and security...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "System Decommission Procedure", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/system-decommission/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Safely removes a server, VM, or cloud instance from production — preventing orphaned monitoring alerts, failed backup jobs, billing waste, and security...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8077,161 +8077,42 @@ Safely removes a server, VM, or cloud instance from production — preventing or
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"host.update","params":{"hostid":"&lt;id&gt;","status":1},"auth":"&lt;token&gt;","id":1}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  {
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    "labels": {
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>      "alertname": "HighCPUUsage",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>      "instance": "web-prod-04:9100",
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>      "severity": "warning"
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    },
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    "state": "firing",
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    "value": "1"
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  },
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  {
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    "labels": {
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      "alertname": "DiskSpaceWarning",
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>      "instance": "web-prod-04:9100",
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>      "severity": "critical"
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    },
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    "state": "firing",
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    "value": "1"
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  }
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>]
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>{"jsonrpc":"2.0","result":{"hostids":["10084"]},"id":1}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to prometheus:9090: Connection refused</code></td>
-<td>Verify Prometheus is running with <code>docker ps</code> or <code>systemctl status prometheus</code> and check the correct hostname/port in your environment.</td>
-</tr>
-<tr>
-<td><code>"error":{"code":-32602,"message":"Invalid params.","data":"No permissions to referred object or it does not exist."}</code></td>
-<td>Confirm the <code>&lt;id&gt;</code> (hostid) is correct by querying <code>host.get</code> method first, and verify the auth token has admin privileges.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="5-remove-from-backup">5. Remove from Backup<a class="headerlink" href="#5-remove-from-backup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Veeam — remove from backup job</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VBRJob<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Production VMs"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VBRJobObject<span class="w"> </span>-Job<span class="w"> </span><span class="nv">$job</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span>Name<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"&lt;hostname&gt;"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Remove-VBRJobObject<span class="w"> </span>-Job<span class="w"> </span><span class="nv">$job</span><span class="w"> </span>-Objects<span class="w"> </span><span class="nv">$vm</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Delete backup data (only after retention period confirmed)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Veeam UI: Home → Backups → Disk → &lt;hostname&gt; → Delete from Disk</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Commvault — retire client</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># CommCell Console: Client Computers → &lt;hostname&gt; → Retire Client</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Veeam — remove from backup job</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VBRJob<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"Production VMs"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VBRJobObject<span class="w"> </span>-Job<span class="w"> </span><span class="nv">$job</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span>Name<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"&lt;hostname&gt;"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Remove-VBRJobObject<span class="w"> </span>-Job<span class="w"> </span><span class="nv">$job</span><span class="w"> </span>-Objects<span class="w"> </span><span class="nv">$vm</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Delete backup data (only after retention period confirmed)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Veeam UI: Home → Backups → Disk → &lt;hostname&gt; → Delete from Disk</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Commvault — retire client</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># CommCell Console: Client Computers → &lt;hostname&gt; → Retire Client</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Get-VBRJob -Name "Production VMs" | Select-Object Name, ID, JobType
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Name              ID                                   JobType
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>----              --                                   -------
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Production VMs    xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx Backup
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Get-VBRJobObject -Job $job | Where-Object Name -eq "web-prod-01"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Name          ObjectType VirtualMachine
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>----          ---------- --------------
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>web-prod-01   VM         web-prod-01
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Remove-VBRJobObject -Job $job -Objects $vm
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Get-VBRJob : The term 'Get-VBRJob' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
-<td>Load the Veeam PowerShell snapin with <code>Add-PSSnapin VeeamPSSnapin</code> before running these commands.</td>
-</tr>
-<tr>
-<td><code>Remove-VBRJobObject : Cannot remove object. Job must contain at least one object.</code></td>
-<td>Verify the VM object exists in the job using <code>Get-VBRJobObject -Job $job | Format-Table Name</code> before attempting removal.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="6-revoke-access-and-credentials">6. Revoke Access and Credentials<a class="headerlink" href="#6-revoke-access-and-credentials" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Remove SSH authorized keys</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>root@&lt;hostname&gt;<span class="w"> </span><span class="s2">"rm -f /home/ansible/.ssh/authorized_keys"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># CyberArk — remove managed account</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># CyberArk UI: Accounts → search &lt;hostname&gt; → Delete</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Venafi — revoke SSL certificate</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Venafi TLS Protect: Certificates → &lt;hostname&gt; → Revoke and Delete</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Active Directory — disable computer account (disable first, delete after 30 days)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Disable-ADComputer<span class="w"> </span>-Identity<span class="w"> </span><span class="s2">"&lt;HOSTNAME&gt;"</span><span class="w"> </span>-Confirm:<span class="nv">$false</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Remove DNS records</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>nsupdate<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s">server dns.example.com</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s">update delete &lt;hostname&gt;.example.com A</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="s">update delete &lt;reverse-ip&gt;.in-addr.arpa. PTR</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="s">send</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="s">EOF</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># Verify removal</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>nslookup<span class="w"> </span>&lt;hostname&gt;.example.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Remove SSH authorized keys</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>root@&lt;hostname&gt;<span class="w"> </span><span class="s2">"rm -f /home/ansible/.ssh/authorized_keys"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># CyberArk — remove managed account</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># CyberArk UI: Accounts → search &lt;hostname&gt; → Delete</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Venafi — revoke SSL certificate</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Venafi TLS Protect: Certificates → &lt;hostname&gt; → Revoke and Delete</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Active Directory — disable computer account (disable first, delete after 30 days)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>Disable-ADComputer<span class="w"> </span>-Identity<span class="w"> </span><span class="s2">"&lt;HOSTNAME&gt;"</span><span class="w"> </span>-Confirm:<span class="nv">$false</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Remove DNS records</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>nsupdate<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s">server dns.example.com</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s">update delete &lt;hostname&gt;.example.com A</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s">update delete &lt;reverse-ip&gt;.in-addr.arpa. PTR</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s">send</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="s">EOF</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># Verify removal</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>nslookup<span class="w"> </span>&lt;hostname&gt;.example.com
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Connection to 192.168.45.12 closed.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(no output — command completes silently)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>(no output — command completes silently)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>(no output — command completes silently)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>&gt; server dns.example.com
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>&gt; update delete web-prod-01.example.com A
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>&gt; update delete 45.168.192.in-addr.arpa. PTR
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>&gt; send
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>(no output — DNS update sent)
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Server:     dns.example.com
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Address:    192.168.1.53#53
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>** server can't find web-prod-01.example.com: NXDOMAIN
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey).</code></td>
-<td>Verify the root account has SSH key access to the target hostname and the key is loaded in your SSH agent.</td>
-</tr>
-<tr>
-<td><code>Update failed: NOTAUTH</code></td>
-<td>Ensure your nsupdate command includes proper TSIG authentication (key-file parameter) or that the DNS server allows unsigned updates from your source IP.</td>
-</tr>
-<tr>
-<td><code>Disable-ADComputer : Cannot find an object with identity "&lt;HOSTNAME&gt;" under: "DC=example,DC=com".</code></td>
-<td>Verify the exact hostname spelling matches the AD computer object name and confirm you are connected to the correct Active Directory domain.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="7-shutdown-and-delete">7. Shutdown and Delete<a class="headerlink" href="#7-shutdown-and-delete" title="Permanent link">&para;</a></h2>
 <h3 id="virtual-machine">Virtual Machine<a class="headerlink" href="#virtual-machine" title="Permanent link">&para;</a></h3>
 <div class="admonition danger">
@@ -8239,14 +8120,14 @@ Safely removes a server, VM, or cloud instance from production — preventing or
 <p>They deleted the VM and its disks without asking for confirmation. Before anyone deletes a VM, check its exact name and ID with a second person. Make sure the backup has been test-restored, nothing else uses its disks, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <h3 id="physical-server">Physical Server<a class="headerlink" href="#physical-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>shutdown<span class="w"> </span>-h<span class="w"> </span>now
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># DRAC: racadm serveraction powerdown</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># iLO:  ilorest set PowerState=Off</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># After physical removal:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># → Coordinate rack removal with data centre team</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># → Complete hardware disposal form (WEEE compliance)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># → Update asset management with disposal method</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>shutdown<span class="w"> </span>-h<span class="w"> </span>now
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># DRAC: racadm serveraction powerdown</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># iLO:  ilorest set PowerState=Off</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># After physical removal:</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># → Coordinate rack removal with data centre team</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># → Complete hardware disposal form (WEEE compliance)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># → Update asset management with disposal method</span>
 </code></pre></div>
 <h3 id="cloud-instance">Cloud Instance<a class="headerlink" href="#cloud-instance" title="Permanent link">&para;</a></h3>
 <div class="admonition danger">
@@ -8254,53 +8135,14 @@ Safely removes a server, VM, or cloud instance from production — preventing or
 <p>Some skipped the confirmation, and deleting a cloud instance can delete its disks too. Before anyone deletes one, check its exact ID, account and region or zone with a second person. Make sure its data is backed up and test-restored, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <h2 id="8-cmdb-and-ansible-cleanup">8. CMDB and Ansible Cleanup<a class="headerlink" href="#8-cmdb-and-ansible-cleanup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Ansible — remove from inventory</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>git<span class="w"> </span>rm<span class="w"> </span>-r<span class="w"> </span>inventory/production/host_vars/&lt;hostname&gt;.example.com/
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Remove host entry from hosts.yml</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Decommission &lt;hostname&gt; — CHG-XXXX"</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>git<span class="w"> </span>push
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># CMDB entry: Status → Retired, Decommission date → YYYY-MM-DD</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Ansible — remove from inventory</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>rm<span class="w"> </span>-r<span class="w"> </span>inventory/production/host_vars/&lt;hostname&gt;.example.com/
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Remove host entry from hosts.yml</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Decommission &lt;hostname&gt; — CHG-XXXX"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>git<span class="w"> </span>push
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># CMDB entry: Status → Retired, Decommission date → YYYY-MM-DD</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rm 'inventory/production/host_vars/db-prod-03.example.com/'
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[main 7a2f4c9] Decommission db-prod-03 — CHG-0047821
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a> 1 file changed, 47 deletions(-)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a> delete mode 100644 inventory/production/host_vars/db-prod-03.example.com/ansible-vault.yml
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Enumerating objects: 5, done.
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Counting objects: 100% (5/5), done.
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Delta compression using 5 objects.
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>Compressing objects: 100% (5/5), done.
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>Writing objects: 100% (5/5), 1.24 KiB | 1.24 MiB/s, done.
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>Total 5 (delta 3), reused 0 (delta 0), pack-reused 0
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>remote: Resolving deltas: 100% (3/3), done.
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>To git.company.internal:infrastructure/ansible-inventory.git
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>   4f8e1a2..7a2f4c9  main -&gt; main
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: pathspec 'inventory/production/host_vars/&lt;hostname&gt;.example.com/' did not match any files</code></td>
-<td>Replace <code>&lt;hostname&gt;</code> with the actual hostname (e.g., <code>db-prod-03</code>) before running the command.</td>
-</tr>
-<tr>
-<td><code>error: pathspec 'inventory/production/host_vars/db-prod-03.example.com/' did not match any files</code></td>
-<td>Verify the directory exists and the path is correct; check for typos or confirm the host_vars structure matches your inventory layout.</td>
-</tr>
-<tr>
-<td><code>[main (root-commit) ...] fatal: your current branch 'main' does not have any commits yet</code></td>
-<td>Ensure you are in the correct git repository directory and that the branch has been initialized with at least one commit.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="decommission-checklist">Decommission Checklist<a class="headerlink" href="#decommission-checklist" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8402,7 +8244,7 @@ Safely removes a server, VM, or cloud instance from production — preventing or
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

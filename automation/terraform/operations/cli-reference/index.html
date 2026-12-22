@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform CLI Reference", "url": "https://chrisanastasiadis.com/automation/terraform/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in .tf files, and Terraform figures out what to create...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform CLI Reference", "url": "https://chrisanastasiadis.com/automation/terraform/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in .tf files, and Terraform figures out what to create...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7588,31 +7588,6 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/fmt and https://developer.hashicorp.com/terraform/cli/commands/providers
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform validate prints "Success! The configuration is valid."; terraform fmt lists the files it rewrote; terraform graph prints DOT (digraph) text.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid or unsupported characters in filename</code></td>
-<td>Remove special characters from .tf file names; Terraform only accepts alphanumeric, hyphens, and underscores.</td>
-</tr>
-<tr>
-<td><code>Error: Module not found</code></td>
-<td>Verify the module source path in your configuration and run <code>terraform get</code> to download missing modules before validating.</td>
-</tr>
-<tr>
-<td><code>Error: dot: command not found</code></td>
-<td>Install graphviz with <code>apt-get install graphviz</code> (Ubuntu/Debian) or <code>brew install graphviz</code> (macOS) before piping terraform graph output to dot.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="state-output">State &amp; Output<a class="headerlink" href="#state-output" title="Permanent link">&para;</a></h2>
 <p>State is Terraform's source of truth about what's deployed. Use <code>state</code> commands carefully — modifying state incorrectly can cause Terraform to recreate resources or lose track of existing ones.</p>
@@ -7664,14 +7639,6 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 </thead>
 <tbody>
 <tr>
-<td><code>Error: resource resource_type.name not found in state</code></td>
-<td>Verify the resource exists in state with <code>terraform state list</code> and use the exact name including module paths.</td>
-</tr>
-<tr>
-<td><code>Error: Error acquiring the state lock: ConflictException: Resource of type 'LockID' with identifier '&lt;lock_id&gt;' does not exist</code></td>
-<td>Confirm the lock ID is correct by checking the error message in your logs or cloud provider console before attempting force-unlock.</td>
-</tr>
-<tr>
 <td><code>Error: resource_type.name: resource already exists in state</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
 </tr>
@@ -7694,17 +7661,6 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Delete (must switch away first)</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>delete<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>* default
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  staging
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  production
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Created and switched to workspace "&lt;name&gt;"!
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Switched to workspace "&lt;name&gt;".
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>staging
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Deleted workspace "&lt;name&gt;".
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -7715,10 +7671,6 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Error: workspace "production" does not exist</code></td>
-<td>Verify the workspace name with <code>terraform workspace list</code> before selecting.</td>
-</tr>
 <tr>
 <td><code>Workspace "&lt;name&gt;" is your active workspace.</code> / <code>You cannot delete the currently active workspace.</code></td>
 <td>Switch to a different workspace with <code>terraform workspace select &lt;other-name&gt;</code> before deleting.</td>
@@ -7729,60 +7681,35 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <hr />
 <h2 id="console-debug-patterns">Console, Debug &amp; Patterns<a class="headerlink" href="#console-debug-patterns" title="Permanent link">&para;</a></h2>
 <p>The interactive console evaluates expressions against your current state. Debug logging helps trace provider API calls when something isn't working.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Interactive console (evaluate expressions against current state)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>terraform<span class="w"> </span>console
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># &gt; module.name.output_value</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># &gt; var.my_var</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># &gt; length(var.list)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Debug logging</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span>terraform<span class="w"> </span>plan
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">TF_LOG</span><span class="o">=</span>TRACE<span class="w"> </span>terraform<span class="w"> </span>apply
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span><span class="nv">TF_LOG_PATH</span><span class="o">=</span>./debug.log<span class="w"> </span>terraform<span class="w"> </span>plan<span class="w">   </span><span class="c1"># TF_LOG_PATH needs TF_LOG set</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Common workflow patterns</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Full cycle (plan → save → apply saved plan)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>terraform<span class="w"> </span>init<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Refresh-only (sync state with reality without changing resources)</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-refresh-only
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Import an existing resource then verify nothing would change</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>terraform<span class="w"> </span>import<span class="w"> </span>resource_type.name<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>plan
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># CI/CD pattern (non-interactive)</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>terraform<span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-out<span class="o">=</span>tfplan
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>tfplan
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Interactive console (evaluate expressions against current state)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>terraform<span class="w"> </span>console
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># &gt; module.name.output_value</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># &gt; var.my_var</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># &gt; length(var.list)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Debug logging</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span>terraform<span class="w"> </span>plan
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nv">TF_LOG</span><span class="o">=</span>TRACE<span class="w"> </span>terraform<span class="w"> </span>apply
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span><span class="nv">TF_LOG_PATH</span><span class="o">=</span>./debug.log<span class="w"> </span>terraform<span class="w"> </span>plan<span class="w">   </span><span class="c1"># TF_LOG_PATH needs TF_LOG set</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Common workflow patterns</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Full cycle (plan → save → apply saved plan)</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>terraform<span class="w"> </span>init<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Refresh-only (sync state with reality without changing resources)</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-refresh-only
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># Import an existing resource then verify nothing would change</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>terraform<span class="w"> </span>import<span class="w"> </span>resource_type.name<span class="w"> </span>&lt;id&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>terraform<span class="w"> </span>plan
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># CI/CD pattern (non-interactive)</span>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>terraform<span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-out<span class="o">=</span>tfplan
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>tfplan
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/console and https://developer.hashicorp.com/terraform/internals/debugging
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>TF_LOG writes timestamped log lines to stderr (or to TF_LOG_PATH); TF_LOG_PATH has no effect unless TF_LOG is also set.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/console and https://developer.hashicorp.com/terraform/internals/debugging
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>TF_LOG writes timestamped log lines to stderr (or to TF_LOG_PATH); TF_LOG_PATH has no effect unless TF_LOG is also set.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: No configuration files</code></td>
-<td>Run <code>terraform init</code> first to initialize the working directory and download provider plugins.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to read state file: stat .terraform/terraform.tfstate: no such file or directory</code></td>
-<td>Ensure the backend is properly configured and initialized with <code>terraform init</code>, or check that the state file path is correct.</td>
-</tr>
-<tr>
-<td><code>Error: resource_type.name: resource not found</code></td>
-<td>Verify the resource address syntax matches your configuration (e.g., <code>aws_instance.example</code>) and that the resource exists in your Terraform code before importing.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7819,7 +7746,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

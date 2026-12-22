@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — CLI Reference", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_basebackup, pg_upgrade, vacuumdb, and reindexdb quick reference.", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — CLI Reference", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_basebackup, pg_upgrade, vacuumdb, and reindexdb quick reference.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8153,40 +8153,6 @@ PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_baseback
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span><span class="w">    </span><span class="c1"># one-liner</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-Atc<span class="w"> </span><span class="s2">"SELECT count(*) FROM pg_stat_activity;"</span><span class="w">  </span><span class="c1"># -A no align, -t tuples only</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>psql (15.2 (Debian 15.2-1.pgdg120+1), server 15.2)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Type "help" for help.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>postgres=# 
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>PostgreSQL 15.2 on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>42
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>psql: error: could not translate host name "10.0.1.10" to address: Name or service not known</code></td>
-<td>Verify the hostname/IP is correct and the PostgreSQL server is running and accessible from your network.</td>
-</tr>
-<tr>
-<td><code>psql: error: FATAL: Ident authentication failed for user "appuser"</code></td>
-<td>Check that the pg_hba.conf file permits the authentication method for this user/host combination, or switch to md5/scram-sha-256 authentication.</td>
-</tr>
-<tr>
-<td><code>psql: error: FATAL: password authentication failed for user "postgres"</code></td>
-<td>Ensure the password is correct, or use <code>sudo -u postgres psql</code> for local socket connections without a password prompt.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Meta-commands inside psql:</strong></p>
 <table>
 <thead>
@@ -8235,22 +8201,17 @@ PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_baseback
 </tbody>
 </table>
 <h2 id="pg_dump-pg_restore">pg_dump / pg_restore<a class="headerlink" href="#pg_dump-pg_restore" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Dump single DB (custom format)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pg_dump<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-Fc<span class="w"> </span>app_prod<span class="w"> </span>&gt;<span class="w"> </span>app_prod_<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.dump
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Dump all databases</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>pg_dumpall<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>&gt;<span class="w"> </span>all-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.sql
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Restore custom format (parallel)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>pg_restore<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>app_prod.dump
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Restore with create</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>pg_restore<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-C<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span>app_prod.dump
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>(no output — command completes silently)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Dump single DB (custom format)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pg_dump<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-Fc<span class="w"> </span>app_prod<span class="w"> </span>&gt;<span class="w"> </span>app_prod_<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.dump
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Dump all databases</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>pg_dumpall<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>&gt;<span class="w"> </span>all-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.sql
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Restore custom format (parallel)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>pg_restore<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>app_prod.dump
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Restore with create</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>pg_restore<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-C<span class="w"> </span>-d<span class="w"> </span>postgres<span class="w"> </span>app_prod.dump
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8262,14 +8223,6 @@ PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_baseback
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>pg_dump: error: connection to database "app_prod" failed: FATAL: role "postgres" does not exist</code></td>
-<td>Verify the PostgreSQL superuser exists and the <code>-U</code> parameter matches an actual role in your cluster.</td>
-</tr>
-<tr>
-<td><code>pg_restore: [archiver] could not open input file "app_prod.dump": No such file or directory</code></td>
-<td>Ensure the dump file path is correct and the file exists in the current directory or provide the full path.</td>
-</tr>
 <tr>
 <td><code>pg_restore: error: could not execute query: ERROR: database "app_prod" already exists</code></td>
 <td><strong>Don't drop a database to clear this error.</strong> It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup.</td>
@@ -8278,129 +8231,22 @@ PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_baseback
 </table>
 </div>
 <h2 id="pg_basebackup">pg_basebackup<a class="headerlink" href="#pg_basebackup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pg_basebackup<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>replication<span class="w"> </span>-D<span class="w"> </span>/backup/base<span class="w"> </span>-P<span class="w"> </span>-Xs<span class="w"> </span>-R
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># -Xs = include WAL; -R = write standby.signal</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pg_basebackup<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>replication<span class="w"> </span>-D<span class="w"> </span>/backup/base<span class="w"> </span>-P<span class="w"> </span>-Xs<span class="w"> </span>-R
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># -Xs = include WAL; -R = write standby.signal</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pg_basebackup: initiating base backup, waiting for checkpoint to complete
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pg_basebackup: checkpoint completed
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>24601/24601 kB (100%), 1/1 tablespace
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>pg_basebackup: write-ahead log start point: 0/2000028 on timeline 1
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>pg_basebackup: write-ahead log end point: 0/2000100 on timeline 1
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>pg_basebackup: base backup completed
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pg_basebackup: could not connect to server: FATAL: role "replication" does not exist</code></td>
-<td>Create the replication role with <code>CREATE ROLE replication WITH REPLICATION LOGIN;</code> on the primary server.</td>
-</tr>
-<tr>
-<td><code>pg_basebackup: could not create directory "/backup/base": Permission denied</code></td>
-<td>Ensure the backup directory exists and is writable by the PostgreSQL system user with <code>mkdir -p /backup/base &amp;&amp; chown postgres:postgres /backup/base</code>.</td>
-</tr>
-<tr>
-<td><code>pg_basebackup: could not receive data from WAL stream: ERROR: replication slot "pg_basebackup_slot" does not exist</code></td>
-<td>Create a replication slot on the primary with <code>SELECT pg_create_physical_replication_slot('pg_basebackup_slot');</code> or use <code>-C</code> flag to auto-create it.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="vacuumdb-reindexdb">vacuumdb / reindexdb<a class="headerlink" href="#vacuumdb-reindexdb" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vacuumdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>--analyze<span class="w"> </span>-d<span class="w"> </span>app_prod
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vacuumdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>--full<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>--table<span class="w"> </span>orders<span class="w">   </span><span class="c1"># full; locks table</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>reindexdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>app_prod
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vacuumdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>--analyze<span class="w"> </span>-d<span class="w"> </span>app_prod
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>vacuumdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>--full<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>--table<span class="w"> </span>orders<span class="w">   </span><span class="c1"># full; locks table</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>reindexdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>app_prod
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ANALYZE
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>VACUUM
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>REINDEX INDEX pg_toast.pg_toast_2619_index
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>REINDEX INDEX pg_toast.pg_toast_2620_index
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>REINDEX INDEX orders_pkey
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>REINDEX INDEX orders_user_id_idx
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>REINDEX INDEX orders_created_at_idx
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vacuumdb: error: could not connect to database server: FATAL: role "postgres" does not exist</code></td>
-<td>Create the postgres superuser role with <code>createuser -s postgres</code> or use an existing superuser name with <code>-U</code>.</td>
-</tr>
-<tr>
-<td><code>vacuumdb: error: database "app_prod" does not exist</code></td>
-<td>Verify the database name is correct and exists by running <code>psql -U postgres -l</code> to list all databases.</td>
-</tr>
-<tr>
-<td><code>ERROR: relation "orders" does not exist</code></td>
-<td>Confirm the table name and schema; if in a non-public schema, use <code>--table schema_name.orders</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="pg_upgrade">pg_upgrade<a class="headerlink" href="#pg_upgrade" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pg_upgrade<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/15/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-15/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--check<span class="w">   </span><span class="c1"># dry-run; remove --check for actual upgrade</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pg_upgrade<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/15/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-15/bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--check<span class="w">   </span><span class="c1"># dry-run; remove --check for actual upgrade</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Performing Consistency Checks
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>-----------------------------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Checking cluster versions                                   ok
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Checking database user is a superuser                       ok
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Checking database connection settings                       ok
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Checking for prepared transactions                          ok
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Checking for reg* data types                                ok
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Checking for contrib/isn with bigint-passing mismatch       ok
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Checking for tables WITH OIDS                               ok
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Checking for invalid "sql" aggregate functions              ok
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Checking for presence of required libraries                 ok
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Checking database user is a superuser                       ok
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Checking for prepared transactions                          ok
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>*Clusters are compatible*
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>could not connect to database server: could not translate host name "localhost" to address: Name or service not known</code></td>
-<td>Ensure PostgreSQL 15 is running and accepting connections on the default socket before running pg_upgrade.</td>
-</tr>
-<tr>
-<td><code>pg_upgrade: error: old cluster data and binary directories are not from the same server</code></td>
-<td>Verify that the --old-bindir points to the PostgreSQL 15 installation that created the data in --old-datadir (check version with <code>/usr/pgsql-15/bin/postgres --version</code>).</td>
-</tr>
-<tr>
-<td><code>pg_upgrade: error: could not find a "pg_dump" executable</code></td>
-<td>Confirm both PostgreSQL 15 and 16 are installed and their bin directories exist at the specified paths.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8437,7 +8283,7 @@ PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_baseback
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

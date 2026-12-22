@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Component States", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/component-states/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING — and what each state means...", "dateModified": "2026-11-26", "datePublished": "2026-06-02"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Component States", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/component-states/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vSAN classifies each object component's health — from the initial ABSENT state through DEGRADED and STALE to REBUILDING — and what each state means...", "dateModified": "2026-12-22", "datePublished": "2026-06-02"}</script>
   
 
   
@@ -9254,20 +9254,6 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check capacity — rebuild requires free space</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Used Capacity|Free Capacity"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Object UUID                          Health State      Policy
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>52a4c8f1-7d2e-4a9c-b1e3-9f2c6d8a1b3c Degraded         raid1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>7c9e3f2a-1b4d-8c6e-9a2f-5d3c1e8b4a7f Degraded         raid5
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6 Degraded         raid1
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Resync Queue Summary:
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  Total objects to resync: 3
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  Objects currently resyncing: 1
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  Estimated time remaining: 45 minutes
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  Resync rate: 125 MB/s
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Used Capacity: 2.8 TB
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Free Capacity: 1.2 TB
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -9278,14 +9264,6 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Ensure vSAN is enabled on the cluster and the ESXi host is part of a vSAN cluster; run <code>esxcli vsan cluster get</code> to verify.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown command or namespace</code></td>
-<td>Update ESXi to a supported version that includes the vsan debug command set, or verify vSAN license is active.</td>
-</tr>
 <tr>
 <td><code>Resync Queue Summary: (empty)</code></td>
 <td>This is normal if no objects are degraded; check actual object health with <code>esxcli vsan debug object list</code> to confirm cluster state.</td>
@@ -9303,20 +9281,13 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 - Host exits maintenance mode (Ensure Accessibility mode — data was not fully migrated)</p>
 <p><strong>What vSAN does:</strong> CLOM schedules a delta-sync — only the changed blocks need to be copied, not the full object. This is significantly faster than a full rebuild.</p>
 <p><strong>What you should do:</strong> Wait. STALE components resolve automatically via delta-sync. Do not remove the disk or the host while sync is in progress.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># STALE components appear in resync list</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stale
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Monitor delta-sync completion</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s2">"esxcli vsan debug resync summary get"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># STALE components appear in resync list</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stale
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Monitor delta-sync completion</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s2">"esxcli vsan debug resync summary get"</span>
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>STALE components appear in resync list
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Object UUID: 52e4f1a8-7c3a-4d92-b1e2-9f8c6d2a1b4e, Component UUID: a3b2c1d0-e5f4-4a3b-9c8d-7e6f5a4b3c2d, Status: STALE
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Object UUID: 7f6e5d4c-3b2a-1a0f-9e8d-7c6b5a4f3e2d, Component UUID: b4c3d2e1-f6a5-5b4c-0d9e-8f7a6b5c4d3e, Status: STALE
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Object UUID: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d, Component UUID: c5d4e3f2-a7b6-6c5d-1e0f-9a8b7c6d5e4f, Status: STALE
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Every 30.0s: esxcli vsan debug resync summary get
-</code></pre></div>
-<strong>Risk during STALE:</strong> The object remains accessible — reads go to the up-to-date copies while the STALE component syncs. Protection is temporarily reduced (similar to DEGRADED) but recovery is faster because data already exists on the disk.</p>
+<p><strong>Risk during STALE:</strong> The object remains accessible — reads go to the up-to-date copies while the STALE component syncs. Protection is temporarily reduced (similar to DEGRADED) but recovery is faster because data already exists on the disk.</p>
 <hr />
 <h3 id="rebuilding">REBUILDING<a class="headerlink" href="#rebuilding" title="Permanent link">&para;</a></h3>
 <p><strong>What it means:</strong> vSAN is actively writing a new component to replace a DEGRADED one. Data is being copied from the healthy component(s) to a new location.</p>
@@ -9326,57 +9297,21 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 - After rebalance operation moves a component to a different host</p>
 <p><strong>What vSAN does:</strong> Copies data from remaining healthy components to the new target location. During rebuild, I/O continues normally — the VM is not paused. However, rebuild I/O competes with VM workload I/O.</p>
 <p><strong>What you should do:</strong> Monitor progress. Do not perform further changes to the cluster (adding/removing hosts or disks) until rebuild completes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Monitor rebuild progress</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Shows: Active resyncing components, bytes remaining, estimated time</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Detailed per-object rebuild status</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Monitor rebuild progress</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Shows: Active resyncing components, bytes remaining, estimated time</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Detailed per-object rebuild status</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Active Resyncing Components: 12
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Bytes Remaining: 847.3 GB
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Estimated Time Remaining: 2h 14m
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Resync Rate: 104.5 MB/s
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Objects Being Resynced: 8
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Cluster UUID: 52d4a8f0-7c2a-4d91-b3e2-1a9c8f7e6d5b
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Object UUID                              Object Name          Bytes Remaining  Progress
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>52d4a8f0-7c2a-4d91-b3e2-1a9c8f7e6d5b    vm-prod-01.vmdk      156.2 GB         45%
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>7f3e1b9c-8d2a-4f91-c3e2-2b0d9g8f7e6c    vm-prod-02.vmdk      203.5 GB         32%
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>8g4f2c0d-9e3b-5g02-d4f3-3c1e0h9g8f7d    vm-backup-01.vmdk    187.8 GB         28%
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>9h5g3d1e-0f4c-6h13-e5g4-4d2f1i0h9g8e    vm-test-01.vmdk      124.6 GB         61%
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>0i6h4e2f-1g5d-7i24-f6h5-5e3g2j1i0h9f    vm-dev-01.vmdk       175.2 GB         38%
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vsan cluster is not healthy</code></td>
-<td>Verify all hosts are online and network connectivity is stable with <code>esxcli vsan cluster get</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command with root privileges or ensure your vSphere user has the required VSAN administrator role.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>Throttle rebuild during business hours:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Limit resync traffic to 500 Mbps (range 0-512; reduces VM impact)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Remove throttle during off-hours for faster completion (0 = no throttling)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Limit resync traffic to 500 Mbps (range 0-512; reduces VM impact)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Remove throttle during off-hours for faster completion (0 = no throttling)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9391,10 +9326,6 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 <tr>
 <td><code>Error: Unknown command or namespace vsan resync</code></td>
 <td>Verify vSAN is licensed and enabled on the cluster; this command requires vSAN to be active on the host.</td>
-</tr>
-<tr>
-<td><code>Error: The object or item could not be found</code></td>
-<td>Ensure the ESXi host is part of a vSAN cluster; standalone hosts do not support vSAN resync throttling commands.</td>
 </tr>
 </tbody>
 </table>
@@ -9442,37 +9373,12 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 </tbody>
 </table>
 <p><strong>Adjust the timer:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># View current value</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>repair
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Set via vCenter UI</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Cluster → Configure → vSAN → Advanced Options → clomRepairDelay</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># View current value</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>repair
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Set via vCenter UI</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Cluster → Configure → vSAN → Advanced Options → clomRepairDelay</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Repair Delay (seconds): 60
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Repair Timer: enabled
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Automatic Repair: true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan</code></td>
-<td>Ensure vSAN is licensed and enabled on the cluster, and run the command on an ESXi host that is part of the vSAN cluster.</td>
-</tr>
-<tr>
-<td><code>Error: Could not connect to the vSAN cluster</code></td>
-<td>Verify the host has network connectivity to other cluster members and that vSAN clustering is properly initialized with <code>esxcli vsan cluster list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="when-objects-become-inaccessible">When Objects Become INACCESSIBLE<a class="headerlink" href="#when-objects-become-inaccessible" title="Permanent link">&para;</a></h2>
 <p>INACCESSIBLE is not a component state — it is an object-level state that occurs when there are no accessible copies of a component remaining. The VM stops responding to I/O.</p>
@@ -9485,35 +9391,14 @@ How vSAN classifies each object component's health — from the initial ABSENT s
 2. Check which hosts are unreachable and restore connectivity first.
 3. If a host hardware failure caused it, restore the host rather than immediately decommissioning.
 4. If data is genuinely lost, restore from backup.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Identify inaccessible objects</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>inaccessible
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Detail (components, hosts, disks) for one inaccessible object</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Identify inaccessible objects</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>inaccessible
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Detail (components, hosts, disks) for one inaccessible object</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object-uuid&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify the VSAN cluster is healthy and the ESXi host has VSAN enabled by running <code>esxcli vsan cluster get</code>.</td>
-</tr>
-<tr>
-<td><code>Unknown command or namespace</code></td>
-<td>Ensure you are running this command on a VSAN-enabled ESXi host with VSAN service running; check with <code>esxcli vsan cluster get</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Escalate immediately to VMware GSS for any inaccessible object state — see Troubleshooting → Escalation.</p>
 
 
@@ -9537,7 +9422,7 @@ How vSAN classifies each object component's health — from the initial ABSENT s
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

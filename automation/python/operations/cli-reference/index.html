@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — CLI Reference", "url": "https://chrisanastasiadis.com/automation/python/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Python Script Execution Pipeline, Package Management (pip), Common Infrastructure Packages, Environment Variables...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — CLI Reference", "url": "https://chrisanastasiadis.com/automation/python/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Python Script Execution Pipeline, Package Management (pip), Common Infrastructure Packages, Environment Variables...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7642,31 +7642,6 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: Could not find a version that satisfies the requirement netapp-ontap</code></td>
-<td>Verify the package name is correct (it may be <code>netapp-lib</code> or require a private PyPI index) and check your pip index configuration.</td>
-</tr>
-<tr>
-<td><code>error: Microsoft Visual C++ 14.0 or greater is required</code></td>
-<td>Install the Microsoft C++ Build Tools or use a pre-built wheel; on Linux/macOS this typically indicates a missing development headers package like <code>python3-dev</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR: pip's dependency resolver does not currently take into account all the packages that are installed</code></td>
-<td>This is a warning about conflicting transitive dependencies; verify the installation succeeded and test imports to confirm functionality.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="environment-variables">Environment Variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Pass environment variables to a Python script</span>
@@ -7699,10 +7674,6 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 </thead>
 <tbody>
 <tr>
-<td><code>KeyError: 'API_KEY'</code></td>
-<td>Use <code>os.environ.get("API_KEY", "default")</code> instead of <code>os.environ["API_KEY"]</code> to provide a fallback value.</td>
-</tr>
-<tr>
 <td>Variables read as <code>None</code> although a <code>.env</code> file exists</td>
 <td><code>load_dotenv()</code> does not raise when it finds no file — it searches upward from the calling script's directory (not the shell's working directory) and silently loads nothing. Pass the path explicitly, <code>load_dotenv("/path/to/.env")</code>, or use <code>load_dotenv(verbose=True)</code> to log a missing file (<a href="https://github.com/theskumar/python-dotenv">python-dotenv</a>).</td>
 </tr>
@@ -7731,31 +7702,6 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output depends on your scripts and data (`python3 -m json.tool` indents with 4 spaces by default); see https://docs.python.org/3/library/json.html#module-json.tool
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>python3: No such file or directory</code></td>
-<td>Use <code>python</code> instead if Python 3 is the default, or verify Python 3 is installed with <code>which python3</code>.</td>
-</tr>
-<tr>
-<td><code>ModuleNotFoundError: No module named 'mypackage'</code></td>
-<td>Ensure the package is in PYTHONPATH or install it with <code>pip install -e .</code> from the package directory.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1</code></td>
-<td>Verify the API endpoint is returning valid JSON and check the curl response with <code>curl -s https://api.example.com/status | head -c 200</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="debugging">Debugging<a class="headerlink" href="#debugging" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Run with pdb (Python debugger) — breaks at first line</span>
@@ -7785,31 +7731,6 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output depends on the script being debugged; see https://docs.python.org/3/library/pdb.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ModuleNotFoundError: No module named 'netapp_ontap'</code></td>
-<td>Install the missing module with <code>pip3 install netapp-ontap</code> or verify the correct package name.</td>
-</tr>
-<tr>
-<td><code>(Pdb) command not found</code></td>
-<td>Ensure you are inside the pdb interactive session; type <code>help</code> to see available commands or <code>c</code> to continue execution.</td>
-</tr>
-<tr>
-<td><code>SyntaxError: invalid syntax</code></td>
-<td>Check that <code>breakpoint()</code> is only used in Python 3.7+; for earlier versions, use <code>import pdb; pdb.set_trace()</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="logging-vs-print">Logging vs print<a class="headerlink" href="#logging-vs-print" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Prefer logging over print() for production scripts</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -7910,10 +7831,6 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 <td><code>ERROR: Could not find a version that satisfies the requirement netapp-ontap==&lt;version&gt;</code></td>
 <td>Verify the package name and version exist on PyPI, or use a version available in your organization's private repository.</td>
 </tr>
-<tr>
-<td><code>ModuleNotFoundError: No module named 'requests'</code></td>
-<td>Ensure pip install completed successfully and the virtual environment is activated before running the import test.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -7953,7 +7870,7 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

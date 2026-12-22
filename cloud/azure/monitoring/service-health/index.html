@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Service Health", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/service-health/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Service Health provides personalised alerts and guidance for Azure service issues, planned maintenance, and health advisories that affect the...", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Service Health", "url": "https://chrisanastasiadis.com/cloud/azure/monitoring/service-health/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Service Health provides personalised alerts and guidance for Azure service issues, planned maintenance, and health advisories that affect the...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8460,27 +8460,6 @@ Azure Service Health provides personalised alerts and guidance for Azure service
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The Resource 'Microsoft.Compute/virtualMachines/myVM' under resource group 'myRG' was not found.</code></td>
-<td>Verify the resource group name and VM name are correct using <code>az vm list --resource-group myRG</code>.</td>
-</tr>
-<tr>
-<td><code>AuthorizationFailed: The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.ResourceHealth/availabilityStatuses/read' over scope '/subscriptions/xxx/resourceGroups/myRG'.</code></td>
-<td>Ensure your user account has at least Reader role on the subscription or resource group using <code>az role assignment list --assignee user@example.com</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="creating-service-health-alerts">Creating Service Health Alerts<a class="headerlink" href="#creating-service-health-alerts" title="Permanent link">&para;</a></h2>
 <p>Service Health alerts notify your team when an incident, planned maintenance, or advisory affects services in regions you select.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an action group for service health notifications</span>
@@ -8505,66 +8484,6 @@ Azure Service Health provides personalised alerts and guidance for Azure service
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>--condition<span class="w"> </span><span class="s2">"category=ServiceHealth and properties.incidentType=Maintenance"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--action-group<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/actionGroups/service-health-ag",
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "location": "global",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "name": "service-health-ag",
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  "resourceGroup": "myRG",
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  "shortName": "SvcHlth",
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  "type": "Microsoft.Insights/actionGroups"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>}
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>{
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/activityLogAlerts/svc-health-incident-alert",
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  "name": "svc-health-incident-alert",
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  "resourceGroup": "myRG",
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  "type": "Microsoft.Insights/activityLogAlerts",
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "enabled": true,
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  "condition": {
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    "allOf": [
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>      {
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        "field": "category",
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        "equals": "ServiceHealth"
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>      },
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>      {
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        "field": "properties.incidentType",
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        "equals": "Incident"
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>      }
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    ]
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>  }
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>}
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>{
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/microsoft.insights/activityLogAlerts/svc-health-maintenance-alert",
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>  "name": "svc-health-maintenance-alert",
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>  "resourceGroup": "myRG",
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>  "type": "Microsoft.Insights/activityLogAlerts",
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>  "enabled": true
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceGroupNotFound : The resource group 'myRG' could not be found.</code></td>
-<td>Verify the resource group exists in your subscription with <code>az group list</code> and use the correct name.</td>
-</tr>
-<tr>
-<td><code>InvalidResourceId : The provided resource ID for action group is invalid or does not exist.</code></td>
-<td>Replace <code>&lt;sub-id&gt;</code> with your actual subscription ID from <code>az account show --query id -o tsv</code>.</td>
-</tr>
-<tr>
-<td><code>BadRequest : The condition syntax is invalid.</code></td>
-<td>Simplify the condition to use only supported fields like <code>category=ServiceHealth and properties.incidentType=Incident</code> without nested array filters.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="resource-health-states">Resource Health States<a class="headerlink" href="#resource-health-states" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8592,116 +8511,35 @@ Azure Service Health provides personalised alerts and guidance for Azure service
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List availability status for resources in a resource group</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Get availability status for all VMs in subscription</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>az<span class="w"> </span>graph<span class="w"> </span>query<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">  HealthResources</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">  | where type == 'microsoft.resourcehealth/availabilitystatuses'</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">  | where properties.availabilityState != 'Available'</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">  | project name, resourceGroup, properties.availabilityState</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span>table
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List availability status for resources in a resource group</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Get availability status for all VMs in subscription</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>az<span class="w"> </span>graph<span class="w"> </span>query<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s2">  HealthResources</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s2">  | where type == 'microsoft.resourcehealth/availabilitystatuses'</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s2">  | where properties.availabilityState != 'Available'</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s2">  | project name, resourceGroup, properties.availabilityState</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Name                             ResourceGroup    AvailabilityState
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>---------------------------------  ---------------  -------------------
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>vm-prod-01                         myRG             Degraded
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>storage-account-backup             myRG             Unknown
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>app-service-web-01                 myRG             Unavailable
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Name                             ResourceGroup    AvailabilityState
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>---------------------------------  ---------------  -------------------
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>vm-prod-01                         myRG             Degraded
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>vm-staging-02                      stagingRG        Unknown
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>cosmos-db-primary                  prodRG           Unavailable
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>sql-db-failover                    prodRG           Degraded
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>keyvault-east                      securityRG       Unknown
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ResourceNotFound: The resource group 'myRG' could not be found.</code></td>
-<td>Verify the resource group name with <code>az group list</code> and correct the <code>--resource-group</code> parameter.</td>
-</tr>
-<tr>
-<td><code>AuthorizationFailed: The client 'user@example.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.ResourceHealth/availabilityStatuses/read' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/resourcegroups/myRG'.</code></td>
-<td>Ensure your Azure account has the Reader role or higher on the resource group using <code>az role assignment create --role Reader --assignee &lt;user-id&gt; --scope /subscriptions/&lt;sub-id&gt;/resourceGroups/myRG</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="planned-maintenance-queries">Planned Maintenance Queries<a class="headerlink" href="#planned-maintenance-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Query activity log for upcoming maintenance events</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Query activity log for upcoming maintenance events</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.eventType=='PlannedMaintenance']"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
+</code></pre></div>
+<h2 id="root-cause-analysis-rca-reports">Root Cause Analysis (RCA) Reports<a class="headerlink" href="#root-cause-analysis-rca-reports" title="Permanent link">&para;</a></h2>
+<p>After a service incident is resolved, Microsoft publishes a Post-Incident Review (PIR) / RCA document. Access it via the Service Health blade in the Azure portal under the specific incident, or subscribe to email notifications that include the PIR link when published.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Get incident details from activity log</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.eventType=='PlannedMaintenance']"</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.eventType=='ServiceIssue']"</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: (InvalidFilterExpression) The filter expression is invalid.</code></td>
-<td>Verify the filter syntax matches Azure Monitor's OData format; use single quotes around the entire filter string and check property names against the activity log schema.</td>
-</tr>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index array with string "eventTimestamp"</code></td>
-<td>The query returned an empty array; extend the <code>--start-time</code> window (e.g., <code>-v-90d</code> instead of <code>-v-30d</code>) or remove the <code>incidentType</code> filter to broaden results.</td>
-</tr>
-<tr>
-<td><code>ERROR: (AuthorizationFailed) The client does not have authorization to perform action 'microsoft.insights/eventtypes/values/read'.</code></td>
-<td>Ensure your Azure account has the "Monitoring Reader" or "Reader" role assigned at the subscription scope.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="root-cause-analysis-rca-reports">Root Cause Analysis (RCA) Reports<a class="headerlink" href="#root-cause-analysis-rca-reports" title="Permanent link">&para;</a></h2>
-<p>After a service incident is resolved, Microsoft publishes a Post-Incident Review (PIR) / RCA document. Access it via the Service Health blade in the Azure portal under the specific incident, or subscribe to email notifications that include the PIR link when published.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Get incident details from activity log</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[?properties.eventType=='ServiceIssue']"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:0): Cannot index null with string "properties"</code></td>
-<td>Ensure the activity log returned valid JSON by removing the <code>jq</code> filter temporarily to verify the response structure.</td>
-</tr>
-<tr>
-<td><code>The provided filter value is invalid</code></td>
-<td>Use the correct ServiceHealth filter syntax: <code>"category eq 'ServiceHealth' and level eq 'Error'"</code> or verify the filter parameter name with <code>az monitor activity-log list --help</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 
 
 
@@ -8724,7 +8562,7 @@ Azure Service Health provides personalised alerts and guidance for Azure service
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

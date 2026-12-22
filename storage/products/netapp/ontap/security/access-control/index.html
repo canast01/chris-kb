@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Login Management, Audit Logging.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Login Management, Audit Logging.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8469,12 +8469,6 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Create a service account using the custom role</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-user-or-group-name<span class="w"> </span>svc-monitor<span class="w"> </span>-application<span class="w"> </span>ssh<span class="w"> </span>-authentication-method<span class="w"> </span>publickey<span class="w"> </span>-role<span class="w"> </span>monitor-role
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — command completes silently)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>(no output — command completes silently)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>(no output — command completes silently)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>(no output — command completes silently)
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8490,10 +8484,6 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
-<td><code>Error: Command directory "snapmirror show" not found.</code></td>
-<td>Verify the exact command directory name using <code>security login role show -role admin</code> and use the correct command path (e.g., <code>snapmirror</code> instead of <code>snapmirror show</code>).</td>
-</tr>
-<tr>
 <td><code>Error: User "svc-monitor" already exists.</code></td>
 <td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
 </tr>
@@ -8505,31 +8495,16 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 <p class="admonition-title">Commands that changed or deleted accounts removed</p>
 <p>The old block listed accounts, but also <strong>created an admin login</strong>, changed passwords, and locked, unlocked or <strong>deleted</strong> accounts. If anyone used it, keep any open admin session open. Test sign-in from a <strong>separate</strong> session, and look for unexpected admin logins, or locked or deleted accounts. <strong>Don't delete or recreate accounts to undo it.</strong> If you're locked out, <strong>don't restart or reset anything</strong>. Contact NetApp support. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show all sign-in accounts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show all sign-in accounts</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>security<span class="w"> </span>login<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
 <p><strong>Admin action auditing</strong>: All CLI, API, and System Manager operations by authenticated users are captured in the ONTAP audit log:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># View recent administrative audit events</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Vserver     User      Ip Address      Event                           Result
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>----------- --------- --------------- ------------------------------- -------
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>cluster1    admin     192.168.1.50    login                           success
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>cluster1    admin     192.168.1.50    set advanced-privilege          success
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>cluster1    admin     192.168.1.50    storage aggregate show           success
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>cluster1    admin     192.168.1.50    volume create                    success
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>cluster1    admin     192.168.1.50    security audit log show          success
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cluster1    admin     192.168.1.50    logout                           success
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Vserver     User      Ip Address      Event                           Result Time
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>----------- --------- --------------- ------------------------------- ------- -------------------------
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>cluster1    admin     192.168.1.50    login                           success 2024-01-15 14:32:18 -05:00
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>cluster1    admin     192.168.1.50    volume snapshot create          success 2024-01-15 13:47:22 -05:00
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>cluster1    admin     192.168.1.50    security ssl modify              success 2024-01-15 12:15:09 -05:00
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># View recent administrative audit events</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8542,10 +8517,6 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command not found: security audit log show</code></td>
-<td>Verify you are connected to a NetApp ONTAP cluster (not a different storage system) using <code>system node show</code>.</td>
-</tr>
-<tr>
 <td><code>Error: Access denied. Insufficient privileges to view audit logs</code></td>
 <td>Ensure your user account has admin or audit-admin role by running <code>security login show -user-or-group-name &lt;username&gt;</code>.</td>
 </tr>
@@ -8553,12 +8524,9 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 </table>
 </div>
 <p><strong>File access auditing via ONTAP Audit Framework</strong>: Captures NFS and SMB file access events to an EVTX audit log on a designated NAS volume:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Configure SVM-level file access auditing</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vserver<span class="w"> </span>audit<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>/audit_logs<span class="w"> </span>-events<span class="w"> </span>file-ops,cifs-logon-logoff
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>vserver<span class="w"> </span>audit<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Configure SVM-level file access auditing</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vserver<span class="w"> </span>audit<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>/audit_logs<span class="w"> </span>-events<span class="w"> </span>file-ops,cifs-logon-logoff
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>vserver<span class="w"> </span>audit<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8574,64 +8542,15 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 <td><code>Error: "audit" is not a recognized command.</code></td>
 <td><code>security audit</code> (management-command auditing) and <code>vserver audit</code> (NAS file-access auditing) are separate command directories; use the one that matches the audit you need.</td>
 </tr>
-<tr>
-<td><code>Error: destination "/audit_logs" does not exist</code></td>
-<td>Create the audit log destination directory first using <code>volume create -vserver &lt;svm&gt; -volume audit_logs -aggregate &lt;aggr&gt; -size 10GB</code> or specify an existing path.</td>
-</tr>
-<tr>
-<td><code>Error: vserver &lt;svm&gt; does not exist or access is denied</code></td>
-<td>Verify the SVM name is correct and you have cluster administrator or SVM administrator credentials with audit permissions.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <p><strong>FPolicy for file access control and monitoring</strong>: FPolicy intercepts file operations and can send them to an external FPolicy server (DLP, ransomware detection, archiving):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show FPolicy configuration</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>fpolicy<span class="w"> </span>show
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>fpolicy<span class="w"> </span>policy<span class="w"> </span>show
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>fpolicy<span class="w"> </span>policy<span class="w"> </span>scope<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show FPolicy configuration</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>fpolicy<span class="w"> </span>show
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>fpolicy<span class="w"> </span>policy<span class="w"> </span>show
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>fpolicy<span class="w"> </span>policy<span class="w"> </span>scope<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Vserver         Policy Name                    Event
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>-----------     -------------------------------- --------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>svm-prod        ransomware-protection          file-create
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>svm-prod        ransomware-protection          file-write
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>svm-prod        data-audit                     file-access
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>svm-dev         basic-monitoring               file-create
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>svm-dev         basic-monitoring               file-delete
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Vserver         Policy Name          Status    Scope Name
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>-----------     -------------------- --------- --------------------
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>svm-prod        ransomware-protection enabled  prod-shares
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>svm-prod        data-audit           enabled   audit-scope
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>svm-dev         basic-monitoring     disabled  dev-scope
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Vserver         Policy Name          Scope Name       Volumes
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>-----------     -------------------- --------------- ----------------
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>svm-prod        ransomware-protection prod-shares     vol_data_01, vol_data_02
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>svm-prod        data-audit           audit-scope     vol_audit
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>svm-dev         basic-monitoring     dev-scope       vol_dev_01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: fpolicy</code></td>
-<td>Ensure you are connected to a NetApp ONTAP cluster with admin privileges and run the command from the ONTAP CLI, not the local shell.</td>
-</tr>
-<tr>
-<td><code>Error: This operation is not permitted: insufficient privileges</code></td>
-<td>Verify your user account has the "security" or "admin" role assigned in ONTAP.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8661,7 +8580,7 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

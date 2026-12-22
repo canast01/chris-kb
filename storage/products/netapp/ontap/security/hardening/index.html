@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Hardening", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security hardening for ONTAP focuses on reducing attack surface, enforcing strong authentication, encrypting management and data traffic, and enabling...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Hardening", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security hardening for ONTAP focuses on reducing attack surface, enforcing strong authentication, encrypting management and data traffic, and enabling...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8740,12 +8740,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-user-or-group-name<span class="w"> </span>diag<span class="w"> </span>-fields<span class="w"> </span>is-account-locked
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Expected: is-account-locked: true</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Vserver     Username Account Locked
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>----------- -------- --------------
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>prod-cluster diag     true
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8757,10 +8751,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 </thead>
 <tbody>
 <tr>
-<td><code>Error: "diag" is not a valid username for Vserver "prod-cluster"</code></td>
-<td>Verify the cluster name with <code>cluster show</code> and ensure the diag account exists on that specific Vserver.</td>
-</tr>
-<tr>
 <td><code>Error: This operation is not permitted: User "admin" does not have permission to execute the command "security login lock"</code></td>
 <td>Confirm your user account has the "admin" or equivalent security role by running <code>security login show -user-or-group-name &lt;your-user&gt;</code>.</td>
 </tr>
@@ -8768,14 +8758,14 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 </table>
 </div>
 <h3 id="session-timeout">Session Timeout<a class="headerlink" href="#session-timeout" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Set CLI session idle timeout to 10 minutes (-timeout is in minutes; 0 disables)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>system<span class="w"> </span>timeout<span class="w"> </span>modify<span class="w"> </span>-timeout<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Verify timeout</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>system<span class="w"> </span>timeout<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Set CLI session idle timeout to 10 minutes (-timeout is in minutes; 0 disables)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>system<span class="w"> </span>timeout<span class="w"> </span>modify<span class="w"> </span>-timeout<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Verify timeout</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>system<span class="w"> </span>timeout<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>system timeout show: output varies; see
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>https://docs.netapp.com/us-en/ontap-cli/system-timeout-show.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>system timeout show: output varies; see
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>https://docs.netapp.com/us-en/ontap-cli/system-timeout-show.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8804,30 +8794,18 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <hr />
 <h2 id="protocol-hardening">Protocol Hardening<a class="headerlink" href="#protocol-hardening" title="Permanent link">&para;</a></h2>
 <h3 id="tls-hardening">TLS Hardening<a class="headerlink" href="#tls-hardening" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enforce TLS 1.2 minimum for HTTPS management interfaces</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Verify current TLS configuration</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>security<span class="w"> </span>config<span class="w"> </span>show
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># For highest security environments, enforce TLS 1.2 only on both interfaces</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Verify with an external SSL test</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;cluster-mgmt-ip&gt;:443<span class="w"> </span>-tls1_1
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Should fail if TLS 1.2 minimum is properly enforced</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no output — command completes silently)
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Interface  Min Protocol Version  Max Protocol Version
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>---------  -------------------  -------------------
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>HTTPS      TLSv1.2              TLSv1.3
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>SSL        TLSv1.2              TLSv1.3
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>(no output — command completes silently)
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>CONNECTED(00000000)
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>140735289847616:error:1409442E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_read_c.c:659:SSL alert number 70
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Enforce TLS 1.2 minimum for HTTPS management interfaces</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify current TLS configuration</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>security<span class="w"> </span>config<span class="w"> </span>show
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># For highest security environments, enforce TLS 1.2 only on both interfaces</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Verify with an external SSL test</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;cluster-mgmt-ip&gt;:443<span class="w"> </span>-tls1_1
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Should fail if TLS 1.2 minimum is properly enforced</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8843,189 +8821,78 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <td><code>security config modify</code> rejected</td>
 <td><code>-supported-protocols</code> is an advanced-privilege parameter (run <code>set -privilege advanced</code> first); valid values are TLSv1.3, TLSv1.2, TLSv1.1, TLSv1, SSLv3 per the <a href="https://docs.netapp.com/us-en/ontap-cli/security-config-modify.html">security config modify reference</a>.</td>
 </tr>
-<tr>
-<td><code>Error: command not found: openssl</code></td>
-<td>Install openssl on your management workstation or use a dedicated SSL testing tool; the ONTAP cluster itself does not require openssl for this configuration.</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused</code></td>
-<td>Ensure the cluster management IP is correct and reachable from your test host, and verify the HTTPS management interface is enabled with <code>network interface show -vserver &lt;cluster&gt; -role mgmt</code>.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <h3 id="ssh-cipher-hardening">SSH Cipher Hardening<a class="headerlink" href="#ssh-cipher-hardening" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Restrict SSH to strong ciphers (remove CBC mode ciphers)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>-ciphers<span class="w"> </span>aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>-mac-algorithms<span class="w"> </span>hmac-sha2-256,hmac-sha2-512
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Verify SSH settings</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>security<span class="w"> </span>ssh<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Restrict SSH to strong ciphers (remove CBC mode ciphers)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>-ciphers<span class="w"> </span>aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>-mac-algorithms<span class="w"> </span>hmac-sha2-256,hmac-sha2-512
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Verify SSH settings</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>security<span class="w"> </span>ssh<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Vserver: cluster-prod-01
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Ciphers: aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>MACs: hmac-sha2-256,hmac-sha2-512
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Key Exchange Algorithms: diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Hostkey Algorithms: ssh-rsa,rsa-sha2-256,rsa-sha2-512,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Vserver "&lt;cluster-name&gt;" does not exist</code></td>
-<td>Replace <code>&lt;cluster-name&gt;</code> with the actual cluster name from <code>cluster identity show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid cipher name "aes256-ctr"</code></td>
-<td>Verify cipher names match your ONTAP version's supported list using <code>security ssh show -fields ciphers</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="disable-legacy-protocols">Disable Legacy Protocols<a class="headerlink" href="#disable-legacy-protocols" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Disable Telnet</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>telnet<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Disable RSH</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>rsh<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Verify both are disabled</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>security<span class="w"> </span>protocol<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Disable Telnet</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>telnet<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Disable RSH</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>rsh<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Verify both are disabled</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>security<span class="w"> </span>protocol<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>security protocol modify -application telnet -enabled false
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>(no output — command completes silently)
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>security protocol modify -application rsh -enabled false
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>(no output — command completes silently)
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>security protocol show
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Application     Enabled
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>-----------     -------
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>telnet          false
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>rsh             false
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>ssh             true
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>snmp            true
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>http            false
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>https           true
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>ndmp            true
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>nfs             true
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>cifs            true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "telnet" is not a valid application name</code></td>
-<td>Use the exact application name from <code>security protocol show</code> output; verify spelling matches ONTAP's protocol list.</td>
-</tr>
-<tr>
-<td><code>Error: This operation is not permitted: admin role lacks "security" API access</code></td>
-<td>Ensure your user account has the "admin" or equivalent security management role assigned.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="disable-smb1">Disable SMB1<a class="headerlink" href="#disable-smb1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Disable SMB1 (vulnerable to EternalBlue and similar exploits)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb1-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Verify SMB1 is disabled</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>smb1-enabled
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Expected: smb1-enabled: false</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Enable SMB signing (prevents man-in-the-middle attacks on SMB traffic)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>security<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-is-signing-required<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Disable SMB1 (vulnerable to EternalBlue and similar exploits)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb1-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify SMB1 is disabled</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>smb1-enabled
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Expected: smb1-enabled: false</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Enable SMB signing (prevents man-in-the-middle attacks on SMB traffic)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>security<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-is-signing-required<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>vserver cifs options modify -vserver prod-svm-01 -smb1-enabled false
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>(no output — command completes silently)
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>vserver cifs options show -vserver prod-svm-01 -fields smb1-enabled
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Vserver          SMB1 Enabled
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>---------------- ----------------
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>prod-svm-01      false
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>vserver cifs security modify -vserver prod-svm-01 -is-signing-required true
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "prod-svm-01" is not a valid vserver name</code></td>
-<td>Verify the SVM name with <code>vserver show</code> and replace <code>&lt;svm&gt;</code> with the correct vserver name.</td>
-</tr>
-<tr>
-<td><code>Error: CIFS is not configured on vserver "prod-svm-01"</code></td>
-<td>Enable CIFS on the SVM first with <code>vserver cifs create -vserver &lt;svm&gt; -cifs-server &lt;netbios-name&gt; -domain &lt;domain&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: This operation is not permitted: SMB1 is required for legacy clients</code></td>
-<td>If legacy clients require SMB1, document the exception and use <code>-smb1-enabled true</code> instead, or plan a client upgrade.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="snmp-hardening">SNMP Hardening<a class="headerlink" href="#snmp-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Delete all SNMPv1/v2c community strings</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>public
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>private
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Confirm no community strings remain</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>show
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Expected: no entries</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Create an SNMPv3 user (USM); ONTAP prompts for the authentication protocol</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># and password, then the privacy protocol (aes128) and password</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-user-or-group-name<span class="w"> </span>snmpv3monitor<span class="w"> </span>-application<span class="w"> </span>snmp<span class="w"> </span>-authentication-method<span class="w"> </span>usm
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Add the monitoring server as an SNMPv3 trap host</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>add<span class="w"> </span>-peer-address<span class="w"> </span>&lt;monitoring-server-ip&gt;<span class="w"> </span>-usm-username<span class="w"> </span>snmpv3monitor
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Verify SNMP configuration</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-application<span class="w"> </span>snmp
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Delete all SNMPv1/v2c community strings</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>public
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>delete<span class="w"> </span>-community-name<span class="w"> </span>private
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Confirm no community strings remain</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>system<span class="w"> </span>snmp<span class="w"> </span>community<span class="w"> </span>show
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Expected: no entries</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Create an SNMPv3 user (USM); ONTAP prompts for the authentication protocol</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># and password, then the privacy protocol (aes128) and password</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-user-or-group-name<span class="w"> </span>snmpv3monitor<span class="w"> </span>-application<span class="w"> </span>snmp<span class="w"> </span>-authentication-method<span class="w"> </span>usm
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Add the monitoring server as an SNMPv3 trap host</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>add<span class="w"> </span>-peer-address<span class="w"> </span>&lt;monitoring-server-ip&gt;<span class="w"> </span>-usm-username<span class="w"> </span>snmpv3monitor
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># Verify SNMP configuration</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>system<span class="w"> </span>snmp<span class="w"> </span>show
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>security<span class="w"> </span>login<span class="w"> </span>show<span class="w"> </span>-application<span class="w"> </span>snmp
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>system<span class="w"> </span>snmp<span class="w"> </span>traphost<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>system snmp community delete -community-name public
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>(no output — command completes silently)
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>system snmp community delete -community-name private
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>(no output — command completes silently)
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>system snmp community show
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>(no entries)
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>security login create -user-or-group-name snmpv3monitor -application snmp -authentication-method usm
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Enter the authoritative entity's EngineID [local EngineID]:
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Which authentication protocol do you want to choose (none, md5, sha, sha2-256, sha512) [none]:
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>(vendor example prompts; source:
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>https://docs.netapp.com/us-en/ontap/networking/configure_snmpv3_users_in_a_cluster.html)
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>system snmp show / system snmp traphost show: output varies; see
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>https://docs.netapp.com/us-en/ontap-cli/system-snmp-show.html
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>https://docs.netapp.com/us-en/ontap-cli/system-snmp-traphost-show.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>system snmp community delete -community-name public
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>(no output — command completes silently)
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>system snmp community delete -community-name private
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>(no output — command completes silently)
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>system snmp community show
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>(no entries)
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>security login create -user-or-group-name snmpv3monitor -application snmp -authentication-method usm
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>Enter the authoritative entity's EngineID [local EngineID]:
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>Which authentication protocol do you want to choose (none, md5, sha, sha2-256, sha512) [none]:
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>(vendor example prompts; source:
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>https://docs.netapp.com/us-en/ontap/networking/configure_snmpv3_users_in_a_cluster.html)
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>system snmp show / system snmp traphost show: output varies; see
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>https://docs.netapp.com/us-en/ontap-cli/system-snmp-show.html
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>https://docs.netapp.com/us-en/ontap-cli/system-snmp-traphost-show.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9041,91 +8908,30 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <td><code>Error: entry already exists.</code></td>
 <td>Verify the community string or user does not already exist before creation; use <code>system snmp community show</code> or <code>security login show -application snmp</code> to check.</td>
 </tr>
-<tr>
-<td><code>Error: Invalid IP address &lt;monitoring-server-ip&gt;</code></td>
-<td>Replace the placeholder with a valid IPv4 or IPv6 address in dotted-decimal or colon-hexadecimal notation.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed: invalid password complexity</code></td>
-<td>Ensure both <code>&lt;strong-auth-passphrase&gt;</code> and <code>&lt;strong-priv-passphrase&gt;</code> meet minimum length (8 characters) and complexity requirements.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <hr />
 <h2 id="autosupport-security">AutoSupport Security<a class="headerlink" href="#autosupport-security" title="Permanent link">&para;</a></h2>
 <p>AutoSupport transmits cluster telemetry to NetApp and optionally to internal addresses. Ensure HTTPS is used and that proxy configuration is in place if direct internet access is not available from the cluster management network.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Set all nodes to use HTTPS for AutoSupport delivery</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-transport<span class="w"> </span>https
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Configure a proxy if the cluster management LIF cannot reach the internet directly</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-proxy-url<span class="w"> </span>http://proxy.example.local:8080
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Set the internal notification address for callhome events</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-noteto<span class="w"> </span>ops-storage@corp.local
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Verify HTTPS connectivity to NetApp AutoSupport endpoints</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Test AutoSupport delivery</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># Confirm test message was delivered</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>*
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c1"># Look for status: sent-successful</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>node-1::*&gt; system node autosupport modify -node * -transport https
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>node-2::*&gt; system node autosupport modify -node * -transport https
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>(no output — command completes silently)
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>node-1::*&gt; system node autosupport modify -node * -proxy-url http://proxy.example.local:8080
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>node-2::*&gt; system node autosupport modify -node * -proxy-url http://proxy.example.local:8080
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>(no output — command completes silently)
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>node-1::*&gt; system node autosupport modify -node * -noteto ops-storage@corp.local
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>node-2::*&gt; system node autosupport modify -node * -noteto ops-storage@corp.local
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>(no output — command completes silently)
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>node-1::*&gt; system node autosupport check show
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Node: node-1
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>  Connectivity Status: PASSED
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>  HTTPS Connectivity: PASSED
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>  Proxy Configuration: PASSED
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>  DNS Resolution: PASSED
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>Node: node-2
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>  Connectivity Status: PASSED
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>  HTTPS Connectivity: PASSED
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>  Proxy Configuration: PASSED
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>  DNS Resolution: PASSED
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>node-1::*&gt; system node autosupport invoke -node * -type test
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>node-1: AutoSupport test message queued for delivery
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>node-2: AutoSupport test message queued for delivery
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>node-1::*&gt; system node autosupport history show -node *
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>Node: node-1
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>  Sequence Number: 4521
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>  Subject: AutoSupport DAILY [node-1] 192.168.1.10
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>  Status: sent-successful
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>  Timestamp: 2024-01-15 14:32:15 UTC
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>
-<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>  Sequence Number: 4520
-<a id="__codelineno-17-38" name="__codelineno-17-38" href="#__codelineno-17-38"></a>  Subject: AutoSupport TEST [node-1] 192.168.1.10
-<a id="__codelineno-17-39" name="__codelineno-17-39" href="#__codelineno-17-39"></a>  Status: sent-successful
-<a id="__codelineno-17-40" name="__codelineno-17-40" href="#__codelineno-17-40"></a>  Timestamp: 2024-01-15 14:28:42 UTC
-<a id="__codelineno-17-41" name="__codelineno-17-41" href="#__codelineno-17-41"></a>
-<a id="__codelineno-17-42" name="__codelineno-17-42" href="#__codelineno-17-42"></a>  Sequence Number: 4519
-<a id="__codelineno-17-43" name="__codelineno-17-43" href="#__codelineno-17-43"></a>  Subject: AutoSupport DAILY [node-1] 192.168.1.10
-<a id="__codelineno-17-44" name="__codelineno-17-44" href="#__codelineno-17-44"></a>  Status: sent-successful
-<a id="__codelineno-17-45" name="__codelineno-17-45" href="#__codelineno-17-45"></a>  Timestamp: 2024-01-14 23:00:08 UTC
-<a id="__codelineno-17-46" name="__codelineno-17-46" href="#__codelineno-17-46"></a>
-<a id="__codelineno-17-47" name="__codelineno-17-47" href="#__codelineno-17-47"></a>Node: node-2
-<a id="__codelineno-17-48" name="__codelineno-17-48" href="#__codelineno-17-48"></a>  Sequence Number: 4518
-<a id="__codelineno-17-49" name="__codelineno-17-49" href="#__codelineno-17-49"></a>  Subject: AutoSupport DAILY [node-2] 192.168.1.11
-<a id="__codelineno-17-50" name="__codelineno-17-50" href="#__codelineno-17-50"></a>  Status: sent-successful
-<a id="__codelineno-17-51" name="__codelineno-17-51" href="#__codelineno-17-51"></a>  Timestamp: 2024-01-15 14:32:10 UTC
-<a id="__codelineno-17-52" name="__codelineno-17-52" href="#__codelineno-17-52"></a>  ...
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Set all nodes to use HTTPS for AutoSupport delivery</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-transport<span class="w"> </span>https
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Configure a proxy if the cluster management LIF cannot reach the internet directly</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-proxy-url<span class="w"> </span>http://proxy.example.local:8080
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Set the internal notification address for callhome events</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-noteto<span class="w"> </span>ops-storage@corp.local
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Verify HTTPS connectivity to NetApp AutoSupport endpoints</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># Test AutoSupport delivery</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="c1"># Confirm test message was delivered</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>*
+<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="c1"># Look for status: sent-successful</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9138,14 +8944,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Proxy URL is invalid or unreachable</code></td>
-<td>Verify the proxy hostname resolves and is reachable from the cluster management LIF using <code>network ping -vserver Cluster -destination proxy.example.local</code>.</td>
-</tr>
-<tr>
-<td><code>Error: AutoSupport check show reports FAILED for HTTPS Connectivity</code></td>
-<td>Confirm port 443 is not blocked to NetApp AutoSupport endpoints by checking firewall rules and running <code>network traceroute -destination support.netapp.com</code>.</td>
-</tr>
-<tr>
 <td><code>Error: system node autosupport history show displays status: sent-failed</code></td>
 <td>Check the AutoSupport destination email address is correct and review logs with <code>system node autosupport history show -node &lt;node&gt; -fields subject,status,error</code> to identify the delivery failure reason.</td>
 </tr>
@@ -9156,50 +8954,17 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <h2 id="audit-and-siem-forwarding">Audit and SIEM Forwarding<a class="headerlink" href="#audit-and-siem-forwarding" title="Permanent link">&para;</a></h2>
 <h3 id="admin-action-audit-log">Admin Action Audit Log<a class="headerlink" href="#admin-action-audit-log" title="Permanent link">&para;</a></h3>
 <p>All CLI, System Manager, and API operations by authenticated users are recorded in the ONTAP administrative audit log. This is enabled by default and cannot be disabled.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># View recent administrative audit events</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Filter by username</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Filter by timestamp (vendor example format)</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-timestamp<span class="w"> </span><span class="s2">"Mon Jan 03 18:37:05 2022"</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Filter by command text</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-input<span class="w"> </span><span class="s2">"security login*"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Time                     User   Vserver      Command                          Result
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>------------------------  -----  -----------  --------------------------------  ------
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>2024-01-15 14:32:18 UTC  admin  cluster1     security login create            Success
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>2024-01-15 13:47:02 UTC  admin  cluster1     volume create                    Success
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>2024-01-15 12:15:44 UTC  root   cluster1     cluster modify                   Success
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>2024-01-15 11:28:19 UTC  admin  cluster1     security login delete            Success
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>2024-01-15 10:05:33 UTC  diag   cluster1     system node reboot               Success
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>2024-01-15 09:42:11 UTC  admin  cluster1     security login                   Success
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>...
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>(7 entries displayed)
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Time                     User   Vserver      Command                          Result
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>------------------------  -----  -----------  --------------------------------  ------
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>2024-01-15 14:32:18 UTC  admin  cluster1     security login create            Success
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>2024-01-15 13:47:02 UTC  admin  cluster1     volume create                    Success
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>2024-01-15 11:28:19 UTC  admin  cluster1     security login delete            Success
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>2024-01-15 09:42:11 UTC  admin  cluster1     security login                   Success
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>(4 entries displayed)
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>Time                     User   Vserver      Command                          Result
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>------------------------  -----  -----------  --------------------------------  ------
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>2024-01-15 14:32:18 UTC  admin  cluster1     security login create            Success
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>2024-01-15 13:47:02 UTC  admin  cluster1     volume create                    Success
-<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>2024-01-15 12:15:44 UTC  root   cluster1     cluster modify                   Success
-<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>2024-01-15 11:28:19 UTC  admin  cluster1     security login delete            Success
-<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>(4 entries displayed)
-<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>
-<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a>Time                     User   Vserver      Command                          Result
-<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>------------------------  -----  -----------  --------------------------------  ------
-<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>2024-01-15 14:32:18 UTC  admin  cluster1     security login create            Success
-<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>2024-01-15 11:28:19 UTC  admin  cluster1     security login delete            Success
-<a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>(2 entries displayed)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># View recent administrative audit events</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Filter by username</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-username<span class="w"> </span>admin
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Filter by timestamp (vendor example format)</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-timestamp<span class="w"> </span><span class="s2">"Mon Jan 03 18:37:05 2022"</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Filter by command text</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-input<span class="w"> </span><span class="s2">"security login*"</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9215,123 +8980,53 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <td>No match for a timestamp filter</td>
 <td>Use the <code>-timestamp</code> date format shown in the <a href="https://docs.netapp.com/us-en/ontap-cli/security-audit-log-show.html">security audit log show reference</a>.</td>
 </tr>
-<tr>
-<td><code>Error: Access denied for user 'readonly' to command 'security audit log show'</code></td>
-<td>Ensure the user account has the "admin" or "security" role assigned via <code>security login modify</code>.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <h3 id="ems-syslog-forwarding-to-siem">EMS Syslog Forwarding to SIEM<a class="headerlink" href="#ems-syslog-forwarding-to-siem" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Create a syslog destination for your SIEM</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>-name<span class="w"> </span>siem-dest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>-syslog<span class="w"> </span>&lt;siem-server-ip&gt;
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Create an event notification filter for CRITICAL and ERROR events</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>event<span class="w"> </span>filter<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>critical
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>error
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>alert
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="c1"># Create the notification linking filter to destination</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="w">    </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="w">    </span>-destinations<span class="w"> </span>siem-dest
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a><span class="c1"># Verify notification configuration</span>
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>show
-<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>event<span class="w"> </span>notification<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Create a syslog destination for your SIEM</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span>-name<span class="w"> </span>siem-dest<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span>-syslog<span class="w"> </span>&lt;siem-server-ip&gt;
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Create an event notification filter for CRITICAL and ERROR events</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>event<span class="w"> </span>filter<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>critical
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>error
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-severity<span class="w"> </span>alert
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># Create the notification linking filter to destination</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">    </span>-filter-name<span class="w"> </span>critical-errors<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">    </span>-destinations<span class="w"> </span>siem-dest
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="c1"># Verify notification configuration</span>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>show
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>event<span class="w"> </span>notification<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>cluster1::&gt; event notification destination create -name siem-dest -syslog 192.168.1.50
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>(no output — command completes silently)
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>cluster1::&gt; event filter create -filter-name critical-errors
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>(no output — command completes silently)
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>cluster1::&gt; event filter rule add -filter-name critical-errors -type include -severity critical
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>(no output — command completes silently)
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>cluster1::&gt; event filter rule add -filter-name critical-errors -type include -severity error
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>(no output — command completes silently)
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>cluster1::&gt; event filter rule add -filter-name critical-errors -type include -severity alert
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>(no output — command completes silently)
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>cluster1::&gt; event notification create -filter-name critical-errors -destinations siem-dest
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>(no output — command completes silently)
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>cluster1::&gt; event notification destination show
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>Name            Syslog Server
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>--------------- ----------------
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>siem-dest       192.168.1.50
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>cluster1::&gt; event notification show
-<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>Filter Name     Destinations
-<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>--------------- ----------------
-<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a>critical-errors siem-dest
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Syslog server address is not reachable</code></td>
-<td>Verify network connectivity to the SIEM server IP and ensure the firewall permits syslog traffic (UDP 514 by default).</td>
-</tr>
-<tr>
-<td><code>Error: "critical-errors" does not exist</code></td>
-<td>Create the filter before linking it to a notification destination using the event filter create command.</td>
-</tr>
-<tr>
-<td><code>Error: Destination "siem-dest" does not exist</code></td>
-<td>Create the syslog destination first with event notification destination create before referencing it in the notification.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="file-access-audit-ontap-audit-framework">File Access Audit (ONTAP Audit Framework)<a class="headerlink" href="#file-access-audit-ontap-audit-framework" title="Permanent link">&para;</a></h3>
 <p>For NAS environments requiring file access audit logging (SOX, HIPAA, PCI-DSS):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Configure file access auditing on an SVM</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># First create a volume to store audit logs</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>audit_logs<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr&gt;<span class="w"> </span>-size<span class="w"> </span>50G<span class="w"> </span>-junction-path<span class="w"> </span>/audit_logs
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># Configure the audit framework</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>vserver<span class="w"> </span>audit<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="w">    </span>-destination<span class="w"> </span>/audit_logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="w">    </span>-events<span class="w"> </span>file-ops,cifs-logon-logoff<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="w">    </span>-format<span class="w"> </span>xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="w">    </span>-rotate-size<span class="w"> </span>50MB<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="w">    </span>-rotate-schedule-minute<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="w">    </span>-rotate-schedule-hour<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="w">    </span>-rotate-schedule-dayofweek<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="c1"># Enable auditing</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>vserver<span class="w"> </span>audit<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a><span class="c1"># Verify audit configuration</span>
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>vserver<span class="w"> </span>audit<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a><span class="c1"># Audit logs are written as files to the -destination path (see vserver audit create)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Volume created successfully.
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Vserver Audit Configuration for SVM "prod-svm-01":
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>                           Vserver: prod-svm-01
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>                       Destination: /audit_logs
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>                            Events: file-ops,cifs-logon-logoff
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>                            Format: xml
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>                       Rotate Size: 50MB
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>                Rotate Schedule Minute: 0
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>                  Rotate Schedule Hour: 0
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>              Rotate Schedule Dayofweek: 0
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>                            Enabled: true
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Configure file access auditing on an SVM</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># First create a volume to store audit logs</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>audit_logs<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr&gt;<span class="w"> </span>-size<span class="w"> </span>50G<span class="w"> </span>-junction-path<span class="w"> </span>/audit_logs
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Configure the audit framework</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>vserver<span class="w"> </span>audit<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span>-destination<span class="w"> </span>/audit_logs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span>-events<span class="w"> </span>file-ops,cifs-logon-logoff<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span>-format<span class="w"> </span>xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">    </span>-rotate-size<span class="w"> </span>50MB<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">    </span>-rotate-schedule-minute<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">    </span>-rotate-schedule-hour<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">    </span>-rotate-schedule-dayofweek<span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Enable auditing</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>vserver<span class="w"> </span>audit<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Verify audit configuration</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>vserver<span class="w"> </span>audit<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="c1"># Audit logs are written as files to the -destination path (see vserver audit create)</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9343,14 +9038,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Error: destination path "/audit_logs" does not exist</code></td>
-<td>Create the volume and mount it at the junction path before configuring the audit destination.</td>
-</tr>
-<tr>
-<td><code>Error: vserver audit create: command failed: Audit is already enabled on vserver "prod-svm-01"</code></td>
-<td>Run <code>vserver audit delete -vserver &lt;svm&gt;</code> first to remove the existing audit configuration, then recreate it.</td>
-</tr>
 <tr>
 <td><code>Error: Invalid event type "file-ops"</code></td>
 <td>Use valid event types such as <code>file-ops</code>, <code>cifs-logon-logoff</code>, <code>cap-staging</code>, or <code>file-share</code> separated by commas without spaces.</td>
@@ -9362,82 +9049,37 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <h2 id="rbac-hardening-for-service-accounts">RBAC Hardening for Service Accounts<a class="headerlink" href="#rbac-hardening-for-service-accounts" title="Permanent link">&para;</a></h2>
 <p>Automation tools, monitoring agents, and backup software should never use the full <code>admin</code> role. Create dedicated roles with minimum required permissions.</p>
 <h3 id="read-only-monitoring-role">Read-Only Monitoring Role<a class="headerlink" href="#read-only-monitoring-role" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Create a monitoring role with no access by default</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>-cmddirname<span class="w"> </span><span class="s2">"DEFAULT"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span>-access<span class="w"> </span>none<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># Grant read-only access to specific command directories</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"version"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"cluster show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"storage aggregate show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"network interface show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"system health alert show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"storage disk show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"event log show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a><span class="c1"># Create the monitoring service account</span>
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>svc-monitoring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-23" name="__codelineno-24-23" href="#__codelineno-24-23"></a><span class="w">    </span>-authentication-method<span class="w"> </span>publickey<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-24" name="__codelineno-24-24" href="#__codelineno-24-24"></a><span class="w">    </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-25" name="__codelineno-24-25" href="#__codelineno-24-25"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-24-26" name="__codelineno-24-26" href="#__codelineno-24-26"></a>
-<a id="__codelineno-24-27" name="__codelineno-24-27" href="#__codelineno-24-27"></a><span class="c1"># Add the monitoring service's public key</span>
-<a id="__codelineno-24-28" name="__codelineno-24-28" href="#__codelineno-24-28"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-29" name="__codelineno-24-29" href="#__codelineno-24-29"></a><span class="w">    </span>-username<span class="w"> </span>svc-monitoring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-30" name="__codelineno-24-30" href="#__codelineno-24-30"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-31" name="__codelineno-24-31" href="#__codelineno-24-31"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...monitoring-service-key"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>cluster1::&gt; security login role create \
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>    -role monitoring-ro \
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>    -cmddirname "DEFAULT" \
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>    -access none \
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>    -vserver cluster1
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>(no output — command completes silently)
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "version" -access readonly
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>(no output — command completes silently)
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "cluster show" -access readonly
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>(no output — command completes silently)
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "storage aggregate show" -access readonly
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>(no output — command completes silently)
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "volume show" -access readonly
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>(no output — command completes silently)
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "snapmirror show" -access readonly
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>(no output — command completes silently)
-<a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a>
-<a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "network interface show" -access readonly
-<a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a>(no output — command completes silently)
-<a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>
-<a id="__codelineno-25-26" name="__codelineno-25-26" href="#__codelineno-25-26"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "storage disk show" -access readonly
-<a id="__codelineno-25-27" name="__codelineno-25-27" href="#__codelineno-25-27"></a>(no output — command completes silently)
-<a id="__codelineno-25-28" name="__codelineno-25-28" href="#__codelineno-25-28"></a>
-<a id="__codelineno-25-29" name="__codelineno-25-29" href="#__codelineno-25-29"></a>cluster1::&gt; security login role create -role monitoring-ro -cmddirname "event log show" -access readonly
-<a id="__codelineno-25-30" name="__codelineno-25-30" href="#__codelineno-25-30"></a>(no output — command completes silently)
-<a id="__codelineno-25-31" name="__codelineno-25-31" href="#__codelineno-25-31"></a>
-<a id="__codelineno-25-32" name="__codelineno-25-32" href="#__codelineno-25-32"></a>cluster1::&gt; security login create \
-<a id="__codelineno-25-33" name="__codelineno-25-33" href="#__codelineno-25-33"></a>    -user-or-group-name svc-monitoring \
-<a id="__codelineno-25-34" name="__codelineno-25-34" href="#__codelineno-25-34"></a>    -application ssh \
-<a id="__codelineno-25-35" name="__codelineno-25-35" href="#__codelineno-25-35"></a>    -authentication-method publickey \
-<a id="__codelineno-25-36" name="__codelineno-25-36" href="#__codelineno-25-36"></a>    -role monitoring-ro \
-<a id="__codelineno-25-37" name="__codelineno-25-37" href="#__codelineno-25-37"></a>    -vserver cluster1
-<a id="__codelineno-25-38" name="__codelineno-25-38" href="#__codelineno-25-38"></a>(no output — command completes silently)
-<a id="__codelineno-25-39" name="__codelineno-25-39" href="#__codelineno-25-39"></a>
-<a id="__codelineno-25-40" name="__codelineno-25-40" href="#__codelineno-25-40"></a>cluster1::&gt; security login publickey create \
-<a id="__codelineno-25-41" name="__codelineno-25-41" href="#__codelineno-25-41"></a>    -username svc-monitoring \
-<a id="__codelineno-25-42" name="__codelineno-25-42" href="#__codelineno-25-42"></a>    -index 0 \
-<a id="__codelineno-25-43" name="__codelineno-25-43" href="#__codelineno-25-43"></a>    -publickey "ssh-ed25519 AAAA...monitoring-service-key"
-<a id="__codelineno-25-44" name="__codelineno-25-44" href="#__codelineno-25-44"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Create a monitoring role with no access by default</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span>-cmddirname<span class="w"> </span><span class="s2">"DEFAULT"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">    </span>-access<span class="w"> </span>none<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># Grant read-only access to specific command directories</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"version"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"cluster show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"storage aggregate show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"network interface show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"system health alert show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"storage disk show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"event log show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="c1"># Create the monitoring service account</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>svc-monitoring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="w">    </span>-application<span class="w"> </span>ssh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a><span class="w">    </span>-authentication-method<span class="w"> </span>publickey<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a><span class="w">    </span>-role<span class="w"> </span>monitoring-ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>
+<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a><span class="c1"># Add the monitoring service's public key</span>
+<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>security<span class="w"> </span>login<span class="w"> </span>publickey<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a><span class="w">    </span>-username<span class="w"> </span>svc-monitoring<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a><span class="w">    </span>-index<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a><span class="w">    </span>-publickey<span class="w"> </span><span class="s2">"ssh-ed25519 AAAA...monitoring-service-key"</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9454,10 +9096,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
-<td><code>Error: Invalid vserver name "&lt;cluster-name&gt;"</code></td>
-<td>Replace <code>&lt;cluster-name&gt;</code> with the actual cluster name (e.g., <code>cluster1</code>) or omit the <code>-vserver</code> parameter to use the admin vserver.</td>
-</tr>
-<tr>
 <td><code>Error: User "svc-monitoring" already exists.</code></td>
 <td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
 </tr>
@@ -9465,40 +9103,21 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 </table>
 </div>
 <h3 id="snapcenter-backup-role">SnapCenter / Backup Role<a class="headerlink" href="#snapcenter-backup-role" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Create a backup role for SnapCenter or Veeam with snapshot and SnapMirror access</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"DEFAULT"</span><span class="w"> </span>-access<span class="w"> </span>none
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"version"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume snapshot"</span><span class="w"> </span>-access<span class="w"> </span>all
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror"</span><span class="w"> </span>-access<span class="w"> </span>all
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume clone"</span><span class="w"> </span>-access<span class="w"> </span>all
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"lun show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>svc-snapcenter<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="w">    </span>-application<span class="w"> </span>http<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="w">    </span>-authentication-method<span class="w"> </span>password<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="w">    </span>-role<span class="w"> </span>backup-role<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "DEFAULT" -access none
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>(no output — command completes silently)
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "version" -access readonly
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>(no output — command completes silently)
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "volume snapshot" -access all
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>(no output — command completes silently)
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "snapmirror" -access all
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>(no output — command completes silently)
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "volume show" -access readonly
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>(no output — command completes silently)
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "volume clone" -access all
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>(no output — command completes silently)
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>cluster1::&gt; security login role create -role backup-role -cmddirname "lun show" -access readonly
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>(no output — command completes silently)
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>cluster1::&gt; security login create -user-or-group-name svc-snapcenter -application http -authentication-method password -role backup-role -vserver cluster1
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>Please enter a password for user "svc-snapcenter":
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>Please confirm the password:
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Create a backup role for SnapCenter or Veeam with snapshot and SnapMirror access</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"DEFAULT"</span><span class="w"> </span>-access<span class="w"> </span>none
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"version"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume snapshot"</span><span class="w"> </span>-access<span class="w"> </span>all
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror"</span><span class="w"> </span>-access<span class="w"> </span>all
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume clone"</span><span class="w"> </span>-access<span class="w"> </span>all
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"lun show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="w">    </span>-user-or-group-name<span class="w"> </span>svc-snapcenter<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">    </span>-application<span class="w"> </span>http<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">    </span>-authentication-method<span class="w"> </span>password<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">    </span>-role<span class="w"> </span>backup-role<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9513,10 +9132,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 <tr>
 <td><code>Role "backup-role" already exists.</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>"&lt;cluster-name&gt;" is not a valid vserver name.</code></td>
-<td>Replace <code>&lt;cluster-name&gt;</code> with the actual cluster name (e.g., <code>cluster1</code>) or use <code>-vserver *</code> for cluster-scoped access.</td>
 </tr>
 <tr>
 <td><code>User "svc-snapcenter" already exists.</code></td>
@@ -9618,7 +9233,7 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable...", "dateModified": "2026-12-22", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7093,37 +7093,6 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>puresnapshot<span class="w"> </span>list<span class="w"> </span>--pgrouplist<span class="w"> </span>&lt;pgroup&gt;<span class="w"> </span>--sort<span class="w"> </span>created<span class="w"> </span>--reverse
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Verify eradication period (default 24h) has not expired</span>
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Name                                    Created                 Size      State
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>prod-db-backup-2024-01-15-0300         2024-01-15 03:00:12     487.3GB   active
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>prod-db-backup-2024-01-14-0300         2024-01-14 03:00:08     487.1GB   active
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>prod-db-backup-2024-01-13-0300         2024-01-13 03:00:15     486.9GB   active
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>prod-db-backup-2024-01-12-0300         2024-01-12 03:00:11     487.2GB   active
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>prod-db-backup-2024-01-11-0300         2024-01-11 03:00:09     486.8GB   active
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>prod-db-backup-2024-01-10-0300         2024-01-10 03:00:14     487.0GB   active
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>...
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Total: 47 snapshots | Eradication window expires: 2024-01-16 03:00:12 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Protection group '&lt;pgroup&gt;' not found</code></td>
-<td>Verify the protection group name with <code>pureprotectiongroup list</code> and use the correct name.</td>
-</tr>
-<tr>
-<td><code>Error: Command requires authentication token</code></td>
-<td>Ensure you are authenticated to the Pure Storage array with <code>pureauth login</code> before running snapshot commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Check Veeam Hardened Repository: confirm immutability lock is active and unexpired.</p>
 <h2 id="recovery-options">Recovery Options<a class="headerlink" href="#recovery-options" title="Permanent link">&para;</a></h2>
 <table>
@@ -7176,14 +7145,14 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 <li>Restore to isolated network first, validate, then reconnect</li>
 </ol>
 <h2 id="communication-template">Communication Template<a class="headerlink" href="#communication-template" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Status: Contained / Investigating / Recovering
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Affected systems: [list]
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Impact: [describe user/service impact]
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Actions taken: [isolation steps, backup assessment, recovery plan]
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Next update: [time]
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Incident commander: [name/channel]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Status: Contained / Investigating / Recovering
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Affected systems: [list]
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Impact: [describe user/service impact]
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Actions taken: [isolation steps, backup assessment, recovery plan]
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Next update: [time]
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Incident commander: [name/channel]
 </code></pre></div>
 <h2 id="post-incident">Post-Incident<a class="headerlink" href="#post-incident" title="Permanent link">&para;</a></h2>
 <p>After recovery is confirmed and validated:</p>
@@ -7223,7 +7192,7 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

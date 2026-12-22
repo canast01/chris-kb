@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerPath diagnostic commands: check path state and count with powermt display dev=all to identify dead or alive paths, verify license with powermt...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerPath — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerPath diagnostic commands: check path state and count with powermt display dev=all to identify dead or alive paths, verify license with powermt...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9162,31 +9162,6 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Verify PowerPath is installed with <code>rpm -qa | grep PowerPath</code> and ensure <code>/opt/emc/powerpath/bin</code> is in your PATH.</td>
-</tr>
-<tr>
-<td><code>powermt display dev=all: Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user is in the powerpath group with <code>sudo usermod -a -G powerpath $USER</code>.</td>
-</tr>
-<tr>
-<td><code>No devices found</code></td>
-<td>Confirm SAN connectivity and that storage arrays are visible to the host with <code>lsscsi</code> or <code>multipath -ll</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Save the output of all commands before making any changes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">HOSTNAME</span><span class="o">=</span><span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">TS</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
@@ -9208,28 +9183,6 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Diagnostic saved to: </span><span class="nv">$DIAG</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>=== PowerPath Diagnostic: storage-dell-01 — Thu Nov 14 10:23:47 UTC 2024 ===
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>--- powermt version ---
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>PowerPath Release: 6.2.1 (build 234)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>--- powermt check_registration ---
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>PowerPath is registered and licensed.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>--- powermt display options ---
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Option Name                          Current Value
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>=====================================  ===============
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>auto_failover                         enabled
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>load_balance_policy                   round_robin
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>fast_write_enabled                    yes
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>--- powermt display dev=all ---
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Symmetrix ID: 000297900123
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Device                 Logical Device  Flags
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>emcpowerb              SYMMETRIX-8F     (O)
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>emcpowerc              SYMMETRIX-8F     (O)
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>emcpowerd              SYMMETRIX-8F     (O)
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>--- powermt display ports class=all ---
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Logical Device          Avail  Optimization  Ident  Paths  Algo
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>SYMMETRIX-8F            Yes    Symmetrix     ON     4      LBA
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>Diagnostic saved to: storage-dell-01_powerpath_diag_20241114_102347.txt
-</code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -9240,14 +9193,6 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Install PowerPath EMC client package or verify the binary is in $PATH with <code>which powermt</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the diagnostic script with sudo or as root user since powermt requires elevated privileges.</td>
-</tr>
 <tr>
 <td><code>powermt: error: unable to connect to the PowerPath daemon</code></td>
 <td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
@@ -9258,33 +9203,20 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 <hr />
 <h2 id="step-2-linux-specific-diagnostics">Step 2 — Linux-specific diagnostics<a class="headerlink" href="#step-2-linux-specific-diagnostics" title="Permanent link">&para;</a></h2>
 <h3 id="kernel-module">Kernel module<a class="headerlink" href="#kernel-module" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Confirm the PowerPath kernel module is loaded</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcp
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check the loaded module's version</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>modinfo<span class="w"> </span>emcp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"filename|version|description"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Compare with the expected kernel version</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check for module load errors at boot time</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"emcp\|emcpower\|PowerPath"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Check if the module is available for the current kernel</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>find<span class="w"> </span>/lib/modules/<span class="k">$(</span>uname<span class="w"> </span>-r<span class="k">)</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"emcp*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>emcp                  847872  12
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>filename: /lib/modules/5.15.0-91-generic/kernel/drivers/scsi/emc/emcp.ko
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>version: 6.2.0.1234
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>description: EMC PowerPath Driver
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>5.15.0-91-generic
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>[    2.847291] emcp: loading out-of-tree module taints kernel.
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>[    2.847402] emcp: module verification failed: signature and/or required key missing
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>[    2.851847] emcpower: registered device emcpower0
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>[    2.852103] emcpower: registered device emcpower1
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>[    3.124556] emcp: PowerPath 6.2.0.1234 initialized successfully
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>/lib/modules/5.15.0-91-generic/kernel/drivers/scsi/emc/emcp.ko
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>/lib/modules/5.15.0-91-generic/kernel/drivers/scsi/emc/emcp.mod
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Confirm the PowerPath kernel module is loaded</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcp
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check the loaded module's version</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>modinfo<span class="w"> </span>emcp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"filename|version|description"</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Compare with the expected kernel version</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>uname<span class="w"> </span>-r
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Check for module load errors at boot time</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"emcp\|emcpower\|PowerPath"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Check if the module is available for the current kernel</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>find<span class="w"> </span>/lib/modules/<span class="k">$(</span>uname<span class="w"> </span>-r<span class="k">)</span><span class="w"> </span>-name<span class="w"> </span><span class="s2">"emcp*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9297,50 +9229,21 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </thead>
 <tbody>
 <tr>
-<td><code>emcp: module verification failed: signature and/or required key missing</code></td>
-<td>This is a warning on secure boot systems; verify the module is from Dell/EMC and proceed if trusted, or disable secure boot if required by your environment.</td>
-</tr>
-<tr>
 <td><code>modinfo: ERROR: Module alias emcp not found.</code></td>
 <td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
-</tr>
-<tr>
-<td><code>find: '/lib/modules/5.15.0-91-generic': No such file or directory</code></td>
-<td>The kernel version in <code>uname -r</code> does not match installed kernel modules; rebuild the module for the current kernel with <code>powerpath-build</code> or reboot to the correct kernel.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h3 id="powerpath-service">PowerPath service<a class="headerlink" href="#powerpath-service" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check the PowerPath daemon status</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># View recent service log entries</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>PowerPath<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span><span class="w"> </span>--no-pager
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Check the service start time (to correlate with path events)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>systemctl<span class="w"> </span>show<span class="w"> </span>PowerPath<span class="w"> </span>--property<span class="o">=</span>ActiveEnterTimestamp
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>● PowerPath.service - Dell EMC PowerPath
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>     Loaded: loaded (/usr/lib/systemd/system/PowerPath.service; enabled; vendor preset: enabled)
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 3 days ago
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    Process: 2847 ExecStart=/opt/PowerPath/bin/powerpath start (code=exited, status=0/SUCCESS)
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>   Main PID: 2851 (powerpath)
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>      Tasks: 12 (limit: 4915)
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>     Memory: 156.3M
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        CPU: 2h 14m 23s
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>     CGroup: /system.slice/PowerPath.service
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>             └─2851 /opt/PowerPath/bin/powerpath daemon
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Jan 17 14:32:18 stor-node-04 systemd[1]: Starting Dell EMC PowerPath...
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Jan 17 14:32:19 stor-node-04 powerpath[2847]: PowerPath daemon initialized successfully
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Jan 17 14:32:20 stor-node-04 powerpath[2851]: Loaded 8 storage arrays
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Jan 17 14:32:21 stor-node-04 powerpath[2851]: Path failover monitoring enabled
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Jan 17 14:32:22 stor-node-04 systemd[1]: Started Dell EMC PowerPath.
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Jan 17 15:14:33 stor-node-04 powerpath[2851]: Path recovery: EMC-SAN-01 LUN 0x0042 restored
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Jan 17 16:45:12 stor-node-04 powerpath[2851]: Warning: High latency detected on path /dev/sdg (234ms)
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>ActiveEnterTimestamp=Wed 2024-01-17 14:32:18 UTC
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check the PowerPath daemon status</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># View recent service log entries</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>PowerPath<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span><span class="w"> </span>--no-pager
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check the service start time (to correlate with path events)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>systemctl<span class="w"> </span>show<span class="w"> </span>PowerPath<span class="w"> </span>--property<span class="o">=</span>ActiveEnterTimestamp
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9353,465 +9256,133 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </thead>
 <tbody>
 <tr>
-<td><code>Unit PowerPath.service could not be found.</code></td>
-<td>Install the PowerPath package with <code>apt-get install powerpath</code> or <code>yum install powerpath</code> depending on your distribution.</td>
-</tr>
-<tr>
 <td><code>Failed to get properties: Unit PowerPath.service is not loaded.</code></td>
 <td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the commands with <code>sudo</code> or as the root user.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h3 id="hba-port-state">HBA port state<a class="headerlink" href="#hba-port-state" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all FC HBA ports and their state</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ls<span class="w"> </span>/sys/class/fc_host/
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>/sys/class/fc_host/host*<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nv">port</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$host</span><span class="k">)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="nv">state</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/port_state<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="nv">wwpn</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/port_name<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="nv">speed</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/speed<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">port</span><span class="si">}</span><span class="s2">: state=</span><span class="si">${</span><span class="nv">state</span><span class="si">}</span><span class="s2"> wwpn=</span><span class="si">${</span><span class="nv">wwpn</span><span class="si">}</span><span class="s2"> speed=</span><span class="si">${</span><span class="nv">speed</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="k">done</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Detailed HBA info via systool (if sysfsutils is installed)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># HBA error statistics</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>/sys/class/fc_host/host*<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">    </span><span class="nv">port</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$host</span><span class="k">)</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="si">${</span><span class="nv">port</span><span class="si">}</span><span class="s2"> statistics ==="</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/link_failure_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (link_failure_count)"</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/loss_of_signal_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (loss_of_signal_count)"</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/error_frames<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (error_frames)"</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/invalid_crc_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (invalid_crc_count)"</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="k">done</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all FC HBA ports and their state</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ls<span class="w"> </span>/sys/class/fc_host/
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>/sys/class/fc_host/host*<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nv">port</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$host</span><span class="k">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nv">state</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/port_state<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nv">wwpn</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/port_name<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="nv">speed</span><span class="o">=</span><span class="k">$(</span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/speed<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">port</span><span class="si">}</span><span class="s2">: state=</span><span class="si">${</span><span class="nv">state</span><span class="si">}</span><span class="s2"> wwpn=</span><span class="si">${</span><span class="nv">wwpn</span><span class="si">}</span><span class="s2"> speed=</span><span class="si">${</span><span class="nv">speed</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="k">done</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Detailed HBA info via systool (if sysfsutils is installed)</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># HBA error statistics</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>/sys/class/fc_host/host*<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="nv">port</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$host</span><span class="k">)</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="si">${</span><span class="nv">port</span><span class="si">}</span><span class="s2"> statistics ==="</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/link_failure_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (link_failure_count)"</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/loss_of_signal_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (loss_of_signal_count)"</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/error_frames<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (error_frames)"</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">    </span>cat<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>/statistics/invalid_crc_count<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">" (invalid_crc_count)"</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="k">done</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>host0
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>host1
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>host2
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>host3
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>host0: state=Online wwpn=0x500143800000a1b2 speed=16 Gbit
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>host1: state=Online wwpn=0x500143800000a1b3 speed=16 Gbit
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>host2: state=Online wwpn=0x500143800000a1c4 speed=8 Gbit
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>host3: state=Offline wwpn=0x500143800000a1c5 speed=Unknown
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>ClassVersion = "1.0"
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Class fc_host
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  | Host scsi_host0
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  |   active_mode = "Initiator"
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>  |   fabric_name = "0x100000051e55a42b"
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>  |   node_name = "0x200143800000a1b2"
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>  |   port_name = "0x500143800000a1b2"
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>  |   port_state = "Online"
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  |   port_type = "NPort (fabric via point-to-point)"
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  |   speed = "16 Gbit"
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>  |   supported_speeds = "4 Gbit, 8 Gbit, 16 Gbit"
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>  |   symbolic_name = "DGC VRAID Fibre Channel Adapter"
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>  |   ...
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>=== host0 statistics ===
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>2
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a> (link_failure_count)
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>0
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a> (loss_of_signal_count)
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>15
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a> (error_frames)
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>3
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a> (invalid_crc_count)
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>=== host1 statistics ===
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>1
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a> (link_failure_count)
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>0
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a> (loss_of_signal_count)
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>8
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a> (error_frames)
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>1
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a> (invalid_crc_count)
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>=== host2 statistics ===
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>0
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a> (link_failure_count)
-<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>0
-<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a> (loss_of_signal_count)
-<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a>0
-<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a> (error_frames)
-<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a>0
-<a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a> (invalid_crc_count)
-<a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a>=== host3 statistics ===
-<a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a>cat: /sys/class/fc_host/host3/statistics/link_failure_count: No such file or directory
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command not found: systool</code></td>
-<td>Install sysfsutils package with <code>apt-get install sysfsutils</code> or <code>yum install sysfsutils</code>.</td>
-</tr>
-<tr>
-<td><code>cat: /sys/class/fc_host/host3/statistics/link_failure_count: No such file or directory</code></td>
-<td>This is expected for offline HBAs; the statistics directory may not exist until the port comes online.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="kernel-messages">Kernel messages<a class="headerlink" href="#kernel-messages" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># SCSI and multipath-related kernel messages</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"scsi|multipath|emcpower|powerpath|hba|fibre|fc_host"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Real-time kernel messages (watch during path restore)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>dmesg<span class="w"> </span>-w<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"scsi|emcpower|powerpath"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># System log (path state change events)</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"emcp|PowerPath|dead path|path restored|SCSI error"</span><span class="w"> </span>/var/log/messages<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># journald equivalent</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span><span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"emcp|powerpath|scsi"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># SCSI and multipath-related kernel messages</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"scsi|multipath|emcpower|powerpath|hba|fibre|fc_host"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Real-time kernel messages (watch during path restore)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>dmesg<span class="w"> </span>-w<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"scsi|emcpower|powerpath"</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># System log (path state change events)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"emcp|PowerPath|dead path|path restored|SCSI error"</span><span class="w"> </span>/var/log/messages<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># journald equivalent</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span><span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"emcp|powerpath|scsi"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[    0.234567] scsi host0: bnx2fc: QLogic BNXE Linux FCoE Driver v2.12.3
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>[    1.456789] scsi 0:0:0:0: Direct-Access-RW NETAPP LUN C-Mode     SA67 PQ: 0 ANSI: 5
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>[    2.123456] scsi 1:0:1:2: Direct-Access-RW EMC SYMMETRIX        5978 PQ: 0 ANSI: 5
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>[   15.678901] emcpower: registered with major device number 120
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>[   42.345678] PowerPath: Detected 4 paths to device emcpowerb (WWNN: 50:00:14:40:5a:2b:c1:d0)
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>[   58.912345] PowerPath: Path fc1 to LUN 0 restored (round-trip latency: 2.3ms)
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>[   89.567890] fc_host0: link up
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>[  124.234567] PowerPath: Dead path detected on fc3 to device emcpowera
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>[  156.789012] SCSI error: sdev 0:0:2:1 sense key=6 ASC=29h ASCQ=00h
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>[  201.456789] PowerPath: Failover complete - 2 active paths, 1 standby
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>[  245.123456] emcpower: device emcpowerc: I/O resumed after 4.2 second outage
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>dmesg: read kernel buffer failed: Operation not permitted</code></td>
-<td>Run the command with <code>sudo</code> or as root user.</td>
-</tr>
-<tr>
-<td><code>grep: /var/log/messages: No such file or directory</code></td>
-<td>Use <code>/var/log/syslog</code> on Debian/Ubuntu systems or check your distribution's log location with <code>ls /var/log/</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="scsi-device-layer">SCSI device layer<a class="headerlink" href="#scsi-device-layer" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List all SCSI block devices (raw paths before PowerPath abstraction)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>lsblk<span class="w"> </span>-S
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Confirm pseudo devices exist and are accessible</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ls<span class="w"> </span>-la<span class="w"> </span>/dev/emcpower*<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Each emcpower* device corresponds to one LUN</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Check block device I/O queue state</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>cat<span class="w"> </span>/sys/block/sda/device/state<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># 'running' is normal; 'offline' indicates a SCSI transport failure</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># List all SCSI block devices (raw paths before PowerPath abstraction)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>lsblk<span class="w"> </span>-S
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Confirm pseudo devices exist and are accessible</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ls<span class="w"> </span>-la<span class="w"> </span>/dev/emcpower*<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Each emcpower* device corresponds to one LUN</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Check block device I/O queue state</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>cat<span class="w"> </span>/sys/block/sda/device/state<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># 'running' is normal; 'offline' indicates a SCSI transport failure</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>NAME HCTL       TYPE VENDOR   MODEL             REV TRAN
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sda  0:0:0:0    disk DELL     PERC H840         4.68 sas
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>sdb  0:0:1:0    disk DELL     PERC H840         4.68 sas
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>sdc  1:0:0:0    disk EMC      SYMMETRIX         5978 fc
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>sdd  1:0:1:0    disk EMC      SYMMETRIX         5978 fc
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>sde  2:0:0:0    disk EMC      SYMMETRIX         5978 fc
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>brw-rw---- 1 root disk 128,  0 Nov 14 09:22 /dev/emcpower0a
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>brw-rw---- 1 root disk 128, 16 Nov 14 09:22 /dev/emcpower1a
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>brw-rw---- 1 root disk 128, 32 Nov 14 09:22 /dev/emcpower2a
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>brw-rw---- 1 root disk 128, 48 Nov 14 09:22 /dev/emcpower3a
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: cannot access '/dev/emcpower*': No such file or directory</code></td>
-<td>Verify PowerPath is installed and the daemon is running with <code>systemctl status powerpath</code> or <code>powermt display dev=all</code>.</td>
-</tr>
-<tr>
-<td><code>cat: /sys/block/sda/device/state: No such file or directory</code></td>
-<td>Confirm the device exists and is recognized by the kernel; check <code>dmesg</code> for SCSI discovery errors and rescan with <code>echo "- - -" &gt; /sys/class/scsi_host/host0/scan</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="iscsi-specific-if-using-iscsi">iSCSI-specific (if using iSCSI)<a class="headerlink" href="#iscsi-specific-if-using-iscsi" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Show iSCSI sessions</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Show detailed iSCSI session info</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Check iSCSI initiator IQN</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>cat<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show iSCSI sessions</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show detailed iSCSI session info</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session<span class="w"> </span>-P<span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check iSCSI initiator IQN</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>cat<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>tcp: [1] 10.45.120.15:3260,1 iqn.1991-05.com.dell:storage.array1.disk1 (non-flash)
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>tcp: [2] 10.45.120.16:3260,1 iqn.1991-05.com.dell:storage.array1.disk2 (non-flash)
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>iSCSI Transport Class version 2.0-870
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>version 6.2.0.874
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Host Number: 0  State: logged in
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    Persistent Portal: 10.45.120.15:3260,1
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    Iface Name: default
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    Initiator Name: iqn.1993-08.org.linux-iscsi:a1b2c3d4e5f6
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    Alias: 
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    StaticPortal: 10.45.120.15:3260
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    TargetName: iqn.1991-05.com.dell:storage.array1.disk1
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    InitiatorAlias: &lt;empty&gt;
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    TargetAlias: &lt;empty&gt;
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    TargetPortalGroupTag: 1
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    HeaderDigest: None
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>    DataDigest: None
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>    Authentication: CHAP, username: admin
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>    MaxRecvDataSegmentLength: 262144
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    MaxXmitDataSegmentLength: 262144
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    CurrentConnectionState: logged in
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    ConnectTimeout: 30
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    LoginTimeout: 15
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>    AuthenticationTimeout: 45
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>    ActiveTimeout: 30
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>    BidirectionalHeartbeat: No
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>    IFMarker: No
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>    OFMarker: No
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>    Chap Name: admin
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>    Chap Secret: ********
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>    ISID: 00023d000001
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>    TSIH: 1
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>    iSER (iSCSI Extensions for RDMA): No
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>## DO NOT EDIT OR REMOVE THE FOLLOWING LINE ##
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>InitiatorName=iqn.1993-08.org.linux-iscsi:a1b2c3d4e5f6
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>iscsiadm: No active sessions.</code></td>
-<td>Run <code>iscsiadm -m discovery -t st -p &lt;target_ip&gt;</code> to discover targets, then <code>iscsiadm -m node --login</code> to establish sessions.</td>
-</tr>
-<tr>
-<td><code>cat: /etc/iscsi/initiatorname.iscsi: No such file or directory</code></td>
-<td>Install open-iscsi package with <code>apt-get install open-iscsi</code> or <code>yum install iscsi-initiator-utils</code> depending on your distribution.</td>
-</tr>
-<tr>
-<td><code>iscsiadm: command not found</code></td>
-<td>Install the open-iscsi utilities package for your Linux distribution.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-3-windows-specific-diagnostics">Step 3 — Windows-specific diagnostics<a class="headerlink" href="#step-3-windows-specific-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c"># PowerPath device status</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">powermt</span> <span class="n">display</span> <span class="n">dev</span><span class="p">=</span><span class="n">all</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c"># PowerPath service status</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"EMCPower*"</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"PowerPath*"</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c"># Check if PowerPath driver is loaded</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nb">Get-WmiObject</span> <span class="n">Win32_SystemDriver</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"emcpower"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Status</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="c"># View recent PowerPath events in Windows Event Log</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"System"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-match</span> <span class="s2">"emcpower|PowerPath"</span> <span class="p">}</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Application"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-match</span> <span class="s2">"emcpower|PowerPath"</span> <span class="p">}</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="c"># Disk status (confirm PowerPath disks are online)</span>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Number</span><span class="p">,</span> <span class="n">FriendlyName</span><span class="p">,</span> <span class="n">OperationalStatus</span><span class="p">,</span> <span class="n">HealthStatus</span>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="c"># HBA port info via WMI</span>
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="nb">Get-WmiObject</span> <span class="n">-Namespace</span> <span class="s2">"root\WMI"</span> <span class="n">-Class</span> <span class="s2">"MSFC_FCAdapterHBAAttributes"</span> <span class="p">|</span>
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>    <span class="nb">Select-Object</span> <span class="n">NodeWWN</span><span class="p">,</span> <span class="n">PortWWN</span><span class="p">,</span> <span class="n">NumberOfPorts</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># PowerPath device status</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">powermt</span> <span class="n">display</span> <span class="n">dev</span><span class="p">=</span><span class="n">all</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># PowerPath service status</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"EMCPower*"</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"PowerPath*"</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c"># Check if PowerPath driver is loaded</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">Get-WmiObject</span> <span class="n">Win32_SystemDriver</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"emcpower"</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Status</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c"># View recent PowerPath events in Windows Event Log</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"System"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-match</span> <span class="s2">"emcpower|PowerPath"</span> <span class="p">}</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Application"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-match</span> <span class="s2">"emcpower|PowerPath"</span> <span class="p">}</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="c"># Disk status (confirm PowerPath disks are online)</span>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Number</span><span class="p">,</span> <span class="n">FriendlyName</span><span class="p">,</span> <span class="n">OperationalStatus</span><span class="p">,</span> <span class="n">HealthStatus</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="c"># HBA port info via WMI</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="nb">Get-WmiObject</span> <span class="n">-Namespace</span> <span class="s2">"root\WMI"</span> <span class="n">-Class</span> <span class="s2">"MSFC_FCAdapterHBAAttributes"</span> <span class="p">|</span>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    <span class="nb">Select-Object</span> <span class="n">NodeWWN</span><span class="p">,</span> <span class="n">PortWWN</span><span class="p">,</span> <span class="n">NumberOfPorts</span>
 </code></pre></div>
 <hr />
 <h2 id="step-4-san-fabric-diagnostics">Step 4 — SAN fabric diagnostics<a class="headerlink" href="#step-4-san-fabric-diagnostics" title="Permanent link">&para;</a></h2>
 <p>When PowerPath dead paths do not recover after <code>powermt restore</code>, the issue is in the fabric or at the array. Run these on the switch, not on the host.</p>
 <h3 id="brocade-fos">Brocade (FOS)<a class="headerlink" href="#brocade-fos" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Port state for the switch port connected to the HBA</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>portshow<span class="w"> </span>&lt;port_number&gt;
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Fabric name server — confirm host initiator is logged in</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>nsshow
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>nsallshow
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c1"># Check port error counters</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>porterrshow
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="c1"># Recent fabric event log</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>errshow
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="c1"># Zone configuration — confirm this initiator and target are in the same zone</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>zoneshow
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>cfgshow
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Port state for the switch port connected to the HBA</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>portshow<span class="w"> </span>&lt;port_number&gt;
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Fabric name server — confirm host initiator is logged in</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>nsshow
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>nsallshow
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Check port error counters</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>porterrshow
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Recent fabric event log</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>errshow
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Zone configuration — confirm this initiator and target are in the same zone</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>zoneshow
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>cfgshow
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>portshow 0
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>portName:   0
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>portType:   F-Port
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>portState:  Online
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>speed:  16Gb
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>portWWN:    50:00:09:73:00:1a:2b:4c
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>Connected portWWN:  50:00:14:40:5c:8d:9e:3f
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>Connected portName: esx-hba1
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>nsshow
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>Initiator portWWN,Device,State
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>500143400a1b2c3d;esx-host-01,logged in
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>500143400a1b2e4e;esx-host-02,logged in
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>500143400a1b2f5f;storage-array-01,logged in
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>porterrshow
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>portName    Frames  CRCs    Timeouts    Discards
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>0   0   0   0   0
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>1   2   1   0   0
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>2   0   0   0   0
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>errshow
-<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>Time: 2024-01-15 14:32:18
-<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>Event: Link Reset on port 1
-<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>Severity: Warning
-<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a>Time: 2024-01-15 13:45:02
-<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a>Event: Port 2 Speed Negotiation Complete
-<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a>Severity: Informational
-<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a>
-<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a>zoneshow
-<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a>zoneName: zone_prod_esx
-<a id="__codelineno-18-32" name="__codelineno-18-32" href="#__codelineno-18-32"></a>memberIndex: 0, portWWN: 500143400a1b2c3d
-<a id="__codelineno-18-33" name="__codelineno-18-33" href="#__codelineno-18-33"></a>memberIndex: 1, portWWN: 500143400a1b2f5f
-<a id="__codelineno-18-34" name="__codelineno-18-34" href="#__codelineno-18-34"></a>
-<a id="__codelineno-18-35" name="__codelineno-18-35" href="#__codelineno-18-35"></a>cfgshow
-<a id="__codelineno-18-36" name="__codelineno-18-36" href="#__codelineno-18-36"></a>configName: fabric_config_01
-<a id="__codelineno-18-37" name="__codelineno-18-37" href="#__codelineno-18-37"></a>memberIndex: 0, zoneName: zone_prod_esx
-<a id="__codelineno-18-38" name="__codelineno-18-38" href="#__codelineno-18-38"></a>memberIndex: 1, zoneName: zone_dev_esx
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>portshow: Invalid port number</code></td>
-<td>Verify the port number exists on your switch using <code>switchshow</code> and use the correct numeric identifier.</td>
-</tr>
-<tr>
-<td><code>nsshow: No initiators found</code></td>
-<td>Confirm the HBA is properly zoned and logged into the fabric; check physical cable connections and HBA driver status on the host.</td>
-</tr>
-<tr>
-<td><code>zoneshow: Zone not found</code></td>
-<td>Verify the zone name is spelled correctly and that the initiator and target WWNs are actually members of an active zone configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="cisco-mds">Cisco MDS<a class="headerlink" href="#cisco-mds" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Port state for the switch port connected to the HBA</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/4
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Name server — confirm host initiator is logged in</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>show<span class="w"> </span>fcns<span class="w"> </span>database
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Port error counters</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/4<span class="w"> </span>counters
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># Zone set configuration</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan_id&gt;
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>show<span class="w"> </span>zone<span class="w"> </span>name<span class="w"> </span>&lt;zone_name&gt;<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan_id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Port state for the switch port connected to the HBA</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/4
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Name server — confirm host initiator is logged in</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>show<span class="w"> </span>fcns<span class="w"> </span>database
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Port error counters</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>show<span class="w"> </span>interface<span class="w"> </span>fc1/4<span class="w"> </span>counters
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Zone set configuration</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan_id&gt;
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>show<span class="w"> </span>zone<span class="w"> </span>name<span class="w"> </span>&lt;zone_name&gt;<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>fc1/4 is up
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  Hardware is Fibre Channel, SFP is present
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  Port WWN is 50:00:d4:31:a2:c1:5f:04
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  Admin port mode is F, Physical port mode is F
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>  Speed is 16 Gbps
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  Buffer credit is 64
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>FCNS Database:
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>  VSAN 1:
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>    FC4-Types: FCP
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>    Symbolic Node Name: esx-host-01.lab.local
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>    Node WWN: 50:00:0b:08:2e:f1:a2:01
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>    Port WWN: 50:00:0b:08:2e:f1:a2:02
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>Port fc1/4 Counters (cleared 2 days ago):
-<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>  Frames transmitted: 2847291
-<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>  Frames received: 2851043
-<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>  Transmit B2B credit zero: 0
-<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>  Link failures: 0
-<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>  Sync losses: 0
-<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a>  Signal losses: 0
-<a id="__codelineno-20-22" name="__codelineno-20-22" href="#__codelineno-20-22"></a>  Invalid CRCs: 0
-<a id="__codelineno-20-23" name="__codelineno-20-23" href="#__codelineno-20-23"></a>  Invalid transmission words: 0
-<a id="__codelineno-20-24" name="__codelineno-20-24" href="#__codelineno-20-24"></a>
-<a id="__codelineno-20-25" name="__codelineno-20-25" href="#__codelineno-20-25"></a>Active zone set: PROD_ZONES (vsan 1)
-<a id="__codelineno-20-26" name="__codelineno-20-26" href="#__codelineno-20-26"></a>zone name PROD_ZONE_ESX01 vsan 1
-<a id="__codelineno-20-27" name="__codelineno-20-27" href="#__codelineno-20-27"></a>  member pwwn 50:00:0b:08:2e:f1:a2:02
-<a id="__codelineno-20-28" name="__codelineno-20-28" href="#__codelineno-20-28"></a>  member pwwn 50:00:14:40:66:b1:3c:10
-<a id="__codelineno-20-29" name="__codelineno-20-29" href="#__codelineno-20-29"></a>  member pwwn 50:00:14:40:66:b1:3c:11
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fc1/4 is down (Administratively down)</code></td>
-<td>Enable the port with <code>config terminal</code> → <code>interface fc1/4</code> → <code>no shutdown</code>.</td>
-</tr>
-<tr>
-<td><code>FCNS Database: No entries found</code></td>
-<td>Verify the HBA is logged in to the fabric and check <code>show flogi database</code> to confirm FLOGI completion.</td>
-</tr>
-<tr>
-<td><code>zone name &lt;zone_name&gt; vsan &lt;vsan_id&gt;: Zone does not exist</code></td>
-<td>Confirm the zone name spelling and VSAN ID match the active zoneset with <code>show zoneset active</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-5-array-side-diagnostics">Step 5 — Array-side diagnostics<a class="headerlink" href="#step-5-array-side-diagnostics" title="Permanent link">&para;</a></h2>
 <p>Check at the storage array console when fabric-layer diagnostics show the fabric is healthy but paths remain dead.</p>
@@ -9830,92 +9401,50 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </ul>
 <hr />
 <h2 id="step-6-support-bundle-collection">Step 6 — Support bundle collection<a class="headerlink" href="#step-6-support-bundle-collection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="c1"># powerpath_support_collect.sh — Collect PowerPath diagnostic data for Dell Support</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="c1"># Run as root on the affected host</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="nv">HOSTNAME</span><span class="o">=</span><span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="nv">TS</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="nv">OUTDIR</span><span class="o">=</span><span class="s2">"/tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$OUTDIR</span><span class="s2">"</span>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>collect<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">label</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Collecting: </span><span class="si">${</span><span class="nv">label</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">OUTDIR</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">label</span><span class="si">}</span><span class="s2">.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="o">}</span>
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a><span class="c1"># PowerPath data</span>
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>collect<span class="w"> </span><span class="s2">"powermt_version"</span><span class="w">              </span>powermt<span class="w"> </span>version
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>collect<span class="w"> </span><span class="s2">"powermt_check_registration"</span><span class="w">   </span>powermt<span class="w"> </span>check_registration
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>collect<span class="w"> </span><span class="s2">"powermt_display_dev_all"</span><span class="w">      </span>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>collect<span class="w"> </span><span class="s2">"powermt_display_ports"</span><span class="w">        </span>powermt<span class="w"> </span>display<span class="w"> </span>ports<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>collect<span class="w"> </span><span class="s2">"powermt_display_options"</span><span class="w">      </span>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a><span class="c1"># OS and kernel</span>
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>collect<span class="w"> </span><span class="s2">"uname"</span><span class="w">                        </span>uname<span class="w"> </span>-a
-<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>collect<span class="w"> </span><span class="s2">"os_release"</span><span class="w">                   </span>cat<span class="w"> </span>/etc/os-release
-<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>collect<span class="w"> </span><span class="s2">"kernel_modules"</span><span class="w">               </span>lsmod
-<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a>
-<a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a><span class="c1"># HBA info</span>
-<a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a>collect<span class="w"> </span><span class="s2">"fc_host_info"</span><span class="w">                 </span>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v
-<a id="__codelineno-21-30" name="__codelineno-21-30" href="#__codelineno-21-30"></a>collect<span class="w"> </span><span class="s2">"dmesg_scsi"</span><span class="w">                   </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"dmesg | grep -iE 'scsi|emcpower|powerpath|hba' | tail -200"</span>
-<a id="__codelineno-21-31" name="__codelineno-21-31" href="#__codelineno-21-31"></a>
-<a id="__codelineno-21-32" name="__codelineno-21-32" href="#__codelineno-21-32"></a><span class="c1"># Syslog</span>
-<a id="__codelineno-21-33" name="__codelineno-21-33" href="#__codelineno-21-33"></a>collect<span class="w"> </span><span class="s2">"syslog_emcp"</span><span class="w">                  </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"grep -iE 'emcp|powerpath|scsi error' /var/log/messages | tail -200"</span>
-<a id="__codelineno-21-34" name="__codelineno-21-34" href="#__codelineno-21-34"></a>
-<a id="__codelineno-21-35" name="__codelineno-21-35" href="#__codelineno-21-35"></a><span class="c1"># PowerPath service</span>
-<a id="__codelineno-21-36" name="__codelineno-21-36" href="#__codelineno-21-36"></a>collect<span class="w"> </span><span class="s2">"powerpath_service"</span><span class="w">            </span>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
-<a id="__codelineno-21-37" name="__codelineno-21-37" href="#__codelineno-21-37"></a>collect<span class="w"> </span><span class="s2">"powerpath_journal"</span><span class="w">            </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"journalctl -u PowerPath --since '24 hours ago' --no-pager"</span>
-<a id="__codelineno-21-38" name="__codelineno-21-38" href="#__codelineno-21-38"></a>
-<a id="__codelineno-21-39" name="__codelineno-21-39" href="#__codelineno-21-39"></a><span class="c1"># Archive</span>
-<a id="__codelineno-21-40" name="__codelineno-21-40" href="#__codelineno-21-40"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"/tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span>/tmp<span class="w"> </span><span class="s2">"pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-21-41" name="__codelineno-21-41" href="#__codelineno-21-41"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-21-42" name="__codelineno-21-42" href="#__codelineno-21-42"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Support bundle: /tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">.tar.gz"</span>
-<a id="__codelineno-21-43" name="__codelineno-21-43" href="#__codelineno-21-43"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Attach this file to your Dell support case."</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># powerpath_support_collect.sh — Collect PowerPath diagnostic data for Dell Support</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Run as root on the affected host</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nv">HOSTNAME</span><span class="o">=</span><span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nv">TS</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nv">OUTDIR</span><span class="o">=</span><span class="s2">"/tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$OUTDIR</span><span class="s2">"</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>collect<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">label</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Collecting: </span><span class="si">${</span><span class="nv">label</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">OUTDIR</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">label</span><span class="si">}</span><span class="s2">.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="o">}</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># PowerPath data</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>collect<span class="w"> </span><span class="s2">"powermt_version"</span><span class="w">              </span>powermt<span class="w"> </span>version
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>collect<span class="w"> </span><span class="s2">"powermt_check_registration"</span><span class="w">   </span>powermt<span class="w"> </span>check_registration
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>collect<span class="w"> </span><span class="s2">"powermt_display_dev_all"</span><span class="w">      </span>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>collect<span class="w"> </span><span class="s2">"powermt_display_ports"</span><span class="w">        </span>powermt<span class="w"> </span>display<span class="w"> </span>ports<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>collect<span class="w"> </span><span class="s2">"powermt_display_options"</span><span class="w">      </span>powermt<span class="w"> </span>display<span class="w"> </span>options
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="c1"># OS and kernel</span>
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>collect<span class="w"> </span><span class="s2">"uname"</span><span class="w">                        </span>uname<span class="w"> </span>-a
+<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>collect<span class="w"> </span><span class="s2">"os_release"</span><span class="w">                   </span>cat<span class="w"> </span>/etc/os-release
+<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>collect<span class="w"> </span><span class="s2">"kernel_modules"</span><span class="w">               </span>lsmod
+<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>
+<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a><span class="c1"># HBA info</span>
+<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>collect<span class="w"> </span><span class="s2">"fc_host_info"</span><span class="w">                 </span>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v
+<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>collect<span class="w"> </span><span class="s2">"dmesg_scsi"</span><span class="w">                   </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"dmesg | grep -iE 'scsi|emcpower|powerpath|hba' | tail -200"</span>
+<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>
+<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a><span class="c1"># Syslog</span>
+<a id="__codelineno-12-33" name="__codelineno-12-33" href="#__codelineno-12-33"></a>collect<span class="w"> </span><span class="s2">"syslog_emcp"</span><span class="w">                  </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"grep -iE 'emcp|powerpath|scsi error' /var/log/messages | tail -200"</span>
+<a id="__codelineno-12-34" name="__codelineno-12-34" href="#__codelineno-12-34"></a>
+<a id="__codelineno-12-35" name="__codelineno-12-35" href="#__codelineno-12-35"></a><span class="c1"># PowerPath service</span>
+<a id="__codelineno-12-36" name="__codelineno-12-36" href="#__codelineno-12-36"></a>collect<span class="w"> </span><span class="s2">"powerpath_service"</span><span class="w">            </span>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
+<a id="__codelineno-12-37" name="__codelineno-12-37" href="#__codelineno-12-37"></a>collect<span class="w"> </span><span class="s2">"powerpath_journal"</span><span class="w">            </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"journalctl -u PowerPath --since '24 hours ago' --no-pager"</span>
+<a id="__codelineno-12-38" name="__codelineno-12-38" href="#__codelineno-12-38"></a>
+<a id="__codelineno-12-39" name="__codelineno-12-39" href="#__codelineno-12-39"></a><span class="c1"># Archive</span>
+<a id="__codelineno-12-40" name="__codelineno-12-40" href="#__codelineno-12-40"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"/tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span>/tmp<span class="w"> </span><span class="s2">"pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-12-41" name="__codelineno-12-41" href="#__codelineno-12-41"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
+<a id="__codelineno-12-42" name="__codelineno-12-42" href="#__codelineno-12-42"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Support bundle: /tmp/pp_support_</span><span class="si">${</span><span class="nv">HOSTNAME</span><span class="si">}</span><span class="s2">_</span><span class="si">${</span><span class="nv">TS</span><span class="si">}</span><span class="s2">.tar.gz"</span>
+<a id="__codelineno-12-43" name="__codelineno-12-43" href="#__codelineno-12-43"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Attach this file to your Dell support case."</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Collecting: powermt_version
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Collecting: powermt_check_registration
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Collecting: powermt_display_dev_all
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Collecting: powermt_display_ports
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>Collecting: powermt_display_options
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>Collecting: uname
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>Collecting: os_release
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>Collecting: kernel_modules
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>Collecting: fc_host_info
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>Collecting: dmesg_scsi
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>Collecting: syslog_emcp
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>Collecting: powerpath_service
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>Collecting: powerpath_journal
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>Support bundle: /tmp/pp_support_esx-prod-01_20240215_143022.tar.gz
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>Attach this file to your Dell support case.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Verify PowerPath is installed with <code>rpm -qa | grep PowerPath</code> and add its bin directory to PATH or use full path <code>/opt/emc/PowerPath/bin/powermt</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the script with <code>sudo bash powerpath_support_collect.sh</code> or as root user; PowerPath commands require elevated privileges.</td>
-</tr>
-<tr>
-<td><code>systemctl status PowerPath</code> returned exit code 3</td>
-<td>The PowerPath service may not be installed or the unit name differs; check available services with <code>systemctl list-units | grep -i power</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
 <table>
@@ -10006,7 +9535,7 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 07:02:54 UTC"><span class="timeago" datetime="2026-12-01T07:02:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 07:02:54 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

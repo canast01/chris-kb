@@ -9400,31 +9400,6 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Install PowerPath package with <code>apt-get install powerpath</code> or equivalent for your distribution.</td>
-</tr>
-<tr>
-<td><code>powermt: permission denied</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user is in the powerpath group with <code>sudo usermod -aG powerpath $USER</code>.</td>
-</tr>
-<tr>
-<td><code>powermt display: No devices found</code></td>
-<td>Verify PowerPath daemon is running with <code>sudo systemctl status powerpath</code> and rescan paths using <code>powermt config</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="paths">Paths<a class="headerlink" href="#paths" title="Permanent link">&para;</a></h2>
 <p>A path is one physical route from the server's HBA port to a storage array port. PowerPath manages multiple paths per device — if one path fails, I/O automatically continues on surviving paths. These commands let you check, restore, and test paths.</p>
@@ -9443,27 +9418,6 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Verify EMC PowerPath is installed with <code>rpm -qa | grep -i powerpath</code> and install the package if missing.</td>
-</tr>
-<tr>
-<td><code>powermt display: You do not have permission to run this command</code></td>
-<td>Run the command with <code>sudo</code> or ensure your user is in the powerpath group with <code>sudo usermod -a -G powerpath $USER</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="path-state-values">Path State Values<a class="headerlink" href="#path-state-values" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -9508,101 +9462,19 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Enable the HBA's paths again</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>powermt<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="nv">hba</span><span class="o">=</span>&lt;hba#&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Logical device name: emcpower0
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Physical device name: /dev/sdab
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Symmetrix device number: 0001
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Device state: Failed
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Path state: Disabled
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>HBA port ID: 2b
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Timestamp: Wed Oct 11 14:32:18 UTC 2024
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: ERROR: Device emcpower0 not found</code></td>
-<td>Verify the device name with <code>powermt display dev=all</code> and use the correct logical device identifier.</td>
-</tr>
-<tr>
-<td><code>powermt: ERROR: Invalid path specification &lt;hba_port_id&gt;</code></td>
-<td>Replace <code>&lt;hba_port_id&gt;</code> with the actual HBA port ID (e.g., <code>2b</code> or <code>1a</code>) shown in <code>powermt display dev=emcpower0</code>.</td>
-</tr>
-<tr>
-<td><code>powermt: ERROR: Operation requires root privileges</code></td>
-<td>Run the commands with <code>sudo</code> or as the root user.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="path-detail">Path Detail<a class="headerlink" href="#path-detail" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Full detail for one device including each path's I/O stats</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># With port info</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span>port
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Confirm ALUA active-optimized paths</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State|ALUA"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Verify expected number of paths per device</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/emcpower/{d=$1;c=0} /alive/{c++} /^$/{if(d) print d" "c; d=""}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Full detail for one device including each path's I/O stats</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># With port info</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span>port
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Confirm ALUA active-optimized paths</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State|ALUA"</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Verify expected number of paths per device</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/emcpower/{d=$1;c=0} /alive/{c++} /^$/{if(d) print d" "c; d=""}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Logical device name                    : emcpower0
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Physical device name                   : /dev/sdaa
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>State                                  : alive
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Symmetrix ID                           : 000297900001
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Logical device ID                      : 00001
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>device wwn                             : 60000970000029790001533030303031
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>--------- Host --------- - Stor - -- I/O Path -- -- Stats --
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a># At,Fa:0 Algo Addr State Q-IOs Errors
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>0 FA 10a:0 round-robin alive 256 0
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>1 FA 10b:0 round-robin alive 256 0
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>2 FA 11a:0 round-robin alive 256 0
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>3 FA 11b:0 round-robin alive 256 0
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>State                                  : alive
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>ALUA state                             : active optimized
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>ALUA group ID                          : 1
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>emcpower0 4
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>emcpower1 4
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>emcpower2 4
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>emcpower3 2
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Verify PowerPath is installed with <code>rpm -qa | grep EMCpower</code> and install the PowerPath agent package if missing.</td>
-</tr>
-<tr>
-<td><code>Device emcpower0 not found</code></td>
-<td>Confirm the device exists with <code>powermt display dev=all</code> and verify the EMC array is properly zoned and discovered.</td>
-</tr>
-<tr>
-<td><code>ALUA state: not supported</code></td>
-<td>Check that ALUA is enabled on the storage array and that the device firmware supports ALUA mode.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="common-path-issues">Common Path Issues<a class="headerlink" href="#common-path-issues" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -9643,175 +9515,40 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 <hr />
 <h2 id="hba-ports">HBA Ports<a class="headerlink" href="#hba-ports" title="Permanent link">&para;</a></h2>
 <p>HBA (Host Bus Adapter) ports are the server-side physical connections into the SAN fabric. Each HBA port has a WWN (World Wide Name) — a unique address used for SAN zoning. These commands show which HBA ports are in use and their connection state.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show all HBA ports and their status</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>hba
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Detailed per-port info</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">hba</span><span class="o">=</span>&lt;hba_id&gt;
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Show all paths (initiator → target → device)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>powermt<span class="w"> </span>display<span class="w"> </span>port
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Show paths for a specific device</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>&lt;device_id&gt;<span class="w"> </span>port
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Show only failed/dead paths</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>powermt<span class="w"> </span>display<span class="w"> </span>hba<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dead
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>powermt<span class="w"> </span>display<span class="w"> </span>port<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dead
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show all HBA ports and their status</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>powermt<span class="w"> </span>display<span class="w"> </span>hba
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Detailed per-port info</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">hba</span><span class="o">=</span>&lt;hba_id&gt;
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Show all paths (initiator → target → device)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>powermt<span class="w"> </span>display<span class="w"> </span>port
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Show paths for a specific device</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>&lt;device_id&gt;<span class="w"> </span>port
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Show only failed/dead paths</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>powermt<span class="w"> </span>display<span class="w"> </span>hba<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dead
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>powermt<span class="w"> </span>display<span class="w"> </span>port<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dead
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>HBA Port Information
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>====================
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Hba ID    Vendor    Model         State    Paths
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>c0        QLogic    QLE2562       ALIVE    4
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>c1        QLogic    QLE2562       ALIVE    4
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>c2        Emulex    LPe16002      ALIVE    2
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>c3        Emulex    LPe16002      ALIVE    2
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Detailed Port Information for c0
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>================================
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Port ID: c0:0
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>  State: ALIVE
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  Speed: 16 Gbps
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  Connected: Yes
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>  Fabric: SAN-Fabric-A
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>Port ID: c0:1
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>  State: ALIVE
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>  Speed: 16 Gbps
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>  Connected: Yes
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>  Fabric: SAN-Fabric-B
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>All Paths Summary
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>=================
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>Initiator    Target    Device    State    I/O
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>c0:0         t0        emc0a     ALIVE    Yes
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>c0:1         t1        emc0a     ALIVE    Yes
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>c1:0         t2        emc0b     ALIVE    Yes
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>c1:1         t3        emc0b     ALIVE    Yes
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>c2:0         t4        emc0c     DEAD     No
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>c2:1         t5        emc0c     ALIVE    Yes
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>Paths for Device emc0a
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>======================
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>Path 1: c0:0 → t0 → emc0a [ALIVE]
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>Path 2: c0:1 → t1 → emc0a [ALIVE]
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>Dead/Failed Paths
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>=================
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>c2:0         t4        emc0c     DEAD     No
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Install EMC PowerPath package with <code>apt-get install powerpath</code> or <code>yum install powerpath</code> depending on your distribution.</td>
-</tr>
-<tr>
-<td><code>powermt display: Permission denied</code></td>
-<td>Run the command with sudo: <code>sudo powermt display hba</code> (PowerPath operations require root privileges).</td>
-</tr>
-<tr>
-<td><code>No paths found for device &lt;device_id&gt;</code></td>
-<td>Verify the device ID exists with <code>powermt display dev</code> and use the correct format (e.g., <code>emc0a</code> not <code>EMC0A</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="path-statistics">Path Statistics<a class="headerlink" href="#path-statistics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Per-path state and queued I/Os</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Per-path state and queued I/Os</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: ERROR: Device &lt;device_id&gt; not found</code></td>
-<td>Verify the device ID exists with <code>powermt display dev=all</code> and use the correct logical device name.</td>
-</tr>
-<tr>
-<td><code>powermt: ERROR: Insufficient privileges</code></td>
-<td>Run the command with <code>sudo</code> or as root user, as PowerPath operations require elevated permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="hba-port-to-wwpn-mapping">HBA Port to WWPN Mapping<a class="headerlink" href="#hba-port-to-wwpn-mapping" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># On Linux — map HBA port to WWPN via /sys</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>cat<span class="w"> </span>/sys/class/fc_host/host*/port_name
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># On Windows — list HBA WWPNs via WMI</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Get-WmiObject<span class="w"> </span>-Namespace<span class="w"> </span><span class="s2">"root\WMI"</span><span class="w"> </span>-Class<span class="w"> </span><span class="s2">"MSFC_FCAdapterHBAAttributes"</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span>Select-Object<span class="w"> </span>NodeWWN,<span class="w"> </span>PortWWN
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Via hbanyware (Emulex/Broadcom HBA utility)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>hbacmd<span class="w"> </span>listhbas
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>hbacmd<span class="w"> </span>hbaattrib<span class="w"> </span>&lt;HBA_WWN&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># On Linux — map HBA port to WWPN via /sys</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cat<span class="w"> </span>/sys/class/fc_host/host*/port_name
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># On Windows — list HBA WWPNs via WMI</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Get-WmiObject<span class="w"> </span>-Namespace<span class="w"> </span><span class="s2">"root\WMI"</span><span class="w"> </span>-Class<span class="w"> </span><span class="s2">"MSFC_FCAdapterHBAAttributes"</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span>Select-Object<span class="w"> </span>NodeWWN,<span class="w"> </span>PortWWN
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Via hbanyware (Emulex/Broadcom HBA utility)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>hbacmd<span class="w"> </span>listhbas
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>hbacmd<span class="w"> </span>hbaattrib<span class="w"> </span>&lt;HBA_WWN&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>50:00:09:4b:1a:2c:3d:e1
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>50:00:09:4b:1a:2c:3d:e2
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>50:00:09:4b:1a:2c:3d:e3
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>NodeWWN                          PortWWN
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>-------                          -------
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>50:00:09:4b:1a:2c:3d:e1          50:00:09:4b:1a:2c:3d:e1
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>50:00:09:4b:1a:2c:3d:e2          50:00:09:4b:1a:2c:3d:e2
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>HBA List:
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  HBA 1
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    Vendor: Emulex
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    Model: LPe16002-M6
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    Serial: 00-11-22-33-44-55
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    Port WWPN: 50:00:09:4b:1a:2c:3d:e1
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>    Port WWNN: 50:00:09:4b:1a:2c:3d:e0
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>HBA Attributes for 50:00:09:4b:1a:2c:3d:e1:
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>  Firmware: 12.8.340.0
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  Driver: 12.8.340.0
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>  Port State: Online
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>  Speed: 16 Gbps
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cat: /sys/class/fc_host/host*/port_name: No such file or directory</code></td>
-<td>Verify FC HBA is installed and recognized with <code>lspci | grep -i fibre</code> before querying sysfs.</td>
-</tr>
-<tr>
-<td><code>Get-WmiObject : Invalid namespace</code></td>
-<td>Run PowerShell as Administrator and confirm WMI namespace exists with <code>Get-WmiObject -Namespace "root\WMI" -List | grep MSFC</code>.</td>
-</tr>
-<tr>
-<td><code>hbacmd: command not found</code></td>
-<td>Install hbanyware package for your HBA vendor (e.g., <code>apt-get install hbanyware</code> on Linux or download from Emulex/Broadcom support portal) and ensure it is in PATH.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="powerpath-quick-reference">PowerPath Quick Reference<a class="headerlink" href="#powerpath-quick-reference" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -9902,16 +9639,11 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </tbody>
 </table>
 <h3 id="view-current-policy">View Current Policy<a class="headerlink" href="#view-current-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Policy for a specific device</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>policy
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Policy for all devices</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>policy
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Policy: SymmOpt
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Policy: SymmOpt
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Policy: SymmOpt
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Policy: SymmOpt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Policy for a specific device</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>policy
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Policy for all devices</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>policy
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9923,10 +9655,6 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>powermt: command not found</code></td>
-<td>Install EMC PowerPath software or ensure the PowerPath bin directory is in your PATH environment variable.</td>
-</tr>
 <tr>
 <td><code>grep: (standard input) is empty</code></td>
 <td><strong>Stop. A blank result isn't a pass.</strong> Check the device name with PowerPath's display commands. If any are missing, contact the storage team.</td>
@@ -9935,46 +9663,21 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </table>
 </div>
 <h3 id="set-policy">Set Policy<a class="headerlink" href="#set-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Set policy on a specific device</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Set policy across all devices of a specific class</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity<span class="w"> </span><span class="nv">class</span><span class="o">=</span>clariion
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>rr<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="nv">class</span><span class="o">=</span>symm
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># Set policy globally</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1"># Save after changing policy (persists across reboots)</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>powermt<span class="w"> </span>save
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Set policy on a specific device</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Set policy across all devices of a specific class</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity<span class="w"> </span><span class="nv">class</span><span class="o">=</span>clariion
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>rr<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="nv">class</span><span class="o">=</span>symm
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Set policy globally</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>powermt<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">policy</span><span class="o">=</span>co<span class="w"> </span><span class="nv">class</span><span class="o">=</span>unity
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Save after changing policy (persists across reboots)</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Ensure EMC PowerPath is installed and <code>/opt/PowerPath/bin</code> is in your PATH, or use the full path <code>/opt/PowerPath/bin/powermt</code>.</td>
-</tr>
-<tr>
-<td><code>powermt: You must be root to run this command</code></td>
-<td>Run the command with <code>sudo</code> or switch to the root user before executing powermt commands.</td>
-</tr>
-<tr>
-<td><code>powermt set: Invalid device name 'emcpower0'</code></td>
-<td>Verify the device exists by running <code>powermt display dev=all</code> and use the correct logical device name.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="recommended-policies-by-array">Recommended Policies by Array<a class="headerlink" href="#recommended-policies-by-array" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -10003,90 +9706,17 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </tbody>
 </table>
 <h3 id="verifying-load-distribution">Verifying Load Distribution<a class="headerlink" href="#verifying-load-distribution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Check path I/O statistics</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Bytes|I/Os"</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Full device detail with path stats</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span>port
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check path I/O statistics</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Bytes|I/Os"</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Full device detail with path stats</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>emcpower0<span class="w"> </span>port
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Bytes (MB):  1,234.5
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>I/Os (Reads):  45,892
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>I/Os (Writes):  78,341
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>I/Os (Total):  124,233
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Logical device name: emcpower0
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Physical device: /dev/sda
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Symmetrix ID: 000123456789
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Director Port: 5e
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Bytes (MB):  1,234.5
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>I/Os (Reads):  45,892
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>I/Os (Writes):  78,341
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>I/Os (Total):  124,233
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Path 0: dev=sda port=5e:0 state=active
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>Path 1: dev=sdb port=5e:1 state=active
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>Path 2: dev=sdc port=6e:0 state=active
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>Path 3: dev=sdd port=6e:1 state=active
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Install PowerPath package or verify the EMC PowerPath agent is installed and in your system PATH.</td>
-</tr>
-<tr>
-<td><code>powermt display: device emcpower0 not found</code></td>
-<td>Verify the device exists with <code>powermt display</code> (no device argument) and confirm the correct device name.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="troubleshooting-uneven-load">Troubleshooting Uneven Load<a class="headerlink" href="#troubleshooting-uneven-load" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>policy
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>powermt<span class="w"> </span>restore
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>powermt<span class="w"> </span>save
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>policy
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>powermt<span class="w"> </span>restore
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Policy: SymmOID=000297500001, Symmetrix ID=000297500001, Director=4e, Port=0
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Policy: SymmOID=000297500002, Symmetrix ID=000297500002, Director=5e, Port=1
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Policy: SymmOID=000297500003, Symmetrix ID=000297500003, Director=6e, Port=2
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Policy: SymmOID=000297500004, Symmetrix ID=000297500004, Director=7e, Port=3
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Restoring PowerPath configuration from /etc/powerpath/powerpath.conf...
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>Configuration restored successfully. 12 devices updated.
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>Saving PowerPath configuration to /etc/powerpath/powerpath.conf...
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>Configuration saved successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Ensure EMC PowerPath is installed and /opt/emc/powerpath/bin is in your PATH, or run with full path <code>/opt/emc/powerpath/bin/powermt</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run powermt commands with sudo or as root user, as PowerPath configuration requires elevated privileges.</td>
-</tr>
-<tr>
-<td><code>No devices found</code></td>
-<td>Verify that storage devices are properly zoned and visible to the host by running <code>powermt config</code> to rescan devices.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="configuration-checks">Configuration &amp; Checks<a class="headerlink" href="#configuration-checks" title="Permanent link">&para;</a></h2>
 <p>These commands manage the PowerPath configuration file, validate the current setup, and let you add or remove devices after SAN changes. Always save after making changes so they persist across reboots.</p>
@@ -10113,69 +9743,24 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 <p>Don't remove or change any paths. Use PowerPath's display commands and the switch and array tools to find the cause. Then contact the storage team and Dell support, and use Dell's guide for your version. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.</p>
 </div>
 <h3 id="path-count-per-device">Path Count Per Device<a class="headerlink" href="#path-count-per-device" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Summary per device (alive vs dead)</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="s1">    /emcpower/ { dev=$1; alive=0; dead=0 }</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="s1">    /alive/    { alive++ }</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="s1">    /dead/     { dead++ }</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="s1">    /^$/       { if (dev) printf "%s  alive: %d  dead: %d\n", dev, alive, dead; dev="" }</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="s1">'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Summary per device (alive vs dead)</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s1">    /emcpower/ { dev=$1; alive=0; dead=0 }</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="s1">    /alive/    { alive++ }</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="s1">    /dead/     { dead++ }</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="s1">    /^$/       { if (dev) printf "%s  alive: %d  dead: %d\n", dev, alive, dead; dev="" }</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="s1">'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>emcpower0  alive: 4  dead: 0
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>emcpower1  alive: 4  dead: 0
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>emcpower2  alive: 3  dead: 1
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>emcpower3  alive: 4  dead: 0
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>emcpower4  alive: 2  dead: 2
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>emcpower5  alive: 4  dead: 0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command not found: powermt</code></td>
-<td>Install EMC PowerPath software or verify the installation with <code>rpm -qa | grep PowerPath</code> on the target system.</td>
-</tr>
-<tr>
-<td><code>awk: syntax error in pattern near line 1</code></td>
-<td>Ensure the script uses single quotes and that no special characters are escaped incorrectly; test with <code>echo "test" | awk '/test/ { print }'</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="service-and-driver-status-linux">Service and Driver Status (Linux)<a class="headerlink" href="#service-and-driver-status-linux" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># PowerPath daemon status</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>service<span class="w"> </span>PowerPath<span class="w"> </span>status
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="c1"># Check loaded driver</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcpower
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># Kernel module version</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>modinfo<span class="w"> </span>emcpower<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>version
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>● PowerPath.service - EMC PowerPath
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>     Loaded: loaded (/etc/systemd/system/PowerPath.service; enabled; vendor preset: disabled)
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 2 days ago
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>   Main PID: 3847 (powermt)
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>      Tasks: 12 (limit: 4915)
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>     Memory: 48.2M
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>        CPU: 2min 34s
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>     CGroup: /system.slice/PowerPath.service
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>             └─3847 /opt/PowerPath/bin/powermt
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>PowerPath for Linux (build 555.0.0.0) is running.
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>emcpower              245760  8 - Live 0xffffffffc0a00000
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>version:        555.0.0.0
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>version_date:   2023-12-15
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># PowerPath daemon status</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>PowerPath
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>service<span class="w"> </span>PowerPath<span class="w"> </span>status
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Check loaded driver</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcpower
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># Kernel module version</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>modinfo<span class="w"> </span>emcpower<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>version
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10187,10 +9772,6 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Unit PowerPath.service could not be found.</code></td>
-<td>Install PowerPath package or verify the service file exists at <code>/etc/systemd/system/PowerPath.service</code>.</td>
-</tr>
 <tr>
 <td><code>modinfo: ERROR: Module emcpower not found in directory /lib/modules/5.15.0-84-generic/kernel</code></td>
 <td><strong>Stop. Don't start, stop, restart or reload PowerPath or <code>multipathd</code>, or load drivers, to clear this error.</strong> Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support.</td>
@@ -10200,64 +9781,18 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
 </div>
 <h3 id="post-maintenance-validation">Post-Maintenance Validation<a class="headerlink" href="#post-maintenance-validation" title="Permanent link">&para;</a></h3>
 <p>After any SAN maintenance (zoning changes, LUN remapping, path reconfiguration):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># 1. Rescan for new devices</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>powermt<span class="w"> </span>config
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># 2. Verify all paths recovered</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>powermt<span class="w"> </span>display<span class="w"> </span>dead
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># 3. Confirm path balance</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"emcpower|alive|dead"</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># 4. Save new configuration</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>powermt<span class="w"> </span>save
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># 1. Rescan for new devices</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>powermt<span class="w"> </span>config
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># 2. Verify all paths recovered</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>powermt<span class="w"> </span>display<span class="w"> </span>dead
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># 3. Confirm path balance</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"emcpower|alive|dead"</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="c1"># 4. Save new configuration</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>powermt<span class="w"> </span>save
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Verifying EMC PowerPath configuration...
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Reconfiguring all devices...
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Number of Symmetrix(es): 1
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Symmetrix ID: 000123456789ABCD
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>Fibre Channel director port: 4e:0
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>Host adapter: 0 SP: A PortID: 000000
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>Host adapter: 1 SP: B PortID: 000001
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>Host adapter: 2 SP: A PortID: 000002
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>Host adapter: 3 SP: B PortID: 000003
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>Dead Paths:
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>No dead paths detected.
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>emcpower0a (symmetrix-000123456789ABCD-0001): ALIVE [RR] 4 alive 0 dead
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>emcpower0b (symmetrix-000123456789ABCD-0001): ALIVE [RR] 4 alive 0 dead
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>emcpower1a (symmetrix-000123456789ABCD-0002): ALIVE [RR] 4 alive 0 dead
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>emcpower1b (symmetrix-000123456789ABCD-0002): ALIVE [RR] 4 alive 0 dead
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>
-<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>Configuration saved to /etc/powerpath/powerpath.conf
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>powermt: Command not found</code></td>
-<td>Install EMC PowerPath package or verify the installation with <code>rpm -qa | grep PowerPath</code>.</td>
-</tr>
-<tr>
-<td><code>powermt: Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root user.</td>
-</tr>
-<tr>
-<td><code>No dead paths detected</code> but paths still unavailable</td>
-<td>Check physical SAN connectivity and zoning with <code>powermt display</code> and verify HBA status with <code>systool -c fc_host -v</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -10294,7 +9829,7 @@ Commonly used `powermt` commands for managing Dell PowerPath multipathing on Lin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

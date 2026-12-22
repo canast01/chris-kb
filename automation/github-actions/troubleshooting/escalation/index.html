@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Escalation", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to collect runner diagnostics, how to open a support case, and internal...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Escalation", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to collect runner diagnostics, how to open a support case, and internal...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7489,31 +7489,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://cli.github.com/manual/gh_auth_login , https://cli.github.com/manual/gh_run_view and https://cli.github.com/manual/gh_run_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>authentication required</code></td>
-<td>Run <code>gh auth login</code> first to authenticate with GitHub.</td>
-</tr>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the run ID exists and you have access to the repository with <code>gh run list</code>.</td>
-</tr>
-<tr>
-<td><code>permission denied while trying to connect to the Docker daemon</code></td>
-<td>This is a workflow runtime issue, not a CLI issue; check the run logs with <code>gh run view &lt;run-id&gt; --log</code> to see the actual failure in the Actions environment.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="2-collect-self-hosted-runner-diagnostics">2. Collect self-hosted runner diagnostics<a class="headerlink" href="#2-collect-self-hosted-runner-diagnostics" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Runner diagnostics are in _diag/ under the runner install directory</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/opt/actions-runner/_diag/
@@ -7536,27 +7511,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies: _diag/ holds Runner_*.log and Worker_*.log files named with a UTC timestamp; .runner is the runner's JSON registration file; config.sh --version prints the version number. See https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cat: /opt/actions-runner/.runner: No such file or directory</code></td>
-<td>Verify the runner is installed in /opt/actions-runner and re-run the installation script if the directory is missing.</td>
-</tr>
-<tr>
-<td><code>sudo: systemctl: command not found</code></td>
-<td>Use <code>launchctl list | grep actions.runner</code> on macOS instead, or verify systemd is available on Linux systems.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="3-collect-oidc-configuration-for-oidccloud-auth-issues">3. Collect OIDC configuration (for OIDC/cloud auth issues)<a class="headerlink" href="#3-collect-oidc-configuration-for-oidccloud-auth-issues" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check OIDC subject customization for the repo</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/<span class="o">{</span>owner<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/actions/oidc/customization/sub
@@ -7569,27 +7523,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Each call returns the subject claim template, e.g. {"use_default": false, "include_claim_keys": ["repo", "context"]} (the org endpoint returns "include_claim_keys" and "use_immutable_subject", without "use_default"); see https://docs.github.com/en/rest/actions/oidc
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 404: Not Found</code></td>
-<td>Verify the repository slug format is correct and the repo exists with <code>gh repo view {owner}/{repo}</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Not enough permissions to access this endpoint</code></td>
-<td>Ensure your GitHub token has <code>admin:org_hook</code> and <code>repo</code> scopes by running <code>gh auth status</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="4-export-audit-log-enterprise-only">4. Export audit log (Enterprise only)<a class="headerlink" href="#4-export-audit-log-enterprise-only" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Export last 100 audit log entries (requires org admin or enterprise admin)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"/orgs/{org}/audit-log?phrase=action:workflows&amp;per_page=100"</span><span class="w"> </span><span class="se">\</span>
@@ -7598,31 +7531,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no terminal output — one JSON event per line is written to the .jsonl file; workflows events include workflows.created_workflow_run, workflows.completed_workflow_run, workflows.approve_workflow_job, workflows.disable_workflow); see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: Unauthorized (HTTP 403)</code></td>
-<td>Verify your GitHub token has <code>admin:org_hook</code> and <code>read:org</code> scopes, or request org admin to grant audit log access.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON text at line 1</code></td>
-<td>Remove the <code>python3</code> JSON processor and use <code>gh api --jq '.[] | @json'</code> instead for cleaner parsing.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Ensure the output directory exists and you have write permissions; create it with <code>mkdir -p logs/</code> before running the command.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
 <p>Create a plain text file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>GitHub org / repo: myorg/myrepo
@@ -7756,31 +7664,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies. The status script prints one "&lt;component&gt;: &lt;status&gt;" line per component; /repos/{owner}/{repo}/actions/permissions/workflow returns {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": true}; gh secret list --org prints NAME, UPDATED, VISIBILITY columns.
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>See https://docs.github.com/en/rest/actions/permissions and https://cli.github.com/manual/gh_secret_list
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>gh: command not found</code></td>
-<td>Install GitHub CLI with <code>brew install gh</code> (macOS) or <code>apt-get install gh</code> (Linux), then authenticate with <code>gh auth login</code>.</td>
-</tr>
-<tr>
-<td><code>HTTP 401: Bad credentials</code></td>
-<td>Verify your GitHub token is valid and has <code>repo</code> and <code>admin:org_hook</code> scopes by running <code>gh auth status</code>.</td>
-</tr>
-<tr>
-<td><code>jq: command not found</code></td>
-<td>Install jq with <code>brew install jq</code> (macOS) or <code>apt-get install jq</code> (Linux) for JSON filtering support.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7817,7 +7700,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 14:41:04 UTC"><span class="timeago" datetime="2026-12-01T14:41:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 14:41:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Filesystem Cleaning.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Filesystem Cleaning.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9344,146 +9344,32 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show replication lag for a specific MTree</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>replication<span class="w"> </span>show<span class="w"> </span>stats<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;mtree_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mtree_prod_data01 replication ACTIVE source=10.45.22.18 dest=10.45.22.19 lag=2.3GB
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mtree_prod_data01 replication IDLE source=10.45.22.18 dest=10.45.22.20 lag=0B
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mtree_prod_data01 replication ERROR source=10.45.22.18 dest=10.45.22.21 lag=45.7GB
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>mtree_prod_data02 replication ACTIVE source=10.45.22.18 dest=10.45.22.19 lag=1.1GB
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>mtree_prod_data01 replication_stats bytes_replicated=2.8TB replication_rate=125MB/s lag_time=18s last_sync=2024-01-15T14:32:11Z
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>mtree_prod_data01 replication_stats bytes_pending=2.3GB estimated_completion=45m
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mtree_name: command not found</code></td>
-<td>Replace <code>&lt;mtree_name&gt;</code> with the actual MTree name (e.g., <code>mtree_prod_data01</code>).</td>
-</tr>
-<tr>
-<td><code>replication: command not found</code></td>
-<td>Ensure you are logged into the Data Domain CLI or run commands via SSH to the management interface.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input) is empty</code></td>
-<td>The specified MTree does not exist or has no active replication; verify the MTree name with <code>replication show all</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="retention-lock-review">Retention Lock Review<a class="headerlink" href="#retention-lock-review" title="Permanent link">&para;</a></h3>
 <p><img alt="Retention Lock Review" src="../../../../../../assets/data-domain-proc-retention-lock-review.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check if retention lock is enabled on an MTree</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mtree<span class="w"> </span>retention-lock<span class="w"> </span>status<span class="w"> </span>/data/col1/&lt;mtree_name&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List MTrees with retention lock enabled</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>mtree<span class="w"> </span>list<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"mtree|retention"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check if retention lock is enabled on an MTree</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mtree<span class="w"> </span>retention-lock<span class="w"> </span>status<span class="w"> </span>/data/col1/&lt;mtree_name&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># List MTrees with retention lock enabled</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>mtree<span class="w"> </span>list<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"mtree|retention"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Retention Lock Status for /data/col1/archive_prod:
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Enabled: Yes
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Lock Type: Compliance
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  Locked Since: 2024-01-15 09:23:47 UTC
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Retention Period: 2555 days (7 years)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Name                          Type        Retention Lock    Status
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>archive_prod                  Standard    Enabled           Active
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>backup_2024                   Standard    Enabled           Active
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>compliance_vault              Standard    Enabled           Active
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>temp_staging                  Standard    Disabled          Active
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>media_archive                 Standard    Enabled           Active
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mtree: command not found</code></td>
-<td>Ensure you are logged into the Data Domain CLI (via SSH or console) and not a standard Linux shell; use <code>sysadmin</code> or <code>admin</code> account.</td>
-</tr>
-<tr>
-<td><code>Permission denied: /data/col1/&lt;mtree_name&gt;</code></td>
-<td>Verify the MTree name is correct and your user account has administrative privileges; use <code>user show</code> to check current role.</td>
-</tr>
-<tr>
-<td><code>Retention Lock Status: Not Available</code></td>
-<td>Confirm the MTree exists and is fully initialized; newly created MTrees may take several minutes before retention lock status is queryable.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="creating-mtrees-for-new-backup-applications">Creating MTrees for New Backup Applications<a class="headerlink" href="#creating-mtrees-for-new-backup-applications" title="Permanent link">&para;</a></h3>
 <p><img alt="Creating MTrees for New Backup Applications" src="../../../../../../assets/data-domain-proc-creating-mtrees-for-new-backup-applications.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Step 1 — create the MTree</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mtree<span class="w"> </span>create<span class="w"> </span>/data/col1/&lt;application&gt;_backup
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Step 2 — set a quota (prevent runaway growth)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>mtree<span class="w"> </span>quota<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hard-limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>TiB<span class="w"> </span>/data/col1/&lt;application&gt;_backup
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>mtree<span class="w"> </span>quota<span class="w"> </span><span class="nb">set</span><span class="w"> </span>soft-limit<span class="w"> </span><span class="m">4</span><span class="w"> </span>TiB<span class="w"> </span>/data/col1/&lt;application&gt;_backup
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Step 3 — create an NFS export or DDBoost storage unit</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>nfs<span class="w"> </span>add<span class="w"> </span><span class="nb">export</span><span class="w"> </span>/data/col1/&lt;application&gt;_backup<span class="w"> </span>clients<span class="w"> </span>&lt;backup_server_ip&gt;
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># OR</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>ddboost<span class="w"> </span>storage-unit<span class="w"> </span>create<span class="w"> </span>&lt;application&gt;_backup
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Step 4 — verify</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>mtree<span class="w"> </span>show<span class="w"> </span>/data/col1/&lt;application&gt;_backup
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>mtree<span class="w"> </span>quota<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Step 1 — create the MTree</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mtree<span class="w"> </span>create<span class="w"> </span>/data/col1/&lt;application&gt;_backup
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Step 2 — set a quota (prevent runaway growth)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>mtree<span class="w"> </span>quota<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hard-limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>TiB<span class="w"> </span>/data/col1/&lt;application&gt;_backup
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>mtree<span class="w"> </span>quota<span class="w"> </span><span class="nb">set</span><span class="w"> </span>soft-limit<span class="w"> </span><span class="m">4</span><span class="w"> </span>TiB<span class="w"> </span>/data/col1/&lt;application&gt;_backup
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Step 3 — create an NFS export or DDBoost storage unit</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>nfs<span class="w"> </span>add<span class="w"> </span><span class="nb">export</span><span class="w"> </span>/data/col1/&lt;application&gt;_backup<span class="w"> </span>clients<span class="w"> </span>&lt;backup_server_ip&gt;
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># OR</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ddboost<span class="w"> </span>storage-unit<span class="w"> </span>create<span class="w"> </span>&lt;application&gt;_backup
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Step 4 — verify</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>mtree<span class="w"> </span>show<span class="w"> </span>/data/col1/&lt;application&gt;_backup
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>mtree<span class="w"> </span>quota<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>MTree /data/col1/oracle_backup created successfully
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Hard limit set to 5.0 TiB for /data/col1/oracle_backup
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Soft limit set to 4.0 TiB for /data/col1/oracle_backup
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>NFS export added: /data/col1/oracle_backup (192.168.10.45)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>MTree Information
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  Name: /data/col1/oracle_backup
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  Capacity: 5.0 TiB
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  Used: 0 B
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  Available: 5.0 TiB
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  Status: Active
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Quota Summary
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  MTree: /data/col1/oracle_backup
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  Hard Limit: 5.0 TiB
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  Soft Limit: 4.0 TiB
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  Current Usage: 0 B
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  % Used: 0%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: MTree /data/col1/&lt;application&gt;_backup already exists</code></td>
-<td>Use <code>mtree show /data/col1/&lt;application&gt;_backup</code> to verify the MTree exists, or choose a different name.</td>
-</tr>
-<tr>
-<td><code>Error: NFS export failed - client IP 192.168.x.x is unreachable</code></td>
-<td>Verify the backup server IP is correct and reachable from the Data Domain appliance before adding the export.</td>
-</tr>
-<tr>
-<td><code>Error: Quota hard-limit must be greater than soft-limit</code></td>
-<td>Ensure the hard-limit value is larger than the soft-limit value (e.g., hard 5 TiB, soft 4 TiB).</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="decommissioning-an-mtree">Decommissioning an MTree<a class="headerlink" href="#decommissioning-an-mtree" title="Permanent link">&para;</a></h3>
 <p><img alt="Decommissioning an MTree" src="../../../../../../assets/data-domain-proc-decommissioning-an-mtree.svg" /></p>
 <div class="admonition danger">
@@ -9540,20 +9426,20 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <p>Cleaning reclaims space from deleted or expired data. <strong>Don't start it if anything was deleted by mistake, might need to be recovered, is under a legal hold, or you aren't sure.</strong> Contact the backup team and Dell support right away. Check that no backups, restores or replication are running that it could slow down, and get approval. If cleaning is already running, don't stop it just to start again. If it might be reclaiming data you need, contact Dell support <strong>right away</strong> about stopping it. If space is low, get help quickly: waiting can fill the system. <strong>Don't delete backups or shorten how long they're kept just to free space.</strong> This is a general safety rule, not a Dell procedure.</p>
 </div>
 <p>Check whether cleaning is already running:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by DDOS version.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by DDOS version.
 </code></pre></div>
 <p>Start cleaning only after every check above is done and approved:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by DDOS version.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by DDOS version.
 </code></pre></div>
 <h3 id="automatic-cleaning-schedule">Automatic Cleaning Schedule<a class="headerlink" href="#automatic-cleaning-schedule" title="Permanent link">&para;</a></h3>
 <p><img alt="Automatic Cleaning Schedule" src="../../../../../../assets/data-domain-proc-automatic-cleaning-schedule.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>filesys<span class="w"> </span>clean<span class="w"> </span>schedule<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by DDOS version.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by DDOS version.
 </code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">Schedule change commands removed</p>
@@ -9561,53 +9447,15 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </div>
 <h3 id="monitoring-cleaning-progress">Monitoring Cleaning Progress<a class="headerlink" href="#monitoring-cleaning-progress" title="Permanent link">&para;</a></h3>
 <p><img alt="Monitoring Cleaning Progress" src="../../../../../../assets/data-domain-proc-monitoring-cleaning-progress.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Active cleaning progress</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Space before and after (run filesys show space before and after)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Cleaning history</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>show<span class="w"> </span><span class="nb">history</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Active cleaning progress</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Space before and after (run filesys show space before and after)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Cleaning history</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>show<span class="w"> </span><span class="nb">history</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Active cleaning progress
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Cleaning is not running.
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Filesystem Space Usage
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Filesystem                Size      Used      Avail     Use%
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>/data                    50.0TB    42.3TB    7.7TB     84.6%
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>/var                     2.0TB     1.2TB     0.8TB     60.0%
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>/home                    5.0TB     3.1TB     1.9TB     62.0%
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Cleaning History
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Date                Time      Status    Space Freed   Duration
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>2024-01-15          14:32:10  Success   2.3TB         45m 22s
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>2024-01-14          02:15:45  Success   1.8TB         38m 10s
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>2024-01-13          14:20:33  Success   2.1TB         42m 55s
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>2024-01-12          02:10:22  Success   1.9TB         40m 18s
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>2024-01-11          14:05:11  Success   2.2TB         44m 33s
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>filesys: command not found</code></td>
-<td>Verify you are logged into the Data Domain management interface or SSH session with proper CLI access.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Ensure your user account has administrative privileges; use <code>sysadmin</code> or equivalent privileged account.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="space-reclaim-expectations">Space Reclaim Expectations<a class="headerlink" href="#space-reclaim-expectations" title="Permanent link">&para;</a></h3>
 <p><img alt="Space Reclaim Expectations" src="../../../../../../assets/data-domain-proc-space-reclaim-expectations.svg" /></p>
 <table>
@@ -9643,56 +9491,15 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </ul>
 <h3 id="cleaning-troubleshooting">Cleaning Troubleshooting<a class="headerlink" href="#cleaning-troubleshooting" title="Permanent link">&para;</a></h3>
 <p><img alt="Cleaning Troubleshooting" src="../../../../../../assets/data-domain-proc-cleaning-troubleshooting.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Cleaning not reclaiming space — confirm data is actually expired</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Check in backup application: are expired jobs marked as deleted?</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Cleaning status shows errors</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>clean
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Cleaning taking too long</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>system<span class="w"> </span>show<span class="w"> </span>stats<span class="w">   </span><span class="c1"># check if high I/O is causing slowdown</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Cleaning not reclaiming space — confirm data is actually expired</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Check in backup application: are expired jobs marked as deleted?</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Cleaning status shows errors</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>clean
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Cleaning taking too long</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>system<span class="w"> </span>show<span class="w"> </span>stats<span class="w">   </span><span class="c1"># check if high I/O is causing slowdown</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>2024-01-15 14:32:18 UTC [INFO] Cleaning job started for tier-1-pool
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>2024-01-15 14:35:42 UTC [INFO] Cleaning phase 1: scanning metadata — 2.3TB processed
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>2024-01-15 14:38:15 UTC [WARN] Cleaning job paused — high I/O detected (read: 85%, write: 92%)
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>2024-01-15 14:40:22 UTC [ERROR] Cleaning job failed: insufficient free space in journal (required: 512MB, available: 128MB)
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>2024-01-15 14:42:01 UTC [INFO] Cleaning resumed after journal flush
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>2024-01-15 14:45:33 UTC [INFO] Cleaning completed — 847GB reclaimed from 12,450 expired objects
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>System Statistics:
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  CPU Usage: 68%
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>  Memory Usage: 74% (18.2GB / 24GB)
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>  Disk I/O Read:  89%
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>  Disk I/O Write: 91%
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>  Network: 245Mbps ingress, 1.2Gbps egress
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  Active Cleaning Jobs: 3
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  Pending Cleaning: 2.1TB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Cleaning job failed: insufficient free space in journal</code></td>
-<td>Increase journal size or reduce concurrent cleaning jobs via <code>system set cleaning max-concurrent-jobs 1</code>.</td>
-</tr>
-<tr>
-<td><code>Cleaning phase 1: scanning metadata — timeout after 3600s</code></td>
-<td>Extend cleaning timeout with <code>system set cleaning timeout 7200</code> or exclude large pools temporarily.</td>
-</tr>
-<tr>
-<td><code>Cleaning paused — high I/O detected</code></td>
-<td>Schedule cleaning during off-peak hours using <code>system set cleaning schedule "02:00-06:00"</code> or reduce backup window overlap.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="add-a-replication-context-dd-boost">Add a Replication Context (DD Boost)<a class="headerlink" href="#add-a-replication-context-dd-boost" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
@@ -9700,27 +9507,17 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <p>Choosing the wrong source, destination or direction can put existing backups at risk. Before you set up replication, confirm both systems, the direction, that nothing uses the destination, and that there's enough space. Then follow the Dell guide for your exact DD OS version. This is a general safety rule, not a Dell procedure.</p>
 </div>
 <h2 id="configure-nfs-export">Configure NFS Export<a class="headerlink" href="#configure-nfs-export" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># To allow read-write access for a subnet</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Enable the NFS service if not already running</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Verify the export is listed</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>NFS service enabled
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>NFS Exports:
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  Export Path              Clients              Options
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  /data/col1/archive01     192.168.10.50        ro,sec=sys
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  /data/col1/archive01     10.20.0.0/24         rw,sec=sys
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  /data/col1/backup02      10.50.100.0/25       rw,sec=sys
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  /data/col1/restore       192.168.5.25         ro,sec=sys
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># To allow read-write access for a subnet</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Enable the NFS service if not already running</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Verify the export is listed</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9733,76 +9530,25 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </thead>
 <tbody>
 <tr>
-<td><code>Error: MTree /data/col1/&lt;mtree&gt; does not exist</code></td>
-<td>Verify the MTree name with <code>mtree show</code> and replace <code>&lt;mtree&gt;</code> with the actual MTree identifier.</td>
-</tr>
-<tr>
 <td><code>Error: NFS export already exists for /data/col1/&lt;mtree&gt;</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid client IP/subnet format</code></td>
-<td>Ensure the client IP is in dotted-decimal notation (e.g., 192.168.10.50) and subnet uses CIDR notation (e.g., 10.20.0.0/24).</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Test the mount from the client:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>ls<span class="w"> </span>/mnt/test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ls<span class="w"> </span>/mnt/test
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>total 48
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>drwxr-xr-x  12 root root  4096 Mar 15 10:23 .
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>drwxr-xr-x   3 root root  4096 Mar 15 09:45 ..
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>drwxr-xr-x   8 4294967294 4294967294 4096 Mar 14 16:52 backups
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>drwxr-xr-x   5 root root  4096 Mar 15 08:31 databases
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>-rw-r--r--   1 root root 2147483648 Mar 15 10:15 archive.tar.gz
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>drwxr-xr-x   3 root root  4096 Mar 13 22:41 logs
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>drwxr-xr-x   2 root root  4096 Mar 12 14:09 temp
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mount.nfs: mount to NFS server '&lt;dd-ip&gt;' failed: Connection refused</code></td>
-<td>Verify the Data Domain IP is correct, the NFS service is running on the appliance, and network connectivity exists between the client and DD system.</td>
-</tr>
-<tr>
-<td><code>mount.nfs: access denied by server while mounting &lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;</code></td>
-<td>Confirm the export policy on the Data Domain allows NFS access from the client IP and that the mtree name is correct.</td>
-</tr>
-<tr>
-<td><code>No such file or directory</code></td>
-<td>Ensure the mount point <code>/mnt/test</code> exists; create it with <code>mkdir -p /mnt/test</code> if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="configure-cifs-share">Configure CIFS Share<a class="headerlink" href="#configure-cifs-share" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Enable the share</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Verify the share is listed</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>CIFS share '&lt;share-name&gt;' created successfully.
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>(no output — command completes silently)
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Share Name                    Description                Status    Path
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>================================================================================
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>&lt;share-name&gt;                  &lt;description&gt;              enabled   /data/col1/&lt;mtree&gt;
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>backup_archive                Weekly backup storage      enabled   /data/col1/backup
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>reports_share                 Finance reports            enabled   /data/col1/reports
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>media_vault                    Media library access       enabled   /data/col1/media
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Enable the share</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Verify the share is listed</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9818,14 +9564,6 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <td><code>Error: Share '&lt;share-name&gt;' already exists</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
-<tr>
-<td><code>Error: Path '/data/col1/&lt;mtree&gt;' does not exist or is invalid</code></td>
-<td>Verify the MTree exists with <code>mtree show</code> and confirm the path is correct.</td>
-</tr>
-<tr>
-<td><code>Error: CIFS service is not running</code></td>
-<td>Start the CIFS service with <code>cifs service start</code> before creating shares.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -9834,54 +9572,29 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <p><strong>Don't start cleaning from this section.</strong> Use <a href="#running-cleaning">the cleaning checks</a> first.</p>
 <p>Cleaning reclaims space from expired or deleted backup data. Run <code>filesys show space</code> before and after to confirm space was recovered. See also the <a href="#filesystem-cleaning">Filesystem Cleaning</a> section for scheduling and troubleshooting.</p>
 <h2 id="change-replication-throttle">Change Replication Throttle<a class="headerlink" href="#change-replication-throttle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Set a bandwidth limit in bytes per second (e.g. 50 MB/s = 52428800 bps)</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>replication<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">52428800</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># View current throttle setting</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>replication<span class="w"> </span>throttle<span class="w"> </span>show
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Remove the throttle limit (full bandwidth)</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>replication<span class="w"> </span>throttle<span class="w"> </span>del
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Set a bandwidth limit in bytes per second (e.g. 50 MB/s = 52428800 bps)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>replication<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">52428800</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># View current throttle setting</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>replication<span class="w"> </span>throttle<span class="w"> </span>show
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Remove the throttle limit (full bandwidth)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>replication<span class="w"> </span>throttle<span class="w"> </span>del
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Throttle limit set to 52428800 bytes per second
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Current replication throttle: 52428800 bps (50.00 MB/s)
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Throttle limit removed - replication bandwidth unrestricted
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid throttle value. Must be between 1024 and 10737418240 bytes per second</code></td>
-<td>Ensure the bandwidth value is within the valid range; 52428800 bps (50 MB/s) is acceptable, but values below 1 KB/s or above 10 GB/s will be rejected.</td>
-</tr>
-<tr>
-<td><code>Error: Replication in progress. Cannot modify throttle settings during active replication</code></td>
-<td>Wait for the current replication job to complete before adjusting throttle settings, or use <code>replication status</code> to monitor progress.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>Apply a throttle during business hours to protect production I/O from replication traffic. Remove or raise the limit during off-peak windows to reduce replication lag. Verify lag after any change with <code>replication show stats</code>.</p>
 <h2 id="expand-data-domain-capacity-dd-expansion-shelf">Expand Data Domain Capacity (DD Expansion Shelf)<a class="headerlink" href="#expand-data-domain-capacity-dd-expansion-shelf" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Physically install the expansion shelf and connect the SAS cables per the Dell hardware installation guide</li>
 <li>Power on the expansion shelf and wait for it to initialise</li>
 <li>On the Data Domain, check that new disks are detected:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>disk<span class="w"> </span>show<span class="w"> </span>state
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>disk<span class="w"> </span>show<span class="w"> </span>state
 </code></pre></div>
    New disks should appear as <code>Available</code></li>
 <li>Expand the filesystem to include the new capacity:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>filesys<span class="w"> </span>expand
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>filesys<span class="w"> </span>expand
 </code></pre></div></li>
 <li>Verify the expanded capacity is reflected in the usable pool:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
 </code></pre></div></li>
 <li>Update the CMDB with the new raw and usable capacity figures and close the change record</li>
 </ol>
@@ -9921,7 +9634,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:27:22 UTC"><span class="timeago" datetime="2026-12-01T05:27:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:27:22 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

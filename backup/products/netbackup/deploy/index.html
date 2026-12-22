@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7505,17 +7505,10 @@ deduplication pool, client onboarding, and policy creation.</p>
 <td><code>tar: &lt;NetBackup_server_package&gt;.tar.gz: No such file or directory</code></td>
 <td>Verify the tarball exists in the current directory with <code>ls -la</code> and check the exact filename matches.</td>
 </tr>
-<tr>
-<td><code>./install: Permission denied</code></td>
-<td>Run <code>chmod +x install</code> to make the installer executable before running it.</td>
-</tr>
-<tr>
-<td>At the interactive prompts:</td>
-<td></td>
-</tr>
 </tbody>
 </table>
 </div>
+<p>At the interactive prompts:</p>
 <ul>
 <li>Select <strong>1</strong> → NetBackup Primary Server</li>
 <li>Confirm the FQDN when prompted for the master server name</li>
@@ -7555,10 +7548,6 @@ deduplication pool, client onboarding, and policy creation.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>bpps: command not found</code></td>
-<td>Add <code>/usr/openv/netbackup/bin</code> to PATH or use the full path <code>/usr/openv/netbackup/bin/bpps -a</code>.</td>
-</tr>
-<tr>
 <td><code>No matching processes found</code></td>
 <td>Verify NetBackup is installed in <code>/usr/openv/netbackup</code> and start the NetBackup services.</td>
 </tr>
@@ -7593,14 +7582,11 @@ or domain account. The web UI is the primary management interface.</p>
 <td><code>Validating connection to nbmaster.corp.example.com... FAILED</code></td>
 <td>Verify the Primary Server FQDN is correct, reachable on the network, and that PBX port 1556 is open between the two hosts.</td>
 </tr>
-<tr>
-<td>On Windows, choose <strong>NetBackup Media Server</strong> in the setup wizard and enter</td>
-<td></td>
-</tr>
 </tbody>
 </table>
 </div>
-<p>the Primary Server hostname.</p>
+<p>On Windows, choose <strong>NetBackup Media Server</strong> in the setup wizard and enter
+the Primary Server hostname.</p>
 <h3 id="step-2-authorize-the-media-server-on-the-primary">Step 2 — Authorize the Media Server on the Primary<a class="headerlink" href="#step-2-authorize-the-media-server-on-the-primary" title="Permanent link">&para;</a></h3>
 <p>After the Media Server installation completes, it must be authorized on the
 Primary Server before it can be used.</p>
@@ -7629,10 +7615,6 @@ pending state → click <strong>Approve</strong>.</p>
 <td><code>nbemmcmd: host already exists</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
 </tr>
-<tr>
-<td><code>nbemmcmd: cannot connect to master server</code></td>
-<td>Verify the Primary Server is running NetBackup services with <code>bpps -a</code> and confirm network connectivity to the master server hostname.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -7652,10 +7634,6 @@ pending state → click <strong>Approve</strong>.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>bptestbpcd: Cannot connect to host &lt;media-server-fqdn&gt;</code></td>
-<td>Verify the Media Server hostname/FQDN is correct and the host is reachable via <code>ping</code> or <code>nslookup</code>.</td>
-</tr>
 <tr>
 <td><code>bptestbpcd: bpcd is not running on host &lt;media-server-fqdn&gt;</code></td>
 <td>Start the NetBackup services on the Media Server and confirm them with <code>bpps -x</code>.</td>
@@ -7712,10 +7690,6 @@ disk-based backups.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>nbdevconfig: command not found</code></td>
-<td>Ensure the NetBackup bin directory is in your PATH or use the full path <code>/usr/openv/netbackup/bin/admincmd/nbdevconfig</code>.</td>
-</tr>
-<tr>
 <td><code>Error: Storage server already exists</code></td>
 <td>Verify the media server FQDN is correct and not already registered; use <code>nbdevquery -liststs -U</code> to check existing storage servers.</td>
 </tr>
@@ -7753,10 +7727,6 @@ select <strong>Media Server Deduplication Pool</strong>.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Error: Storage server media-server-prod-01.corp.local is not reachable</code></td>
-<td>Verify the media server hostname is correct and the NetBackup daemons are running with <code>bpps -a</code> on the media server.</td>
-</tr>
 <tr>
 <td><code>Error: Disk pool MSDP-Pool-01 already exists</code></td>
 <td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
@@ -7803,31 +7773,6 @@ vCenter credentials.</p>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Validating server connectivity... FAILED</code></td>
-<td>Verify the Primary Server FQDN is correct and reachable from the client (test with <code>ping</code> or <code>nslookup</code>).</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the installer with <code>sudo ./install</code> or as the root user.</td>
-</tr>
-<tr>
-<td><code>./install: No such file or directory</code></td>
-<td>Ensure you are in the correct directory where the NetBackup package was extracted and the install script exists.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p>After install, verify the client is visible under <strong>Hosts</strong> in the web UI.</p>
 <hr />
 <h2 id="create-backup-policies">Create Backup Policies<a class="headerlink" href="#create-backup-policies" title="Permanent link">&para;</a></h2>
@@ -7923,31 +7868,7 @@ the catalog backup policy exists and ran successfully:</p>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bpbackupdb: command not found</code></td>
-<td>Verify NetBackup is installed and /usr/openv/netbackup/bin/admincmd is in your PATH, or use the full path with correct permissions.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the command as root or a user with sudo privileges, as database backup operations require elevated permissions.</td>
-</tr>
-<tr>
-<td>A failed catalog backup is a critical risk; the catalog is required for all restores.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>A failed catalog backup is a critical risk; the catalog is required for all restores.</p>
 <h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
 <p>Record the following for the operations runbook:</p>
 <ul>
@@ -7995,7 +7916,7 @@ the catalog backup policy exists and ran successfully:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:54:18 UTC"><span class="timeago" datetime="2026-11-30T10:54:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:54:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

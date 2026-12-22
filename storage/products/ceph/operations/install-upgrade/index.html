@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Lifecycle &amp; Upgrades", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback...", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Lifecycle &amp; Upgrades", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8048,27 +8048,6 @@ Red Hat and other vendors use different version numbers, so check their notices.
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HEALTH_WARN</code></td>
-<td>Address the warning with <code>ceph health detail</code> and resolve underlying issues (e.g., slow requests, misplaced objects) before proceeding.</td>
-</tr>
-<tr>
-<td><code>error: (2) No such file or directory</code></td>
-<td>Verify the Ceph cluster is initialized and the monitor is running with <code>ceph -s</code>; check <code>/etc/ceph/ceph.conf</code> exists and <code>CEPH_ARGS</code> environment variable is not overriding the cluster name.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="upgrade-with-cephadm">Upgrade with cephadm<a class="headerlink" href="#upgrade-with-cephadm" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-update-cephadm-itself">Step 1 — Update cephadm itself<a class="headerlink" href="#step-1-update-cephadm-itself" title="Permanent link">&para;</a></h3>
 <p>Check both versions: <code>cephadm version</code> shows the tool on this host, and <code>ceph versions</code> shows what the cluster is running. Update the tool from the same source you used to install it. See <a href="https://docs.ceph.com/en/latest/cephadm/install/">Installing cephadm</a>.</p>
@@ -8089,31 +8068,6 @@ Red Hat and other vendors use different version numbers, so check their notices.
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: invalid ceph version '18.2.4'</code></td>
-<td>Use the full semantic version format (e.g., <code>18.2.4</code>) or verify the version exists on quay.io/ceph/ceph.</td>
-</tr>
-<tr>
-<td><code>Error: unable to pull image quay.io/ceph/ceph:v18.2.4: connection timeout</code></td>
-<td>Ensure the Ceph cluster nodes have outbound HTTPS access to quay.io or use a private registry mirror.</td>
-</tr>
-<tr>
-<td><code>Error: upgrade already in progress</code></td>
-<td>Wait for the current upgrade to complete or use <code>ceph orch upgrade pause</code> then <code>ceph orch upgrade resume</code> to restart.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="step-3-monitor-upgrade-progress">Step 3 — Monitor upgrade progress<a class="headerlink" href="#step-3-monitor-upgrade-progress" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Watch upgrade status — refreshes every 10 s</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status
@@ -8135,120 +8089,20 @@ Red Hat and other vendors use different version numbers, so check their notices.
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
 <a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Typical duration: 30–120 min depending on OSD count and rebalancing speed</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Every 10.0s: ceph orch upgrade status                                                                                                                    Mon Jan 13 14:32:47 2025
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>TARGET IMAGE: quay.io/ceph/ceph:v18.2.4
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>PROGRESS: 45%
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>UPGRADING: osd
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Every 5.0s: ceph -s | head -20                                                                                                                          Mon Jan 13 14:32:52 2025
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  cluster:
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    health: HEALTH_WARN
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>            Degraded data redundancy: 156/468 objects degraded (33.3%), 52 pgs degraded
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  services:
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    mon: 3 daemons, quorum ceph-mon-01,ceph-mon-02,ceph-mon-03 (age 2h)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    mgr: 2 daemons, standbys: ceph-mgr-02
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    osd: 12 osds: 9 up, 12 in; 45 degraded
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  data:
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    pools:   3 pools, 96 pgs
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    objects: 468 objects, 1.2 TiB
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>{
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>  "mon": {
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>    "ceph version 18.2.2": 3
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  },
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>  "mgr": {
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>    "ceph version 18.2.2": 1,
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>    "ceph version 18.2.4": 1
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>  },
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>  "osd": {
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    "ceph version 18.2.2": 9,
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>    "ceph version 18.2.4": 3
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>  },
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>  "rgw": {
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>    "ceph version 18.2.4": 2
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>  }
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: No orchestrator backend found</code></td>
-<td>Ensure Cephadm is deployed with <code>ceph orch status</code> and that the mgr orchestrator module is enabled.</td>
-</tr>
-<tr>
-<td><code>Error: upgrade already in progress</code></td>
-<td>Wait for the current upgrade to complete or check <code>ceph orch upgrade pause</code> to pause and resume safely.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="step-4-pause-and-resume-if-needed">Step 4 — Pause and resume if needed<a class="headerlink" href="#step-4-pause-and-resume-if-needed" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Pause upgrade (e.g., unexpected HEALTH_WARN during OSD upgrades)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>pause
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check cluster health while paused</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>ceph<span class="w"> </span>-s
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Resume when cluster is stable</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>resume
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Stop upgrade entirely (reverts plan but does not downgrade already-upgraded daemons)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>stop
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Pause upgrade (e.g., unexpected HEALTH_WARN during OSD upgrades)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>pause
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check cluster health while paused</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>-s
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Resume when cluster is stable</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>resume
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Stop upgrade entirely (reverts plan but does not downgrade already-upgraded daemons)</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>stop
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Upgrade paused
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>HEALTH_WARN [WRN] OSD_DOWN: 1 osd(s) down
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    osd.3 is down (since 2m)
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>[WRN] PG_DEGRADED: Degraded data, 128 pg(s) degraded
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    128 active+degraded
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>[WRN] SLOW_OPS: 12 slow ops, oldest one blocked for 45 sec
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>cluster:
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    health: HEALTH_WARN
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    mon: 3 daemons, quorum mon.0,mon.1,mon.2 (age 3h)
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    mgr: mgr.host1(active, since 2h), mgr.host2(standby, since 2h)
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    osd: 12 osds: 11 up, 1 down; 10 in, 1 out
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    data: 2.4 TiB used, 9.6 TiB / 12 TiB avail
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    pgs: 256 active+clean; 128 active+degraded
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Upgrade resumed
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Upgrade stopped
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error ENOENT: no upgrade in progress</code></td>
-<td>Ensure an upgrade was actually initiated with <code>ceph orch upgrade start</code> before attempting to pause or resume.</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: cannot pause: upgrade is already paused</code></td>
-<td>Check current upgrade state with <code>ceph orch upgrade status</code> before issuing pause/resume commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="rolling-upgrade-behaviour">Rolling Upgrade Behaviour<a class="headerlink" href="#rolling-upgrade-behaviour" title="Permanent link">&para;</a></h2>
 <ul>
 <li>cephadm pulls the new container image on each host before restarting the daemon.</li>
@@ -8301,76 +8155,31 @@ Red Hat and other vendors use different version numbers, so check their notices.
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Verify all daemons report the new version</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>versions
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># All entries must show target version only</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Example: {"mon": {"ceph version 18.2.4": 3}, "osd": {"ceph version 18.2.4": 12}, ...}</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Run full health check</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Expected: HEALTH_OK</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Confirm PG states recovered</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># All PGs should be active+clean</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Test I/O — write and read benchmark</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>rbd<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>5G<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span>write<span class="w"> </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span><span class="nb">read</span><span class="w">  </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>rbd<span class="w"> </span>rm<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Verify OSD feature flags reflect new release</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>ceph<span class="w"> </span>osd<span class="w"> </span>features
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># New features should be listed for the target codename</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="c1"># Check dashboard is accessible and shows correct cluster version</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dashboard
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  "mon": {
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 3
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  },
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  "mgr": {
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 2
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  },
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  "osd": {
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 12
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  },
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>  "mds": {
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    "ceph version 18.2.4 (3a54dda6149a4ff917b4742500cdb3161b231271)": 2
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  }
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>}
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>cluster 8f7a3c2b-1d4e-4a9f-b8c1-5e6d7f9a2c3b
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a> health HEALTH_OK
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a> monmap e5: 3 mons at {mon01=10.0.1.10:6789/0,mon02=10.0.1.11:6789/0,mon03=10.0.1.12:6789/0}
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a> osdmap e847: 12 osds: 12 up, 12 in
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a> pgmap v2156: 256 pgs: 256 active+clean; 847 GiB data, 2.1 TiB used, 8.9 TiB / 11 TiB avail
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a> mdsmap e42: 2/2 up {0,1}, 2 up:active
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>Created image 'upgrade-test' in pool 'rbd'
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>  sec  Cur ops   ops/sec   ops/sec   bytes/sec   bytes/sec
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>    1       16    4096.0    4096.0    16.4 MiB   16.4 MiB
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    2       16    4088.0    4092.0    16.4 MiB   16.4 MiB
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>  ...
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>  128       16    4102.0    4099.2    16.4 MiB   16.4 MiB
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>Total time run:       128.456 sec
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>Total ops:            524288
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>Total bytes:          512 MiB
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>Bandwidth (MiB/sec):  3.98
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>Stddev Bandwidth:     0.12
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>Max bandwidth (MiB/sec): 4.21
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>Min bandwidth (MiB/sec): 3.76
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>  sec  Cur ops   ops/sec   ops/sec   bytes/sec   bytes/sec
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>    1       16    4156.0    4156.0    16.6 MiB   16.6 MiB
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>  ...
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>  128       16    4089.0    4098.5    16.4 MiB   16.4 MiB
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>Total time run:       125.123 sec
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>Total ops:            524288
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>Total bytes:          512 MiB
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>Bandwidth (MiB/sec):  4.09
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>Stddev Bandwidth:     0.08
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>Max bandwidth (MiB/sec): 4.31
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>Min bandwidth (MiB/sec):
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify all daemons report the new version</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>versions
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># All entries must show target version only</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Example: {"mon": {"ceph version 18.2.4": 3}, "osd": {"ceph version 18.2.4": 12}, ...}</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Run full health check</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Expected: HEALTH_OK</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Confirm PG states recovered</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># All PGs should be active+clean</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Test I/O — write and read benchmark</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>rbd<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>5G<span class="w"> </span>rbd/upgrade-test
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span>write<span class="w"> </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span><span class="nb">read</span><span class="w">  </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>rbd<span class="w"> </span>rm<span class="w"> </span>rbd/upgrade-test
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Verify OSD feature flags reflect new release</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>ceph<span class="w"> </span>osd<span class="w"> </span>features
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># New features should be listed for the target codename</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># Check dashboard is accessible and shows correct cluster version</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dashboard
 </code></pre></div>
 <h2 id="rollback-considerations">Rollback Considerations<a class="headerlink" href="#rollback-considerations" title="Permanent link">&para;</a></h2>
 <p>Ceph does <strong>not</strong> support automatic rollback. Key points:</p>
@@ -8418,7 +8227,7 @@ Red Hat and other vendors use different version numbers, so check their notices.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     

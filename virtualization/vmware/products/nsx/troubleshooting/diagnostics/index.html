@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX diagnostic commands: check cluster and transport node health with nsxcli, inspect manager and audit logs, diagnose Edge BGP routing, inspect DFW...", "dateModified": "2026-12-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX diagnostic commands: check cluster and transport node health with nsxcli, inspect manager and audit logs, diagnose Edge BGP routing, inspect DFW...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -9221,10 +9221,6 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify NSX Manager IP is correct and SSH service is running; check firewall rules allowing port 22 to the management interface.</td>
-</tr>
-<tr>
 <td><code>Cluster Status: UNSTABLE</code></td>
 <td>Check node connectivity and disk space on all three managers using <code>get cpu-stats</code>, <code>get memory-stats</code> and <code>get filesystem-stats</code>; restart the manager service if a node is stuck.</td>
 </tr>
@@ -9286,14 +9282,6 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
 </tr>
-<tr>
-<td><code>jq: command not found</code> or <code>python3: command not found</code></td>
-<td>Install the missing tool (e.g., <code>apt-get install python3-minimal</code> on Ubuntu or <code>yum install python3</code> on RHEL) or use the native <code>grep</code> and <code>awk</code> alternatives instead of JSON parsing.</td>
-</tr>
-<tr>
-<td><code>401 Unauthorized</code></td>
-<td>Verify the admin credentials are correct and the user has API access permissions; check NSX Manager audit logs for authentication failures.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -9321,235 +9309,122 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 <a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># -d = DF bit; -s 1572 = data payload (adds 28 bytes = 1600 total)</span>
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># Problem: packet loss = MTU mismatch on the physical underlay</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nsx-vib-6.4.10-19045146.x86_64
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>nsx-vib-6.4.10-19045146.x86_64 (other module)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Name  IPv4 Address      Netmask         Broadcast       Enabled Type
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>----  ----------------  ---------------  ---------------  ------- ----
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>vmk0  192.168.1.50      255.255.255.0    192.168.1.255    true    DHCP
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>vmk2  172.16.1.25       255.255.255.0    172.16.1.255     true    STATIC
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>vmk10 10.0.0.0          255.255.255.0    10.0.0.255       false   STATIC
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Destination     Netmask         Gateway         Interface
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>-----------     ---------------  ---------------  ---------
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>172.16.1.0      255.255.255.0    Local            vmk2
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>0.0.0.0         0.0.0.0          192.168.1.1      vmk0
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>PING 172.16.1.30 (172.16.1.30): 56 data bytes
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>64 bytes from 172.16.1.30: icmp_seq=0 time=2.341 ms
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>64 bytes from 172.16.1.30: icmp_seq=1 time=2.156 ms
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>64 bytes from 172.16.1.30: icmp_seq=2 time=2.289 ms
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>--- 172.16.1.30 statistics ---
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>3 packets transmitted, 3 packets received, 0% packet loss
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>PING 172.16.1.30 (172.16.1.30): 1572 data bytes
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>1600 bytes from 172.16.1.30: icmp_seq=0 time=3.012 ms
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>1600 bytes from 172.16.1.30: icmp_seq=1 time=2.987 ms
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>1600 bytes from 172.16.1.30: icmp_seq=2 time=3.045 ms
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>--- 172.16.1.30 statistics ---
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>3 packets transmitted, 3 packets received, 0% packet loss
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: (standard input): No such file or directory</code></td>
-<td>Verify NSX VIBs are actually installed by running <code>esxcli software vib list</code> without piping first to confirm the command executes.</td>
-</tr>
-<tr>
-<td><code>PING 172.16.1.30 (172.16.1.30): 1572 data bytes</code>** followed by **<code>100% packet loss</code></td>
-<td>Check physical switch and NIC MTU settings; ensure all underlay network interfaces are configured for at least 1600 bytes MTU with <code>esxcli network nic get -n vmnicX | grep MTU</code>.</td>
-</tr>
-<tr>
-<td><code>Network is unreachable</code></td>
-<td>Verify the TEP subnet route exists and the vmk2 interface is up by running <code>esxcli network ip interface list</code> and confirming the TEP interface is enabled and has a valid IP address.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-4-inspect-dfw-filters-on-esxi">Step 4 — Inspect DFW filters on ESXi<a class="headerlink" href="#step-4-inspect-dfw-filters-on-esxi" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># SSH to ESXi host as root</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># List all DFW filter instances (one per vNIC)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>summarize-dvfilter
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Or filter for a specific VM</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Note the filter name (e.g., nic-123456-eth0-vmware-sfw.2)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># View rules applied to a specific filter</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Shows: rule ID, action (pass/drop), source/dest IPs, ports, direction</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># View rule hit statistics (to identify which rule is blocking)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Shows: per-rule packet/byte counters — high counts on a drop rule = culprit</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># View security group members (address sets) used in this filter</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># View service definitions</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>vsipioctl<span class="w"> </span>getservices<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># VDS and VNI mapping (overlay to host port mapping)</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>net-vdl2<span class="w"> </span>-M<span class="w"> </span>all<span class="w"> </span>-s<span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># SSH to ESXi host as root</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># List all DFW filter instances (one per vNIC)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>summarize-dvfilter
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Or filter for a specific VM</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Note the filter name (e.g., nic-123456-eth0-vmware-sfw.2)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># View rules applied to a specific filter</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Shows: rule ID, action (pass/drop), source/dest IPs, ports, direction</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># View rule hit statistics (to identify which rule is blocking)</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>vsipioctl<span class="w"> </span>getstats<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># Shows: per-rule packet/byte counters — high counts on a drop rule = culprit</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># View security group members (address sets) used in this filter</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="c1"># View service definitions</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>vsipioctl<span class="w"> </span>getservices<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="c1"># VDS and VNI mapping (overlay to host port mapping)</span>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>net-vdl2<span class="w"> </span>-M<span class="w"> </span>all<span class="w"> </span>-s<span class="w"> </span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[root@esx-prod-01:~] summarize-dvfilter
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>DVFilter: nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>DVFilter: nic-123457-eth1-vmware-sfw.2
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>DVFilter: nic-123458-eth2-vmware-sfw.2
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>...
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>[root@esx-prod-01:~] summarize-dvfilter | grep web-app-vm
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>DVFilter: nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>[root@esx-prod-01:~] vsipioctl getrules -f nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Rule ID 1001: action=pass src=10.0.1.0/24 dst=10.0.2.0/24 proto=tcp dport=443 dir=in
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Rule ID 1002: action=drop src=192.168.0.0/16 dst=any proto=any dir=in
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Rule ID 1003: action=pass src=any dst=10.0.2.5 proto=tcp dport=22 dir=in
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Rule ID 1004: action=drop src=any dst=any proto=any dir=in
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>[root@esx-prod-01:~] vsipioctl getstats -f nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Rule ID 1001: packets=4521847 bytes=2847392104 hits=4521847
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Rule ID 1002: packets=0 bytes=0 hits=0
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>Rule ID 1003: packets=156 bytes=18432 hits=156
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>Rule ID 1004: packets=8934 bytes=524288 hits=8934
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>[root@esx-prod-01:~] vsipioctl getaddrsets -f nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>AddressSet: SG-Web-Tier (10.0.1.5, 10.0.1.6, 10.0.1.7)
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>AddressSet: SG-DB-Tier (10.0.2.10, 10.0.2.11)
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>[root@esx-prod-01:~] vsipioctl getservices -f nic-123456-eth0-vmware-sfw.2
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>Service: HTTPS (tcp/443)
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>Service: SSH (tcp/22)
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>Service: DNS (udp/53)
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>[root@esx-prod-01:~] net-vdl2 -M all -s 0
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>VNI 5000 -&gt; VLAN 100 (vxlan)
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>VNI 5001 -&gt; VLAN 101 (vxlan)
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>VNI 5002 -&gt; VLAN 102 (vxlan)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vsipioctl: filter nic-123456-eth0-vmware-sfw.2 not found</code></td>
-<td>Verify the exact filter name from <code>summarize-dvfilter</code> output and ensure the VM is powered on.</td>
-</tr>
-<tr>
-<td><code>command not found: vsipioctl</code></td>
-<td>Confirm you are logged into the ESXi host directly (not vCenter) and that NSX is installed on this cluster.</td>
-</tr>
-<tr>
-<td><strong><code>net-vdl2: command not found</code></strong> —</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="step-5-diagnose-edge-node-routing-and-bgp">Step 5 — Diagnose Edge node routing and BGP<a class="headerlink" href="#step-5-diagnose-edge-node-routing-and-bgp" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># SSH to Edge node as admin</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># List all logical routers (T0/T1 VRFs) on this Edge</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Note the vrf ID for the T0 gateway</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Enter the T0 VRF context</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>vrf<span class="w"> </span>&lt;vrf-id&gt;
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># BGP neighbor summary</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Expected: all peers in Established state</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Problem: Idle, Active, or Connect = BGP session not formed</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># BGP peer detail</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;<span class="w"> </span>routes
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;<span class="w"> </span>advertised-routes
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Routing table</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>get<span class="w"> </span>route
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>get<span class="w"> </span>route<span class="w"> </span>detail
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="c1"># Exit VRF</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="nb">exit</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># Edge interface counters (check for errors on uplink)</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>get<span class="w"> </span>interfaces
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>get<span class="w"> </span>physical-port<span class="w"> </span>fp-eth0<span class="w"> </span>stats
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="c1"># Edge HA status</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>get<span class="w"> </span>edge-cluster<span class="w"> </span>status
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a>get<span class="w"> </span>high-availability<span class="w"> </span>channels
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="c1"># Edge system resources</span>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a>get<span class="w"> </span>cpu-stats
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>get<span class="w"> </span>memory-stats
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># SSH to Edge node as admin</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># List all logical routers (T0/T1 VRFs) on this Edge</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>get<span class="w"> </span>logical-routers
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Note the vrf ID for the T0 gateway</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Enter the T0 VRF context</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>vrf<span class="w"> </span>&lt;vrf-id&gt;
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># BGP neighbor summary</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Expected: all peers in Established state</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Problem: Idle, Active, or Connect = BGP session not formed</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># BGP peer detail</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;<span class="w"> </span>routes
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>&lt;peer-ip&gt;<span class="w"> </span>advertised-routes
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Routing table</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>get<span class="w"> </span>route
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>get<span class="w"> </span>route<span class="w"> </span>detail
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># Exit VRF</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="nb">exit</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="c1"># Edge interface counters (check for errors on uplink)</span>
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>get<span class="w"> </span>interfaces
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>get<span class="w"> </span>interface<span class="w"> </span>fp-eth0
+<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>get<span class="w"> </span>physical-port<span class="w"> </span>fp-eth0<span class="w"> </span>stats
+<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>
+<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a><span class="c1"># Edge HA status</span>
+<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>get<span class="w"> </span>edge-cluster<span class="w"> </span>status
+<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
+<a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a>get<span class="w"> </span>high-availability<span class="w"> </span>channels
+<a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a>
+<a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a><span class="c1"># Edge system resources</span>
+<a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a>get<span class="w"> </span>cpu-stats
+<a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a>get<span class="w"> </span>memory-stats
 </code></pre></div>
-<h2 id="expected-outputoutput-varies-by-environment-see-the-nsx-91-cli-guide-httpsdeveloperbroadcomcomxapisnsx-cli-guide910all_all_commandshtml"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<h2 id="expected-outputoutput-varies-by-environment-see-the-nsx-91-cli-guide-httpsdeveloperbroadcomcomxapisnsx-cli-guide910all_all_commandshtml"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div><a class="headerlink" href="#expected-outputoutput-varies-by-environment-see-the-nsx-91-cli-guide-httpsdeveloperbroadcomcomxapisnsx-cli-guide910all_all_commandshtml" title="Permanent link">&para;</a></h2>
 <h2 id="step-6-run-traceflow-for-hop-by-hop-path-analysis">Step 6 — Run Traceflow for hop-by-hop path analysis<a class="headerlink" href="#step-6-run-traceflow-for-hop-by-hop-path-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Via NSX UI (recommended): Plan &gt; Traceflow</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Select source logical port, inject ICMP/TCP/UDP packet, view hop results</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Via Policy REST API (create or update a traceflow config):</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="s1">    "segment_port_path": "/infra/segments/&lt;segment-id&gt;/ports/&lt;port-id&gt;",</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="s1">    "packet": {</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="s1">      "eth_header": {</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="s1">        "src_mac": "&lt;source-vm-mac&gt;",</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="s1">        "dst_mac": "&lt;gateway-or-dest-mac&gt;"</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="s1">      },</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="s1">      "ip_header": {</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="s1">        "src_ip": "10.0.1.10",</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="s1">        "dst_ip": "10.0.2.20",</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="s1">        "ttl": 64,</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="s1">        "protocol": 1</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="s1">      },</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="s1">      "transport_header": {"icmp_echo_request_header": {"id": 1, "sequence": 1}},</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="s1">      "resource_type": "FieldsPacketData",</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="s1">      "transport_type": "UNICAST"</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="s1">    }</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;"</span>
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a>
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="c1"># Poll for Traceflow results</span>
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;/observations"</span>
-<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a><span class="c1"># Look for: DROPPED observations with the rule ID that blocked the packet</span>
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a>
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a><span class="c1"># Check policy realisation (segment, DFW policy, T0 gateway)</span>
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/segments/&lt;segment-id&gt;/state"</span>
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/tier-0s/&lt;t0-id&gt;/state"</span>
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a><span class="nb">unset</span><span class="w"> </span>PW
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Via NSX UI (recommended): Plan &gt; Traceflow</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Select source logical port, inject ICMP/TCP/UDP packet, view hop results</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Via Policy REST API (create or update a traceflow config):</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>api<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="s1">    "segment_port_path": "/infra/segments/&lt;segment-id&gt;/ports/&lt;port-id&gt;",</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="s1">    "packet": {</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="s1">      "eth_header": {</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="s1">        "src_mac": "&lt;source-vm-mac&gt;",</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="s1">        "dst_mac": "&lt;gateway-or-dest-mac&gt;"</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="s1">      },</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="s1">      "ip_header": {</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="s1">        "src_ip": "10.0.1.10",</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="s1">        "dst_ip": "10.0.2.20",</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="s1">        "ttl": 64,</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="s1">        "protocol": 1</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="s1">      },</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="s1">      "transport_header": {"icmp_echo_request_header": {"id": 1, "sequence": 1}},</span>
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="s1">      "resource_type": "FieldsPacketData",</span>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="s1">      "transport_type": "UNICAST"</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="s1">    }</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;"</span>
+<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>
+<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="c1"># Poll for Traceflow results</span>
+<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>api<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;traceflow-id&gt;/observations"</span>
+<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="c1"># Look for: DROPPED observations with the rule ID that blocked the packet</span>
+<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>
+<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="c1"># Check policy realisation (segment, DFW policy, T0 gateway)</span>
+<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a>api<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/segments/&lt;segment-id&gt;/state"</span>
+<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>api<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/tier-0s/&lt;t0-id&gt;/state"</span>
+<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a><span class="nb">unset</span><span class="w"> </span>PW
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9565,53 +9440,45 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
 </tr>
-<tr>
-<td><code>{"error_code":401,"error_message":"Invalid credentials"}</code></td>
-<td>Verify the NSX Manager admin password is correct and the user account has API access permissions.</td>
-</tr>
-<tr>
-<td><code>{"error_code":404,"error_message":"Traceflow not found"}</code></td>
-<td>Ensure the traceflow ID is correct and wait a few seconds for the traceflow to complete processing before polling results.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <hr />
 <h2 id="step-7-packet-capture-and-collect-support-bundle">Step 7 — Packet capture and collect support bundle<a class="headerlink" href="#step-7-packet-capture-and-collect-support-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Packet capture on Edge node uplink</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>ssh<span class="w"> </span>admin@&lt;edge-ip&gt;
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Write to PCAP file for Wireshark, filtered on a BGP peer</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0<span class="w"> </span>direction<span class="w"> </span>dual<span class="w"> </span>file<span class="w"> </span>edge-cap.pcap<span class="w"> </span>count<span class="w"> </span><span class="m">1000</span><span class="w"> </span>expression<span class="w"> </span>ip<span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span>port<span class="w"> </span><span class="m">179</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Packet capture on ESXi host (physical NIC)</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>Uplink<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--outfile<span class="w"> </span>/tmp/vmnic-cap.pcap<span class="w"> </span>--count<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>VmVnic<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--outfile<span class="w"> </span>/tmp/vm-cap.pcap<span class="w"> </span>--count<span class="w"> </span><span class="m">200</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>Uplink<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"port 6081"</span><span class="w"> </span>--outfile<span class="w"> </span>/tmp/geneve-cap.pcap
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># Find portID for a VM's vNIC</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>net-stats<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="c1"># Generate NSX support bundle (includes all Manager + Edge + transport node logs)</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"nodes": ["&lt;node-uuid&gt;"], "log_age_limit": 2}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/administration/support-bundles?action=collect"</span>
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="c1"># Edge support bundle (from each Edge node CLI)</span>
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>ssh<span class="w"> </span>admin@&lt;edge-ip&gt;
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>get<span class="w"> </span>support-bundle<span class="w"> </span>file<span class="w"> </span>edge-bundle.tgz
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>
-<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a><span class="c1"># Cluster status snapshot for the SR</span>
-<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>nsxcli
-<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>get<span class="w"> </span>cluster<span class="w"> </span>status<span class="w"> </span>&gt;<span class="w"> </span>/tmp/cluster-status.txt
-<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/cluster-status.txt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Packet capture on Edge node uplink</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>ssh<span class="w"> </span>admin@&lt;edge-ip&gt;
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Write to PCAP file for Wireshark, filtered on a BGP peer</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0<span class="w"> </span>direction<span class="w"> </span>dual<span class="w"> </span>file<span class="w"> </span>edge-cap.pcap<span class="w"> </span>count<span class="w"> </span><span class="m">1000</span><span class="w"> </span>expression<span class="w"> </span>ip<span class="w"> </span><span class="m">10</span>.0.0.1<span class="w"> </span>port<span class="w"> </span><span class="m">179</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Packet capture on ESXi host (physical NIC)</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>Uplink<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--outfile<span class="w"> </span>/tmp/vmnic-cap.pcap<span class="w"> </span>--count<span class="w"> </span><span class="m">500</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>VmVnic<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--outfile<span class="w"> </span>/tmp/vm-cap.pcap<span class="w"> </span>--count<span class="w"> </span><span class="m">200</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>Uplink<span class="w"> </span>--switchport<span class="w"> </span>&lt;portid&gt;<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"port 6081"</span><span class="w"> </span>--outfile<span class="w"> </span>/tmp/geneve-cap.pcap
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Find portID for a VM's vNIC</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>net-stats<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># Generate NSX support bundle (includes all Manager + Edge + transport node logs)</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"nodes": ["&lt;node-uuid&gt;"], "log_age_limit": 2}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/administration/support-bundles?action=collect"</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="c1"># Edge support bundle (from each Edge node CLI)</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>ssh<span class="w"> </span>admin@&lt;edge-ip&gt;
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a>get<span class="w"> </span>support-bundle<span class="w"> </span>file<span class="w"> </span>edge-bundle.tgz
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="c1"># Cluster status snapshot for the SR</span>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a>nsxcli
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a>get<span class="w"> </span>cluster<span class="w"> </span>status<span class="w"> </span>&gt;<span class="w"> </span>/tmp/cluster-status.txt
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/cluster-status.txt
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9623,14 +9490,6 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Packet capture failed: interface fp-eth0 not found</code></td>
-<td>Verify the correct uplink interface name with <code>show interface</code> on the Edge node.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Ensure SSH credentials are correct and the admin account is enabled on the NSX Edge node.</td>
-</tr>
 <tr>
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
@@ -9723,7 +9582,7 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 10:37:20 UTC"><span class="timeago" datetime="2026-12-02T10:37:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 10:37:20 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
   </span>
 
     
