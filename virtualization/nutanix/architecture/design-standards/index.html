@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cluster sizing rules, node type selection, replication factor decisions, network design, storage container configuration, and block/rack awareness for...">
+        <meta name="description" content="Nutanix design rules with sources: fault tolerance and node counts, replication factor, erasure coding, Controller VM size, containers, free space, networking and upgrade order.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Design Standards", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cluster sizing rules, node type selection, replication factor decisions, network design, storage container configuration, and block/rack awareness for...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Design Standards", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Nutanix design rules with sources: fault tolerance and node counts, replication factor, erasure coding, Controller VM size, containers, free space, networking and upgrade order.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Design Standards - Chris KB" />
-<meta property="og:description" content="Cluster sizing rules, node type selection, replication factor decisions, network design, storage container configuration, and block/rack awareness for..." />
+<meta property="og:description" content="Nutanix design rules with sources: fault tolerance and node counts, replication factor, erasure coding, Controller VM size, containers, free space, networking and upgrade order." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Cluster sizing rules, node type selection, replication factor decisions, network design, storage container configuration, and block/rack awareness for..." />
+<meta property="twitter:description" content="Nutanix design rules with sources: fault tolerance and node counts, replication factor, erasure coding, Controller VM size, containers, free space, networking and upgrade order." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/design-standards.png" />
 </head>
   
@@ -900,66 +900,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cluster-minimum-requirements" class="md-nav__link">
+  <a href="#choose-the-fault-tolerance-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster Minimum Requirements
+        Choose the fault tolerance first
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#node-type-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Node Type Selection
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replication-factor-rf-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replication Factor (RF) Selection
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-container-design" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Container Design
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-design" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Design
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Network Design">
+    <nav class="md-nav" aria-label="Choose the fault tolerance first">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ip-addressing" class="md-nav__link">
+  <a href="#block-and-rack-awareness" class="md-nav__link">
     <span class="md-ellipsis">
       
-        IP addressing
+        Block and rack awareness
       
     </span>
   </a>
@@ -972,10 +928,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#block-awareness-fault-domains" class="md-nav__link">
+  <a href="#free-space-the-number-that-matters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Block Awareness (Fault Domains)
+        Free space: the number that matters
       
     </span>
   </a>
@@ -983,10 +939,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cpu-and-memory-sizing" class="md-nav__link">
+  <a href="#storage-containers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CPU and Memory Sizing
+        Storage containers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Storage containers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#erasure-coding-ec-x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Erasure coding (EC-X)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controller-vm-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controller VM size
       
     </span>
   </a>
@@ -994,10 +978,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-efficiency-features" class="md-nav__link">
+  <a href="#compute-sizing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Efficiency Features
+        Compute sizing
       
     </span>
   </a>
@@ -1005,10 +989,49 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lcm-upgrade-sequence" class="md-nav__link">
+  <a href="#network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LCM Upgrade Sequence
+        Network
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Network">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#addresses-to-reserve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Addresses to reserve
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7454,302 +7477,347 @@
 
 <h1 id="nutanix-design-standards">Nutanix — Design Standards<a class="headerlink" href="#nutanix-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Cluster sizing rules, node type selection, replication factor decisions, network design, storage container configuration, and block/rack awareness for production Nutanix deployments.
+The rules that decide how many nodes you need, how much of the storage you can really use, how to set up containers and networks, and in which order to upgrade.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — Design Standards" src="../../../../assets/virtualization-nutanix-architecture-design-standards.svg" /></p>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Prism Central admin or Nutanix SE for sizing validation</li>
-<li><strong>Tools:</strong> Nutanix Sizer (sizer.nutanix.com) for official sizing; NCC for existing cluster health</li>
-<li><strong>Dependencies:</strong> Finalise hypervisor choice (AHV vs ESXi) and workload profile before committing to node type</li>
+<li><strong>Sizing:</strong> use <a href="https://sizer.nutanix.com">Nutanix Sizer</a> for the real numbers. This page explains the rules behind them.</li>
+<li><strong>Compatibility:</strong> check hardware, hypervisor and AOS versions in the <a href="https://portal.nutanix.com/page/documents/compatibility-interoperability-matrix">compatibility matrix</a>.</li>
+<li><strong>Version:</strong> choose an AOS release that is still in maintenance. See <a href="../../release-notes/">Release Notes</a>.</li>
 </ul>
 <hr />
-<h2 id="cluster-minimum-requirements">Cluster Minimum Requirements<a class="headerlink" href="#cluster-minimum-requirements" title="Permanent link">&para;</a></h2>
+<h2 id="choose-the-fault-tolerance-first">Choose the fault tolerance first<a class="headerlink" href="#choose-the-fault-tolerance-first" title="Permanent link">&para;</a></h2>
+<p>This decides the number of nodes and most of the usable capacity.</p>
+<p><img alt="Choose the fault tolerance first diagram: Must the cluster survive two nodes failing at once?, More than 16 nodes?" src="kroki-generated-168e9535-af0f-386c-a20a-be0ed28e1471.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Constraint</th>
-<th>Minimum</th>
-<th>Recommended</th>
+<th>Setting in Prism</th>
+<th>Survives</th>
+<th>Copies</th>
+<th>Minimum nodes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Nodes per cluster</td>
-<td>3</td>
-<td>4+ (enables EC-X)</td>
-</tr>
-<tr>
-<td>RF2 node failures tolerated</td>
-<td>1</td>
-<td>—</td>
-</tr>
-<tr>
-<td>RF3 node failures tolerated</td>
+<td><strong>1N/1D</strong></td>
+<td>One node <strong>or</strong> one disk</td>
 <td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>1N&amp;1D</strong></td>
+<td>One node <strong>and</strong> one disk on another node</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>1N/2D</strong></td>
+<td>One node <strong>or</strong> two disks on different nodes</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>2N/2D</strong></td>
+<td>Two nodes <strong>or</strong> two disks</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Nutanix recommends replication factor 3 for clusters with more than 16 nodes.</li>
+<li>Replication factor 1 keeps a single copy. Use it only for software that protects its own data, and read Nutanix KB-11291 first.</li>
+<li>One- and two-node clusters exist for small remote sites. They have their own limits, such as no cluster expansion for a single node.</li>
+</ul>
+<h3 id="block-and-rack-awareness">Block and rack awareness<a class="headerlink" href="#block-and-rack-awareness" title="Permanent link">&para;</a></h3>
+<p>A <strong>block</strong> is one chassis, which can hold several nodes. With awareness, AOS keeps the copies in different blocks or racks.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Blocks or racks needed for 2 copies</th>
+<th>Blocks or racks needed for 3 copies (2N/2D)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block awareness</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Rack awareness</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Block awareness works automatically when there are enough blocks and enough free space, but it's best effort. Rack awareness needs you to define the racks in Prism first. Check the current state in Prism Element under <strong>Data Resiliency Status</strong>, or run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>rackable_unit
+</code></pre></div>
+<hr />
+<h2 id="free-space-the-number-that-matters">Free space: the number that matters<a class="headerlink" href="#free-space-the-number-that-matters" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>What happens above it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resilient capacity</strong></td>
+<td>The cluster can no longer rebuild all data after a node fails. Data resiliency turns <strong>Critical</strong></td>
+</tr>
+<tr>
+<td><strong>95%</strong> of the pool or a container</td>
+<td>The cluster goes <strong>read-only</strong>, and VMs stop working</td>
+</tr>
+</tbody>
+</table>
+<p>For replication factor 2, Nutanix gives this rule for the most you should use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>maximum use = 0.9 x (total capacity - capacity of the largest node)
+</code></pre></div>
+<p><strong>Example:</strong> four nodes with 20 TB each. 0.9 x (80 - 20) = 54 TB of raw space, including both copies. That is about 27 TB of VM data before compression.</p>
+<p>Plan the next purchase well before that point. Buying and adding a node takes weeks, and deleting data doesn't free space at once.</p>
+<hr />
+<h2 id="storage-containers">Storage containers<a class="headerlink" href="#storage-containers" title="Permanent link">&para;</a></h2>
+<p>Start with <strong>one</strong> container. More containers don't add performance, and free space is shared anyway. Create another only when you need a different setting.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Recommendation</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compression</td>
+<td>On, with delay 0. This is the default for new containers</td>
+<td>Helps almost every workload. It gains nothing on data that is already compressed or encrypted</td>
+</tr>
+<tr>
+<td>Deduplication</td>
+<td>Off, except for full-clone or persistent desktops and physical-to-virtual migrations</td>
+<td>Little gain for servers and linked clones</td>
+</tr>
+<tr>
+<td>Erasure coding</td>
+<td>On for backups, archives, file and log servers. Off for desktops and write-heavy workloads</td>
+<td>Overwrites make AOS recalculate parity</td>
+</tr>
+<tr>
+<td>Advertised capacity</td>
+<td>Set it to keep one node (two copies) or two nodes (three copies) of space free</td>
+<td>Stops hypervisors from filling the space needed for a rebuild</td>
+</tr>
+</tbody>
+</table>
+<h3 id="erasure-coding-ec-x">Erasure coding (EC-X)<a class="headerlink" href="#erasure-coding-ec-x" title="Permanent link">&para;</a></h3>
+<p>Erasure coding works on data that hasn't been overwritten for more than seven days. AOS chooses the strip size from the number of nodes:</p>
+<table>
+<thead>
+<tr>
+<th>Nodes</th>
+<th>Strip for one failure</th>
+<th>Overhead</th>
+<th>Strip for two failures</th>
+<th>Overhead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>2 data + 1 parity</td>
+<td>1.5x</td>
+<td>Not available</td>
 <td>—</td>
 </tr>
 <tr>
-<td>NIC speed</td>
-<td>10 GbE</td>
-<td>25 GbE</td>
+<td>5</td>
+<td>3 + 1</td>
+<td>1.33x</td>
+<td>Not available</td>
+<td>—</td>
 </tr>
 <tr>
-<td>Storage network MTU</td>
-<td>1500</td>
-<td>9000 (jumbo)</td>
+<td>6</td>
+<td>4 + 1</td>
+<td>1.25x</td>
+<td>2 + 2</td>
+<td>2x</td>
 </tr>
 <tr>
-<td>AOS version</td>
-<td>6.0</td>
-<td>Latest LTS (6.8+)</td>
+<td>7</td>
+<td>4 + 1</td>
+<td>1.25x</td>
+<td>3 + 2</td>
+<td>1.6x</td>
+</tr>
+<tr>
+<td>8 or more</td>
+<td>4 + 1</td>
+<td>1.25x</td>
+<td>4 + 2</td>
+<td>1.5x</td>
 </tr>
 </tbody>
 </table>
-<p>A 3-node cluster is functional but cannot run Erasure Coding (minimum 4 nodes for EC 4+2). For production workloads requiring &gt;1 failure tolerance, use RF3 with at least 5 nodes.</p>
+<p>For comparison, two full copies cost 2x and three copies cost 3x. Nutanix recommends at least one node more than the strip size for one failure, and two more for two failures, so that there's room to rebuild.</p>
 <hr />
-<h2 id="node-type-selection">Node Type Selection<a class="headerlink" href="#node-type-selection" title="Permanent link">&para;</a></h2>
+<h2 id="controller-vm-size">Controller VM size<a class="headerlink" href="#controller-vm-size" title="Permanent link">&para;</a></h2>
+<p>Each node gives part of its CPU and memory to its CVM. Foundation sets the size when it images the node.</p>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Form factor</th>
-<th>Workload fit</th>
+<th>Node</th>
+<th>Logical cores</th>
+<th>Memory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Nutanix NX</td>
-<td>2U 4-node or 1U 2-node</td>
-<td>General purpose; standard support</td>
+<td>Recommended for full flexibility</td>
+<td>14</td>
+<td>64 GiB</td>
 </tr>
 <tr>
-<td>Dell XC Core</td>
-<td>Dell PowerEdge chassis</td>
-<td>Existing Dell estate; integrated support</td>
+<td>Minimum, all-flash up to 48 TB</td>
+<td>8</td>
+<td>32 GiB</td>
 </tr>
 <tr>
-<td>HPE dHCI</td>
-<td>ProLiant DL/Apollo</td>
-<td>HPE-centric environments; iLO management</td>
+<td>Minimum, hybrid up to 44 TB</td>
+<td>8</td>
+<td>28 GiB</td>
 </tr>
 <tr>
-<td>Lenovo HX</td>
-<td>ThinkSystem</td>
-<td>Lenovo-centric; enterprise campus</td>
+<td>Dense nodes above 92 TB</td>
+<td>12 to 14</td>
+<td>40 to 64 GiB</td>
 </tr>
 <tr>
-<td>Cisco UCS HX</td>
-<td>UCS blade/rack</td>
-<td>Cisco-centric; Intersight integration</td>
+<td>Small remote site, one socket</td>
+<td>6</td>
+<td>20 GiB</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Node profiles:</strong>
-- <strong>Compute-heavy</strong>: high vCPU:core ratio, moderate storage (VDI, web tiers)
-- <strong>Storage-heavy</strong>: NVMe + dense SSD/HDD capacity (databases, analytics, backup targets)
-- <strong>All-NVMe</strong>: NVMe cache + NVMe capacity (latency-sensitive OLTP, AI/ML)
-- <strong>Hybrid</strong>: NVMe cache + HDD capacity (archive, general VM workloads with tiering)</p>
+<p>Replication factor 3 needs more memory. Check the <a href="https://portal.nutanix.com/page/documents/details?targetId=Advanced-Admin-AOS:app-nutanix-cloud-infra-cvm-field-specifications-c.html">current table</a> for your node type. Change the CVM's CPU settings only when Nutanix Support tells you to.</p>
 <hr />
-<h2 id="replication-factor-rf-selection">Replication Factor (RF) Selection<a class="headerlink" href="#replication-factor-rf-selection" title="Permanent link">&para;</a></h2>
+<h2 id="compute-sizing">Compute sizing<a class="headerlink" href="#compute-sizing" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Size the cluster so that all important VMs still run with one node down, or two for 2N/2D.</li>
+<li>Subtract the CVM on every node before you count the space for VMs.</li>
+<li>On AHV production clusters, turn on guaranteed restarts: <strong>Prism Element → Settings → Manage VM High Availability → Enable HA Reservation</strong>. AHV then keeps memory free for a failed host. Without it, restarts are best effort, and some VMs may stay off.</li>
+<li>Keep the default reservation type. The older host-based type is no longer supported.</li>
+</ul>
+<hr />
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<p><img alt="Network diagram: Switch A, Switch B, AHV host, Bond of two ports 10 Gbps or faster, Bridge br0, Host and CVM untagged VLAN, Guest VMs tagged VLANs" src="kroki-generated-3cc914ae-fc42-3610-a557-19724e3b2a0f.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Factor</th>
-<th>When to use</th>
-<th>Failure tolerance</th>
+<th>Topic</th>
+<th>Rule</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RF2</td>
-<td>Standard production; 3+ nodes</td>
-<td>1 node failure</td>
+<td>Links</td>
+<td>At least two ports of 10 Gbps or faster, to two switches</td>
 </tr>
 <tr>
-<td>RF3</td>
-<td>Business-critical; 5+ nodes</td>
-<td>2 simultaneous node failures</td>
+<td>Load balancing</td>
+<td><strong>active-backup</strong> is the default and the recommendation. Use LACP with balance-tcp only if you need more throughput and the switches are set up for it</td>
 </tr>
 <tr>
-<td>EC-X</td>
-<td>4+ nodes; cold data only</td>
-<td>Configurable (4+2, 8+2, 16+2)</td>
+<td>VLANs</td>
+<td>Hosts and CVMs in the untagged VLAN, guest VMs in tagged VLANs</td>
+</tr>
+<tr>
+<td><strong>MTU</strong></td>
+<td><strong>Leave the CVM at 1,500. Nutanix doesn't support a higher value there</strong></td>
+</tr>
+<tr>
+<td>Jumbo frames</td>
+<td>Only on hosts and guest VMs that need them, and then on every switch port in the path. Overlay networks (VPCs) need at least 1,600</td>
+</tr>
+<tr>
+<td>Separate storage VLAN</td>
+<td>Optional. Nutanix advises it only when security rules require it</td>
+</tr>
+<tr>
+<td>Firewalls</td>
+<td>Never between the CVMs and hosts of one cluster</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Rules:</strong>
-- Always use RF2 minimum in production — RF1 has no redundancy
-- EC-X reduces raw overhead (4+2 → ~1.5× vs RF2 2×) but increases rebuild time — only for cold/capacity tier data
-- Containers can mix RF policies: VM disks on RF2, backups on EC-X
-- Set Replication Factor per container, not per VM</p>
-<hr />
-<h2 id="storage-container-design">Storage Container Design<a class="headerlink" href="#storage-container-design" title="Permanent link">&para;</a></h2>
-<p>A <strong>container</strong> is a logical storage pool mapped to a datastore (ESXi) or directly to VMs (AHV).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Container design (recommended):
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  VMs (general)      → RF2, compression=on, dedup=off
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  Databases          → RF2, compression=off, dedup=off (random I/O, low compressibility)
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  VDI full clones    → RF2, dedup=on, compression=on
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  VDI linked clones  → RF2, dedup=on (high shared-page ratio)
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Backup targets     → EC-X or RF2, compression=on, dedup=on
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  ISOs / templates   → RF2, low capacity impact
-</code></pre></div>
-<p><strong>Reserved capacity:</strong> Keep at least 20% free on each container. Alert at 70%, do not exceed 80%.</p>
-<hr />
-<h2 id="network-design">Network Design<a class="headerlink" href="#network-design" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Recommended: dual 25 GbE (bonded) per node
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Bond0: active-backup or LACP
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    VLAN 10 (native) → AHV + CVM management
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    VLAN 20          → Storage / backplane (MTU 9000 required)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    VLAN 30+         → VM networks (trunked)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  Out-of-band: IPMI / iDRAC / iLO on dedicated OOB switch
-</code></pre></div>
-<p><strong>Critical requirements:</strong>
-- Storage VLAN must be L2 or low-latency routed between all CVMs
-- MTU 9000 end-to-end (switch port → NIC → CVM) — verify with <code>ping -M do -s 8972 &lt;cvm-ip&gt;</code>
-- Open ports: TCP 2009, 3260, 3261 (iSCSI), UDP 2049 (NFS) on storage VLANs</p>
-<h3 id="ip-addressing">IP addressing<a class="headerlink" href="#ip-addressing" title="Permanent link">&para;</a></h3>
+<h3 id="addresses-to-reserve">Addresses to reserve<a class="headerlink" href="#addresses-to-reserve" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Type</th>
-<th>Notes</th>
+<th>Address</th>
+<th>How many</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>IPMI/iDRAC</td>
-<td>Static</td>
-<td>OOB network; one per node</td>
-</tr>
-<tr>
-<td>AHV host</td>
-<td>Static</td>
-<td>Management VLAN; one per node</td>
+<td>Host</td>
+<td>One per node</td>
 </tr>
 <tr>
 <td>CVM</td>
-<td>Static</td>
-<td>Management VLAN; one per node</td>
+<td>One per node, in the same subnet as the hosts</td>
+</tr>
+<tr>
+<td>Management port (IPMI, iDRAC, iLO)</td>
+<td>One per node</td>
 </tr>
 <tr>
 <td>Cluster virtual IP</td>
-<td>VIP (floats)</td>
-<td>Active Prism Element node</td>
+<td>One per cluster</td>
 </tr>
 <tr>
-<td>Data Services IP (DSIP)</td>
-<td>VIP</td>
-<td>iSCSI target for volume groups</td>
+<td>Data services IP, for Volumes and some services</td>
+<td>One per cluster</td>
 </tr>
 <tr>
 <td>Prism Central</td>
-<td>Static</td>
-<td>Separate management VM</td>
+<td>One, or three plus a virtual IP</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="block-awareness-fault-domains">Block Awareness (Fault Domains)<a class="headerlink" href="#block-awareness-fault-domains" title="Permanent link">&para;</a></h2>
-<p>For RF2, AOS places replicas on different <strong>blocks</strong> (chassis). If a block loses power, only one copy of any data is on that block.</p>
-<ul>
-<li>Minimum for block-aware RF2: 2 blocks</li>
-<li>Minimum for block-aware RF3: 3 blocks</li>
-<li>Configure: <code>ncli block add block-serial=&lt;serial&gt; rack-id=&lt;rack&gt;</code></li>
-<li>Verify: Prism → Hardware → Blocks → Block-Aware = Yes</li>
-</ul>
-<hr />
-<h2 id="cpu-and-memory-sizing">CPU and Memory Sizing<a class="headerlink" href="#cpu-and-memory-sizing" title="Permanent link">&para;</a></h2>
-<p><strong>CVM reservations (subtract from host totals):</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cluster size</th>
-<th>CVM vCPU</th>
-<th>CVM RAM</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Small (3–6 nodes)</td>
-<td>4 vCPU</td>
-<td>12 GB</td>
-</tr>
-<tr>
-<td>Medium (7–15 nodes)</td>
-<td>6 vCPU</td>
-<td>20 GB</td>
-</tr>
-<tr>
-<td>Large (16+ nodes)</td>
-<td>8 vCPU</td>
-<td>32 GB</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Headroom rules:</strong>
-- Target 70% average CPU utilisation; hard ceiling 80%
-- Reserve N-1 node capacity for HA failover (1 node failure)
-- Memory overcommit: limit to 1.5× physical RAM with AHV page sharing enabled</p>
-<hr />
-<h2 id="storage-efficiency-features">Storage Efficiency Features<a class="headerlink" href="#storage-efficiency-features" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Enable when</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Inline compression</td>
-<td>Most workloads</td>
-<td>Minimal CPU cost; reduces write amplification</td>
-</tr>
-<tr>
-<td>Inline deduplication</td>
-<td>VDI / clones</td>
-<td>High shared-page workloads only</td>
-</tr>
-<tr>
-<td>Post-process dedup</td>
-<td>General VMs</td>
-<td>Runs off-peak; safe for most workloads</td>
-</tr>
-<tr>
-<td>Erasure coding (EC-X)</td>
-<td>Cold data; 4+ nodes</td>
-<td>Lower overhead than RF2 but longer rebuild</td>
-</tr>
-<tr>
-<td>Zero suppression</td>
-<td>Always</td>
-<td>Suppresses zero-block writes at no cost</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Do not enable inline dedup on databases</strong> — random I/O produces no savings but adds metadata load.</p>
-<hr />
-<h2 id="lcm-upgrade-sequence">LCM Upgrade Sequence<a class="headerlink" href="#lcm-upgrade-sequence" title="Permanent link">&para;</a></h2>
+<h2 id="upgrade-order">Upgrade order<a class="headerlink" href="#upgrade-order" title="Permanent link">&para;</a></h2>
+<p>Use Life Cycle Manager (LCM). At sites with internet access it works out the order itself. At dark sites, or when you upgrade parts one by one, follow the order below.</p>
 <ol>
-<li>AOS (cluster software) — rolling, one CVM at a time</li>
-<li>AHV (hypervisor) — rolling, one host at a time; VMs live-migrate</li>
-<li>Firmware (NIC, HBA, BIOS, BMC) — node by node; requires maintenance mode</li>
-<li>Prism Central — separate upgrade; does not affect clusters</li>
+<li><strong>Prism Central:</strong> inventory, NCC, then Prism Central.</li>
+<li><strong>Each cluster:</strong> inventory, NCC, then Foundation, AOS, Cluster Maintenance Utilities and AHV.</li>
+<li><strong>Each cluster:</strong> inventory again, then firmware, then NCC.</li>
+<li><strong>Services on Prism Central:</strong> Self-Service, Files, Objects and Kubernetes.</li>
 </ol>
-<p><strong>Pre-upgrade checklist:</strong>
-- NCC all green
-- Cluster can tolerate 1 node maintenance (RF2) or 2 nodes (RF3)
-- Crash-consistent snapshots of critical VMs</p>
+<p>Steps and checks are in <a href="../../operations/procedures/">Procedures</a>.</p>
 <hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:arc-data-resiliency-levels-r.html">Data resiliency levels</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0600000008ducCAA">Recommended maximum storage use</a> and <a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA07V000000Tp1FSAS">monitoring storage use</a></li>
+<li><a href="https://portal.nutanix.com/page/solutions/TN-2032-Data-Efficiency:tn-data-efficiency-ecx-c.html">Data efficiency, TN-2032</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/solutions/details?targetId=BP-2071-AHV-Networking:bp-ahv-networking-best-practices.html">AHV networking best practices</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Life-Cycle-Manager-Guide:top-upgrade-recommended-order-t.html">Recommended upgrade order</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Nutanix — How It Works</a></li>
+<li><a href="../ports/">Nutanix — Ports</a></li>
 <li><a href="../../deploy/">Nutanix — Deploy</a></li>
 </ul>
 
@@ -7774,7 +7842,7 @@ Cluster sizing rules, node type selection, replication factor decisions, network
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

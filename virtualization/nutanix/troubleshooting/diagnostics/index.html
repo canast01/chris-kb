@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Nutanix diagnostic commands: run NCC health checks across the cluster, inspect node and disk health with ncli, review alerts and events in Prism, use...">
+        <meta name="description" content="Find the cause of a Nutanix problem: which checks to run, which log to read on the CVM or AHV host, and how to collect logs for Nutanix Support.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Nutanix diagnostic commands: run NCC health checks across the cluster, inspect node and disk health with ncli, review alerts and events in Prism, use...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of a Nutanix problem: which checks to run, which log to read on the CVM or AHV host, and how to collect logs for Nutanix Support.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Diagnostics - Chris KB" />
-<meta property="og:description" content="Nutanix diagnostic commands: run NCC health checks across the cluster, inspect node and disk health with ncli, review alerts and events in Prism, use..." />
+<meta property="og:description" content="Find the cause of a Nutanix problem: which checks to run, which log to read on the CVM or AHV host, and how to collect logs for Nutanix Support." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Nutanix diagnostic commands: run NCC health checks across the cluster, inspect node and disk health with ncli, review alerts and events in Prism, use..." />
+<meta property="twitter:description" content="Find the cause of a Nutanix problem: which checks to run, which log to read on the CVM or AHV host, and how to collect logs for Nutanix Support." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/troubleshooting/diagnostics.png" />
 </head>
   
@@ -1256,10 +1256,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-run-ncc-health-checks" class="md-nav__link">
+  <a href="#step-1-find-the-scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Run NCC health checks
+        Step 1: find the scope
       
     </span>
   </a>
@@ -1267,10 +1267,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-cluster-and-host-health" class="md-nav__link">
+  <a href="#step-2-check-the-health" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check cluster and host health
+        Step 2: check the health
       
     </span>
   </a>
@@ -1278,10 +1278,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-check-alerts-and-events" class="md-nav__link">
+  <a href="#step-3-look-at-alerts-events-and-tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Check alerts and events
+        Step 3: look at alerts, events and tasks
       
     </span>
   </a>
@@ -1289,10 +1289,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-run-allssh-for-cluster-wide-cvm-diagnostics" class="md-nav__link">
+  <a href="#step-4-test-the-network-between-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Run allssh for cluster-wide CVM diagnostics
+        Step 4: test the network between the nodes
       
     </span>
   </a>
@@ -1300,10 +1300,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-check-storage-capacity-and-protection-domains" class="md-nav__link">
+  <a href="#step-5-read-the-right-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Check storage capacity and protection domains
+        Step 5: read the right log
       
     </span>
   </a>
@@ -1311,10 +1311,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-advanced-service-diagnostics" class="md-nav__link">
+  <a href="#slow-vms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6 — Advanced service diagnostics
+        Slow VMs
       
     </span>
   </a>
@@ -1322,32 +1322,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-7-collect-ncc-log-bundle-for-nutanix-support" class="md-nav__link">
+  <a href="#step-6-collect-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 7 — Collect NCC log bundle for Nutanix support
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Step 6: collect logs
       
     </span>
   </a>
@@ -1359,6 +1337,28 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -1416,7 +1416,7 @@
   <span class="md-ellipsis">
     
   
-    Nutanix — Known Issues and Error Codes
+    Nutanix — Alerts and KB Articles
   
 
     
@@ -7411,13 +7411,6 @@
       
       
       
-        <span class="md-tag">diagnostics</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">logs</span>
       
     
@@ -7426,13 +7419,6 @@
       
       
         <span class="md-tag">nutanix</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">support-bundle</span>
       
     
       
@@ -7451,257 +7437,231 @@
 
 <h1 id="nutanix-diagnostics">Nutanix — Diagnostics<a class="headerlink" href="#nutanix-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Nutanix diagnostic commands: run NCC health checks across the cluster, inspect node and disk health with ncli, review alerts and events in Prism, use allssh for cluster-wide CVM diagnostics, check storage pool capacity, and collect the NCC log bundle for Nutanix support.
+Work from the outside in: scope, health, alerts, then logs. Most problems are found before you open a log.
 
-*Applies to: AOS 6.x · AHV · Prism Element / Prism Central*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — Diagnostics" src="../../../../assets/virtualization-nutanix-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="Nutanix — Diagnostics diagram: Step 1 — Run NCC health checks, Step 2 — Check cluster and host health, Step 3 — Check alerts and events" src="kroki-generated-b7490649-2a1c-3355-b9f4-a1c32bac179f.svg" /></p>
+
+<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to any CVM as the <code>nutanix</code> user; Prism Element admin credentials; IPMI access for hardware-layer issues</li>
-<li><strong>Gather first:</strong> the specific symptom (NCC alert, VM I/O error, disk failure, node unreachable), the node number or CVM IP, and when the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one node, one disk, one VM, or the full cluster</li>
+<li>Everything on this page only reads or collects.</li>
+<li>Write down <strong>when</strong> the problem started, with the time zone. Nutanix service logs use <strong>UTC</strong>.</li>
+<li>Logs are overwritten after a while. Collect them early.</li>
 </ul>
+<p><img alt="Before you begin diagram: 1. Scope one VM, host or all?, 2. Health services, NCC, 3. Alerts and tasks what changed?, 4. Logs around that time" src="kroki-generated-68fc299d-d1e3-3cf6-a86a-7bb56fbd3d3b.svg" /></p>
 <hr />
-<h2 id="step-1-run-ncc-health-checks">Step 1 — Run NCC health checks<a class="headerlink" href="#step-1-run-ncc-health-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to any CVM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run all NCC health checks (most comprehensive; takes 5-10 minutes)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Output: per-check PASS/FAIL/WARN/INFO with explanation</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Focus on: any FAIL or WARN entries</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Run only hardware checks (faster for suspected hardware issue)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>hardware_checks<span class="w"> </span>run_all
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Network checks</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>network_checks<span class="w"> </span>run_all
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Data protection checks (replication, DR)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>data_protection_checks<span class="w"> </span>run_all
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Run a single specific check</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all<span class="w"> </span>--checks<span class="o">=</span>&lt;check_name&gt;
-</code></pre></div>
-<hr />
-<h2 id="step-2-check-cluster-and-host-health">Step 2 — Check cluster and host health<a class="headerlink" href="#step-2-check-cluster-and-host-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># All AOS services on this CVM</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cluster<span class="w"> </span>status
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Expected: all services in running state</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Problem: any service in stopped or not_running state</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Genesis (cluster management) status</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>genesis<span class="w"> </span>status
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Expected: genesis is running</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># List all hosts and health</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>ncli<span class="w"> </span>host<span class="w"> </span>ls
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Expected: all hosts Connected, HealthStatus=Good</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Problem: Node Status != UP or health != Good</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Disk health across all nodes</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>ncli<span class="w"> </span>disk<span class="w"> </span>ls
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Look for: DiskStatus != NORMAL, or disk_status showing errors</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Problem: MARKED_FOR_REMOVAL or FAILED state</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="step-1-find-the-scope">Step 1: find the scope<a class="headerlink" href="#step-1-find-the-scope" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Who has the problem?</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Service &lt;service_name&gt; is in NOT_RUNNING state</code></td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
+<td>One VM</td>
+<td>The VM: CPU, memory, disk, its operating system</td>
 </tr>
 <tr>
-<td><code>Host &lt;hostname&gt; has HealthStatus=WARNING or NodeStatus=DOWN</code></td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
+<td>All VMs on one host</td>
+<td>That host, its CVM and its switch ports</td>
+</tr>
+<tr>
+<td>All VMs in one VLAN</td>
+<td>Network and firewall</td>
+</tr>
+<tr>
+<td>All VMs</td>
+<td>Storage, a rebuild, a full cluster, the core network</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Ask what changed: an upgrade, a new VM, a backup job, a network change.</p>
 <hr />
-<h2 id="step-3-check-alerts-and-events">Step 3 — Check alerts and events<a class="headerlink" href="#step-3-check-alerts-and-events" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Active (unresolved) alerts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ncli<span class="w"> </span>alert<span class="w"> </span>ls
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Prism UI equivalent: Home → Alerts (bell icon, red count)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Alert detail for a specific alert</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ncli<span class="w"> </span>alert<span class="w"> </span>get<span class="w"> </span><span class="nv">id</span><span class="o">=</span>&lt;alert-id&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Shows: recommended actions, component, severity</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Recent events (last 100)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ncli<span class="w"> </span>events<span class="w"> </span>ls<span class="w"> </span><span class="nv">limit</span><span class="o">=</span><span class="m">100</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Useful for: seeing sequence of events leading to the issue</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Hardware faults</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>ncli<span class="w"> </span>host<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"health\|status"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Storage pool alerts</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>ncli<span class="w"> </span>sp<span class="w"> </span>ls
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>ls<span class="w">    </span><span class="c1"># container capacity and health</span>
+<h2 id="step-2-check-the-health">Step 2: check the health<a class="headerlink" href="#step-2-check-the-health" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>UP
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
 </code></pre></div>
+<p>The NCC result is also in <code>/home/nutanix/data/logs/ncc-output-latest.log</code>.</p>
 <hr />
-<h2 id="step-4-run-allssh-for-cluster-wide-cvm-diagnostics">Step 4 — Run allssh for cluster-wide CVM diagnostics<a class="headerlink" href="#step-4-run-allssh-for-cluster-wide-cvm-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Disk usage on ALL CVMs simultaneously</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>allssh<span class="w"> </span><span class="s1">'df -h'</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Problem: / (root) filesystem &gt; 80%</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Common cause: log accumulation under /home/nutanix/data/logs/</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># CVM uptime (recent restart = explains service outages)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>allssh<span class="w"> </span><span class="s1">'uptime'</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Memory pressure on CVMs</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>allssh<span class="w"> </span><span class="s1">'free -m'</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># CVM-to-CVM network reachability</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>allssh<span class="w"> </span><span class="s1">'ping -c 3 &lt;peer-cvm-ip&gt;'</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Expected: 0% packet loss</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Problem: loss or latency on CVM-to-CVM traffic (port 2100)</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Cassandra ring status (distributed metadata DB)</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>allssh<span class="w"> </span><span class="s1">'nodetool ring'</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># Expected: all nodes in Up/Normal state</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c1"># Problem: any node in Down or Leaving state</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="c1"># Genesis status on all CVMs</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>allssh<span class="w"> </span><span class="s1">'genesis status'</span>
+<h2 id="step-3-look-at-alerts-events-and-tasks">Step 3: look at alerts, events and tasks<a class="headerlink" href="#step-3-look-at-alerts-events-and-tasks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ncli<span class="w"> </span>alerts<span class="w"> </span>list<span class="w"> </span>max-alerts<span class="o">=</span><span class="m">50</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ncli<span class="w"> </span>events<span class="w"> </span>list<span class="w"> </span>max-events<span class="o">=</span><span class="m">50</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ncli<span class="w"> </span>task<span class="w"> </span>list
 </code></pre></div>
+<p>In Prism, compare the time of the first alert with the start of the problem. The <strong>first</strong> alert is often the cause, and the later ones are results.</p>
 <hr />
-<h2 id="step-5-check-storage-capacity-and-protection-domains">Step 5 — Check storage capacity and protection domains<a class="headerlink" href="#step-5-check-storage-capacity-and-protection-domains" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Storage pool health and capacity (SSD + HDD tiers)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ncli<span class="w"> </span>sp<span class="w"> </span>ls
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Columns: pool name, total, used, available capacity</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Container/datastore capacity</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>ls
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check: UsedCapacity vs. MaxCapacity per container</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Protection domain (DR/backup) status</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ncli<span class="w"> </span>pd<span class="w"> </span>ls
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Expected: State = ACTIVE or REPLICATING</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Problem: State = ERROR or FAILED</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Replication status for a specific PD</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>ncli<span class="w"> </span>pd<span class="w"> </span>get-replication-status<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Find largest directories in home (log accumulation)</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>allssh<span class="w"> </span><span class="s1">'du -sh /home/nutanix/data/logs/ 2&gt;/dev/null'</span>
+<h2 id="step-4-test-the-network-between-the-nodes">Step 4: test the network between the nodes<a class="headerlink" href="#step-4-test-the-network-between-the-nodes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Time must be the same everywhere</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>allssh<span class="w"> </span><span class="s2">"date"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Results of the regular pings between CVMs, hosts and gateway</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>tail<span class="w"> </span>-50<span class="w"> </span>/home/nutanix/data/logs/sysstats/ping_all.INFO
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Errors on the host's network cards</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>hostssh<span class="w"> </span><span class="s2">"ip -s link"</span>
 </code></pre></div>
+<p>Look for <code>unreachable</code> or high times. Packet loss between nodes makes storage slow for everyone.</p>
 <hr />
-<h2 id="step-6-advanced-service-diagnostics">Step 6 — Advanced service diagnostics<a class="headerlink" href="#step-6-advanced-service-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/appliance-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Stargate (data I/O) page — shows I/O throughput and latency per node</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Access from your browser while SSH-tunneled, OR via allssh:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>allssh<span class="w"> </span><span class="s1">'links http://0:2009/ 2&gt;/dev/null | head -40'</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Shows: op latency, outstanding I/Os, disk queue depth</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Curator (background scrub/rebalance) status</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>http://0:2010/
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Shows: curator role (master/slave), last scan time, scan status</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Check service-level logs on a single CVM</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ls<span class="w"> </span>-lt<span class="w"> </span>/home/nutanix/data/logs/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Most active logs at top</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>tail<span class="w"> </span>-100<span class="w"> </span>/home/nutanix/data/logs/stargate.FATAL<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>tail<span class="w"> </span>-100<span class="w"> </span>/home/nutanix/data/logs/cassandra/system.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># IPMI reachability for hardware-layer issues</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>ping<span class="w"> </span>&lt;node-ipmi-ip&gt;
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>ipmitool<span class="w"> </span>-H<span class="w"> </span>&lt;node-ipmi-ip&gt;<span class="w"> </span>-U<span class="w"> </span>ADMIN<span class="w"> </span>-P<span class="w"> </span>ADMIN<span class="w"> </span>chassis<span class="w"> </span>status
+<h2 id="step-5-read-the-right-log">Step 5: read the right log<a class="headerlink" href="#step-5-read-the-right-log" title="Permanent link">&para;</a></h2>
+<p>On the CVM, logs are in <code>/home/nutanix/data/logs</code>. Most services have files that end in <code>.INFO</code>, <code>.WARNING</code>, <code>.ERROR</code> and <code>.FATAL</code>. A new <strong>FATAL</strong> file means the service stopped.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Which services stopped, on all CVMs? Newest first</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>allssh<span class="w"> </span><span class="s2">"ls -lt /home/nutanix/data/logs/*.FATAL* 2&gt;/dev/null | head -5"</span>
 </code></pre></div>
-<hr />
-<h2 id="step-7-collect-ncc-log-bundle-for-nutanix-support">Step 7 — Collect NCC log bundle for Nutanix support<a class="headerlink" href="#step-7-collect-ncc-log-bundle-for-nutanix-support" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Collect full NCC log bundle (includes all CVM logs, service state, NCC output)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ncc<span class="w"> </span>log_collector
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Duration: 5-15 minutes depending on cluster size</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Output: /home/nutanix/send/NCC_log_collector_&lt;timestamp&gt;.zip</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># If Pulse (cloud telemetry) is enabled: bundle auto-uploads to Nutanix</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># If Pulse is disabled: SCP the bundle off a CVM</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>scp<span class="w"> </span>nutanix@&lt;cvm-ip&gt;:/home/nutanix/send/NCC_log_collector*.zip<span class="w"> </span>./
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Alternative: from Prism UI</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Prism Element → Health → Actions → Run NCC Checks → Download Log Bundle</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># For Prism Central issues: collect from PC CVM</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># SSH to the Prism Central CVM and run:</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># nutanix@pcvm:~$ ncc log_collector</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Include in Nutanix SR:</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># - NCC log bundle ZIP</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># - Cluster UUID: ncli cluster list | grep UUID</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># - AOS version: ncli cluster list | grep Version</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># - NCC version: ncc --version</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># - Affected node serial / disk slot (for hardware issues)</span>
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p>A FATAL file only shows the last reason. Read the <code>.INFO</code> file of the same service from just before that time.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Path / Command</th>
-<th>What to look for</th>
+<th>Problem</th>
+<th>Log on the CVM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NCC health</td>
-<td><code>ncc health_checks run_all</code></td>
-<td>FAIL and WARN entries</td>
+<td>Storage, latency</td>
+<td><code>stargate.INFO</code></td>
 </tr>
 <tr>
-<td>Cluster services</td>
-<td><code>cluster status</code></td>
-<td>Services not in running state</td>
+<td>Metadata</td>
+<td><code>cassandra_monitor.INFO</code>, <code>dynamic_ring_changer.out</code></td>
 </tr>
 <tr>
-<td>Stargate (I/O)</td>
-<td><code>/home/nutanix/data/logs/stargate.FATAL</code></td>
-<td>I/O errors, disk failures</td>
+<td>Rebuild, cleaning, space</td>
+<td><code>curator.INFO</code></td>
 </tr>
 <tr>
-<td>Cassandra (metadata)</td>
-<td><code>/home/nutanix/data/logs/cassandra/system.log</code></td>
-<td>Ring membership errors</td>
+<td>Replication, snapshots</td>
+<td><code>cerebro.INFO</code></td>
 </tr>
 <tr>
-<td>Genesis (mgmt)</td>
-<td><code>genesis status</code> and genesis.out in logs dir</td>
-<td>Service startup failures</td>
+<td>VM power, moves, high availability</td>
+<td><code>acropolis.out</code>, on the CVM that is the Acropolis leader</td>
 </tr>
 <tr>
-<td>Full bundle</td>
-<td><code>ncc log_collector</code></td>
-<td>All-in-one — always provide for SR</td>
+<td>Services don't start</td>
+<td><code>genesis.out</code></td>
+</tr>
+<tr>
+<td>Upgrades</td>
+<td><code>lcm_ops.out</code>, <code>genesis.out</code></td>
+</tr>
+<tr>
+<td>Prism</td>
+<td><code>prism_gateway.log</code></td>
+</tr>
+<tr>
+<td>Alerts and mail</td>
+<td><code>alert_manager.INFO</code></td>
+</tr>
+<tr>
+<td>The CVM's own disk</td>
+<td><code>disk_usage.log</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Log on the AHV host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One VM: start, stop, move</td>
+<td><code>/var/log/libvirt/qemu/&lt;vm-uuid&gt;.log</code></td>
+</tr>
+<tr>
+<td>VM management in general</td>
+<td><code>/var/log/libvirt/libvirtd.log</code></td>
+</tr>
+<tr>
+<td>Virtual switch</td>
+<td><code>/var/log/openvswitch/ovs-vswitchd.log</code>, <code>/var/log/acropolis_ovs.log</code></td>
+</tr>
+<tr>
+<td>Storage path when a CVM is down</td>
+<td><code>/var/log/iscsi_redirector</code></td>
+</tr>
+<tr>
+<td>The CVM doesn't start</td>
+<td><code>/var/log/NTNX.serial.out.0</code></td>
+</tr>
+</tbody>
+</table>
+<p>From AHV 11.2, SSH from outside to a host is limited by default. Connect to the CVM first, or use the host's console.</p>
+<hr />
+<h2 id="slow-vms">Slow VMs<a class="headerlink" href="#slow-vms" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In Prism, open the VM and look at its <strong>I/O latency</strong>, IOPS and bandwidth.</li>
+<li>Compare it with the latency of the whole cluster.</li>
+<li>Compare the time with backups, scans and rebuilds.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High latency on all VMs</td>
+<td>Failed disk or node, rebuild, full cluster, network errors</td>
+</tr>
+<tr>
+<td>High latency on one VM</td>
+<td>One busy disk inside the VM. Spread the load over several virtual disks</td>
+</tr>
+<tr>
+<td>Low latency, but the VM is slow</td>
+<td>CPU, memory or the application</td>
+</tr>
+<tr>
+<td>High <strong>CPU ready time</strong></td>
+<td>Too many virtual CPUs for the host, or VMs that are too large</td>
+</tr>
+<tr>
+<td>Slower after a move</td>
+<td>Data is still being brought closer. It improves by itself</td>
 </tr>
 </tbody>
 </table>
 <hr />
+<h2 id="step-6-collect-logs">Step 6: collect logs<a class="headerlink" href="#step-6-collect-logs" title="Permanent link">&para;</a></h2>
+<p>Choose the time around the problem. The default is the last four hours.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># The last 2.5 hours</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>logbay<span class="w"> </span>collect<span class="w"> </span>--duration<span class="o">=</span>-2h30m
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># A fixed start time, in the cluster's time zone, and 1 hour from there</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>logbay<span class="w"> </span>collect<span class="w"> </span>--from<span class="o">=</span><span class="m">2026</span>/12/22-14:00:00<span class="w"> </span>--duration<span class="o">=</span>+1h
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Only certain parts</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>logbay<span class="w"> </span>collect<span class="w"> </span>-t<span class="w"> </span>cvm_logs,ahv_logs,alerts
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># One file for the whole cluster, with addresses and names hidden</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>logbay<span class="w"> </span>collect<span class="w"> </span>--aggregate<span class="o">=</span><span class="m">1</span><span class="w"> </span>--anonymize<span class="o">=</span><span class="m">1</span>
+</code></pre></div>
+<p>You'll find the files in <code>/home/nutanix/data/logbay/bundles</code>. In Prism, use <strong>Health → Actions → Collect Logs</strong>.</p>
+<p>Copy the bundle off the CVM and delete it there. Bundles are large, and can fill the CVM's disk.</p>
+<p>After a failed upgrade, LCM collects its logs by itself in <code>/home/nutanix/data/log_collector</code>.</p>
+<hr />
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p>Look at the same graph, log or alert that showed the problem. Watch it for at least as long as the problem took to appear before.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA00e000000CuaDCAS">Logs for AHV problems</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=NCC-Guide-NCC:ncc-ncc-logbay-cli-r.html">Logbay</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Advanced-Admin-AOS:tro-stargate-log-entries-c.html">Stargate logs</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Nutanix — Common Issues</a></li>
-<li><a href="../escalation/">Nutanix — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>ncc health_checks run_all</code> returns only PASS or INFO — no FAIL or WARN</li>
-<li><code>cluster status</code> shows all services running on all CVMs</li>
-<li><code>ncli host ls</code> shows all nodes Connected with HealthStatus=Good</li>
-<li><code>ncli disk ls</code> shows all disks with DiskStatus=NORMAL</li>
-<li>VM I/O latency returns to baseline (check Prism → Analysis → Performance charts)</li>
+<li><a href="../../internals/">Nutanix — Internals</a></li>
 </ul>
 
 
@@ -7725,7 +7685,7 @@ Nutanix diagnostic commands: run NCC health checks across the cluster, inspect n
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

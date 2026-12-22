@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs...">
+        <meta name="description" content="Step-by-step Nutanix procedures: host maintenance, upgrades with LCM, adding and removing nodes, replacing a disk, cloning VMs, Guest Tools, and a full cluster shutdown.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Procedures", "url": "https://chrisanastasiadis.com/virtualization/nutanix/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Procedures", "url": "https://chrisanastasiadis.com/virtualization/nutanix/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step Nutanix procedures: host maintenance, upgrades with LCM, adding and removing nodes, replacing a disk, cloning VMs, Guest Tools, and a full cluster shutdown.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Procedures - Chris KB" />
-<meta property="og:description" content="Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs..." />
+<meta property="og:description" content="Step-by-step Nutanix procedures: host maintenance, upgrades with LCM, adding and removing nodes, replacing a disk, cloning VMs, Guest Tools, and a full cluster shutdown." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Procedures - Chris KB" />
-<meta property="twitter:description" content="Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs..." />
+<meta property="twitter:description" content="Step-by-step Nutanix procedures: host maintenance, upgrades with LCM, adding and removing nodes, replacing a disk, cloning VMs, Guest Tools, and a full cluster shutdown." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/operations/procedures.png" />
 </head>
   
@@ -1084,7 +1084,7 @@
   <span class="md-ellipsis">
     
   
-    Nutanix AOS — Frequently Asked Questions
+    Nutanix — FAQ
   
 
     
@@ -1204,10 +1204,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enter-host-maintenance-mode" class="md-nav__link">
+  <a href="#put-a-host-in-maintenance-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enter Host Maintenance Mode
+        Put a host in maintenance mode
       
     </span>
   </a>
@@ -1215,10 +1215,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aos-ahv-upgrade-via-lcm" class="md-nav__link">
+  <a href="#upgrade-with-lcm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AOS / AHV Upgrade via LCM
+        Upgrade with LCM
       
     </span>
   </a>
@@ -1226,10 +1226,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-node-to-an-existing-cluster" class="md-nav__link">
+  <a href="#add-a-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Add a Node to an Existing Cluster
+        Add a node
       
     </span>
   </a>
@@ -1237,10 +1237,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#remove-a-node-from-cluster" class="md-nav__link">
+  <a href="#remove-a-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Remove a Node from Cluster
+        Remove a node
       
     </span>
   </a>
@@ -1248,10 +1248,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#expand-storage-add-disks" class="md-nav__link">
+  <a href="#replace-a-failed-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Expand Storage (Add Disks)
+        Replace a failed disk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-disks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add disks
       
     </span>
   </a>
@@ -1270,10 +1281,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#take-and-manage-vm-snapshots" class="md-nav__link">
+  <a href="#take-and-restore-a-snapshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Take and Manage VM Snapshots
+        Take and restore a snapshot
       
     </span>
   </a>
@@ -1281,10 +1292,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#create-and-manage-protection-domains-legacy-dr" class="md-nav__link">
+  <a href="#move-a-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create and Manage Protection Domains (Legacy DR)
+        Move a VM
       
     </span>
   </a>
@@ -1292,10 +1303,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#register-nutanix-guest-tools-ngt" class="md-nav__link">
+  <a href="#install-nutanix-guest-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Register Nutanix Guest Tools (NGT)
+        Install Nutanix Guest Tools
       
     </span>
   </a>
@@ -1303,10 +1314,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#increase-container-capacity-limit" class="md-nav__link">
+  <a href="#change-a-containers-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Increase Container Capacity Limit
+        Change a container's limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shut-down-the-whole-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shut down the whole cluster
       
     </span>
   </a>
@@ -1318,6 +1340,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7515,194 +7548,223 @@
 
 <h1 id="nutanix-procedures">Nutanix — Procedures<a class="headerlink" href="#nutanix-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Common Nutanix operational procedures — adding and removing nodes, entering maintenance mode, expanding storage, upgrading AOS/AHV via LCM, cloning VMs, and managing protection domains.
+The common administrator tasks, with the checks to do before and after each one.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
 
 <hr />
-<p><img alt="Nutanix — Procedures diagram: Enter Host Maintenance Mode, AOS / AHV Upgrade via LCM, Add a Node to an Existing Cluster, Remove a Node from Cluster" src="kroki-generated-3df0aebf-1a91-3067-8fa0-9a2a3019fd37.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Do these checks before <strong>every</strong> change on this page:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># All services must be UP on every CVM</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Can the cluster lose a node right now? No line may show 0</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Full health check</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
+</code></pre></div>
 <ul>
-<li><strong>Access:</strong> CVM SSH (nutanix) and Prism Element admin</li>
-<li><strong>NCC baseline:</strong> run <code>ncc --health_checks run_all</code> and confirm all green before any procedure</li>
-<li><strong>Resilience:</strong> verify <code>ncli cluster get-domain-fault-tolerance-status type=node</code> shows CAN_TOLERATE ≥ 1</li>
+<li>In Prism Element, <strong>Data Resiliency Status</strong> must be <strong>OK</strong>.</li>
+<li>Work on <strong>one node at a time</strong>. Wait until the status is OK again before you start the next one.</li>
+<li>Make sure no upgrade, node removal or disk rebuild is running. Check <strong>Tasks</strong>.</li>
 </ul>
 <hr />
-<h2 id="enter-host-maintenance-mode">Enter Host Maintenance Mode<a class="headerlink" href="#enter-host-maintenance-mode" title="Permanent link">&para;</a></h2>
-<p>Maintenance mode live-migrates all VMs off the host before you perform hardware or OS work.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From Prism Element: right-click host → Enter Maintenance Mode</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># OR via CLI:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>acli<span class="w"> </span>host.enter_maintenance_mode<span class="w"> </span>&lt;host-name&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Monitor migration progress</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>acli<span class="w"> </span>vm.list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"on</span>$<span class="s2">\|off</span>$<span class="s2">"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># All VMs should show "on" on other hosts</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Verify host is in maintenance mode</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>acli<span class="w"> </span>host.list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>&lt;host-name&gt;
-</code></pre></div>
-<p><strong>Expected:</strong> Host shows <code>MAINTENANCE_MODE</code> state. No VMs running on it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># After work is complete, exit maintenance mode</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>acli<span class="w"> </span>host.exit_maintenance_mode<span class="w"> </span>&lt;host-name&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Verify VMs rebalance back (DRS equivalent — Nutanix doesn't auto-rebalance;</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># VMs remain on other hosts until manually migrated or until next power cycle)</span>
-</code></pre></div>
-<hr />
-<h2 id="aos-ahv-upgrade-via-lcm">AOS / AHV Upgrade via LCM<a class="headerlink" href="#aos-ahv-upgrade-via-lcm" title="Permanent link">&para;</a></h2>
-<p>Life Cycle Manager (LCM) upgrades are non-disruptive rolling upgrades.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>1. Prism Central → LCM → Inventory → Run Inventory (discovers available updates)
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2. Review available updates: AOS, AHV, firmware
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>3. Select updates to apply
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>4. LCM performs rolling upgrade:
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>   - One CVM at a time for AOS
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>   - One host at a time for AHV (VMs live-migrate off before AHV upgrade)
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>   - Firmware: node enters maintenance mode, firmware applied, node reboots
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>5. Monitor progress in LCM → Tasks
-</code></pre></div>
-<p><strong>Pre-upgrade NCC run:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"FAIL|WARN"</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Must be clean before starting upgrade</span>
-</code></pre></div></p>
-<p><strong>Estimated time:</strong>
-- AOS upgrade: ~20–30 minutes per node
-- AHV upgrade: ~30–45 minutes per node (includes VM migration time)
-- Firmware: ~60–90 minutes per node</p>
-<hr />
-<h2 id="add-a-node-to-an-existing-cluster">Add a Node to an Existing Cluster<a class="headerlink" href="#add-a-node-to-an-existing-cluster" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Prerequisites:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># - New node imaged with same AOS/AHV version as cluster (use Foundation)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># - New CVM IP on management network, reachable from existing CVMs</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># SSH to any existing CVM</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ssh<span class="w"> </span>nutanix@&lt;existing-cvm-ip&gt;
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Expand cluster (add new CVM to cluster)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>cluster<span class="w"> </span>-s<span class="w"> </span>&lt;existing-cvm1&gt;,&lt;existing-cvm2&gt;,&lt;existing-cvm3&gt;,&lt;new-cvm-ip&gt;<span class="w"> </span>expand
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Monitor expansion</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Wait until new node appears in: ncli host list</span>
-</code></pre></div>
-<p><strong>After node is added:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Verify new disks are claimed</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ncli<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;new-host-serial&gt;
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check data is rebalancing to new node (Curator will trigger automatically)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>curator_cli<span class="w"> </span>display_curator_tasks<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>rebalance
-</code></pre></div></p>
-<hr />
-<h2 id="remove-a-node-from-cluster">Remove a Node from Cluster<a class="headerlink" href="#remove-a-node-from-cluster" title="Permanent link">&para;</a></h2>
+<h2 id="put-a-host-in-maintenance-mode">Put a host in maintenance mode<a class="headerlink" href="#put-a-host-in-maintenance-mode" title="Permanent link">&para;</a></h2>
+<p><img alt="Put a host in maintenance mode diagram: Resiliency OK?, Enter maintenance in Prism, VMs move away CVM shuts down, Do the work, Exit the same way, yes" src="kroki-generated-ff023d9f-f5bc-3552-8569-97490c6a1195.svg" /></p>
 <div class="admonition warning">
-<p class="admonition-title">Removing a node moves its data</p>
-<p>All data on the leaving node's disks must evacuate to remaining nodes before removal. Ensure remaining nodes have sufficient capacity before starting.</p>
+<p class="admonition-title">Leave maintenance mode the same way you entered it</p>
+<p>If you entered it in Prism, leave it in Prism. If you used commands, use commands. Mixing them can leave the node half in maintenance. Never use maintenance mode on a single-node cluster.</p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Node removal command removed</p>
-<p>The old block checked whether the cluster could lose a node, then <strong>started removing it without acting on the result</strong>. An error fix also said to <strong>lower the replication factor</strong>. That keeps fewer copies of your data, so <strong>never do it to pass a safety check</strong>. If removal has started, <strong>don't cancel it, restart any nodes or CVMs, or remove another node</strong>. Check the removal and data protection without changing anything, and contact Nutanix support <strong>straight away</strong>. Before removing a node, check every alert, data copy, backup and test restore, as well as free space and running work. Have Nutanix support confirm the plan, and get it approved. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show node fault tolerance and all hosts (these don't approve a removal)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ncli<span class="w"> </span>host<span class="w"> </span>list
+<p><strong>Enter:</strong></p>
+<ol>
+<li>In Prism Element, go to <strong>Hardware → Table → Host</strong> and select the host.</li>
+<li>Choose <strong>Enter Maintenance Mode</strong>.</li>
+<li>Choose <strong>View these VMs</strong> to see which VMs can't move. These are VMs with passthrough devices, host affinity or replication factor 1. Plan downtime for them.</li>
+<li>Tick <strong>Power-off VMs that can not migrate</strong>, and confirm.</li>
+<li>Wait for the tasks to finish. The CVM is now shut down. The host itself is still on.</li>
+</ol>
+<p><strong>Exit:</strong></p>
+<ol>
+<li>If you turned the host off, turn it on and wait until it has started.</li>
+<li>Select the host and choose <strong>Exit Maintenance Mode</strong>.</li>
+<li>Wait until the CVM is back, and Data Resiliency Status is <strong>OK</strong>.</li>
+</ol>
+<details class="note">
+<summary>With commands</summary>
+<p>This moves the VMs only. The CVM stays on.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Find the host's address, then check that everything can move</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>acli<span class="w"> </span>host.list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>acli<span class="w"> </span>host.enter_maintenance_mode_check<span class="w"> </span>&lt;host-ip&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Enter</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>acli<span class="w"> </span>host.enter_maintenance_mode<span class="w"> </span>&lt;host-ip&gt;<span class="w"> </span><span class="nv">wait</span><span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>acli<span class="w"> </span>host.get<span class="w"> </span>&lt;host-ip&gt;
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Exit</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>acli<span class="w"> </span>host.exit_maintenance_mode<span class="w"> </span>&lt;host-ip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
+<p>In the output of <code>host.get</code>, <code>node_state</code> shows <code>EnteredMaintenanceMode</code> and <code>schedulable</code> shows <code>False</code>. After you exit, <code>schedulable</code> is <code>True</code> again.</p>
+<p>If you also need to stop the CVM, run this <strong>on that CVM</strong>, and only when the cluster can lose a node: <code>cvm_shutdown -P now</code></p>
+</details>
 <hr />
-<h2 id="expand-storage-add-disks">Expand Storage (Add Disks)<a class="headerlink" href="#expand-storage-add-disks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># New disks are typically auto-discovered and claimed by AOS within 5 minutes</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Verify discovery:</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ncli<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;host-name&gt;
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># If disk not auto-claimed:</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Prism Element → Hardware → select host → claim disk manually</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>ncli<span class="w"> </span>disk<span class="w"> </span>create<span class="w"> </span>host-id<span class="o">=</span>&lt;host-id&gt;<span class="w"> </span>device-bus<span class="o">=</span>&lt;bus&gt;<span class="w"> </span>device-id<span class="o">=</span>&lt;id&gt;
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Monitor Curator rebalancing to new disk</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>curator_cli<span class="w"> </span>display_curator_tasks
+<h2 id="upgrade-with-lcm">Upgrade with LCM<a class="headerlink" href="#upgrade-with-lcm" title="Permanent link">&para;</a></h2>
+<p>Life Cycle Manager (LCM) upgrades software and firmware, one node after the other.</p>
+<p><strong>Before:</strong></p>
+<ul>
+<li>Check the upgrade path and the compatibility list on the Nutanix portal: Prism Central, AOS, AHV, backup product, hardware.</li>
+<li>Check that VMs can move. Hosts restart during AHV and firmware upgrades.</li>
+<li>Read the release notes.</li>
+</ul>
+<p><strong>Order:</strong></p>
+<ol>
+<li><strong>Prism Central first.</strong> In its LCM: perform inventory, upgrade NCC, run the checks, then upgrade Prism Central.</li>
+<li><strong>Then each cluster.</strong> In LCM: perform inventory, then NCC, Foundation, AOS, AHV.</li>
+<li>Perform inventory again, then upgrade firmware.</li>
+<li>Run the NCC checks again.</li>
+<li>Upgrade the services on top, such as Files or Objects.</li>
+</ol>
+<p><strong>Steps in LCM:</strong> open <strong>LCM → Inventory → Perform Inventory</strong>, then <strong>Updates</strong>. Select the updates, view the plan and start it. When the cluster has internet access, LCM puts the updates in the right order.</p>
+<div class="admonition danger">
+<p class="admonition-title">If an upgrade stops</p>
+<p>Don't restart CVMs or hosts, and don't start it again and again. Read the message in LCM and <a href="../../troubleshooting/diagnostics/">collect the logs</a>. Open a support case if the cluster isn't healthy.</p>
+</div>
+<p><strong>Check:</strong> the new versions show in LCM, NCC passes, Data Resiliency is OK, and a test VM can move between hosts.</p>
+<hr />
+<h2 id="add-a-node">Add a node<a class="headerlink" href="#add-a-node" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check compatibility between the new node and the cluster: model, hypervisor, disks.</li>
+<li>Cable it, and set the address of its management port.</li>
+<li>In Prism Element, go to <strong>Hardware → + Expand Cluster</strong>. Choose <strong>Expand Cluster</strong>, or <strong>Prepare Now and Expand Later</strong>.</li>
+<li>Select the discovered node. If it isn't found, choose <strong>Discover Hosts Manually</strong>. Automatic discovery needs IPv6 multicast on the network.</li>
+<li>Enter the host name and the addresses for the host, CVM and management port.</li>
+<li>Run the checks, fix what fails, and start.</li>
+</ol>
+<p><strong>Check:</strong> the host shows in <strong>Hardware → Table</strong>, NCC passes, and the capacity has grown. Data spreads over the new node in the background.</p>
+<hr />
+<h2 id="remove-a-node">Remove a node<a class="headerlink" href="#remove-a-node" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Check the space first</p>
+<p>The other nodes must have room for the data of this node. You can't remove a node from a three-node cluster. While the removal runs, don't shut down its CVM and don't put it in maintenance mode.</p>
+</div>
+<ol>
+<li>Check that the cluster still has enough nodes for its <a href="../../architecture/design-standards/">redundancy factor</a>, and enough CPU, memory and storage.</li>
+<li>Go to <strong>Hardware → Table → Host</strong>, select the host, and choose <strong>Remove Host</strong>.</li>
+<li>Follow it in <strong>Tasks</strong>, or with a command:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncli<span class="w"> </span>host<span class="w"> </span>get-remove-status
 </code></pre></div>
+<p>It can take hours or days, because all data on the node is copied first. Take the node out only after it's gone from the list and Data Resiliency is <strong>OK</strong>.</p>
+<hr />
+<h2 id="replace-a-failed-disk">Replace a failed disk<a class="headerlink" href="#replace-a-failed-disk" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that Data Resiliency is <strong>OK</strong>. If it isn't, wait for the rebuild or call support.</li>
+<li>Go to <strong>Hardware → Diagram</strong> and select the failed disk. <strong>Write down its serial number and position.</strong></li>
+<li>If it's still in the cluster, choose <strong>Remove Disk</strong> and wait for the task to finish.</li>
+<li>Turn on the disk's light from Prism, or from the server's management page. Compare the serial number.</li>
+<li>Replace it with a supported disk.</li>
+<li>After a few minutes, the new disk joins by itself. If it shows <strong>Unmounted Disk</strong>, choose <strong>Repartition and Add</strong>. This erases the new disk, so make sure you've selected the right one.</li>
+</ol>
+<p><strong>Check:</strong> the disk shows in <strong>Hardware → Table → Disk</strong>, and NCC passes.</p>
+<h2 id="add-disks">Add disks<a class="headerlink" href="#add-disks" title="Permanent link">&para;</a></h2>
+<p>Insert the disks in empty slots, <strong>one node at a time</strong>, and wait at least two minutes before the next node. Adding disks to several nodes quickly can restart storage services on the whole cluster.</p>
 <hr />
 <h2 id="clone-a-vm">Clone a VM<a class="headerlink" href="#clone-a-vm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Via acli</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>acli<span class="w"> </span>vm.clone<span class="w"> </span>&lt;source-vm-name&gt;<span class="w"> </span><span class="nv">clone_vm_name</span><span class="o">=</span>&lt;new-vm-name&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Clone from snapshot</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>acli<span class="w"> </span>vm.clone<span class="w"> </span>&lt;source-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nv">clone_vm_name</span><span class="o">=</span>&lt;new-vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="nv">snapshot_name</span><span class="o">=</span>&lt;snap-name&gt;
+<p>In Prism, select the VM and choose <strong>Clone</strong>. For a VM that you'll use as a template, first remove its identity: Sysprep on Windows, or <code>cloud-init clean</code> and a new machine ID on Linux.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>acli<span class="w"> </span>vm.clone<span class="w"> </span>&lt;new-vm&gt;<span class="w"> </span><span class="nv">clone_from_vm</span><span class="o">=</span>&lt;source-vm&gt;
 </code></pre></div>
-<p>From Prism: right-click VM → Clone → specify name and count.</p>
 <hr />
-<h2 id="take-and-manage-vm-snapshots">Take and Manage VM Snapshots<a class="headerlink" href="#take-and-manage-vm-snapshots" title="Permanent link">&para;</a></h2>
+<h2 id="take-and-restore-a-snapshot">Take and restore a snapshot<a class="headerlink" href="#take-and-restore-a-snapshot" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>acli<span class="w"> </span>vm.snapshot_create<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="nv">snapshot_name_list</span><span class="o">=</span>&lt;snapshot-name&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm&gt;
+</code></pre></div>
 <div class="admonition danger">
-<p class="admonition-title">Commands that rolled back a VM and deleted a snapshot removed</p>
-<p>The old block created a snapshot, turned the VM off, <strong>rolled it back</strong>, turned it on, then <strong>deleted a snapshot</strong>. <strong>A rollback loses everything that changed since the snapshot.</strong> If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a <strong>separate copy on an isolated network</strong>, and make sure it can't connect to live systems. Check its data before anyone uses it. <strong>Don't overwrite the original.</strong> Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
+<p class="admonition-title">Restoring a snapshot replaces the VM's current data</p>
+<p>To be safe, clone the snapshot to a new VM instead, and compare: <code>acli vm.clone &lt;new-vm&gt; clone_from_snapshot=&lt;snapshot-name&gt;</code>. Start the clone without a network, because it has the same name and address as the original.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List one VM's snapshots (this only shows information)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm-name&gt;
+<p>Delete snapshots you don't need. A snapshot isn't a <a href="../backup-restore/">backup</a>. Never take a snapshot of a CVM.</p>
+<hr />
+<h2 id="move-a-vm">Move a VM<a class="headerlink" href="#move-a-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>acli<span class="w"> </span>vm.migrate<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="nv">host</span><span class="o">=</span>&lt;target-host-ip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<p>Leave out <code>host=</code> to let the cluster choose.</p>
+<hr />
+<h2 id="install-nutanix-guest-tools">Install Nutanix Guest Tools<a class="headerlink" href="#install-nutanix-guest-tools" title="Permanent link">&para;</a></h2>
+<p>Guest Tools (NGT) adds application-consistent snapshots, file restore by the user, and drivers.</p>
+<ol>
+<li>The VM must be on, and its container must not have replication factor 1.</li>
+<li>In Prism Central, go to <strong>Infrastructure → Compute → VMs</strong>, select the VMs, then <strong>Actions → Guest Tools → Set Up NGT</strong>.</li>
+<li>Choose <strong>New NGT Installation</strong>, then the options for snapshots (VSS) and Self Service Restore.</li>
+<li>Let Prism install it with an administrator account, or install it yourself from the CD that Prism connects.</li>
+</ol>
+<p>For the automatic installation, the cluster needs to reach the VM: port 5986 on Windows, 22 on Linux.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ncli<span class="w"> </span>nutanix-guest-tools<span class="w"> </span>list
 </code></pre></div>
 <hr />
-<h2 id="create-and-manage-protection-domains-legacy-dr">Create and Manage Protection Domains (Legacy DR)<a class="headerlink" href="#create-and-manage-protection-domains-legacy-dr" title="Permanent link">&para;</a></h2>
-<p>Protection Domains group VMs for coordinated snapshots and replication to a remote cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Create a protection domain</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ncli<span class="w"> </span>pd<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Add VMs to the protection domain</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ncli<span class="w"> </span>pd<span class="w"> </span>add-vms<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span>vm-names<span class="o">=</span>&lt;vm1&gt;,&lt;vm2&gt;
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Set snapshot schedule</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Every 3600 seconds (1 hour)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>ncli<span class="w"> </span>pd<span class="w"> </span>set-schedule<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span>app-consistent<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>every-nth<span class="o">=</span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span>num-snaps-to-retain<span class="o">=</span><span class="m">24</span><span class="w">  </span><span class="c1"># keep 24 snapshots</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Add remote site for replication</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>ncli<span class="w"> </span>remote-site<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;remote-name&gt;<span class="w"> </span>address-list<span class="o">=</span>&lt;remote-cvm-ip&gt;
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>ncli<span class="w"> </span>pd<span class="w"> </span>set-schedule<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span>remote-site-list<span class="o">=</span>&lt;remote-name&gt;
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="c1"># Manual snapshot + replicate now</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>ncli<span class="w"> </span>pd<span class="w"> </span>snapshot<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
+<h2 id="change-a-containers-limits">Change a container's limits<a class="headerlink" href="#change-a-containers-limits" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># See the settings</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ncli<span class="w"> </span>container<span class="w"> </span>list<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;container&gt;
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Most the container may use, in GiB</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ncli<span class="w"> </span>container<span class="w"> </span>edit<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;container&gt;<span class="w"> </span>adv-capacity<span class="o">=</span>&lt;GiB&gt;
 </code></pre></div>
+<p>Changing the limit adds no space. Look at the free space of the whole storage pool first.</p>
 <hr />
-<h2 id="register-nutanix-guest-tools-ngt">Register Nutanix Guest Tools (NGT)<a class="headerlink" href="#register-nutanix-guest-tools-ngt" title="Permanent link">&para;</a></h2>
-<p>NGT installs inside VMs for application-consistent snapshots and in-guest operations.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Prism Element → VM → select VM → Manage NGT → Mount NGT ISO → Install in VM
+<h2 id="shut-down-the-whole-cluster">Shut down the whole cluster<a class="headerlink" href="#shut-down-the-whole-cluster" title="Permanent link">&para;</a></h2>
+<p>For a power cut or a move. All VMs stop.</p>
+<ol>
+<li>Run NCC and fix problems. Data Resiliency must be <strong>OK</strong>.</li>
+<li><strong>Write down</strong> the addresses of all CVMs, hosts and management ports. You can't look them up in Prism later.</li>
+<li>Pause backups and replication.</li>
+<li>Shut down services such as Files, following their own guide.</li>
+<li>Shut down all guest VMs from inside the operating system, and Prism Central last.</li>
+<li>
+<p>On one CVM, stop the cluster, and check that it's stopped:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>cluster<span class="w"> </span>stop
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cluster<span class="w"> </span>status
 </code></pre></div>
-<p>Inside the VM (Windows):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Mount the NGT ISO and run installer</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">D</span><span class="p">:\</span><span class="n">setup</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">quiet</span> <span class="p">/</span><span class="n">norestart</span>
-</code></pre></div></p>
-<p>Inside the VM (Linux):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>mount<span class="w"> </span>/dev/sr0<span class="w"> </span>/mnt
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>/mnt/installer/linux/install_ngt.py
-</code></pre></div></p>
-<hr />
-<h2 id="increase-container-capacity-limit">Increase Container Capacity Limit<a class="headerlink" href="#increase-container-capacity-limit" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># View current container config</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>get<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;container-name&gt;
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Raise the reserved capacity (advertised size to datastores)</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>edit<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;container-name&gt;<span class="w"> </span>advertised-capacity<span class="o">=</span>&lt;size-in-bytes&gt;
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># e.g. 10 TB = 10995116277760</span>
-</code></pre></div>
-<hr />
+</li>
+<li>
+<p>On <strong>each</strong> CVM: <code>sudo shutdown -P now</code></p>
+</li>
+<li>Shut down each host from its management page with <strong>Power Off Server - Orderly Shutdown</strong>. From AHV 11.2, SSH to the hosts is limited by default, so use the management page or its remote console.</li>
+</ol>
+<p><strong>Start again:</strong></p>
+<ol>
+<li>Turn on the network, then all hosts. The CVMs start by themselves.</li>
+<li>Wait until all CVMs answer, then on one CVM run <code>cluster start</code>.</li>
+<li>Run <code>cluster status</code>. All services must be <strong>UP</strong>.</li>
+<li>Wait until Data Resiliency is <strong>OK</strong>, then start Prism Central, domain controllers and DNS, databases, and applications.</li>
+<li>Run NCC, and turn backups and replication on again.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">DNS and time</p>
+<p>If your DNS and time servers run on this cluster, start those VMs first. Better: keep one of each outside the cluster.</p>
+</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Maintenance mode: target CVM reports <code>genesis status</code> shows CVM <code>UP</code> again after exit</li>
-<li>LCM upgrade: version shown in Prism matches intended target; NCC post-upgrade run is clean</li>
-<li>Node expansion: new node appears in <code>ncli host ls</code> and shows <code>State: NORMAL</code></li>
-<li>Container expansion: new capacity reflected in <code>ncli storage-pool ls</code></li>
-</ul>
+<p>After any change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>cluster<span class="w"> </span>status
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>ncli<span class="w"> </span>alerts<span class="w"> </span>list
+</code></pre></div>
 <hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:wc-node-maintenance-mode-enter-wc-t.html">Enter maintenance mode</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:wc-node-maintenance-mode-exit-wc-t.html">exit</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Life-Cycle-Manager-Guide:top-upgrade-recommended-order-t.html">Upgrade order</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:wc-cluster-expand-wc-t.html">Expand a cluster</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism-v7_6:wc-removing-multiple-nodes-pc-t.html">remove nodes</a></li>
+<li><a href="https://portal.nutanix.com/docs/Web-Console-Guide-Prism-v7_3:wc-adding-disk-wc-t.html">Add a disk</a> and <a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO000000CYYz0AO">replace a disk</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide-v11_2:ahv-cluster-shut-down-t.html">Shut down an AHV cluster</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-ngt-pc-installation-t.html">Set up Guest Tools</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../cli-reference/">Nutanix — CLI Reference</a></li>
 <li><a href="../health-checks/">Nutanix — Health Checks</a></li>
 <li><a href="../../troubleshooting/common-issues/">Nutanix — Common Issues</a></li>
-<li><a href="../cli-reference/">Nutanix — CLI Reference</a></li>
 </ul>
 
 
@@ -7726,7 +7788,7 @@ Common Nutanix operational procedures — adding and removing nodes, entering ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

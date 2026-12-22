@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the...">
+        <meta name="description" content="Nutanix internals: what each CVM service does, how metadata stays consistent, how the cluster rebuilds data, what Curator does in the background, and AHV scheduling.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Internals", "url": "https://chrisanastasiadis.com/virtualization/nutanix/internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Internals", "url": "https://chrisanastasiadis.com/virtualization/nutanix/internals/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Nutanix internals: what each CVM service does, how metadata stays consistent, how the cluster rebuilds data, what Curator does in the background, and AHV scheduling.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Internals - Chris KB" />
-<meta property="og:description" content="Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the..." />
+<meta property="og:description" content="Nutanix internals: what each CVM service does, how metadata stays consistent, how the cluster rebuilds data, what Curator does in the background, and AHV scheduling." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/internals/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/internals/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Internals - Chris KB" />
-<meta property="twitter:description" content="Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the..." />
+<meta property="twitter:description" content="Nutanix internals: what each CVM service does, how metadata stays consistent, how the cluster rebuilds data, what Curator does in the background, and AHV scheduling." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/internals/index.png" />
 </head>
   
@@ -7126,20 +7126,6 @@
       
       
       
-        <span class="md-tag">cassandra</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">curator</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">internals</span>
       
     
@@ -7148,20 +7134,6 @@
       
       
         <span class="md-tag">nutanix</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">stargate</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">zeus</span>
       
     
   </nav>
@@ -7173,134 +7145,149 @@
 
 <h1 id="nutanix-internals">Nutanix — Internals<a class="headerlink" href="#nutanix-internals" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Deep dive into AOS distributed architecture — the five core services (Stargate, Curator, Cassandra, Zeus/Zookeeper, Medusa), how they interact, and the data path from VM write to physical disk. Reference for advanced troubleshooting and capacity planning.
+A closer look at the services inside the Controller VM. Read [How It Works](../architecture/how-it-works/) first. You need this page for hard problems and design reviews, not for daily work.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
 
 <hr />
-<p><img alt="Nutanix — Internals diagram: Architecture Overview, Stargate — I/O Controller, Cassandra — Distributed Metadata Store, Zeus / ZooKeeper — Cluster Config" src="kroki-generated-6119bef4-fea8-3b50-ad1d-071887a6ed9b.svg" /></p>
-<h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="stargate-io-controller">Stargate — I/O Controller<a class="headerlink" href="#stargate-io-controller" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Every VM I/O goes through Stargate. It is the I/O dataplane.</p>
-<p><strong>Key behaviours:</strong>
-- <strong>Local write first:</strong> Writes land on the local CVM's SSD oplog for fast acknowledgement, then are drained to extent store extents distributed across the cluster
-- <strong>Remote reads:</strong> If the data extent lives on another CVM's disk, Stargate routes the read to the appropriate CVM via internal network (1–5ms extra latency)
-- <strong>Locality preference:</strong> Stargate prefers to schedule VM disk I/O through the CVM on the same host (data locality). VMs are pinned to the host where their data lives when possible
-- <strong>EC-X (Erasure Coding):</strong> After data is written and "cold" (not accessed), Curator triggers EC compression of related extents to reduce space (analogous to RAID-5/6)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check Stargate health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>genesis<span class="w"> </span>status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>stargate
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:2009/<span class="w">   </span><span class="c1"># Stargate HTTP stats endpoint (on CVM)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Stargate logs</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>tail<span class="w"> </span>-f<span class="w"> </span>/home/nutanix/data/logs/stargate.ERROR
-</code></pre></div>
-<hr />
-<h2 id="cassandra-distributed-metadata-store">Cassandra — Distributed Metadata Store<a class="headerlink" href="#cassandra-distributed-metadata-store" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Nutanix-modified Apache Cassandra stores all cluster metadata.</p>
-<p><strong>What it stores:</strong>
-- Extent-group to disk mappings (where every data block lives)
-- vDisk descriptor maps (which extents make up each VM disk)
-- Snapshot finger-print maps
-- Protection domain replication state</p>
-<p><strong>Ring topology:</strong>
-- Every CVM is a Cassandra node with a token range
-- Metadata is replicated RF=3 across CVMs (even for storage RF=2 clusters)
-- <code>nodetool status</code> shows ring health — all nodes must be <code>UN</code> (Up/Normal)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>allssh<span class="w"> </span><span class="s2">"nodetool status"</span><span class="w">   </span><span class="c1"># check ring — all should be UN</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>allssh<span class="w"> </span><span class="s2">"nodetool compactionstats"</span><span class="w">  </span><span class="c1"># compaction queue (large = recovering)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="how-the-services-depend-on-each-other">How the services depend on each other<a class="headerlink" href="#how-the-services-depend-on-each-other" title="Permanent link">&para;</a></h2>
+<p><img alt="How the services depend on each other diagram: Guest VM I/O, Services on a CVM, Genesis starts the services, Stargate reads and writes, Medusa interface" src="kroki-generated-9e505e4f-165b-3101-a33e-5a29eff3a0b8.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Service</th>
+<th>Runs on</th>
+<th>Has a leader?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
+<td>Stargate</td>
+<td>Every node</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Cassandra (Medusa)</td>
+<td>Every node</td>
+<td>No, a majority decides</td>
+</tr>
+<tr>
+<td>ZooKeeper (Zeus)</td>
+<td><strong>Three nodes</strong>, or five with redundancy factor 3</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Curator, Chronos</td>
+<td>Every node</td>
+<td>Yes, on the same node</td>
+</tr>
+<tr>
+<td>Genesis</td>
+<td>Every node</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Acropolis</td>
+<td>Every node</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>When a leader stops, the others choose a new one by themselves. So a service "moves" to another CVM after a failure, and its most useful log is then on that CVM.</p>
 <hr />
-<h2 id="zeus-zookeeper-cluster-config">Zeus / ZooKeeper — Cluster Config<a class="headerlink" href="#zeus-zookeeper-cluster-config" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Zeus is Nutanix's configuration store built on ZooKeeper. It is the single source of truth for cluster config and service leadership.</p>
-<p><strong>What it stores:</strong>
-- Node membership (which CVMs are in the cluster)
-- Service leader elections
-- Cluster-wide configuration parameters (DNS, NTP, VIP, RF)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Print cluster configuration</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>zeus_config_printer<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-80
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Inspect ZooKeeper directly</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>/usr/local/zookeeper/bin/zkCli.sh<span class="w"> </span>-server<span class="w"> </span>localhost:9876
+<h2 id="stargate-reads-and-writes">Stargate: reads and writes<a class="headerlink" href="#stargate-reads-and-writes" title="Permanent link">&para;</a></h2>
+<p>Stargate owns the disks of its node. The disk controllers are passed through to the CVM, so the hypervisor isn't in the path.</p>
+<ul>
+<li><strong>Writes</strong> arrive at the local Stargate. It decides between the OpLog, for bursts of random writes, and the extent store, for sequential and sustained writes. It confirms the write only after the copies are on other nodes.</li>
+<li><strong>Reads</strong> come from the cache in memory, then local disks, then another node.</li>
+<li><strong>Failure:</strong> if a write to a disk hangs, Stargate marks the disk offline. If Stargate itself hangs, it stops on purpose and starts again. The hosts send their I/O to another CVM in the meantime.</li>
+</ul>
+<p>That's why a <code>stargate.FATAL</code> file doesn't always mean data was at risk. Repeated ones do need a case.</p>
+<hr />
+<h2 id="metadata-global-and-local">Metadata: global and local<a class="headerlink" href="#metadata-global-and-local" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Global metadata</th>
+<th>Local metadata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Says</td>
+<td>Which node has which piece of data</td>
+<td>Where on this node's disks it is</td>
+</tr>
+<tr>
+<td>Stored in</td>
+<td>Cassandra, spread over all CVMs</td>
+<td>A small database on each node</td>
+</tr>
+<tr>
+<td>Copies</td>
+<td>Three, or five with redundancy factor 3</td>
+<td>None needed. It belongs to that node's data</td>
+</tr>
+</tbody>
+</table>
+<p>Local metadata avoids a trip over the network for each lookup.</p>
+<p><strong>Why three copies?</strong> Every change needs the agreement of a <strong>majority</strong>, with the Paxos method. With three copies, one can be missing. This is also why two failed nodes at the same time are so serious with redundancy factor 2: some metadata then has no majority, and the cluster stops those I/Os to avoid wrong data.</p>
+<p><strong>The ring:</strong> the CVMs share the metadata among themselves in a ring. If a CVM or its metadata service is down for 30 minutes, the cluster takes it out of the ring and copies its part elsewhere, so a second failure doesn't hurt. Afterwards it has to be added again. See <a href="../troubleshooting/known-issues/">Alerts and KB Articles</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Read-only: every CVM should be Up and Normal</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nodetool<span class="w"> </span>-h<span class="w"> </span><span class="m">0</span><span class="w"> </span>ring
 </code></pre></div>
-<hr />
-<h2 id="curator-background-worker">Curator — Background Worker<a class="headerlink" href="#curator-background-worker" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Curator runs background scans and maintenance jobs across the cluster.</p>
-<p><strong>Scan types:</strong>
-- <strong>Partial scan:</strong> Runs every 6 hours; handles urgent tasks (rebuild after failure, tiering of hot data)
-- <strong>Full scan:</strong> Runs daily; handles dedup fingerprinting, EC-X encoding, cold-tier migration, rebalancing</p>
-<p><strong>Tasks Curator performs:</strong>
-- <strong>Rebuild:</strong> After disk/node failure, re-replicate degraded extents to restore RF
-- <strong>Deduplication:</strong> After partial scan builds fingerprints, deduplicate matching extents (Pro/Ultimate)
-- <strong>Compression:</strong> Inline (during write) and post-process (via Curator)
-- <strong>Erasure Coding:</strong> Convert RF=2 extents to EC-X to save 50% space after data goes cold
-- <strong>Tiering:</strong> Move cold data from SSD to HDD tier (hybrid clusters)
-- <strong>Rebalancing:</strong> Redistribute extents when cluster imbalance exceeds threshold</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curator_cli<span class="w"> </span>get_last_successful_scans<span class="w">     </span><span class="c1"># recent scan history</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curator_cli<span class="w"> </span>display_curator_tasks<span class="w">          </span><span class="c1"># active tasks now</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curator_cli<span class="w"> </span>get_scan_info<span class="w"> </span>--scan_id<span class="o">=</span>&lt;id&gt;<span class="w">  </span><span class="c1"># detailed scan results</span>
-</code></pre></div>
-<hr />
-<h2 id="medusa-metadata-access-layer">Medusa — Metadata Access Layer<a class="headerlink" href="#medusa-metadata-access-layer" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Medusa is the API layer between AOS services (Stargate) and Cassandra. Services never query Cassandra directly — they use Medusa.</p>
-<p>Medusa handles:
-- Key-value lookups for vDisk → extent mappings
-- Caching of hot metadata in CVM memory
-- Batching of Cassandra writes for efficiency</p>
-<p>Medusa is not a separate visible process — it runs as a library inside each AOS service. Medusa errors surface in Stargate and Acropolis logs.</p>
-<hr />
-<h2 id="ahv-kvm-hypervisor">AHV — KVM Hypervisor<a class="headerlink" href="#ahv-kvm-hypervisor" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> AHV is Nutanix's built-in hypervisor based on KVM/QEMU. CVMs run as privileged VMs on AHV (alongside user VMs).</p>
-<p><strong>Key components:</strong>
-- <strong>libvirt</strong> — manages KVM VMs (including the CVM itself)
-- <strong>QEMU</strong> — VM emulator (one QEMU process per running VM)
-- <strong>Open vSwitch (OVS)</strong> — virtual networking fabric; supports VLAN trunking and bonding
-- <strong>acropolis</strong> — Nutanix AHV management daemon (bridges acli/Prism to libvirt)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On AHV host (root required):</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>virsh<span class="w"> </span>list<span class="w"> </span>--all<span class="w">        </span><span class="c1"># all VMs including CVM</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>virsh<span class="w"> </span>nodeinfo<span class="w">          </span><span class="c1"># host CPU/memory</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ovs-vsctl<span class="w"> </span>show<span class="w">          </span><span class="c1"># OVS switch config</span>
-</code></pre></div>
-<hr />
-<h2 id="genesis-service-manager">Genesis — Service Manager<a class="headerlink" href="#genesis-service-manager" title="Permanent link">&para;</a></h2>
-<p><strong>Role:</strong> Genesis is the Nutanix equivalent of systemd for AOS services. It monitors and restarts all AOS services on each CVM.</p>
 <div class="admonition danger">
-<p class="admonition-title">Command that restarted CVM services removed</p>
-<p>It was in the same block as a status check, so pasting the block to check the status could restart the CVM's services too. <strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show service status on this CVM (this only shows information)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>genesis<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p>The operating system starts Genesis. <strong>If Genesis isn't running, don't restart it yourself.</strong> Keep the logs, and contact Nutanix support.</p>
-<div class="admonition danger">
-<p class="admonition-title">Command that restarted a core Nutanix service removed</p>
-<p><strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
+<p class="admonition-title">Never change the ring yourself</p>
+<p>Don't use <code>nodetool</code> for anything but reading, and never delete files of Cassandra or ZooKeeper. That can destroy the whole cluster. Only Nutanix Support should do this.</p>
 </div>
 <hr />
+<h2 id="zookeeper-the-configuration">ZooKeeper: the configuration<a class="headerlink" href="#zookeeper-the-configuration" title="Permanent link">&para;</a></h2>
+<p>It stores which nodes, disks, addresses and settings the cluster has, and helps services to choose their leaders. Its three copies are on different nodes, and on different blocks when possible. If one of these nodes fails for good, the cluster moves the role to another node.</p>
+<hr />
+<h2 id="curator-background-work">Curator: background work<a class="headerlink" href="#curator-background-work" title="Permanent link">&para;</a></h2>
+<p>Curator scans the metadata and gives work to all nodes. Chronos plans that work so it doesn't disturb the VMs.</p>
+<ul>
+<li>Rebuild missing copies after a failure</li>
+<li>Give back space after deletes</li>
+<li>Balance data over the disks and nodes</li>
+<li>Move cold data to slower disks</li>
+<li>Compress, deduplicate and erasure-code cold data</li>
+<li>Check stored data for errors</li>
+</ul>
+<p><strong>When does it run?</strong> A <strong>full scan</strong> about every six hours. Older versions also run a <strong>partial scan</strong> about every hour. From AOS 7.6, these regular partial scans are off (<a href="https://portal.nutanix.com/kb/22741">KB-22741</a>). A failure starts a scan at once.</p>
+<p><strong>In practice:</strong> after you delete a lot of data, it can take several scans, plus up to 24 hours in the Recycle Bin, before the free space goes up. That's normal.</p>
+<hr />
+<h2 id="how-a-rebuild-works">How a rebuild works<a class="headerlink" href="#how-a-rebuild-works" title="Permanent link">&para;</a></h2>
+<ol>
+<li>A disk or node stops. Its data still has a copy elsewhere, so VMs continue.</li>
+<li>Curator finds all data with too few copies.</li>
+<li><strong>All</strong> nodes copy a part of it, from many disks to many disks. So a larger cluster rebuilds faster.</li>
+<li>Data Resiliency goes back to <strong>OK</strong>.</li>
+</ol>
+<p>There's no spare disk. The cluster uses free space, which is why the <a href="../architecture/design-standards/">resilient capacity</a> matters.</p>
+<p>A CVM that is only stopped for maintenance doesn't lose its data. When it's back, it catches up with what changed.</p>
+<hr />
+<h2 id="acropolis-and-ahv">Acropolis and AHV<a class="headerlink" href="#acropolis-and-ahv" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The <strong>Acropolis leader</strong> plans VM tasks, gives out IP addresses in managed networks, and starts VMs again after a host fails.</li>
+<li>On each host, libvirt and QEMU run the VMs. Each VM is one QEMU process. Open vSwitch connects their network cards.</li>
+<li>The <strong>Dynamic Scheduler (ADS)</strong> moves VMs away from hosts that are too busy with CPU or storage, and follows your affinity rules. It reacts to shortages. It doesn't try to give every host exactly the same load.</li>
+<li><strong>AHV Turbo (Frodo)</strong> gives each virtual disk several queues for I/O. That's one reason why several virtual disks are faster than one large one.</li>
+</ul>
+<p>AOS keeps the real configuration of every VM. That's why changes with <code>virsh</code> disappear or cause trouble.</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.nutanixbible.com/2f-book-of-basics-cluster-components.html">Nutanix Cloud Bible: cluster components</a></li>
+<li><a href="https://www.nutanixbible.com/4a-book-of-aos-architecture.html">AOS architecture</a> and <a href="https://www.nutanixbible.com/4g-book-of-aos-data-io-path.html">data path</a></li>
+<li><a href="https://www.nutanixbible.com/5a-book-of-ahv-architecture.html">AHV architecture</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA00e000000CsclCAC">Metadata ring alert</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">Nutanix — Architecture Overview</a></li>
-<li><a href="../operations/health-checks/">Nutanix — Health Checks</a></li>
+<li><a href="../architecture/how-it-works/">Nutanix — How It Works</a></li>
 <li><a href="../troubleshooting/diagnostics/">Nutanix — Diagnostics</a></li>
 </ul>
 
@@ -7325,7 +7312,7 @@ Deep dive into AOS distributed architecture — the five core services (Stargate
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

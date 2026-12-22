@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the...">
+        <meta name="description" content="How Nutanix works: the Controller VM on every node, the AOS services, the write and read paths, AHV storage redirection, Prism, and what happens when a part fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — How It Works", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — How It Works", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Nutanix works: the Controller VM on every node, the AOS services, the write and read paths, AHV storage redirection, Prism, and what happens when a part fails.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — How It Works - Chris KB" />
-<meta property="og:description" content="AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the..." />
+<meta property="og:description" content="How Nutanix works: the Controller VM on every node, the AOS services, the write and read paths, AHV storage redirection, Prism, and what happens when a part fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — How It Works - Chris KB" />
-<meta property="twitter:description" content="AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the..." />
+<meta property="twitter:description" content="How Nutanix works: the Controller VM on every node, the AOS services, the write and read paths, AHV storage redirection, Prism, and what happens when a part fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/how-it-works.png" />
 </head>
   
@@ -917,6 +917,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-big-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The big picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-controller-vm-cvm" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -928,82 +939,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aos-core-services" class="md-nav__link">
+  <a href="#the-aos-services" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AOS Core Services
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AOS Core Services">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#stargate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stargate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#curator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Curator
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#cassandra" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Cassandra
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#zeus" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Zeus
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#medusa" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Medusa
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ahv-hypervisor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AHV Hypervisor
+        The AOS services
       
     </span>
   </a>
@@ -1011,99 +950,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-architecture" class="md-nav__link">
+  <a href="#what-happens-on-a-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Architecture
+        What happens on a write
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Storage Architecture">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#distributed-object-store" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Distributed Object Store
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-tiers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Tiers
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#erasure-coding-ec-x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Erasure Coding (EC-X)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-management-planes" class="md-nav__link">
+  <a href="#what-happens-on-a-read" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism Management Planes
+        What happens on a read
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Prism Management Planes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#prism-element" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prism Element
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#prism-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prism Central
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#network-design" class="md-nav__link">
+  <a href="#how-data-is-stored" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Design
+        How data is stored
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ahv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AHV
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-happens-when-something-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What happens when something fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prism-element-and-prism-central" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prism Element and Prism Central
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7528,192 +7444,225 @@
 
 <h1 id="nutanix-how-it-works">Nutanix — How It Works<a class="headerlink" href="#nutanix-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals, Prism management planes, and the I/O path from VM to NVMe. Covers the five core AOS services (Stargate, Curator, Cassandra, Zeus, Medusa) and how they interact.
+Every node runs a Controller VM that owns the local disks. Together the Controller VMs present one storage pool to all hosts. This page follows a write and a read through that system, and shows what happens when a disk, Controller VM or node fails.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — How It Works" src="../../../../assets/virtualization-nutanix-architecture-how-it-works.svg" /></p>
+
 <hr />
-<p><img alt="Nutanix — How It Works diagram" src="kroki-generated-64ee257c-faa4-3cb7-b8db-b7dcbf7d4245.svg" /></p>
+<h2 id="the-big-picture">The big picture<a class="headerlink" href="#the-big-picture" title="Permanent link">&para;</a></h2>
+<p><img alt="The big picture diagram: Prism Central manages many clusters, One Nutanix cluster, Node 1, Guest VMs, Controller VM, Local disks, disk I/O, owns" src="kroki-generated-32eb5dd3-d38c-38a3-abc8-6067353310ee.svg" /></p>
+<p>There is no separate storage array. Each node adds its own disks, CPU and memory. If you add a node, storage performance grows along with capacity, because the new node brings its own Controller VM.</p>
+<hr />
 <h2 id="the-controller-vm-cvm">The Controller VM (CVM)<a class="headerlink" href="#the-controller-vm-cvm" title="Permanent link">&para;</a></h2>
-<p>Every Nutanix node runs a <strong>Controller VM (CVM)</strong> — a privileged VM that owns the local storage devices and runs the AOS storage stack. The CVM:</p>
+<p>The CVM is a virtual machine that runs on every node. The storage controllers are passed through to it, so the CVM talks to the disks directly and the hypervisor doesn't sit in between.</p>
 <ul>
-<li>Mounts local NVMe/SSD/HDD devices and presents them to AOS</li>
-<li>Handles all storage I/O from user VMs on the same node (local write path)</li>
-<li>Replicates data to CVMs on other nodes for redundancy</li>
-<li>Runs the five core AOS processes: Stargate, Curator, Cassandra, Zeus, and Medusa</li>
+<li>It runs all the AOS services and serves the storage I/O of the VMs on its own node.</li>
+<li>It keeps copies of data on other nodes by talking to their CVMs.</li>
+<li>One CVM at a time also answers on the cluster's virtual IP address and serves the Prism web console.</li>
 </ul>
-<p>The CVM is isolated from user VMs. It uses a dedicated bridge (<code>virbr0</code> on AHV) and communicates with other CVMs over the storage network. User VMs are configured to send iSCSI/NFS I/O to <code>127.0.0.1</code> which the hypervisor redirects to the local CVM — this keeps hot-path I/O local.</p>
-<p><strong>CVM specs (typical):</strong>
-- 4–8 vCPUs (reserved from host)
-- 12–32 GB RAM (reserved from host)
-- Cannot be powered off — cluster health degrades immediately</p>
+<p><strong>If one CVM stops, the guest VMs keep running.</strong> The host sends their I/O to a healthy CVM on another node. The cluster has less protection until the CVM is back, so never stop a second one in the meantime. To stop a CVM on purpose, follow <a href="../../operations/procedures/">Procedures</a>.</p>
+<p>Nutanix sizes the CVM when the node is imaged. See <a href="../design-standards/">Design Standards</a> for the sizes.</p>
 <hr />
-<h2 id="aos-core-services">AOS Core Services<a class="headerlink" href="#aos-core-services" title="Permanent link">&para;</a></h2>
-<h3 id="stargate">Stargate<a class="headerlink" href="#stargate" title="Permanent link">&para;</a></h3>
-<p>Stargate is the <strong>I/O controller</strong> — it handles every read and write from user VMs.</p>
-<ul>
-<li>Receives I/O from the hypervisor (iSCSI/NFS/SMB pass-through)</li>
-<li>Applies <strong>compression</strong>, <strong>deduplication</strong>, and <strong>erasure coding</strong> in the data path</li>
-<li>Writes to local NVMe cache tier first (write-back), then drains to capacity tier</li>
-<li>Replicates data blocks to Stargate instances on other nodes per the storage policy (RF2 or RF3)</li>
-<li>Handles read: checks local cache first (typically 90%+ cache hit rate for hot data)</li>
-</ul>
-<h3 id="curator">Curator<a class="headerlink" href="#curator" title="Permanent link">&para;</a></h3>
-<p>Curator is the <strong>cluster manager</strong> — a MapReduce-based background job runner.</p>
-<ul>
-<li>Runs scans across the cluster to identify work: dedup, compression, erasure coding, rebalance</li>
-<li>Schedules and distributes scan jobs across CVMs</li>
-<li>Handles <strong>disk balancing</strong> when a new node is added or a disk fills up</li>
-<li>Performs <strong>garbage collection</strong> on unreferenced data blocks</li>
-<li>Triggers <strong>extent group migration</strong> during node removal or maintenance</li>
-</ul>
-<h3 id="cassandra">Cassandra<a class="headerlink" href="#cassandra" title="Permanent link">&para;</a></h3>
-<p>Cassandra is the <strong>metadata store</strong> — a modified version of Apache Cassandra.</p>
-<ul>
-<li>Stores extent group metadata (which vDisk blocks are on which nodes/disks)</li>
-<li>Distributed across all CVMs in the cluster — no single point of failure</li>
-<li>Quorum-based writes (majority of CVMs must acknowledge)</li>
-<li><code>nodetool status</code> shows ring health; <code>nodetool ring</code> shows token distribution</li>
-</ul>
-<h3 id="zeus">Zeus<a class="headerlink" href="#zeus" title="Permanent link">&para;</a></h3>
-<p>Zeus is the <strong>configuration store</strong> — backed by Apache ZooKeeper.</p>
-<ul>
-<li>Holds cluster configuration: node membership, disk list, storage container config, network config</li>
-<li>Leader-elected among CVMs; ZooKeeper consensus for membership changes</li>
-<li>All AOS services read cluster config from Zeus on startup</li>
-<li><code>zeus_config_printer</code> CLI tool prints current cluster configuration</li>
-</ul>
-<h3 id="medusa">Medusa<a class="headerlink" href="#medusa" title="Permanent link">&para;</a></h3>
-<p>Medusa is the <strong>key-value metadata layer</strong> — abstracts storage metadata access.</p>
-<ul>
-<li>Provides a consistent interface for storing metadata objects (vDisk maps, extent references)</li>
-<li>Used by Stargate for mapping logical vDisk offsets to physical extent groups</li>
-<li>Backed by Cassandra; decouples the storage data path from the Cassandra schema</li>
-</ul>
-<hr />
-<h2 id="ahv-hypervisor">AHV Hypervisor<a class="headerlink" href="#ahv-hypervisor" title="Permanent link">&para;</a></h2>
-<p>AHV is Nutanix's native <strong>KVM-based Type-1 hypervisor</strong>, included at no additional license cost.</p>
-<p><strong>Key characteristics:</strong>
-- Based on RHEL/CentOS KVM with QEMU user-space
-- VMs defined as libvirt domain XML; managed via <code>virsh</code> (CLI) or Prism (UI)
-- <strong>virtio</strong> drivers for disk and NIC provide near-native performance
-- Supports live migration (equivalent to vMotion) via <code>acropolis_live_migrate</code>
-- GPU passthrough supported (NVIDIA, AMD) for VDI and AI workloads
-- SR-IOV NIC passthrough for latency-sensitive workloads</p>
-<p><strong>AHV networking:</strong>
-- Open vSwitch (OVS) for VM networking
-- Bonds: active-backup or LACP (802.3ad) across two 10/25 GbE ports
-- Virtual switches map to VLANs; VMs connect to virtual NICs on the OVS bridge
-- <code>manage_ovs</code> command to inspect OVS config; <code>ovs-vsctl show</code> for bridge details</p>
-<p><strong>VM storage path on AHV:</strong>
-1. VM writes to virtio-blk or virtio-scsi device
-2. QEMU routes the I/O to the local CVM via <code>127.0.0.1:3261</code> (iSCSI)
-3. CVM Stargate receives the I/O, deduplicates/compresses, writes to NVMe cache
-4. Stargate replicates the write to RF-1 or RF-2 additional CVMs over the storage network
-5. Stargate acknowledges the write to the VM once the required replicas are confirmed</p>
-<hr />
-<h2 id="storage-architecture">Storage Architecture<a class="headerlink" href="#storage-architecture" title="Permanent link">&para;</a></h2>
-<h3 id="distributed-object-store">Distributed Object Store<a class="headerlink" href="#distributed-object-store" title="Permanent link">&para;</a></h3>
-<p>AOS stores all data as <strong>extent groups</strong> — fixed-size chunks (typically 1 MB) stored in <strong>containers</strong> (logical storage pools). A vDisk is a logical mapping from sequential offsets to extent groups scattered across the cluster.</p>
-<p><img alt="Nutanix — How It Works — Diagram" src="../../../../assets/virtualization-nutanix-architecture-how-it-works-diagram.svg" /></p>
-<p>Each extent group is replicated RF times. RF2 means 2 copies; RF3 means 3 copies. Copies are placed on different nodes and, where possible, different block/rack failure domains.</p>
-<h3 id="storage-tiers">Storage Tiers<a class="headerlink" href="#storage-tiers" title="Permanent link">&para;</a></h3>
+<h2 id="the-aos-services">The AOS services<a class="headerlink" href="#the-aos-services" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Device</th>
-<th>Role</th>
+<th>Service</th>
+<th>Job</th>
+<th>You notice it when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Performance (hot)</td>
-<td>NVMe / SSD</td>
-<td>Write cache; frequently accessed reads</td>
+<td><strong>Stargate</strong></td>
+<td>Handles every read and write</td>
+<td>VMs have high latency, or a host is using a remote CVM</td>
 </tr>
 <tr>
-<td>Capacity (cold)</td>
-<td>SSD / HDD</td>
-<td>Persistent storage; sequential data</td>
+<td><strong>Medusa / Cassandra</strong></td>
+<td>Stores the metadata: which disk holds which piece of data. Spread over all nodes</td>
+<td>A node is detached from the metadata ring</td>
+</tr>
+<tr>
+<td><strong>Zeus / ZooKeeper</strong></td>
+<td>Stores the cluster configuration: nodes, disks, addresses</td>
+<td>Services can't start because they can't read the configuration</td>
+</tr>
+<tr>
+<td><strong>Curator</strong></td>
+<td>Background work: rebalancing, moving cold data, cleaning up, rebuilding after a failure</td>
+<td>Space isn't freed yet after a large delete</td>
+</tr>
+<tr>
+<td><strong>Cerebro</strong></td>
+<td>Snapshots and replication to other sites</td>
+<td>Replication falls behind</td>
+</tr>
+<tr>
+<td><strong>Genesis</strong></td>
+<td>Starts and stops the other services on its node</td>
+<td><code>cluster status</code> shows a service down</td>
+</tr>
+<tr>
+<td><strong>Prism</strong></td>
+<td>Web console and API</td>
+<td>You can't sign in on port 9440</td>
+</tr>
+<tr>
+<td><strong>Acropolis</strong></td>
+<td>Manages VMs, networks and high availability on AHV</td>
+<td>VM power or migration tasks fail</td>
 </tr>
 </tbody>
 </table>
-<p>Data is written to the performance tier first. Curator periodically moves cold data to the capacity tier (tiering) and promotes hot data back if access patterns change.</p>
-<h3 id="erasure-coding-ec-x">Erasure Coding (EC-X)<a class="headerlink" href="#erasure-coding-ec-x" title="Permanent link">&para;</a></h3>
-<p>For clusters with 4+ nodes, AOS supports <strong>Erasure Coding</strong> — reduces raw capacity overhead vs RF2/RF3 at the cost of rebuild time.</p>
-<ul>
-<li>EC 4+2: 4 data strips + 2 parity strips — tolerates 2 simultaneous disk/node failures</li>
-<li>EC 8+2, 16+2 available for larger clusters</li>
-<li>Applied to cold data (eligible after configurable inactivity period)</li>
-<li>Not applied to hot data (too much overhead for write-intensive workloads)</li>
-</ul>
 <hr />
-<h2 id="prism-management-planes">Prism Management Planes<a class="headerlink" href="#prism-management-planes" title="Permanent link">&para;</a></h2>
-<h3 id="prism-element">Prism Element<a class="headerlink" href="#prism-element" title="Permanent link">&para;</a></h3>
-<p>Prism Element (PE) runs inside the cluster and manages a single cluster:</p>
-<ul>
-<li><strong>Dashboard</strong>: cluster health, storage usage, performance charts</li>
-<li><strong>VM management</strong>: create, configure, snapshot, migrate VMs (AHV only)</li>
-<li><strong>Storage</strong>: containers, storage pools, vDisks, protection domains</li>
-<li><strong>Hardware</strong>: node and disk status, alerts</li>
-<li><strong>NCC</strong>: run health checks, view results</li>
-<li><strong>LCM</strong>: one-click upgrades for AOS, AHV, firmware</li>
-</ul>
-<p>Access: <code>https://&lt;cluster-virtual-ip&gt;:9440</code></p>
-<h3 id="prism-central">Prism Central<a class="headerlink" href="#prism-central" title="Permanent link">&para;</a></h3>
-<p>Prism Central (PC) is a separate VM (or 3-VM HA deployment) that manages multiple PE clusters:</p>
-<ul>
-<li><strong>Global search</strong> across all clusters</li>
-<li><strong>Calm</strong>: infrastructure-as-code automation; blueprints, runbooks</li>
-<li><strong>Flow</strong>: microsegmentation policy for AHV VMs</li>
-<li><strong>Karbon</strong>: managed Kubernetes clusters on Nutanix</li>
-<li><strong>Objects</strong>: S3-compatible object storage</li>
-<li><strong>Files</strong>: scale-out NFS/SMB file services</li>
-<li><strong>Analytics</strong>: capacity trending, workload analysis across all clusters</li>
-</ul>
-<p>Access: <code>https://&lt;prism-central-ip&gt;:9440</code></p>
+<h2 id="what-happens-on-a-write">What happens on a write<a class="headerlink" href="#what-happens-on-a-write" title="Permanent link">&para;</a></h2>
+<p><img alt="What happens on a write diagram: Guest VM writes, Stargate on the local CVM, Small random burst, or large sequential?, OpLog fast write buffer" src="kroki-generated-1444fba0-e628-3611-87c5-140dc8a2acd0.svg" /></p>
+<ol>
+<li>Stargate on the local CVM receives the write and looks at the pattern.</li>
+<li>Bursts of random writes go to the <strong>OpLog</strong>, a buffer on fast disks. Sequential and sustained writes go straight to the <strong>extent store</strong>.</li>
+<li>Either way, AOS writes the extra copies to other nodes <strong>before</strong> it confirms the write to the VM. With replication factor 2, that means two copies on two nodes.</li>
+<li>Data in the OpLog is later merged and moved to the extent store.</li>
+</ol>
+<p>A confirmed write is therefore already safe against the loss of a node.</p>
+<h2 id="what-happens-on-a-read">What happens on a read<a class="headerlink" href="#what-happens-on-a-read" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stargate checks the <strong>unified cache</strong> in the CVM's memory.</li>
+<li>If the data isn't there, it reads the local disks.</li>
+<li>If the data is only on another node, it reads it over the network. When a VM keeps reading remote data, AOS moves that data to the VM's node. After a live migration, performance therefore recovers over time without any action from you.</li>
+</ol>
 <hr />
-<h2 id="network-design">Network Design<a class="headerlink" href="#network-design" title="Permanent link">&para;</a></h2>
+<h2 id="how-data-is-stored">How data is stored<a class="headerlink" href="#how-data-is-stored" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Network</th>
-<th>Purpose</th>
-<th>Typical VLAN</th>
+<th>Term</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Management (IPMI)</td>
-<td>Out-of-band host management</td>
-<td>Dedicated OOB VLAN</td>
+<td><strong>Storage pool</strong></td>
+<td>All the physical disks in the cluster. Normally there is only one</td>
 </tr>
 <tr>
-<td>Host management</td>
-<td>CVM + AHV management; Prism access</td>
-<td>Management VLAN</td>
+<td><strong>Storage container</strong></td>
+<td>A slice of the pool with its own settings, such as replication factor and compression. ESXi sees it as a datastore</td>
 </tr>
 <tr>
-<td>Storage (backplane)</td>
-<td>CVM-to-CVM replication and I/O</td>
-<td>Storage VLAN (jumbo frames 9000 MTU)</td>
+<td><strong>vDisk</strong></td>
+<td>One virtual disk of a VM</td>
 </tr>
 <tr>
-<td>VM (UVM)</td>
-<td>User VM traffic</td>
-<td>One or more VM VLANs</td>
+<td><strong>Extent</strong></td>
+<td>A piece of a vDisk's data</td>
+</tr>
+<tr>
+<td><strong>Extent group</strong></td>
+<td>A 1 MB or 4 MB file on a physical disk that holds extents</td>
 </tr>
 </tbody>
 </table>
-<p>CVMs communicate over the storage network for replication. Jumbo frames (MTU 9000) strongly recommended for the storage network — enables higher throughput with less CPU overhead.</p>
+<ul>
+<li><strong>Snapshots and clones</strong> don't copy data. New writes go to a new place, and each snapshot has its own full map. Long snapshot chains don't slow down reads the way they do on some platforms.</li>
+<li><strong>Tiering:</strong> hot data stays on the fast disks. Cold data moves down to slower disks in the background, on clusters that have both.</li>
+<li><strong>Erasure coding (EC-X)</strong> replaces extra copies of cold data with parity, to save space. See <a href="../design-standards/#erasure-coding-ec-x">Design Standards</a>.</li>
+</ul>
 <hr />
+<h2 id="ahv">AHV<a class="headerlink" href="#ahv" title="Permanent link">&para;</a></h2>
+<p>AHV is Nutanix's own hypervisor, built on KVM. You manage it with Prism or the <code>acli</code> command.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't manage AHV VMs with virsh</p>
+<p>AOS keeps the VM configuration itself. Changes made with <code>virsh</code> or libvirt behind its back can be lost or can break the VM. Use Prism or <code>acli</code>. The one common exception is <code>virsh list</code>, which only shows what is running.</p>
+</div>
+<p><strong>How a VM's disk reaches the CVM:</strong> each host runs an iSCSI redirector. It connects the VM's disks to Stargate on the local CVM. If the local Stargate stops answering, the redirector sends the I/O to a healthy one on another node, and returns to the local one after it recovers. The VM only sees a short pause.</p>
+<p><strong>Networking:</strong> the host uses an Open vSwitch bridge called <code>br0</code> for the physical network cards. A second bridge, <code>virbr0</code>, only carries traffic between the host and its own CVM. Never remove the CVM from either one.</p>
+<hr />
+<h2 id="what-happens-when-something-fails">What happens when something fails<a class="headerlink" href="#what-happens-when-something-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What AOS does</th>
+<th>What you should do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disk</td>
+<td>Rebuilds the lost copies on other disks</td>
+<td>Replace the disk after Prism says it's ready to remove</td>
+</tr>
+<tr>
+<td>CVM</td>
+<td>Hosts use a CVM on another node</td>
+<td>Find out why. Don't touch other nodes until it's back</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>On AHV, high availability restarts its VMs elsewhere, and AOS rebuilds the lost copies</td>
+<td>Check that data resiliency returns to <strong>OK</strong></td>
+</tr>
+<tr>
+<td>Second failure before the rebuild finishes</td>
+<td>With replication factor 2, data may be unavailable</td>
+<td>Open a priority 1 case. Don't restart things to "fix" it</td>
+</tr>
+</tbody>
+</table>
+<p>The rebuild needs free space on the remaining nodes. That's why you should stay below the cluster's <strong>resilient capacity</strong>, shown in Prism.</p>
+<hr />
+<h2 id="prism-element-and-prism-central">Prism Element and Prism Central<a class="headerlink" href="#prism-element-and-prism-central" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Prism Element</th>
+<th>Prism Central</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs on</td>
+<td>The CVMs of each cluster</td>
+<td>Its own VM, or three VMs for availability</td>
+</tr>
+<tr>
+<td>Manages</td>
+<td>One cluster</td>
+<td>Many clusters</td>
+</tr>
+<tr>
+<td>Use it for</td>
+<td>Hardware, storage, expanding the cluster</td>
+<td>VMs, policies, roles, disaster recovery, categories</td>
+</tr>
+<tr>
+<td>If it's down</td>
+<td>The cluster keeps running</td>
+<td>The clusters keep running, but central policies and features can't be changed</td>
+</tr>
+<tr>
+<td>Address</td>
+<td><code>https://&lt;cluster-ip&gt;:9440</code></td>
+<td><code>https://&lt;prism-central-ip&gt;:9440</code></td>
+</tr>
+</tbody>
+</table>
+<p>Several products run on Prism Central: Flow (network security), Self-Service (formerly Calm), Files, Objects and Nutanix Kubernetes products (formerly Karbon).</p>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.nutanixbible.com/4c-book-of-aos-storage.html">Nutanix Bible: AOS storage</a></li>
+<li><a href="https://www.nutanixbible.com/5a-book-of-ahv-architecture.html">Nutanix Bible: AHV architecture</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/solutions/details?targetId=BP-2071-AHV-Networking:bp-ahv-networking-best-practices.html">AHV networking best practices</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">Nutanix — Design Standards</a></li>
+<li><a href="../../internals/">Nutanix — Internals</a></li>
 <li><a href="../../deploy/">Nutanix — Deploy</a></li>
-<li><a href="../integrations/">Nutanix — Integrations</a></li>
 </ul>
 
 
@@ -7737,7 +7686,7 @@ AOS distributed storage fabric, CVM role on every node, AHV hypervisor internals
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

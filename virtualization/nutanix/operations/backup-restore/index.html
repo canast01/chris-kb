@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and...">
+        <meta name="description" content="Back up and restore Nutanix VMs: recovery points, protection policies and recovery plans, test failovers, older protection domains, backup products, and Prism Central.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/nutanix/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/nutanix/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up and restore Nutanix VMs: recovery points, protection policies and recovery plans, test failovers, older protection domains, backup products, and Prism Central.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and..." />
+<meta property="og:description" content="Back up and restore Nutanix VMs: recovery points, protection policies and recovery plans, test failovers, older protection domains, backup products, and Prism Central." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and..." />
+<meta property="twitter:description" content="Back up and restore Nutanix VMs: recovery points, protection policies and recovery plans, test failovers, older protection domains, backup products, and Prism Central." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/operations/backup-restore.png" />
 </head>
   
@@ -1092,10 +1092,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-approaches" class="md-nav__link">
+  <a href="#protect-vms-with-a-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Approaches
+        Protect VMs with a policy
       
     </span>
   </a>
@@ -1103,66 +1103,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#native-snapshots-local-no-replication" class="md-nav__link">
+  <a href="#create-and-test-a-recovery-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Native Snapshots (Local — No Replication)
+        Create and test a recovery plan
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#protection-domains-replication-to-remote-cluster" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protection Domains (Replication to Remote Cluster)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Protection Domains (Replication to Remote Cluster)">
+    <nav class="md-nav" aria-label="Create and test a recovery plan">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#setup-remote-site" class="md-nav__link">
+  <a href="#test-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Setup Remote Site
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#create-and-configure-protection-domain" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create and Configure Protection Domain
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#monitor-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monitor Replication
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failover-to-remote-site" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failover to Remote Site
+        Test it
       
     </span>
   </a>
@@ -1175,121 +1131,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nutanix-dr-prism-central-policy-based" class="md-nav__link">
+  <a href="#fail-over" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Nutanix DR (Prism Central — Policy-Based)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Nutanix DR (Prism Central — Policy-Based)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#create-a-recovery-plan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create a Recovery Plan
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#create-a-protection-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create a Protection Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#assign-vms-to-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Assign VMs to Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#test-failover-non-disruptive" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Test Failover (Non-Disruptive)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#veeam-backup-replication-for-ahv" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Veeam Backup &amp; Replication for AHV
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Veeam Backup &amp; Replication for AHV">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Architecture
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#initial-setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Initial Setup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restore-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Options
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hycu-for-nutanix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HYCU for Nutanix
+        Fail over
       
     </span>
   </a>
@@ -1297,41 +1142,46 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-runbook" class="md-nav__link">
+  <a href="#restore-one-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore Runbook
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Restore Runbook">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#restore-a-vm-from-nutanix-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore a VM from Nutanix Snapshot
+        Restore one VM
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#restore-a-vm-from-protection-domain" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#older-method-protection-domains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore a VM from Protection Domain
+        Older method: protection domains
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#backup-products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup products
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#back-up-prism-central" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Back up Prism Central
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1340,6 +1190,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -1408,7 +1269,7 @@
   <span class="md-ellipsis">
     
   
-    Nutanix AOS — Frequently Asked Questions
+    Nutanix — FAQ
   
 
     
@@ -7630,6 +7491,13 @@
       
       
       
+        <span class="md-tag">disaster-recovery</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">nutanix</span>
       
     
@@ -7638,13 +7506,6 @@
       
       
         <span class="md-tag">operations</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">restore</span>
       
     
   </nav>
@@ -7656,251 +7517,246 @@
 
 <h1 id="nutanix-backup-restore">Nutanix — Backup &amp; Restore<a class="headerlink" href="#nutanix-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Nutanix native snapshot-based protection, Protection Domain replication to a remote cluster, Prism Central DR policies, and integration with Veeam and HYCU for VM-level backup and restore.
+Protect VMs on a Nutanix cluster, copy them to a second site, restore them, and test that it works.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-<p><img alt="Nutanix — Backup &amp; Restore" src="../../../../assets/virtualization-nutanix-operations-backup-restore.svg" /></p>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">A snapshot on the same cluster isn't a backup</p>
+<p>If the cluster is lost, its snapshots are lost too. Keep at least one copy on <strong>other storage</strong>, with separate administrator accounts, and make one copy immutable.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Protects against</th>
+<th>Doesn't protect against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recovery points on the same cluster</td>
+<td>Mistakes, a bad update</td>
+<td>Losing the cluster</td>
+</tr>
+<tr>
+<td>Replication to a second cluster</td>
+<td>Losing a site</td>
+<td>A stolen administrator account that can reach both</td>
+</tr>
+<tr>
+<td>Backup product with its own storage</td>
+<td>All of these, when set up well</td>
+<td>Untested restores</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Before you begin diagram: VMs, Recovery points on the cluster, Second Nutanix cluster, Backup storage other accounts, Immutable copy, minutes to hours" src="kroki-generated-1396ca06-9f0a-3475-b3dc-2a0071df3fbf.svg" /></p>
+<p><strong>Consistency:</strong> a normal recovery point is <strong>crash-consistent</strong>, as if the power went off. For databases, use <strong>application-consistent</strong> ones, which need Nutanix Guest Tools in the VM, or the database's own backup.</p>
+<hr />
+<h2 id="protect-vms-with-a-policy">Protect VMs with a policy<a class="headerlink" href="#protect-vms-with-a-policy" title="Permanent link">&para;</a></h2>
+<p>Prism Central has two parts: a <strong>protection policy</strong> makes and copies recovery points, and a <strong>recovery plan</strong> starts VMs at the other site.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Data loss at most</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asynchronous</td>
+<td>1 hour or more</td>
+<td>—</td>
+</tr>
+<tr>
+<td>NearSync</td>
+<td>1 to 15 minutes</td>
+<td>NCI Ultimate, or Pro with the Advanced Replication add-on</td>
+</tr>
+<tr>
+<td>Synchronous</td>
+<td>None</td>
+<td>The same license, and a fast link</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Before you start:</strong> both sites run supported, compatible versions, the <a href="../../architecture/ports/">replication ports</a> are open in both directions, and the second cluster has enough space and memory.</p>
+<p><strong>Create the policy:</strong></p>
+<ol>
+<li>In Prism Central, go to <strong>Infrastructure → Data Protection → Protection Policies → Create Protection Policy</strong>.</li>
+<li>Choose the primary and recovery locations and clusters. You can add up to three recovery clusters.</li>
+<li>Set the replication schedule and how many recovery points to keep at each site.</li>
+<li>Add the <strong>categories</strong> to protect. Every VM with that category is then protected, including new ones.</li>
+<li>Choose <strong>Create Policy</strong>.</li>
+</ol>
+<p><strong>Check:</strong> open a protected VM and look at its <strong>Recovery Points</strong> tab. A VM without the category isn't protected, and nothing warns you.</p>
+<hr />
+<h2 id="create-and-test-a-recovery-plan">Create and test a recovery plan<a class="headerlink" href="#create-and-test-a-recovery-plan" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>Data Protection → Recovery Plans</strong> and create a plan.</li>
+<li>Choose the primary and recovery locations.</li>
+<li>Add the VMs in groups, in the order they must start: domain controllers and DNS, then databases, then applications.</li>
+<li>Connect each network to one at the other site. Choose a <strong>separate test network</strong> that can't reach production.</li>
+<li>Run <strong>Validate</strong> after every change.</li>
+</ol>
+<h3 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h3>
+<p>A test doesn't touch production. It makes copies of the VMs, with names that start with <code>Nutanix-Test-</code>.</p>
+<ol>
+<li>Select the plan, then <strong>Actions → Test</strong>.</li>
+<li>Check that the VMs start, that applications work, and note how long it took.</li>
+<li>Choose <strong>Actions → Clean Up test Entities</strong>. Don't delete the copies by hand. You can't use the plan for anything else before the cleanup.</li>
+</ol>
+<p>Don't delete categories while a test runs. Test at least twice a year, and after big changes.</p>
+<hr />
+<h2 id="fail-over">Fail over<a class="headerlink" href="#fail-over" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Planned</th>
+<th>Unplanned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When</td>
+<td>Both sites work: maintenance, a move</td>
+<td>The primary site is lost</td>
+</tr>
+<tr>
+<td>Where you start it</td>
+<td>At the recovery site</td>
+<td>At the recovery site</td>
+</tr>
+<tr>
+<td>Data loss</td>
+<td>None, because the last changes are copied first</td>
+<td>Everything after the last recovery point</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Make the decision with the application owners. <strong>For an unplanned failover, make sure the primary site is really down.</strong> Otherwise the same VMs can run at both sites.</li>
+<li>In Prism Central at the recovery site, select the plan, then <strong>Actions → Failover</strong>.</li>
+<li>Choose <strong>Planned</strong> or <strong>Unplanned</strong>. For an unplanned failover, use the latest recovery point, or an earlier one if the newest data is damaged or encrypted.</li>
+<li>Check the clusters, choose <strong>Failover</strong>, and type <code>Failover</code> to confirm.</li>
+<li>Follow the tasks, then test the applications and DNS.</li>
+</ol>
+<p><strong>Live Migrate Entities</strong> only works for VMs with synchronous replication.</p>
+<p><strong>Going back:</strong> when the primary site works again, wait until replication has caught up, then do a <strong>planned</strong> failover in the other direction.</p>
+<hr />
+<h2 id="restore-one-vm">Restore one VM<a class="headerlink" href="#restore-one-vm" title="Permanent link">&para;</a></h2>
+<p>In Prism Central, go to <strong>Compute → VMs</strong>, open the VM, choose <strong>Recovery Points</strong>, and select one.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Clone</strong></td>
+<td>A new VM next to the original. <strong>Use this one first</strong></td>
+</tr>
+<tr>
+<td><strong>Revert</strong></td>
+<td>The VM's current data is <strong>replaced</strong>. The VM is off afterwards</td>
+</tr>
+</tbody>
+</table>
+<p>After a clone, start it without a network connection, check the data, and copy what you need. It has the same name and address inside as the original.</p>
+<p><strong>Only one file?</strong> With Self Service Restore from Nutanix Guest Tools, you can connect a snapshot's disk to the VM and copy the file. Most backup products can restore files too.</p>
+<hr />
+<h2 id="older-method-protection-domains">Older method: protection domains<a class="headerlink" href="#older-method-protection-domains" title="Permanent link">&para;</a></h2>
+<p>Protection domains live in Prism Element. For new setups, use policies in Prism Central.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># See what's there</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>ls-schedules<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>list-snapshots<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>list-replication-status
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Create one, add VMs, and take a snapshot now</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>protect<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;<span class="w"> </span>vm-names<span class="o">=</span>&lt;vm1&gt;,&lt;vm2&gt;
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>add-one-time-snapshot<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;<span class="w"> </span>remote-sites<span class="o">=</span>&lt;site&gt;<span class="w"> </span>retention-time<span class="o">=</span>&lt;seconds&gt;
+</code></pre></div>
+<p><strong>Restore a VM next to the original</strong>, in another folder and with another name:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>restore-snapshot<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;domain&gt;<span class="w"> </span>snap-id<span class="o">=</span>&lt;id&gt;<span class="w"> </span>vm-names<span class="o">=</span>&lt;vm&gt;<span class="w"> </span>path-prefix<span class="o">=</span>/restore<span class="w"> </span>vm-name-prefix<span class="o">=</span>restored-
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Commands that move or replace production</p>
 <ul>
-<li><strong>Access:</strong> Prism Element admin (for PD/local snapshots); Prism Central admin (for DR policies)</li>
-<li><strong>Networking:</strong> Remote site must be reachable on TCP port 2009 from source CVMs</li>
-<li><strong>Licensing:</strong> Nutanix DR (PC-managed) requires Nutanix Pro or Ultimate license</li>
+<li><code>migrate</code> is a planned failover: it <strong>shuts down the VMs here</strong> and starts the domain at the other site.</li>
+<li><code>activate</code> is for a lost site. If the first site still runs, the VMs become active <strong>twice</strong>.</li>
+<li><code>rollback-pd</code> replaces all VMs of the domain with an old version.</li>
+</ul>
+</div>
+<p><strong>Move to policies:</strong> Prism Central can convert protection domains with <strong>Protection Policies → Migrate Protection Domains</strong>. You need AOS 7.6 and pc.7.6. A command-line tool works from AOS 7.3 and pc.7.5. <strong>Existing snapshots don't move along</strong>, so keep the old ones until the new policy has enough recovery points. Domains with more than one schedule, or more than two remote sites, can't be converted.</p>
+<hr />
+<h2 id="backup-products">Backup products<a class="headerlink" href="#backup-products" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../architecture/integrations/">Integrations</a> for the list and how they connect. For each one:</p>
+<ul>
+<li>Check the support list before you upgrade AOS or Prism Central.</li>
+<li>Use a separate account for the backup software, not <code>admin</code>.</li>
+<li>Keep the backup server and its database off the cluster it protects, or protect them elsewhere.</li>
+<li>Look for old snapshots that failed jobs left behind. They use space.</li>
 </ul>
 <hr />
-<h2 id="backup-approaches">Backup Approaches<a class="headerlink" href="#backup-approaches" title="Permanent link">&para;</a></h2>
+<h2 id="back-up-prism-central">Back up Prism Central<a class="headerlink" href="#back-up-prism-central" title="Permanent link">&para;</a></h2>
+<p>Clusters and VMs keep running without Prism Central, but policies, plans, roles and categories live there.</p>
+<p>In Prism Central, go to <strong>Settings → General → Prism Central Backups</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Approach</th>
-<th>Granularity</th>
-<th>RPO</th>
-<th>Licence</th>
+<th>Type</th>
+<th>Goes to</th>
+<th>Restore to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Protection Domain (legacy)</td>
-<td>VM group</td>
-<td>Hourly</td>
-<td>Included with AOS</td>
+<td><strong>Continuous</strong></td>
+<td>Up to three registered clusters, every 30 minutes</td>
+<td>The latest state only</td>
 </tr>
 <tr>
-<td>Nutanix DR (PC-managed)</td>
-<td>Per VM or category</td>
-<td>Minutes</td>
-<td>Pro/Ultimate</td>
-</tr>
-<tr>
-<td>Veeam for AHV</td>
-<td>Per VM</td>
-<td>Minutes</td>
-<td>Veeam licence</td>
-</tr>
-<tr>
-<td>HYCU</td>
-<td>Per VM / app</td>
-<td>Minutes</td>
-<td>HYCU licence</td>
-</tr>
-<tr>
-<td>Nutanix Objects + script</td>
-<td>Data-only</td>
-<td>Hours</td>
-<td>Objects licence</td>
+<td><strong>Point in time</strong></td>
+<td>One S3-compatible bucket, every 1 to 24 hours</td>
+<td>Any point of the last 30 days</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="native-snapshots-local-no-replication">Native Snapshots (Local — No Replication)<a class="headerlink" href="#native-snapshots-local-no-replication" title="Permanent link">&para;</a></h2>
-<p>Local snapshots protect against accidental deletion or corruption, not node failure.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that rolled back a VM and deleted a snapshot removed</p>
-<p>The old block created a snapshot, turned the VM off, <strong>rolled it back</strong>, turned it on, then <strong>deleted a snapshot</strong>. <strong>A rollback loses everything that changed since the snapshot.</strong> If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a <strong>separate copy on an isolated network</strong>, and make sure it can't connect to live systems. Check its data before anyone uses it. <strong>Don't overwrite the original.</strong> Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List one VM's snapshots (this only shows information)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<hr />
-<h2 id="protection-domains-replication-to-remote-cluster">Protection Domains (Replication to Remote Cluster)<a class="headerlink" href="#protection-domains-replication-to-remote-cluster" title="Permanent link">&para;</a></h2>
-<p>Protection Domains (PDs) group VMs, take coordinated snapshots, and replicate to a remote Nutanix cluster.</p>
-<h3 id="setup-remote-site">Setup Remote Site<a class="headerlink" href="#setup-remote-site" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Configure the remote cluster as a remote site</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ncli<span class="w"> </span>remote-site<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;dr-site-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>address-list<span class="o">=</span>&lt;remote-cvm-ip&gt;
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Verify connectivity</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ncli<span class="w"> </span>remote-site<span class="w"> </span>ping<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;dr-site-name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Remote site 'dr-site-prod' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="create-and-configure-protection-domain">Create and Configure Protection Domain<a class="headerlink" href="#create-and-configure-protection-domain" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create PD</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ncli<span class="w"> </span>pd<span class="w"> </span>create<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Add VMs</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ncli<span class="w"> </span>pd<span class="w"> </span>add-vms<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span>vm-names<span class="o">=</span>vm1,vm2,vm3
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Schedule snapshots with replication</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Every 3600 seconds (1 hour); keep 24 local copies</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>ncli<span class="w"> </span>pd<span class="w"> </span>set-schedule<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>app-consistent<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>every-nth<span class="o">=</span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>num-snaps-to-retain<span class="o">=</span><span class="m">24</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>remote-site-list<span class="o">=</span>&lt;dr-site-name&gt;
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Take an immediate snapshot and replicate</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>ncli<span class="w"> </span>pd<span class="w"> </span>snapshot<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Protection Domain '&lt;pd-name&gt;' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="monitor-replication">Monitor Replication<a class="headerlink" href="#monitor-replication" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ncli<span class="w"> </span>pd<span class="w"> </span>get<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w">         </span><span class="c1"># PD status, last snapshot, replication state</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ncli<span class="w"> </span>pd<span class="w"> </span>ls-snapshots<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w">   </span><span class="c1"># list snapshots (local + remote)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check replication transfer progress</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ncli<span class="w"> </span>pd<span class="w"> </span>get<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"replication\|bytes"</span>
-</code></pre></div>
-<h3 id="failover-to-remote-site">Failover to Remote Site<a class="headerlink" href="#failover-to-remote-site" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Failover commands removed</p>
-<p>They activated the VMs at the other site, then turned them on. <strong>They never checked that the original VMs were off and couldn't restart.</strong> If both copies run, they could save different changes and lose or damage data. <strong>If you can't reach the original site, that doesn't prove its VMs are off.</strong> Get the app, network and storage teams, and Nutanix support, to help before you switch sites. If both copies might be running, <strong>treat it as an emergency</strong>. Keep the logs, and let the incident lead and Nutanix support decide what to stop. Don't delete, restore or sync anything. These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.</p>
-</div>
-<p><img alt="Failover to Remote Site diagram: A switch between sites is needed, Follow the approved guide Have the owners check the data, No or not sure, Yes" src="kroki-generated-86758d58-8ad3-3f8e-8570-6506054cf9e3.svg" /></p>
-<hr />
-<h2 id="nutanix-dr-prism-central-policy-based">Nutanix DR (Prism Central — Policy-Based)<a class="headerlink" href="#nutanix-dr-prism-central-policy-based" title="Permanent link">&para;</a></h2>
-<p>Nutanix DR replaces Protection Domains for new deployments. Managed entirely from Prism Central.</p>
-<h3 id="create-a-recovery-plan">Create a Recovery Plan<a class="headerlink" href="#create-a-recovery-plan" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Prism Central → Data Protection → Recovery Plans → Create Recovery Plan
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Source cluster: &lt;primary&gt;
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Target cluster: &lt;dr-site&gt;
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Network mappings: map source VLANs to DR VLANs
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  Boot order: define VM startup sequence (DB before App before Web)
-</code></pre></div>
-<h3 id="create-a-protection-policy">Create a Protection Policy<a class="headerlink" href="#create-a-protection-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Prism Central → Data Protection → Protection Policies → Create
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Primary location: &lt;primary cluster&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  Recovery location: &lt;dr cluster&gt;
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  RPO: 1 hour (minimum: 1 minute with async replication)
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  Retention: local 24 snapshots, remote 7 days
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  Assign categories: tag VMs with the policy category
-</code></pre></div>
-<h3 id="assign-vms-to-policy">Assign VMs to Policy<a class="headerlink" href="#assign-vms-to-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Prism Central → VMs → select VMs → Manage Categories
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Add category: ProtectionPolicy=&lt;policy-name&gt;
-</code></pre></div>
-<p>VMs with the category are automatically protected by the policy.</p>
-<h3 id="test-failover-non-disruptive">Test Failover (Non-Disruptive)<a class="headerlink" href="#test-failover-non-disruptive" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Prism Central → Recovery Plans → select plan → Test Failover
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  Target: DR cluster
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  Power on VMs: Yes (in test network, isolated)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  Review results, then clean up test VMs
-</code></pre></div>
-<hr />
-<h2 id="veeam-backup-replication-for-ahv">Veeam Backup &amp; Replication for AHV<a class="headerlink" href="#veeam-backup-replication-for-ahv" title="Permanent link">&para;</a></h2>
-<p>Veeam uses the Nutanix AHV Backup Proxy (a Veeam-provided VM on AHV) to back up VMs via the AOS snapshot API.</p>
-<h3 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Veeam Backup Server → Nutanix AHV Backup Proxy VM → AOS API → VM Snapshots
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>                    ↓
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>              Veeam Backup Repository (NFS/SMB/S3/dedup appliance)
-</code></pre></div>
-<h3 id="initial-setup">Initial Setup<a class="headerlink" href="#initial-setup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>1. Deploy Veeam AHV Backup Proxy OVA on the Nutanix cluster
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>2. In Veeam Backup &amp; Replication:
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>   Backup Infrastructure → Managed Servers → Add Server
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>   Type: Nutanix AHV
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>   Address: &lt;Prism Element IP&gt;
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>   Credentials: Nutanix admin
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>3. Configure backup repository (target storage for backups)
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>4. Create backup job:
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>   Backup Jobs → New Job → Virtual Machine
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>   Select VMs or categories
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>   Backup repository: &lt;configured repo&gt;
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>   Schedule: daily at 02:00
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>   Retention: 14 days
-</code></pre></div>
-<h3 id="restore-options">Restore Options<a class="headerlink" href="#restore-options" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Full VM restore</strong>: Veeam → Restores → select backup → Restore entire VM</li>
-<li><strong>Disk restore</strong>: restore individual vDisks to a VM</li>
-<li><strong>File-level restore</strong>: Windows: Veeam Explorer; Linux: mount backup as NFS</li>
-</ul>
-<hr />
-<h2 id="hycu-for-nutanix">HYCU for Nutanix<a class="headerlink" href="#hycu-for-nutanix" title="Permanent link">&para;</a></h2>
-<p>HYCU is a purpose-built backup solution for Nutanix with direct AOS API integration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>1. Deploy HYCU appliance from Nutanix Marketplace or OVA
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>2. Connect to Nutanix cluster: HYCU UI → Sources → Add
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>3. Assign targets (S3, NFS, SMB) → Targets → Add
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>4. Create backup policies and assign to VMs or categories
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>5. Schedule: daily full or incremental
-</code></pre></div>
-<p>HYCU supports application-aware backup (Exchange, SQL, Oracle) without agents by leveraging NGT VSS integration.</p>
-<hr />
-<h2 id="restore-runbook">Restore Runbook<a class="headerlink" href="#restore-runbook" title="Permanent link">&para;</a></h2>
-<h3 id="restore-a-vm-from-nutanix-snapshot">Restore a VM from Nutanix Snapshot<a class="headerlink" href="#restore-a-vm-from-nutanix-snapshot" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands that copied and rolled back a VM removed</p>
-<p>The old block made a separate copy, <strong>then turned off the original and rolled it back too</strong>. "OR" was only a comment, so pasting the block could run both. <strong>A rollback loses everything that changed since the snapshot.</strong> If anyone used the old block, don't roll back or delete anything else. Work with the app and backup teams and Nutanix support to protect the current data safely. Before any restore, check the exact VM and snapshot, and have a second person check them too. Restore a <strong>separate copy on an isolated network</strong>, and make sure it can't connect to live systems. Check its data before anyone uses it. <strong>Don't overwrite the original.</strong> Don't delete a snapshot just because it's old. Check with its owner and the backup team first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List one VM's snapshots (this only shows information)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>acli<span class="w"> </span>vm.snapshot_list<span class="w"> </span>&lt;vm-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h3 id="restore-a-vm-from-protection-domain">Restore a VM from Protection Domain<a class="headerlink" href="#restore-a-vm-from-protection-domain" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Restore command removed</p>
-<p>It also restored the VM's <strong>network settings</strong>. If the original VM is still running, both could use the <strong>same address</strong>, and apps could use the wrong copy. First, check the exact VM and restore point, protect the current data, and get approval from the app, backup and network teams. Restore a <strong>separate copy on an isolated network</strong>, and make sure it can't connect to live systems. Check its data before anyone uses it. <strong>Don't overwrite or delete the original.</strong> These steps weren't checked against a Nutanix guide. Use the guide for your version, and get help from Nutanix support if you aren't sure. This is general safety guidance.</p>
-</div>
+<p>Use both if you can. Nutanix gives two hours as the restore time. Don't rely on a snapshot of the Prism Central VM.</p>
+<p>Also keep a list outside the cluster: IP addresses, versions, network settings, <a href="../../security/encryption/">encryption key backups</a>, and the support contract number.</p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Snapshot present:</strong> <code>acli vm.snapshot_list &lt;vm-name&gt;</code> shows expected snapshots</li>
-<li><strong>Replication healthy:</strong> <code>ncli pd get name=&lt;pd-name&gt;</code> shows last successful replication timestamp within RPO window</li>
-<li><strong>Restored VM reachable:</strong> ping and application-level test after restore</li>
-<li><strong>Storage not over capacity:</strong> <code>ncli ctr list</code> shows &lt; 70% used after snapshot creation</li>
+<li>[ ] Every important VM has the right category and a recent recovery point.</li>
+<li>[ ] Replication isn't behind.</li>
+<li>[ ] Last test restore: less than a month ago.</li>
+<li>[ ] Last test failover: less than six months ago, with the time it took.</li>
+<li>[ ] Prism Central backup shows a recent time.</li>
 </ul>
 <hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-create-asynchronous-protectionpolicy-pc-t.html">Create a protection policy</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-testfailover-recoveryplan-pc-t.html">Test a recovery plan</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-cleantestvm-pc-t.html">clean up</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-plannedfailover-recoveryplan-pc-t.html">Planned failover</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-unplannedfailover-recoveryplan-pc-t.html">unplanned failover</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-recoverypoints-ui-pc-r.html">Recovery point actions</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Disaster-Recovery-DRaaS-Guide-vpc_7_6:ecd-ecdr-migrate-protectiondomaintoprotectionpolicy-ui-pc-t.html">Convert protection domains</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-cluster-pcdr-introduction-pc-c.html">Prism Central backup</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Nutanix — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Nutanix — Common Issues</a></li>
-<li><a href="../health-checks/">Nutanix — Health Checks</a></li>
+<li><a href="../../architecture/integrations/">Nutanix — Integrations</a></li>
 </ul>
 
 
@@ -7924,7 +7780,7 @@ Nutanix native snapshot-based protection, Protection Domain replication to a rem
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

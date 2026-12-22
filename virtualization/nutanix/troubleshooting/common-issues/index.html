@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity...">
+        <meta name="description" content="Fix common Nutanix problems: CVM or host down, failed disk, full cluster, VM that won't start, VM without network, late replication, and Prism that doesn't open.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Nutanix problems: CVM or host down, failed disk, full cluster, VM that won't start, VM without network, late replication, and Prism that doesn't open.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Common Issues - Chris KB" />
-<meta property="og:description" content="Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity..." />
+<meta property="og:description" content="Fix common Nutanix problems: CVM or host down, failed disk, full cluster, VM that won't start, VM without network, late replication, and Prism that doesn't open." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity..." />
+<meta property="twitter:description" content="Fix common Nutanix problems: CVM or host down, failed disk, full cluster, VM that won't start, VM without network, late replication, and Prism that doesn't open." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/troubleshooting/common-issues.png" />
 </head>
   
@@ -1217,17 +1217,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1239,10 +1228,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cvm-down-unreachable" class="md-nav__link">
+  <a href="#diagnostic-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CVM Down / Unreachable
+        Diagnostic Flow
       
     </span>
   </a>
@@ -1250,10 +1239,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ncc-health-check-failures" class="md-nav__link">
+  <a href="#a-cvm-is-down" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NCC Health Check Failures
+        A CVM is down
       
     </span>
   </a>
@@ -1261,10 +1250,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-degraded-or-critical" class="md-nav__link">
+  <a href="#a-host-is-down" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Degraded or Critical
+        A host is down
       
     </span>
   </a>
@@ -1272,10 +1261,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-stuck-powering-onoff" class="md-nav__link">
+  <a href="#a-disk-has-failed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Stuck Powering On/Off
+        A disk has failed
       
     </span>
   </a>
@@ -1283,10 +1272,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-cannot-connect-to-network" class="md-nav__link">
+  <a href="#the-cluster-is-nearly-full" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Cannot Connect to Network
+        The cluster is nearly full
       
     </span>
   </a>
@@ -1294,10 +1283,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cluster-full-storage-exhausted" class="md-nav__link">
+  <a href="#a-vm-doesnt-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster Full — Storage Exhausted
+        A VM doesn't start
       
     </span>
   </a>
@@ -1305,10 +1294,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-failures-protection-domain" class="md-nav__link">
+  <a href="#a-vm-has-no-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Failures (Protection Domain)
+        A VM has no network
       
     </span>
   </a>
@@ -1316,10 +1305,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-ui-inaccessible" class="md-nav__link">
+  <a href="#replication-is-behind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism UI Inaccessible
+        Replication is behind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prism-doesnt-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prism doesn't open
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-cvms-own-disk-is-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A CVM's own disk is full
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ncc-reports-a-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NCC reports a problem
       
     </span>
   </a>
@@ -1427,7 +1449,7 @@
   <span class="md-ellipsis">
     
   
-    Nutanix — Known Issues and Error Codes
+    Nutanix — Alerts and KB Articles
   
 
     
@@ -7422,20 +7444,6 @@
       
       
       
-        <span class="md-tag">cvm</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">ncc</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">nutanix</span>
       
     
@@ -7455,279 +7463,207 @@
 
 <h1 id="nutanix-common-issues">Nutanix — Common Issues<a class="headerlink" href="#nutanix-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreachable, NCC failures, storage degraded/critical, network connectivity issues, cluster full, VM stuck power states, and replication failures.
+The problems you'll see most, what to check first, and what not to do.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — Common Issues" src="../../../../assets/virtualization-nutanix-troubleshooting-common-issues.svg" /></p>
-<p><img alt="Nutanix — Common Issues diagram: Diagnostic Flow, CVM Down / Unreachable, NCC Health Check Failures, Storage Degraded or Critical, VM Stuck Powering On/Off" src="kroki-generated-a56cab16-a366-30dd-883f-845c505362d0.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">First, don't make it worse</p>
 <ul>
-<li><strong>Access:</strong> CVM SSH (nutanix) and Prism Element admin; AHV host root access may be needed for deep issues</li>
-<li><strong>Baseline:</strong> Run <code>ncc --health_checks run_all</code> as first step for any alert — it identifies the majority of issues automatically</li>
+<li><strong>Never restart or shut down a second CVM or host while one is down.</strong> With redundancy factor 2, that can stop all VMs or lose data.</li>
+<li>Don't stop the cluster or restart services to see if it helps.</li>
+<li>Don't delete files on a CVM unless a Nutanix article tells you which ones.</li>
+<li>VMs down or data not available? <a href="../escalation/">Open a priority 1 case</a> now, and continue while you wait.</li>
 </ul>
-<hr />
-<h2 id="cvm-down-unreachable">CVM Down / Unreachable<a class="headerlink" href="#cvm-down-unreachable" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> <code>allssh</code> times out on one CVM; NCC reports <code>cluster_services_status_check FAIL</code>; Prism shows one node missing from Hardware view.</p>
-<p><strong>Triage:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From another CVM — can you ping the affected CVM?</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ping<span class="w"> </span>&lt;cvm-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># If reachable, try SSH</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ssh<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>genesis<span class="w"> </span>status
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># If not reachable — check via AHV hypervisor console</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Log into the AHV host directly and check CVM VM state:</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>virsh<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>CVM
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>virsh<span class="w"> </span>console<span class="w"> </span>CVM<span class="w">    </span><span class="c1"># (AHV) connect to CVM console</span>
-</code></pre></div></p>
-<p><strong>Common causes and fixes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CVM powered off</td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
-</tr>
-<tr>
-<td>Network issue</td>
-<td>Verify CVM IP config on AHV: <code>ip addr show</code> on CVM</td>
-</tr>
-<tr>
-<td>Genesis crashed</td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
-</tr>
-<tr>
-<td>Hardware fault</td>
-<td>Check AHV host IPMI for memory/disk errors</td>
-</tr>
-<tr>
-<td>Out of disk space</td>
-<td><code>df -h /</code> on CVM — free space in <code>/home/nutanix</code></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition danger">
-<p class="admonition-title">CVM restart commands removed</p>
-<p>The old block restarted the services, <strong>then restarted the whole CVM</strong>. The condition for the second restart was only a comment, so pasting the block could run both. <strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show service status on this CVM (this only shows information)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>genesis<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<hr />
-<h2 id="ncc-health-check-failures">NCC Health Check Failures<a class="headerlink" href="#ncc-health-check-failures" title="Permanent link">&para;</a></h2>
-<p><strong>Triage:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Run NCC and capture output</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>run_all<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/ncc-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Show only failures and warnings</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^FAIL|^WARN"</span><span class="w"> </span>/tmp/ncc-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Get details for a specific failed check</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>&lt;check_name&gt;<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-</code></pre></div></p>
-<p><strong>Common NCC failures:</strong></p>
-<table>
-<thead>
-<tr>
-<th>NCC Check</th>
-<th>Common cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ntp_synchronization_check</code></td>
-<td>NTP server unreachable</td>
-<td>Verify NTP config: <code>ncli cluster edit-params ntp-server-ip-address-list=&lt;ntp&gt;</code></td>
-</tr>
-<tr>
-<td><code>dns_server_check</code></td>
-<td>DNS unreachable</td>
-<td><code>ncli cluster edit-params dns-server-ip-address-list=&lt;dns&gt;</code></td>
-</tr>
-<tr>
-<td><code>disk_usage_check</code></td>
-<td>Container over 70%</td>
-<td>Expand cluster, delete unused VMs/snapshots</td>
-</tr>
-<tr>
-<td><code>cvm_memory_check</code></td>
-<td>CVM OOM</td>
-<td>Check CVM memory allocation; restart memory-leaking service</td>
-</tr>
-<tr>
-<td><code>cluster_services_status_check</code></td>
-<td>Service down on a CVM</td>
-<td><code>genesis status</code> → restart failing service</td>
-</tr>
-<tr>
-<td><code>cassandra_ring_check</code></td>
-<td>Node dropped from ring</td>
-<td><strong>Don't restart anything to clear this error.</strong> Check all CVMs, hosts and data protection without changing anything. Keep the logs, and contact Nutanix support.</td>
-</tr>
-<tr>
-<td><code>data_resiliency_status_check</code></td>
-<td>Degraded objects</td>
-<td>Wait for rebuild; check disk health</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="storage-degraded-or-critical">Storage Degraded or Critical<a class="headerlink" href="#storage-degraded-or-critical" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> Prism alerts "Data Resiliency Status: Critical"; VMs may go read-only or pause if cluster capacity is exhausted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check cluster resilience</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check storage usage</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ncli<span class="w"> </span>ctr<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"name|used|capacity"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check for degraded objects</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>disk
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check data rebuild progress</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>curator_cli<span class="w"> </span>display_curator_tasks<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"rebuild\|resync"</span>
-</code></pre></div>
-<p><strong>Common causes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Indicator</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Disk failure</td>
-<td><code>ncli disk list</code> shows non-NORMAL disk</td>
-<td>Replace failed disk; curator re-rebuilds automatically</td>
-</tr>
-<tr>
-<td>Node failure</td>
-<td>Resilience = 0</td>
-<td>Restore CVM; if HW failure escalate to Nutanix support</td>
-</tr>
-<tr>
-<td>Container over-provisioned</td>
-<td>Used &gt; 80%</td>
-<td><strong>Don't delete VMs or snapshots just to free up space.</strong> They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners.</td>
-</tr>
-<tr>
-<td>Snapshots consuming space</td>
-<td>Many old snapshots</td>
-<td><strong>Don't delete VMs or snapshots just to free up space.</strong> They might hold the only copy of some data. Get help from Nutanix support, the backup team and the data owners.</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vm-stuck-powering-onoff">VM Stuck Powering On/Off<a class="headerlink" href="#vm-stuck-powering-onoff" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> VM stays in <code>Transitioning</code> state; power operation never completes.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that forced a VM to restart or turn off removed</p>
-<p>The old block checked the VM, <strong>force-restarted it</strong>, then included steps to <strong>cut its power from the host</strong>. This can damage data, and another task may still be working on the VM. If anyone used it, <strong>don't keep restarting the VM</strong>. Keep the logs, and check the VM, its data and any running tasks with the app team and Nutanix support. Protect the data before any forced shutdown, and have them approve it first. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show one VM (this only shows information)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>acli<span class="w"> </span>vm.get<span class="w"> </span>&lt;vm-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<p>These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cluster<span class="w"> </span>status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>UP
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-domain-fault-tolerance-status<span class="w"> </span><span class="nv">type</span><span class="o">=</span>node
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ncli<span class="w"> </span>alerts<span class="w"> </span>list<span class="w"> </span>max-alerts<span class="o">=</span><span class="m">20</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>acli<span class="w"> </span>host.list
 </code></pre></div>
 <hr />
-<h2 id="vm-cannot-connect-to-network">VM Cannot Connect to Network<a class="headerlink" href="#vm-cannot-connect-to-network" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> VM boots but has no network; NIC shows no IP.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that removed a VM's network connection removed</p>
-<p>The old block checked the network, then <strong>removed the VM's network connection</strong> and added a new one. This could disconnect users, or change the VM's MAC address, IP address, firewall access or licence. If anyone used it, record the current settings before you change anything else. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Show one VM's network connections and the available networks</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>acli<span class="w"> </span>vm.nic_list<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>acli<span class="w"> </span>net.list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p>Inside the VM:</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that reset a VM's network connection removed</p>
-<p>They turned the network connection off and on, then asked for a new IP address. This could <strong>end your remote session, disconnect users or change the VM's IP address</strong>. If anyone used them, check the VM's current IP address and the app. Before any change, record the network settings and make sure you can use the VM's console. Get help from the network and app teams. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Run inside the VM. These only show its addresses and routes</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
+<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
+<p><img alt="Diagnostic Flow diagram: What do you see?, VMs down or data not available, A CVM or host is down, Storage full or read-only, One VM only" src="kroki-generated-7d37c487-e8ab-390b-bf28-5c12608c5dd0.svg" /></p>
 <hr />
-<h2 id="cluster-full-storage-exhausted">Cluster Full — Storage Exhausted<a class="headerlink" href="#cluster-full-storage-exhausted" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> VMs failing to write disk; Prism shows "Cluster storage critically full"; containers may go into read-only mode at ~95%.</p>
-<div class="admonition danger">
-<p class="admonition-title">Contact Nutanix support before you delete anything</p>
-<p>The old steps deleted two kinds of snapshots and turned off VMs <strong>before</strong> asking Nutanix support for help. <strong>A snapshot might hold the only copy of some data, or a backup job might be using it.</strong> Deleting one might not free up space straight away. Don't delete snapshots or VMs, or restart anything, just to free up space. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
+<h2 id="a-cvm-is-down">A CVM is down<a class="headerlink" href="#a-cvm-is-down" title="Permanent link">&para;</a></h2>
+<p><strong>What happens:</strong> VMs on that host keep running. Their storage goes through another CVM, so they may be slower.</p>
 <ol>
-<li><strong>Treat this as an emergency.</strong> Contact Nutanix support, and bring in the storage, backup and app teams and the data owners.</li>
-<li>Find out which systems are affected. Check every alert, data protection, free space, backups and running work. <strong>Keep the logs, and don't change anything yet.</strong></li>
-<li>Pause new work that uses a lot of space <strong>only if its owners agree</strong>. Don't stop a running backup, copy or rebuild without Nutanix support's advice.</li>
-<li>Work with Nutanix support and the data owners on a safe way to add or free up space. Have them check the exact item before you move or delete it. Get approval, and use a tested backup on a <strong>separate</strong> system.</li>
-<li>Afterwards, check that every app can save data, and check the backups and data protection.</li>
+<li>Check that the other CVMs are up, and that only this one is down.</li>
+<li>Is someone doing maintenance or an upgrade? Look at <strong>Tasks</strong> in Prism.</li>
+<li>Can you reach the host? If yes, look at the CVM on the host's console. The host keeps the CVM's console messages in <code>/var/log/NTNX.serial.out.0</code>.</li>
+<li>If the CVM is off and nobody is working on it, turn it on. On the AHV host, <code>virsh list --all</code> shows its name, and <code>virsh start &lt;cvm-name&gt;</code> starts it. This is the only VM you may start with <code>virsh</code>.</li>
+<li>If it's on but doesn't answer, check its network, then open a case.</li>
+</ol>
+<p><strong>After it's back:</strong> wait until every service is <strong>UP</strong> and Data Resiliency is <strong>OK</strong>.</p>
+<p>If a CVM is away for 30 minutes, the cluster takes it out of the metadata ring. After it returns, Prism may offer <strong>Enable Metadata Store</strong> in the details of that host. Read <a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA00e000000CsclCAC">the article</a> first.</p>
+<hr />
+<h2 id="a-host-is-down">A host is down<a class="headerlink" href="#a-host-is-down" title="Permanent link">&para;</a></h2>
+<p><strong>What happens:</strong> High availability starts its VMs on other hosts, when there's enough memory.</p>
+<ol>
+<li>Check power, disks and errors on the server's management page (IPMI, iDRAC, iLO).</li>
+<li>Check that the VMs have started elsewhere: <code>acli vm.list power_state=off</code></li>
+<li>Check the network switch. A host that lost its network looks the same as a dead one.</li>
+<li>If the host starts again, wait for its CVM and for Data Resiliency <strong>OK</strong>.</li>
+<li>For a hardware fault, open a case with the serial number.</li>
+</ol>
+<p>More in <a href="https://portal.nutanix.com/kb/10612">KB-10612</a>.</p>
+<hr />
+<h2 id="a-disk-has-failed">A disk has failed<a class="headerlink" href="#a-disk-has-failed" title="Permanent link">&para;</a></h2>
+<p><strong>What happens:</strong> the cluster rebuilds the lost copies on other disks.</p>
+<ol>
+<li>Find the disk under <strong>Hardware → Diagram</strong>, and write down its serial number.</li>
+<li>Check that Data Resiliency goes back to <strong>OK</strong>.</li>
+<li>Open a case for a new disk.</li>
+<li>Follow <a href="../../operations/procedures/#replace-a-failed-disk">Replace a failed disk</a>.</li>
+</ol>
+<p>A disk can also go offline because of a cable or controller. When several disks in one node fail at the same time, don't replace them one by one. Call support. See <a href="https://portal.nutanix.com/kb/1113">KB-1113</a>.</p>
+<hr />
+<h2 id="the-cluster-is-nearly-full">The cluster is nearly full<a class="headerlink" href="#the-cluster-is-nearly-full" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">At 95% of the storage pool, the cluster becomes read-only</p>
+<p>VMs then stop or show disk errors. Close to that point, open a priority 1 case and start to free space.</p>
+</div>
+<p><strong>Free space, in this order:</strong></p>
+<ol>
+<li>Delete snapshots you don't need, also old ones from backup jobs and protection domains.</li>
+<li>Delete VMs, clones and images that nobody uses. Check with the owner first.</li>
+<li>
+<p>Empty the <strong>Recycle Bin</strong>. Deleted VMs stay there for up to 24 hours. See how much it holds:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>recycle_bin<span class="w"> </span>-operation<span class="w"> </span>view
+</code></pre></div>
+<p>Then use <strong>Clear Recycle Bin</strong> on the Storage page in Prism. After that, you can't get those VMs back from there.</p>
+</li>
+<li>
+<p>Wait. A background job gives the space back, so it can take hours.</p>
+</li>
+<li>Move VMs to another cluster, or add nodes or disks.</li>
+</ol>
+<p><strong>Only one container is full, but the pool has space?</strong> Look at its <strong>Advertised Capacity</strong>. It limits the container. See <a href="https://portal.nutanix.com/kb/2476">KB-2476</a>. For a cluster without space, see <a href="https://portal.nutanix.com/kb/2018">KB-2018</a>.</p>
+<hr />
+<h2 id="a-vm-doesnt-start">A VM doesn't start<a class="headerlink" href="#a-vm-doesnt-start" title="Permanent link">&para;</a></h2>
+<p>Read the error in <strong>Tasks</strong> first.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NoHostResources</code>, with affinity</td>
+<td>The VM may only run on hosts that are full, down or no longer exist. Common after a restore or a removed node</td>
+<td>Choose new hosts, or run <code>acli vm.affinity_unset &lt;vm&gt;</code></td>
+</tr>
+<tr>
+<td><code>Host ... is not schedulable</code></td>
+<td>The host is in maintenance mode</td>
+<td>Finish the maintenance, or start the VM elsewhere</td>
+</tr>
+<tr>
+<td><code>No host has enough available memory</code></td>
+<td>No single host has enough free memory</td>
+<td>Move VMs to free up one host, or shut down VMs you don't need</td>
+</tr>
+<tr>
+<td><code>Could not reserve enough space to protect this VM</code></td>
+<td>High availability keeps memory free for a host failure</td>
+<td>Free memory. Don't turn off the reservation as a routine fix</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="https://portal.nutanix.com/kb/8673">KB-8673</a>.</p>
+<hr />
+<h2 id="a-vm-has-no-network">A VM has no network<a class="headerlink" href="#a-vm-has-no-network" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the network card connected? <code>acli vm.nic_list &lt;vm&gt;</code></li>
+<li>Is the VLAN right? <code>acli net.get &lt;network&gt;</code></li>
+<li>Do other VMs in the same VLAN <strong>on the same host</strong> work? And on <strong>another host</strong>?</li>
+<li>Move the VM to another host. If it works there, the switch ports of the first host probably miss the VLAN.</li>
+<li>Is the VLAN the <strong>native VLAN</strong> of the switch port? Then set the VLAN of the Nutanix network to <code>0</code>. See <a href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA032000000TVwUCAW">the article</a>.</li>
+<li>Check the address, gateway and firewall inside the VM, and any Flow Network Security policy.</li>
 </ol>
 <hr />
-<h2 id="replication-failures-protection-domain">Replication Failures (Protection Domain)<a class="headerlink" href="#replication-failures-protection-domain" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> Replication lag growing; alerts about "Replication link broken" or "Protection domain replication delayed".</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Check PD replication status</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ncli<span class="w"> </span>pd<span class="w"> </span>get<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Check remote site connectivity</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>ncli<span class="w"> </span>remote-site<span class="w"> </span>ping<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;dr-site-name&gt;
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Restart replication manually</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>ncli<span class="w"> </span>pd<span class="w"> </span>disable-replication<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>ncli<span class="w"> </span>pd<span class="w"> </span>enable-replication<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;pd-name&gt;
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Check bandwidth to remote site</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>allssh<span class="w"> </span><span class="s2">"iperf3 -c &lt;remote-cvm-ip&gt; -t 10"</span><span class="w">  </span><span class="c1"># iperf3 must be available</span>
+<h2 id="replication-is-behind">Replication is behind<a class="headerlink" href="#replication-is-behind" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncli<span class="w"> </span>protection-domain<span class="w"> </span>list-replication-status
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ncli<span class="w"> </span>remote-site<span class="w"> </span>list
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ports</td>
+<td><strong>Every</strong> CVM at one site must reach <strong>every</strong> CVM at the other site on TCP 2009 and 2020, in both directions, and ping must work</td>
+</tr>
+<tr>
+<td>First copy</td>
+<td>The first one is a full copy. Later ones wait or are skipped until it's done</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>Compare the changed data per day with the link. Is there a limit set on the remote site?</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>If the copy takes longer than the schedule, replicate less often</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>The remote cluster needs free space</td>
+</tr>
+</tbody>
+</table>
+<p>Test a port from a CVM: <code>nc -zv &lt;remote-cvm-ip&gt; 2020</code></p>
 <hr />
-<h2 id="prism-ui-inaccessible">Prism UI Inaccessible<a class="headerlink" href="#prism-ui-inaccessible" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> Cannot reach <code>https://&lt;cluster-vip&gt;:9440</code></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that restarted CVM services removed</p>
-<p>The old block restarted CVM services to fix a problem with the management page. <strong>Don't restart services, CVMs or hosts to clear this problem.</strong> A restart could interrupt storage, especially if another CVM or host has a problem, or data is still being rebuilt. Check every CVM and host, data protection, alerts and running work without changing anything. Keep the logs, and contact Nutanix support. If data is unavailable or not fully protected, <strong>treat it as an emergency</strong>. This is general safety guidance. Neither the old commands nor any view-only commands below were checked against a Nutanix guide. Use the guide for your version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Show cluster details and service status on this CVM</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>info
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>genesis<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
+<h2 id="prism-doesnt-open">Prism doesn't open<a class="headerlink" href="#prism-doesnt-open" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Try the address of a CVM instead of the virtual IP: <code>https://&lt;cvm-ip&gt;:9440</code></li>
+<li>If that works, the virtual IP is the problem. Check for a second device with the same address.</li>
+<li>If no CVM works, check port 9440 on the firewall, then <code>cluster status</code>.</li>
+<li>If you can open the page but not sign in, see <a href="../../security/authentication/">Authentication</a>.</li>
+<li>For Prism Central, check that its VM is on, and has enough disk space.</li>
+</ol>
+<p>VMs keep running without Prism.</p>
 <hr />
+<h2 id="a-cvms-own-disk-is-full">A CVM's own disk is full<a class="headerlink" href="#a-cvms-own-disk-is-full" title="Permanent link">&para;</a></h2>
+<p>NCC warns when <code>/home</code> on a CVM is above 75%. For an AOS upgrade, it must be below 70%.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>allssh<span class="w"> </span><span class="s2">"df -h /home"</span>
+</code></pre></div>
+<p>Often it's old log bundles or upgrade files. Delete only what <a href="https://portal.nutanix.com/kb/1540">KB-1540</a> names. Nutanix has a cleaning script there. Don't use it on Prism Central.</p>
+<hr />
+<h2 id="ncc-reports-a-problem">NCC reports a problem<a class="headerlink" href="#ncc-reports-a-problem" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read the message. It names a KB number.</li>
+<li>Open <code>https://portal.nutanix.com/kb/&lt;number&gt;</code> and follow the steps.</li>
+<li>Run only that check again. NCC prints its full name.</li>
+<li>Common ones are in <a href="../known-issues/">Alerts and KB Articles</a>.</li>
+</ol>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>The problem is solved when:</p>
 <ul>
-<li>The original symptom is resolved — CVM is reachable, storage is healthy, VM has power</li>
-<li><code>ncc --health_checks run_all</code> returns no failures related to the resolved issue</li>
-<li>Prism alert for the issue is cleared or acknowledged</li>
-<li>If a permanent fix was applied (config change, re-registration), record it in the change ticket</li>
+<li>[ ] <code>cluster status</code> shows every service <strong>UP</strong></li>
+<li>[ ] Data Resiliency is <strong>OK</strong></li>
+<li>[ ] <code>ncc health_checks run_all</code> has no new <strong>FAIL</strong></li>
+<li>[ ] The alert is resolved, and doesn't come back</li>
+<li>[ ] Backups and replication run again</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Nutanix — Diagnostics</a></li>
 <li><a href="../escalation/">Nutanix — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Nutanix — Health Checks</a></li>
+<li><a href="../../operations/procedures/">Nutanix — Procedures</a></li>
 </ul>
 
 
@@ -7751,7 +7687,7 @@ Troubleshooting guide for the most frequent Nutanix problems: CVM down or unreac
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

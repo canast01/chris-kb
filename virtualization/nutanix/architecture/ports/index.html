@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-to-CVM cluster fabric, AHV live migration, storage protocols, remote...">
+        <meta name="description" content="Firewall ports for Nutanix AOS, AHV, Prism Central and disaster recovery, taken from the Nutanix ports and protocols list, with commands to test them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-to-CVM cluster fabric, AHV live migration, storage protocols, remote...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/nutanix/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for Nutanix AOS, AHV, Prism Central and disaster recovery, taken from the Nutanix ports and protocols list, with commands to test them.", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-to-CVM cluster fabric, AHV live migration, storage protocols, remote..." />
+<meta property="og:description" content="Firewall ports for Nutanix AOS, AHV, Prism Central and disaster recovery, taken from the Nutanix ports and protocols list, with commands to test them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-to-CVM cluster fabric, AHV live migration, storage protocols, remote..." />
+<meta property="twitter:description" content="Firewall ports for Nutanix AOS, AHV, Prism Central and disaster recovery, taken from the Nutanix ports and protocols list, with commands to test them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/architecture/ports.png" />
 </head>
   
@@ -984,10 +984,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-to-prism-element-and-central" class="md-nav__link">
+  <a href="#administrators" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client to Prism (Element and Central)
+        Administrators
       
     </span>
   </a>
@@ -995,10 +995,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-central-to-prism-element" class="md-nav__link">
+  <a href="#prism-central-and-clusters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism Central to Prism Element
+        Prism Central and clusters
       
     </span>
   </a>
@@ -1006,10 +1006,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cvm-cluster-fabric-internal-no-firewall" class="md-nav__link">
+  <a href="#ahv-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CVM Cluster Fabric (Internal — No Firewall)
+        AHV hosts
       
     </span>
   </a>
@@ -1017,10 +1017,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ahv-host-to-cvm" class="md-nav__link">
+  <a href="#services-the-cluster-uses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AHV Host to CVM
+        Services the cluster uses
       
     </span>
   </a>
@@ -1028,10 +1028,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ahv-live-migration-host-to-host" class="md-nav__link">
+  <a href="#clients-that-use-nutanix-volumes-iscsi" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AHV Live Migration (Host to Host)
+        Clients that use Nutanix Volumes (iSCSI)
       
     </span>
   </a>
@@ -1039,54 +1039,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-protocols-client-to-cluster-vip-data-ip" class="md-nav__link">
+  <a href="#replication-between-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Protocols (Client to Cluster VIP / Data IP)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#remote-replication-nutanix-disaster-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remote Replication (Nutanix Disaster Recovery)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nutanix-outbound-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Nutanix Outbound Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#active-directory-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Replication between sites
       
     </span>
   </a>
@@ -1098,6 +1054,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7480,480 +7447,326 @@
 
 <h1 id="nutanix-ports-and-network-requirements">Nutanix — Ports and Network Requirements<a class="headerlink" href="#nutanix-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-to-CVM cluster fabric, AHV live migration, storage protocols, remote replication, and Prism Central connectivity.
+The ports to open for administrators, Prism Central, hosts, directory services and replication between sites, taken from Nutanix's own ports list.
 
-*Applies to: AOS 6.x · AHV 20230302+*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — Ports and Network Requirements" src="../../../../assets/virtualization-nutanix-architecture-ports.svg" /></p>
+
+<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>CVM-to-CVM traffic (cluster fabric) requires no firewall on the CVM VLAN — all CVMs must reach each other without filtering</li>
-<li>AHV host-to-host live migration traffic uses the AHV management network, not a separate VMkernel</li>
-<li>Prism Central is separate from Prism Element; both listen on 9440 but are distinct management planes</li>
+<li><strong>Don't put a firewall between the CVMs and hosts of one cluster.</strong> They use many internal ports, and the list changes between releases. Nutanix keeps the internal list in <a href="https://portal.nutanix.com/kb/1202">KB-1202</a>.</li>
+<li>This page covers the common cases. Before you write firewall rules, export the full list for your products from <a href="https://portal.nutanix.com/page/documents/ports-and-protocols?productType=AOS">Ports and Protocols</a>.</li>
 </ul>
+<p><img alt="Before you begin diagram: Administrators, Prism Central, DNS, NTP, directory, mail, syslog, Nutanix support, Cluster at site A, CVMs, AHV hosts, all ports open" src="kroki-generated-f0288fa6-ea84-3104-9a5e-35507c19dfc5.svg" /></p>
 <hr />
-<h2 id="inbound-client-to-prism-element-and-central">Inbound — Client to Prism (Element and Central)<a class="headerlink" href="#inbound-client-to-prism-element-and-central" title="Permanent link">&para;</a></h2>
+<h2 id="administrators">Administrators<a class="headerlink" href="#administrators" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
+<th>To</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>9440</td>
-<td>TCP</td>
-<td>Admin workstations, automation, Prism Central</td>
-<td>Prism web UI and REST API v2/v3</td>
+<td>9440 TCP</td>
+<td>CVMs, cluster virtual IP, Prism Central</td>
+<td>Prism web console and API</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH to CVM — for CLI operations and GSS support</td>
+<td>22 TCP</td>
+<td>CVMs, AHV hosts, Prism Central</td>
+<td>SSH</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH to AHV host — for host-level troubleshooting</td>
+<td>2222 TCP</td>
+<td>CVMs</td>
+<td>Upload files to a container with SFTP</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="prism-central-to-prism-element">Prism Central to Prism Element<a class="headerlink" href="#prism-central-to-prism-element" title="Permanent link">&para;</a></h2>
+<h2 id="prism-central-and-clusters">Prism Central and clusters<a class="headerlink" href="#prism-central-and-clusters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
+<th>From → to</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>9440</td>
-<td>TCP</td>
-<td>Prism Central</td>
-<td>Prism Element (CVM IP / cluster VIP)</td>
-<td>PC ↔ PE management API</td>
+<td>9440 TCP</td>
+<td>Both directions, Prism Central and all CVMs plus the virtual IP</td>
+<td>Management and API</td>
 </tr>
 <tr>
-<td>2074</td>
-<td>TCP</td>
-<td>Prism Central</td>
-<td>Prism Element</td>
-<td>LCM (Life Cycle Management) agent communication</td>
+<td>9300, 9301 TCP</td>
+<td>Cluster → Prism Central</td>
+<td>Secure channel between the two</td>
+</tr>
+<tr>
+<td>2123 TCP</td>
+<td>Cluster → Prism Central</td>
+<td>Needed from AOS 7.3</td>
+</tr>
+<tr>
+<td>9361 TCP</td>
+<td>Cluster → Prism Central</td>
+<td>Incoming proxy connections</td>
+</tr>
+<tr>
+<td>2106 TCP</td>
+<td>Prism Central → cluster</td>
+<td>Life Cycle Manager</td>
+</tr>
+<tr>
+<td>2100 TCP</td>
+<td>Cluster → Prism Central</td>
+<td>Only while you deploy Prism Central. You can close it afterwards</td>
+</tr>
+<tr>
+<td>2121 TCP</td>
+<td>Prism Central and CVMs → CVMs</td>
+<td>Only before AOS 7.5</td>
+</tr>
+<tr>
+<td>3260, 3205 TCP</td>
+<td>Prism Central → data services IP and CVMs</td>
+<td>Storage volumes used by Prism Central</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="cvm-cluster-fabric-internal-no-firewall">CVM Cluster Fabric (Internal — No Firewall)<a class="headerlink" href="#cvm-cluster-fabric-internal-no-firewall" title="Permanent link">&para;</a></h2>
-<p>All CVMs in a cluster must reach each other on every port below. Place CVMs on a dedicated VLAN with no inter-CVM firewall.</p>
+<h2 id="ahv-hosts">AHV hosts<a class="headerlink" href="#ahv-hosts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
+<th>From → to</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>49152–49215 TCP</td>
+<td>AHV ↔ AHV</td>
+<td>Live migration data</td>
+</tr>
+<tr>
+<td>16514 TCP</td>
+<td>AHV ↔ AHV</td>
+<td>Migration control, with TLS</td>
+</tr>
+<tr>
+<td>22 TCP</td>
+<td>AHV ↔ AHV</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>6081 UDP</td>
+<td>AHV ↔ AHV</td>
+<td>Overlay networks (VPCs)</td>
+</tr>
+<tr>
+<td>7030 TCP</td>
+<td>CVMs and Prism Central → AHV</td>
+<td>AHV gateway</td>
+</tr>
+<tr>
+<td>9446 TCP</td>
+<td>AHV → Prism Central</td>
+<td>Statistics</td>
+</tr>
+<tr>
+<td>6653 TCP, 6652 TCP</td>
+<td>Prism Central → AHV, AHV → Prism Central</td>
+<td>Network controller</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="services-the-cluster-uses">Services the cluster uses<a class="headerlink" href="#services-the-cluster-uses" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>To</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>53 TCP/UDP</td>
+<td>DNS servers</td>
+<td>Name resolution</td>
+</tr>
+<tr>
+<td>123 UDP</td>
+<td>NTP servers</td>
+<td>Time. Hosts need it as well</td>
+</tr>
+<tr>
+<td>389 TCP</td>
+<td>Domain controllers</td>
+<td>LDAP without encryption</td>
+</tr>
+<tr>
+<td><strong>636 TCP</strong></td>
+<td>Domain controllers</td>
+<td>LDAPS, one domain. Use this one</td>
+</tr>
+<tr>
+<td>3268 TCP</td>
+<td>Domain controllers</td>
+<td>Global catalog without encryption</td>
+</tr>
+<tr>
+<td><strong>3269 TCP</strong></td>
+<td>Domain controllers</td>
+<td>Global catalog with TLS, for several domains in one forest</td>
+</tr>
+<tr>
+<td>25 TCP</td>
+<td>Mail server</td>
+<td>Alert email. Use the port your server needs</td>
+</tr>
+<tr>
+<td>514 TCP/UDP</td>
+<td>Syslog server</td>
+<td>Logs. The port can be changed</td>
+</tr>
+<tr>
+<td>162 TCP/UDP</td>
+<td>Monitoring server</td>
+<td>SNMP traps</td>
+</tr>
+<tr>
+<td>161 TCP/UDP</td>
+<td>From the monitoring server to CVMs</td>
+<td>SNMP queries (SNMP v3 only)</td>
+</tr>
+<tr>
+<td>5696 TCP</td>
+<td>Key management server</td>
+<td>External keys for encryption</td>
+</tr>
+<tr>
+<td>443 TCP, 80 TCP</td>
+<td>vCenter Server</td>
+<td>ESXi clusters only</td>
+</tr>
+<tr>
+<td>8443 TCP, 80 TCP</td>
+<td><code>nsc01.nutanix.net</code>, <code>nsc02.nutanix.net</code></td>
+<td>Remote support tunnel. Used only while you turn it on</td>
+</tr>
+</tbody>
+</table>
+<p>Life Cycle Manager and Pulse need internet access too. Their addresses are in the same Nutanix list under the product <strong>LCM</strong> and <strong>Pulse</strong>.</p>
+<hr />
+<h2 id="clients-that-use-nutanix-volumes-iscsi">Clients that use Nutanix Volumes (iSCSI)<a class="headerlink" href="#clients-that-use-nutanix-volumes-iscsi" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>To</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3260 TCP</td>
+<td>Data services IP <strong>and</strong> every CVM</td>
+<td>First connection</td>
+</tr>
+<tr>
+<td>3205 TCP</td>
+<td>Data services IP <strong>and</strong> every CVM</td>
+<td>The data connection after the redirect</td>
+</tr>
+<tr>
+<td>8009, 4420 TCP</td>
+<td>The cluster</td>
+<td>Only for volumes over NVMe/TCP</td>
+</tr>
+</tbody>
+</table>
+<p>Open both iSCSI ports. Clients connect to the data services IP first and are then sent to one of the CVMs. Always give clients the data services IP, never a CVM address.</p>
+<p>Nutanix Files and Objects have their own servers and port lists. Choose the product in <a href="https://portal.nutanix.com/page/documents/ports-and-protocols?productType=AOS">Ports and Protocols</a>.</p>
+<hr />
+<h2 id="replication-between-sites">Replication between sites<a class="headerlink" href="#replication-between-sites" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
 <th>Between</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2009</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Stargate — data I/O and replication</td>
+<td>2009 TCP</td>
+<td>CVMs ↔ remote CVMs</td>
+<td>Stargate, the replicated data</td>
 </tr>
 <tr>
-<td>2020</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Zeus — cluster configuration and coordination</td>
+<td>2020 TCP</td>
+<td>CVMs ↔ remote CVMs</td>
+<td>Cerebro, replication control</td>
 </tr>
 <tr>
-<td>2014</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Genesis — cluster service management</td>
+<td>14119 TCP</td>
+<td>CVMs ↔ remote CVMs</td>
+<td>Cerebro, encrypted</td>
 </tr>
 <tr>
-<td>2030</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Hades — disk and hardware event handling</td>
+<td>9440 TCP</td>
+<td>Prism Central and CVMs at both sites</td>
+<td>Management</td>
 </tr>
 <tr>
-<td>2036</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Curator — distributed cluster management</td>
-</tr>
-<tr>
-<td>2040</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Pithos — metadata service</td>
-</tr>
-<tr>
-<td>2027</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Cassandra — metadata ring (Medusa)</td>
-</tr>
-<tr>
-<td>2055</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Arithmos — capacity metrics</td>
-</tr>
-<tr>
-<td>2060</td>
-<td>TCP</td>
-<td>CVM ↔ CVM</td>
-<td>Chronos — scheduled jobs</td>
+<td>2030, 2036, 2073, 2090 TCP</td>
+<td>CVMs ↔ remote CVMs</td>
+<td>Synchronous replication and live migration between clusters</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="ahv-host-to-cvm">AHV Host to CVM<a class="headerlink" href="#ahv-host-to-cvm" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8080</td>
-<td>TCP</td>
-<td>AHV host</td>
-<td>Local CVM</td>
-<td>Acropolis hypervisor API</td>
-</tr>
-<tr>
-<td>2009</td>
-<td>TCP</td>
-<td>AHV host</td>
-<td>Local CVM</td>
-<td>Storage I/O via local Stargate</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="ahv-live-migration-host-to-host">AHV Live Migration (Host to Host)<a class="headerlink" href="#ahv-live-migration-host-to-host" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>16509</td>
-<td>TCP</td>
-<td>AHV source host</td>
-<td>AHV destination host</td>
-<td>libvirt (plain, used internally by AHV)</td>
-</tr>
-<tr>
-<td>16514</td>
-<td>TCP</td>
-<td>AHV source host</td>
-<td>AHV destination host</td>
-<td>libvirt TLS (default for live migration in AHV 5.15+)</td>
-</tr>
-<tr>
-<td>49152–49215</td>
-<td>TCP</td>
-<td>AHV hosts</td>
-<td>AHV hosts</td>
-<td>QEMU migration data transfer (dynamic range)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="storage-protocols-client-to-cluster-vip-data-ip">Storage Protocols (Client to Cluster VIP / Data IP)<a class="headerlink" href="#storage-protocols-client-to-cluster-vip-data-ip" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>iSCSI initiator</td>
-<td>CVM data IP / cluster VIP</td>
-<td>Nutanix iSCSI (volumes)</td>
-</tr>
-<tr>
-<td>2049</td>
-<td>TCP/UDP</td>
-<td>NFS client</td>
-<td>CVM data IP / cluster VIP</td>
-<td>NFS v3 (Files or native NFS)</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>SMB client</td>
-<td>Nutanix Files server IP</td>
-<td>SMB file access (Nutanix Files)</td>
-</tr>
-<tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>NFS client</td>
-<td>CVM data IP</td>
-<td>rpcbind (NFS portmapper)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="remote-replication-nutanix-disaster-recovery">Remote Replication (Nutanix Disaster Recovery)<a class="headerlink" href="#remote-replication-nutanix-disaster-recovery" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2009</td>
-<td>TCP</td>
-<td>CVM (source site)</td>
-<td>CVM (remote site)</td>
-<td>Stargate — replication data channel</td>
-</tr>
-<tr>
-<td>49152–49200</td>
-<td>TCP</td>
-<td>CVM (source site)</td>
-<td>CVM (remote site)</td>
-<td>Replication data transfer (protection domains)</td>
-</tr>
-<tr>
-<td>9440</td>
-<td>TCP</td>
-<td>Prism Central (source)</td>
-<td>Prism Central (remote)</td>
-<td>PC-to-PC orchestration (Leap)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="nutanix-outbound-services">Nutanix Outbound Services<a class="headerlink" href="#nutanix-outbound-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>*.nutanix.com, portal.nutanix.com</td>
-<td>Pulse (telemetry), LCM catalog, support upload</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>LCM download endpoint</td>
-<td>Life Cycle Management patch downloads</td>
-</tr>
-<tr>
-<td>25 / 465 / 587</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Alert email delivery</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP servers</td>
-<td>Time synchronisation</td>
-</tr>
-<tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>Log forwarding</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="active-directory-integration">Active Directory Integration<a class="headerlink" href="#active-directory-integration" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>389</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAP</td>
-</tr>
-<tr>
-<td>636</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAPS (preferred)</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Active Directory DCs</td>
-<td>Kerberos</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>Nutanix Files domain join</td>
-</tr>
-<tr>
-<td>3268</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>Global Catalog</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin clients</td>
-<td>Prism Element VIP</td>
-<td>9440</td>
-<td>Web UI and REST API</td>
-</tr>
-<tr>
-<td>Admin / jump hosts</td>
-<td>CVM management IP</td>
-<td>22</td>
-<td>SSH for CLI</td>
-</tr>
-<tr>
-<td>Prism Central</td>
-<td>Prism Element VIP</td>
-<td>9440, 2074</td>
-<td>PC management plane</td>
-</tr>
-<tr>
-<td>CVM ↔ CVM</td>
-<td>CVM ↔ CVM</td>
-<td>All internal ports</td>
-<td>No firewall on CVM VLAN</td>
-</tr>
-<tr>
-<td>AHV host</td>
-<td>Local CVM</td>
-<td>8080</td>
-<td>Hypervisor → CVM API</td>
-</tr>
-<tr>
-<td>AHV host ↔ AHV host</td>
-<td>AHV host ↔ AHV host</td>
-<td>16509, 16514, 49152-49215</td>
-<td>Live migration</td>
-</tr>
-<tr>
-<td>iSCSI initiators</td>
-<td>CVM data IP</td>
-<td>3260</td>
-<td>iSCSI volumes</td>
-</tr>
-<tr>
-<td>NFS clients</td>
-<td>CVM data IP</td>
-<td>2049, 111</td>
-<td>NFS shares</td>
-</tr>
-<tr>
-<td>CVM (source)</td>
-<td>CVM (remote)</td>
-<td>2009, 49152-49200</td>
-<td>Remote replication</td>
-</tr>
-<tr>
-<td>CVMs</td>
-<td>*.nutanix.com</td>
-<td>443</td>
-<td>Pulse, LCM, support</td>
-</tr>
-</tbody>
-</table>
+<p>For synchronous replication you must also open the ports in the CVMs' own firewall, on both sites:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>allssh<span class="w"> </span><span class="s1">'modify_firewall -f -r &lt;remote_cvm_ip&gt;,&lt;remote_virtual_ip&gt; -p 2030,2036,2073,2090 -i eth0'</span>
+</code></pre></div>
+<p>Replace the addresses with <strong>all</strong> CVM addresses of the other site plus its virtual IP, separated by commas. Follow the <a href="https://portal.nutanix.com/page/documents/ports-and-protocols">disaster recovery port list</a> for your release, because it differs when you use a separate replication network.</p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From jump host — test Prism Element API</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;prism-element-vip&gt;:9440/PrismGateway/services/rest/v2.0/cluster/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From jump host — test CVM SSH</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ssh<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From CVM — test remote CVM reachability (replication path)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-cvm-ip&gt;<span class="w"> </span><span class="m">2009</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From CVM — check cluster services</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>cluster<span class="w"> </span>status
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># From CVM — check NTP sync</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>ntpq<span class="w"> </span>-p
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># From AHV host — test libvirt port to peer AHV</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;peer-ahv-ip&gt;<span class="w"> </span><span class="m">16514</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From an admin computer: is Prism reachable, and is its certificate trusted?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}\n"</span><span class="w"> </span>https://&lt;prism-name&gt;:9440/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># From a CVM: replication ports to the other site</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-cvm-ip&gt;<span class="w"> </span><span class="m">2009</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-cvm-ip&gt;<span class="w"> </span><span class="m">2020</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># From a CVM: directory over TLS</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;domain-controller&gt;<span class="w"> </span><span class="m">636</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># From a CVM: are DNS and NTP set, and is time in sync?</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-name-servers
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-ntp-servers
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
 </code></pre></div>
+<p>If <code>curl</code> reports a certificate problem, don't skip the check. Install a certificate from your own authority on Prism, or add that authority's certificate with <code>--cacert &lt;file&gt;</code>.</p>
 <hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/ports-and-protocols?productType=AOS">Nutanix ports: AOS</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/ports-and-protocols?productType=AHV">Nutanix ports: AHV</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Nutanix — Architecture</a></li>
-<li><a href="../../deploy/">Nutanix — Deploy</a></li>
-<li><a href="../../operations/">Nutanix — Operations</a></li>
+<li><a href="../how-it-works/">Nutanix — How It Works</a></li>
+<li><a href="../design-standards/">Nutanix — Design Standards</a></li>
 <li><a href="../../troubleshooting/">Nutanix — Troubleshooting</a></li>
 </ul>
 
@@ -7978,7 +7791,7 @@ Firewall port reference for Nutanix AHV clusters. Covers Prism management, CVM-t
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

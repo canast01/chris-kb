@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Secure a Nutanix cluster: sign-in with Active Directory or SAML, roles and scopes, hardening with SSH keys and security profiles, and encryption.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Security", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Security", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Secure a Nutanix cluster: sign-in with Active Directory or SAML, roles and scopes, hardening with SSH keys and security profiles, and encryption.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Security - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Secure a Nutanix cluster: sign-in with Active Directory or SAML, roles and scopes, hardening with SSH keys and security profiles, and encryption." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Security - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Secure a Nutanix cluster: sign-in with Active Directory or SAML, roles and scopes, hardening with SSH keys and security profiles, and encryption." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/index.png" />
 </head>
   
@@ -7237,6 +7237,24 @@
   
                   
 
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">nutanix</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">security</span>
+      
+    
+  </nav>
+
 
   
   
@@ -7244,27 +7262,27 @@
 
 <h1 id="nutanix-security">Nutanix — Security<a class="headerlink" href="#nutanix-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Security configuration for Nutanix HCI — OS hardening, SSH lockdown, Active Directory integration, RBAC access control, and data-at-rest encryption. Aligned with the Nutanix Security Configuration Guide.
+Protect access to the cluster, harden it, and encrypt its data. Work through the pages in this order.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
 
 <div class="kb-grid">
-  <a class="kb-card" href="hardening/">
-    <strong>Hardening</strong>
-    <span>CVM OS hardening, SSH lockdown, password policy, TLS configuration, port exposure, and Nutanix SCG alignment.</span>
-  </a>
   <a class="kb-card" href="authentication/">
     <strong>Authentication</strong>
-    <span>AD/LDAP integration, SAML/SSO for Prism Central, local account management, and session timeout settings.</span>
+    <span>Active Directory, SAML, local accounts, session timeouts and sign-in problems.</span>
   </a>
   <a class="kb-card" href="access-control/">
     <strong>Access Control</strong>
-    <span>Prism Element built-in roles, Prism Central custom RBAC, categories-based VM access, and projects.</span>
+    <span>Roles in Prism Element and Prism Central, scopes, categories, projects and reviews.</span>
+  </a>
+  <a class="kb-card" href="hardening/">
+    <strong>Hardening</strong>
+    <span>Passwords, certificates, SSH keys and lockdown, security profiles, and network limits.</span>
   </a>
   <a class="kb-card" href="encryption/">
     <strong>Encryption</strong>
-    <span>Data-at-rest encryption (software and SED), native key manager, KMIP external KMS, and key rotation.</span>
+    <span>Data at rest and between nodes, key managers, key backups, and what can't be undone.</span>
   </a>
 </div>
 
@@ -7289,7 +7307,7 @@ Security configuration for Nutanix HCI — OS hardening, SSH lockdown, Active Di
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 18:29:13 UTC"><span class="timeago" datetime="2026-06-28T18:29:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 18:29:13 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

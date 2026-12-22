@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and...">
+        <meta name="description" content="Set up Nutanix sign-in with Active Directory over LDAPS or SAML, protect local accounts, set session timeouts, and fix common sign-in problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Authentication", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Authentication", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up Nutanix sign-in with Active Directory over LDAPS or SAML, protect local accounts, set session timeouts, and fix common sign-in problems.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Authentication - Chris KB" />
-<meta property="og:description" content="Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and..." />
+<meta property="og:description" content="Set up Nutanix sign-in with Active Directory over LDAPS or SAML, protect local accounts, set session timeouts, and fix common sign-in problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Authentication - Chris KB" />
-<meta property="twitter:description" content="Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and..." />
+<meta property="twitter:description" content="Set up Nutanix sign-in with Active Directory over LDAPS or SAML, protect local accounts, set session timeouts, and fix common sign-in problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/authentication.png" />
 </head>
   
@@ -1188,49 +1188,54 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-sign-in-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How sign-in works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#active-directory-in-prism-element" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Active Directory in Prism Element
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#active-directory-in-prism-central" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Active Directory in Prism Central
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#saml-in-prism-central" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SAML in Prism Central
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#local-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local Accounts
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Local Accounts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#manage-local-users-prism-element" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manage Local Users (Prism Element)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#default-local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Default Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#active-directory-ldap-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory / LDAP Integration
+        Local accounts
       
     </span>
   </a>
@@ -1238,49 +1243,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#role-mapping-ad-groups-prism-roles" class="md-nav__link">
+  <a href="#session-timeout" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Role Mapping (AD Groups → Prism Roles)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Role Mapping (AD Groups → Prism Roles)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#available-roles-prism-element" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Available Roles (Prism Element)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#available-roles-prism-central" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Available Roles (Prism Central)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#openldap-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OpenLDAP Integration
+        Session timeout
       
     </span>
   </a>
@@ -1288,10 +1254,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#saml-sso-prism-central" class="md-nav__link">
+  <a href="#when-someone-cant-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAML / SSO (Prism Central)
+        When someone can't sign in
       
     </span>
   </a>
@@ -1299,21 +1265,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#session-and-timeout-settings" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Session and Timeout Settings
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify Authentication
+        Sources
       
     </span>
   </a>
@@ -7445,21 +7400,7 @@
       
       
       
-        <span class="md-tag">active-directory</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">authentication</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">ldap</span>
       
     
       
@@ -7485,208 +7426,215 @@
 
 <h1 id="nutanix-authentication">Nutanix — Authentication<a class="headerlink" href="#nutanix-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Active Directory and LDAP integration for Prism Element and Prism Central, local account management, multi-factor authentication (MFA) via SAML/SSO, and session timeout configuration.
+Connect Prism to Active Directory or a SAML provider, keep the local accounts safe, and find out why someone can't sign in.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-<p><img alt="Nutanix — Authentication" src="../../../../assets/virtualization-nutanix-security-authentication.svg" /></p>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Prism Element admin or Prism Central admin</li>
-<li><strong>Requirements for AD/LDAP:</strong> LDAP service reachable from CVMs on port 389 (LDAP) or 636 (LDAPS); service account with read access to the directory</li>
+<li><strong>Keep a way in.</strong> Test the local <code>admin</code> account in a second browser window before you change sign-in settings, and leave that window open.</li>
+<li><strong>Service account:</strong> a normal domain user with read access. Its password change must be planned, because sign-in fails until you update it in Prism.</li>
+<li><strong>LDAPS:</strong> the domain controllers need valid certificates.</li>
+<li><strong>Ports:</strong> 636, or 3269 for several domains in one forest. See <a href="../../architecture/ports/">Ports</a>.</li>
 </ul>
 <hr />
-<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<h3 id="manage-local-users-prism-element">Manage Local Users (Prism Element)<a class="headerlink" href="#manage-local-users-prism-element" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Prism Element → Settings → Users → Local Users
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Create, reset password, enable/disable, assign role
+<h2 id="how-sign-in-works">How sign-in works<a class="headerlink" href="#how-sign-in-works" title="Permanent link">&para;</a></h2>
+<p><img alt="How sign-in works diagram: User, Prism, Local account, Active Directory, SAML provider Entra ID, Okta, ADFS, Role check, Access, Signed in, but no permission" src="kroki-generated-a8b5d5e2-1cca-3bb0-b448-0c5d48ab3717.svg" /></p>
+<p>Signing in and having access are separate steps. A user with a correct password still sees nothing until a role is assigned. See <a href="../access-control/">Access Control</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Prism Element</th>
+<th>Prism Central</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local accounts</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Active Directory, OpenLDAP</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>SAML with multi-factor sign-in</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Smart card (CAC)</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Multi-factor sign-in comes from your SAML provider, so people should work in Prism Central. Limit who can sign in to Prism Element directly.</p>
+<hr />
+<h2 id="active-directory-in-prism-element">Active Directory in Prism Element<a class="headerlink" href="#active-directory-in-prism-element" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>Settings → Authentication</strong>.</li>
+<li>On <strong>Authentication Types</strong>, select <strong>Directory Service</strong>.</li>
+<li>On <strong>Directory List</strong>, choose <strong>New Directory</strong> and fill in:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Directory Type</td>
+<td>Active Directory</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Any name</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td><code>corp.example.com</code></td>
+</tr>
+<tr>
+<td>Directory URL</td>
+<td><code>ldaps://dc01.corp.example.com:636</code>, or port <code>3269</code> for a global catalog</td>
+</tr>
+<tr>
+<td>Search Type</td>
+<td><strong>Non Recursive</strong>. Choose <strong>Recursive</strong> only if you use groups inside groups. It can be slow</td>
+</tr>
+<tr>
+<td>Service Account</td>
+<td><code>svc-nutanix@corp.example.com</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Save, then add a <a href="../access-control/">role mapping</a>.</li>
+<li>Test with a normal user in a <strong>private browser window</strong>.</li>
+</ol>
+<p>Several forests with a trust between them aren't supported.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ncli<span class="w"> </span>authconfig<span class="w"> </span>list-directory
 </code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed or deleted users removed</p>
-<p>The old block put <strong>passwords in commands</strong> and <strong>deleted</strong> a user. If a real password was used, tell the security team. Find out what used any changed account, and make sure another approved administrator can sign in. <strong>Don't recreate an account to undo it.</strong> Use Nutanix's guide for your version. This command wasn't checked against a Nutanix guide. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List local users</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ncli<span class="w"> </span>user<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h3 id="default-local-accounts">Default Local Accounts<a class="headerlink" href="#default-local-accounts" title="Permanent link">&para;</a></h3>
+<h2 id="active-directory-in-prism-central">Active Directory in Prism Central<a class="headerlink" href="#active-directory-in-prism-central" title="Permanent link">&para;</a></h2>
+<p>Go to <strong>Admin Center → IAM → IdP Configuration → Add Identity Provider → Active Directory/OpenLDAP</strong>. The fields are the same. You can also add <strong>secondary URLs</strong>, so sign-in keeps working when one domain controller is down.</p>
+<hr />
+<h2 id="saml-in-prism-central">SAML in Prism Central<a class="headerlink" href="#saml-in-prism-central" title="Permanent link">&para;</a></h2>
+<p>Nutanix has tested ADFS, Entra ID, Okta, PingOne, Shibboleth and Keycloak.</p>
+<ol>
+<li>Go to <strong>Admin Center → IAM → IdP Configuration → Add Identity Provider → SAML Identity Provider</strong>.</li>
+<li>Enter a name and the attribute names for user name, email and, if you use them, groups. They must match what your provider sends.</li>
+<li>Import the provider's metadata file.</li>
+<li>Download the Prism Central metadata and import it at your provider. In pc.7.3 the download only appears after a provider exists. See <a href="https://portal.nutanix.com/kb/000019475">KB-19475</a>.</li>
+<li>
+<p>Create an authorization policy for the users or groups.</p>
+</li>
+<li>
+<p>The provider must send the <strong>NameID</strong>. Prism Central uses it as the user name.</p>
+</li>
+<li>Sign-on uses the redirect binding only.</li>
+<li>Entra ID works with SAML, not with LDAP. Nutanix describes it step by step in <a href="https://portal.nutanix.com/kb/16526">KB-16526</a>.</li>
+</ol>
+<hr />
+<h2 id="local-accounts">Local accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Account</th>
-<th>Default state</th>
-<th>Notes</th>
+<th>Where</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>admin</code></td>
-<td>Enabled</td>
-<td>Change password immediately after cluster creation</td>
+<td>Prism, CVM and AHV</td>
+<td>Emergency access. Keep the password in a vault</td>
 </tr>
 <tr>
 <td><code>nutanix</code></td>
-<td>CVM SSH only</td>
-<td>OS-level user, not a Prism account</td>
+<td>CVM and AHV, over SSH</td>
+<td>Support and maintenance. It has full rights</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>AHV</td>
+<td>Only when a Nutanix procedure asks for it</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Change every default password</strong> before a cluster goes into use, including the servers' own management ports (IPMI, iDRAC, iLO).</p>
+<p><strong>Change passwords:</strong></p>
+<ul>
+<li><strong><code>admin</code> on Prism Central, CVMs and hosts:</strong> Prism Central → <strong>Infrastructure → Network &amp; Security → System Accounts</strong>. Don't change the AHV <code>admin</code> password over SSH.</li>
+<li><strong><code>nutanix</code> on the CVMs:</strong> run <code>sudo passwd nutanix</code> on one CVM. It applies to all CVMs of that cluster.</li>
+</ul>
+<p><strong>Password rules on the CVM:</strong> at least 8 characters, with upper case, lower case, a digit and a special character. It must differ in at least 4 characters, not match the last 5, and not repeat a character more than twice in a row. Five wrong tries within 15 minutes lock the account for 15 minutes. Stricter rules come with <a href="../hardening/">security profiles</a>.</p>
 <hr />
-<h2 id="active-directory-ldap-integration">Active Directory / LDAP Integration<a class="headerlink" href="#active-directory-ldap-integration" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Prism Element</label><label for="__tabbed_1_2">CLI (ncli)</label><label for="__tabbed_1_3">Prism Central</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Prism Element → Settings → Authentication → Directory List → Add New Directory
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Type: Active Directory
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Name: corp-ad (label only)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  Domain: corp.local
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Directory URL: ldaps://dc1.corp.local:636
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  Username: svc-nutanix@corp.local
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  Password: &lt;service account password&gt;
+<h2 id="session-timeout">Session timeout<a class="headerlink" href="#session-timeout" title="Permanent link">&para;</a></h2>
+<p>In Prism Central, go to <strong>Admin Center → Settings → UI Settings → Security Settings</strong>. You can set the idle time for yourself and the default for other users. An administrator's idle time can't be longer than one hour.</p>
+<p>To end a user's sessions on a cluster at once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>invalidate-sessions<span class="w"> </span><span class="nv">username</span><span class="o">=</span>&lt;user&gt;
 </code></pre></div>
-<p>After saving, verify connectivity:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Test Directory → enter test user credentials → should return "User found"
-</code></pre></div></p>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ncli<span class="w"> </span>authconfig<span class="w"> </span>get-directory-services<span class="w">   </span><span class="c1"># list configured directories</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ncli<span class="w"> </span>authconfig<span class="w"> </span>add-directory-config<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>directory-type<span class="o">=</span>ACTIVE_DIRECTORY<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>connection-type<span class="o">=</span>LDAP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>directory-url<span class="o">=</span>ldap://dc1.corp.local:389<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nv">domain</span><span class="o">=</span>corp.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>service-account-username<span class="o">=</span>svc-nutanix<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>service-account-password<span class="o">=</span>&lt;pass&gt;
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<p>Prism Central manages authentication for multi-cluster environments. Configure once in PC to apply across all registered clusters.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Prism Central → Settings → Authentication
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Click "+" → Add Directory
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  Type: Active Directory or OpenLDAP
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  Domain: corp.local
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  URL: ldaps://dc1.corp.local:636
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  Service account: svc-pc@corp.local
-</code></pre></div>
-</div>
-</div>
-</div>
 <hr />
-<h2 id="role-mapping-ad-groups-prism-roles">Role Mapping (AD Groups → Prism Roles)<a class="headerlink" href="#role-mapping-ad-groups-prism-roles" title="Permanent link">&para;</a></h2>
-<p>After configuring the directory, map AD security groups to Prism roles:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Prism Element → Settings → Role Mapping → Add Mapping
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Directory: corp-ad
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  Role: Cluster Admin / Viewer / User Admin
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  Type: Group
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  Values: infra-nutanix-admins (AD group name)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Prism Central → Settings → Role Mapping → New Role Mapping
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  Directory: corp-ad
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  Role: Prism Admin / Viewer / Self Service
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  Groups: infra-pc-admins
-</code></pre></div>
-<h3 id="available-roles-prism-element">Available Roles (Prism Element)<a class="headerlink" href="#available-roles-prism-element" title="Permanent link">&para;</a></h3>
+<h2 id="when-someone-cant-sign-in">When someone can't sign in<a class="headerlink" href="#when-someone-cant-sign-in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Permissions</th>
+<th>Symptom</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster Admin</td>
-<td>Full cluster administration</td>
+<td>Nobody from the directory can sign in</td>
+<td>The service account: password changed, expired or locked. Update it in Prism</td>
 </tr>
 <tr>
-<td>User Admin</td>
-<td>Manage users and roles only</td>
+<td>Nobody, and it started after a network change</td>
+<td><code>nc -zv &lt;domain-controller&gt; 636</code> from a CVM. Check DNS too</td>
 </tr>
 <tr>
-<td>Viewer</td>
-<td>Read-only — no changes</td>
+<td>One user only</td>
+<td>"User must change password at next logon" is set. The user has to change it on a domain computer first</td>
+</tr>
+<tr>
+<td>Sign-in works, but the page is empty or denied</td>
+<td>There is no role for the user or group. Compare the group name exactly, including spaces and capitals</td>
+</tr>
+<tr>
+<td>Users in nested groups fail</td>
+<td>The search type is Non Recursive</td>
+</tr>
+<tr>
+<td>SAML: error after the provider's page</td>
+<td>The attribute names or NameID don't match, or the metadata is out of date</td>
+</tr>
+<tr>
+<td><code>admin</code> is locked</td>
+<td>Wait 15 minutes. Find out which script still uses the old password</td>
 </tr>
 </tbody>
 </table>
-<h3 id="available-roles-prism-central">Available Roles (Prism Central)<a class="headerlink" href="#available-roles-prism-central" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Permissions</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Prism Admin</td>
-<td>Full cross-cluster admin</td>
-</tr>
-<tr>
-<td>Prism Operator</td>
-<td>Operations but no config changes</td>
-</tr>
-<tr>
-<td>Viewer</td>
-<td>Read-only</td>
-</tr>
-<tr>
-<td>Self Service</td>
-<td>Manage own project resources</td>
-</tr>
-<tr>
-<td>Custom Role</td>
-<td>Fine-grained RBAC (see Access Control)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="openldap-integration">OpenLDAP Integration<a class="headerlink" href="#openldap-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Prism Element → Settings → Authentication → Add New Directory
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  Type: OpenLDAP
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  Directory URL: ldap://ldap.corp.local:389
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  Username attribute: uid
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  Group member attribute: memberUid
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  Base DN: dc=corp,dc=local
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  Service account DN: cn=svc-nutanix,ou=service,dc=corp,dc=local
+<p>If you've lost the Prism <code>admin</code> password but still have SSH access to a CVM:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncli<span class="w"> </span>user<span class="w"> </span>reset-password<span class="w"> </span>user-name<span class="o">=</span>admin<span class="w"> </span><span class="nv">password</span><span class="o">=</span><span class="s1">'&lt;new-password&gt;'</span>
 </code></pre></div>
+<p>This puts the password in the shell history. Change it again in Prism right after you sign in.</p>
 <hr />
-<h2 id="saml-sso-prism-central">SAML / SSO (Prism Central)<a class="headerlink" href="#saml-sso-prism-central" title="Permanent link">&para;</a></h2>
-<p>Prism Central supports SAML 2.0 for integration with identity providers (Okta, Azure AD, ADFS, PingFederate).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Prism Central → Settings → Authentication → SAML Service Providers
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  Add SP → configure IdP metadata URL or upload XML
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  Map SAML attributes to Prism Central roles
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  Test SSO login before enabling for all users
-</code></pre></div>
-<p><strong>Okta setup outline:</strong>
-1. Create new SAML 2.0 app in Okta Admin → Applications
-2. Set ACS URL: <code>https://&lt;prism-central-ip&gt;:9440/api/nutanix/v3/idps/saml/callback</code>
-3. Set Entity ID: <code>https://&lt;prism-central-ip&gt;:9440</code>
-4. Map Okta attribute <code>groups</code> to Prism Central role
-5. Download Okta IdP metadata XML and upload to Prism Central</p>
-<hr />
-<h2 id="session-and-timeout-settings">Session and Timeout Settings<a class="headerlink" href="#session-and-timeout-settings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Prism Element → Settings → Security → Session Timeout
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  Timeout: 15 minutes (recommended for high-security environments)
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Prism Central → Settings → Security → Session Timeout
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  Same setting, applies to PC UI
-</code></pre></div>
-<hr />
-<h2 id="verify-authentication">Verify Authentication<a class="headerlink" href="#verify-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Test AD auth from CVM (requires ldapsearch)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://dc1.corp.local:389<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-nutanix@corp.local"</span><span class="w"> </span>-w<span class="w"> </span>&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"dc=corp,dc=local"</span><span class="w"> </span><span class="s2">"(sAMAccountName=testuser)"</span><span class="w"> </span>cn<span class="w"> </span>mail
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># NCC auth check</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>ldap_check
-</code></pre></div>
-<p><strong>From Prism:</strong>
-- Settings → Authentication → Test Directory → login with an AD user
-- Confirm role mapping applies: log in with an AD group member and verify their role</p>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-active-directory-authentication-wc-t.html">Active Directory in Prism Element</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-security-authentication-pc-t.html">in Prism Central</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_5:mul-security-authentication-saml-pc-iam-t.html">SAML providers</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Advanced-Admin-AOS:app-nutanix-cvm-password-requirments-c.html">CVM password rules</a></li>
+<li><a href="https://portal.nutanix.com/kb/3363">Sign-in problems, KB-3363</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Nutanix — Access Control</a></li>
@@ -7714,7 +7662,7 @@ Active Directory and LDAP integration for Prism Element and Prism Central, local
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

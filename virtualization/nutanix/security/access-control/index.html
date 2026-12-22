@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and...">
+        <meta name="description" content="Give people the right access in Nutanix: Prism Element role mappings, Prism Central roles and authorization policies, categories, projects, and regular reviews.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Access Control", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Access Control", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Give people the right access in Nutanix: Prism Element role mappings, Prism Central roles and authorization policies, categories, projects, and regular reviews.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Access Control - Chris KB" />
-<meta property="og:description" content="Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and..." />
+<meta property="og:description" content="Give people the right access in Nutanix: Prism Element role mappings, Prism Central roles and authorization policies, categories, projects, and regular reviews." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Access Control - Chris KB" />
-<meta property="twitter:description" content="Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and..." />
+<meta property="twitter:description" content="Give people the right access in Nutanix: Prism Element role mappings, Prism Central roles and authorization policies, categories, projects, and regular reviews." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/access-control.png" />
 </head>
   
@@ -1160,10 +1160,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#access-control-models" class="md-nav__link">
+  <a href="#prism-element-four-roles-for-the-whole-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Access Control Models
+        Prism Element: four roles for the whole cluster
       
     </span>
   </a>
@@ -1171,10 +1171,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-element-built-in-roles" class="md-nav__link">
+  <a href="#prism-central-roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism Element Built-In Roles
+        Prism Central: roles
       
     </span>
   </a>
@@ -1182,44 +1182,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-central-custom-roles-fine-grained-rbac" class="md-nav__link">
+  <a href="#prism-central-give-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism Central Custom Roles (Fine-Grained RBAC)
+        Prism Central: give access
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Prism Central Custom Roles (Fine-Grained RBAC)">
+    <nav class="md-nav" aria-label="Prism Central: give access">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-a-custom-role" class="md-nav__link">
+  <a href="#example-operators-for-production-vms-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create a Custom Role
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#assign-a-custom-role-to-users" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Assign a Custom Role to Users
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#permission-categories" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Permission Categories
+        Example: operators for production VMs only
       
     </span>
   </a>
@@ -1232,99 +1210,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#categories-tag-based-access-control" class="md-nav__link">
+  <a href="#categories-and-projects" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Categories (Tag-Based Access Control)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Categories (Tag-Based Access Control)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#create-categories" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create Categories
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#apply-categories-to-vms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Apply Categories to VMs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#use-categories-in-role-assignments" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Use Categories in Role Assignments
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#projects-self-service-workspaces" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Projects (Self-Service Workspaces)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Projects (Self-Service Workspaces)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#create-a-project" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create a Project
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#project-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Project Roles
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Logging
+        Categories and projects
       
     </span>
   </a>
@@ -1332,10 +1221,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-access-controls" class="md-nav__link">
+  <a href="#check-access-regularly" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify Access Controls
+        Check access regularly
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7495,21 +7395,7 @@
       
       
       
-        <span class="md-tag">access-control</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">nutanix</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">prism-central</span>
       
     
       
@@ -7535,210 +7421,205 @@
 
 <h1 id="nutanix-access-control">Nutanix — Access Control<a class="headerlink" href="#nutanix-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Nutanix RBAC in Prism Central — custom roles, categories-based VM access, projects, and self-service permissions. Covers Prism Element built-in roles and the Prism Central fine-grained RBAC model.
+Who may do what in Prism Element and Prism Central: the built-in roles, how to limit a role to certain VMs, and how to check who has access.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · Prism Central pc.7.x*
 </div>
-<p><img alt="Nutanix — Access Control" src="../../../../assets/virtualization-nutanix-security-access-control.svg" /></p>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Prism Central admin (for custom roles, categories, projects); Prism Element admin (for PE built-in role mappings)</li>
-<li><strong>Requires:</strong> Active Directory integration configured — see <a href="../authentication/">Authentication</a> before setting up role mappings</li>
+<li>Connect a directory first. See <a href="../authentication/">Authentication</a>.</li>
+<li>Give roles to <strong>groups</strong>, not to people. Then you add and remove access in Active Directory.</li>
+<li>Prism Element and Prism Central have <strong>separate</strong> roles. Access in one gives nothing in the other.</li>
 </ul>
+<p><img alt="Before you begin diagram: Directory group, Authorization policy, Role what they may do, Scope on which clusters, categories or projects, Prism Central" src="kroki-generated-7e17922f-0634-33db-a541-14f2fd540a6c.svg" /></p>
 <hr />
-<h2 id="access-control-models">Access Control Models<a class="headerlink" href="#access-control-models" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scope</th>
-<th>Mechanism</th>
-<th>Where configured</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Prism Element cluster-wide</td>
-<td>Built-in roles (Admin/Viewer/UserAdmin)</td>
-<td>PE → Settings → Role Mapping</td>
-</tr>
-<tr>
-<td>Prism Central multi-cluster</td>
-<td>Custom roles + entities</td>
-<td>PC → Administration → RBAC</td>
-</tr>
-<tr>
-<td>VM-level self-service</td>
-<td>Projects + Calm</td>
-<td>PC → Services → Self-Service</td>
-</tr>
-<tr>
-<td>Categories-based</td>
-<td>Category policies</td>
-<td>PC → Administration → Categories</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="prism-element-built-in-roles">Prism Element Built-In Roles<a class="headerlink" href="#prism-element-built-in-roles" title="Permanent link">&para;</a></h2>
-<p>Three roles — cannot be customised at the PE level:</p>
+<h2 id="prism-element-four-roles-for-the-whole-cluster">Prism Element: four roles for the whole cluster<a class="headerlink" href="#prism-element-four-roles-for-the-whole-cluster" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Description</th>
+<th>Can do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster Admin</td>
-<td>Full access: configure cluster, manage VMs, users</td>
+<td><strong>Viewer</strong></td>
+<td>Look, but not change anything</td>
 </tr>
 <tr>
-<td>User Admin</td>
-<td>Add/remove users and role mappings only</td>
+<td><strong>Backup Admin</strong></td>
+<td>Backup tasks</td>
 </tr>
 <tr>
-<td>Viewer</td>
-<td>Read-only access to all cluster data</td>
+<td><strong>Cluster Admin</strong></td>
+<td>All administration, except managing user accounts</td>
+</tr>
+<tr>
+<td><strong>User Admin</strong></td>
+<td>All administration, <strong>and</strong> user accounts. This is the most powerful role</td>
 </tr>
 </tbody>
 </table>
-<p>Assign via directory role mapping (see <a href="../authentication/">Authentication</a>) or for local users:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Prism Element → Settings → Users → Local Users → edit user → assign role
+<p>These roles can't be limited to certain VMs. So keep Prism Element for the platform team, and let everyone else use Prism Central.</p>
+<p><strong>Add a mapping:</strong></p>
+<ol>
+<li>Go to <strong>Settings → Role Mapping → New Mapping</strong>.</li>
+<li>Choose the directory, the type (<strong>Group</strong>) and the role.</li>
+<li>Enter the group name exactly as it's written in Active Directory.</li>
+<li>Save, and test with a member of the group.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ncli<span class="w"> </span>authconfig<span class="w"> </span>list-role-mappings<span class="w"> </span><span class="nv">name</span><span class="o">=</span>&lt;directory-name&gt;
 </code></pre></div>
 <hr />
-<h2 id="prism-central-custom-roles-fine-grained-rbac">Prism Central Custom Roles (Fine-Grained RBAC)<a class="headerlink" href="#prism-central-custom-roles-fine-grained-rbac" title="Permanent link">&para;</a></h2>
-<p>Prism Central lets you create custom roles with specific permissions per entity type.</p>
-<h3 id="create-a-custom-role">Create a Custom Role<a class="headerlink" href="#create-a-custom-role" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Prism Central → Administration → Roles → Create Role
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Name: VM-Operator
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Permissions:
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    Virtual Machines: View, Power On/Off, Launch Console
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    Volume Groups: View
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    Images: View
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  (disable everything else)
-</code></pre></div>
-<h3 id="assign-a-custom-role-to-users">Assign a Custom Role to Users<a class="headerlink" href="#assign-a-custom-role-to-users" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Prism Central → Administration → Roles → select role → Manage Assignments
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Add Assignment:
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    Users/Groups: infra-vm-ops (AD group)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    Scope: Project (recommended) or Cluster
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    Project: Team-A-Project (limits which VMs they can touch)
-</code></pre></div>
-<h3 id="permission-categories">Permission Categories<a class="headerlink" href="#permission-categories" title="Permanent link">&para;</a></h3>
-<p>Custom roles can grant/deny permissions across:
-- <strong>Cluster</strong> — cluster config, hosts, images, storage containers
-- <strong>Virtual Machines</strong> — create, delete, update, power, console, clone
-- <strong>Volume Groups</strong> — create, attach, detach
-- <strong>Categories</strong> — assign, remove
-- <strong>Reports</strong> — create, view, export
-- <strong>Projects</strong> — view, manage
-- <strong>Self Service</strong> — Calm blueprints, marketplace</p>
-<hr />
-<h2 id="categories-tag-based-access-control">Categories (Tag-Based Access Control)<a class="headerlink" href="#categories-tag-based-access-control" title="Permanent link">&para;</a></h2>
-<p>Categories are key-value tags applied to VMs, images, and subnets. They are the foundation of policy-based access in Prism Central.</p>
-<h3 id="create-categories">Create Categories<a class="headerlink" href="#create-categories" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Prism Central → Administration → Categories → Create Category
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Key: Team
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Values: platform, app-dev, dba
-</code></pre></div>
-<h3 id="apply-categories-to-vms">Apply Categories to VMs<a class="headerlink" href="#apply-categories-to-vms" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Prism Central → VMs → select VMs → Manage Categories
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Team:platform    (assign to infra VMs)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  Team:app-dev     (assign to dev team VMs)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Apply category via API (or use Calm/PC automation)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># This is typically done through PC UI or Calm blueprints</span>
-</code></pre></div>
-<h3 id="use-categories-in-role-assignments">Use Categories in Role Assignments<a class="headerlink" href="#use-categories-in-role-assignments" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Prism Central → Administration → Roles → select role → Manage Assignments
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  Add Assignment:
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    Group: app-dev-team
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    Scope: Category Filter → Team=app-dev
-</code></pre></div>
-<p>App-dev team members can only see and manage VMs tagged <code>Team=app-dev</code>.</p>
-<hr />
-<h2 id="projects-self-service-workspaces">Projects (Self-Service Workspaces)<a class="headerlink" href="#projects-self-service-workspaces" title="Permanent link">&para;</a></h2>
-<p>Projects group users, quotas, networks, and VMs into isolated workspaces. Used with Calm for self-service provisioning.</p>
-<h3 id="create-a-project">Create a Project<a class="headerlink" href="#create-a-project" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Prism Central → Self Service → Projects → Create Project
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Name: Team-A
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  Clusters: allowed clusters
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  Subnets: allowed VLANs
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  Users: 
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    - infra-team (Cluster Admin)
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    - app-dev-team (Developer — can deploy from blueprints)
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  Quotas:
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    vCPU: 200
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    Memory: 512 GB
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    Storage: 10 TB
-</code></pre></div>
-<h3 id="project-roles">Project Roles<a class="headerlink" href="#project-roles" title="Permanent link">&para;</a></h3>
+<h2 id="prism-central-roles">Prism Central: roles<a class="headerlink" href="#prism-central-roles" title="Permanent link">&para;</a></h2>
+<p>These are the built-in roles you'll need most. The <a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide:ssp-ssp-built-in-roles-pc-r.html">full list</a> has more than 50.</p>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>What they can do within the project</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Project Admin</td>
-<td>Full admin within project scope</td>
+<td><strong>Super Admin</strong></td>
+<td>Everything, including who is an administrator. Give it to very few people</td>
 </tr>
 <tr>
-<td>Developer</td>
-<td>Deploy Calm blueprints, manage own VMs</td>
+<td><strong>Prism Admin</strong></td>
+<td>Daily administration. Can't make other people administrators</td>
 </tr>
 <tr>
-<td>Consumer</td>
-<td>Use deployed apps, no provisioning</td>
+<td><strong>Prism Viewer</strong></td>
+<td>Read-only access to everything, for example for auditors</td>
 </tr>
 <tr>
-<td>Operator</td>
-<td>Monitor and run day-2 ops on deployed apps</td>
+<td><strong>Virtual Machine Admin</strong></td>
+<td>Full control of VMs</td>
+</tr>
+<tr>
+<td><strong>Virtual Machine Operator</strong></td>
+<td>Daily VM tasks</td>
+</tr>
+<tr>
+<td><strong>Storage Admin</strong></td>
+<td>Storage objects</td>
+</tr>
+<tr>
+<td><strong>Network Infra Admin</strong> / <strong>VPC Admin</strong></td>
+<td>Physical and overlay networks</td>
+</tr>
+<tr>
+<td><strong>Flow Policy Author</strong></td>
+<td>Firewall policies between VMs, without managing categories</td>
+</tr>
+<tr>
+<td><strong>Disaster Recovery Admin</strong></td>
+<td>Protection policies and recovery plans</td>
+</tr>
+<tr>
+<td><strong>Backup Admin</strong></td>
+<td>Backup operations. Use it for the backup product's account</td>
+</tr>
+<tr>
+<td><strong>Project Manager</strong> / <strong>Project Admin</strong></td>
+<td>Self-service. Project Manager replaces the older Self-Service Admin role</td>
 </tr>
 </tbody>
 </table>
+<p><strong>No role fits?</strong> Create one under <strong>Admin Center → IAM → Roles → Create Role → New Role</strong>. Add the operations it needs, and accept the related operations that Prism suggests, otherwise some screens don't work. You can't change built-in roles, but you can duplicate them.</p>
 <hr />
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>All administrative actions in Prism are audit-logged.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Prism Element → Settings → Audit Trails
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  Filter by user, time, entity type, and action
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  Export audit trail as CSV
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Prism Central → Activity → Audit Logs
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  Cross-cluster audit log with same filtering
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># NCC security audit check</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ncc<span class="w"> </span>--health_checks<span class="w"> </span>audit_log_check<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-</code></pre></div>
+<h2 id="prism-central-give-access">Prism Central: give access<a class="headerlink" href="#prism-central-give-access" title="Permanent link">&para;</a></h2>
+<p>An <strong>authorization policy</strong> connects three things: a role, a scope and the people.</p>
+<ol>
+<li>Go to <strong>Admin Center → IAM → Authorization Policies → Create Authorization Policy</strong>.</li>
+<li>Choose one role.</li>
+<li>Choose the scope:<ul>
+<li><strong>Full Access:</strong> everything the role covers.</li>
+<li><strong>Configure Access:</strong> only certain clusters, categories or other objects.</li>
+</ul>
+</li>
+<li>Add the groups or users, and save.</li>
+<li>Sign in as a test user. Check what they <strong>can</strong> do and what they <strong>can't</strong>.</li>
+</ol>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Some objects don't follow a cluster or category limit</p>
+<p>If you limit a policy to certain clusters or categories, objects that don't have those properties aren't included. Users may miss things they need. Nutanix has a list of these objects in the security guide.</p>
+</div>
+<h3 id="example-operators-for-production-vms-only">Example: operators for production VMs only<a class="headerlink" href="#example-operators-for-production-vms-only" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Part</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Connection refused to Prism (10.x.x.x:9440)</code></td>
-<td>Verify cluster connectivity and that Prism Central/Element is running with <code>curl --cacert "$CA" https://&lt;prism-ip&gt;:9440/api/nutanix/v3/clusters</code>.</td>
+<td>Role</td>
+<td>Virtual Machine Operator</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Configure Access → VM → category <code>Environment: Production</code></td>
+</tr>
+<tr>
+<td>Who</td>
+<td>Group <code>nutanix-prod-operators</code></td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>A new VM is only covered <strong>after</strong> it gets the category. Add the category when you create the VM. Be careful who may change categories: a person who can change them can also change who has access.</p>
 <hr />
-<h2 id="verify-access-controls">Verify Access Controls<a class="headerlink" href="#verify-access-controls" title="Permanent link">&para;</a></h2>
+<h2 id="categories-and-projects">Categories and projects<a class="headerlink" href="#categories-and-projects" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Category</th>
+<th>Project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>A label such as <code>Environment: Production</code></td>
+<td>A group of resources and people, with quotas</td>
+</tr>
+<tr>
+<td>Use it for</td>
+<td>Policies: access, firewall, protection</td>
+<td>Self-service for a team or a customer</td>
+</tr>
+</tbody>
+</table>
+<p>From pc.7.6, every category belongs to one project. Categories from older versions move to the Default Project and still work everywhere. Only categories of the Default Project can be shared with other projects.</p>
+<hr />
+<h2 id="check-access-regularly">Check access regularly<a class="headerlink" href="#check-access-regularly" title="Permanent link">&para;</a></h2>
+<p>Every three months:</p>
 <ul>
-<li>Log in with an AD user in each role and confirm they see (and cannot modify) what their role permits</li>
-<li>Confirm category-based scope: <code>Team:app-dev</code> user cannot see or power <code>Team:platform</code> VMs</li>
-<li>Check project quotas: Prism Central → Projects → select project → Usage tab</li>
+<li>[ ] Compare <strong>Super Admin</strong> and <strong>User Admin</strong> with the list of people who should have them.</li>
+<li>[ ] Check the members of the mapped groups in Active Directory.</li>
+<li>[ ] Remove local accounts that nobody uses.</li>
+<li>[ ] Look at service accounts: who owns them, and do they still need these rights?</li>
+<li>[ ] Review the audit list in Prism Central for unexpected changes.</li>
 </ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Local users on a cluster</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ncli<span class="w"> </span>user<span class="w"> </span>list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># SSH keys that give access to the CVMs</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>list-public-keys
+</code></pre></div>
+<p>SSH keys give access without a role. When an administrator leaves, remove their key too.</p>
 <hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-security-role-permissions-wc-t.html">Role mapping in Prism Element</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-authorization-policy-iam-pc-c.html">Authorization policies</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Admin-Center-Guide:ssp-project-scoped-categories-overview-c.html">Categories per project</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Nutanix — Authentication</a></li>
@@ -7766,7 +7647,7 @@ Nutanix RBAC in Prism Central — custom roles, categories-based VM access, proj
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     

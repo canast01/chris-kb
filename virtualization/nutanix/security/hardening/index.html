@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security...">
+        <meta name="description" content="Harden a Nutanix cluster: passwords, SSH keys and lockdown, security profiles in AOS 7.6, certificates, network access, logging, and how to avoid locking yourself out.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Hardening", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nutanix — Hardening", "url": "https://chrisanastasiadis.com/virtualization/nutanix/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Harden a Nutanix cluster: passwords, SSH keys and lockdown, security profiles in AOS 7.6, certificates, network access, logging, and how to avoid locking yourself out.", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nutanix — Hardening - Chris KB" />
-<meta property="og:description" content="CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security..." />
+<meta property="og:description" content="Harden a Nutanix cluster: passwords, SSH keys and lockdown, security profiles in AOS 7.6, certificates, network access, logging, and how to avoid locking yourself out." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/nutanix/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Nutanix — Hardening - Chris KB" />
-<meta property="twitter:description" content="CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security..." />
+<meta property="twitter:description" content="Harden a Nutanix cluster: passwords, SSH keys and lockdown, security profiles in AOS 7.6, certificates, network access, logging, and how to avoid locking yourself out." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/nutanix/security/hardening.png" />
 </head>
   
@@ -1244,10 +1244,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cvm-password-policy" class="md-nav__link">
+  <a href="#what-nutanix-already-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CVM Password Policy
+        What Nutanix already does
       
     </span>
   </a>
@@ -1255,44 +1255,55 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssh-hardening" class="md-nav__link">
+  <a href="#1-passwords-and-management-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSH Hardening
+        1. Passwords and management ports
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="SSH Hardening">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-directory-and-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Directory and roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ssh-keys-and-cluster-lockdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. SSH keys and cluster lockdown
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. SSH keys and cluster lockdown">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#restrict-ssh-access-cluster-lockdown" class="md-nav__link">
+  <a href="#more-ssh-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restrict SSH Access (Cluster Lockdown)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#cvm-ssh-key-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CVM SSH Key Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ssh-server-config-ahv-hypervisor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH Server Config (AHV Hypervisor)
+        More SSH limits
       
     </span>
   </a>
@@ -1305,10 +1316,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-ssl-configuration" class="md-nav__link">
+  <a href="#5-security-profile" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS / SSL Configuration
+        5. Security profile
       
     </span>
   </a>
@@ -1316,10 +1327,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#port-exposure-lockdown" class="md-nav__link">
+  <a href="#6-limit-network-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Port Exposure Lockdown
+        6. Limit network access
       
     </span>
   </a>
@@ -1327,10 +1338,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#prism-element-security-settings" class="md-nav__link">
+  <a href="#7-logs-and-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prism Element Security Settings
+        7. Logs and checks
       
     </span>
   </a>
@@ -1338,10 +1349,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#network-segmentation" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Segmentation
+        Verify
       
     </span>
   </a>
@@ -1349,32 +1360,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nutanix-security-dashboard" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Nutanix Security Dashboard
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nutanix-insights-call-home" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Nutanix Insights (Call-Home)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hardening-verification-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hardening Verification Checklist
+        Sources
       
     </span>
   </a>
@@ -7450,13 +7439,6 @@
       
       
       
-        <span class="md-tag">cis</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">hardening</span>
       
     
@@ -7483,260 +7465,245 @@
 
 <h1 id="nutanix-hardening">Nutanix — Hardening<a class="headerlink" href="#nutanix-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security configuration, port lockdown, SSL/TLS settings, and Nutanix Security Configuration Guide alignment (CIS Nutanix benchmark).
+What to change after a cluster is built, in a safe order, and how to avoid locking yourself out.
 
-*Applies to: AOS 6.x · AHV*
+*Applies to: AOS 7.x · AHV 10.x and 11.x*
 </div>
-<p><img alt="Nutanix — Hardening" src="../../../../assets/virtualization-nutanix-security-hardening.svg" /></p>
+
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> CVM SSH (nutanix), Prism Element admin</li>
-<li><strong>Reference:</strong> Nutanix Security Configuration Guide (available from Nutanix Portal — search "SCG") — aligns with STIG/CIS benchmarks</li>
-<li><strong>Snapshot first:</strong> Take a Prism snapshot of CVMs before making security config changes</li>
-</ul>
-<hr />
-<h2 id="cvm-password-policy">CVM Password Policy<a class="headerlink" href="#cvm-password-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check current password policy (Prism Element → Settings → Security → Cluster Lockdown not for password policy)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Password policy is configured via ncli:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-password-complexity-policy
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Enforce password complexity</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-password-complexity-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nv">enabled</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>min-length<span class="o">=</span><span class="m">14</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>min-uppercase<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>min-lowercase<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>min-numeric<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>min-special-chars<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nv">history</span><span class="o">=</span><span class="m">6</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Set max password age (days)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-password-aging-policy<span class="w"> </span><span class="nv">enabled</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>max-age<span class="o">=</span><span class="m">90</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Lock account after failed logins</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-lockout-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="nv">enabled</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>failed-login-attempts<span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>lockout-period<span class="o">=</span><span class="m">30</span>
-</code></pre></div>
-<hr />
-<h2 id="ssh-hardening">SSH Hardening<a class="headerlink" href="#ssh-hardening" title="Permanent link">&para;</a></h2>
-<h3 id="restrict-ssh-access-cluster-lockdown">Restrict SSH Access (Cluster Lockdown)<a class="headerlink" href="#restrict-ssh-access-cluster-lockdown" title="Permanent link">&para;</a></h3>
-<p>Nutanix Cluster Lockdown disables SSH root access and allows key-only login per approved IP/key list.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Prism Element → Settings → Security → Cluster Lockdown
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Enable Cluster Lockdown: Yes
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Add SSH public keys for each admin user
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Optionally restrict to specific source IPs
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify lockdown is enabled via CLI</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-security-config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>lockdown
-</code></pre></div>
-<h3 id="cvm-ssh-key-management">CVM SSH Key Management<a class="headerlink" href="#cvm-ssh-key-management" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Add an authorized key to all CVMs</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>allssh<span class="w"> </span><span class="s2">"echo 'ssh-rsa AAAA... user@host' &gt;&gt; ~/.ssh/authorized_keys"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Remove a key (find and delete the specific line)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>allssh<span class="w"> </span><span class="s2">"sed -i '/user@host/d' ~/.ssh/authorized_keys"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># List current authorized keys</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>allssh<span class="w"> </span><span class="s2">"cat ~/.ssh/authorized_keys"</span>
-</code></pre></div>
-<h3 id="ssh-server-config-ahv-hypervisor">SSH Server Config (AHV Hypervisor)<a class="headerlink" href="#ssh-server-config-ahv-hypervisor" title="Permanent link">&para;</a></h3>
-<p>Apply on each AHV host (requires root access — only via Prism Element → Hardware → host console):</p>
 <div class="admonition danger">
-<p class="admonition-title">SSH settings and restart steps removed</p>
-<p>The old settings turned off root sign-ins on every AHV host and only allowed one account. <strong>If the cluster uses root sign-ins to manage its hosts, they could stop working properly.</strong> We haven't confirmed whether it does. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the Nutanix and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. <strong>Contact vendor support before changing anything else.</strong> <strong>Don't change another host, restart anything, or put a host into maintenance mode until Nutanix support has checked the cluster.</strong> This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<p><strong>Use the vendor's current guide for your exact version.</strong> Standard Linux changes may be unsupported, replaced by an update, or stop the product from working.</p>
-<ol>
-<li>Get the product owner and vendor support to confirm which sign-in settings you can change.</li>
-<li>List every account and system that connects, including management, backup, monitoring, cluster and support access.</li>
-<li>Back up the settings and test the recovery plan. Keep a session open and check approved console access.</li>
-<li>Test allowed keys or accounts from a <strong>separate</strong> session. Make sure blocked accounts can't sign in.</li>
-<li>Get approval and follow the vendor's plan for <strong>one system at a time</strong>. Check all services and connections before changing another.</li>
-<li>If anything fails, stop and contact support. <strong>Don't rebuild keys, create accounts, restart services or weaken security to clear an error.</strong></li>
-</ol>
-<hr />
-<h2 id="tls-ssl-configuration">TLS / SSL Configuration<a class="headerlink" href="#tls-ssl-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check current cipher suite policy</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-ssl-key-config
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Enforce TLS 1.2+ (disable TLS 1.0/1.1)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-ssl-key-config<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>key-type<span class="o">=</span>RSA_2048<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>cluster-certification-chain-key<span class="o">=</span><span class="s2">""</span><span class="w">  </span><span class="c1"># leave blank to use Nutanix self-signed</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># For custom SSL cert (recommended — avoids browser warnings):</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Prism Element → Settings → SSL Certificate → Import Certificate</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Upload your PEM-encoded cert, intermediate chain, and private key</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Private key does not match certificate: Key mismatch detected</code></td>
-<td>Compare the public keys: <code>openssl x509 -in &lt;cert&gt; -noout -pubkey</code> and <code>openssl pkey -in &lt;key&gt; -pubout</code>. <strong>Both must work</strong>, and their output must match.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="port-exposure-lockdown">Port Exposure Lockdown<a class="headerlink" href="#port-exposure-lockdown" title="Permanent link">&para;</a></h2>
-<p>Nutanix uses a firewall (iptables on CVM, firewalld on AHV). The key principle is: <strong>only ports listed in the Nutanix Port Reference should be open</strong>.</p>
-<p>Key ports that must remain open:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9440</td>
-<td>TCP</td>
-<td>Prism UI (HTTPS)</td>
-</tr>
-<tr>
-<td>2009</td>
-<td>TCP</td>
-<td>CVM to CVM (inter-cluster replication)</td>
-</tr>
-<tr>
-<td>2100</td>
-<td>TCP</td>
-<td>CVM to hypervisor</td>
-</tr>
-<tr>
-<td>9443</td>
-<td>TCP</td>
-<td>Prism Central HTTPS</td>
-</tr>
-<tr>
-<td>5988, 5989</td>
-<td>TCP</td>
-<td>CIM provider (vCenter)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>HTTPS (outbound to LCM, Insights)</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>HTTP (redirect to 443 only)</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Review iptables rules on a CVM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>iptables<span class="w"> </span>-L<span class="w"> </span>-n
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify AHV firewall</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>allssh<span class="w"> </span><span class="s2">"sudo iptables -L -n -v | grep -E 'DROP|REJECT' | head -20"</span>
-</code></pre></div>
-<hr />
-<h2 id="prism-element-security-settings">Prism Element Security Settings<a class="headerlink" href="#prism-element-security-settings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Prism Element → Settings → Security:
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>1. HTTP Strict Transport Security (HSTS)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>   Enable HSTS for Prism Web Console
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>2. Cluster Lockdown (SSH management — see above)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>3. Data-at-Rest Encryption
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>   Enable per-container or cluster-wide (see Encryption page)
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>4. Authentication
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>   Configure LDAP/AD (see Authentication page)
-</code></pre></div>
-<hr />
-<h2 id="network-segmentation">Network Segmentation<a class="headerlink" href="#network-segmentation" title="Permanent link">&para;</a></h2>
+<p class="admonition-title">Don't lock yourself out</p>
 <ul>
-<li>Place <strong>CVM management traffic</strong> on a dedicated management VLAN (IPMI, CVM, AHV management IPs)</li>
-<li>Place <strong>VM traffic</strong> on separate VLANs — never mix VM and CVM management traffic</li>
-<li>Restrict <strong>Prism port 9440</strong> to admin jump hosts only via firewall rules upstream</li>
-<li>Disable <strong>IPMI default credentials</strong> before deploying (change BMC/IPMI password immediately after imaging)</li>
+<li>Check that you can reach the hosts' consoles through IPMI, iDRAC or iLO. That's your way back if SSH stops working.</li>
+<li>Keep one SSH session open while you change SSH settings, and test with a second one.</li>
+<li>Don't install agents or packages on the CVM or AHV, and don't edit their system files. Upgrades remove them, and Nutanix doesn't support them.</li>
+<li><strong>Never take or restore a VM snapshot of a CVM.</strong> It isn't a way to undo a change, and it can damage the cluster.</li>
+</ul>
+</div>
+<ul>
+<li>Health checks must pass, and data resiliency must be <strong>OK</strong>.</li>
+<li>Make one change at a time, on a test cluster first.</li>
+</ul>
+<p><img alt="Before you begin diagram: 1. Passwords and management ports, 2. Directory and roles, 3. Certificates, 4. SSH keys and lockdown" src="kroki-generated-b3f17794-9463-3bcb-9569-62b121216ee4.svg" /></p>
+<hr />
+<h2 id="what-nutanix-already-does">What Nutanix already does<a class="headerlink" href="#what-nutanix-already-does" title="Permanent link">&para;</a></h2>
+<p>CVMs, AHV hosts and Prism Central come hardened. A built-in tool, SCMA, compares them with the security baseline, which includes the US government's STIG rules, and puts settings back when they drift. So a manual change to a system file doesn't last. Use the supported settings below.</p>
+<hr />
+<h2 id="1-passwords-and-management-ports">1. Passwords and management ports<a class="headerlink" href="#1-passwords-and-management-ports" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Change the default passwords of <code>admin</code>, <code>nutanix</code> and <code>root</code> on CVMs, hosts and Prism Central.</li>
+<li>Change the password on every node's own management port (IPMI, iDRAC, iLO), and put these ports on a separate network.</li>
+<li>Keep emergency passwords in a vault, and note who takes them out.</li>
+</ul>
+<p>NCC warns about default passwords. See <a href="../authentication/">Authentication</a> for the steps and rules.</p>
+<h2 id="2-directory-and-roles">2. Directory and roles<a class="headerlink" href="#2-directory-and-roles" title="Permanent link">&para;</a></h2>
+<p>Use named accounts from your directory, with multi-factor sign-in through a SAML provider in Prism Central. See <a href="../access-control/">Access Control</a>.</p>
+<h2 id="3-certificates">3. Certificates<a class="headerlink" href="#3-certificates" title="Permanent link">&para;</a></h2>
+<p>Prism comes with a self-signed certificate. Replace it with one from your own or a public authority: in Prism Element, <strong>Settings → SSL Certificate → Replace Certificate</strong>. Do the same in Prism Central.</p>
+<table>
+<thead>
+<tr>
+<th>Supported key</th>
+<th>Signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA 2048 or 4096</td>
+<td>SHA-256, SHA-384 or SHA-512</td>
+</tr>
+<tr>
+<td>ECDSA prime256v1</td>
+<td>ecdsa-with-sha256</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>SHA-1 isn't supported, not even in the root certificate.</li>
+<li>One certificate covers the whole cluster. Put the cluster's name, its virtual IP and all CVM addresses in it.</li>
+<li>Don't combine ECDSA certificates with client authentication on a cluster that is registered to Prism Central.</li>
+<li>Set a reminder before it expires.</li>
 </ul>
 <hr />
-<h2 id="nutanix-security-dashboard">Nutanix Security Dashboard<a class="headerlink" href="#nutanix-security-dashboard" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Prism Central → Security → Security Planning
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Shows STIG/CIS compliance status per cluster
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  Identifies deviations from the Security Configuration Guide
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  Generates compliance reports
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Prism Central → Alerts → Security Alerts
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  Monitors for brute force, unusual API access, failed auth, etc.
+<h2 id="4-ssh-keys-and-cluster-lockdown">4. SSH keys and cluster lockdown<a class="headerlink" href="#4-ssh-keys-and-cluster-lockdown" title="Permanent link">&para;</a></h2>
+<p>With lockdown, SSH accepts only keys and no passwords, for the <code>nutanix</code> and <code>admin</code> accounts on CVMs and AHV hosts.</p>
+<ol>
+<li>Create a key pair for each administrator, protected by a passphrase: <code>ssh-keygen -t ecdsa -b 521</code>.</li>
+<li>In Prism Element, go to <strong>Settings → Cluster Lockdown → New user SSH Key</strong>, and add each <strong>public</strong> key.</li>
+<li><strong>Test the key</strong> in a new window: <code>ssh -i &lt;private-key-file&gt; nutanix@&lt;cvm-ip&gt;</code>.</li>
+<li>Only then clear <strong>Enable Remote Login with Password</strong>.</li>
+<li>Test again: a password must fail and the key must work.</li>
+</ol>
+<p>If you remove all keys and turn off passwords, nobody can use SSH, including Nutanix Support. You can turn passwords back on in Prism.</p>
+<h3 id="more-ssh-limits">More SSH limits<a class="headerlink" href="#more-ssh-limits" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># See the current SSH settings</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-cvm-security-config
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># People who sign in with a password as nutanix get the lower admin rights</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-cvm-security-params<span class="w"> </span>ssh-security-level<span class="o">=</span>limited
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Allow SSH only from your jump host. Add the address FIRST, then turn on the limit</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-cvm-security-params<span class="w"> </span>add-to-ssh-whitelist<span class="o">=</span>&lt;jump-host-ip&gt;
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-cvm-security-params<span class="w"> </span>ip-restriction<span class="o">=</span>restricted
 </code></pre></div>
-<hr />
-<h2 id="nutanix-insights-call-home">Nutanix Insights (Call-Home)<a class="headerlink" href="#nutanix-insights-call-home" title="Permanent link">&para;</a></h2>
-<p>Nutanix Insights sends cluster health telemetry to Nutanix for proactive support. Review what data is sent before disabling:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Prism Element → Settings → Pulse → Disable Pulse
-</code></pre></div>
-<p>For air-gapped clusters, disable Pulse and LCM dark site mode:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Configure LCM dark site (local LCM repository)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Prism Central → LCM → Settings → Use Dark Site</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Point to your internal LCM mirror URL</span>
-</code></pre></div>
-<hr />
-<h2 id="hardening-verification-checklist">Hardening Verification Checklist<a class="headerlink" href="#hardening-verification-checklist" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command / Path</th>
+<th><code>ssh-security-level</code></th>
+<th>Effect for the <code>nutanix</code> account</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster Lockdown enabled</td>
-<td>Prism → Settings → Security → Cluster Lockdown = On</td>
+<td><code>default</code></td>
+<td>Full rights with a password or a key</td>
 </tr>
 <tr>
-<td>Password complexity policy</td>
-<td><code>ncli cluster get-password-complexity-policy</code></td>
+<td><code>limited</code></td>
+<td>Lower rights with a password, full rights with a key</td>
 </tr>
 <tr>
-<td>Account lockout policy</td>
-<td><code>ncli cluster edit-lockout-policy</code></td>
-</tr>
-<tr>
-<td>TLS 1.0/1.1 disabled</td>
-<td><code>ncli cluster get-ssl-key-config</code></td>
-</tr>
-<tr>
-<td>Custom SSL cert installed</td>
-<td>Prism → Settings → SSL Certificate</td>
-</tr>
-<tr>
-<td>Default admin password changed</td>
-<td><code>ncli user change-password username=admin</code></td>
-</tr>
-<tr>
-<td>IPMI/BMC default password changed</td>
-<td>Via each node's IPMI console</td>
-</tr>
-<tr>
-<td>NCC security checks</td>
-<td><code>ncc --health_checks run_all</code> → filter security category</td>
+<td><code>restricted</code></td>
+<td>Lower rights always</td>
 </tr>
 </tbody>
 </table>
+<div class="admonition danger">
+<p class="admonition-title">Two settings to be careful with</p>
+<ul>
+<li><code>ip-restriction=restricted</code> with a wrong address blocks SSH. You then need the console to fix it.</li>
+<li><code>enable-lock-status=true</code> freezes the security settings. <strong>Only Nutanix Support can undo it.</strong></li>
+</ul>
+</div>
 <hr />
+<h2 id="5-security-profile">5. Security profile<a class="headerlink" href="#5-security-profile" title="Permanent link">&para;</a></h2>
+<p>In AOS 7.6, one choice sets all the hardening options of the CVMs and hosts.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Standard</th>
+<th>Elevated</th>
+<th>Strict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline check (SCMA)</td>
+<td>Weekly</td>
+<td>Daily</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>Shortest password</td>
+<td>8</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Wrong passwords before a lock</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Lock ends after</td>
+<td>15 minutes</td>
+<td>15 minutes</td>
+<td><strong>Never on its own</strong></td>
+</tr>
+<tr>
+<td>Extra CPU protections</td>
+<td>Off</td>
+<td>On</td>
+<td>On</td>
+</tr>
+<tr>
+<td>File integrity check (AIDE) and sign-in banner</td>
+<td>Off</td>
+<td>Off</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Crash dumps</td>
+<td>On</td>
+<td>On</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Effect on performance</td>
+<td>Small</td>
+<td>Higher</td>
+<td>Highest</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Set it:</strong></p>
+<ol>
+<li>In Prism Central, go to <strong>Infrastructure → Network &amp; Security → Security Dashboard</strong>.</li>
+<li>In the <strong>Hardening</strong> box, choose <strong>Configure</strong> under Security Profiles, then <strong>Manage</strong> for the cluster.</li>
+<li>Choose the profile and confirm.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">This restarts the hosts one after the other</p>
+<p>Plan it like an upgrade. VMs that can't move, such as those with GPU passthrough, need downtime. Clusters with fewer than three nodes don't restart by themselves: you restart the hosts yourself.</p>
+</div>
+<p><strong>Which one?</strong> Standard for most clusters. Elevated or Strict when your security rules ask for it, after a performance test. With Strict, a locked account stays locked, and missing crash dumps make support cases harder.</p>
+<p><strong>On AOS 7.5 and older</strong>, set options one by one, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-cvm-security-params<span class="w"> </span>enable-high-strength-password<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-cvm-security-params<span class="w"> </span>enable-aide<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>edit-hypervisor-security-params<span class="w"> </span>enable-high-strength-password<span class="o">=</span><span class="nb">true</span>
+</code></pre></div>
+<p>In 7.6, Nutanix has deprecated these commands for everything except the SSH settings, and what they show for other settings may be wrong. Use the profile there.</p>
+<hr />
+<h2 id="6-limit-network-access">6. Limit network access<a class="headerlink" href="#6-limit-network-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only administrators and management tools may reach port 9440 and SSH. Users' computers don't need them.</li>
+<li>No internet access <strong>to</strong> the cluster, ever.</li>
+<li>Keep guest VMs out of the VLAN of the hosts and CVMs.</li>
+<li>Turn on the remote support tunnel only while Nutanix is working on a case.</li>
+<li>Between VMs, use Flow Network Security. Start its policies in monitor mode before you enforce them.</li>
+</ul>
+<p>See <a href="../../architecture/ports/">Ports</a> for the exact list. Don't write your own firewall rules on the CVM or host. SCMA or an upgrade removes them.</p>
+<hr />
+<h2 id="7-logs-and-checks">7. Logs and checks<a class="headerlink" href="#7-logs-and-checks" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Send logs to a syslog server that cluster administrators can't change. See <a href="../../architecture/integrations/">Integrations</a>.</li>
+<li>Turn on <a href="../encryption/">data-at-rest encryption</a> if disks may leave the building. Read the warnings first.</li>
+<li>Look at the Security Dashboard every week for new vulnerabilities and STIG results.</li>
+<li>Stay on a supported release. See <a href="../../release-notes/">Release Notes</a>.</li>
+<li>Protect backups with separate accounts and immutable copies, so that a stolen Prism account can't delete them.</li>
+</ul>
+<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Nothing should fail about passwords, certificates or services</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ncc<span class="w"> </span>health_checks<span class="w"> </span>run_all
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># The keys and SSH settings are what you expect</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>list-public-keys
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ncli<span class="w"> </span>cluster<span class="w"> </span>get-cvm-security-config
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Who may manage the cluster</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>ncli<span class="w"> </span>user<span class="w"> </span>list
+</code></pre></div>
+<p>From another computer, check that the certificate is trusted and that SSH with a password is refused:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;prism-name&gt;:9440<span class="w"> </span>-servername<span class="w"> </span>&lt;prism-name&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh<span class="w"> </span>-o<span class="w"> </span><span class="nv">PubkeyAuthentication</span><span class="o">=</span>no<span class="w"> </span>nutanix@&lt;cvm-ip&gt;
+</code></pre></div>
+<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:sec-controller-virtual-machine-t.html">CVM security hardening</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-security-profiles-configure-pc-t.html">Security profiles</a> and <a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:sec-security-profile-hardening-settings-mapping-pc-r.html">their settings</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-security-cluster-lockdown-wc-t.html">Cluster lockdown</a></li>
+<li><a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:wc-recommended-key-combinations-prism-r.html">Supported certificate keys</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Nutanix — Access Control</a></li>
 <li><a href="../authentication/">Nutanix — Authentication</a></li>
-<li><a href="../../operations/health-checks/">Nutanix — Health Checks</a></li>
+<li><a href="../access-control/">Nutanix — Access Control</a></li>
+<li><a href="../encryption/">Nutanix — Encryption</a></li>
 </ul>
 
 
@@ -7760,7 +7727,7 @@ CVM OS hardening, AHV hypervisor hardening, Prism Element/Central security confi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:59:58 UTC"><span class="timeago" datetime="2026-12-22T14:59:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:59:58 UTC">2026-12-22</span>
   </span>
 
     
