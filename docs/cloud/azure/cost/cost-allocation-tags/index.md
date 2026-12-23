@@ -1,105 +1,84 @@
 ---
 tags:
   - azure
-description: "Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres."
+  - cost
+description: "Split Azure costs with tags: inherit tags in the bill, find costs without a tag, divide shared services, and start with showing before charging."
 ---
 # Cost Allocation Tags
 
 <div class="kb-summary">
-Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres.
+With tags you can say which team or application causes which costs. That works only if nearly everything has one.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-enforcement_with_policy: "Enforcement with Policy" {shape: rectangle}
-cost_allocation_rules: "Cost Allocation Rules" {shape: rectangle}
-tag_inheritance: "Tag Inheritance" {shape: rectangle}
-reporting_on_tag_coverage: "Reporting on Tag Coverage" {shape: rectangle}
+t: "Tag at the\nresource group"
+i: "Inheritance in\nCost Management"
+u: "Each line of\nthe bill"
+r: "Report for\neach team"
 
-enforcement_with_policy -> cost_allocation_rules: uses
-cost_allocation_rules -> tag_inheritance: uses
-tag_inheritance -> reporting_on_tag_coverage: uses
+t -> i -> u -> r
 ```
 
-## Enforcement with Policy
+## 1. Which tag?
 
-Use Azure Policy to enforce tag presence and valid values. The built-in `Require a tag on resources` and `Require a tag and its value on resources` policies cover most cases.
+One is enough: `costcenter`. Which others there are and how to enforce them: [Tagging Standards](../../governance/tagging-standards/index.md).
 
-```bash
-# Assign built-in "Require a tag on resources" policy at subscription scope
-az policy assignment create \
-  --name "require-cost-centre-tag" \
-  --policy "871b6d14-10aa-478d-b590-94f262ecfa99" \
-  --scope "/subscriptions/<subscription-id>" \
-  --params '{"tagName": {"value": "cost-centre"}}'
+## 2. Turn on inheritance
 
-# List all policy assignments on a subscription
-az policy assignment list \
-  --scope "/subscriptions/<subscription-id>" \
-  --output table
+Some resources can't have tags or don't pass them to the bill. *Tag inheritance* solves that: tags of the subscription and the resource group are written to each line of the bill. The resources themselves don't change.
 
-# Check compliance state for the assignment
-az policy state list \
-  --policy-assignment "require-cost-centre-tag" \
-  --query "[?complianceState=='NonCompliant'].{Resource:resourceId}" \
-  --output table
-```
+1. **Cost Management** → scope: billing account (EA), billing profile (MCA) or subscription.
+2. **Settings** → **Configuration** (with MCA: **Manage billing profile**) → **Tag inheritance** → **Edit** → **Automatically apply subscription and resource group tags to new data**.
+3. Decide what wins if the resource has the same tag with another value.
 
-### Policy Effect Options for Tag Enforcement
+It takes up to 24 hours and applies to the **current month**, not to the past.
 
-| Effect | Behaviour |
+## 3. What has no tag?
+
+**Cost analysis** → **Group by** → **Tag** → `costcenter`. The bar **Untagged** should be under 5 %. Otherwise nobody believes the report.
+
+If there's more: reservations, support and Marketplace often have no tag. Put them in an extra line "shared", don't hide them.
+
+## 4. Shared services
+
+Firewall, hub and logs belong to everybody. Three ways:
+
+| Way | Good for |
 |---|---|
-| `Audit` | Logs non-compliant resources; does not block creation |
-| `Deny` | Blocks resource creation/update if tag is missing |
-| `Modify` | Automatically adds or updates the tag at creation time |
+| One line "platform", nobody pays | Start |
+| Fixed percentage for each team | Simple and predictable |
+| By share of the other costs or by traffic | Fair, but more work |
 
-Start with `Audit` to baseline compliance, then switch to `Deny` or `Modify` after a remediation sprint.
+With EA and MCA there are *cost allocation rules*: **Cost Management** → **Settings** → **Cost allocation**. They move costs in the views, **not on the invoice**.
 
-## Cost Allocation Rules
+## 5. First show, then charge
 
-In Microsoft Cost Management, cost allocation rules let you redistribute shared costs (e.g., a shared networking subscription) to other subscriptions or resource groups based on tag-defined proportions.
+1. **Show** (*showback*): every team gets its costs each month. That alone often changes something, because nobody knew the numbers before.
+2. Correct mistakes for three months.
+3. **Charge** (*chargeback*): only when nobody argues about the numbers any more.
 
-```bash
-# Cost allocation rules are managed via the Cost Management REST API or portal.
-# Use the CLI to verify tag coverage before configuring allocation:
+A mail each month by itself: save the view in cost analysis with a filter on the tag → **Subscribe**.
 
-# Count resources per team tag value
-az resource list \
-  --query "sort_by([].{Team:tags.team, Name:name}, &Team)" \
-  --output table
-```
+## Common problems
 
-## Tag Inheritance
+| Problem | Cause | Solution |
+|---|---|---|
+| Tag is there, but not in the report | Set only today; the past doesn't change | Wait until next month |
+| `Shop` and `shop` are separate | Values distinguish upper and lower case | Policy with fixed values |
+| VMs of Kubernetes have no team | They belong to the cluster | *Kubernetes cost views*, by namespace |
+| Tag not in the list | Service doesn't send it | Turn on inheritance |
 
-Tags do not automatically inherit from resource group to child resources. Use the `Inherit a tag from the resource group` built-in policy to propagate resource group tags.
+## Sources
 
-```bash
-# Assign tag inheritance policy for 'environment' tag
-az policy assignment create \
-  --name "inherit-environment-tag" \
-  --policy "96670d01-0a4d-4649-9c89-2d3abc0a5025" \
-  --scope "/subscriptions/<subscription-id>" \
-  --params '{"tagName": {"value": "environment"}}'
-```
+- [Tag inheritance](https://learn.microsoft.com/azure/cost-management-billing/costs/enable-tag-inheritance)
+- [Allocation rules](https://learn.microsoft.com/azure/cost-management-billing/costs/allocate-costs)
+- [Tags in the bill](https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data)
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The policy assignment 'inherit-environment-tag' already exists at scope '/subscriptions/...'.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+## See also
 
-## Reporting on Tag Coverage
-
-```bash
-# Export all resources with their tags to JSON for audit
-az resource list \
-  --query "[].{Name:name, RG:resourceGroup, Tags:tags}" \
-  --output json > resource-tags-$(date +%Y%m%d).json
-
-# Resources with no tags at all
-az resource list \
-  --query "[?tags == null || tags == {}].{Name:name, RG:resourceGroup, Type:type}" \
-  --output table
-```
+- [Tagging Standards](../../governance/tagging-standards/index.md)
+- [Azure Cost Management](../cost-management/index.md)

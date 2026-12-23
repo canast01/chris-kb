@@ -1,17 +1,60 @@
 ---
 tags:
   - azure
-description: "Azure Governance articles, operational checks, troubleshooting notes, and references."
+  - governance
+description: "Azure governance: the order to build it in, how management groups, policies, roles and tags work together, and a small set of rules to start with."
 ---
 # Azure Governance
 
 <div class="kb-summary">
-Azure Governance articles, operational checks, troubleshooting notes, and references.
+Governance means: rules that apply by themselves. Who may create what, where, with which name, and who pays for it?
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Articles
+```d2
+direction: down
+
+mg: "Management groups:\norder"
+sub: "Subscriptions:\none for each purpose"
+rg: "Resource groups"
+p: "Policies:\nwhat's allowed"
+r: "Roles:\nwho may do it"
+
+mg -> sub -> rg
+p -> mg
+r -> mg
+```
+
+## Build it in this order
+
+1. **[Management groups](management-groups/index.md)**: two or three levels, not more.
+2. **[Subscriptions](subscriptions/index.md)**: production and test separate.
+3. **[Tags](tagging-standards/index.md)**: four that everybody really fills in.
+4. **[Policies](azure-policy/index.md)**: first only watch, then forbid.
+5. **[Exceptions](exemptions/index.md)** with an end date.
+6. **[Review](compliance-review/index.md)** once a month.
+
+## A small start
+
+These rules bring the most and disturb the least:
+
+| Rule | Effect |
+|---|---|
+| Only allowed regions | Forbid |
+| No public addresses at servers | Forbid, with exceptions |
+| Storage without anonymous access | Forbid |
+| Tags `owner` and `environment` on resource groups | Forbid without them |
+| Logs of important services go to the workspace | Repair by itself |
+| VMs without backup | Only report |
+
+## Role or policy?
+
+| | Role (RBAC) | Policy |
+|---|---|---|
+| Question | **Who** may do something? | **What** may exist? |
+| Applies to | One person or group | Everybody, owners too |
+| Example | Anna may create VMs | Nobody may create VMs in Brazil |
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="assignments/">
@@ -54,3 +97,13 @@ Azure Governance articles, operational checks, troubleshooting notes, and refere
   <span>Required and recommended tag keys, allowed values, and enforcement policy definitions.</span>
 </a>
 </div>
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/governance/)
+- [Azure landing zones](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/)
+
+## See also
+
+- [Azure Security](../security/index.md)
+- [Azure Cost](../cost/index.md)

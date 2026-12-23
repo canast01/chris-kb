@@ -1,174 +1,84 @@
 ---
 tags:
   - azure
-description: "Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved..."
+  - cost
+description: "Azure savings plans for compute: what they cover, how the hourly amount works with an example, find the right amount, check use, and what can't be undone."
 ---
 # Savings Plans
 
 <div class="kb-summary">
-Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved Instances, savings plans apply automatically across VM families, regions, and compute services, giving more flexibility.
+With a savings plan, you promise to spend a certain amount each hour on computing. In return, Azure gives a discount, no matter which size or region.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Cost Commitment Options
-
 ```d2
-direction: down
+direction: right
 
-q: "Is the usage\nsteady?" {shape: diamond}
-p: "Pay as you go\nno commitment" {shape: rectangle}
-k: "Will the VM family and\nregion stay the same?" {shape: diamond}
-r: "Reservation\nbiggest discount" {shape: rectangle}
-s: "Savings plan\nsmaller discount, more flexible" {shape: rectangle}
+h: "Computing costs\nof one hour"
+r: "1. Reservations"
+s: "2. Savings plan\nup to your amount"
+p: "3. Rest at the\nnormal price"
 
-q -> p: "No"
-q -> k: "Yes"
-k -> r: "Yes"
-k -> s: "No, or not sure"
+h -> r -> s -> p
 ```
 
-## Savings Plan vs Reserved Instances
+!!! danger "It can't be undone"
+    You **can't** cancel, return or exchange a savings plan. Once bought, you pay for one or three years. So start small.
 
-| Dimension | Savings Plan | Reserved Instance |
-|---|---|---|
-| Commitment basis | Hourly spend (e.g., $10/hr) | Specific VM SKU and region |
-| Flexibility | Any VM family, region, OS | Instance size flexible within family |
-| Max discount | ~65 % | ~72 % |
-| Best for | Diverse or shifting workloads | Stable, predictable single-SKU workloads |
-| Covered services | VMs, AKS, Azure Functions Premium | VMs, SQL DB, Cosmos DB, Storage, etc. |
+## What it covers
 
-## Hourly Commitment
-
-The commitment is expressed as a consistent hourly spend in USD. Azure applies the discounted rate to eligible compute usage up to the committed amount; usage beyond the commitment is billed at pay-as-you-go.
-
-```bash
-# List existing savings plan orders
-az billing-benefits savings-plan-order list
-
-# Show a specific savings plan order
-az billing-benefits savings-plan-order show \
-  --savings-plan-order-id <order-id>
-
-# List savings plans (all orders you can access)
-az billing-benefits savings-plan list
-
-# Show a specific savings plan
-az rest --method get \
-  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/savingsPlans/<savings-plan-id>?api-version=2026-06-01"
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/billing-benefits
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `(ResourceNotFound) The resource 'Microsoft.BillingBenefits/savingsPlanOrders/<order-id>' does not exist.` | Verify the savings plan order ID is correct and exists in your subscription using `az billing-benefits savings-plan-order list`. |
-
-### Choosing the Right Hourly Commitment
-
-```bash
-# Use Advisor to get a recommended commitment amount
-az advisor recommendation list \
-  --category Cost \
-  --query "[?contains(shortDescription.solution, 'savings plan')]" \
-  --output table
-
-# Query current spend by meter category to estimate the commitment baseline
-az rest --method post \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/query?api-version=2026-06-01" \
-  --body '{
-    "type": "Usage",
-    "timeframe": "MonthToDate",
-    "dataset": {
-      "granularity": "None",
-      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},
-      "grouping": [{"type": "Dimension", "name": "MeterCategory"}]
-    }
-  }'
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
-```
-
-## Flexibility Scope
-
-Savings plans apply across the breadth of Azure compute. The scope determines which subscriptions benefit.
-
-| Scope | Description |
+| Yes | No |
 |---|---|
-| Shared | Applies to all eligible compute across all subscriptions in the billing account |
-| Single subscription | Applies only within the nominated subscription |
-| Management group | Applies to all subscriptions in the management group |
+| Virtual machines and scale sets, in almost all series and regions | Windows and SQL licenses |
+| App Service | Disks, network, backup |
+| Azure Functions (Premium), Container Apps, Container Instances, dedicated hosts | Marketplace |
 
-```bash
-# Update the scope of an existing savings plan
-az rest --method patch \
-  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/savingsPlans/<savings-plan-id>?api-version=2026-06-01" \
-  --body '{"properties": {"appliedScopeType": "Shared"}}'
-```
+There's a separate savings plan for **databases**: Azure SQL Database, SQL Managed Instance, PostgreSQL, MySQL, Cosmos DB and others.
 
+## How the amount works
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/billingbenefits/savings-plan/update
-```
+You promise, for example, 5 USD per hour, measured in **discounted** prices.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The savings plan order ID '<order-id>' does not exist or you do not have access to it.` | Verify the order ID is correct and you have appropriate permissions on the subscription using `az billing-benefits savings-plan-order list`. |
-    | `The savings plan cannot be updated because it is in 'Expired' status.` | Only active or pending savings plans can be updated; check the plan status with `az billing-benefits savings-plan list`. |
-
-## Utilisation Monitoring
-
-Monitor savings plan utilisation to ensure the committed hourly spend is being consumed.
-
-```bash
-# Get utilisation summary for a savings plan order
-az rest --method get \
-  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/providers/Microsoft.CostManagement/benefitUtilizationSummaries?api-version=2026-06-01"
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/benefit-utilization-summaries/list-by-savings-plan-order
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The provided savings plan order ID is invalid or does not exist.` | Verify the order ID format and confirm it exists in your subscription using `az billing-benefits savings-plan-order list`. |
-
-### Utilisation Benchmarks
-
-| Utilisation % | Status | Action |
+| Hour | Costs with discount | What happens |
 |---|---|---|
-| > 90 % | Healthy | No action required |
-| 75–90 % | Acceptable | Review scope; ensure all eligible subs are covered |
-| 50–75 % | Warning | Reduce commitment at next renewal or expand scope |
-| < 50 % | Critical | Investigate — workload may have been decommissioned |
+| Tuesday, 10:00 | 8 USD | 5 are covered. The rest costs the normal price |
+| Sunday, 03:00 | 3 USD | You still pay 5. **2 USD are lost** |
 
-## Combining Savings Plans and Reserved Instances
+Unused money doesn't move to the next hour. So don't look at the average, but at the **quiet hours**.
 
-Savings plans and RIs can coexist. Azure applies the RI discount first (because it is more specific), then applies the savings plan discount to remaining eligible usage.
+## The right amount
 
-| Scenario | Recommendation |
+1. First switch off, make smaller, and buy reservations for what doesn't change.
+2. **Savings plans** → **Add**, or **Advisor** → **Cost**: Azure recommends an amount from the last 7, 30 or 60 days.
+3. Look in cost analysis at nights and weekends: how high are the computing costs then, after the discount? Not more than that.
+4. Buy about 70 % of it. Look at the use for a month, then buy a second plan. Several plans add up.
+
+## Buy
+
+| Setting | Advice |
 |---|---|
-| Stable VM fleet | Use RIs for the stable base; savings plan for variable remainder |
-| Diverse or changing SKUs | Savings plan only — avoids RI exchange overhead |
-| AKS node pools | Savings plan (VM family flexibility across node pool changes) |
-| SQL Managed Instance | Reserved Instances (savings plan does not cover SQL MI) |
+| Scope | **Shared** or management group |
+| Term | 3 years gives more discount, 1 year less risk |
+| Payment | Monthly costs the same |
+| Renewal | Off, and a date in the calendar |
 
-## Purchase Checklist
+Let a second person check amount, currency and "per hour" before the last click. 50 instead of 5 costs almost 400,000 USD more in one year.
 
-- Confirm baseline compute spend over the last 30–90 days.
-- Identify what percentage is consistent (good for RI) vs variable (good for savings plan).
-- Use Advisor recommendations for suggested commitment amount.
-- Choose 1-year term unless workload stability for 3 years is confirmed.
-- Set `Shared` scope unless subscription isolation is required for chargeback.
-- Review utilisation after 7 days and adjust scope if utilisation is below 80 %.
+## Is it used?
+
+**Savings plans** → **Utilization**: goal 100 %, at least 95 %. Look at **coverage** too: how much of your computing costs has a discount at all? 70 to 80 % is a good value.
+
+If the use is under 95 %: set the scope to *Shared*. That's the only thing you can still change. Then don't buy anything new until it's full.
+
+## Sources
+
+- [Overview](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/savings-plan-compute-overview)
+- [Plan or reservation?](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/decide-between-savings-plan-reservation)
+- [The right amount](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/choose-commitment-amount)
+- [No cancellation](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/cancel-savings-plan)
+
+## See also
+
+- [Reservations](../reservations/index.md)
+- [Azure Cost Management](../cost-management/index.md)

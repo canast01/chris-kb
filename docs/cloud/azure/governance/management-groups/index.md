@@ -1,176 +1,102 @@
 ---
 tags:
   - azure
-description: "Management groups provide a level of scope above subscriptions. They enable you to organise subscriptions into a hierarchy and apply governance controls..."
+  - governance
+description: "Azure management groups: a simple structure, create and move with commands, protect the root, a place for new subscriptions, and what happens when you move one."
 ---
 # Management Groups
 
 <div class="kb-summary">
-Management groups provide a level of scope above subscriptions. They enable you to organise subscriptions into a hierarchy and apply governance controls (policies, RBAC) at scale without configuring each subscription individually.
+Management groups are folders for subscriptions. A role or policy at a folder applies to everything in it, also to what comes later.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Azure Resource Hierarchy
-
 ```d2
-direction: right
+direction: down
 
-tenant: "Azure Tenant\nEntra ID boundary" {shape: rectangle}
-mgRoot: "Tenant Root Group\nManagement Group" {shape: rectangle}
-mg: "Child Management Group\ne.g. mg-production" {shape: rectangle}
-sub: "Subscription\nBilling + quota boundary" {shape: rectangle}
-rg: "Resource Group\nLifecycle + RBAC boundary" {shape: rectangle}
-resource: "Resource\nVM · Storage · Key Vault · VNet" {shape: rectangle}
+root: "Tenant root group"
+org: "Company"
+plat: "Platform\n(network, logs)"
+prod: "Production"
+test: "Test"
+sb: "Sandbox"
 
-tenant -> mgRoot
-mgRoot -> mg
-mg -> sub
-sub -> rg
-rg -> resource
+root -> org
+org -> plat
+org -> prod
+org -> test
+org -> sb
 ```
 
-Governance controls — Azure Policy and RBAC — applied at any level are inherited by all children.
+## A structure that works
 
-## Hierarchy Design
+| Group | Contains | Rules |
+|---|---|---|
+| Company | Everything | Regions, basic security |
+| Platform | Network, sign-in, logs | Only the platform team has rights |
+| Production | Production subscriptions | Strict |
+| Test | Development and test | Less strict, only cheap sizes |
+| Sandbox | Playing around | No connection to the company network, low budget |
 
-A well-designed management group hierarchy mirrors your organisational structure and access control requirements. All management groups reside under a single root (Tenant Root Group).
+- Build it by **rules**, not by departments. Departments change every year.
+- Six levels are possible under the root. Two or three are enough.
+- Don't assign anything to the **root** itself if you can avoid it. Use your own group directly under it. A mistake at the root hits everything.
 
-### Reference Hierarchy Pattern
-
-![Management Groups — Diagram](../../../../assets/cloud-azure-governance-management-groups-diagram.svg)
-
-## Azure Landing Zone Topology
-
-```d2
-direction: right
-
-tenantRoot: "Tenant Root Group" {shape: rectangle}
-mgPlatform: "mg-platform\nConnectivity · Identity · Management" {shape: rectangle}
-mgLandingZones: "mg-landingzones\nApplication Workloads" {shape: rectangle}
-mgSandbox: "mg-sandboxes\nUnrestricted experimentation" {shape: rectangle}
-mgDecom: "mg-decommissioned" {shape: rectangle}
-subConn: "sub-connectivity\nExpressRoute · Firewall · DNS" {shape: rectangle}
-subIdent: "sub-identity\nEntra ID Connect · ADDS" {shape: rectangle}
-mgProd: "mg-production" {shape: rectangle}
-mgStaging: "mg-staging" {shape: rectangle}
-mgDev: "mg-dev" {shape: rectangle}
-subProdApp: "sub-prod-app1\nWorkload A" {shape: rectangle}
-
-tenantRoot -> mgPlatform
-mgPlatform -> mgLandingZones
-mgLandingZones -> mgSandbox
-mgSandbox -> mgDecom
-mgPlatform -> subConn
-subConn -> subIdent
-mgLandingZones -> mgProd
-mgProd -> mgStaging
-mgStaging -> mgDev
-mgProd -> subProdApp
-```
-
-## Managing Management Groups
+## Create
 
 ```bash
-# List all management groups in the tenant
-az account management-group list \
-  --output table
-
-# Show a specific management group and its children
-az account management-group show \
-  --name mg-platform \
-  --expand \
-  --recurse
-
-# Create a management group
-az account management-group create \
-  --name mg-new-workloads \
-  --display-name "New Workloads" \
-  --parent mg-landingzones
-
-# Move a management group under a new parent
-az account management-group update \
-  --name mg-new-workloads \
-  --parent mg-platform
-
-# Delete an empty management group
-az account management-group delete \
-  --name mg-new-workloads
-
-# Add a subscription to a management group
-az account management-group subscription add \
-  --name mg-production \
-  --subscription <subscription-id>
-
-# Remove a subscription from a management group
-az account management-group subscription remove \
-  --name mg-production \
-  --subscription <subscription-id>
+az account management-group create --name mg-company --display-name "Company"
+az account management-group create --name mg-prod --display-name "Production" --parent mg-company
+az account management-group subscription add --name mg-prod --subscription <subscription-id>
+az account management-group show --name mg-company --expand --recurse
 ```
 
-## Policy Inheritance
+The name (ID) can't be changed later, the display name can.
 
-Policies assigned at a management group level are automatically inherited by all child management groups and subscriptions.
+## Rights
+
+A *Global Administrator* doesn't see all management groups automatically. They can give themselves the right for it: **Entra ID** → **Properties** → **Access management for Azure resources**. **Turn it off again afterwards.** Until then this person has User Access Administrator over everything.
+
+## Two settings for the start
+
+Under **Management groups** → **Settings**:
+
+1. **Default management group for new subscriptions**: set it to *Sandbox* or your own group. Otherwise new ones land directly under the root, without your rules.
+2. **Require write permissions for creating new management groups**: on. Otherwise every user can create some.
+
+## Moving a subscription
+
+With the move, all inherited roles and policies change **at once**:
+
+- Rights that came from the old group are gone. Who loses access?
+- New *Deny* policies apply to everything that's created or changed from now on. Existing resources keep running, but are reported.
+- Own role definitions that have the old group in their scope can prevent the move.
+
+First compare what applies on both sides:
 
 ```bash
-# Assign a policy at management group scope
-az policy assignment create \
-  --name "deny-public-ip-mg" \
-  --policy "9daedab3-fb2d-461e-b861-71790eead4f6" \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-production"
-
-# List policies assigned at MG scope (and inherited below)
-az policy assignment list \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-production" \
-  --output table
-
-# List policy states for all resources under a management group
-az policy state list \
-  --management-group mg-production \
-  --filter "complianceState eq 'NonCompliant'" \
-  --output table
+az role assignment list --scope /providers/Microsoft.Management/managementGroups/mg-prod --output table
+az policy assignment list --scope /providers/Microsoft.Management/managementGroups/mg-prod --query "[].{name:displayName, mode:enforcementMode}" --output table
 ```
 
-### Policy Assignment Hierarchy
+It can take up to 30 minutes until everything applies.
 
-| Level Assigned | Applies To |
-|---|---|
-| Tenant Root Group | All subscriptions in the tenant |
-| Platform MG | All subscriptions under mg-platform |
-| Production MG | All production subscriptions |
-| Individual Subscription | Single subscription only |
-| Resource Group | Single resource group only |
+## Common problems
 
-## RBAC at Management Group Scope
+| Problem | Cause | Solution |
+|---|---|---|
+| Group isn't visible | No role at this group | Management Group Reader |
+| Subscription can't be moved | Needs rights at the subscription **and** at both groups | Owner of the subscription, Management Group Contributor at both |
+| Group can't be deleted | It isn't empty | Move the content first |
 
-RBAC assignments at management group scope inherit down to all child subscriptions and resource groups. Use this for platform team access patterns.
+## Sources
 
-```bash
-# Assign the Reader role to a group at MG scope
-az role assignment create \
-  --assignee <group-object-id> \
-  --role Reader \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-platform"
+- [Overview](https://learn.microsoft.com/azure/governance/management-groups/overview)
+- [Protect the structure](https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy)
+- [Example of a structure](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups)
 
-# Assign Contributor at MG scope (use sparingly)
-az role assignment create \
-  --assignee <principal-id> \
-  --role Contributor \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-landingzones"
+## See also
 
-# List role assignments at MG scope
-az role assignment list \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-platform" \
-  --output table
-```
-
-## Management Group Design Principles
-
-| Principle | Guidance |
-|---|---|
-| Max 6 levels | Azure supports up to 6 levels below root; fewer is easier to reason about |
-| Align with policy boundaries | Group subscriptions that share the same policy requirements |
-| Don't mirror org chart exactly | Org charts change; build around stable access control boundaries |
-| Production always isolated | Production subscriptions should be in a dedicated MG with stricter policies |
-| Sandbox group with relaxed policy | Encourages experimentation without polluting production governance |
-| Decommissioned group | Move subscriptions here before deletion to prevent orphaned resources |
+- [Subscriptions](../subscriptions/index.md)
+- [Policy and Initiative Assignments](../assignments/index.md)

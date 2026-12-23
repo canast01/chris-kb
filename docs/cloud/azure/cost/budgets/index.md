@@ -1,174 +1,118 @@
 ---
 tags:
   - azure
-description: "Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those..."
+  - cost
+description: "Azure budgets: create one for each subscription, sensible thresholds, forecast alerts, start an action, why warnings come late, and roll out to many subscriptions."
 ---
 # Budgets
 
 <div class="kb-summary">
-Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those thresholds. Budgets are scoped to a management group, subscription, or resource group.
+A budget sends a message when you spend more than planned. It doesn't stop anything.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Budget Alert Flow
-
 ```d2
-direction: down
+direction: right
 
-b: "Budget\nsubscription or resource group" {shape: rectangle}
-s: "Actual or forecast cost" {shape: rectangle}
-q: "Has it passed a threshold?\nfor example 80% or 100%" {shape: diamond}
-k: "Keep watching" {shape: rectangle}
-a: "Send an alert\nemail or action group" {shape: rectangle}
-n: "Resources keep running\nA budget does not stop spending" {shape: rectangle}
+c: "Costs\n(8 to 24 hours old)"
+b: "Budget\n(checked once a day)"
+m: "Mail to the team"
+a: "Action group:\nticket, automation"
 
-b -> s
-s -> q
-q -> k: "No"
-k -> s
-q -> a: "Yes"
-a -> n
+c -> b
+b -> m
+b -> a
 ```
 
-## Creating a Budget
+!!! warning "A budget isn't a limit"
+    Everything keeps running, even at 500 %. And it's slow: costs are 8 to 24 hours old, and the budget is checked once a day. A mistake can run for two days before the mail comes.
 
-`az consumption budget create` (preview) makes a subscription or resource group budget, but has no notification option. To set alert rules in the same call, use the [Budgets REST API](https://learn.microsoft.com/en-us/rest/api/consumption/budgets/create-or-update) through `az rest`. The start date must be the first of a month.
+## Good thresholds
 
-```bash
-# Create a monthly subscription-level budget with email alert at 80% and 100%
-az rest --method put \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.Consumption/budgets/monthly-sub-budget?api-version=2026-06-01" \
-  --body '{
-    "properties": {
-      "category": "Cost",
-      "amount": 5000,
-      "timeGrain": "Monthly",
-      "timePeriod": {
-        "startDate": "2026-12-01T00:00:00Z",
-        "endDate": "2027-12-01T00:00:00Z"
-      },
-      "notifications": {
-        "Actual_GreaterThan_80_Percent": {
-          "enabled": true,
-          "operator": "GreaterThan",
-          "threshold": 80,
-          "thresholdType": "Actual",
-          "contactEmails": ["finops@example.com"]
-        },
-        "Actual_GreaterThan_100_Percent": {
-          "enabled": true,
-          "operator": "GreaterThan",
-          "threshold": 100,
-          "thresholdType": "Actual",
-          "contactEmails": ["finops@example.com", "eng-leads@example.com"]
-        }
+| Threshold | Kind | Who | What to do |
+|---|---|---|---|
+| 80 % | Actual | Team | Look |
+| 100 % | **Forecast** | Team and its leader | There's still time to act. This is the most useful one |
+| 100 % | Actual | The same, and accounting | Explain |
+| 120 % | Actual | Management | Decide |
+
+As the amount, take the average of the last three months plus 10 %. A budget that's exceeded each month is ignored.
+
+## Create
+
+In the portal: **Cost Management** → **Budgets** → **Add**. For many subscriptions, better as a file. `budget.bicep`:
+
+```bicep
+targetScope = 'subscription'
+
+param amount int
+param contact string
+param startDate string // first day of a month, for example 2027-01-01
+
+resource budget 'Microsoft.Consumption/budgets@2024-08-01' = {
+  name: 'monthly'
+  properties: {
+    category: 'Cost'
+    amount: amount
+    timeGrain: 'Monthly'
+    timePeriod: { startDate: startDate }
+    notifications: {
+      actual80: {
+        enabled: true
+        operator: 'GreaterThan'
+        threshold: 80
+        thresholdType: 'Actual'
+        contactEmails: [ contact ]
+      }
+      forecast100: {
+        enabled: true
+        operator: 'GreaterThan'
+        threshold: 100
+        thresholdType: 'Forecasted'
+        contactEmails: [ contact ]
       }
     }
-  }'
-
-# List budgets on the current subscription
-az consumption budget list
-
-# Show a specific budget
-az consumption budget show \
-  --budget-name "monthly-sub-budget"
-
-# Delete a budget
-az consumption budget delete \
-  --budget-name "monthly-sub-budget"
+  }
+}
 ```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.` | Ensure your user account has the Cost Management Contributor role assigned on the subscription. |
-
-## Scope Options
-
-Budgets can target different scopes. Use the narrowest scope that makes sense for the use case.
-
-| Scope | Resource ID Pattern | Use Case |
-|---|---|---|
-| Management Group | `/providers/Microsoft.Management/managementGroups/<mg-id>` | Organisation-wide cap |
-| Subscription | `/subscriptions/<sub-id>` | Per-environment budget |
-| Resource Group | `/subscriptions/<sub-id>/resourceGroups/<rg>` | Per-team or per-project |
-| Billing Account | `/providers/Microsoft.Billing/billingAccounts/<id>` | EA/MCA billing control |
-| Invoice Section | `/providers/Microsoft.Billing/billingAccounts/<id>/invoiceSections/<id>` | Department-level |
 
 ```bash
-# Create a resource-group-scoped budget (no notifications)
-az consumption budget create \
-  --budget-name "team-alpha-monthly" \
-  --resource-group rg-team-alpha \
-  --category cost \
-  --amount 1000 \
-  --time-grain monthly \
-  --start-date 2026-12-01 \
-  --end-date 2027-12-01
+az deployment sub create --location westeurope --template-file budget.bicep \
+  --parameters amount=2000 contact=team-shop@example.com startDate=2027-01-01
 ```
 
+Without an end date, a budget from a file runs for ten years. In the portal, look at the date: after it, the budget is silent.
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
-```
+## Where?
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.Consumption/budgets/write'.` | Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription. |
-
-## Alert Thresholds
-
-Each budget supports up to five notification rules. Notifications fire when actual or forecasted spend crosses a percentage of the budget amount.
-
-### Threshold Types
-
-| Type | Description |
+| Level | For |
 |---|---|
-| Actual | Fires when cumulative spend in the period exceeds the threshold |
-| Forecasted | Fires when projected end-of-period spend exceeds the threshold |
+| Subscription | Always |
+| Resource group | Projects in a shared subscription |
+| Management group | Department |
+| With a filter on a tag | Application across several subscriptions |
 
-Recommended tier structure:
+## Let something happen
 
-| Threshold % | Threshold Type | Purpose |
+A budget can start an **action group** (for subscriptions and resource groups): ticket, Teams, or an automation that stops test VMs. **Never stop production automatically.** For Sandbox it's a good idea.
+
+## Common problems
+
+| Problem | Cause | Solution |
 |---|---|---|
-| 70 % | Forecasted | Early awareness |
-| 90 % | Forecasted | Time to investigate |
-| 80 % | Actual | Confirmed trending high |
-| 100 % | Actual | Budget breached |
+| No mail | Address is wrong, spam, budget has ended | Sender is `azure-noreply@microsoft.com` |
+| Can't be created | No rights to see costs (EA) | [Rights](../cost-management/index.md#rights) |
+| Warning at the start of the month | Reservation was paid at once | Use the forecast, or plan for the month |
+| Amount is in another currency | Always the currency of the contract | |
 
-## Action Groups
+## Sources
 
-In addition to email notifications, budgets can trigger an Azure Action Group to run Logic Apps, webhooks, or Function Apps.
+- [Create budgets](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+- [Bicep reference](https://learn.microsoft.com/azure/templates/microsoft.consumption/budgets)
+- [Start an automation](https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario)
 
-```bash
-# Create an Action Group for budget alerts
-az monitor action-group create \
-  --resource-group rg-finops \
-  --name ag-budget-alerts \
-  --short-name budg-alert \
-  --action email finops-team finops@example.com
+## See also
 
-# Get the Action Group resource ID
-az monitor action-group show \
-  --resource-group rg-finops \
-  --name ag-budget-alerts \
-  --query id \
-  --output tsv
-```
-
-## Budget Best Practices
-
-| Practice | Rationale |
-|---|---|
-| Set budgets at subscription and RG level | Dual coverage — broad and granular |
-| Use forecasted thresholds at 90% | Early warning before actual breach |
-| Attach Action Group for auto-remediation | Enables automated shutdown of non-prod VMs |
-| Review and update amounts quarterly | Aligns budgets with approved spend plans |
-| Tag budgets with owner metadata | Accountability for overspend |
+- [Cost Alerts](../cost-alerts/index.md)
+- [Azure Cost Management](../cost-management/index.md)

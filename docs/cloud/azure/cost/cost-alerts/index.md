@@ -1,149 +1,103 @@
 ---
 tags:
   - azure
-description: "Azure Cost Management supports multiple alert types to notify teams of unexpected or excessive spending. Alerts complement budgets and provide..."
+  - cost
+description: "Azure cost alerts: anomaly detection for each subscription, all kinds of cost alerts, what to do when one arrives, common causes, and stolen accounts."
 ---
 # Cost Alerts
 
 <div class="kb-summary">
-Azure Cost Management supports multiple alert types to notify teams of unexpected or excessive spending. Alerts complement budgets and provide finer-grained visibility into spend anomalies.
+A budget notices that the month becomes too expensive. An anomaly alert notices that yesterday was unusual. You need both.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Cost Alert Types Overview
+```d2
+direction: right
 
-![Cost Alert Types Overview](../../../../assets/cloud-azure-cost-cost-alerts-mermaid-svg.svg)
+d: "Costs of the day"
+f: "Expected from\nthe last 60 days"
+c: "Much higher\nor lower?"
+m: "Mail"
 
-## Alert Types
+d -> c
+f -> c
+c -> m
+```
 
-| Alert Type | Trigger | Configuration |
+## Which ones are there?
+
+| Kind | Comes when | Set up |
 |---|---|---|
-| Budget alerts | Spend crosses a budget threshold | Defined on the budget object |
-| Anomaly alerts | ML-detected unusual spend pattern | Enabled per subscription in Cost Management |
-| Credit alerts | Azure credit balance falls below threshold | EA/MCA accounts only |
-| Department quota alerts | Department quota approaching | EA accounts only |
+| **Anomaly** | A day is unusual | Yes, for each subscription |
+| [Budget](../budgets/index.md) | A threshold is reached | Yes |
+| Credit | 90 % and 100 % of the prepayment (EA) are used | By itself |
+| Department quota | A department reaches its limit (EA) | In the EA settings |
+| Reservation use | A reservation isn't used enough | Yes |
 
-## Anomaly Alerts
+## Set up the anomaly alert
 
-Anomaly detection uses machine learning to identify spend spikes that deviate from historical patterns. No manual threshold is required — Azure learns the baseline automatically.
+**Cost Management** → scope: the subscription → **Cost alerts** → **Add** → **Anomaly**. Enter a group address. You need the role **Cost Management Contributor**. Two things make it stop without a message:
 
-```bash
-# List existing cost alerts on a scope
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01"
+- The rule has an **end date**. Put it in the calendar.
+- It works with the rights of the person who **created** it. If they leave, no more mails come.
 
-# Show a specific alert
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts/<alert-id>?api-version=2026-06-01"
+For many subscriptions as a file:
 
-# Dismiss an alert
-az rest --method patch \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts/<alert-id>?api-version=2026-06-01" \
-  --body '{"properties": {"status": "Dismissed"}}'
+```bicep
+targetScope = 'subscription'
+
+param contact string
+param startDate string // 2027-01-01T00:00:00Z
+param endDate string   // 2027-12-31T00:00:00Z
+
+resource anomaly 'Microsoft.CostManagement/scheduledActions@2026-06-01' = {
+  name: 'anomaly'
+  kind: 'InsightAlert'
+  properties: {
+    displayName: 'Unusual costs'
+    status: 'Enabled'
+    viewId: '${subscription().id}/providers/Microsoft.CostManagement/views/ms:DailyAnomalyByResourceGroup'
+    notification: {
+      subject: 'Azure: unusual costs'
+      to: [ contact ]
+    }
+    schedule: {
+      frequency: 'Daily'
+      startDate: startDate
+      endDate: endDate
+    }
+  }
+}
 ```
 
+The check runs 36 hours after the end of the day. So it isn't fast either.
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
-```
+## An alert has arrived
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceNotFound: The resource 'alert-id' does not exist` | Verify the alert ID is correct with the list command above and copy the exact alert `name` value. |
+1. Open the link in the mail. Which resource group, which service?
+2. Look in the [Activity Log](../../monitoring/activity-log/index.md): who created something on this day?
+3. Ask the team. Planned? Then note it, finished.
+4. Not planned? Stop it or make it smaller, and find out why it was possible.
 
-### Anomaly Alert Properties
-
-| Property | Description |
+| Common cause | Prevent |
 |---|---|
-| Detection confidence | Low / Medium / High |
-| Affected service | Azure service with the spike |
-| Spike amount | Estimated overspend vs baseline |
-| Detection date | When the anomaly was identified |
-| Affected period | Start and end of the anomalous window |
+| Test with a large or GPU size forgotten | Policy: only allowed sizes |
+| Somebody turned on debug logs | [Daily limit](../../monitoring/log-analytics/index.md#what-fills-it) |
+| Copy job between regions | Plan the traffic |
+| Scale set grew and didn't shrink | Set a maximum |
+| Snapshots every hour, never deleted | Policy with a lifetime |
 
-## Budget Alerts
+!!! danger "Many large VMs in regions you don't use?"
+    That's almost always a **stolen account** that calculates crypto coins. Act now: disable the account, stop the VMs, and follow [An attack?](../../security/index.md#an-attack). Open a support request, also because of the costs. Allowed regions by policy and a low quota limit the damage.
 
-Budget alerts are the most commonly used cost alert type. They fire based on percentage thresholds against a named budget.
+## Sources
 
-```bash
-# List all budget-linked alerts on a subscription
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01" \
-  --query "value[?properties.definition.type=='Budget']"
+- [All alerts](https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-alerts-monitor-usage-spending)
+- [Unusual costs](https://learn.microsoft.com/azure/cost-management-billing/understand/analyze-unexpected-charges)
+- [Bicep reference](https://learn.microsoft.com/azure/templates/microsoft.costmanagement/scheduledactions)
 
-# View notification config on a budget
-az consumption budget show \
-  --budget-name "monthly-sub-budget" \
-  --query "notifications"
-```
+## See also
 
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: (ResourceNotFound) The resource 'subscriptions/<subscription-id>/providers/Microsoft.Consumption/budgets/monthly-sub-budget' could not be found.` | Verify the budget name and subscription ID are correct using `az consumption budget list`. |
-
-## Alert Channels
-
-Alerts are delivered through one or more of the following channels:
-
-| Channel | Configuration |
-|---|---|
-| Email (direct) | List of email addresses on the budget notification |
-| Action Group | Azure Monitor Action Group (email, SMS, webhook, Logic App) |
-| Azure Monitor alerts | Via diagnostic settings and metric alert rules |
-
-```bash
-# Create an Action Group with email and webhook receivers
-az monitor action-group create \
-  --resource-group rg-finops \
-  --name ag-cost-critical \
-  --short-name cost-crit \
-  --action email finops-lead finops@example.com \
-  --action webhook cost-webhook https://hooks.example.com/cost-alert
-
-# List Action Groups in the finops resource group
-az monitor action-group list \
-  --resource-group rg-finops \
-  --output table
-```
-
-## Threshold Configuration
-
-For budget-based alerts the threshold is a percentage of the budget amount. Thresholds should be set in tiers to give progressive warning.
-
-| Threshold % | Threshold Type | Recipient | Purpose |
-|---|---|---|---|
-| 70 % | Forecasted | Team lead | Early awareness |
-| 90 % | Forecasted | Team lead + FinOps | Time to investigate |
-| 80 % | Actual | Team lead | Confirmed trending high |
-| 100 % | Actual | Team lead + FinOps + Management | Budget breached |
-
-## Alert State Management
-
-Alerts have a state of `Active`, `Overridden`, `Resolved`, or `Dismissed`. Dismissed alerts are suppressed until the next billing period resets.
-
-```bash
-# List active alerts only
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01" \
-  --query "value[?properties.status=='Active']"
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
-```
-
-## Alert Best Practices
-
-- Always pair anomaly detection with a budget alert — anomaly detection catches unexpected spikes; budgets catch slow overruns.
-- Route alerts to a shared team mailbox and an Action Group webhook so alerts are never missed during holidays.
-- Review dismissed alerts monthly — a pattern of dismissals may indicate a budget that needs updating.
-- Test alert delivery by temporarily lowering the budget threshold to a value already exceeded, then restore after confirming receipt.
+- [Budgets](../budgets/index.md)
+- [Azure Alerts](../../monitoring/alerts/index.md)

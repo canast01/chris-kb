@@ -1,150 +1,105 @@
 ---
 tags:
   - azure
-description: "Azure Advisor analyses your usage and configuration and surfaces personalised recommendations across cost, security, reliability, performance, and..."
+  - cost
+description: "Azure Advisor for costs: read recommendations with commands, make a VM smaller safely, other common savings, settings that make the advice better, and postpone."
 ---
 # Advisor Recommendations
 
 <div class="kb-summary">
-Azure Advisor analyses your usage and configuration and surfaces personalised recommendations across cost, security, reliability, performance, and operational excellence. The cost category is the most actionable for day-to-day spend control.
+Azure Advisor looks for waste by itself. It sees only numbers, not your reasons, so check each recommendation before you act.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Advisor Recommendation Categories
+```d2
+direction: right
 
-![Advisor Recommendation Categories](../../../../assets/cloud-azure-cost-advisor-recommendations-mermaid-svg.svg)
+a: "Advisor"
+c: "Check: is it\nreally idle?"
+o: "Ask the owner"
+d: "Do it"
+p: "Postpone\nwith a reason"
 
-## Viewing Recommendations
+a -> c -> o
+o -> d: "yes"
+o -> p: "no"
+```
 
-Recommendations are available via the portal, CLI, and REST API. Use the CLI to script ingestion into reports or ticketing systems.
+## The list
 
 ```bash
-# List all Advisor recommendations for a subscription
-az advisor recommendation list \
-  --subscription <subscription-id> \
-  --output table
-
-# Filter to cost category only
-az advisor recommendation list \
-  --category Cost \
-  --output table
-
-# Show details of a specific recommendation
-az rest --method get \
-  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>?api-version=2026-10-01"
+az advisor recommendation list --category Cost \
+  --query "sort_by([].{what:shortDescription.solution, on:impactedValue, group:resourceGroup, perYear:extendedProperties.annualSavingsAmount, currency:extendedProperties.savingsCurrency}, &to_string(perYear))" --output table
 ```
 
-### Recommendation Categories
+For all subscriptions, sorted by the amount, in **Resource Graph Explorer**:
 
-| Category | Description | Typical Examples |
-|---|---|---|
-| Cost | Reduce or optimise spend | Shutdown idle VMs, buy RIs |
-| Security | Close security gaps | Enable MFA, encrypt disks |
-| Reliability | Improve uptime | Enable backups, zone redundancy |
-| Performance | Increase responsiveness | Premium SSD, scale-out |
-| Operational Excellence | Improve operations | Enable diagnostics, tag resources |
+```kusto
+advisorresources
+| where type == "microsoft.advisor/recommendations" and properties.category == "Cost"
+| extend perYear = todouble(properties.extendedProperties.annualSavingsAmount)
+| summarize Total = sum(perYear), Number = count() by What = tostring(properties.shortDescription.solution)
+| order by Total desc
+```
 
-## Cost Savings Opportunities
+Start with the largest amount, not with the longest list.
 
-Advisor calculates potential annual savings for each recommendation. Key cost recommendation types:
+## "Right-size or shut down underutilized VMs"
 
-- **Unused VMs** — VMs with low CPU/network utilisation over 14 days
-- **Unattached managed disks** — disks with no associated VM
-- **Reserved Instance opportunities** — VMs running 24/7 that would save with 1- or 3-year RIs
-- **Right-size App Service plans** — underutilised plan SKUs
-- **Idle SQL databases** — databases with no connections over 14 days
+Advisor looks at the last 7 days. That's too short for a server that works at the end of the month. **Configuration** → **VM/Virtual Machine Scale Sets right sizing** → set 30, 60 or 90 days. It takes up to 48 hours until the advice changes.
+
+Before you make one smaller:
+
+1. **Memory:** look at `Available Memory Percentage` over 30 days.
+2. **Maximum**, not average, for the CPU. See [Metrics](../../monitoring/metrics/index.md#average-maximum-or-total).
+3. Can the smaller size carry the disks and network speed? Smaller sizes have fewer IOPS and allow fewer disks.
+4. Does a licence or manufacturer demand a minimum size?
+5. Is there a reservation for the old size?
+
+Then in a maintenance window, because the VM restarts:
 
 ```bash
-# Get cost savings estimate across all recommendations
-az advisor recommendation list \
-  --category Cost \
-  --query "[].{Name:shortDescription.solution, Savings:extendedProperties.annualSavingsAmount, Currency:extendedProperties.savingsCurrency}" \
-  --output table
+az vm list-vm-resize-options --resource-group <rg> --name <vm> --query "[].name" --output tsv
+az vm resize --resource-group <rg> --name <vm> --size Standard_D2s_v5
 ```
 
-## Right-Sizing Recommendations
+Watch it for a week. The way back is the same command with the old size.
 
-Advisor compares actual CPU, memory, and network metrics against the allocated SKU and recommends downsizing where appropriate.
+## Other common advice
+
+| Advice | Check first |
+|---|---|
+| Buy reservations or a savings plan | Do this **last**, after switching off and making smaller |
+| Delete unattached disks | Ask the owner, take a snapshot |
+| Use Standard storage for snapshots | Almost always right |
+| Delete idle gateways and addresses | Is it a line for emergencies? |
+| Shut down the old App Service plan | Are there really no apps in it? |
+
+## What Advisor doesn't see
+
+- Test servers that could be off at night
+- Windows and SQL licenses you already own:
 
 ```bash
-# List VM right-size recommendations
-az advisor recommendation list \
-  --category Cost \
-  --query "[?contains(shortDescription.solution, 'right-size') || contains(shortDescription.solution, 'Right-size')]" \
-  --output table
-
-# View extended properties for a recommendation (includes target SKU)
-az rest --method get \
-  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>?api-version=2026-10-01" \
-  --query "properties.extendedProperties"
+az vm list --query "[?storageProfile.osDisk.osType=='Windows' && licenseType!='Windows_Server'].{vm:name, group:resourceGroup, size:hardwareProfile.vmSize}" --output table
 ```
 
-### Right-Sizing Decision Criteria
+You may turn on *Hybrid Benefit* only if you have licenses with Software Assurance or a subscription. At least 8 cores are needed for each VM.
 
-| Signal | Threshold | Action |
-|---|---|---|
-| Avg CPU < 5 % over 14 days | Low utilisation | Downsize or deallocate |
-| Max CPU < 20 % over 14 days | Headroom available | Consider one SKU smaller |
-| Network < 10 Mbps consistently | Idle candidate | Review workload necessity |
-| Memory headroom > 60 % | Oversized | Step down instance family |
+- Old backups, and logs that nobody reads
 
-## Dismissing Recommendations
+## Not now
 
-Dismiss a recommendation when it does not apply (e.g., a VM must remain on for compliance). Dismissed recommendations are suppressed for 90 days by default.
+**Postpone** or **Dismiss**, with a note in the ticket. If advice is always wrong for a resource group, exclude it under **Configuration**. A list with 200 old entries is read by nobody.
 
-```bash
-# Dismiss a single recommendation
-az advisor recommendation disable \
-  --ids /subscriptions/<sub-id>/providers/Microsoft.Advisor/recommendations/<rec-id> \
-  --days 90
+## Sources
 
-# List suppressed (dismissed) recommendations
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.Advisor/suppressions?api-version=2026-10-01"
+- [Cost advice](https://learn.microsoft.com/azure/advisor/advisor-cost-recommendations)
+- [Hybrid Benefit for Windows](https://learn.microsoft.com/azure/virtual-machines/windows/hybrid-use-benefit-licensing)
+- [Change the size](https://learn.microsoft.com/azure/virtual-machines/sizes/resize-vm)
 
-# Delete a suppression to re-enable a recommendation
-az rest --method delete \
-  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>/suppressions/<suppression-name>?api-version=2026-10-01"
-```
+## See also
 
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/advisor/suppressions
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The suppression resource was not found.` | Confirm the suppression resource ID exists by running the list command above and copy the exact Name value from the output. |
-
-> **Note:** Dismissals should be documented. Add a comment in the ticket or tag the resource with a justification before dismissing.
-
-## Automation and Reporting
-
-```bash
-# Export recommendations to JSON for reporting
-az advisor recommendation list \
-  --category Cost \
-  --output json > advisor-cost-$(date +%Y%m%d).json
-
-# Count open cost recommendations
-az advisor recommendation list \
-  --category Cost \
-  --query "length(@)"
-```
-
-### Recommendation Score
-
-Advisor calculates an overall Advisor Score (0–100) per category. Track score improvements as a KPI.
-
-```bash
-# Get Advisor scores
-az rest --method get \
-  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.Advisor/advisorScore?api-version=2026-10-01"
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/rest/api/advisor/advisor-scores/list
-```
+- [Reservations](../reservations/index.md)
+- [Azure VM Sizes and Compute](../../compute/index.md)

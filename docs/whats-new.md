@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Azure governance and cost pages
+
+- 18 Azure pages are rewritten from Microsoft's documentation: [governance](cloud/azure/governance/index.md) and [cost](cloud/azure/cost/index.md).
+- **Reservations change on February 1, 2027:** most new ones for computing can no longer be exchanged. See [Reservations](cloud/azure/cost/reservations/index.md).
+- New: searches for resources that cost money and [aren't used](cloud/azure/cost/cost-management/index.md), and how to [introduce a policy](cloud/azure/governance/azure-policy/index.md) without stopping other teams.
+
 ### 2026-12-22 — Azure security pages
 
 - 13 [Azure security](cloud/azure/security/index.md) pages are rewritten from Microsoft's documentation, with the ten most important steps in order.

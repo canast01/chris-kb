@@ -1,153 +1,113 @@
 ---
 tags:
   - azure
-description: "An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies..."
+  - governance
+description: "Azure Policy initiatives: ready packages for standards, build your own, one place for the values, turn off a single rule, and versions."
 ---
 # Initiatives (Policy Sets)
 
 <div class="kb-summary">
-An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies governance by allowing you to assign and track a set of related controls as one entity.
+An initiative puts many policies in one package. You assign it once and get one result.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Initiative (Policy Set) Structure
+```d2
+direction: right
 
-![Initiative (Policy Set) Structure](../../../../assets/cloud-azure-governance-initiatives-mermaid-svg.svg)
+p1: "Policy: regions"
+p2: "Policy: HTTPS"
+p3: "Policy: tags"
+i: "Initiative\n'Company basics'"
+a: "One assignment"
 
-## Creating an Initiative
-
-```bash
-# Create a custom initiative from a JSON definition file
-az policy set-definition create \
-  --name "org-baseline-security" \
-  --display-name "Organisation Baseline Security Controls" \
-  --description "Core security policies applied to all subscriptions" \
-  --definitions initiative-policies.json \
-  --params initiative-params.json \
-  --management-group <mg-id>
-
-# Create a simpler initiative at subscription scope
-az policy set-definition create \
-  --name "team-tagging-initiative" \
-  --display-name "Team Tagging Standards" \
-  --definitions '[
-    {
-      "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/96670d01-0a4d-4649-9c89-2d3abc0a5025",
-      "policyDefinitionReferenceId": "require-environment-tag",
-      "parameters": {"tagName": {"value": "environment"}}
-    },
-    {
-      "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/96670d01-0a4d-4649-9c89-2d3abc0a5025",
-      "policyDefinitionReferenceId": "require-team-tag",
-      "parameters": {"tagName": {"value": "team"}}
-    }
-  ]'
-
-# List all initiative definitions (built-in and custom)
-az policy set-definition list \
-  --query "[].{Name:displayName, Type:policyType, ID:name}" \
-  --output table
-
-# Show a specific initiative
-az policy set-definition show \
-  --name "org-baseline-security" \
-  --management-group <mg-id>
-
-# Update an initiative
-az policy set-definition update \
-  --name "org-baseline-security" \
-  --definitions updated-initiative-policies.json \
-  --management-group <mg-id>
-
-# Delete an initiative
-az policy set-definition delete \
-  --name "org-baseline-security" \
-  --management-group <mg-id>
+p1 -> i
+p2 -> i
+p3 -> i
+i -> a
 ```
 
-## Parameter Mapping
+## Why a package?
 
-Initiative-level parameters allow a single assignment to pass values into multiple member policies. Define the initiative parameter once and reference it in member policy parameter values.
+- One assignment instead of thirty. There can be only 200 for each place.
+- One percentage in the report.
+- A new rule comes into the package, and applies everywhere at once. That's an advantage and a danger.
+
+Even for a single policy, a package is a good idea if you expect more.
+
+## Ready packages
+
+| Package | For |
+|---|---|
+| Microsoft cloud security benchmark | Basis; Defender for Cloud assigns it by itself |
+| ISO 27001, PCI DSS, NIST SP 800-53, CIS | Showing the auditor |
+| Enable Azure Monitor for VMs with AMA | Agent on all servers |
+| Enable audit category group resource logging | Logs of all services |
+
+```bash
+az policy set-definition list --query "[?policyType=='BuiltIn' && contains(displayName, 'ISO')].{name:displayName, id:name}" --output table
+```
+
+!!! note "Green doesn't mean certified"
+    The packages check only what can be measured in Azure. A standard also demands processes, training and contracts.
+
+## Build your own
+
+`basics.json`:
+
+```json
+[
+  {
+    "policyDefinitionReferenceId": "regions",
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c",
+    "parameters": { "listOfAllowedLocations": { "value": "[parameters('regions')]" } }
+  },
+  {
+    "policyDefinitionReferenceId": "storage-https",
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9",
+    "parameters": { "effect": { "value": "[parameters('storageEffect')]" } }
+  }
+]
+```
+
+`params.json`:
 
 ```json
 {
-  "allowedLocations": {
-    "type": "Array",
-    "metadata": {
-      "displayName": "Allowed Locations",
-      "description": "List of Azure regions that resources may be deployed to"
-    }
-  }
+  "regions": { "type": "Array", "metadata": { "displayName": "Allowed regions" } },
+  "storageEffect": { "type": "String", "allowedValues": ["Audit", "Deny", "Disabled"], "defaultValue": "Audit" }
 }
 ```
 
-Reference initiative parameters from member policies:
-
-```json
-{
-  "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4f",
-  "policyDefinitionReferenceId": "allowed-locations-vms",
-  "parameters": {
-    "listOfAllowedLocations": {
-      "value": "[parameters('allowedLocations')]"
-    }
-  }
-}
+```bash
+az policy set-definition create --name company-basics --display-name "Company basics" \
+  --definitions basics.json --params params.json --management-group mg-company
 ```
 
-## Assigning an Initiative
+**Give each effect its own parameter.** Then you can turn a single rule from *Audit* to *Deny* without changing the package. The `policyDefinitionReferenceId` is needed for exemptions, so choose readable names.
+
+## Change without surprises
+
+1. Change it in Git, with a second person.
+2. New rules always start with `Audit`.
+3. First the test group, then production.
+4. Mark the change in the metadata: `"version": "1.2.0"`.
+
+If an old package has parameters without a standard value and you add a new one, existing assignments break. So always give a `defaultValue`.
+
+## How is each rule doing?
 
 ```bash
-# Assign a custom initiative to a subscription
-az policy assignment create \
-  --name "baseline-security-assignment" \
-  --policy-set-definition "org-baseline-security" \
-  --scope "/subscriptions/<subscription-id>" \
-  --params '{"allowedLocations": {"value": ["uksouth", "ukwest"]}}'
-
-# Assign a built-in initiative (e.g., CIS Microsoft Azure Foundations Benchmark)
-az policy assignment create \
-  --name "cis-benchmark" \
-  --policy-set-definition "06f19060-9e68-4070-92ca-f15cc126059e" \
-  --scope "/subscriptions/<subscription-id>" \
-  --mi-system-assigned \
-  --location uksouth
-
-# List initiative assignments
-az policy assignment list \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "[?policyDefinitionId != null && contains(policyDefinitionId, 'policySetDefinitions')]" \
-  --output table
+az policy state summarize --policy-set-definition company-basics --management-group mg-company \
+  --query "policyAssignments[].policyDefinitions[].{rule:policyDefinitionReferenceId, bad:results.nonCompliantResources}" --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The policy assignment 'baseline-security-assignment' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+## Sources
 
-### Common Built-in Initiatives
+- [Structure](https://learn.microsoft.com/azure/governance/policy/concepts/initiative-definition-structure)
+- [Ready packages](https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives)
 
-| Initiative | ID | Purpose |
-|---|---|---|
-| Azure Security Benchmark | 1f3afdf9-d0c9-4c3d-847f-89da613e70a8 | Microsoft security baseline |
-| CIS Azure Foundations Benchmark | 06f19060-9e68-4070-92ca-f15cc126059e | CIS Level 1 controls |
-| NIST SP 800-53 Rev. 5 | cf25b9c1-bd23-4eb6-bd2c-f4f3ac644a5f | US federal compliance |
-| ISO 27001:2013 | 89c6cddc-1c73-4ac1-b19c-54d1a15a42f9 | ISO 27001 mapping |
+## See also
 
-## Compliance Rollup
-
-Initiatives aggregate compliance across all member policies. The initiative compliance percentage reflects how many resources satisfy all member policies.
-
-```bash
-# Get compliance summary for an initiative assignment
-az policy state summarize \
-  --subscription <subscription-id> \
-  --query "value[0].policyAssignments[?policyAssignmentId=='/subscriptions/<sub-id>/providers/Microsoft.Authorization/policyAssignments/baseline-security-assignment']"
-
-# List non-compliant resources for each member policy in an initiative
-az policy state list \
-  --filter "policyAssignmentName eq 'baseline-security-assignment' and complianceState eq 'NonCompliant'" \
-  --query "[].{Resource:resourceId, MemberPolicy:policyDefinitionReferenceId}" \
-  --output table
-```
+- [Azure Policy](../azure-policy/index.md)
+- [Compliance Review](../compliance-review/index.md)

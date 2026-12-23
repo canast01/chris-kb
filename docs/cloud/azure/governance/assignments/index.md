@@ -1,160 +1,120 @@
 ---
 tags:
   - azure
-description: "A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism..."
+  - governance
+description: "Assign Azure policies and initiatives: the right level, only watch at first, values, exclusions, rights for automatic repair, and changing an assignment without a gap."
 ---
 # Policy and Initiative Assignments
 
 <div class="kb-summary">
-A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism that makes a policy active and enforceable.
+A policy does nothing until you assign it. The assignment says where it applies, with which values, and whether it only watches.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-## Policy Assignment Scope Hierarchy
-
 ```d2
-direction: down
+direction: right
 
-m: "Management group" {shape: rectangle}
-s: "Subscription" {shape: rectangle}
-r: "Resource group" {shape: rectangle}
-x: "Resource" {shape: rectangle}
-e: "Exclusion or exemption\nleaves out a chosen scope" {shape: rectangle}
+d: "Definition or\ninitiative"
+a: "Assignment:\nplace, values, mode"
+s: "Management group,\nsubscription or\nresource group"
+i: "Identity for\nrepairs"
 
-m -> s: "inherits"
-s -> r: "inherits"
-r -> x: "inherits"
-e -> x: "can apply at any level"
+d -> a -> s
+a -> i
 ```
 
-## Creating a Policy Assignment
+## Where?
 
-```bash
-# Assign a built-in policy by definition ID
-az policy assignment create \
-  --name "deny-public-ip" \
-  --policy "9daedab3-fb2d-461e-b861-71790eead4f6" \
-  --scope "/subscriptions/<subscription-id>" \
-  --description "Deny creation of public IP addresses" \
-  --display-name "Deny Public IP Addresses"
+As high as the rule applies **without** many exceptions:
 
-# Assign policy at resource group scope
-az policy assignment create \
-  --name "require-tags-rg" \
-  --policy "96670d01-0a4d-4649-9c89-2d3abc0a5025" \
-  --scope "/subscriptions/<sub-id>/resourceGroups/rg-production" \
-  --params '{"tagName": {"value": "environment"}}'
-
-# Assign policy at management group scope
-az policy assignment create \
-  --name "audit-storage-https" \
-  --policy "404c3081-a854-4457-ae30-26a93ef643f9" \
-  --scope "/providers/Microsoft.Management/managementGroups/mg-platform"
-
-# List all assignments on a scope
-az policy assignment list \
-  --scope "/subscriptions/<subscription-id>" \
-  --output table
-
-# Show a specific assignment
-az policy assignment show \
-  --name "deny-public-ip" \
-  --scope "/subscriptions/<subscription-id>"
-
-# Delete an assignment
-az policy assignment delete \
-  --name "deny-public-ip" \
-  --scope "/subscriptions/<subscription-id>"
-```
-
-## Assignment Scope
-
-The scope of an assignment determines which resources are evaluated.
-
-| Scope Level | Example | Typical Use |
-|---|---|---|
-| Management Group | `/providers/Microsoft.Management/managementGroups/<mg>` | Organisation-wide baseline |
-| Subscription | `/subscriptions/<sub-id>` | Environment-level controls |
-| Resource Group | `/subscriptions/<sub-id>/resourceGroups/<rg>` | Team or workload-specific |
-| Resource | Full resource ARM ID | Edge-case single-resource control |
-
-Assignments inherit downward — a policy assigned at MG scope applies to all subscriptions and resource groups within that MG.
-
-## Parameters
-
-Policy parameters allow a single policy definition to be reused across assignments with different configuration values.
-
-```bash
-# Assign policy with multiple parameters
-az policy assignment create \
-  --name "allowed-locations" \
-  --policy "e56962a6-4747-49cd-b67b-bf8b01975c4f" \
-  --scope "/subscriptions/<subscription-id>" \
-  --params '{
-    "listOfAllowedLocations": {
-      "value": ["uksouth", "ukwest", "northeurope"]
-    }
-  }'
-
-# View the parameters of an existing assignment
-az policy assignment show \
-  --name "allowed-locations" \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "parameters"
-```
-
-## Exemptions
-
-Specific resources or resource groups can be excluded from an assignment using exclusions (set at assignment time) or exemptions (created post-assignment).
-
-```bash
-# Add an exclusion scope at assignment creation time
-az policy assignment create \
-  --name "deny-public-ip" \
-  --policy "9daedab3-fb2d-461e-b861-71790eead4f6" \
-  --scope "/subscriptions/<subscription-id>" \
-  --not-scopes "/subscriptions/<sub-id>/resourceGroups/rg-legacy"
-
-# Create an exemption for a specific resource after assignment
-az policy exemption create \
-  --name "legacy-vm-exemption" \
-  --policy-assignment "/subscriptions/<sub-id>/providers/Microsoft.Authorization/policyAssignments/deny-public-ip" \
-  --scope "/subscriptions/<sub-id>/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01" \
-  --exemption-category Waiver \
-  --expires-on 2026-12-31T00:00:00Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Policy definition not found with id '9daedab3-fb2d-461e-b861-71790eead4f6'.` | Verify the policy definition ID exists in your subscription using `az policy definition show --name <definition-id>`; built-in IDs differ from custom ones. |
-
-## Assignment Managed Identity
-
-Policies with the `deployIfNotExists` or `modify` effect require a managed identity to perform remediation actions.
-
-```bash
-# Assign policy with system-assigned managed identity for remediation
-az policy assignment create \
-  --name "deploy-diag-settings" \
-  --policy "<policy-definition-id>" \
-  --scope "/subscriptions/<subscription-id>" \
-  --mi-system-assigned \
-  --location uksouth
-
-# List assignments that have a managed identity
-az policy assignment list \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "[?identity != null].{Name:name, IdentityType:identity.type}" \
-  --output table
-```
-
-## Common Assignment Patterns
-
-| Pattern | Description |
+| Level | Example |
 |---|---|
-| Baseline at MG scope | Apply audit policies to all subscriptions via management group |
-| Deny at subscription scope | Block dangerous operations per environment |
-| Modify at RG scope | Auto-tag resources on creation within a team's RG |
-| Exemption with expiry | Time-bound exception for legacy resources or migration windows |
+| Management group "Company" | Allowed regions |
+| Management group "Production" | Backup is required |
+| Subscription | Special rules for one application |
+| Resource group | Only for tests |
+
+It's inherited downwards. Several assignments add up; the strictest wins.
+
+## Assign, only watching
+
+```bash
+az policy assignment create --name allowed-regions --display-name "Only European regions" \
+  --policy e56962a6-4747-49cd-b67b-bf8b01975c4c \
+  --scope /providers/Microsoft.Management/managementGroups/mg-company \
+  --params '{"listOfAllowedLocations":{"value":["westeurope","northeurope","global"]}}' \
+  --enforcement-mode DoNotEnforce
+```
+
+- `e56962a6-…` is the ready policy *Allowed locations*.
+- `DoNotEnforce`: results are shown, but nothing is refused.
+- For an initiative, use `--policy-set-definition` instead of `--policy`.
+- The name can have up to 24 characters at a management group.
+
+Later turn it on:
+
+```bash
+az policy assignment update --name allowed-regions --scope /providers/Microsoft.Management/managementGroups/mg-company --enforcement-mode Default
+```
+
+## A message that helps
+
+```bash
+az policy assignment non-compliance-message create --name allowed-regions \
+  --scope /providers/Microsoft.Management/managementGroups/mg-company \
+  --message "Only West Europe and North Europe are allowed. Questions: cloud-team@example.com"
+```
+
+## Policies that repair
+
+`Modify` and `DeployIfNotExists` need an identity with rights:
+
+```bash
+az policy assignment create --name logs-to-ws --scope <scope> --policy <policy-id> --params @params.json \
+  --mi-system-assigned --location <region> --role Contributor --identity-scope <scope>
+```
+
+Give only the role that the definition names under `roleDefinitionIds`, not always Contributor. New resources are repaired by themselves. For the **old** ones:
+
+```bash
+az policy remediation create --name logs-old --policy-assignment <assignment-id> --resource-group <rg>
+az policy remediation show --name logs-old --resource-group <rg> --query "{state:provisioningState, done:deploymentStatus}"
+```
+
+Start with one resource group. As standard, one task repairs 500 resources.
+
+## Exclusion or exemption?
+
+| | Exclusion (`--not-scopes`) | [Exemption](../exemptions/index.md) |
+|---|---|---|
+| Visible in the report | No | Yes |
+| End date | No | Yes |
+| Reason | No | Yes |
+| For | Whole areas such as Sandbox | Single cases |
+
+## What applies here?
+
+```bash
+az policy assignment list --resource-group <rg> --disable-scope-strict-match --query "[].{name:displayName, mode:enforcementMode, from:scope}" --output table
+```
+
+`--disable-scope-strict-match` also shows the inherited ones.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| New resource is allowed although it's forbidden | Mode `DoNotEnforce`, or less than 15 minutes old | Check the mode |
+| Repair does nothing | Identity without a role; the portal gives it by itself, commands don't always | Give the role at the right place |
+| Values can't be changed | Definition doesn't allow it | Update the assignment with `--params`, or a new version of the definition |
+
+## Sources
+
+- [Assignment](https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure)
+- [Repair](https://learn.microsoft.com/azure/governance/policy/how-to/remediate-resources)
+
+## See also
+
+- [Azure Policy](../azure-policy/index.md)
+- [Initiatives](../initiatives/index.md)
