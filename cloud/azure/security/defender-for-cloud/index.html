@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection...">
+        <meta name="description" content="Microsoft Defender for Cloud: what's free, which paid plans are worth it, turn it on for all subscriptions, who gets the alerts, and what to do with one.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Defender for Cloud", "url": "https://chrisanastasiadis.com/cloud/azure/security/defender-for-cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Defender for Cloud", "url": "https://chrisanastasiadis.com/cloud/azure/security/defender-for-cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Defender for Cloud: what's free, which paid plans are worth it, turn it on for all subscriptions, who gets the alerts, and what to do with one.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Defender for Cloud - Chris KB" />
-<meta property="og:description" content="Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection..." />
+<meta property="og:description" content="Microsoft Defender for Cloud: what's free, which paid plans are worth it, turn it on for all subscriptions, who gets the alerts, and what to do with one." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/defender-for-cloud/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/defender-for-cloud/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Defender for Cloud - Chris KB" />
-<meta property="twitter:description" content="Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection..." />
+<meta property="twitter:description" content="Microsoft Defender for Cloud: what's free, which paid plans are worth it, turn it on for all subscriptions, who gets the alerts, and what to do with one." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/defender-for-cloud/index.png" />
 </head>
   
@@ -8594,242 +8594,158 @@
 
 <h1 id="defender-for-cloud">Defender for Cloud<a class="headerlink" href="#defender-for-cloud" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection platform (CWPP).
+Defender for Cloud does two things: it shows what's set up badly, and it raises an alarm during attacks. The first is free, the second costs money for each resource.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p>It provides security recommendations, threat protection, regulatory compliance assessment, and attack path analysis.</p>
+<p><img alt="Defender for Cloud diagram: Your subscriptions, Free: advice, score, Paid plans: alerts about attacks, Security team, Sentinel or other SIEM" src="kroki-generated-81142dca-9a5a-3a8d-a1d9-22e3e36b822a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>To turn on plans: <strong>Security Admin</strong> or <strong>Owner</strong> of the subscription. To read: <strong>Security Reader</strong>.</li>
+<li>Plans cost money for each server, database or storage account, from the first hour. Many have 30 free days. Look at the estimate under <strong>Environment settings</strong> → <strong>Cost calculator</strong> first.</li>
+<li>Some functions are moving from the Azure portal to the <a href="https://security.microsoft.com">Defender portal</a>. Menus can differ from this page.</li>
 </ul>
-<hr />
-<h2 id="defender-for-cloud-coverage">Defender for Cloud Coverage<a class="headerlink" href="#defender-for-cloud-coverage" title="Permanent link">&para;</a></h2>
-<p><img alt="Defender for Cloud Coverage" src="../../../../assets/cloud-azure-security-defender-for-cloud-mermaid-svg.svg" /></p>
-<h2 id="security-posture-overview">Security Posture Overview<a class="headerlink" href="#security-posture-overview" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List Defender plans for a subscription</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all security assessments (recommendations) for a subscription</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># List assessments with unhealthy state only</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?status.code=='Unhealthy']"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="whats-free-what-isnt">What's free, what isn't?<a class="headerlink" href="#whats-free-what-isnt" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Free (<em>Foundational CSPM</em>)</th>
+<th>Paid</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ERROR: (AuthorizationFailed) The client 'user@contoso.com' with object id 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' does not have authorization to perform action 'Microsoft.Security/autoProvisioningSettings/read' over scope '/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890'.</code></td>
-<td>Ensure your user account has the Security Admin (or Security Reader for read-only) role on the subscription, then sign in again to refresh the token.</td>
+<td>Advice on settings</td>
+<td>Alerts about attacks</td>
+</tr>
+<tr>
+<td><a href="../secure-score/">Secure Score</a></td>
+<td>Search for security gaps on servers</td>
+</tr>
+<tr>
+<td>Comparison with Microsoft's own standard</td>
+<td>Other standards such as ISO 27001 or PCI</td>
+</tr>
+<tr>
+<td></td>
+<td>Paths an attacker could take (<em>Defender CSPM</em>)</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="defender-plans">Defender Plans<a class="headerlink" href="#defender-plans" title="Permanent link">&para;</a></h2>
-<p>Defender for Cloud has free (CSPM) and paid (Defender) plans per resource type. Enabling a plan activates threat detection, just-in-time VM access, file integrity monitoring, and other protections.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable Defender for Servers (Plan 2)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span>VirtualMachines<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Enable Defender for Storage</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--name<span class="w"> </span>StorageAccounts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Enable Defender for Key Vault</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--name<span class="w"> </span>KeyVaults<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># List current pricing tiers (shows which plans are enabled)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="which-plan-is-worth-it">Which plan is worth it?<a class="headerlink" href="#which-plan-is-worth-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Plan</th>
+<th>Protects against</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The pricing resource 'VirtualMachines' already exists</code></td>
-<td>The plan is already enabled; use <code>az security pricing create</code> instead to change tiers.</td>
+<td>Servers, Plan 1</td>
+<td>Malware; contains Defender for Endpoint</td>
+<td>Minimum for all servers</td>
+</tr>
+<tr>
+<td>Servers, Plan 2</td>
+<td>Also search without an agent, watching files, <a href="../hardening/">JIT</a></td>
+<td>Servers with important data</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Strange access, optional malware scan</td>
+<td>If outsiders upload files. Set a monthly limit for the scan</td>
+</tr>
+<tr>
+<td>Databases</td>
+<td>Attacks through SQL, strange logins</td>
+<td>Production</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Unusual access to secrets</td>
+<td>Cheap, turn it on</td>
+</tr>
+<tr>
+<td>Resource Manager</td>
+<td>Attackers with stolen admin rights</td>
+<td>Turn it on for each subscription</td>
+</tr>
+<tr>
+<td>App Service</td>
+<td>Attacks on websites</td>
+<td>If they're public</td>
+</tr>
+<tr>
+<td>Containers</td>
+<td>Gaps in images, attacks in the cluster</td>
+<td>With Kubernetes</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="defender-plans-by-resource-type">Defender Plans by Resource Type<a class="headerlink" href="#defender-plans-by-resource-type" title="Permanent link">&para;</a></h2>
+<p>If money is short: Resource Manager, Key Vault and Servers Plan 1 first.</p>
+<h2 id="turn-it-on">Turn it on<a class="headerlink" href="#turn-it-on" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"value[].{plan:name, tier:pricingTier, sub:subPlan}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>KeyVaults<span class="w"> </span>--tier<span class="w"> </span>Standard
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>Arm<span class="w"> </span>--tier<span class="w"> </span>Standard
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>VirtualMachines<span class="w"> </span>--tier<span class="w"> </span>Standard<span class="w"> </span>--subplan<span class="w"> </span>P1
+</code></pre></div>
+<p><code>Standard</code> means paid, <code>Free</code> means off. The commands apply to the current subscription. For all, also future ones, use Azure Policy at the management group (<em>Configure Microsoft Defender for ... to be enabled</em>).</p>
+<h2 id="who-gets-the-alerts">Who gets the alerts?<a class="headerlink" href="#who-gets-the-alerts" title="Permanent link">&para;</a></h2>
+<p>As standard, mails go only to owners, and only for serious alerts. Under <strong>Environment settings</strong> → subscription → <strong>Email notifications</strong>, enter a group address of the security team. Test it with <strong>Security alerts</strong> → <strong>Sample alerts</strong>.</p>
+<p>If you have a SIEM, connect it: Microsoft Sentinel has a ready connector; others get the data with <strong>Continuous export</strong> through Event Hubs.</p>
+<h2 id="an-alert-comes">An alert comes<a class="headerlink" href="#an-alert-comes" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read what happened and <strong>which account and resource</strong> are named.</li>
+<li>Ask the team: was it you? Security tests and new scripts often look like attacks.</li>
+<li>If not: turn off the account, separate the machine, keep a snapshot. See <a href="../#an-attack">An attack?</a></li>
+<li>Look for the same account and the same address in other places.</li>
+<li>Close the alert with a reason.</li>
+</ol>
+<p>If the same false alarm comes each week, create a <strong>suppression rule</strong>, as narrow as possible and <strong>with an end date</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>security<span class="w"> </span>alert<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?status=='Active'].{severity:severity, name:alertDisplayName, on:compromisedEntity, time:timeGeneratedUtc}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Plan Name</th>
-<th>Protects</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VirtualMachines</td>
-<td>VMs (Linux/Windows), JIT, FIM</td>
+<td>Server isn't protected although the plan is on</td>
+<td>Defender for Endpoint isn't installed, no way out to the internet, old system</td>
+<td><strong>Inventory</strong>, look at the server</td>
 </tr>
 <tr>
-<td>SqlServers</td>
-<td>Azure SQL, SQL on VMs</td>
+<td>Bill is higher than expected</td>
+<td>New subscriptions, scan of storage without a limit</td>
+<td>Limit for the scan, choose the plan for each resource</td>
 </tr>
 <tr>
-<td>AppServices</td>
-<td>App Service plans</td>
-</tr>
-<tr>
-<td>StorageAccounts</td>
-<td>Blob, File, ADLS Gen2</td>
-</tr>
-<tr>
-<td>KeyVaults</td>
-<td>Key Vault access anomalies</td>
-</tr>
-<tr>
-<td>KubernetesService</td>
-<td>AKS clusters</td>
-</tr>
-<tr>
-<td>ContainerRegistry</td>
-<td>ACR image vulnerability scanning</td>
-</tr>
-<tr>
-<td>Dns</td>
-<td>Azure DNS query anomalies</td>
-</tr>
-<tr>
-<td>Arm</td>
-<td>ARM subscription-level attack detection</td>
+<td>Advice is still there after the repair</td>
+<td>Checks run only every 12 to 24 hours</td>
+<td>Wait a day</td>
 </tr>
 </tbody>
 </table>
-<h2 id="recommendations-and-remediation">Recommendations and Remediation<a class="headerlink" href="#recommendations-and-remediation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Show details of a specific recommendation</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;assessment-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--assessed-resource-id<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># List security contacts</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>az<span class="w"> </span>security<span class="w"> </span>contact<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Set a security contact email</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>az<span class="w"> </span>security<span class="w"> </span>contact<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--emails<span class="w"> </span>security@example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--phone<span class="w"> </span><span class="s2">"+1-555-0100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--notifications-by-role<span class="w"> </span><span class="s1">'{"state":"On","roles":["Owner"]}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The provided subscription does not have an active Microsoft Defender for Cloud plan.</code></td>
-<td>Enable Defender for Cloud on the subscription via the Azure Portal or <code>az security pricing create</code> before managing security contacts.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="regulatory-compliance">Regulatory Compliance<a class="headerlink" href="#regulatory-compliance" title="Permanent link">&para;</a></h2>
-<p>Defender for Cloud maps recommendations to compliance frameworks (e.g., ISO 27001, PCI DSS, NIST SP 800-53, CIS Azure Benchmark).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List available regulatory compliance standards</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>security<span class="w"> </span>regulatory-compliance-standards<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># List controls for a specific standard</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>az<span class="w"> </span>security<span class="w"> </span>regulatory-compliance-controls<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--standard-name<span class="w"> </span><span class="s2">"Azure-CIS-1.1.0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># List assessments under a specific control</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>az<span class="w"> </span>security<span class="w"> </span>regulatory-compliance-assessments<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>--standard-name<span class="w"> </span><span class="s2">"Azure-CIS-1.1.0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span>--control-name<span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="alerts-and-threat-detection">Alerts and Threat Detection<a class="headerlink" href="#alerts-and-threat-detection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List active security alerts</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>security<span class="w"> </span>alert<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Show a specific alert</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>az<span class="w"> </span>security<span class="w"> </span>alert<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>--name<span class="w"> </span>&lt;alert-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--output<span class="w"> </span>json
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Dismiss an alert</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>az<span class="w"> </span>security<span class="w"> </span>alert<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>--name<span class="w"> </span>&lt;alert-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span>--status<span class="w"> </span>Dismissed
-</code></pre></div>
-<h2 id="just-in-time-vm-access">Just-in-Time VM Access<a class="headerlink" href="#just-in-time-vm-access" title="Permanent link">&para;</a></h2>
-<p>JIT access reduces exposure by opening RDP/SSH ports only when requested, for a defined duration, to specific source IPs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Enable JIT on a VM (Az.Security PowerShell module)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c"># "*" here lets the requester choose the source IP; a port opens only after a request</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$JitPolicy</span> <span class="p">=</span> <span class="p">(@{</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">ports</span><span class="p">=(@{</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">},</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        <span class="p">@{</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        <span class="n">number</span><span class="p">=</span><span class="n">3389</span><span class="p">;</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">})})</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="nb">Set-AzJitNetworkAccessPolicy</span> <span class="n">-Kind</span> <span class="s2">"Basic"</span> <span class="n">-Location</span> <span class="s2">"&lt;region&gt;"</span> <span class="n">-Name</span> <span class="s2">"default"</span> <span class="n">-ResourceGroupName</span> <span class="s2">"&lt;rg&gt;"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitPolicy</span><span class="p">)</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c"># Request JIT access to port 22 from one IP address</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="nv">$JitRequest</span> <span class="p">=</span> <span class="p">(@{</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="n">ports</span><span class="p">=(@{</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        <span class="n">endTimeUtc</span><span class="p">=</span><span class="s2">"&lt;end-time-utc&gt;"</span><span class="p">;</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"&lt;your-ip&gt;"</span><span class="p">)})})</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="nb">Start-AzJitNetworkAccessPolicy</span> <span class="n">-ResourceId</span> <span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Security/locations/&lt;region&gt;/jitNetworkAccessPolicies/default"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitRequest</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/defender-for-servers-overview">Plans for servers</a></li>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/managing-and-responding-alerts">Alerts</a></li>
+<li><a href="https://azure.microsoft.com/pricing/details/defender-for-cloud/">Prices</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../secure-score/">Secure Score</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -8852,7 +8768,7 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions...">
+        <meta name="description" content="Azure hardening checklist: subscription, network, servers, storage, and databases, find open doors with queries, just-in-time access, and prevent new mistakes with policy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Hardening", "url": "https://chrisanastasiadis.com/cloud/azure/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions...", "dateModified": "2026-12-22", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Hardening", "url": "https://chrisanastasiadis.com/cloud/azure/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure hardening checklist: subscription, network, servers, storage, and databases, find open doors with queries, just-in-time access, and prevent new mistakes with policy.", "dateModified": "2026-12-23", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Hardening - Chris KB" />
-<meta property="og:description" content="Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions..." />
+<meta property="og:description" content="Azure hardening checklist: subscription, network, servers, storage, and databases, find open doors with queries, just-in-time access, and prevent new mistakes with policy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Hardening - Chris KB" />
-<meta property="twitter:description" content="Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions..." />
+<meta property="twitter:description" content="Azure hardening checklist: subscription, network, servers, storage, and databases, find open doors with queries, just-in-time access, and prevent new mistakes with policy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/hardening/index.png" />
 </head>
   
@@ -8594,318 +8594,127 @@
 
 <h1 id="azure-hardening">Azure — Hardening<a class="headerlink" href="#azure-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions, resource groups, and individual resources.
+Hardening means: turn off everything that nobody needs. This page is a list to work through, for one subscription and for each server.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<hr />
-<p><img alt="Azure — Hardening diagram: Microsoft Defender for Cloud, Network Security Groups, Just-In-Time VM Access, Azure Policy for Security, Resource Locks" src="kroki-generated-d195189b-e7f7-3ca5-91b4-8c9a2fdebb4b.svg" /></p>
+<p><img alt="Azure — Hardening diagram: 1. Find open doors, 2. Close one after another, 3. Prevent with policy, 4. Check every month" src="kroki-generated-1318ac3b-e835-396b-bcd6-202433a8dc8e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Reader</strong> for the searches, <strong>Contributor</strong> for repairs, <strong>Resource Policy Contributor</strong> for policies.</li>
+<li>Before you close a door, look who's using it: <a href="../../networking/network-watcher/">flow logs</a>.</li>
+<li>One change at a time, and write down the old value.</li>
 </ul>
-<hr />
-<h2 id="microsoft-defender-for-cloud">Microsoft Defender for Cloud<a class="headerlink" href="#microsoft-defender-for-cloud" title="Permanent link">&para;</a></h2>
-<p>Defender for Cloud is the primary security posture dashboard. It aggregates recommendations, assigns a Secure Score, and provides threat detection.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Enable Defender plans (paid) for specific resource types</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>VirtualMachines<span class="w"> </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>StorageAccounts<span class="w"> </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>SqlServers<span class="w"> </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>AppServices<span class="w"> </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>Containers<span class="w"> </span>--tier<span class="w"> </span>Standard
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># List all Defender plan states</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Get current Secure Score</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>security<span class="w"> </span>secure-scores<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
+<h2 id="find-open-doors">Find open doors<a class="headerlink" href="#find-open-doors" title="Permanent link">&para;</a></h2>
+<p>In <strong>Resource Graph Explorer</strong>, for all subscriptions at once.</p>
+<p>Security rules that let the whole internet in to SSH or RDP:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">resources</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.network/networksecuritygroups"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">|</span><span class="w"> </span><span class="k">mv-expand</span><span class="w"> </span><span class="n">rule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">securityRules</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rule</span><span class="p">.</span><span class="n">properties</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">access</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Allow"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">direction</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Inbound"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">sourceAddressPrefix</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="s">"*"</span><span class="p">,</span><span class="w"> </span><span class="s">"Internet"</span><span class="p">,</span><span class="w"> </span><span class="s">"0.0.0.0/0"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">ports</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">strcat</span><span class="p">(</span><span class="n">tostring</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">destinationPortRange</span><span class="p">),</span><span class="w"> </span><span class="s">","</span><span class="p">,</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">destinationPortRanges</span><span class="p">))</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ports</span><span class="w"> </span><span class="n">has_any</span><span class="w"> </span><span class="p">(</span><span class="s">"22"</span><span class="p">,</span><span class="w"> </span><span class="s">"3389"</span><span class="p">)</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">ports</span><span class="w"> </span><span class="k">startswith</span><span class="w"> </span><span class="s">"*"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">subscriptionId</span><span class="p">,</span><span class="w"> </span><span class="n">rule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rule</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ports</span>
 </code></pre></div>
-<h3 id="unhealthy-recommendations">Unhealthy Recommendations<a class="headerlink" href="#unhealthy-recommendations" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all unhealthy security recommendations</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?status.code=='Unhealthy']"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Get details on a specific recommendation</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--name<span class="w"> </span>&lt;assessment-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--assessed-resource-id<span class="w"> </span>&lt;resource-id&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Export all recommendations to JSON for remediation tracking</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>security-assessments-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
+<p>It doesn't find ranges such as <code>20-30</code>. So look at the rest of the rules from the internet too.</p>
+<p>Storage accounts with weak settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">resources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.storage/storageaccounts"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">allowBlobPublicAccess</span><span class="p">,</span><span class="w"> </span><span class="n">tls</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">minimumTlsVersion</span><span class="p">,</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">supportsHttpsTrafficOnly</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="p">!=</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">tls</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="p">(</span><span class="s">"TLS1_0"</span><span class="p">,</span><span class="w"> </span><span class="s">"TLS1_1"</span><span class="p">)</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="n">false</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">public</span><span class="p">,</span><span class="w"> </span><span class="n">tls</span><span class="p">,</span><span class="w"> </span><span class="n">http</span>
 </code></pre></div>
-<hr />
-<h2 id="network-security-groups">Network Security Groups<a class="headerlink" href="#network-security-groups" title="Permanent link">&para;</a></h2>
-<p>NSGs filter traffic at the subnet or NIC level. Apply NSGs to subnets (preferred) rather than individual NICs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an NSG</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span>nsg-appsubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--location<span class="w"> </span>&lt;region&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Add a rule — allow HTTPS inbound from a specific CIDR</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--nsg-name<span class="w"> </span>nsg-appsubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--name<span class="w"> </span>Allow-HTTPS-Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--access<span class="w"> </span>Allow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--protocol<span class="w"> </span>Tcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Deny all other inbound (explicit deny — NSGs have implicit deny but make it explicit for auditing)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--nsg-name<span class="w"> </span>nsg-appsubnet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span>--name<span class="w"> </span>Deny-All-Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">  </span>--priority<span class="w"> </span><span class="m">4000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>--access<span class="w"> </span>Deny<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span>--protocol<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">  </span>--source-address-prefixes<span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="w">  </span>--destination-port-ranges<span class="w"> </span><span class="s1">'*'</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="c1"># Associate NSG with a subnet</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>az<span class="w"> </span>network<span class="w"> </span>vnet<span class="w"> </span>subnet<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="w">  </span>--name<span class="w"> </span>&lt;subnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="w">  </span>--network-security-group<span class="w"> </span>nsg-appsubnet
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="c1"># List effective NSG rules on a NIC (what actually applies including inheritance)</span>
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a><span class="w">  </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;
+<p>Public addresses, and what they belong to:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">resources</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.network/publicipaddresses"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">ipAddress</span><span class="p">,</span><span class="w"> </span><span class="n">usedBy</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">ipConfiguration</span><span class="p">.</span><span class="n">id</span><span class="p">)</span>
 </code></pre></div>
-<h3 id="virtual-network-flow-logs">Virtual Network Flow Logs<a class="headerlink" href="#virtual-network-flow-logs" title="Permanent link">&para;</a></h3>
-<p>NSG flow logs retire on September 30, 2027, and new ones can no longer be created. Use virtual network flow logs. See the <a href="https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview">NSG flow logs overview</a>.</p>
-<p>Enable flow logs for all production virtual networks. Required for security investigations and network anomaly detection.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create a storage account for flow logs</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;sa-nsgflowlogs&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--sku<span class="w"> </span>Standard_LRS
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Enable virtual network flow logs with traffic analytics</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>flow-log<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--name<span class="w"> </span>flowlog-vnet-app<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--vnet<span class="w"> </span>&lt;vnet-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;sa-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--format<span class="w"> </span>JSON<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--log-version<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span>--retention<span class="w"> </span><span class="m">90</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span>--traffic-analytics<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span>--workspace<span class="w"> </span>&lt;log-analytics-workspace-id&gt;
-</code></pre></div>
-<h2 id="expected-outputoutput-varies-see-httpslearnmicrosoftcomen-uscliazurenetworkwatcherflow-log"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/network/watcher/flow-log
-</code></pre></div><a class="headerlink" href="#expected-outputoutput-varies-see-httpslearnmicrosoftcomen-uscliazurenetworkwatcherflow-log" title="Permanent link">&para;</a></h2>
-<h2 id="just-in-time-vm-access">Just-In-Time VM Access<a class="headerlink" href="#just-in-time-vm-access" title="Permanent link">&para;</a></h2>
-<p>JIT VM access blocks management ports (RDP/SSH) by default and opens them only for approved requests with time limits.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Enable JIT on a VM (Az.Security PowerShell module)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># "*" here lets the requester choose the source IP; a port opens only after a request</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$JitPolicy</span> <span class="p">=</span> <span class="p">(@{</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">ports</span><span class="p">=(@{</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">},</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>        <span class="p">@{</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="n">number</span><span class="p">=</span><span class="n">3389</span><span class="p">;</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">})})</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="nb">Set-AzJitNetworkAccessPolicy</span> <span class="n">-Kind</span> <span class="s2">"Basic"</span> <span class="n">-Location</span> <span class="s2">"&lt;region&gt;"</span> <span class="n">-Name</span> <span class="s2">"default"</span> <span class="n">-ResourceGroupName</span> <span class="s2">"&lt;rg&gt;"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitPolicy</span><span class="p">)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c"># Request JIT access to port 22 from one IP address</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="nv">$JitRequest</span> <span class="p">=</span> <span class="p">(@{</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    <span class="n">ports</span><span class="p">=(@{</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>        <span class="n">endTimeUtc</span><span class="p">=</span><span class="s2">"&lt;end-time-utc&gt;"</span><span class="p">;</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"&lt;your-ip&gt;"</span><span class="p">)})})</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="nb">Start-AzJitNetworkAccessPolicy</span> <span class="n">-ResourceId</span> <span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Security/locations/&lt;region&gt;/jitNetworkAccessPolicies/default"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitRequest</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
-</code></pre></div>
-<hr />
-<h2 id="azure-policy-for-security">Azure Policy for Security<a class="headerlink" href="#azure-policy-for-security" title="Permanent link">&para;</a></h2>
-<p>Azure Policy enforces configuration standards automatically and audits for drift.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># List all built-in security policies</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?policyType=='BuiltIn' &amp;&amp; contains(displayName, 'Security')]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Assign a built-in policy: require TLS 1.2 on storage accounts</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"require-tls12-storage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Require TLS 1.2 on Storage Accounts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"fe83a0eb-a853-422d-aac2-1bffd182c5d0"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>--enforcement-mode<span class="w"> </span>Default
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Assign CIS Microsoft Azure Foundations Benchmark initiative</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"cis-azure-benchmark"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"CIS Microsoft Azure Foundations Benchmark"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">  </span>--policy-set-definition<span class="w"> </span><span class="s2">"612b5213-9160-4969-8578-1518bd2a000c"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;"</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c1"># Get policy compliance state</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;sub-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="c1"># Get non-compliant resources for a specific assignment</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="w">  </span>--policy-assignment<span class="w"> </span>&lt;assignment-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<hr />
-<h2 id="resource-locks">Resource Locks<a class="headerlink" href="#resource-locks" title="Permanent link">&para;</a></h2>
-<p>Resource locks prevent accidental deletion or modification of critical resources.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed locks removed</p>
-<p>The old block added two locks, then <strong>tried to remove the one that prevented deletion</strong>. <strong>If someone used it, check every lock with the resource owner and security team straight away.</strong> Compare them with the approved record, check the activity log, and make sure nothing was changed or deleted. Don't guess at the old settings. Read-only locks can also stop normal work, so get approval before adding one. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List locks only</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>az<span class="w"> </span>lock<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before anyone changes a lock:</strong> check why it's there, what it covers and who owns it. Get approval and a second person's check. <strong>Never remove one just to clear an error or finish a delete.</strong></p>
-<p>Apply <code>CanNotDelete</code> locks to all production resource groups, key vaults, virtual networks, and storage accounts that hold critical data.</p>
-<hr />
-<h2 id="defender-for-servers-hardening">Defender for Servers — Hardening<a class="headerlink" href="#defender-for-servers-hardening" title="Permanent link">&para;</a></h2>
-<p>When Defender for Servers (Plan 2) is enabled, it provides:
-- Microsoft Defender Vulnerability Management (MDVM) for OS and application CVE scanning
-- File Integrity Monitoring (FIM) — alerts on changes to critical system files
-- OS security baseline assessment (CIS benchmarks)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List SQL vulnerability assessment scans for an Azure SQL database</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>az<span class="w"> </span>security<span class="w"> </span>va<span class="w"> </span>sql<span class="w"> </span>scans<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--resource-id<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg-name&gt;/providers/Microsoft.Sql/servers/&lt;server&gt;/databases/&lt;db&gt;
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Get endpoint protection status on VMs</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?contains(displayName, 'endpoint protection')]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/va/sql/scans
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="the-list">The list<a class="headerlink" href="#the-list" title="Permanent link">&para;</a></h2>
+<p><strong>Subscription</strong></p>
+<ul>
+<li>At most three permanent owners, others through PIM</li>
+<li>Activity log goes to a workspace</li>
+<li>Alerts for new rights and deleted locks: <a href="../../monitoring/activity-log/#alerts-that-are-worth-it">Activity Log</a></li>
+<li>Locks on network, vaults and backup</li>
+<li>Only regions that you use are allowed</li>
+</ul>
+<p><strong>Network</strong></p>
+<ul>
+<li>No SSH, RDP, WinRM or database port from the internet</li>
+<li>Administration through <a href="../../compute/virtual-machines/">Bastion</a> or VPN</li>
+<li>Each subnet has a security group</li>
+<li>Outgoing traffic goes through a firewall, at least from servers with important data</li>
+</ul>
+<p><strong>Servers</strong></p>
+<ul>
+<li>Updates by plan: <a href="../../compute/patching/">Patching</a></li>
+<li><em>Trusted Launch</em> (Secure Boot and vTPM)</li>
+<li>Encryption at host</li>
+<li>Sign-in with Entra ID, no shared local accounts</li>
+<li>Defender for Endpoint runs</li>
+<li>SSH only with keys</li>
+</ul>
+<p><strong>Storage and databases</strong></p>
+<ul>
+<li>Anonymous access is off</li>
+<li>TLS 1.2 or higher</li>
+<li>Access with keys is off, if the programs can do without</li>
+<li>Only through private endpoints</li>
+<li>Soft delete and versions are on</li>
+<li>Databases only with sign-in through Entra ID</li>
+</ul>
+<h2 id="close-the-management-ports">Close the management ports<a class="headerlink" href="#close-the-management-ports" title="Permanent link">&para;</a></h2>
+<p>Best: no public address at the server, access with <strong>Azure Bastion</strong>.</p>
+<p>If that isn't possible, <em>Just-in-time access</em> (JIT) opens the port only on request, for one address and some hours. It needs Defender for Servers <strong>Plan 2</strong>. In the portal: <strong>Defender for Cloud</strong> → <strong>Workload protections</strong> → <strong>Just-in-time VM access</strong>. As standard, 3 hours are allowed; set it to one, and as the source only your company addresses.</p>
+<h2 id="settings-inside-the-server">Settings inside the server<a class="headerlink" href="#settings-inside-the-server" title="Permanent link">&para;</a></h2>
+<p>Microsoft publishes a <em>security baseline</em> for Windows and Linux. Azure Policy can compare your servers with it, also those connected through Arc (<em>Machine Configuration</em>). Start with <strong>audit</strong> only. Repairing automatically can stop programs that still need old methods.</p>
+<h2 id="so-that-it-stays">So that it stays<a class="headerlink" href="#so-that-it-stays" title="Permanent link">&para;</a></h2>
+<p>Build rules instead of controlling again and again. Good first ones, all ready in Azure Policy:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Policy</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>No assessments found matching the query.</code></td>
-<td>Check that Defender for Cloud is enabled on your subscription with <code>az security pricing list</code>.</td>
+<td>Allowed locations</td>
+<td>Deny</td>
+</tr>
+<tr>
+<td>Storage accounts should prevent anonymous access</td>
+<td>Deny</td>
+</tr>
+<tr>
+<td>Secure transfer to storage accounts should be enabled</td>
+<td>Deny</td>
+</tr>
+<tr>
+<td>Management ports should be closed</td>
+<td>Audit</td>
+</tr>
+<tr>
+<td>Network interfaces should not have public IPs</td>
+<td>Deny, with exceptions</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="security-baseline-hardening-checklist">Security Baseline Hardening Checklist<a class="headerlink" href="#security-baseline-hardening-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Azure Implementation</th>
-<th>Status Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>MFA enforced for all users</td>
-<td>Conditional Access policy</td>
-<td><code>az rest --url graph.microsoft.com/v1.0/identity/conditionalAccess/policies</code></td>
-</tr>
-<tr>
-<td>Legacy auth blocked</td>
-<td>Conditional Access → block legacy clients</td>
-<td>Same as above</td>
-</tr>
-<tr>
-<td>No standing Owner assignments</td>
-<td>PIM eligible assignments only</td>
-<td><code>az role assignment list --all --query "[?roleDefinitionName=='Owner']"</code></td>
-</tr>
-<tr>
-<td>JIT VM access</td>
-<td>Defender for Cloud → JIT</td>
-<td><code>az security jit-policy list</code></td>
-</tr>
-<tr>
-<td>Virtual network flow logs</td>
-<td>All production VNets</td>
-<td><code>az network watcher flow-log list --location &lt;region&gt;</code></td>
-</tr>
-<tr>
-<td>Key Vault purge protection</td>
-<td>Enabled on all vaults</td>
-<td><code>az keyvault list --query "[?properties.enablePurgeProtection!=true]"</code></td>
-</tr>
-<tr>
-<td>Storage HTTPS only</td>
-<td>All storage accounts</td>
-<td><code>az storage account list --query "[?enableHttpsTrafficOnly!=true]"</code></td>
-</tr>
-<tr>
-<td>Storage TLS 1.2+</td>
-<td>All storage accounts</td>
-<td><code>az storage account list --query "[?minimumTlsVersion!='TLS1_2']"</code></td>
-</tr>
-<tr>
-<td>Defender for Cloud enabled</td>
-<td>All subscriptions</td>
-<td><code>az security pricing list</code></td>
-</tr>
-<tr>
-<td>Diagnostic settings</td>
-<td>All critical resources</td>
-<td><code>az monitor diagnostic-settings list</code></td>
-</tr>
-<tr>
-<td>No public storage blobs</td>
-<td>All storage accounts</td>
-<td><code>az storage account list --query "[?allowBlobPublicAccess==true]"</code></td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Quick hardening audit — find storage accounts with HTTP allowed or public access</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="s2">import json, sys</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="s2">accounts = json.load(sys.stdin)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="s2">for a in accounts:</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="s2">    issues = []</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="s2">    if not a.get('enableHttpsTrafficOnly'): issues.append('HTTP allowed')</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="s2">    if a.get('allowBlobPublicAccess'): issues.append('public blob access')</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="s2">    if a.get('minimumTlsVersion','') != 'TLS1_2': issues.append('TLS &lt; 1.2')</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="s2">    if issues:</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="s2">        print(f'{a[\"name\"]}: {\", \".join(issues)}')</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="s2">"</span>
-</code></pre></div>
-<hr />
+<p>First <strong>Audit</strong> for some weeks, then <strong>Deny</strong>. How: <a href="../../governance/azure-policy/">Azure Policy</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/security/fundamentals/operational-checklist">Checklist</a></li>
+<li><a href="https://learn.microsoft.com/security/benchmark/azure/introduction">Microsoft cloud security benchmark</a></li>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/just-in-time-access-overview">Just-in-time access</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/trusted-launch">Trusted Launch</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Azure — Authentication</a></li>
-<li><a href="../access-control/">Azure — Access Control</a></li>
-<li><a href="../encryption/">Azure — Encryption</a></li>
+<li><a href="../secure-score/">Secure Score</a></li>
+<li><a href="../../networking/network-security-groups/">Network Security Groups</a></li>
 </ul>
 
 
@@ -8929,7 +8738,7 @@ Azure hardening applies the principle of least privilege, reduces the attack sur
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     

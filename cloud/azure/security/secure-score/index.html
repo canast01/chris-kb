@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations...">
+        <meta name="description" content="Azure Secure Score: how it's calculated, the old and the new score, which points bring the most, exceptions with a reason, and the score of all subscriptions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Secure Score", "url": "https://chrisanastasiadis.com/cloud/azure/security/secure-score/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Secure Score", "url": "https://chrisanastasiadis.com/cloud/azure/security/secure-score/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Secure Score: how it's calculated, the old and the new score, which points bring the most, exceptions with a reason, and the score of all subscriptions.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Secure Score - Chris KB" />
-<meta property="og:description" content="Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations..." />
+<meta property="og:description" content="Azure Secure Score: how it's calculated, the old and the new score, which points bring the most, exceptions with a reason, and the score of all subscriptions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/secure-score/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/secure-score/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Secure Score - Chris KB" />
-<meta property="twitter:description" content="Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations..." />
+<meta property="twitter:description" content="Azure Secure Score: how it's calculated, the old and the new score, which points bring the most, exceptions with a reason, and the score of all subscriptions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/secure-score/index.png" />
 </head>
   
@@ -8594,230 +8594,151 @@
 
 <h1 id="azure-secure-score">Azure — Secure Score<a class="headerlink" href="#azure-secure-score" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations across subscriptions into a single percentage that rises as recommendations are remediated.
+Secure Score is a percentage: how many of Microsoft's security recommendations have you done? It shows where to start, but it isn't a proof of security.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure — Secure Score diagram: Score Calculation, Viewing Secure Score, Recommendations, Common High-Impact Recommendations, Remediating via CLI, Exemptions" src="kroki-generated-03239f6b-bd7f-3a14-9321-a0ec37d5bf94.svg" /></p>
+<p><img alt="Azure — Secure Score diagram: Recommendations, Groups with points (controls), Secure Score in percent, Tickets for teams, repair" src="kroki-generated-0b4117f2-847b-3d82-824b-c0e5cea369aa.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Security Reader</strong> to look, rights on the resource to repair it.</li>
+<li>There are <strong>two</strong> scores with different values: the classic one in the Azure portal, and the <em>Cloud Secure Score</em> in the Defender portal. The new one also considers how important a resource is. Always compare only the same one.</li>
 </ul>
-<hr />
-<h2 id="score-calculation">Score Calculation<a class="headerlink" href="#score-calculation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Secure Score = (Sum of points earned) / (Sum of max points) × 100%
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Points earned per control = max points × (healthy resources / total resources)
-</code></pre></div>
-<p>Security recommendations are grouped into <strong>security controls</strong> (e.g., "Enable MFA", "Protect applications with WAF"). Each control has a maximum point value. Partial completion of a control earns partial points.</p>
-<h2 id="viewing-secure-score">Viewing Secure Score<a class="headerlink" href="#viewing-secure-score" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Microsoft Defender for Cloud → Secure posture → Secure score
-</code></pre></div>
-<p>Shows:
-- Overall score across all subscriptions
-- Score per subscription
-- Score trend over time
-- Top recommendations by potential score increase</p>
-<h2 id="recommendations">Recommendations<a class="headerlink" href="#recommendations" title="Permanent link">&para;</a></h2>
-<p>Each recommendation shows:</p>
+<h2 id="how-the-classic-one-works">How the classic one works<a class="headerlink" href="#how-the-classic-one-works" title="Permanent link">&para;</a></h2>
+<p>Recommendations are in groups, for example "Enable MFA". Each group has a maximum number of points.</p>
+<ul>
+<li>You get the points <strong>in proportion</strong> to healthy resources: if 8 of 10 are healthy, you get 80 % of the points.</li>
+<li>One resource counts as healthy only if <strong>all</strong> recommendations of the group are done for it. So half-finished work can bring no points.</li>
+<li>Recommendations marked as <em>Preview</em> don't count.</li>
+</ul>
+<h2 id="what-to-do-first">What to do first<a class="headerlink" href="#what-to-do-first" title="Permanent link">&para;</a></h2>
+<p>Don't start with the easiest points, but with what attackers use:</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Meaning</th>
+<th>Group</th>
+<th>Points</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Severity</strong></td>
-<td>High / Medium / Low</td>
-</tr>
-<tr>
-<td><strong>Score impact</strong></td>
-<td>Points gained by remediating this recommendation</td>
-</tr>
-<tr>
-<td><strong>Unhealthy resources</strong></td>
-<td>Resources not complying with the recommendation</td>
-</tr>
-<tr>
-<td><strong>Quick fix</strong></td>
-<td>One-click automated remediation (where available)</td>
-</tr>
-<tr>
-<td><strong>Exemption</strong></td>
-<td>Mark a resource as exempt if recommendation doesn't apply</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-high-impact-recommendations">Common High-Impact Recommendations<a class="headerlink" href="#common-high-impact-recommendations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Control</th>
-<th>Score impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Enable MFA for accounts with owner permissions</td>
 <td>Enable MFA</td>
-<td>High</td>
+<td>10</td>
+<td>Second factor for people with rights</td>
 </tr>
 <tr>
-<td>Enable MFA for accounts with write permissions</td>
-<td>Enable MFA</td>
-<td>High</td>
+<td>Secure management ports</td>
+<td>8</td>
+<td>No open SSH and RDP</td>
 </tr>
 <tr>
-<td>Subscriptions should have a contact email address</td>
-<td>Enable security contact</td>
-<td>Medium</td>
+<td>Remediate vulnerabilities</td>
+<td>6</td>
+<td>Install updates, close gaps</td>
 </tr>
 <tr>
-<td>System updates should be installed on machines</td>
 <td>Apply system updates</td>
-<td>High</td>
+<td>6</td>
+<td>The same for the system</td>
 </tr>
 <tr>
-<td>Vulnerabilities in security configuration should be remediated</td>
-<td>Remediate security configurations</td>
-<td>High</td>
+<td>Encrypt data in transit</td>
+<td>4</td>
+<td>HTTPS, TLS 1.2</td>
 </tr>
 <tr>
-<td>Management ports should be closed on VMs</td>
 <td>Restrict unauthorized network access</td>
-<td>High</td>
-</tr>
-<tr>
-<td>Endpoint protection should be enabled on VMs</td>
-<td>Enable endpoint protection</td>
-<td>Medium</td>
-</tr>
-<tr>
-<td>Storage accounts should restrict network access</td>
-<td>Restrict unauthorized network access</td>
-<td>Medium</td>
-</tr>
-<tr>
-<td>Key vaults should have soft delete enabled</td>
-<td>Enable encryption at rest</td>
-<td>Medium</td>
+<td>4</td>
+<td>Private endpoints, firewalls</td>
 </tr>
 </tbody>
 </table>
-<h2 id="remediating-via-cli">Remediating via CLI<a class="headerlink" href="#remediating-via-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View all recommendations for a subscription</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># View details of a specific recommendation</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--name<span class="w"> </span>&lt;assessment-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--assessed-resource-id<span class="w"> </span>&lt;resource-id&gt;
+<p>The numbers may change; the portal shows the current ones.</p>
+<h2 id="with-commands">With commands<a class="headerlink" href="#with-commands" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>security<span class="w"> </span>secure-scores<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:displayName, now:score.current, max:score.max, percent:score.percentage}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>secure-score-controls<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"sort_by([].{group:displayName, now:score.current, max:score.max, open:unhealthyResourceCount}, &amp;open)"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/assessment
+<p>All subscriptions, in <strong>Resource Graph Explorer</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">securityresources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.security/securescores"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">todouble</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">score</span><span class="p">.</span><span class="n">percentage</span><span class="p">)</span><span class="w"> </span><span class="p">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">subscriptionId</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="n">asc</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>What's open and serious:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">securityresources</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.security/assessments"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">status</span><span class="p">.</span><span class="n">code</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Unhealthy"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="n">severity</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"High"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Resources</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">displayName</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Resources</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+<h2 id="repair">Repair<a class="headerlink" href="#repair" title="Permanent link">&para;</a></h2>
+<p>Open the recommendation. <strong>Fix</strong> changes the resources directly; look at the script first and test it with one resource. <strong>Deny</strong> or <strong>Enforce</strong> creates a policy, so that the same mistake can't happen again. That's worth more than the repair.</p>
+<p>Give each open point an owner and a date: <strong>Assign owner</strong> (<em>governance rules</em>, in paid plans).</p>
+<h2 id="exceptions">Exceptions<a class="headerlink" href="#exceptions" title="Permanent link">&para;</a></h2>
+<p>Sometimes a recommendation doesn't fit. Then don't leave it open, and don't ignore it, but use <strong>Exempt</strong>:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Reason</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>InvalidParameter : The value of parameter 'virtual-machines' is invalid.</code></td>
-<td>Ensure the parameter value uses the exact allowed name; check accepted values with the command's <code>--help</code> output.</td>
+<td>Mitigated</td>
+<td>Solved in another way, for example with another product</td>
+</tr>
+<tr>
+<td>Waiver</td>
+<td>Risk is accepted</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="exemptions">Exemptions<a class="headerlink" href="#exemptions" title="Permanent link">&para;</a></h2>
-<p>Mark a resource as exempt when a recommendation doesn't apply (e.g., a VM has a third-party endpoint agent that satisfies the requirement).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--name<span class="w"> </span>&lt;assessment-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--assessed-resource-id<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--status-code<span class="w"> </span><span class="s2">"NotApplicable"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--status-cause<span class="w"> </span><span class="s2">"Exempt"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--status-description<span class="w"> </span><span class="s2">"Third-party EDR solution in use"</span>
-</code></pre></div>
-<h2 id="regulatory-compliance">Regulatory Compliance<a class="headerlink" href="#regulatory-compliance" title="Permanent link">&para;</a></h2>
-<p>Defender for Cloud maps recommendations to compliance standards (CIS, NIST SP 800-53, ISO 27001, PCI DSS).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Defender for Cloud → Regulatory compliance → select standard → view controls and evidence
-</code></pre></div>
-<p>Custom compliance standards can be assigned via Azure Policy initiatives.</p>
-<h2 id="score-targets">Score Targets<a class="headerlink" href="#score-targets" title="Permanent link">&para;</a></h2>
+<p>In both cases the resource counts as <em>Not applicable</em> and no longer affects the score.</p>
+<p>Always with an <strong>end date</strong> and a name. Look through them every six months. A score of 95 % with 200 exceptions is worse than an honest 70 %.</p>
+<h2 id="which-score-is-good">Which score is good?<a class="headerlink" href="#which-score-is-good" title="Permanent link">&para;</a></h2>
+<p>There's no fixed number. The <strong>direction</strong> is important: is it higher than three months ago? If it falls suddenly, there are usually new resources or new recommendations. A high score doesn't mean that nobody can break in.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Score</th>
-<th>Posture assessment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 50%</td>
-<td>High risk — critical gaps in security controls</td>
-</tr>
-<tr>
-<td>50–70%</td>
-<td>Moderate — basic controls in place, significant gaps remain</td>
-</tr>
-<tr>
-<td>70–90%</td>
-<td>Good — most controls implemented, fine-tuning required</td>
-</tr>
-<tr>
-<td>&gt; 90%</td>
-<td>Strong — near-complete control implementation</td>
-</tr>
-</tbody>
-</table>
-<p>A score above 75% is a reasonable operational target for most production environments. Scores near 100% are typically only achievable by exempting recommendations that don't apply to the workload.</p>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Score dropped overnight</td>
-<td>New resources created without controls; new recommendations added by MSFT</td>
-<td>Review new unhealthy resources; enable Defender for new resource types</td>
+<td>Repaired, but no new points</td>
+<td>Next check comes in up to 24 hours, or another recommendation of the group is open</td>
+<td>Wait, look at the whole group</td>
 </tr>
 <tr>
-<td>Recommendation shows "Not applicable" but still counts against score</td>
-<td>Exemption not applied</td>
-<td>Create an exemption with a justification</td>
+<td>Score is different in two portals</td>
+<td>Two different models</td>
+<td>Choose one for the report</td>
 </tr>
 <tr>
-<td>Score different per subscription</td>
-<td>Each subscription is scored independently</td>
-<td>Review per-subscription recommendations in Defender for Cloud</td>
-</tr>
-<tr>
-<td>Quick fix greyed out</td>
-<td>Resource is in a locked or policy-restricted state</td>
-<td>Check resource locks and Azure Policy deny effects</td>
-</tr>
-<tr>
-<td>Recommendation persists after remediation</td>
-<td>Scan frequency — Defender re-evaluates on its own schedule (up to 12 hours)</td>
-<td>Wait for next scan cycle; force re-evaluate via Portal</td>
+<td>Score falls without a change</td>
+<td>New recommendation, preview has ended</td>
+<td>Look at the release notes</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/secure-score-security-controls">Secure Score</a></li>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/exempt-resource">Exceptions</a></li>
+<li><a href="https://learn.microsoft.com/azure/defender-for-cloud/release-notes">Release notes</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../defender-for-cloud/">Defender for Cloud</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -8840,7 +8761,7 @@ Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure en
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     

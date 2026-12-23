@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NSG policies, Privileged Identity Management, and secure score.">
+        <meta name="description" content="Azure security: the ten most important steps in the right order, who is responsible for what, and what to do first after an attack.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Security", "url": "https://chrisanastasiadis.com/cloud/azure/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NSG policies, Privileged Identity Management, and secure score.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Security", "url": "https://chrisanastasiadis.com/cloud/azure/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure security: the ten most important steps in the right order, who is responsible for what, and what to do first after an attack.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Security - Chris KB" />
-<meta property="og:description" content="Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NSG policies, Privileged Identity Management, and secure score." />
+<meta property="og:description" content="Azure security: the ten most important steps in the right order, who is responsible for what, and what to do first after an attack." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Security - Chris KB" />
-<meta property="twitter:description" content="Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NSG policies, Privileged Identity Management, and secure score." />
+<meta property="twitter:description" content="Azure security: the ten most important steps in the right order, who is responsible for what, and what to do first after an attack." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/index.png" />
 </head>
   
@@ -8562,11 +8562,120 @@
 
 <h1 id="azure-security">Azure — Security<a class="headerlink" href="#azure-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NSG policies, Privileged Identity Management, and secure score.
+Most attacks on Azure use stolen accounts and open doors, not clever tricks. So accounts come first, then open ports, then everything else.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
+<p><img alt="Azure — Security diagram: 1. Accounts MFA, few admins, 2. Doors no open ports, 3. Data keys, backup, 4. Watch logs, alerts" src="kroki-generated-25a5cbf1-1bf4-3e03-bdad-554edf442a3f.svg" /></p>
+<h2 id="the-ten-most-important-steps">The ten most important steps<a class="headerlink" href="#the-ten-most-important-steps" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Two factors for everybody, passkeys for admins</td>
+<td><a href="authentication/">Authentication</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Two emergency accounts, tested</td>
+<td><a href="authentication/">Authentication</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Few owners, admin rights only when needed</td>
+<td><a href="access-control/">Access Control</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>No SSH or RDP from the internet</td>
+<td><a href="hardening/">Hardening</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Programs without passwords: managed identities</td>
+<td><a href="access-control/">Access Control</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Passwords that are still needed belong in Key Vault</td>
+<td><a href="secrets/">Secrets</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Storage and databases not reachable from the internet</td>
+<td><a href="private-link/">Private Link</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Backups that an attacker can't delete</td>
+<td><a href="../backup-dr/recovery-services-vault/">Vault</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Keep logs longer than 90 days</td>
+<td><a href="../monitoring/activity-log/">Activity Log</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Defender for Cloud on, and somebody reads the alerts</td>
+<td><a href="defender-for-cloud/">Defender for Cloud</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="who-is-responsible">Who is responsible?<a class="headerlink" href="#who-is-responsible" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Microsoft</th>
+<th>You</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buildings, hardware, hypervisor</td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td>Operating system of a VM</td>
+<td></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Operating system of App Service, SQL Database</td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td>Accounts, rights, data, settings</td>
+<td></td>
+<td>✔ always</td>
+</tr>
+</tbody>
+</table>
+<h2 id="an-attack">An attack?<a class="headerlink" href="#an-attack" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Turn off the account <strong>and</strong> end its sessions:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>ad<span class="w"> </span>user<span class="w"> </span>update<span class="w"> </span>--id<span class="w"> </span>&lt;user&gt;<span class="w"> </span>--account-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span>--url<span class="w"> </span><span class="s1">'https://graph.microsoft.com/v1.0/users/&lt;user&gt;/revokeSignInSessions'</span>
+</code></pre></div>
+<ol>
+<li>Cut off affected VMs from the network. <strong>Don't delete them</strong>, and take a snapshot of the disks. You need them as evidence.</li>
+<li>In the activity log: what did the account create? Look for new users, app secrets, rights and VMs.</li>
+<li>Change all secrets that the account could read.</li>
+<li>Inform the data protection officer. In the EU, there may be only 72 hours to report.</li>
+<li>Open a support request with severity A.</li>
+</ol>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
@@ -8596,6 +8705,18 @@ Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NS
 
 </div>
 
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/security/fundamentals/overview">Security in Azure</a></li>
+<li><a href="https://learn.microsoft.com/azure/security/fundamentals/shared-responsibility">Shared responsibility</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/users/users-revoke-access">Attack on an account: what to do</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../identity/">Azure Identity</a></li>
+<li><a href="../monitoring/">Azure Monitoring</a></li>
+</ul>
+
 
 
 
@@ -8617,7 +8738,7 @@ Azure security posture — Defender for Cloud, Key Vault, Entra ID hardening, NS
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     

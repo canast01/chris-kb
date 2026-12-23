@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all...">
+        <meta name="description" content="Azure Key Vault keys: which type and size, create one with automatic rotation, own keys for storage and disks, bring your own key, and what happens if a key is lost.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Key Vault Keys", "url": "https://chrisanastasiadis.com/cloud/azure/security/keys/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Key Vault Keys", "url": "https://chrisanastasiadis.com/cloud/azure/security/keys/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Key Vault keys: which type and size, create one with automatic rotation, own keys for storage and disks, bring your own key, and what happens if a key is lost.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Key Vault Keys - Chris KB" />
-<meta property="og:description" content="Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all..." />
+<meta property="og:description" content="Azure Key Vault keys: which type and size, create one with automatic rotation, own keys for storage and disks, bring your own key, and what happens if a key is lost." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/keys/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/keys/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Key Vault Keys - Chris KB" />
-<meta property="twitter:description" content="Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all..." />
+<meta property="twitter:description" content="Azure Key Vault keys: which type and size, create one with automatic rotation, own keys for storage and disks, bring your own key, and what happens if a key is lost." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/keys/index.png" />
 </head>
   
@@ -8594,245 +8594,148 @@
 
 <h1 id="azure-key-vault-keys">Azure — Key Vault Keys<a class="headerlink" href="#azure-key-vault-keys" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all cryptographic operations happen within Key Vault (or the HSM).
+A key in Key Vault never leaves the vault. Programs and services send something there and get it back encrypted, decrypted or signed.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure — Key Vault Keys diagram: Key Types, Key Operations, Creating Keys, Key Rotation, Key Versions, BYOK — Bring Your Own Key" src="kroki-generated-38965985-b6ec-36ca-9ed1-64441c466ec6.svg" /></p>
+<p><img alt="Azure — Key Vault Keys diagram: Storage or disk, Data key (encrypts the data), Your key in the vault (encrypts the data key)" src="kroki-generated-5affe3dd-9708-3fbb-8524-cddf6abb2308.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Key Vault Crypto Officer</strong> to create keys.</li>
+<li>The vault needs <strong>purge protection</strong> if a service uses the key.</li>
+<li>Do you need your own key at all? Azure already encrypts everything at rest. Your own key makes sense if a rule demands it, or if you want to be able to stop access at once.</li>
 </ul>
-<hr />
-<h2 id="key-types">Key Types<a class="headerlink" href="#key-types" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">No key, no data</p>
+<p>If the key is gone for good, the data is gone too, including backups. Nobody can help, Microsoft neither.</p>
+</div>
+<h2 id="which-type">Which type?<a class="headerlink" href="#which-type" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Algorithm family</th>
-<th>Key sizes</th>
-<th>Supports HSM backing</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>RSA</strong></td>
-<td>RSA</td>
-<td>2048, 3072, 4096</td>
-<td>Yes (Premium/Managed HSM)</td>
+<td>RSA 3072 or 4096</td>
+<td>Storage, disks, databases. The normal choice</td>
 </tr>
 <tr>
-<td><strong>EC</strong></td>
-<td>Elliptic Curve</td>
-<td>P-256, P-256K, P-384, P-521</td>
-<td>Yes</td>
+<td>RSA 2048</td>
+<td>Minimum, for old systems</td>
 </tr>
 <tr>
-<td><strong>oct</strong> (symmetric)</td>
-<td>AES</td>
-<td>128, 192, 256</td>
-<td>Managed HSM only</td>
+<td>EC P-256, P-384</td>
+<td>Signing. Can't encrypt data</td>
+</tr>
+<tr>
+<td><code>RSA-HSM</code>, <code>EC-HSM</code></td>
+<td>The same in hardware, needs a vault of the type <em>Premium</em></td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-operations">Key Operations<a class="headerlink" href="#key-operations" title="Permanent link">&para;</a></h2>
+<p>Before you choose, check what the service accepts. Not every service takes every size.</p>
+<h2 id="create-with-rotation">Create, with rotation<a class="headerlink" href="#create-with-rotation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>cmk-storage<span class="w"> </span>--kty<span class="w"> </span>RSA<span class="w"> </span>--size<span class="w"> </span><span class="m">3072</span><span class="w"> </span>--ops<span class="w"> </span>wrapKey<span class="w"> </span>unwrapKey
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>policy.json<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s">  "lifetimeActions": [</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s">    { "trigger": { "timeAfterCreate": "P18M" }, "action": { "type": "Rotate" } },</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">    { "trigger": { "timeBeforeExpiry": "P30D" }, "action": { "type": "Notify" } }</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">  ],</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">  "attributes": { "expiryTime": "P2Y" }</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">EOF</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>rotation-policy<span class="w"> </span>update<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>cmk-storage<span class="w"> </span>--value<span class="w"> </span>policy.json
+</code></pre></div>
+<p>Now there's a new version every 18 months. Microsoft advises at least every two years. By hand: <code>az keyvault key rotate --vault-name &lt;vault&gt; --name cmk-storage</code>.</p>
+<p><strong>Don't delete or disable old versions</strong> after a rotation. Data or backups may still need them.</p>
+<h2 id="your-own-key-for-a-service">Your own key for a service<a class="headerlink" href="#your-own-key-for-a-service" title="Permanent link">&para;</a></h2>
+<p>It's always the same three steps:</p>
+<ol>
+<li>The service gets an identity.</li>
+<li>The identity gets the role <strong>Key Vault Crypto Service Encryption User</strong> at the key.</li>
+<li>The service gets the address of the key, <strong>without a version</strong>. Then it takes new versions by itself.</li>
+</ol>
+<p>Examples: <a href="../encryption/">Encryption</a>.</p>
+<h2 id="bring-your-own-key">Bring your own key<a class="headerlink" href="#bring-your-own-key" title="Permanent link">&para;</a></h2>
+<p>If a rule demands that you create the key yourself: create it in your own HSM, encrypt it with a <em>key exchange key</em> from the vault, and import it. It needs Premium and a supported HSM. <strong>Keep a copy in your own HSM.</strong> That's the only case where you have one outside of the vault.</p>
+<h2 id="copy-of-a-key">Copy of a key<a class="headerlink" href="#copy-of-a-key" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>backup<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--name<span class="w"> </span>cmk-storage<span class="w"> </span>--file<span class="w"> </span>cmk-storage.blob
+</code></pre></div>
+<p>The file is encrypted. It can be restored only in a vault of the <strong>same subscription and geography</strong>. It helps against deletion, not against the loss of the subscription.</p>
+<h2 id="if-you-disable-a-key">If you disable a key<a class="headerlink" href="#if-you-disable-a-key" title="Permanent link">&para;</a></h2>
+<p>The services notice it after some time, disks for example after about an hour. Then:</p>
 <table>
 <thead>
 <tr>
-<th>Operation</th>
-<th>Description</th>
+<th>Service</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>encrypt</code> / <code>decrypt</code></td>
-<td>Encrypt/decrypt data directly with the key</td>
+<td>Storage</td>
+<td>All access gives an error (403)</td>
 </tr>
 <tr>
-<td><code>wrapKey</code> / <code>unwrapKey</code></td>
-<td>Wrap/unwrap another key (envelope encryption)</td>
+<td>VM disks</td>
+<td>VM stops and doesn't start</td>
 </tr>
 <tr>
-<td><code>sign</code> / <code>verify</code></td>
-<td>Generate/verify digital signatures</td>
-</tr>
-<tr>
-<td><code>import</code></td>
-<td>Import external key material</td>
-</tr>
-<tr>
-<td><code>backup</code> / <code>restore</code></td>
-<td>Export encrypted key backup (vault-to-vault within same geography)</td>
+<td>SQL Database</td>
+<td>Database isn't reachable</td>
 </tr>
 </tbody>
 </table>
-<h2 id="creating-keys">Creating Keys<a class="headerlink" href="#creating-keys" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create RSA key (software-backed)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--kty<span class="w"> </span>RSA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--size<span class="w"> </span><span class="m">4096</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Create EC key</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-ec-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--kty<span class="w"> </span>EC<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--curve<span class="w"> </span>P-256
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Create HSM-backed RSA key (Premium vault required)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-hsm-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--kty<span class="w"> </span>RSA-HSM<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--size<span class="w"> </span><span class="m">4096</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Create key with expiry and rotation policy</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"cmk-storage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--kty<span class="w"> </span>RSA<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--size<span class="w"> </span><span class="m">4096</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--expires<span class="w"> </span><span class="s2">"2027-01-01T00:00:00Z"</span>
-</code></pre></div>
-<h2 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Manually rotate a key (creates new version; old version retained)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>rotate<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Set automatic rotation policy (rotate every 12 months)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>rotation-policy<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--value<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    "lifetimeActions": [</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">      {</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s1">        "trigger": {"timeAfterCreate": "P12M"},</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s1">        "action": {"type": "Rotate"}</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s1">      },</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s1">      {</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="s1">        "trigger": {"timeBeforeExpiry": "P30D"},</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="s1">        "action": {"type": "Notify"}</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="s1">      }</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="s1">    ],</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="s1">    "attributes": {</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="s1">      "expiryTime": "P18M"</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="s1">    }</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># Get current rotation policy</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>rotation-policy<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span>
-</code></pre></div>
-<h2 id="key-versions">Key Versions<a class="headerlink" href="#key-versions" title="Permanent link">&para;</a></h2>
-<p>Each rotation or import creates a new key version. Azure services using a CMK can be configured to auto-update to the latest version or pin to a specific version.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all versions of a key</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>list-versions<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Get a specific version</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--version<span class="w"> </span>&lt;version-id&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Disable an old key version</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>set-attributes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--version<span class="w"> </span>&lt;old-version-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--enabled<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<h2 id="byok-bring-your-own-key">BYOK — Bring Your Own Key<a class="headerlink" href="#byok-bring-your-own-key" title="Permanent link">&para;</a></h2>
-<p>Import externally generated key material into Key Vault (HSM-backed vaults only for HSM-protected keys).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Download KEK (Key Exchange Key) from the vault</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>download<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"byok-kek"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--file<span class="w"> </span>kek.pem
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Generate key on-premises with your HSM, wrap with KEK, export as .byok file</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># (process is HSM-vendor specific — refer to vendor BYOK guide)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Import the wrapped key</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>import<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"imported-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--byok-file<span class="w"> </span>wrapped-key.byok<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--kty<span class="w"> </span>RSA-HSM
-</code></pre></div>
-<h2 id="using-keys-for-crypto-operations">Using Keys for Crypto Operations<a class="headerlink" href="#using-keys-for-crypto-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Encrypt a value (base64 plaintext input)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>encrypt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--algorithm<span class="w"> </span>RSA-OAEP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--value<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'secret data'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Decrypt (base64 ciphertext input)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>decrypt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--algorithm<span class="w"> </span>RSA-OAEP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--value<span class="w"> </span><span class="s2">"&lt;base64-ciphertext&gt;"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Sign a digest</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>sign<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"my-rsa-key"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--algorithm<span class="w"> </span>RS256<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--digest<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'data to sign'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sha256sum<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span><span class="s2">"</span>
-</code></pre></div>
-<h2 id="customer-managed-keys-cmk">Customer-Managed Keys (CMK)<a class="headerlink" href="#customer-managed-keys-cmk" title="Permanent link">&para;</a></h2>
-<p>Azure services (Storage, SQL, Disk Encryption) can use a Key Vault key as a CMK instead of Microsoft-managed keys.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Example: Enable CMK for a storage account</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--name<span class="w"> </span>&lt;storage-account&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--encryption-key-source<span class="w"> </span>Microsoft.Keyvault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--encryption-key-vault<span class="w"> </span>https://&lt;vault-name&gt;.vault.azure.net<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--encryption-key-name<span class="w"> </span><span class="s2">"cmk-storage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>--encryption-key-version<span class="w"> </span><span class="s2">""</span><span class="w">   </span><span class="c1"># empty = always use latest version</span>
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>After you enable it again, storage works again soon; VMs you must start yourself. Databases need a repair in some cases.</p>
+<h2 id="common-errors">Common errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Message</th>
 <th>Cause</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Forbidden</code> on key operation</td>
-<td>Missing Crypto User role or wrong operation type</td>
-<td>Assign <code>Key Vault Crypto User</code>; verify allowed operations on the key</td>
+<td>Service demands purge protection</td>
+<td>It isn't turned on</td>
+<td>Turn it on, can't be undone</td>
 </tr>
 <tr>
-<td>CMK service can't access key</td>
-<td>Service identity lacks Key Vault Crypto Service Encryption User role</td>
-<td>Assign role to the service's managed identity</td>
+<td>Service has no access to the key</td>
+<td>Role or firewall</td>
+<td>Check role; allow trusted services</td>
 </tr>
 <tr>
-<td>Key rotation breaks CMK service</td>
-<td>Service pinned to old key version and auto-update disabled</td>
-<td>Configure CMK to use latest version (empty version ID)</td>
+<td>Service still uses the old version</td>
+<td>Address contains a version</td>
+<td>Enter it without a version</td>
 </tr>
 <tr>
-<td>Cannot delete key</td>
-<td>Soft-delete and purge protection prevent immediate deletion</td>
-<td>Wait out soft-delete retention; disable old key version instead</td>
-</tr>
-<tr>
-<td>HSM-backed key creation fails</td>
-<td>Vault SKU is Standard (not Premium)</td>
-<td>Upgrade vault to Premium or use Managed HSM</td>
+<td>Rotation doesn't run</td>
+<td>Policy or right is missing</td>
+<td><code>az keyvault key rotation-policy show</code></td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/key-vault/keys/about-keys">Keys</a></li>
+<li><a href="https://learn.microsoft.com/azure/key-vault/keys/how-to-configure-key-rotation">Rotation</a></li>
+<li><a href="https://learn.microsoft.com/azure/key-vault/keys/byok-specification">Bring your own key</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../key-vault/">Key Vault</a></li>
+</ul>
 
 
 
@@ -8855,7 +8758,7 @@ Key Vault keys are cryptographic keys used for encryption, signing, and wrapping
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     

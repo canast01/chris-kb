@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating...">
+        <meta name="description" content="Azure Private Link: create a private endpoint, the DNS part that causes most errors, access from your own network, close public access, and find problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Private Link", "url": "https://chrisanastasiadis.com/cloud/azure/security/private-link/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Private Link", "url": "https://chrisanastasiadis.com/cloud/azure/security/private-link/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Private Link: create a private endpoint, the DNS part that causes most errors, access from your own network, close public access, and find problems.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Private Link - Chris KB" />
-<meta property="og:description" content="Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating..." />
+<meta property="og:description" content="Azure Private Link: create a private endpoint, the DNS part that causes most errors, access from your own network, close public access, and find problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/private-link/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/security/private-link/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Private Link - Chris KB" />
-<meta property="twitter:description" content="Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating..." />
+<meta property="twitter:description" content="Azure Private Link: create a private endpoint, the DNS part that causes most errors, access from your own network, close public access, and find problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/security/private-link/index.png" />
 </head>
   
@@ -8594,256 +8594,183 @@
 
 <h1 id="azure-private-link">Azure — Private Link<a class="headerlink" href="#azure-private-link" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating exposure to the public internet.
+A private endpoint gives a service such as storage or a database an address in your own network. Then you can close the door to the internet.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure — Private Link diagram: Concepts, Traffic Flow, Creating a Private Endpoint, DNS Configuration, Private DNS Zones by Service, Validating Connectivity" src="kroki-generated-299f240b-4be9-3c92-b36c-4d66c3d8ac53.svg" /></p>
+<p><img alt="Azure — Private Link diagram: VM or office, Private DNS zone: name -&gt; 10.1.4.5, Private endpoint 10.1.4.5, Storage, SQL, Key Vault, Internet, 1. name?" src="kroki-generated-97bb0612-4c3b-380e-afa1-418910c8a94b.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Network Contributor</strong> for the subnet and the DNS zone, and rights on the service itself.</li>
+<li>Decide where the DNS zones are: <strong>once</strong> for the whole company, best in the hub. Several zones with the same name are the most common reason for problems.</li>
+<li>Each service part needs its own endpoint: for one storage account, for example, one for <code>blob</code> and one for <code>file</code>.</li>
 </ul>
-<hr />
-<h2 id="concepts">Concepts<a class="headerlink" href="#concepts" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Private Link Service</strong></td>
-<td>The Azure PaaS service resource being accessed privately</td>
-</tr>
-<tr>
-<td><strong>Private Endpoint</strong></td>
-<td>A NIC with a private IP in your VNet, connected to the Private Link Service</td>
-</tr>
-<tr>
-<td><strong>Private DNS Zone</strong></td>
-<td>Azure DNS zone that resolves the service's public FQDN to the private IP</td>
-</tr>
-<tr>
-<td><strong>DNS zone link</strong></td>
-<td>Association between the Private DNS Zone and a VNet</td>
-</tr>
-</tbody>
-</table>
-<h2 id="traffic-flow">Traffic Flow<a class="headerlink" href="#traffic-flow" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>App (in VNet) → resolves storage.blob.core.windows.net
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                → Private DNS Zone overrides → 10.1.0.5 (private endpoint IP)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                → Traffic stays within VNet / Azure backbone
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>                → Never traverses internet
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>pe-&lt;account&gt;-blob<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--subnet<span class="w"> </span>&lt;subnet-id&gt;<span class="w"> </span>--private-connection-resource-id<span class="w"> </span>&lt;storage-id&gt;<span class="w"> </span>--group-id<span class="w"> </span>blob<span class="w"> </span>--connection-name<span class="w"> </span>&lt;account&gt;-blob
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>dns-zone-group<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--endpoint-name<span class="w"> </span>pe-&lt;account&gt;-blob<span class="w"> </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--private-dns-zone<span class="w"> </span>&lt;zone-id&gt;<span class="w"> </span>--zone-name<span class="w"> </span>blob
 </code></pre></div>
-<p>Without Private Link, resolution returns a public IP and traffic exits to the internet (even if using a service endpoint).</p>
-<h2 id="creating-a-private-endpoint">Creating a Private Endpoint<a class="headerlink" href="#creating-a-private-endpoint" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Step that could cut off vault access removed</p>
-<p>The old block turned off public access <strong>before</strong> it created the private connection. Apps could have <strong>lost access</strong>. <strong>If access may have been cut off, check every app with its owner and the security and network teams straight away.</strong> Check the firewall, private connection, DNS and activity log. <strong>Don't open public access, or delete a connection or rule, without the security team's approval.</strong> Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. <strong>Don't turn off public access until everything has been tested.</strong> This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Example: Key Vault private endpoint</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 1. Create the private endpoint</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-pe"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--vnet-name<span class="w"> </span>&lt;vnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--subnet<span class="w"> </span>&lt;subnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--private-connection-resource-id<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.KeyVault/vaults/&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--group-id<span class="w"> </span>vault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--connection-name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-connection"</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># 2. Get the private endpoint NIC IP</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nv">PE_IP</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-pe"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'customDnsConfigs[0].ipAddresses[0]'</span><span class="w"> </span>--output<span class="w"> </span>tsv<span class="k">)</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Private endpoint IP: </span><span class="nv">$PE_IP</span><span class="s2">"</span>
+<p>The second command connects the endpoint with the DNS zone. Then Azure writes the entry itself and also removes it. <strong>Don't write entries by hand.</strong></p>
+<p>The zone must exist, and must be linked to each network that uses it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;dns-rg&gt;<span class="w"> </span>--name<span class="w"> </span>privatelink.blob.core.windows.net
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span>--resource-group<span class="w"> </span>&lt;dns-rg&gt;<span class="w"> </span>--zone-name<span class="w"> </span>privatelink.blob.core.windows.net<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span>hub<span class="w"> </span>--virtual-network<span class="w"> </span>&lt;vnet-id&gt;<span class="w"> </span>--registration-enabled<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you turn off or limit access:</strong> check that the connection is approved. From <strong>every</strong> network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.</p>
-<h2 id="dns-configuration">DNS Configuration<a class="headerlink" href="#dns-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="private-dns-zone-setup">Private DNS Zone setup<a class="headerlink" href="#private-dns-zone-setup" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Linking a private DNS zone can stop other systems connecting</p>
-<p><a href="https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution">Microsoft's DNS guide</a> says that a linked <code>privatelink</code> zone answers for <strong>every</strong> name in that zone. <strong>If a name has no record there, DNS can say it doesn't exist</strong>, even if that system uses public access. The old steps linked the zone <strong>before</strong> adding the new record. <strong>If systems stopped connecting, contact the network team, app owners and Microsoft support.</strong> Check the records, links, fallback setting and custom DNS servers. <strong>Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.</strong> If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.</p>
-</div>
-<p><strong>Before you run any of these commands:</strong> check whether the zone already exists, and what's already linked to it. <strong>If it's already linked, changing a record can affect systems straight away.</strong> Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create private DNS zone for Key Vault</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>zone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"privatelink.vaultcore.azure.net"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Add A record pointing to private endpoint IP</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"privatelink.vaultcore.azure.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vault-name&gt;
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>record-set<span class="w"> </span>a<span class="w"> </span>add-record<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"privatelink.vaultcore.azure.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span>--record-set-name<span class="w"> </span>&lt;vault-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span>--ipv4-address<span class="w"> </span><span class="s2">"</span><span class="nv">$PE_IP</span><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>Before you link the zone:</strong></p>
-<ol>
-<li>List every name in this zone that <strong>each</strong> network uses, <strong>including systems without private connections</strong>.</li>
-<li>Check that every private connection is approved, and that its record has the right address.</li>
-<li>Decide how names without records will work. Azure has a fallback setting for each link. <strong>Turning it on is a change</strong>, so review Microsoft's guide and get approval.</li>
-<li>Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.</li>
-<li>Get separate approval to link <strong>one network at a time</strong>. Afterwards, test <strong>every</strong> name and app from that network. <strong>"Approved" doesn't prove that apps can connect.</strong></li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Link DNS zone to VNet</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-dns<span class="w"> </span>link<span class="w"> </span>vnet<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"privatelink.vaultcore.azure.net"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"&lt;vnet-name&gt;-link"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>--virtual-network<span class="w"> </span>&lt;vnet-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>--registration-enabled<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h3 id="auto-registration-via-privatednszonegroup">Auto-registration via <code>privateDnsZoneGroup</code><a class="headerlink" href="#auto-registration-via-privatednszonegroup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Attach private DNS zone group to the endpoint (auto-registers the A record)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>network<span class="w"> </span>private-endpoint<span class="w"> </span>dns-zone-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--endpoint-name<span class="w"> </span><span class="s2">"&lt;vault-name&gt;-pe"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"default"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--private-dns-zone<span class="w"> </span>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>--zone-name<span class="w"> </span><span class="s2">"privatelink.vaultcore.azure.net"</span>
-</code></pre></div>
-<h2 id="private-dns-zones-by-service">Private DNS Zones by Service<a class="headerlink" href="#private-dns-zones-by-service" title="Permanent link">&para;</a></h2>
+<h2 id="names-of-the-zones">Names of the zones<a class="headerlink" href="#names-of-the-zones" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Service</th>
-<th>Private DNS Zone</th>
+<th><code>group-id</code></th>
+<th>Zone</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Key Vault</td>
-<td><code>privatelink.vaultcore.azure.net</code></td>
-</tr>
-<tr>
-<td>Storage (blob)</td>
+<td>Storage, blob</td>
+<td><code>blob</code></td>
 <td><code>privatelink.blob.core.windows.net</code></td>
 </tr>
 <tr>
-<td>Storage (file)</td>
+<td>Storage, files</td>
+<td><code>file</code></td>
 <td><code>privatelink.file.core.windows.net</code></td>
 </tr>
 <tr>
-<td>Storage (queue)</td>
-<td><code>privatelink.queue.core.windows.net</code></td>
+<td>Data Lake</td>
+<td><code>dfs</code> and <code>blob</code></td>
+<td><code>privatelink.dfs.core.windows.net</code></td>
 </tr>
 <tr>
-<td>Azure SQL</td>
+<td>SQL Database</td>
+<td><code>sqlServer</code></td>
 <td><code>privatelink.database.windows.net</code></td>
 </tr>
 <tr>
-<td>Azure Container Registry</td>
-<td><code>privatelink.azurecr.io</code></td>
-</tr>
-<tr>
-<td>AKS API server</td>
-<td><code>&lt;guid&gt;.privatelink.&lt;region&gt;.azmk8s.io</code></td>
-</tr>
-<tr>
-<td>Event Hub / Service Bus</td>
-<td><code>privatelink.servicebus.windows.net</code></td>
+<td>Key Vault</td>
+<td><code>vault</code></td>
+<td><code>privatelink.vaultcore.azure.net</code></td>
 </tr>
 <tr>
 <td>App Service</td>
+<td><code>sites</code></td>
 <td><code>privatelink.azurewebsites.net</code></td>
 </tr>
-</tbody>
-</table>
-<h2 id="validating-connectivity">Validating Connectivity<a class="headerlink" href="#validating-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From a VM in the VNet — verify DNS resolves to private IP</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>nslookup<span class="w"> </span>&lt;vault-name&gt;.vault.azure.net
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Should return 10.x.x.x (private IP), not 52.x.x.x (public)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Test TCP connectivity to private endpoint</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vault-name&gt;.vault.azure.net<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># From outside the VNet (on-premises via VPN/ExpressRoute)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>nslookup<span class="w"> </span>&lt;vault-name&gt;.vault.azure.net<span class="w"> </span>&lt;dns-server-in-vnet&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Address: 52.231.x.x</code></td>
-<td><strong>Don't link a zone just to clear this error.</strong> It affects <strong>every</strong> name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link.</td>
+<td>Container Registry</td>
+<td><code>registry</code></td>
+<td><code>privatelink.azurecr.io</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="on-premises-access-via-expressroute-vpn">On-Premises Access via ExpressRoute / VPN<a class="headerlink" href="#on-premises-access-via-expressroute-vpn" title="Permanent link">&para;</a></h2>
-<p>For on-premises hosts to reach private endpoints, they must:</p>
+<p>What a service offers: <code>az network private-link-resource list --id &lt;resource-id&gt; --output table</code>.</p>
+<h2 id="from-your-own-network">From your own network<a class="headerlink" href="#from-your-own-network" title="Permanent link">&para;</a></h2>
+<p>Servers in the office ask your own DNS. It doesn't know the private zone. So:</p>
 <ol>
-<li>Route traffic over ExpressRoute or VPN to the VNet.</li>
-<li>Resolve the service FQDN to the private IP — either:</li>
-<li>Configure on-prem DNS to forward the <code>privatelink.*</code> zone to Azure DNS (168.63.129.16), or</li>
-<li>Add a static A record in on-prem DNS for the service FQDN pointing to the private endpoint IP.</li>
+<li>In Azure, a <strong>DNS Private Resolver</strong> with an incoming endpoint in the hub.</li>
+<li>In your own DNS, a forwarding rule for <code>blob.core.windows.net</code> (<strong>without</strong> <code>privatelink</code>) to its address.</li>
 </ol>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p><code>168.63.129.16</code> works only from inside Azure. Entering it in your own DNS doesn't help. More: <a href="../../networking/azure-dns/">Azure DNS</a>.</p>
+<h2 id="close-the-door">Close the door<a class="headerlink" href="#close-the-door" title="Permanent link">&para;</a></h2>
+<p>An endpoint alone <strong>doesn't close anything</strong>. The service can still be reached from the internet. First test, then under <strong>Networking</strong> choose <strong>Disable public access</strong>. After that, look whether something came from outside in the last days: portals, pipelines, backups, colleagues at home.</p>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nslookup<span class="w"> </span>&lt;account&gt;.blob.core.windows.net
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{remote_ip} %{http_code}\n'</span><span class="w"> </span>https://&lt;account&gt;.blob.core.windows.net/
+</code></pre></div>
+<p>The address must be from your network. <code>400</code> or <code>403</code> as the answer is fine here: it was reached. A <code>ping</code> never works.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
+<th>Problem</th>
 <th>Cause</th>
-<th>Resolution</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Service still resolves to public IP</td>
-<td>Private DNS zone not linked to VNet</td>
-<td><strong>Don't link a zone just to clear this error.</strong> It affects <strong>every</strong> name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link.</td>
+<td>Name gives a public address</td>
+<td>Zone isn't linked to this network, or own DNS</td>
+<td>Link; forwarding</td>
 </tr>
 <tr>
-<td>403 from VM in same VNet</td>
-<td>Public access disabled but endpoint connection not approved</td>
-<td>Check endpoint connection state: <code>az network private-endpoint show</code> → <code>privateLinkServiceConnectionState.status</code> should be <code>Approved</code></td>
+<td>Name isn't found at all</td>
+<td>Zone exists and is linked, but has no entry for this account</td>
+<td>Create the zone group</td>
 </tr>
 <tr>
-<td>On-prem hosts cannot reach private endpoint</td>
-<td>DNS not forwarding to Azure; traffic not routing via VPN/ER</td>
-<td>Set up DNS conditional forwarder for <code>privatelink.*</code> zones to 168.63.129.16</td>
+<td>It works in one network, but not in another</td>
+<td>Second zone with the same name</td>
+<td>Use only one zone</td>
 </tr>
 <tr>
-<td>Endpoint works but traffic slow</td>
-<td>NSG on endpoint subnet blocking or hairpinning</td>
-<td>Verify NSG allows traffic from app subnet to private endpoint subnet on required port</td>
+<td>Address is right, no connection</td>
+<td>Security group, route through a firewall, no peering</td>
+<td><a href="../../networking/network-watcher/">Network Watcher</a></td>
 </tr>
 <tr>
-<td>Multiple VNets need access</td>
-<td>DNS zone only linked to one VNet</td>
-<td><strong>Don't link a zone just to clear this error.</strong> It affects <strong>every</strong> name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. Change and test <strong>one network at a time</strong>.</td>
+<td>State is <em>Pending</em></td>
+<td>Owner of the service must agree</td>
+<td><strong>Networking</strong> → <strong>Private endpoint connections</strong> → <strong>Approve</strong></td>
+</tr>
+<tr>
+<td>Security group has no effect</td>
+<td><em>Network policies</em> are off for the subnet</td>
+<td><code>az network vnet subnet update ... --private-endpoint-network-policies Enabled</code></td>
+</tr>
+<tr>
+<td>Another company's storage can't be reached any more</td>
+<td>They also have an endpoint, and your empty zone answers</td>
+<td>In the link, <code>--resolution-policy NxDomainRedirect</code></td>
 </tr>
 </tbody>
 </table>
+<h2 id="private-endpoint-or-service-endpoint">Private endpoint or service endpoint?<a class="headerlink" href="#private-endpoint-or-service-endpoint" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Private endpoint</th>
+<th>Service endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address in your network</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>From the office through VPN</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Only <strong>this</strong> account reachable</td>
+<td>Yes</td>
+<td>Only with extra policies</td>
+</tr>
+<tr>
+<td>Costs</td>
+<td>Per hour and GB</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview">Private endpoints</a></li>
+<li><a href="https://learn.microsoft.com/azure/private-link/private-endpoint-dns">All DNS zones</a></li>
+<li><a href="https://learn.microsoft.com/azure/private-link/troubleshoot-private-link-connectivity">Find problems</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../networking/azure-dns/">Azure DNS</a></li>
+<li><a href="../../storage/private-endpoints/">Private Endpoints for Storage</a></li>
+</ul>
 
 
 
@@ -8866,7 +8793,7 @@ Azure Private Link enables private connectivity to Azure PaaS services (Storage,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 00:26:56 UTC"><span class="timeago" datetime="2026-12-23T00:26:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 00:26:56 UTC">2026-12-23</span>
   </span>
 
     
