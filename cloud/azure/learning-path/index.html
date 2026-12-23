@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Azure in five steps: read, build, break and repair in a test subscription with a budget, with a check after each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Learning Path", "url": "https://chrisanastasiadis.com/cloud/azure/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Learning Path", "url": "https://chrisanastasiadis.com/cloud/azure/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Azure in five steps: read, build, break and repair in a test subscription with a budget, with a check after each step.", "dateModified": "2026-12-23", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Azure in five steps: read, build, break and repair in a test subscription with a budget, with a check after each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Azure in five steps: read, build, break and repair in a test subscription with a budget, with a check after each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/learning-path/index.png" />
 </head>
   
@@ -7821,13 +7821,6 @@
         <span class="md-tag">azure</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">learning-path</span>
-      
-    
   </nav>
 
 
@@ -7837,89 +7830,63 @@
 
 <h1 id="azure-learning-path">Azure — Learning Path<a class="headerlink" href="#azure-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production.
+A path in five steps for people who know servers and networks but are new to Azure. After each step, you can do something real.
 
 *Applies to: Azure*
 </div>
 
-<p><img alt="Azure — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-1617218b-d761-35b9-ad4b-a71bfb5fb85a.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Management hierarchy, VNet, Entra ID | 4–6 h |
-| 2 — Deployment | ARM/Bicep, Update Manager, image lifecycle | 2–3 h |
-| 3 — Operations | Azure Monitor, backups, runbooks | ongoing |
-| 4 — Security | RBAC, Defender, Key Vault, Policy | 3–4 h |
-| 5 — Troubleshooting | Log Analytics, Network Watcher, support | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand Azure's management hierarchy — tenants, management groups, subscriptions, and resource groups — and how VNet topology, Entra ID, and Azure Policy govern everything beneath them.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="Azure — Learning Path diagram: 1. Understand, 2. Build, 3. Operate, 4. Protect, 5. Repair" src="kroki-generated-6892ccd3-637d-3244-b8dc-6ffe150a8dfa.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — regions, availability zones, paired regions, and the Azure Resource Manager (ARM) control plane that mediates all resource operations</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — hub-and-spoke VNet topology, subscription segmentation by environment or workload, naming conventions, and resource group design principles</li>
-<li><a href="../architecture/integrations/">Integrations</a> — ExpressRoute for on-premises connectivity, Entra ID Connect (Azure AD Connect) for hybrid identity sync, and partner service integrations via Private Link</li>
+<li>A <strong>test subscription</strong> of your own, with a <a href="../cost/budgets/">budget</a> of a few dollars a month.</li>
+<li>Azure CLI on your computer, or the <strong>Cloud Shell</strong> in the portal.</li>
+<li>Put everything in one resource group, and remove it in the evening. Then it costs almost nothing.</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
+<h2 id="1-understand">1. Understand<a class="headerlink" href="#1-understand" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Entra ID (Azure AD) is the identity backbone — every resource access decision passes through it</li>
-<li>Azure Policy evaluates at resource creation time; non-compliant resources can be denied, audited, or auto-remediated</li>
-<li>VNet address spaces cannot overlap across peered networks — plan CIDR allocation across all regions before deploying</li>
-<li>Management group policy and RBAC cascade down to subscriptions, resource groups, and individual resources</li>
+<li><a href="../architecture/how-it-works/">How It Works</a></li>
+<li><a href="../governance/management-groups/">Management Groups</a> and <a href="../governance/subscriptions/">Subscriptions</a></li>
+<li><a href="../identity/rbac/">Azure RBAC</a></li>
 </ul>
-<p><strong>Why first</strong>: Azure's identity model (Entra ID) and management hierarchy determine who can do what to every resource. Understanding these before provisioning anything prevents irreversible structural mistakes.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Provision Azure resources repeatably using ARM templates or Bicep, without bypassing governance guardrails.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>You can explain:</strong> Why does a <em>Contributor</em> get an error when opening a file in storage? What's the difference between <code>AuthorizationFailed</code> and <code>RequestDisallowedByPolicy</code>?</p>
+<h2 id="2-build">2. Build<a class="headerlink" href="#2-build" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Deploy</a> — ARM and Bicep deployment patterns, Azure DevOps / GitHub Actions pipelines for IaC, and policy-compliant resource creation via deployment stacks</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — VM image lifecycle with Azure Compute Gallery, Update Manager for OS patching, and extension deployment via Azure Policy guest configuration</li>
+<li><a href="../networking/virtual-network/">Virtual Network</a> and <a href="../networking/network-security-groups/">Network Security Groups</a></li>
+<li><a href="../compute/virtual-machines/">Virtual Machines</a></li>
+<li><a href="../storage/storage-accounts/">Storage Accounts</a></li>
 </ul>
-<p><strong>Deployment principles</strong>:</p>
+<p><strong>Exercise:</strong> A network with two subnets, a Linux VM without a public address, access through Bastion. Then remove it and build the same again with Bicep.</p>
+<h2 id="3-operate">3. Operate<a class="headerlink" href="#3-operate" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Deploy all production resources via IaC — avoid portal-only changes that won't be reflected in your template state</li>
-<li>Use Bicep parameter files per environment (dev, test, prod) to avoid hard-coding values</li>
-<li>Assign mandatory tags at the resource group level using Azure Policy <code>deployIfNotExists</code> remediation</li>
-<li>Test deployments in <code>what-if</code> mode before applying to production subscriptions</li>
+<li><a href="../operations/health-checks/">Health Checks</a></li>
+<li><a href="../monitoring/log-analytics/">Log Analytics</a> and <a href="../monitoring/alerts/">Alerts</a></li>
+<li><a href="../backup-dr/azure-backup/">Azure Backup</a></li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep Azure workloads healthy — monitoring VM performance, costs, and platform events on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>Exercise:</strong> Back up the VM, delete a file and get it back. Make an alert that sends you a mail when the VM is off, and test it.</p>
+<h2 id="4-protect">4. Protect<a class="headerlink" href="#4-protect" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; Azure Monitor dashboards, Service Health alerts, resource health per-VM, and Backup job status in Recovery Services Vault</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>az vm</code>, <code>az network</code>, <code>az storage</code>, <code>az monitor</code>, <code>az backup</code> patterns; <code>--query</code> JMESPath and <code>--output table</code> for readable output</li>
-<li><a href="../operations/procedures/">Procedures</a> — runbooks: VM resize, managed disk snapshot restore, subscription quota increase, and Recovery Services Vault failover test</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Recovery Services Vault backup policies, Azure Backup job monitoring, Azure Site Recovery failover and failback procedures, and restore testing cadence</li>
-<li><a href="../operations/scripts/">Scripts</a> — PowerShell and Azure CLI scripts for tag compliance reporting, stale resource identification, cost allocation by tag, and backup policy audit</li>
+<li><a href="../security/">Security</a>: the ten steps</li>
+<li><a href="../identity/managed-identities/">Managed Identities</a> and <a href="../security/key-vault/">Key Vault</a></li>
+<li><a href="../security/private-link/">Private Link</a></li>
 </ul>
-<p><strong>Daily rhythm</strong>: Service Health → Monitor alerts → Backup job outcomes → Cost Management anomalies → resource health checks.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Apply least-privilege RBAC, enforce policy compliance, and protect data at rest and in transit across all subscriptions.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>Exercise:</strong> The VM reads a secret from Key Vault without a password. Then close public access to the vault, and make it work again with a private endpoint.</p>
+<h2 id="5-repair">5. Repair<a class="headerlink" href="#5-repair" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — Azure RBAC role assignments at management group/subscription/resource scope, custom role definitions, and PIM for just-in-time privileged access activation</li>
-<li><a href="../security/authentication/">Authentication</a> — Entra ID Conditional Access policies, MFA enforcement, managed identities for service-to-service authentication without credentials, and Workload Identity Federation</li>
-<li><a href="../security/encryption/">Encryption</a> — Azure Key Vault key and secret management, disk encryption sets with customer-managed keys (CMK), and storage service encryption configuration</li>
-<li><a href="../security/hardening/">Hardening</a> — Defender for Cloud secure score improvement, Azure Policy CIS initiative assignment, private endpoint adoption to eliminate public internet exposure, and Just-in-Time VM access</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="../networking/network-watcher/">Network Watcher</a></li>
 </ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose Azure failures using platform-native tooling — logs, metrics, and network diagnostics — without guessing.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>Exercise:</strong> Let a colleague break something: a security rule, a route, a missing role. Find it with commands, without clicking around.</p>
+<h2 id="then-every-week">Then every week<a class="headerlink" href="#then-every-week" title="Permanent link">&para;</a></h2>
+<p>Half an hour for <a href="../release-notes/">Release Notes</a> and Service Health. Azure changes faster than any book.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — VM boot failures (boot diagnostics serial console), NSG blocking traffic (effective security rules), storage connectivity errors, and RBAC denial root cause with Activity Log</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Log Analytics KQL queries for VM and platform logs, Network Watcher IP flow verify and packet capture, Activity Log correlation for ARM operations, and Connection Monitor for end-to-end testing</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Azure Support case creation (severity and required data), Advisor recommendations for proactive issue resolution, and Microsoft account team escalation for business-critical outages</li>
+<li><a href="https://learn.microsoft.com/training/azure/">Free courses from Microsoft</a></li>
+<li><a href="https://azure.microsoft.com/free/">Free account</a></li>
 </ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state of Azure's control plane, ARM, and the specific services you run.</p>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Azure — Deploy</a></li>
-<li><a href="../operations/procedures/">Azure — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Azure — Common Issues</a></li>
+<li><a href="../">Azure</a></li>
 </ul>
 
 
@@ -7943,7 +7910,7 @@ Recommended reading order for Microsoft Azure. Follow these stages in order to b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

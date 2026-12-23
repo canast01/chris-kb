@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID.">
+        <meta name="description" content="Azure error codes explained: deployments, quotas, locks, policies, names, networks, sign-in and Kubernetes, with cause and solution.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Azure — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Azure — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure error codes explained: deployments, quotas, locks, policies, names, networks, sign-in and Kubernetes, with cause and solution.", "dateModified": "2026-12-23", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Microsoft Azure — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID." />
+<meta property="og:description" content="Azure error codes explained: deployments, quotas, locks, policies, names, networks, sign-in and Kubernetes, with cause and solution." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Microsoft Azure — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID." />
+<meta property="twitter:description" content="Azure error codes explained: deployments, quotas, locks, policies, names, networks, sign-in and Kubernetes, with cause and solution." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/known-issues.png" />
 </head>
   
@@ -2404,10 +2404,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#arm-provisioning" class="md-nav__link">
+  <a href="#deployment" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ARM / Provisioning
+        Deployment
       
     </span>
   </a>
@@ -2415,10 +2415,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#entra-id-azure-ad" class="md-nav__link">
+  <a href="#space-and-quotas" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Entra ID (Azure AD)
+        Space and quotas
       
     </span>
   </a>
@@ -2426,10 +2426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#networking" class="md-nav__link">
+  <a href="#network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Networking
+        Network
       
     </span>
   </a>
@@ -2437,10 +2437,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aks" class="md-nav__link">
+  <a href="#sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AKS
+        Sign-in
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kubernetes-aks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kubernetes (AKS)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -8151,13 +8173,6 @@
       
       
       
-        <span class="md-tag">cloud</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">known-issues</span>
       
     
@@ -8177,144 +8192,199 @@
 
 <h1 id="microsoft-azure-known-issues-and-error-codes">Microsoft Azure — Known Issues and Error Codes<a class="headerlink" href="#microsoft-azure-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID.
+Error codes you see in Azure, what they mean and what to do.
 
-*Applies to: Azure IaaS/PaaS — ARM, VMs, VNet, AKS*
+*Applies to: Azure CLI 2.x*
 </div>
-<p><img alt="Microsoft Azure — Known Issues and Error Codes" src="../../../../assets/cloud-azure-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Microsoft Azure — Known Issues and Error Codes diagram: ARM / Provisioning, Entra ID (Azure AD), Networking, AKS" src="kroki-generated-9ed2ef8a-b1ef-38fa-81d2-1d90f882c6ed.svg" /></p>
+
+<p><img alt="Microsoft Azure — Known Issues and Error Codes diagram: Error code, Who says it?, Resource Manager, Entra ID: AADSTS…, The service" src="kroki-generated-da23cf91-4aa9-3959-a1e0-a157377745b8.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>The portal often shows only <em>Deployment failed</em>. The real reason is one level lower:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>deployment<span class="w"> </span>operation<span class="w"> </span>group<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;deployment&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?properties.provisioningState=='Failed'].properties.statusMessage.error"</span><span class="w"> </span>--output<span class="w"> </span>json
+</code></pre></div>
+<hr />
+<h2 id="deployment">Deployment<a class="headerlink" href="#deployment" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AuthorizationFailed</code></td>
+<td>Role is missing, or not active yet</td>
+<td>The text says which action at which resource. Wait up to 10 minutes after a new role</td>
+</tr>
+<tr>
+<td><code>RequestDisallowedByPolicy</code></td>
+<td>A policy forbids it</td>
+<td>The text names the policy. Change the deployment, or ask for an <a href="../../governance/azure-policy/">exemption</a></td>
+</tr>
+<tr>
+<td><code>ScopeLocked</code></td>
+<td>A lock</td>
+<td>Ask who set it and why, before anybody removes it</td>
+</tr>
+<tr>
+<td><code>MissingSubscriptionRegistration</code></td>
+<td>The service isn't switched on in the subscription</td>
+<td><code>az provider register --namespace &lt;Microsoft.Name&gt;</code>, then wait some minutes</td>
+</tr>
+<tr>
+<td><code>InvalidTemplateDeployment</code></td>
+<td>Collection of errors</td>
+<td>Look at the details below it</td>
+</tr>
+<tr>
+<td><code>StorageAccountAlreadyTaken</code></td>
+<td>Name is used somewhere in the world</td>
+<td>Another name</td>
+</tr>
+<tr>
+<td><code>Conflict</code>, <code>AnotherOperationInProgress</code></td>
+<td>Something else is changing it right now</td>
+<td>Wait, then try again</td>
+</tr>
+<tr>
+<td><code>TooManyRequests</code> (429)</td>
+<td>Too many calls</td>
+<td>Wait as long as <code>Retry-After</code> says. Fewer calls in parallel</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="space-and-quotas">Space and quotas<a class="headerlink" href="#space-and-quotas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AllocationFailed</code>, <code>ZonalAllocationFailed</code></td>
+<td>Azure has no space for this size right now</td>
+<td>Other size, zone or time. A higher quota doesn't help</td>
+</tr>
+<tr>
+<td><code>SkuNotAvailable</code></td>
+<td>This size isn't available for you in this region</td>
+<td><code>az vm list-skus --location &lt;region&gt; --size Standard_D4 --output table</code></td>
+</tr>
+<tr>
+<td><code>OperationNotAllowed</code> with <em>quota</em>, <code>QuotaExceeded</code></td>
+<td>Your limit is used up</td>
+<td>Request more under <strong>Quotas</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InUseSubnetCannotBeDeleted</code></td>
+<td>Something is still in the subnet, often a forgotten network card or private endpoint</td>
+<td><code>az network vnet subnet show --resource-group &lt;rg&gt; --vnet-name &lt;vnet&gt; --name &lt;subnet&gt; --query 'ipConfigurations[].id'</code></td>
+</tr>
+<tr>
+<td><code>SubnetIsFull</code></td>
+<td>No free addresses</td>
+<td>Other subnet, or make it larger</td>
+</tr>
+<tr>
+<td>New rule doesn't act on a running connection</td>
+<td>Existing connections may keep going</td>
+<td>End the connection, for example restart the service</td>
+</tr>
+<tr>
+<td>Peering says <em>Disconnected</em></td>
+<td>It was removed on one side</td>
+<td>Remove it on the other side too, and set up both again</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sign-in">Sign-in<a class="headerlink" href="#sign-in" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AADSTS50076</code>, <code>AADSTS50079</code></td>
+<td>Second factor is required</td>
+<td>Sign in again: <code>az login --tenant &lt;tenant-id&gt;</code></td>
+</tr>
+<tr>
+<td><code>AADSTS53003</code></td>
+<td>Conditional Access blocks it</td>
+<td>Sign-in log → tab <em>Conditional Access</em> shows the policy</td>
+</tr>
+<tr>
+<td><code>AADSTS7000222</code></td>
+<td>The password of the app has ended</td>
+<td>New password, or better a <a href="../../identity/managed-identities/">managed identity</a></td>
+</tr>
+<tr>
+<td><code>AADSTS700016</code></td>
+<td>App doesn't exist in this tenant</td>
+<td>Wrong tenant or wrong ID</td>
+</tr>
+</tbody>
+</table>
+<p>More codes: <a href="../../security/authentication/">Authentication</a>.</p>
+<hr />
+<h2 id="kubernetes-aks">Kubernetes (AKS)<a class="headerlink" href="#kubernetes-aks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ImagePullBackOff</code> from your registry</td>
+<td>Cluster has no right</td>
+<td><code>az aks update --resource-group &lt;rg&gt; --name &lt;cluster&gt; --attach-acr &lt;registry&gt;</code></td>
+</tr>
+<tr>
+<td>Node <code>NotReady</code></td>
+<td>Node is full, or can't reach the control plane</td>
+<td><code>kubectl describe node &lt;node&gt;</code>, then check outgoing ports: <a href="../../architecture/ports/">Ports</a></td>
+</tr>
+<tr>
+<td>Upgrade hangs</td>
+<td>A <em>PodDisruptionBudget</em> allows no move</td>
+<td><code>kubectl get pdb --all-namespaces</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Azure errors appear in the portal → Activity Log and in the resource-level Diagnose and solve problems blade.</li>
-<li><code>az &lt;resource&gt; show</code> and <code>az monitor activity-log list</code> for CLI diagnostics.</li>
-<li>Check <code>status.azure.com</code> for service health incidents before deep troubleshooting.</li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/troubleshooting/common-deployment-errors">Deployment errors</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity-platform/reference-error-codes">Sign-in errors</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/welcome-azure-kubernetes">Troubleshoot AKS</a></li>
 </ul>
-<h2 id="arm-provisioning">ARM / Provisioning<a class="headerlink" href="#arm-provisioning" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>QuotaExceeded</code> during VM deployment</td>
-<td>All</td>
-<td>Subscription vCPU quota reached for VM family in region</td>
-<td>Request quota increase via Portal → Subscriptions → Usage + quotas</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>AllocationFailed</code> for VM size</td>
-<td>All</td>
-<td>No capacity for requested VM size in region/zone</td>
-<td>Try different size, different availability zone, or different region</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>ResourceGroupIsNotEmpty</code> deletion failure</td>
-<td>All</td>
-<td>Resources still exist in resource group</td>
-<td>Delete all child resources first; use <code>az resource list -g &lt;rg&gt;</code> to find remaining resources</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="entra-id-azure-ad">Entra ID (Azure AD)<a class="headerlink" href="#entra-id-azure-ad" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AADSTS70011: Invalid scope</code></td>
-<td>All</td>
-<td>Incorrect OAuth2 scope in token request</td>
-<td>Verify scope format: <code>api://&lt;app-id&gt;/.default</code> or <code>https://management.azure.com/.default</code></td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Conditional Access policy blocking sign-in</code></td>
-<td>All</td>
-<td>Device compliance or MFA policy not satisfied</td>
-<td>Complete MFA; enroll device in Intune; contact Azure AD admin for policy exemption</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>Service principal authentication failing after secret rotation</td>
-<td>All</td>
-<td>Old client secret cached by application</td>
-<td>Update application config with new client secret; restart application</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="networking">Networking<a class="headerlink" href="#networking" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NSG rule change not applying to existing traffic</td>
-<td>All</td>
-<td>NSG changes apply immediately to new connections; existing sessions use connection tracking</td>
-<td>Reconnect sessions to pick up updated NSG rules</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Cannot delete subnet — delegated to service</code></td>
-<td>All</td>
-<td>Subnet delegated to PaaS service (App Service, Container Instances)</td>
-<td>Remove service delegation or delete delegated service first</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="aks">AKS<a class="headerlink" href="#aks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>AKS node <code>NotReady</code> after upgrade</td>
-<td>AKS</td>
-<td>Node pool upgrade timed out; node in degraded state</td>
-<td>Cordon node; drain; delete node — node pool auto-replaces</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Failed to pull image</code> from ACR</td>
-<td>AKS</td>
-<td>AKS cluster identity lacks <code>AcrPull</code> role on ACR</td>
-<td>Assign role: <code>az role assignment create --role AcrPull --assignee &lt;aks-identity&gt; --scope &lt;acr-id&gt;</code></td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Azure — Common Issues</a></li>
@@ -8343,7 +8413,7 @@ Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

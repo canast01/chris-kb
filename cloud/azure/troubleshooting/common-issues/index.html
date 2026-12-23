@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors...">
+        <meta name="description" content="Common Azure problems: VM not reachable, VM does not start, no internet, sign-in fails, storage says 403, name not found, website shows 502, AKS pod does not start.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Common Issues", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Common Issues", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Azure problems: VM not reachable, VM does not start, no internet, sign-in fails, storage says 403, name not found, website shows 502, AKS pod does not start.", "dateModified": "2026-12-23", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Common Issues - Chris KB" />
-<meta property="og:description" content="Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors..." />
+<meta property="og:description" content="Common Azure problems: VM not reachable, VM does not start, no internet, sign-in fails, storage says 403, name not found, website shows 502, AKS pod does not start." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors..." />
+<meta property="twitter:description" content="Common Azure problems: VM not reachable, VM does not start, no internet, sign-in fails, storage says 403, name not found, website shows 502, AKS pod does not start." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -8082,151 +8082,191 @@
 
 <h1 id="azure-common-issues">Azure — Common Issues<a class="headerlink" href="#azure-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors, and VM provisioning failures. Includes connectivity triage flowchart and CLI diagnostic commands.
+The failures that happen most often, with the checks in the right order.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Known failure modes, symptoms, causes, and fixes.</p>
-</blockquote>
-<p>See also: <a href="../">Troubleshooting</a> for full diagnostic procedures.</p>
-<hr />
-<p><img alt="Azure — Common Issues diagram: Diagnostic Flow, Azure Connectivity Triage, VM Connectivity Issues, NSG Troubleshooting, Azure AD Authentication Errors" src="kroki-generated-67245390-43dc-3d98-8dcd-8e96fe8bf877.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
+<p><img alt="Azure — Common Issues diagram: What doesn&#x27;t work?, Server not reachable, Server doesn&#x27;t start, 403 or no rights, Website 502 or 503, Pod doesn&#x27;t start" src="kroki-generated-b58cc424-716c-3e90-b2dc-cdb932cd6bb1.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li>Is it all users or one? Since when? What was changed then?</li>
+<li>Look at <a href="../../monitoring/service-health/">Service Health</a> first.</li>
+<li>Don't change several things at once. Otherwise you never know what helped.</li>
 </ul>
-<hr />
-<h2 id="azure-connectivity-triage">Azure Connectivity Triage<a class="headerlink" href="#azure-connectivity-triage" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="vm-connectivity-issues">VM Connectivity Issues<a class="headerlink" href="#vm-connectivity-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Check effective NSG rules on the NIC</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>jq<span class="w"> </span><span class="s1">'.value[].effectiveSecurityRules[] | select(.access=="Deny")'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. Check effective routes on the NIC</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>show-effective-route-table<span class="w"> </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Use Network Watcher to test connectivity</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-connectivity<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span>--source-resource<span class="w"> </span>&lt;source-vm-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span>--dest-address<span class="w"> </span>&lt;destination-ip&gt;<span class="w"> </span>--dest-port<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 4. Packet capture on NIC</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>packet-capture<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span>--vm<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>my-capture<span class="w"> </span>--storage-account<span class="w"> </span>&lt;sa&gt;
+<h2 id="vm-isnt-reachable">VM isn't reachable<a class="headerlink" href="#vm-isnt-reachable" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"instanceView.statuses[].displayStatus"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-ip-flow<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span>--protocol<span class="w"> </span>TCP<span class="w"> </span>--local<span class="w"> </span>&lt;vm-address&gt;:443<span class="w"> </span>--remote<span class="w"> </span>&lt;your-address&gt;:50000
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>show-effective-route-table<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;nic&gt;<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<p>Common causes:
-- NSG deny rule at NIC level (NIC NSG takes precedence over Subnet NSG)
-- User-defined route sending traffic to wrong next hop
-- Azure Firewall blocking traffic between hub and spoke
-- Service endpoint not configured on subnet (for PaaS services)</p>
-<h2 id="nsg-troubleshooting">NSG Troubleshooting<a class="headerlink" href="#nsg-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check if traffic is allowed by NSG</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-ip-flow<span class="w"> </span>--direction<span class="w"> </span>Inbound<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--protocol<span class="w"> </span>TCP<span class="w"> </span>--local<span class="w"> </span><span class="m">10</span>.0.0.4:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--remote<span class="w"> </span><span class="m">10</span>.1.0.10:52000<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>--vm<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Output: access = Allow or Deny, with matching rule name</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># View NSG flow logs (query Log Analytics)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Workspace → Logs:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>AzureNetworkAnalytics_CL
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">|</span><span class="w"> </span>where<span class="w"> </span><span class="nv">SubType_s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"FlowLog"</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">|</span><span class="w"> </span>where<span class="w"> </span><span class="nv">FlowStatus_s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"D"</span><span class="w">   </span>//<span class="w"> </span>Denied<span class="w"> </span>flows
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">|</span><span class="w"> </span>where<span class="w"> </span><span class="nv">DestIP_s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"&lt;target-ip&gt;"</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">|</span><span class="w"> </span>project<span class="w"> </span>TimeGenerated,<span class="w"> </span>SrcIP_s,<span class="w"> </span>DestIP_s,<span class="w"> </span>DestPort_d,<span class="w"> </span>NSGName_s,<span class="w"> </span>NSGRule_s
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not <code>VM running</code></td>
+<td>It's off</td>
+<td>Start it, ask why</td>
+</tr>
+<tr>
+<td><code>Deny</code> with a rule name</td>
+<td>Security group</td>
+<td>Change that rule. Both groups (subnet and card) must allow it</td>
+</tr>
+<tr>
+<td>Route to <code>VirtualAppliance</code></td>
+<td>Traffic goes through a firewall</td>
+<td>Look there. The way back must go through it too</td>
+</tr>
+<tr>
+<td>Everything allowed</td>
+<td>The service in the VM or its own firewall</td>
+<td>Next command</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span>--scripts<span class="w"> </span><span class="s2">"ss -tlnp; df -h; systemctl --failed"</span>
 </code></pre></div>
-<h2 id="azure-ad-authentication-errors">Azure AD Authentication Errors<a class="headerlink" href="#azure-ad-authentication-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check token issuance via Entra ID sign-in logs</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--correlation-id<span class="w"> </span>&lt;correlation-id&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Via Entra ID portal: Monitor → Sign-in logs → filter by app/user</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Look for: failure reason, conditional access policy that blocked sign-in</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check service principal credential expiry</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>credential<span class="w"> </span>list<span class="w"> </span>--id<span class="w"> </span>&lt;sp-object-id&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># If federated credential issue (OIDC):</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>federated-credential<span class="w"> </span>list<span class="w"> </span>--id<span class="w"> </span>&lt;app-id&gt;
+<p>For Windows: <code>--command-id RunPowerShellScript --scripts "Get-NetTCPConnection -State Listen; Get-Volume"</code>.</p>
+<h2 id="vm-doesnt-start">VM doesn't start<a class="headerlink" href="#vm-doesnt-start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
-<p>Common causes:
-- Conditional Access policy blocking (no MFA, non-compliant device, suspicious location)
-- Service principal client secret expired
-- Missing API permission or admin consent not granted</p>
-<h2 id="azure-storage-access-denied">Azure Storage Access Denied<a class="headerlink" href="#azure-storage-access-denied" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check storage firewall rules</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span>&lt;storage-account&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'networkRuleSet'</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check role assignments on storage account</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--scope<span class="w"> </span>&lt;storage-account-resource-id&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Test access via SAS token</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>az<span class="w"> </span>storage<span class="w"> </span>blob<span class="w"> </span>download<span class="w"> </span>--account-name<span class="w"> </span>&lt;sa&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span>--name<span class="w"> </span>&lt;blob&gt;<span class="w"> </span>--file<span class="w"> </span>/tmp/test<span class="w"> </span>--sas-token<span class="w"> </span><span class="s2">"&lt;sas&gt;"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Check if data plane access uses Entra ID or key-based auth</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Key-based access can be disabled in Shared Key authorization:</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>az<span class="w"> </span>storage<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span>&lt;sa&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'allowSharedKeyAccess'</span>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AllocationFailed</code>, <code>ZonalAllocationFailed</code></td>
+<td>No space for this size</td>
+<td>Other size or zone, or try later</td>
+</tr>
+<tr>
+<td><code>OperationNotAllowed</code> with <em>quota</em></td>
+<td>Quota used up</td>
+<td>Request more under <strong>Quotas</strong></td>
+</tr>
+<tr>
+<td>Linux waits for a disk or goes into emergency mode</td>
+<td>Wrong line in <code>/etc/fstab</code></td>
+<td>Serial console, correct the line, add <code>nofail</code></td>
+</tr>
+<tr>
+<td>Windows wants BitLocker or repairs itself</td>
+<td>Update or disk error</td>
+<td>Attach the disk to a repair VM: <code>az vm repair create</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="vm-has-no-internet">VM has no internet<a class="headerlink" href="#vm-has-no-internet" title="Permanent link">&para;</a></h2>
+<p>A new subnet is private, without a way out. Set up a <a href="../../networking/virtual-network/">NAT gateway</a>. If a route <code>0.0.0.0/0</code> leads to a firewall, it has to be allowed there.</p>
+<h2 id="name-isnt-found-or-the-wrong-address">Name isn't found, or the wrong address<a class="headerlink" href="#name-isnt-found-or-the-wrong-address" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nslookup<span class="w"> </span>&lt;account&gt;.blob.core.windows.net
 </code></pre></div>
-<h2 id="aks-pod-not-starting">AKS Pod Not Starting<a class="headerlink" href="#aks-pod-not-starting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get pod description and events</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--sort-by<span class="o">=</span><span class="s1">'.lastTimestamp'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check node resource pressure</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="s2">"Conditions:"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>kubectl<span class="w"> </span>top<span class="w"> </span>nodes
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Image pull error</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Failed to pull"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Check Azure Container Registry firewall if using private ACR:</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>az<span class="w"> </span>acr<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;acr-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'networkRuleSet'</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># DNS resolution in pod (network policy blocking?)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>kubectl<span class="w"> </span>run<span class="w"> </span>test-pod<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>kubernetes.default
+<p>With a private endpoint, a <strong>private</strong> address must come. If a public one comes, the private DNS zone isn't linked with this network, or your own DNS server doesn't forward to <code>168.63.129.16</code>. See <a href="../../security/private-link/">Private Link</a>.</p>
+<h2 id="sign-in-fails">Sign-in fails<a class="headerlink" href="#sign-in-fails" title="Permanent link">&para;</a></h2>
+<p>Open <strong>Entra ID</strong> → <strong>Sign-in logs</strong>, and look for the user or app at that time. The error code says what's missing: <a href="../../security/authentication/">Authentication</a>. The <em>activity log</em> doesn't contain sign-ins.</p>
+<h2 id="403-when-opening-data">403 when opening data<a class="headerlink" href="#403-when-opening-data" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage: <code>AuthorizationPermissionMismatch</code></td>
+<td>Data role is missing, such as <em>Storage Blob Data Reader</em></td>
+</tr>
+<tr>
+<td>Storage: <code>AuthorizationFailure</code></td>
+<td>The firewall of the account blocks your address</td>
+</tr>
+<tr>
+<td>Storage: <code>KeyBasedAuthenticationNotPermitted</code></td>
+<td>Access with keys is off. Use <code>--auth-mode login</code></td>
+</tr>
+<tr>
+<td>Key Vault: <code>Forbidden</code></td>
+<td>Role, or the firewall of the vault. The text says which</td>
+</tr>
+</tbody>
+</table>
+<p>New roles need up to 10 minutes.</p>
+<h2 id="website-shows-502-or-503">Website shows 502 or 503<a class="headerlink" href="#website-shows-502-or-503" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Application Gateway, 502:</strong> the servers behind it are <em>unhealthy</em>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>network<span class="w"> </span>application-gateway<span class="w"> </span>show-backend-health<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"backendAddressPools[].backendHttpSettingsCollection[].servers[].{server:address, state:health, why:healthProbeLog}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="app-service-502503">App Service 502/503<a class="headerlink" href="#app-service-502503" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Azure Portal → App Service → Diagnose and solve problems → Availability and Performance</li>
-<li>Check App Service Plan metrics: CPU %, Memory % (Metrics blade)</li>
-<li>Review application logs: App Service → App Service Logs → enable File System logging</li>
-<li>Check health probe configuration: App Service → Health Check — confirm probe returning 200</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check App Service Plan scale out status</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>az<span class="w"> </span>appservice<span class="w"> </span>plan<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;plan-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'properties.numberOfWorkers'</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Manual scale up (if throttled)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>az<span class="w"> </span>appservice<span class="w"> </span>plan<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>&lt;plan-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--sku<span class="w"> </span>P2V3
+<ul>
+<li>Usually the probe asks for a page that gives 401, 404 or a redirect, or the certificate's name doesn't fit.</li>
+<li><strong>App Service, 503:</strong> the app is crashing or the plan is full. <strong>Diagnose and solve problems</strong> → <strong>Availability and Performance</strong>.</li>
+</ul>
+<h2 id="pod-in-aks-doesnt-start">Pod in AKS doesn't start<a class="headerlink" href="#pod-in-aks-doesnt-start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>--namespace<span class="w"> </span>&lt;namespace&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>--namespace<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--previous
 </code></pre></div>
-<hr />
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ImagePullBackOff</code></td>
+<td>Wrong name, or no right to the registry</td>
+<td><code>az aks check-acr --resource-group &lt;rg&gt; --name &lt;cluster&gt; --acr &lt;registry&gt;.azurecr.io</code></td>
+</tr>
+<tr>
+<td><code>CrashLoopBackOff</code></td>
+<td>The application ends</td>
+<td>Read the log with <code>--previous</code></td>
+</tr>
+<tr>
+<td><code>Pending</code></td>
+<td>No node has enough space</td>
+<td>Look at requests, or add nodes</td>
+</tr>
+<tr>
+<td><code>OOMKilled</code></td>
+<td>Too little memory</td>
+<td>Raise the limit, or find the leak</td>
+</tr>
+</tbody>
+</table>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The original test works, from the <strong>user's</strong> place.</li>
+<li>It still works after 15 minutes and after a restart.</li>
+<li>Remove test rules again.</li>
+<li>Write down cause and fix, and build an alert that would have shown it earlier.</li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/">Troubleshoot VMs</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/allocation-failure">Allocation errors</a></li>
+<li><a href="https://learn.microsoft.com/azure/application-gateway/application-gateway-troubleshooting-502">502 at Application Gateway</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/authentication/storage-troubleshoot-403-errors">Storage errors</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Azure — Diagnostics</a></li>
-<li><a href="../escalation/">Azure — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Azure — Health Checks</a></li>
+<li><a href="../known-issues/">Microsoft Azure — Known Issues and Error Codes</a></li>
 </ul>
 
 
@@ -8250,7 +8290,7 @@ Azure common issues — VM connectivity failures, NSG rule analysis, effective r
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

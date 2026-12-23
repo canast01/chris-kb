@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="What to collect before opening a support case and how to engage Microsoft support.">
+        <meta name="description" content="Azure support: when to open a case, severity and response times by plan, what to write in the case, and how to share logs safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Escalation", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to collect before opening a support case and how to engage Microsoft support.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Escalation", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure support: when to open a case, severity and response times by plan, what to write in the case, and how to share logs safely.", "dateModified": "2026-12-23", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Escalation - Chris KB" />
-<meta property="og:description" content="What to collect before opening a support case and how to engage Microsoft support." />
+<meta property="og:description" content="Azure support: when to open a case, severity and response times by plan, what to write in the case, and how to share logs safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Escalation - Chris KB" />
-<meta property="twitter:description" content="What to collect before opening a support case and how to engage Microsoft support." />
+<meta property="twitter:description" content="Azure support: when to open a case, severity and response times by plan, what to write in the case, and how to share logs safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/escalation/index.png" />
 </head>
   
@@ -8082,13 +8082,12 @@
 
 <h1 id="azure-escalation">Azure — Escalation<a class="headerlink" href="#azure-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-What to collect before opening a support case and how to engage Microsoft support.
+When to open a case with Microsoft, how quickly they answer, and what they need to know so that you do not lose a day.
 
 *Applies to: Azure*
 </div>
 
-<hr />
-<p><img alt="Azure — Escalation diagram: On-Call Engineer, Azure System, Vendor Support" src="kroki-generated-17e85fe8-adb0-327f-811f-2d043ca8e848.svg" /></p>
+<p><img alt="Azure — Escalation diagram: Collect facts, Check for secrets, Open a case, Work with the engineer, Escalate, no progress" src="kroki-generated-6102e5cc-0374-35a0-86b7-8432d39f41bb.svg" /></p>
 <div class="admonition danger">
 <p class="admonition-title">Check for secrets before you share anything with support</p>
 <p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
@@ -8103,102 +8102,98 @@ What to collect before opening a support case and how to engage Microsoft suppor
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><a href="../../monitoring/service-health/">Service Health</a> shows no known problem. If it does, a case usually doesn't speed it up.</li>
+<li>You have the role <em>Support Request Contributor</em>, <em>Contributor</em> or <em>Owner</em>.</li>
+<li>You know your plan: <strong>Help + support</strong> → <strong>Support plans</strong>.</li>
 </ul>
-<hr />
-<h2 id="azure-vendor-support">Azure Vendor Support<a class="headerlink" href="#azure-vendor-support" title="Permanent link">&para;</a></h2>
-<p>Azure Support plans range from Developer (business-hours email, general guidance) through Standard (24/7 phone, &lt;2 hr critical response) and Professional Direct (24/7 phone, &lt;1 hr critical response, ProDirect engineer) to Premier/Unified (dedicated support, &lt;15 min critical response, proactive services). Support tickets are opened via the Azure Portal under Help + Support or programmatically via the Azure Support API. Before opening a ticket, collect the subscription ID, affected resource IDs, region, timestamp of the issue, and relevant diagnostic logs from Azure Monitor or the Activity Log.</p>
+<h2 id="when-to-open-a-case">When to open a case<a class="headerlink" href="#when-to-open-a-case" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Production is down, and you don't know the cause after 30 minutes. Keep searching in parallel.</li>
+<li>An error comes from the platform: <code>InternalServerError</code>, a resource stuck in <em>Updating</em>, resource health <em>Unavailable</em>.</li>
+<li>Before a risky step, such as repairing a vault or a gateway.</li>
+</ul>
+<p>You don't need a paid plan for questions about billing, quotas and subscriptions.</p>
+<h2 id="how-quickly-do-they-answer">How quickly do they answer?<a class="headerlink" href="#how-quickly-do-they-answer" title="Permanent link">&para;</a></h2>
+<p>The time until the <strong>first answer</strong>, not until it's solved:</p>
 <table>
 <thead>
 <tr>
-<th>Plan</th>
-<th>Best for</th>
-<th>Critical response SLA</th>
+<th>Severity</th>
+<th>Means</th>
+<th>Developer</th>
+<th>Standard</th>
+<th>ProDirect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Developer</td>
-<td>Dev/test, non-production</td>
-<td>&lt; 8 hours (business hours)</td>
+<td><strong>A</strong> critical</td>
+<td>Business stands still</td>
+<td>Not possible</td>
+<td>Under 1 hour</td>
+<td>Under 1 hour</td>
 </tr>
 <tr>
-<td>Standard</td>
-<td>Production workloads</td>
-<td>&lt; 2 hours</td>
+<td><strong>B</strong> moderate</td>
+<td>Works, but with trouble</td>
+<td>Not possible</td>
+<td>Under 4 hours</td>
+<td>Under 2 hours</td>
 </tr>
 <tr>
-<td>Professional Direct</td>
-<td>Business-critical production</td>
-<td>&lt; 1 hour</td>
-</tr>
-<tr>
-<td>Premier / Unified</td>
-<td>Enterprise / mission-critical</td>
-<td>&lt; 15 minutes + TAM</td>
+<td><strong>C</strong> minimal</td>
+<td>Small problem, question</td>
+<td>Under 8 business hours</td>
+<td>Under 8 business hours</td>
+<td>Under 4 business hours</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Key resources:</strong></p>
 <ul>
-<li>Azure Portal Support: <code>portal.azure.com</code> → Help + Support → Create a support request</li>
-<li>Azure Service Health: <code>portal.azure.com/#blade/Microsoft_Azure_Health</code> — service issues, planned maintenance, health advisories</li>
-<li>Microsoft FastTrack for Azure: deployment guidance for eligible workloads (&gt;= $5k/month spend)</li>
-<li>Support API: <code>az support in-subscription tickets create</code> (requires appropriate support plan)</li>
+<li>With <strong>A</strong>, somebody at your company has to be reachable around the clock. Otherwise Microsoft can lower it to B.</li>
+<li>If it gets worse, raise the severity in the case. You don't need a new one.</li>
+<li>With <em>Unified</em>, your contract applies.</li>
 </ul>
-<hr />
-<h2 id="before-opening-a-support-ticket">Before Opening a Support Ticket<a class="headerlink" href="#before-opening-a-support-ticket" title="Permanent link">&para;</a></h2>
-<p>Collect the following before contacting Microsoft Support:</p>
-<ul>
-<li>Subscription ID: <code>az account show --query id -o tsv</code></li>
-<li>Affected resource IDs: <code>az resource show --name &lt;name&gt; -g &lt;rg&gt; --query id -o tsv</code></li>
-<li>Region and time of issue (UTC)</li>
-<li>Activity Log events around the incident time</li>
-<li>Azure Monitor alert details and metric screenshots</li>
-<li>Diagnostic logs from the affected resource</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Collect subscription and resource info</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span><span class="s1">'{SubscriptionId:id, Name:name, TenantId:tenantId}'</span><span class="w"> </span>-o<span class="w"> </span>json
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Export Activity Log for the incident window</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--start-time<span class="w"> </span>&lt;start-utc&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--end-time<span class="w"> </span>&lt;end-utc&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>activity-log-export.json
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Create support ticket via CLI (requires active support plan)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>support<span class="w"> </span>in-subscription<span class="w"> </span>tickets<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--ticket-name<span class="w"> </span><span class="s2">"incident-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--title<span class="w"> </span><span class="s2">"Description of issue"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Detailed description"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--problem-classification<span class="w"> </span><span class="s2">"/providers/Microsoft.Support/services/&lt;service&gt;/problemClassifications/&lt;id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--severity<span class="w"> </span><span class="s2">"critical"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--contact-first-name<span class="w"> </span><span class="s2">"&lt;name&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--contact-last-name<span class="w"> </span><span class="s2">"&lt;name&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--contact-method<span class="w"> </span><span class="s2">"email"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--contact-email<span class="w"> </span><span class="s2">"&lt;email&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--contact-country<span class="w"> </span><span class="s2">"&lt;country-code&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--contact-language<span class="w"> </span><span class="s2">"&lt;language&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--contact-timezone<span class="w"> </span><span class="s2">"&lt;timezone&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--advanced-diagnostic-consent<span class="w"> </span><span class="s2">"&lt;Yes|No&gt;"</span>
+<h2 id="open-a-case">Open a case<a class="headerlink" href="#open-a-case" title="Permanent link">&para;</a></h2>
+<p><strong>Help + support</strong> → <strong>Create a support request</strong>. One problem for each case.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>What:       VM vm-shop-prod-weu-01 can't be reached on port 443
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Resource:   /subscriptions/…/virtualMachines/vm-shop-prod-weu-01
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Since:      2026-12-22 08:14 UTC
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Impact:     Online shop is down, about 400 users
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Last change: none in the activity log in the last 24 hours
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Tested:     IP flow verify = Allow, next hop = Internet, service runs in the VM
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Error:      connection timeout, correlation ID …
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Question:   Why do packets not arrive at the network card?
 </code></pre></div>
-<hr />
+<p>The full <strong>resource ID</strong>, <strong>UTC time</strong> and <strong>correlation ID</strong> save the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>resource<span class="w"> </span>show<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--resource-type<span class="w"> </span>Microsoft.Compute/virtualMachines<span class="w"> </span>--query<span class="w"> </span>id<span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--offset<span class="w"> </span>24h<span class="w"> </span>--status<span class="w"> </span>Failed<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{time:eventTimestamp, what:operationName.value, correlation:correlationId}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>If you select <em>Yes</em> for <strong>Advanced diagnostic information</strong>, Microsoft may collect logs from your resources. Ask your security team once and for all whether that's allowed.</p>
+<h2 id="no-progress">No progress?<a class="headerlink" href="#no-progress" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Write in the case what's missing, and ask for a time for the next answer.</li>
+<li>Ask for the <strong>manager on duty</strong> or for another team.</li>
+<li>With ProDirect or Unified: call your contact at Microsoft.</li>
+<li>If the engineer's shift ends, ask for a handover in writing.</li>
+</ol>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The cause is in the case in writing. Ask for it before you agree to close.</li>
+<li>Diagnostic access and shared files are removed.</li>
+<li>For failures of the platform: ask for the <em>Post Incident Review</em>, and check whether you're entitled to a credit under the SLA. You have to request it yourself.</li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://azure.microsoft.com/support/plans/response">Response times</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-portal/supportability/how-to-create-azure-support-request">Open a case</a></li>
+<li><a href="https://azure.microsoft.com/support/plans/">Plans</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Azure — Diagnostics</a></li>
-<li><a href="../common-issues/">Azure — Common Issues</a></li>
+<li><a href="../../monitoring/service-health/">Azure Service Health</a></li>
 </ul>
 
 
@@ -8222,7 +8217,7 @@ What to collect before opening a support case and how to engage Microsoft suppor
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

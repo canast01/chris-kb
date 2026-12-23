@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Management Group Hierarchy, Identity Architecture.">
+        <meta name="description" content="How Azure works: the way of a command, levels and inheritance, regions and zones, the hub and spoke network, and what happens when a part fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — How It Works", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Management Group Hierarchy, Identity Architecture.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — How It Works", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Azure works: the way of a command, levels and inheritance, regions and zones, the hub and spoke network, and what happens when a part fails.", "dateModified": "2026-12-23", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Management Group Hierarchy, Identity Architecture." />
+<meta property="og:description" content="How Azure works: the way of a command, levels and inheritance, regions and zones, the hub and spoke network, and what happens when a part fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Management Group Hierarchy, Identity Architecture." />
+<meta property="twitter:description" content="How Azure works: the way of a command, levels and inheritance, regions and zones, the hub and spoke network, and what happens when a part fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/how-it-works/index.png" />
 </head>
   
@@ -8082,21 +8082,99 @@
 
 <h1 id="azure-how-it-works">Azure — How It Works<a class="headerlink" href="#azure-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Management Group Hierarchy, Identity Architecture.
+Everything in Azure goes through one door: Azure Resource Manager. It checks who you are, what you may do, and whether a rule forbids it.
 
 *Applies to: Azure*
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Microsoft Azure is a hyperscale public cloud platform. Resources are organised in a hierarchy: Tenant (Entra ID) → Management Groups → Subscriptions → Resource Groups → Resources. Azure Policy and RBAC applied at a Management Group are inherited by all child subscriptions. A hub-and-spoke network topology connects on-premises environments via ExpressRoute to a hub VNet, with workload spoke VNets peered to the hub.</p>
-<h2 id="management-group-hierarchy">Management Group Hierarchy<a class="headerlink" href="#management-group-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="Management Group Hierarchy diagram: Azure Tenant (Entra ID), Management Groups Corp &gt; Prod &gt; Non-Prod, Production Subscription, Dev/Test Subscription" src="kroki-generated-336b597d-7bc3-358b-a501-3a79520a18cd.svg" /></p>
-<hr />
+<h2 id="the-way-of-a-command">The way of a command<a class="headerlink" href="#the-way-of-a-command" title="Permanent link">&para;</a></h2>
+<p><img alt="The way of a command diagram: Portal, CLI, Terraform, Entra ID: who are you?, Resource Manager, Role: may you?, Policy: is it allowed?, Service creates it" src="kroki-generated-f80634cc-dbf3-3bdf-a42c-b227eb0e3f03.svg" /></p>
+<p>It doesn't matter which tool you use. So a rule that applies in the portal also applies in Terraform. Three different errors come from three places:</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Comes from</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AADSTS…</code></td>
+<td>Sign-in</td>
+<td><a href="../../security/authentication/">Authentication</a></td>
+</tr>
+<tr>
+<td><code>AuthorizationFailed</code></td>
+<td>Role is missing</td>
+<td><a href="../../identity/rbac/">Azure RBAC</a></td>
+</tr>
+<tr>
+<td><code>RequestDisallowedByPolicy</code></td>
+<td>Rule</td>
+<td><a href="../../governance/azure-policy/">Azure Policy</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two kinds of access:</strong> with <em>Contributor</em> you may manage a storage account or a VM (<em>control plane</em>). To read files in it or log on to the system, you need other rights (<em>data plane</em>).</p>
+<h2 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h2>
+<p>Tenant → <a href="../../governance/management-groups/">management groups</a> → <a href="../../governance/subscriptions/">subscriptions</a> → resource groups → resources.</p>
+<ul>
+<li>Roles and policies are inherited from top to bottom. You can't take away an inherited role further down.</li>
+<li>Tags are <strong>not</strong> inherited.</li>
+<li>If you delete a resource group, everything in it is gone. So put in it only what lives and dies together.</li>
+<li>The region of a resource group is only where its description is stored. Resources may be in other regions.</li>
+</ul>
+<h2 id="regions-and-zones">Regions and zones<a class="headerlink" href="#regions-and-zones" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Means</th>
+<th>Protects against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Region</td>
+<td>One or more data centers near each other</td>
+<td></td>
+</tr>
+<tr>
+<td>Availability zone</td>
+<td>Separate buildings with their own power, some kilometers apart</td>
+<td>Failure of a building</td>
+</tr>
+<tr>
+<td>Paired region</td>
+<td>Second region for some services, usually far away</td>
+<td>Failure of a region</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Not every region has zones, and newer ones often have no pair. So choose the second region yourself.</li>
+<li>The number of a zone is different in each subscription: zone 1 for you may be zone 3 for somebody else.</li>
+<li><strong>Without zones, you have only one building.</strong> A single VM with a Premium disk isn't enough for important services.</li>
+</ul>
+<p>More: <a href="../../compute/availability-zones/">Availability Zones</a>.</p>
+<h2 id="the-usual-network">The usual network<a class="headerlink" href="#the-usual-network" title="Permanent link">&para;</a></h2>
+<p><img alt="The usual network diagram: Office, Hub: firewall, VPN, Bastion, DNS, Spoke: shop, Spoke: accounting, Internet, VPN or ExpressRoute, peering" src="kroki-generated-b14beb23-28c6-3f41-acbb-687eaf0f7ee9.svg" /></p>
+<p>Shared things are in the <em>hub</em>, each application has its own <em>spoke</em>. Spokes <strong>can't</strong> talk to each other directly, because peering isn't passed on. If they should, the way goes through the firewall in the hub, with a <a href="../../networking/route-tables/">route</a>.</p>
+<p>New networks have <strong>private subnets</strong> as standard since the interfaces released after March 31, 2026: VMs can't reach the internet without a NAT gateway, firewall or load balancer.</p>
+<h2 id="what-microsoft-does-what-you-do">What Microsoft does, what you do<a class="headerlink" href="#what-microsoft-does-what-you-do" title="Permanent link">&para;</a></h2>
+<p>Microsoft keeps the platform running. <strong>Backup, updates in the VM, rights and a second region are your job.</strong> If you delete a disk without a backup, nobody can bring it back.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/overview">Resource Manager</a></li>
+<li><a href="https://learn.microsoft.com/azure/reliability/availability-zones-overview">Zones</a></li>
+<li><a href="https://learn.microsoft.com/azure/reliability/regions-paired">Region pairs</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke">Hub and spoke</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Azure — Design Standards</a></li>
-<li><a href="../integrations/">Azure — Integrations</a></li>
-<li><a href="../../deploy/">Azure — Deploy</a></li>
+<li><a href="../design-standards/">Azure Architecture — Design Standards</a></li>
+<li><a href="../../networking/virtual-network/">Azure Virtual Network</a></li>
 </ul>
 
 
@@ -8120,7 +8198,7 @@ How It Works reference covering Overview, Management Group Hierarchy, Identity A
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

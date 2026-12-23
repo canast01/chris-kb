@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Azure design standards: names, address ranges, environments, availability by importance, building with code, and a checklist for each new application.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Architecture — Design Standards", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Architecture — Design Standards", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure design standards: names, address ranges, environments, availability by importance, building with code, and a checklist for each new application.", "dateModified": "2026-12-23", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Architecture — Design Standards - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Azure design standards: names, address ranges, environments, availability by importance, building with code, and a checklist for each new application." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Architecture — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Azure design standards: names, address ranges, environments, availability by importance, building with code, and a checklist for each new application." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/design-standards/index.png" />
 </head>
   
@@ -8081,23 +8081,134 @@
 
 
 <h1 id="azure-architecture-design-standards">Azure Architecture — Design Standards<a class="headerlink" href="#azure-architecture-design-standards" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify tag compliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--filter<span class="w"> </span><span class="s2">"policyDefinitionId eq '/providers/Microsoft.Authorization/policyDefinitions/&lt;required-tags-id&gt;'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>--query<span class="w"> </span><span class="s2">"[?complianceState=='NonCompliant']"</span>
+<div class="kb-summary">
+Agree on these standards before the first project. Later, each team has its own way and nothing fits together.
+
+*Applies to: Azure CLI 2.x*
+</div>
+
+<p><img alt="Azure Architecture — Design Standards diagram: Design, Checklist, Bicep or Terraform, Test, Production" src="kroki-generated-8ef6ada6-fc3a-39fe-8a11-211f524c3aef.svg" /></p>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>Type, application, environment, region, number: <code>vm-shop-prod-weu-01</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Example</th>
+<th>Special</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource group</td>
+<td><code>rg-shop-prod-weu</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Virtual network</td>
+<td><code>vnet-shop-prod-weu</code></td>
+<td></td>
+</tr>
+<tr>
+<td>VM</td>
+<td><code>vm-shop-prod-weu-01</code></td>
+<td>Computer name on Windows: at most 15 characters</td>
+</tr>
+<tr>
+<td>Storage account</td>
+<td><code>stshopprodweu01</code></td>
+<td>Only small letters and digits, 3 to 24, unique worldwide</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td><code>kv-shop-prod-weu</code></td>
+<td>3 to 24, unique worldwide</td>
+</tr>
+</tbody>
+</table>
+<p>Tags: <a href="../../governance/tagging-standards/">Tagging Standards</a>.</p>
+<h2 id="addresses">Addresses<a class="headerlink" href="#addresses" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One plan for <strong>everything</strong>: offices, Azure, AWS, partners. No overlap, ever.</li>
+<li>For example one <code>/16</code> for each region, and from it one <code>/22</code> or <code>/24</code> for each application.</li>
+<li>Azure takes 5 addresses from each subnet.</li>
+<li>Special subnets: <code>GatewaySubnet</code> at least <code>/27</code>, <code>AzureBastionSubnet</code> at least <code>/26</code>, <code>AzureFirewallSubnet</code> <code>/26</code>, Application Gateway <code>/24</code>.</li>
+<li>Leave space. A subnet can be made larger only if the addresses next to it are free.</li>
+</ul>
+<h2 id="how-important-is-it">How important is it?<a class="headerlink" href="#how-important-is-it" title="Permanent link">&para;</a></h2>
+<p>Ask for each application: how long may it stand still (RTO), how much data may be lost (RPO)?</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Stand still</th>
+<th>Data loss</th>
+<th>Build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td>Minutes</td>
+<td>Almost none</td>
+<td>Several zones, second region ready</td>
+</tr>
+<tr>
+<td>Important</td>
+<td>Hours</td>
+<td>15 minutes</td>
+<td>Two zones, <a href="../../backup-dr/azure-site-recovery/">Site Recovery</a></td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>One day</td>
+<td>One day</td>
+<td>One zone, daily backup</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>Days</td>
+<td>All</td>
+<td>Build new from code</td>
+</tr>
+</tbody>
+</table>
+<p>Each class up costs about twice as much. So let the department decide, not only IT.</p>
+<h2 id="rules-for-building">Rules for building<a class="headerlink" href="#rules-for-building" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Production only from code</strong> (Bicep or Terraform) in Git, checked by a second person. In the portal, only look.</li>
+<li>First <code>what-if</code> or <code>plan</code>, then apply.</li>
+<li>Test and production are built from the same code with other values.</li>
+<li>No secrets in code, but in <a href="../../security/key-vault/">Key Vault</a>.</li>
+<li>A lock on what must never disappear: networks, vaults, databases.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>lock<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>no-delete<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--lock-type<span class="w"> </span>CanNotDelete<span class="w"> </span>--notes<span class="w"> </span><span class="s2">"Owner: team network"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Add delete lock to production resource group</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>lock<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span><span class="s2">"prod-rg-lock"</span><span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--lock-type<span class="w"> </span>CanNotDelete
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># List locks</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>lock<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;
-</code></pre></div>
-<p><img alt="Azure Architecture — Design Standards — Diagram" src="../../../../assets/cloud-azure-architecture-design-standards-diagram.svg" /></p>
-<hr />
-<p><img alt="Azure Architecture — Design Standards diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-eedc25f5-05ff-3d8e-b799-8377e8838459.svg" /></p>
+<p>A lock doesn't protect the data in it: rows in a database and files in storage can still be deleted. For that you need backup and <a href="../../storage/blob-storage/">soft delete</a>.</p>
+<h2 id="checklist-for-each-new-application">Checklist for each new application<a class="headerlink" href="#checklist-for-each-new-application" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Owner and tags are filled in</li>
+<li>RTO and RPO are agreed in writing</li>
+<li>Address range comes from the plan</li>
+<li>No public address, except at gateway or firewall</li>
+<li>Sign-in with managed identities</li>
+<li>Backup runs, and a <strong>restore was tested</strong></li>
+<li>Logs and at least three alerts</li>
+<li>Budget</li>
+<li>Who's called at night?</li>
+<li>How is it removed again?</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules">Rules for names</a></li>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations">Abbreviations</a></li>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/plan-for-ip-addressing">Plan addresses</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/reliability/">Reliability</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Azure — Deploy</a></li>
+<li><a href="../how-it-works/">Azure — How It Works</a></li>
+<li><a href="../../governance/">Azure Governance</a></li>
 </ul>
 
 
@@ -8121,7 +8232,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

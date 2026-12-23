@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Backup and Restore — Recovery Services vault management, VM backup policies, snapshot schedules (hourly/daily/weekly), volume-level and file-level...">
+        <meta name="description" content="Azure restore by case: file, VM, disk, blob, Azure Files share, database, Key Vault, and what to do first so you do not make it worse.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/cloud/azure/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Backup and Restore — Recovery Services vault management, VM backup policies, snapshot schedules (hourly/daily/weekly), volume-level and file-level...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/cloud/azure/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure restore by case: file, VM, disk, blob, Azure Files share, database, Key Vault, and what to do first so you do not make it worse.", "dateModified": "2026-12-23", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Azure Backup and Restore — Recovery Services vault management, VM backup policies, snapshot schedules (hourly/daily/weekly), volume-level and file-level..." />
+<meta property="og:description" content="Azure restore by case: file, VM, disk, blob, Azure Files share, database, Key Vault, and what to do first so you do not make it worse." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Azure Backup and Restore — Recovery Services vault management, VM backup policies, snapshot schedules (hourly/daily/weekly), volume-level and file-level..." />
+<meta property="twitter:description" content="Azure restore by case: file, VM, disk, blob, Azure Files share, database, Key Vault, and what to do first so you do not make it worse." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/operations/backup-restore/index.png" />
 </head>
   
@@ -8262,67 +8262,104 @@
 
 <h1 id="azure-backup-restore">Azure — Backup &amp; Restore<a class="headerlink" href="#azure-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Backup and Restore — Recovery Services vault management, VM backup policies, snapshot schedules (hourly/daily/weekly), volume-level and file-level restore procedures, replication to DR site, and quarterly test restore cadence.
+Something is gone. Find out which kind of backup you have, and get it back next to the original.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<blockquote>
-<p>Azure Backup jobs, restore procedures, and Recovery Services vault management.</p>
-</blockquote>
-<p>See also: <a href="../../backup-dr/">Backup &amp; DR</a> for full Azure Backup and Azure Site Recovery reference.</p>
-<hr />
-<p><img alt="Azure — Backup &amp; Restore diagram: Source (Azure), Backup Engine, Target / Vault" src="kroki-generated-79dc1854-fd84-34e0-baa4-ed4411290057.svg" /></p>
+<p><img alt="Azure — Backup &amp; Restore diagram: Stop: who did what?, Which backup is there?, Restore next to it, Compare, Switch over" src="kroki-generated-9b1c68e7-4241-32e9-a972-3cedd0d66ebb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Don't overwrite the original.</strong> Restore next to it, compare, and then switch.</li>
+<li>If it was an attack: first <a href="../../security/#an-attack">disconnect</a>, then restore. Otherwise you bring the attacker back.</li>
+<li>Role <em>Backup Operator</em> at the vault, and rights at the target.</li>
 </ul>
-<hr />
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List Recovery Services vaults</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List protected items in a vault</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List backup jobs (last 24h)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[?properties.startTime &gt;= `2026-01-01`].[properties.jobType,properties.status,properties.startTime]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>-o<span class="w"> </span>table
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Check failed backup jobs</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[?properties.status==`Failed`].[properties.jobType,properties.startTime,properties.errorDetails]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>-o<span class="w"> </span>table
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Trigger ad-hoc backup</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>backup-now<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--retain-until<span class="w"> </span><span class="m">2026</span>-12-31
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Restore VM disk</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--rp-name<span class="w"> </span>&lt;recovery-point-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;staging-sa&gt;
+<h2 id="what-is-gone">What is gone?<a class="headerlink" href="#what-is-gone" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Way back</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File in a VM</td>
+<td>File recovery from the backup of the VM</td>
+<td><a href="../../backup-dr/azure-backup/">Azure Backup</a></td>
+</tr>
+<tr>
+<td>Whole VM</td>
+<td>Restore disks, build a new VM from them</td>
+<td>below</td>
+</tr>
+<tr>
+<td>Blob</td>
+<td>Soft delete, versions</td>
+<td><a href="../../storage/blob-storage/">Blob Storage</a></td>
+</tr>
+<tr>
+<td>File in Azure Files</td>
+<td>Snapshot</td>
+<td><a href="../../storage/azure-files/">Azure Files</a></td>
+</tr>
+<tr>
+<td>SQL database</td>
+<td>Point in time, usually the last 7 days</td>
+<td>below</td>
+</tr>
+<tr>
+<td>Secret or key</td>
+<td>Soft delete of the vault</td>
+<td><a href="../../security/key-vault/">Key Vault</a></td>
+</tr>
+<tr>
+<td>Account in Entra ID</td>
+<td>30 days in the recycle bin</td>
+<td><a href="../../identity/entra-id/">Entra ID</a></td>
+</tr>
+<tr>
+<td>Resource without backup</td>
+<td>Build new from Bicep or Terraform</td>
+<td><a href="../../monitoring/activity-log/">Activity Log</a> shows what it was</td>
+</tr>
+</tbody>
+</table>
+<h2 id="restore-a-vm">Restore a VM<a class="headerlink" href="#restore-a-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Which points are there?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>backup<span class="w"> </span>recoverypoint<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;vault-rg&gt;<span class="w"> </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{point:name, time:properties.recoveryPointTime}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Put the disks into another resource group</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span>restore-disks<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;vault-rg&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--item-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--rp-name<span class="w"> </span>&lt;point&gt;<span class="w"> </span>--storage-account<span class="w"> </span>&lt;account-in-the-same-region&gt;<span class="w"> </span>--target-resource-group<span class="w"> </span>rg-restore
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># How far is it?</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>backup<span class="w"> </span>job<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;vault-rg&gt;<span class="w"> </span>--operation<span class="w"> </span>Restore<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
+<p>Start the restored VM first in a network <strong>without a connection</strong> to the old one. Two servers with the same name in the same domain cause trouble.</p>
+<h2 id="restore-a-sql-database">Restore a SQL database<a class="headerlink" href="#restore-a-sql-database" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>sql<span class="w"> </span>db<span class="w"> </span>restore<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--server<span class="w"> </span>&lt;server&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;database&gt;<span class="w"> </span>--dest-name<span class="w"> </span>&lt;database&gt;-restored<span class="w"> </span>--time<span class="w"> </span><span class="s2">"2026-12-20T13:10:00"</span>
+</code></pre></div>
+<p>The time is UTC. It always becomes a <strong>new</strong> database next to the old one.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Open the application and look at data from <strong>just before</strong> the loss.</li>
+<li>Compare number of rows or files with the original.</li>
+<li>The restored server has a backup of its own again. That isn't automatic.</li>
+<li>Write down how long it took. That's your real RTO.</li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms">Restore VMs</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-restore-files-from-vm">Files from a VM</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups">SQL Database</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Azure — Procedures</a></li>
-<li><a href="../health-checks/">Azure — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Azure — Common Issues</a></li>
+<li><a href="../../backup-dr/azure-backup/">Azure Backup</a></li>
+<li><a href="../../backup-dr/restore-testing/">Restore Testing</a></li>
 </ul>
 
 
@@ -8346,7 +8383,7 @@ Azure Backup and Restore — Recovery Services vault management, VM backup polic
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity...">
+        <meta name="description" content="Azure diagnostics step by step: context, change, health, network path, inside the VM, logs and metrics, with commands and how to read the result.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Diagnostics", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Diagnostics", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure diagnostics step by step: context, change, health, network path, inside the VM, logs and metrics, with commands and how to read the result.", "dateModified": "2026-12-23", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure — Diagnostics - Chris KB" />
-<meta property="og:description" content="Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity..." />
+<meta property="og:description" content="Azure diagnostics step by step: context, change, health, network path, inside the VM, logs and metrics, with commands and how to read the result." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity..." />
+<meta property="twitter:description" content="Azure diagnostics step by step: context, change, health, network path, inside the VM, logs and metrics, with commands and how to read the result." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -8082,252 +8082,107 @@
 
 <h1 id="azure-diagnostics">Azure — Diagnostics<a class="headerlink" href="#azure-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity Log for recent changes, run Log Analytics KQL queries, inspect Key Vault access, and collect resource diagnostic data for Microsoft support.
+How to find the cause with commands and logs, from outside to inside.
 
-*Applies to: Microsoft Azure — all core IaaS services*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="Azure — Diagnostics diagram: Step 1 — Verify subscription context, Step 2 — Check VM state and health, Step 3 — Read boot diagnostics" src="kroki-generated-82ab12a5-b971-337d-9df7-443fb82a9eea.svg" /></p>
+<p><img alt="Azure — Diagnostics diagram: 1. Context, 2. Change, 3. Health, 4. Network, 5. Inside the VM, 6. Logs" src="kroki-generated-ada3311d-7918-39ba-9ca3-791d8c037d01.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Verify your Azure CLI is logged in and targeting the correct subscription before running any commands</li>
-<li><strong>Gather first:</strong> the affected VM name and resource group, the specific error (HTTP error code, SSH failure, application error), and the approximate time the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single VM, a VNet, a subscription, or appears in the Azure Service Health dashboard (platform incident)</li>
-<li><strong>Check Azure Status first:</strong> visit status.azure.com — if the region is degraded, customer-side investigation is limited until Microsoft resolves the platform issue</li>
+<li>Note the exact error, time (<strong>UTC</strong>), and who is affected.</li>
+<li>Role <em>Reader</em> is enough for most. <em>Run command</em> needs <em>Virtual Machine Contributor</em>.</li>
+<li><code>az network watcher</code> needs Network Watcher in the region. It's usually on by itself.</li>
 </ul>
-<hr />
-<h2 id="step-1-verify-subscription-context">Step 1 — Verify subscription context<a class="headerlink" href="#step-1-verify-subscription-context" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm which account and subscription are active</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>account<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Check: id (subscription ID), name, state (Enabled), tenantId</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all subscriptions accessible to this identity</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Switch to the correct subscription</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--subscription<span class="w"> </span><span class="s2">"&lt;subscription-name-or-id&gt;"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Verify access to the affected resource group</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>-n<span class="w"> </span>&lt;rg-name&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Error "ResourceGroupNotFound" = wrong subscription; error 403 = insufficient RBAC</span>
+<h2 id="1-context">1. Context<a class="headerlink" href="#1-context" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{name:name, id:id}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>group<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--query<span class="w"> </span>location<span class="w"> </span>--output<span class="w"> </span>tsv
 </code></pre></div>
-<hr />
-<h2 id="step-2-check-vm-state-and-health">Step 2 — Check VM state and health<a class="headerlink" href="#step-2-check-vm-state-and-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Get VM power state and guest agent / extension status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>-o<span class="w"> </span>json
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Key fields:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">#   statuses[].displayStatus: "VM running" (expected) or "VM stopped" / "VM deallocated"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">#   extensions[].statuses[].displayStatus: "Provisioning succeeded" (expected)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">#   extensions[].statuses[].message: extension error detail if failed</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Start a stopped VM</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>az<span class="w"> </span>vm<span class="w"> </span>start<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># List extensions and their statuses</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>list<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Run a command on the VM via Azure guest agent (no SSH or RDP needed)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"df -h &amp;&amp; ip addr show &amp;&amp; ss -tulnp | grep LISTEN"</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Use RunPowerShellScript for Windows VMs:</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># --scripts "Get-Service | Where-Object Status -eq Stopped"</span>
+<p><code>ResourceGroupNotFound</code> nearly always means: wrong subscription.</p>
+<h2 id="2-what-was-changed">2. What was changed?<a class="headerlink" href="#2-what-was-changed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--offset<span class="w"> </span>24h<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?category.value=='Administrative'].{time:eventTimestamp, who:caller, what:operationName.localizedValue, state:status.value}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="step-3-read-boot-diagnostics">Step 3 — Read boot diagnostics<a class="headerlink" href="#step-3-read-boot-diagnostics" title="Permanent link">&para;</a></h2>
-<p>Boot diagnostics captures the VM's serial console output — available even when the OS is unresponsive or crashed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Get the serial console log (text)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Look for:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">#   Kernel panic: system crashed; check disk or memory</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">#   Starting: normal boot sequence</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1">#   GRUB error / fstab error: disk or volume mount failed</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">#   cloud-init: cloud-init failure (SSH key injection, disk resize)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Enable boot diagnostics if not already enabled (requires storage account)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--storage<span class="w"> </span><span class="s2">"https://&lt;sa-name&gt;.blob.core.windows.net"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Get SAS URIs for the boot diagnostic logs</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log-uris<span class="w"> </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
+<p>For changes to single fields, <strong>Change Analysis</strong> in the portal shows old and new values.</p>
+<h2 id="3-health">3. Health<a class="headerlink" href="#3-health" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>vm<span class="w"> </span>get-instance-view<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"{state:instanceView.statuses[].displayStatus, agent:instanceView.vmAgent.statuses[0].displayStatus}"</span><span class="w"> </span>--output<span class="w"> </span>json
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>vm<span class="w"> </span>extension<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm-name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, state:provisioningState}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Agent not <code>Ready</code>: then <em>Run command</em>, backup and extensions don't work. It's often a blocked <code>168.63.129.16</code>.</p>
+<h2 id="4-network">4. Network<a class="headerlink" href="#4-network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Question</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>StorageAccountNotFound: The storage account 'diagstorage' was not found in the current subscription.</code></td>
-<td>Ensure the storage account exists in the current subscription and resource group (<code>az storage account list -o table</code>), or switch subscription with <code>az account set</code>.</td>
+<td>Which rule applies?</td>
+<td><code>az network watcher test-ip-flow</code></td>
+</tr>
+<tr>
+<td>Where does the packet go?</td>
+<td><code>az network watcher show-next-hop</code></td>
+</tr>
+<tr>
+<td>Does the connection work?</td>
+<td><code>az network watcher test-connectivity</code></td>
+</tr>
+<tr>
+<td>What's really on the wire?</td>
+<td><code>az network watcher packet-capture create</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-4-check-nsg-and-routing">Step 4 — Check NSG and routing<a class="headerlink" href="#step-4-check-nsg-and-routing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Show effective NSG rules applied to a VM's NIC</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># JSON fields: name, protocol, sourcePortRange, destinationPortRange, access (Allow/Deny), priority</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Look for: a Deny rule that matches the traffic you expect to be allowed</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Get the NIC name if unknown</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?virtualMachine.id contains '</span><span class="si">${</span><span class="nv">VM_NAME</span><span class="si">}</span><span class="s2">'].{name: name, rg: resourceGroup}"</span><span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Test connectivity from a source VM to a destination</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-connectivity<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--source-resource<span class="w"> </span>&lt;source-vm-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--dest-address<span class="w"> </span>&lt;destination-ip-or-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--dest-port<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Returns: connectionStatus (Reachable/Unreachable), hop-by-hop path, and latency</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Show effective routes on a NIC (to find blackhole routes)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>show-effective-route-table<span class="w"> </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Look for: nextHopType = None (blackhole); addressPrefix matching your destination</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c1"># Start a packet capture on a VM (requires Network Watcher extension on VM)</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>packet-capture<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span>--vm<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">  </span>--name<span class="w"> </span>diag-capture<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span>--storage-account<span class="w"> </span>&lt;sa-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">  </span>--filters<span class="w"> </span><span class="s1">'[{"protocol":"TCP","localIPAddress":"","localPort":"","remoteIPAddress":"","remotePort":"443"}]'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>show-next-hop<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--vm<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--source-ip<span class="w"> </span>&lt;vm-address&gt;<span class="w"> </span>--dest-ip<span class="w"> </span>&lt;destination&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>watcher<span class="w"> </span>test-connectivity<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--source-resource<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--dest-address<span class="w"> </span>&lt;name-or-address&gt;<span class="w"> </span>--dest-port<span class="w"> </span><span class="m">443</span>
 </code></pre></div>
-<hr />
-<h2 id="step-5-check-activity-log-for-recent-changes">Step 5 — Check Activity Log for recent changes<a class="headerlink" href="#step-5-check-activity-log-for-recent-changes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Last 50 events in the subscription (sorted by most recent)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--max-events<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[*].[eventTimestamp,level,operationName.localizedValue,resourceGroupName,status.localizedValue]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-o<span class="w"> </span>table
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Filter by resource group and time window</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="s2">"2026-06-15T08:00:00Z"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--end-time<span class="w">   </span><span class="s2">"2026-06-15T12:00:00Z"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[*].[eventTimestamp,caller,operationName.localizedValue,status.localizedValue]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>-o<span class="w"> </span>table
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Filter for failed operations only</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--max-events<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[?status.value==`Failed`].[eventTimestamp,caller,operationName.localizedValue,properties.statusCode]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>-o<span class="w"> </span>table
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Look for: who made a change (caller), what operation (operationName), when (eventTimestamp)</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Common patterns: NSG rule updates, VM extensions deployed/failed, scale events</span>
+<p>Next hop <code>None</code>: there's no route, so the packet is thrown away. Details: <a href="../../networking/network-watcher/">Network Watcher</a>.</p>
+<h2 id="5-inside-the-vm">5. Inside the VM<a class="headerlink" href="#5-inside-the-vm" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--command-id<span class="w"> </span>RunShellScript<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"uptime; free -m; df -h; ss -tlnp; journalctl -p err -n 50 --no-pager"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Windows</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>az<span class="w"> </span>vm<span class="w"> </span>run-command<span class="w"> </span>invoke<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;<span class="w"> </span>--command-id<span class="w"> </span>RunPowerShellScript<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--scripts<span class="w"> </span><span class="s2">"Get-Volume; Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2} -MaxEvents 20 | Format-List TimeCreated, Message"</span>
 </code></pre></div>
-<hr />
-<h2 id="step-6-query-log-analytics">Step 6 — Query Log Analytics<a class="headerlink" href="#step-6-query-log-analytics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c">// VM heartbeat — find VMs that stopped reporting (may indicate crash or agent failure)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">Heartbeat</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">LastSeen</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">LastSeen</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">5</span><span class="n">m</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">LastSeen</span><span class="w"> </span><span class="n">asc</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c">// Failed Windows logins (brute force indicator)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">SecurityEvent</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">EventID</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="mi">4625</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Account</span><span class="p">,</span><span class="w"> </span><span class="n">IpAddress</span><span class="p">,</span><span class="w"> </span><span class="n">Computer</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">count_</span><span class="w"> </span><span class="n">desc</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c">// NSG denied flows (requires NSG flow logs enabled)</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">AzureNetworkAnalytics_CL</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">SubType_s</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"FlowLog"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">FlowStatus_s</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"D"</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">SrcIP_s</span><span class="p">,</span><span class="w"> </span><span class="n">DestIP_s</span><span class="p">,</span><span class="w"> </span><span class="n">DestPort_d</span><span class="p">,</span><span class="w"> </span><span class="n">NSGName_s</span><span class="p">,</span><span class="w"> </span><span class="n">NSGRule_s</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c">// VM CPU and memory (requires Azure Monitor agent)</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="n">Perf</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ObjectName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Processor"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">CounterName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"% Processor Time"</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">avg</span><span class="p">(</span><span class="n">CounterValue</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="n">m</span><span class="p">)</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+<p>It runs as <code>root</code> or <code>SYSTEM</code>, shows only the last 4,096 bytes, and leaves an entry in the activity log.</p>
+<p><strong>If the system doesn't respond:</strong> boot log and picture of the screen, then the <strong>serial console</strong> in the portal.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>vm<span class="w"> </span>boot-diagnostics<span class="w"> </span>get-boot-log<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;vm&gt;
 </code></pre></div>
-<hr />
-<h2 id="step-7-check-key-vault-access">Step 7 — Check Key Vault access<a class="headerlink" href="#step-7-check-key-vault-access" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify Key Vault is accessible and show its state</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span>-o<span class="w"> </span>json
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Check: properties.provisioningState = Succeeded; properties.enableSoftDelete = true</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># List access policies (RBAC-disabled vaults)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'properties.accessPolicies[].{objectId:objectId,permissions:permissions}'</span><span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Check Key Vault firewall rules</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'properties.networkAcls'</span><span class="w"> </span>-o<span class="w"> </span>json
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># If networkAcls.defaultAction = Deny: the caller's IP must be in ipRules or bypass = AzureServices</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Check RBAC permissions for a specific principal (RBAC-enabled vaults)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.KeyVault/vaults/&lt;kv&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;object-id-or-upn&gt;<span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Test reading a secret from the Key Vault</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret-name&gt;
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Error 403 = RBAC or access policy missing; Error 404 = secret does not exist</span>
+<h2 id="6-logs-and-metrics">6. Logs and metrics<a class="headerlink" href="#6-logs-and-metrics" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>metrics<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span>&lt;resource-id&gt;<span class="w"> </span>--metric<span class="w"> </span><span class="s2">"Percentage CPU"</span><span class="w"> </span>--interval<span class="w"> </span>PT5M<span class="w"> </span>--offset<span class="w"> </span>6h<span class="w"> </span>--aggregation<span class="w"> </span>Maximum<span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Command / Location</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Boot diagnostics</td>
-<td><code>az vm boot-diagnostics get-boot-log</code></td>
-<td>OS crash, fstab, kernel panic</td>
-</tr>
-<tr>
-<td>Activity Log</td>
-<td><code>az monitor activity-log list</code></td>
-<td>Recent changes: NSG rules, deployments</td>
-</tr>
-<tr>
-<td>VM guest OS</td>
-<td><code>az vm run-command invoke</code> or SSH</td>
-<td>Application errors, OS-level issues</td>
-</tr>
-<tr>
-<td>Log Analytics</td>
-<td>KQL via portal or <code>az monitor log-analytics query</code></td>
-<td>Heartbeat, security events, performance</td>
-</tr>
-<tr>
-<td>NSG flow logs</td>
-<td><code>AzureNetworkAnalytics_CL</code> in Log Analytics</td>
-<td>Denied flows, source/destination</td>
-</tr>
-<tr>
-<td>Azure Service Health</td>
-<td>Portal: <strong>Service Health</strong></td>
-<td>Platform-level incidents</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>In Log Analytics:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">Heartbeat</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Last</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">)</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Computer</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">Last</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">10</span><span class="n">m</span><span class="p">)</span>
+</code></pre></div>
+<p>More queries: <a href="../../monitoring/log-analytics/">Log Analytics</a>.</p>
+<p><strong>Slow, but nothing is at 100 %?</strong> Look at the limits of the VM size and disk: metrics <em>VM Uncached IOPS Consumed Percentage</em> and <em>Data Disk IOPS Consumed Percentage</em>. At 100, Azure slows it down, although the system itself shows nothing.</p>
+<h2 id="save-for-later">Save for later<a class="headerlink" href="#save-for-later" title="Permanent link">&para;</a></h2>
+<p><a href="../../operations/scripts/#2-collect-facts-for-an-incident">azure-collect.sh</a> saves the most important things in one folder. Do it <strong>before</strong> you restart or repair anything.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can explain <strong>why</strong> it failed, not only what helped.</li>
+<li>The same test as at the start now shows a good result.</li>
+<li>Packet captures are removed. They contain customer data.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/run-command-overview">Run command</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-overview">Serial console</a></li>
+<li><a href="https://learn.microsoft.com/azure/network-watcher/network-watcher-overview">Network Watcher</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-machines/disks-metrics">Disk metrics</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Azure — Common Issues</a></li>
 <li><a href="../escalation/">Azure — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Azure — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>az vm get-instance-view</code> shows <code>displayStatus: VM running</code> and guest agent <code>Provisioning succeeded</code></li>
-<li><code>az network watcher test-connectivity</code> returns <code>connectionStatus: Reachable</code> for the previously failing path</li>
-<li>Log Analytics <code>Heartbeat</code> query shows the VM appearing with <code>TimeGenerated</code> within the last 5 minutes</li>
-<li>The original application error does not recur for 15 minutes after the fix</li>
-<li>Activity Log shows no new Failed operations on the affected resource after the fix</li>
 </ul>
 
 
@@ -8351,7 +8206,7 @@ Azure diagnostic commands: check account and subscription context with az cli, d
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

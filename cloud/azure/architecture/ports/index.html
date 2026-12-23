@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure...">
+        <meta name="description" content="Azure firewall requirements: portal and CLI, VMs, Bastion, Application Gateway, VPN, SQL, Kubernetes, Azure Files, monitoring, backup and Arc, with test commands.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Azure — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Microsoft Azure — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure firewall requirements: portal and CLI, VMs, Bastion, Application Gateway, VPN, SQL, Kubernetes, Azure Files, monitoring, backup and Arc, with test commands.", "dateModified": "2026-12-23", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Microsoft Azure — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure..." />
+<meta property="og:description" content="Azure firewall requirements: portal and CLI, VMs, Bastion, Application Gateway, VPN, SQL, Kubernetes, Azure Files, monitoring, backup and Arc, with test commands." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Microsoft Azure — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure..." />
+<meta property="twitter:description" content="Azure firewall requirements: portal and CLI, VMs, Bastion, Application Gateway, VPN, SQL, Kubernetes, Azure Files, monitoring, backup and Arc, with test commands." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/ports.png" />
 </head>
   
@@ -1345,17 +1345,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#network-zones" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Zones
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1367,10 +1356,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-on-premises-to-azure-apis" class="md-nav__link">
+  <a href="#admins-and-tools-outgoing-tcp-443" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — On-Premises to Azure APIs
+        Admins and tools (outgoing, TCP 443)
       
     </span>
   </a>
@@ -1378,10 +1367,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-management" class="md-nav__link">
+  <a href="#always-inside-azure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Management
+        Always inside Azure
       
     </span>
   </a>
@@ -1389,10 +1378,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#azure-load-balancer-application-gateway" class="md-nav__link">
+  <a href="#bastion" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Azure Load Balancer / Application Gateway
+        Bastion
       
     </span>
   </a>
@@ -1400,10 +1389,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#azure-sql-azure-database" class="md-nav__link">
+  <a href="#load-balancers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Azure SQL / Azure Database
+        Load balancers
       
     </span>
   </a>
@@ -1411,10 +1400,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aks-azure-kubernetes-service" class="md-nav__link">
+  <a href="#vpn-and-expressroute" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AKS (Azure Kubernetes Service)
+        VPN and ExpressRoute
       
     </span>
   </a>
@@ -1422,10 +1411,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#azure-monitor-log-analytics-outbound-from-vms" class="md-nav__link">
+  <a href="#data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Azure Monitor / Log Analytics (Outbound from VMs)
+        Data
       
     </span>
   </a>
@@ -1433,10 +1422,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#expressroute-vpn-gateway" class="md-nav__link">
+  <a href="#kubernetes-aks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ExpressRoute / VPN Gateway
+        Kubernetes (AKS)
       
     </span>
   </a>
@@ -1444,10 +1433,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
+  <a href="#monitoring-backup-arc-outgoing-tcp-443" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Zone Summary
+        Monitoring, backup, Arc (outgoing, TCP 443)
       
     </span>
   </a>
@@ -1459,6 +1448,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -8217,27 +8217,6 @@
       
       
       
-        <span class="md-tag">cloud</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">firewall</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">networking</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">nsg</span>
       
     
@@ -8257,336 +8236,288 @@
 
 <h1 id="microsoft-azure-ports-and-network-requirements">Microsoft Azure — Ports and Network Requirements<a class="headerlink" href="#microsoft-azure-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure Virtual Network security design using Network Security Groups (NSGs), and common PaaS service ports. Azure uses NSGs (stateful, per-NIC or per-subnet) and Azure Firewall for egress control.
+Which connections must be open so that Azure works? Mostly only HTTPS going out. Where possible, use *service tags* instead of addresses.
 
-*Applies to: Azure IaaS/PaaS — ARM, VMs, VNet, AKS, SQL Database, Entra ID*
+*Applies to: Azure CLI 2.x*
 </div>
-<p><img alt="Microsoft Azure — Ports and Network Requirements" src="../../../../assets/cloud-azure-architecture-ports.svg" /></p>
-<h2 id="network-zones">Network Zones<a class="headerlink" href="#network-zones" title="Permanent link">&para;</a></h2>
-<p><img alt="Microsoft Azure — Ports and Network Requirements — Diagram" src="../../../../assets/cloud-azure-architecture-ports-diagram.svg" /></p>
+
+<p><img alt="Microsoft Azure — Ports and Network Requirements diagram: Admins and servers, Your firewall, Azure services 443, VPN gateway UDP 500, 4500" src="kroki-generated-f9e47ed1-d5eb-3570-b0b2-feff1fd6b036.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Azure <strong>Network Security Groups (NSGs)</strong> are stateful — only specify the initiating direction.</li>
-<li>Azure has default <strong>deny-all inbound</strong> rules on NSGs. Management ports (22, 3389) must be explicitly allowed.</li>
-<li>Prefer <strong>Azure Bastion</strong> (browser-based RDP/SSH via HTTPS) over opening 22/3389 to internet — eliminates internet-exposed management ports.</li>
-<li>Azure AD / Entra ID authentication uses <strong>443</strong> to <code>login.microsoftonline.com</code> — required from any host using Azure RBAC or MSI.</li>
-<li>All Azure SDK, CLI, and Terraform calls go to <code>management.azure.com:443</code>.</li>
+<li>Security groups remember connections. You need a rule only for the direction in which a connection <strong>starts</strong>.</li>
+<li><strong>Service tags</strong> such as <code>Storage.WestEurope</code> or <code>AzureMonitor</code> stand for all addresses of a service, and Microsoft keeps them up to date. For your own firewall there's a <a href="https://www.microsoft.com/download/details.aspx?id=56519">weekly file</a>.</li>
+<li>Never open SSH, RDP or databases for <code>Internet</code>.</li>
 </ul>
-<h2 id="outbound-on-premises-to-azure-apis">Outbound — On-Premises to Azure APIs<a class="headerlink" href="#outbound-on-premises-to-azure-apis" title="Permanent link">&para;</a></h2>
+<h2 id="admins-and-tools-outgoing-tcp-443">Admins and tools (outgoing, TCP 443)<a class="headerlink" href="#admins-and-tools-outgoing-tcp-443" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
 <th>Destination</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations, automation</td>
-<td>management.azure.com</td>
-<td>Azure Resource Manager API</td>
+<td><code>portal.azure.com</code>, <code>*.portal.azure.com</code>, <code>*.portal.azure.net</code></td>
+<td>Portal</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations, automation</td>
-<td>login.microsoftonline.com</td>
-<td>Entra ID (Azure AD) authentication — OIDC/OAuth2</td>
+<td><code>management.azure.com</code></td>
+<td>All commands, Terraform</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>*.azure.com</td>
-<td>Azure Portal, KeyVault, ACR, AKS API</td>
+<td><code>login.microsoftonline.com</code>, <code>*.msauth.net</code>, <code>*.msftauth.net</code></td>
+<td>Sign-in</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Entra ID-joined machines</td>
-<td>enterpriseregistration.windows.net</td>
-<td>Device registration</td>
+<td><code>graph.microsoft.com</code></td>
+<td>Users and groups</td>
+</tr>
+<tr>
+<td><code>*.vault.azure.net</code></td>
+<td>Key Vault</td>
+</tr>
+<tr>
+<td><code>*.blob.core.windows.net</code></td>
+<td>Storage, also deployment files</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vm-management">VM Management<a class="headerlink" href="#vm-management" title="Permanent link">&para;</a></h2>
+<p>TLS inspection by a proxy often breaks these. Exclude the sign-in addresses.</p>
+<h2 id="always-inside-azure">Always inside Azure<a class="headerlink" href="#always-inside-azure" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Address</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>Bastion / Jump IP</td>
-<td>SSH — Linux VM access</td>
+<td><code>168.63.129.16</code></td>
+<td>TCP 80, 32526, UDP/TCP 53</td>
+<td>VM agent, DNS, health probes</td>
 </tr>
 <tr>
-<td>3389</td>
-<td>TCP</td>
-<td>Bastion / Jump IP</td>
-<td>RDP — Windows VM access</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Azure Bastion subnet → VMs</td>
-<td>Azure Bastion — tunneled RDP/SSH (no direct exposure)</td>
+<td><code>169.254.169.254</code></td>
+<td>TCP 80</td>
+<td>Metadata and managed identity</td>
 </tr>
 </tbody>
 </table>
-<h2 id="azure-load-balancer-application-gateway">Azure Load Balancer / Application Gateway<a class="headerlink" href="#azure-load-balancer-application-gateway" title="Permanent link">&para;</a></h2>
+<p>Don't block these two <strong>in the operating system</strong> of the VM either. Otherwise extensions and backup stop working.</p>
+<h2 id="bastion">Bastion<a class="headerlink" href="#bastion" title="Permanent link">&para;</a></h2>
+<p>At the subnet <code>AzureBastionSubnet</code>:</p>
 <table>
 <thead>
 <tr>
+<th>Direction</th>
+<th>From → to</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>In</td>
+<td><code>Internet</code> or your addresses → <code>*</code></td>
 <td>443</td>
-<td>TCP</td>
-<td>Internet / client IPs</td>
-<td>HTTPS — production via Application Gateway or Load Balancer</td>
 </tr>
 <tr>
+<td>In</td>
+<td><code>GatewayManager</code> → <code>*</code></td>
+<td>443</td>
+</tr>
+<tr>
+<td>In</td>
+<td><code>AzureLoadBalancer</code> → <code>*</code></td>
+<td>443</td>
+</tr>
+<tr>
+<td>In and out</td>
+<td><code>VirtualNetwork</code> → <code>VirtualNetwork</code></td>
+<td>8080, 5701</td>
+</tr>
+<tr>
+<td>Out</td>
+<td><code>*</code> → <code>VirtualNetwork</code></td>
+<td>22, 3389</td>
+</tr>
+<tr>
+<td>Out</td>
+<td><code>*</code> → <code>AzureCloud</code></td>
+<td>443</td>
+</tr>
+<tr>
+<td>Out</td>
+<td><code>*</code> → <code>Internet</code></td>
 <td>80</td>
-<td>TCP</td>
-<td>Internet / client IPs</td>
-<td>HTTP — redirect to HTTPS</td>
-</tr>
-<tr>
-<td>65200-65535</td>
-<td>TCP</td>
-<td>Azure infrastructure</td>
-<td>Application Gateway health probe traffic (required NSG allow)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="azure-sql-azure-database">Azure SQL / Azure Database<a class="headerlink" href="#azure-sql-azure-database" title="Permanent link">&para;</a></h2>
+<p>At the VMs: 22 or 3389 <strong>from the Bastion subnet</strong>.</p>
+<h2 id="load-balancers">Load balancers<a class="headerlink" href="#load-balancers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Service</th>
+<th>Direction</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1433</td>
-<td>TCP</td>
-<td>Application NSG</td>
-<td>Azure SQL Database (public endpoint)</td>
+<td>Load Balancer</td>
+<td><code>AzureLoadBalancer</code> → VM</td>
+<td>Port of the health probe</td>
 </tr>
 <tr>
-<td>11000-11999</td>
-<td>TCP</td>
-<td>Application NSG</td>
-<td>Azure SQL Database Redirect policy (preferred — lower latency)</td>
+<td>Application Gateway v2</td>
+<td><code>GatewayManager</code> → subnet</td>
+<td><strong>TCP 65200–65535</strong>, don't block</td>
 </tr>
 <tr>
-<td>1433</td>
-<td>TCP</td>
-<td>App VNet</td>
-<td>Azure SQL via Private Endpoint (within VNet)</td>
+<td>Application Gateway</td>
+<td>Clients → subnet</td>
+<td>80, 443</td>
 </tr>
 </tbody>
 </table>
-<h2 id="aks-azure-kubernetes-service">AKS (Azure Kubernetes Service)<a class="headerlink" href="#aks-azure-kubernetes-service" title="Permanent link">&para;</a></h2>
+<h2 id="vpn-and-expressroute">VPN and ExpressRoute<a class="headerlink" href="#vpn-and-expressroute" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>AKS API server</td>
+<td>UDP 500, UDP 4500</td>
+<td>IPsec</td>
 </tr>
 <tr>
-<td>10250</td>
-<td>TCP</td>
-<td>AKS nodes (VNet-internal)</td>
-<td>Kubelet API</td>
+<td>Protocol 50 (ESP)</td>
+<td>IPsec without address translation</td>
 </tr>
 <tr>
-<td>30000-32767</td>
-<td>TCP</td>
-<td>Internal/external</td>
-<td>NodePort services</td>
+<td>TCP 179</td>
+<td>BGP, inside the tunnel</td>
 </tr>
 <tr>
-<td>8472</td>
-<td>UDP</td>
-<td>AKS node ↔ AKS node</td>
-<td>VXLAN overlay (kubenet network plugin)</td>
-</tr>
-<tr>
-<td>4789</td>
-<td>UDP</td>
-<td>AKS node ↔ AKS node</td>
-<td>VXLAN overlay (Azure CNI Overlay)</td>
+<td>TCP 443, UDP 1194</td>
+<td>Point-to-site (SSTP, OpenVPN)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="azure-monitor-log-analytics-outbound-from-vms">Azure Monitor / Log Analytics (Outbound from VMs)<a class="headerlink" href="#azure-monitor-log-analytics-outbound-from-vms" title="Permanent link">&para;</a></h2>
+<h2 id="data">Data<a class="headerlink" href="#data" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Service</th>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL Database</td>
+<td>TCP 1433. From inside Azure also <strong>11000–11999</strong> (<em>Redirect</em>)</td>
+</tr>
+<tr>
+<td>Azure Files, SMB</td>
+<td>TCP 445. Many internet providers block it; use VPN</td>
+</tr>
+<tr>
+<td>Azure Files, NFS</td>
+<td>TCP 2049, only through a private network</td>
+</tr>
+<tr>
+<td>PostgreSQL, MySQL</td>
+<td>TCP 5432, 3306</td>
+</tr>
+<tr>
+<td>Azure Cache for Redis</td>
+<td>TCP 6380 (TLS)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="kubernetes-aks">Kubernetes (AKS)<a class="headerlink" href="#kubernetes-aks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
 <th>Destination</th>
-<th>Purpose</th>
+<th>Port</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Azure VMs</td>
-<td>ods.opinsights.azure.com</td>
-<td>Log Analytics workspace — Azure Monitor Agent (AMA)</td>
+<td>API server</td>
+<td>TCP 443, UDP 1194 and TCP 9000 for clusters with a public API</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Azure VMs</td>
-<td>oms.opinsights.azure.com</td>
-<td>Operations Management Suite agent</td>
+<td><code>mcr.microsoft.com</code>, <code>*.data.mcr.microsoft.com</code></td>
+<td>TCP 443</td>
+</tr>
+<tr>
+<td><code>management.azure.com</code>, <code>login.microsoftonline.com</code></td>
+<td>TCP 443</td>
+</tr>
+<tr>
+<td>Time server</td>
+<td>UDP 123</td>
 </tr>
 </tbody>
 </table>
-<h2 id="expressroute-vpn-gateway">ExpressRoute / VPN Gateway<a class="headerlink" href="#expressroute-vpn-gateway" title="Permanent link">&para;</a></h2>
+<p>In Azure Firewall, there's a ready tag <code>AzureKubernetesService</code> for it.</p>
+<h2 id="monitoring-backup-arc-outgoing-tcp-443">Monitoring, backup, Arc (outgoing, TCP 443)<a class="headerlink" href="#monitoring-backup-arc-outgoing-tcp-443" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port / Protocol</th>
-<th>Traffic</th>
-<th>Purpose</th>
+<th>Service</th>
+<th>Destination</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>BGP 179 TCP</td>
-<td>ExpressRoute circuit → VGW</td>
-<td>BGP peering for route advertisement</td>
+<td>Azure Monitor Agent</td>
+<td><code>global.handler.control.monitor.azure.com</code>, <code>&lt;region&gt;.handler.control.monitor.azure.com</code>, <code>&lt;workspace-id&gt;.ods.opinsights.azure.com</code></td>
 </tr>
 <tr>
-<td>IKE 500 UDP / NAT-T 4500 UDP</td>
-<td>Site-to-Site VPN</td>
-<td>IPsec VPN tunnel establishment</td>
+<td>Backup in the VM (SQL, files)</td>
+<td>Service tags <code>AzureBackup</code>, <code>Storage</code>, <code>AzureActiveDirectory</code></td>
 </tr>
 <tr>
-<td>ESP (Protocol 50)</td>
-<td>VPN tunnel</td>
-<td>Encrypted VPN data</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin / automation</td>
-<td>management.azure.com</td>
-<td>443</td>
-<td>All ARM API calls</td>
+<td>Site Recovery</td>
+<td>Service tags <code>Storage</code>, <code>AzureActiveDirectory</code>, <code>EventHub</code>, <code>AzureSiteRecovery</code></td>
 </tr>
 <tr>
-<td>Admin / automation</td>
-<td>login.microsoftonline.com</td>
-<td>443</td>
-<td>Entra ID auth — required</td>
-</tr>
-<tr>
-<td>Bastion / VPN</td>
-<td>Azure Linux VMs</td>
-<td>22</td>
-<td>SSH</td>
-</tr>
-<tr>
-<td>Bastion / VPN</td>
-<td>Azure Windows VMs</td>
-<td>3389</td>
-<td>RDP</td>
-</tr>
-<tr>
-<td>Internet clients</td>
-<td>App Gateway / LB</td>
-<td>443, 80</td>
-<td>Application traffic</td>
-</tr>
-<tr>
-<td>Application tier</td>
-<td>Azure SQL</td>
-<td>1433 or 11000-11999</td>
-<td>Database</td>
-</tr>
-<tr>
-<td>Azure VMs</td>
-<td>ods.opinsights.azure.com</td>
-<td>443</td>
-<td>Log Analytics egress</td>
+<td>Azure Arc</td>
+<td><code>*.his.arc.azure.com</code>, <code>*.guestconfiguration.azure.com</code>, <code>management.azure.com</code>, <code>login.microsoftonline.com</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From on-premises — test Azure API endpoint</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://management.azure.com/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Azure CLI connectivity test</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>account<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Test Entra ID authentication endpoint</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://login.microsoftonline.com/
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From Azure VM — test Log Analytics connectivity</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://ods.opinsights.azure.com/
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List NSG rules for a resource group</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>network<span class="w"> </span>nsg<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Show effective NSG rules on a VM NIC</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span>--name<span class="w"> </span>&lt;nic-name&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From outside of Azure. Any number such as 400 or 401 is good: it was reached</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://management.azure.com/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://login.microsoftonline.com/
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;server&gt;.database.windows.net<span class="w"> </span><span class="m">1433</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Which rules really apply at a VM?</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list-effective-nsg<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;nic&gt;<span class="w"> </span>--output<span class="w"> </span>json
 </code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/service-tags-overview">Service tags</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls">Addresses for the portal</a></li>
+<li><a href="https://learn.microsoft.com/azure/bastion/bastion-nsg">Bastion</a></li>
+<li><a href="https://learn.microsoft.com/azure/aks/outbound-rules-control-egress">Kubernetes</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-sql/database/connectivity-architecture">SQL</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16">168.63.129.16</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Azure — Architecture</a></li>
-<li><a href="../../../aws/architecture/ports/">AWS — Ports</a></li>
-<li><a href="../../../../automation/terraform/architecture/ports/">Terraform — Ports</a></li>
-<li><a href="../../../../automation/ansible/architecture/ports/">Ansible — Ports</a></li>
-<li><a href="../../../../compute/windows-server/architecture/ports/">Windows Server — Ports</a></li>
+<li><a href="../../networking/network-security-groups/">Network Security Groups</a></li>
+<li><a href="../../troubleshooting/common-issues/">Azure — Common Issues</a></li>
 </ul>
 
 
@@ -8610,7 +8541,7 @@ Firewall and NSG port reference for Microsoft Azure infrastructure. Covers manag
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     

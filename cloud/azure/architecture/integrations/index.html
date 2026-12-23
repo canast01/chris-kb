@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation...">
+        <meta name="description" content="Azure integrations: hybrid identity and the 2027 deadline for Entra Connect, GitHub Actions without secrets, Terraform state, logs to a SIEM, and servers outside Azure.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Integration", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Integration", "url": "https://chrisanastasiadis.com/cloud/azure/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure integrations: hybrid identity and the 2027 deadline for Entra Connect, GitHub Actions without secrets, Terraform state, logs to a SIEM, and servers outside Azure.", "dateModified": "2026-12-23", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Integration - Chris KB" />
-<meta property="og:description" content="Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation..." />
+<meta property="og:description" content="Azure integrations: hybrid identity and the 2027 deadline for Entra Connect, GitHub Actions without secrets, Terraform state, logs to a SIEM, and servers outside Azure." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Integration - Chris KB" />
-<meta property="twitter:description" content="Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation..." />
+<meta property="twitter:description" content="Azure integrations: hybrid identity and the 2027 deadline for Entra Connect, GitHub Actions without secrets, Terraform state, logs to a SIEM, and servers outside Azure." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/architecture/integrations/index.png" />
 </head>
   
@@ -8082,95 +8082,93 @@
 
 <h1 id="azure-integration">Azure Integration<a class="headerlink" href="#azure-integration" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation, Terraform Remote State and 2 more sections.
+How to connect Azure with your own Active Directory, your network, GitHub, Terraform and your SIEM, without passwords where possible.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="azure-vm-deployment-flow">Azure VM Deployment Flow<a class="headerlink" href="#azure-vm-deployment-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure VM Deployment Flow diagram: Deployment Request Portal / CLI / Terraform, RBAC Check Microsoft.Compute/virtualMachines/write" src="kroki-generated-6e6d7cbb-9b11-3424-ae69-16a07b37d4f6.svg" /></p>
-<h2 id="azure-ad-connect-hybrid-identity">Azure AD Connect (Hybrid Identity)<a class="headerlink" href="#azure-ad-connect-hybrid-identity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check AD Connect sync status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Import-Module</span> <span class="n">ADSync</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-ADSyncScheduler</span>           <span class="c"># Verify SyncCycleEnabled = True</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-ADSyncConnectorRunStatus</span>  <span class="c"># Last sync status</span>
+<p><img alt="Azure Integration diagram: Your own AD, Your own network, GitHub, Terraform, Azure, SIEM, Entra Connect, VPN, ExpressRoute" src="kroki-generated-16509cd4-6fc1-353a-a7e5-21de6b07cd4a.svg" /></p>
+<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Deadline: April 7, 2027</p>
+<p><em>Microsoft Entra Connect Sync</em> must have version <strong>2.6.84.0 or later</strong> and sign in with an application by then. After that date, older servers stop synchronizing.</p>
+</div>
+<p>On the server with Entra Connect:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Import-Module</span> <span class="n">ADSync</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">(</span><span class="nb">Get-ADSyncGlobalSettings</span><span class="p">).</span><span class="n">Parameters</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Name</span> <span class="o">-eq</span> <span class="s1">'Microsoft.Synchronize.ServerConfigurationVersion'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Value</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-ADSyncScheduler</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SyncCycleEnabled</span><span class="p">,</span> <span class="n">StagingModeEnabled</span><span class="p">,</span> <span class="n">NextSyncCycleStartTimeInUTC</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Start-ADSyncSyncCycle</span> <span class="n">-PolicyType</span> <span class="n">Delta</span>
 </code></pre></div>
-<p>Verify sync health in Entra ID admin center: Identity → Hybrid management → Azure AD Connect.</p>
-<p>If sync fails:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Start-ADSyncSyncCycle</span> <span class="n">-PolicyType</span> <span class="n">Delta</span>   <span class="c"># Force delta sync</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Start-ADSyncSyncCycle</span> <span class="n">-PolicyType</span> <span class="n">Initial</span> <span class="c"># Full sync (slow — only if required)</span>
-</code></pre></div></p>
-<h2 id="azure-monitor-siem">Azure Monitor → SIEM<a class="headerlink" href="#azure-monitor-siem" title="Permanent link">&para;</a></h2>
-<p>Configure diagnostic settings to send to Log Analytics and Event Hub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Enable diagnostic settings on a resource (example: NSG)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>diagnostic-settings<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span><span class="s2">"to-log-analytics"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>--resource<span class="w"> </span>&lt;nsg-resource-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>--workspace<span class="w"> </span>&lt;log-analytics-workspace-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>--logs<span class="w"> </span><span class="s1">'[{"category": "NetworkSecurityGroupEvent", "enabled": true}]'</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Stream to Splunk/Elastic via Event Hub</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>eventhubs<span class="w"> </span>eventhub<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>azure-logs<span class="w"> </span>--namespace-name<span class="w"> </span>&lt;ns&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Configure Splunk Add-on for Microsoft Cloud Services to pull from Event Hub</span>
+<ul>
+<li>As standard it runs every 30 minutes. <code>Delta</code> starts it at once.</li>
+<li>Every version ends 12 months after a newer one appears. So put an update in the calendar each year.</li>
+<li>For new or simple environments, <strong>Entra Cloud Sync</strong> is easier: only small agents on two servers, and Microsoft updates them.</li>
+<li>Protect the server like a domain controller.</li>
+</ul>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<p><a href="../../networking/vpn-gateway/">VPN Gateway</a> for the start, <a href="../../networking/expressroute/">ExpressRoute</a> if you need steady speed. For names in both directions: <a href="../../networking/azure-dns/">Azure DNS</a>.</p>
+<h2 id="github-actions-without-a-password">GitHub Actions without a password<a class="headerlink" href="#github-actions-without-a-password" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create an app and connect it with the repository: <a href="../../security/authentication/#programs">Authentication</a>.</li>
+<li>Give it a role only at the resource group it changes.</li>
+<li>In the workflow:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">permissions</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">deploy</span><span class="p">:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure/login@v2</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">          </span><span class="nt">client-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_CLIENT_ID }}</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">          </span><span class="nt">tenant-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_TENANT_ID }}</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">          </span><span class="nt">subscription-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_SUBSCRIPTION_ID }}</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">az deployment group what-if --resource-group rg-shop-prod --template-file main.bicep</span>
 </code></pre></div>
-<h2 id="github-actions-oidc-federation">GitHub Actions + OIDC Federation<a class="headerlink" href="#github-actions-oidc-federation" title="Permanent link">&para;</a></h2>
-<p>No client secrets — use OIDC:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create federated credential on service principal</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>ad<span class="w"> </span>app<span class="w"> </span>federated-credential<span class="w"> </span>create<span class="w"> </span>--id<span class="w"> </span>&lt;app-id&gt;<span class="w"> </span>--parameters<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">  "name": "github-actions-main",</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s1">  "issuer": "https://token.actions.githubusercontent.com",</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">  "subject": "repo:org/repo:ref:refs/heads/main",</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">  "audiences": ["api://AzureADTokenExchange"]</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">}'</span>
+<p>If the job has an <code>environment</code>, the <code>subject</code> must be <code>repo:&lt;organization&gt;/&lt;repository&gt;:environment:production</code>. If it doesn't fit exactly, you get <code>AADSTS700213</code> or <code>AADSTS70021</code>.</p>
+<h2 id="terraform-state">Terraform state<a class="headerlink" href="#terraform-state" title="Permanent link">&para;</a></h2>
+<p>The state file contains passwords in plain text. So keep it in a storage account that only the pipeline can read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod01"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"network/prod.tfstate"</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="na">use_azuread_auth</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="na">use_oidc</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># .github/workflows/deploy.yml</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure/login@v2</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">client-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_CLIENT_ID }}</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">tenant-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_TENANT_ID }}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">subscription-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AZURE_SUBSCRIPTION_ID }}</span>
-</code></pre></div>
-<h2 id="terraform-remote-state">Terraform Remote State<a class="headerlink" href="#terraform-remote-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-terraform-state"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"corpterraformstateprod"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"prod/vnet/terraform.tfstate"</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">}</span>
-</code></pre></div>
-<p>State storage account standards:
-- Versioning enabled
-- Soft delete enabled (30-day retention)
-- Network access restricted to Terraform runner IPs</p>
-<h2 id="azure-backup">Azure Backup<a class="headerlink" href="#azure-backup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List recovery vaults</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>backup<span class="w"> </span>vault<span class="w"> </span>list<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># List protected items in vault</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>az<span class="w"> </span>backup<span class="w"> </span>item<span class="w"> </span>list<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Trigger ad-hoc backup</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>az<span class="w"> </span>backup<span class="w"> </span>protection<span class="w"> </span>backup-now<span class="w"> </span>--vault-name<span class="w"> </span>&lt;vault&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span>--item-name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span>--container-name<span class="w"> </span>&lt;container&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span>--backup-management-type<span class="w"> </span>AzureIaasVM<span class="w"> </span>--retain-until<span class="w"> </span><span class="m">2026</span>-12-31
-</code></pre></div>
-<h2 id="key-vault-integration">Key Vault Integration<a class="headerlink" href="#key-vault-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Verify Key Vault is accessible</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>az<span class="w"> </span>keyvault<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'properties.provisioningState'</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Grant access to a managed identity</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>az<span class="w"> </span>keyvault<span class="w"> </span>set-policy<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span>--object-id<span class="w"> </span>&lt;managed-identity-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span>--secret-permissions<span class="w"> </span>get<span class="w"> </span>list
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Test secret retrieval</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span>show<span class="w"> </span>--vault-name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span>--name<span class="w"> </span>&lt;secret-name&gt;
-</code></pre></div>
-<hr />
+<ul>
+<li><code>use_azuread_auth</code>: sign-in with a role (<em>Storage Blob Data Contributor</em>), without the key of the account.</li>
+<li>Turn on versions and soft delete for the container. That's your backup.</li>
+<li>Azure locks the file while Terraform runs. If a run was aborted: <code>terraform force-unlock &lt;id&gt;</code>, but only if nobody else is working.</li>
+</ul>
+<h2 id="logs-to-a-siem">Logs to a SIEM<a class="headerlink" href="#logs-to-a-siem" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Microsoft Sentinel:</strong> works directly on the Log Analytics workspace.</li>
+<li><strong>Splunk, Elastic and others:</strong> <a href="../../monitoring/diagnostic-settings/">diagnostic settings</a> → Event Hubs → the SIEM fetches it. Give it a consumer group of its own, otherwise two programs take data from each other.</li>
+</ul>
+<p>At least send: activity log, sign-in and audit logs of Entra ID, Key Vault, firewall, and alerts of Defender for Cloud.</p>
+<h2 id="servers-outside-of-azure">Servers outside of Azure<a class="headerlink" href="#servers-outside-of-azure" title="Permanent link">&para;</a></h2>
+<p><strong>Azure Arc</strong> shows servers in your data center or at AWS as resources in Azure. Then policies, updates, monitoring and Defender work for them too. The agent needs only outgoing HTTPS. Whoever has rights to the Arc resource can run scripts on the server, so give few people access.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-version-history">Versions of Entra Connect</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-cloud-sync">Cloud Sync</a></li>
+<li><a href="https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect">GitHub Actions</a></li>
+<li><a href="https://learn.microsoft.com/azure/developer/terraform/store-state-in-azure-storage">Terraform state</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-arc/servers/overview">Azure Arc</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Azure — Design Standards</a></li>
+<li><a href="../../identity/entra-id/">Microsoft Entra ID</a></li>
+<li><a href="../how-it-works/">Azure — How It Works</a></li>
 </ul>
 
 
@@ -8194,7 +8192,7 @@ Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 02:23:52 UTC"><span class="timeago" datetime="2026-12-23T02:23:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 02:23:52 UTC">2026-12-23</span>
   </span>
 
     
