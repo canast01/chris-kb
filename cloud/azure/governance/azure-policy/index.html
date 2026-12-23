@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Policy evaluates resources against defined rules and enforces organisational standards across your Azure environment. Policies can audit, deny, or...">
+        <meta name="description" content="Azure Policy: what each effect does, find a ready policy, assign it safely, write your own rule, repair old resources, and find out why something was forbidden.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Policy", "url": "https://chrisanastasiadis.com/cloud/azure/governance/azure-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Policy evaluates resources against defined rules and enforces organisational standards across your Azure environment. Policies can audit, deny, or...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Policy", "url": "https://chrisanastasiadis.com/cloud/azure/governance/azure-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Policy: what each effect does, find a ready policy, assign it safely, write your own rule, repair old resources, and find out why something was forbidden.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Policy - Chris KB" />
-<meta property="og:description" content="Azure Policy evaluates resources against defined rules and enforces organisational standards across your Azure environment. Policies can audit, deny, or..." />
+<meta property="og:description" content="Azure Policy: what each effect does, find a ready policy, assign it safely, write your own rule, repair old resources, and find out why something was forbidden." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/azure-policy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/azure-policy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Policy - Chris KB" />
-<meta property="twitter:description" content="Azure Policy evaluates resources against defined rules and enforces organisational standards across your Azure environment. Policies can audit, deny, or..." />
+<meta property="twitter:description" content="Azure Policy: what each effect does, find a ready policy, assign it safely, write your own rule, repair old resources, and find out why something was forbidden." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/azure-policy/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,238 +8354,178 @@
 
 <h1 id="azure-policy">Azure Policy<a class="headerlink" href="#azure-policy" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Policy evaluates resources against defined rules and enforces organisational standards across your Azure environment. Policies can audit, deny, or automatically remediate non-compliant resources.
+A policy checks each resource against a rule. It can report, forbid, or repair by itself.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="built-in-policies">Built-in Policies<a class="headerlink" href="#built-in-policies" title="Permanent link">&para;</a></h2>
-<p>Azure provides hundreds of built-in policy definitions covering security, compliance, cost, and operational standards. Use them before authoring custom policies.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all built-in policy definitions</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?policyType=='BuiltIn'].{Name:displayName, ID:name}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Search for built-in policies by keyword</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?policyType=='BuiltIn' &amp;&amp; contains(displayName, 'tag')]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Show details of a specific built-in policy</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"96670d01-0a4d-4649-9c89-2d3abc0a5025"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Show the policy rule for a definition</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"96670d01-0a4d-4649-9c89-2d3abc0a5025"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"policyRule"</span>
-</code></pre></div>
-<h3 id="commonly-used-built-in-policies">Commonly Used Built-in Policies<a class="headerlink" href="#commonly-used-built-in-policies" title="Permanent link">&para;</a></h3>
+<p><img alt="Azure Policy diagram: Somebody creates a resource, Policy checks, Forbidden, Created, Reported, Repaired, Deny, fits" src="kroki-generated-b11b106a-4e90-3348-a34e-d9a030e8480a.svg" /></p>
+<h2 id="the-words">The words<a class="headerlink" href="#the-words" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Display Name</th>
-<th>Definition ID</th>
-<th>Effect</th>
+<th>Word</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Require a tag on resources</td>
-<td>96670d01-0a4d-4649-9c89-2d3abc0a5025</td>
-<td>Deny/Modify</td>
+<td>Definition</td>
+<td>The rule: "storage only with HTTPS"</td>
 </tr>
 <tr>
-<td>Allowed locations</td>
-<td>e56962a6-4747-49cd-b67b-bf8b01975c4f</td>
-<td>Deny</td>
+<td><a href="../initiatives/">Initiative</a></td>
+<td>Several rules together</td>
 </tr>
 <tr>
-<td>Allowed virtual machine SKUs</td>
-<td>cccc23c7-8427-4f53-ad12-b6a63eb452b3</td>
-<td>Deny</td>
+<td><a href="../assignments/">Assignment</a></td>
+<td>The rule applies <strong>here</strong></td>
 </tr>
 <tr>
-<td>Audit VMs without disaster recovery configured</td>
-<td>0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56</td>
-<td>Audit</td>
-</tr>
-<tr>
-<td>Storage accounts should use customer-managed keys</td>
-<td>6fac406b-40ca-413b-bf8e-0bf964659c25</td>
-<td>Audit</td>
+<td><a href="../exemptions/">Exemption</a></td>
+<td>But not for this one</td>
 </tr>
 </tbody>
 </table>
-<h2 id="custom-policy-definitions">Custom Policy Definitions<a class="headerlink" href="#custom-policy-definitions" title="Permanent link">&para;</a></h2>
-<p>When built-in policies do not meet requirements, create custom definitions. Definitions are stored at management group or subscription scope.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a custom policy definition from a JSON file</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-non-approved-vm-images"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Deny non-approved VM images"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Ensures only approved marketplace images are used"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--rules<span class="w"> </span>policy-rules.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--params<span class="w"> </span>policy-params.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--mode<span class="w"> </span>Indexed<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Create at management group scope</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"require-diagnostics-storage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Require diagnostic settings for storage accounts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--rules<span class="w"> </span>diag-rules.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--mode<span class="w"> </span>Indexed<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># List custom policy definitions</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?policyType=='Custom'].{Name:displayName, ID:name, Mode:mode}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># Update a custom policy definition</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-non-approved-vm-images"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--rules<span class="w"> </span>updated-policy-rules.json
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="c1"># Delete a custom policy definition</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-non-approved-vm-images"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>InvalidPolicyDefinitionName: Policy definition 'deny-non-approved-vm-images' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="policy-effects">Policy Effects<a class="headerlink" href="#policy-effects" title="Permanent link">&para;</a></h2>
-<p>The effect defines what happens when a resource is evaluated and does not comply.</p>
+<h2 id="what-a-policy-can-do">What a policy can do<a class="headerlink" href="#what-a-policy-can-do" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Effect</th>
-<th>Behaviour</th>
-<th>Remediation</th>
+<th>What happens</th>
+<th>Old resources</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Audit</code></td>
-<td>Marks non-compliant; no blocking</td>
-<td>Manual</td>
-</tr>
-<tr>
-<td><code>AuditIfNotExists</code></td>
-<td>Audits if a related resource is missing</td>
-<td>Manual</td>
+<td>Only reports</td>
+<td>Are reported</td>
 </tr>
 <tr>
 <td><code>Deny</code></td>
-<td>Blocks the create/update operation</td>
-<td>N/A (preventive)</td>
-</tr>
-<tr>
-<td><code>DeployIfNotExists</code></td>
-<td>Deploys a related resource if missing</td>
-<td>Automatic via task</td>
+<td>Creating or changing is refused</td>
+<td>Keep running, are reported</td>
 </tr>
 <tr>
 <td><code>Modify</code></td>
-<td>Adds, updates, or removes properties/tags</td>
-<td>Automatic via task</td>
+<td>Sets a tag or property</td>
+<td>Only with a remediation task</td>
+</tr>
+<tr>
+<td><code>DeployIfNotExists</code></td>
+<td>Creates what's missing, for example a diagnostic setting</td>
+<td>Only with a remediation task</td>
+</tr>
+<tr>
+<td><code>AuditIfNotExists</code></td>
+<td>Reports what's missing</td>
+<td>Are reported</td>
+</tr>
+<tr>
+<td><code>DenyAction</code></td>
+<td>Refuses deleting</td>
+<td>Protected at once</td>
 </tr>
 <tr>
 <td><code>Disabled</code></td>
-<td>Policy is inactive</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Append</code></td>
-<td>Adds fields to the resource request</td>
-<td>N/A</td>
+<td>Nothing</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<h2 id="policy-rule-structure">Policy Rule Structure<a class="headerlink" href="#policy-rule-structure" title="Permanent link">&para;</a></h2>
-<p>A minimal deny policy rule:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"if"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"allOf"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"type"</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">        </span><span class="nt">"equals"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Microsoft.Compute/virtualMachines"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="p">},</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="p">{</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"location"</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="nt">"notIn"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[parameters('allowedLocations')]"</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="p">]</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="nt">"then"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="nt">"effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deny"</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">}</span>
+<p><strong>A policy never switches off anything that's running.</strong></p>
+<h2 id="find-a-ready-one">Find a ready one<a class="headerlink" href="#find-a-ready-one" title="Permanent link">&para;</a></h2>
+<p>There are over a thousand. Search before you write:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?policyType=='BuiltIn' &amp;&amp; contains(displayName, 'public IP')].{name:displayName, id:name}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="evaluating-compliance">Evaluating Compliance<a class="headerlink" href="#evaluating-compliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Trigger a compliance scan (on-demand)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>trigger-scan<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># List non-compliant resources for a specific policy</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"policyDefinitionName eq '&lt;definition-name&gt;' and complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Summarise compliance by policy assignment</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[0].policyAssignments[].{Policy:policyAssignmentId, NonCompliant:results.nonCompliantResources}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--output<span class="w"> </span>table
+<h2 id="introduce-a-policy">Introduce a policy<a class="headerlink" href="#introduce-a-policy" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Assign it with <strong>Audit</strong>, or a <em>Deny</em> policy with <code>--enforcement-mode DoNotEnforce</code>.</li>
+<li>Wait one day and look who's affected: <a href="../compliance-review/">Compliance Review</a>.</li>
+<li>Talk to the teams. Repair or exempt.</li>
+<li>Turn on <em>Deny</em> for the test group. Wait two weeks.</li>
+<li>Then for production.</li>
+</ol>
+<p>If you skip steps 1 to 3, the pipelines of other teams stop on a Friday afternoon.</p>
+<h2 id="write-your-own">Write your own<a class="headerlink" href="#write-your-own" title="Permanent link">&para;</a></h2>
+<p>Example: resource groups must have a tag, and its name can be chosen.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"All"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"tagName"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"String"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"policyRule"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"if"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nt">"allOf"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"type"</span><span class="p">,</span><span class="w"> </span><span class="nt">"equals"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Microsoft.Resources/subscriptions/resourceGroups"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[concat('tags[', parameters('tagName'), ']')]"</span><span class="p">,</span><span class="w"> </span><span class="nt">"exists"</span><span class="p">:</span><span class="w"> </span><span class="s2">"false"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="p">]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">"then"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deny"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="azure-policy-evaluation-flow">Azure Policy Evaluation Flow<a class="headerlink" href="#azure-policy-evaluation-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure Policy Evaluation Flow diagram: Request to create or update a resource, append and modify are evaluated They can change the request" src="kroki-generated-12b52a56-f87d-3f72-afe4-9cab6b31e078.svg" /></p>
-<p><em>Simplified for Azure Resource Manager modes. It leaves out <code>disabled</code>, <code>manual</code> and <code>denyAction</code>. <code>deployIfNotExists</code> runs after a delay that can be set. Existing resources that don't comply aren't fixed automatically; they need a remediation task. Sources: <a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-basics#order-of-evaluation">Microsoft: effects and evaluation order</a>, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/compliance-states">compliance states</a> and <a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-deploy-if-not-exists">deployIfNotExists</a>.</em></p>
-<h2 id="policy-lifecycle-management">Policy Lifecycle Management<a class="headerlink" href="#policy-lifecycle-management" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>jq<span class="w"> </span>.policyRule<span class="w"> </span>policy.json<span class="w"> </span>&gt;<span class="w"> </span>rule.json
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>jq<span class="w"> </span>.parameters<span class="w"> </span>policy.json<span class="w"> </span>&gt;<span class="w"> </span>params.json
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>az<span class="w"> </span>policy<span class="w"> </span>definition<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>rg-needs-tag<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Resource groups need a tag"</span><span class="w"> </span>--mode<span class="w"> </span>All<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--rules<span class="w"> </span>rule.json<span class="w"> </span>--params<span class="w"> </span>params.json<span class="w"> </span>--management-group<span class="w"> </span>mg-company
+</code></pre></div>
+<ul>
+<li>Create it at the <strong>management group</strong>. Otherwise you can use it only in one subscription.</li>
+<li><code>"mode": "All"</code> is needed for resource groups. <code>Indexed</code> checks only resources with tags and a location.</li>
+<li>The names of fields: <code>az provider show --namespace Microsoft.Storage --expand "resourceTypes/aliases" --query "resourceTypes[?resourceType=='storageAccounts'].aliases[].name" --output tsv</code></li>
+</ul>
+<p>Keep policies in Git, like programs.</p>
+<h2 id="why-was-it-forbidden">Why was it forbidden?<a class="headerlink" href="#why-was-it-forbidden" title="Permanent link">&para;</a></h2>
+<p>The error <code>RequestDisallowedByPolicy</code> names the policy and the assignment. In the activity log you find who was affected:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span>--offset<span class="w"> </span>1d<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?operationName.value=='Microsoft.Authorization/policies/deny/action'].{time:eventTimestamp, who:caller, on:resourceId}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>Write a <strong>message</strong> in the assignment that says what's allowed and whom to ask. It saves many calls.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Stage</th>
-<th>Activity</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Design</td>
-<td>Define scope, effect, parameters, and test in sandbox</td>
+<td>No effect right after the assignment</td>
+<td>Takes 5 to 15 minutes</td>
+<td>Wait, sign in again</td>
 </tr>
 <tr>
-<td>Deploy as Audit</td>
-<td>Baseline non-compliance without blocking operations</td>
+<td>No compliance result</td>
+<td>The first check takes about 30 minutes, then once a day</td>
+<td><code>az policy state trigger-scan</code></td>
 </tr>
 <tr>
-<td>Remediate</td>
-<td>Fix existing non-compliant resources</td>
+<td>Remediation fails</td>
+<td>Identity of the assignment has no rights</td>
+<td>Give it the role that the policy names</td>
 </tr>
 <tr>
-<td>Switch to Deny/Modify</td>
-<td>Enforce going forward after remediation sprint</td>
-</tr>
-<tr>
-<td>Review quarterly</td>
-<td>Check for new built-in policies; retire outdated custom policies</td>
+<td>Deny although it's correct</td>
+<td>Second policy</td>
+<td>Read all names in the error text</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-basics">Effects</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/samples/built-in-policies">Ready policies</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/troubleshoot/general">Find problems</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../assignments/">Policy and Initiative Assignments</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -8601,7 +8548,7 @@ Azure Policy evaluates resources against defined rules and enforces organisation
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

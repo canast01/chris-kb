@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing...">
+        <meta name="description" content="Azure billing: kinds of contracts, roles for the bill, check an invoice in ten minutes, daily export to storage with FOCUS, and payment problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Management and Billing", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Management and Billing", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management-billing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure billing: kinds of contracts, roles for the bill, check an invoice in ten minutes, daily export to storage with FOCUS, and payment problems.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cost Management and Billing - Chris KB" />
-<meta property="og:description" content="Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing..." />
+<meta property="og:description" content="Azure billing: kinds of contracts, roles for the bill, check an invoice in ten minutes, daily export to storage with FOCUS, and payment problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-management-billing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/cost-management-billing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cost Management and Billing - Chris KB" />
-<meta property="twitter:description" content="Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing..." />
+<meta property="twitter:description" content="Azure billing: kinds of contracts, roles for the bill, check an invoice in ten minutes, daily export to storage with FOCUS, and payment problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-management-billing/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8347,240 +8354,108 @@
 
 <h1 id="cost-management-and-billing">Cost Management and Billing<a class="headerlink" href="#cost-management-and-billing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Cost Management + Billing is the central hub for understanding, analysing, and optimising Azure spend. It covers cost analysis, invoices, billing exports, and the Cost Management REST API.
+This page is about the contract and the bill: which kind of contract, who may see what, invoices, and exporting the data.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="cost-management-flow">Cost Management Flow<a class="headerlink" href="#cost-management-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Cost Management Flow" src="../../../../assets/cloud-azure-cost-cost-management-billing-mermaid-svg.svg" /></p>
-<h2 id="cost-analysis-views">Cost Analysis Views<a class="headerlink" href="#cost-analysis-views" title="Permanent link">&para;</a></h2>
-<p>The cost analysis blade provides interactive spend breakdowns. Use the CLI to pull the same data programmatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Query cost for the current month by service name (subscription scope)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/query?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s1">    "type": "Usage",</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "timeframe": "MonthToDate",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    "dataset": {</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">      "granularity": "Daily",</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">      "grouping": [{"type": "Dimension", "name": "ServiceName"}]</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">    }</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Query cost grouped by resource group for a custom date range</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/query?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">    "type": "Usage",</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">    "timeframe": "Custom",</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">    "timePeriod": {"from": "2026-04-01T00:00:00Z", "to": "2026-04-30T23:59:59Z"},</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">    "dataset": {</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">      "granularity": "None",</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s1">      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s1">      "grouping": [{"type": "Dimension", "name": "ResourceGroup"}]</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">    }</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
-</code></pre></div>
-<h3 id="common-cost-dimensions">Common Cost Dimensions<a class="headerlink" href="#common-cost-dimensions" title="Permanent link">&para;</a></h3>
+<p><img alt="Cost Management and Billing diagram: Billing account (contract), Billing profile (one invoice), Invoice section (for example a department), Subscriptions" src="kroki-generated-feccde2b-8f55-3e45-a7e8-bc8a5ab5a7b5.svg" /></p>
+<h2 id="which-contract-do-you-have">Which contract do you have?<a class="headerlink" href="#which-contract-do-you-have" title="Permanent link">&para;</a></h2>
+<p><strong>Cost Management + Billing</strong> → <strong>Properties</strong> → <strong>Type</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Dimension</th>
-<th>Description</th>
+<th>Type</th>
+<th>Who</th>
+<th>Structure</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ServiceName</code></td>
-<td>Azure service (Compute, Storage, Networking)</td>
+<td>Microsoft Customer Agreement (MCA)</td>
+<td>Most new customers</td>
+<td>Account → profile → section → subscription</td>
 </tr>
 <tr>
-<td><code>ResourceGroupName</code></td>
-<td>Resource group</td>
+<td>Enterprise Agreement (EA)</td>
+<td>Large companies</td>
+<td>Account → department → enrollment account → subscription</td>
 </tr>
 <tr>
-<td><code>ResourceLocation</code></td>
-<td>Azure region</td>
+<td>Microsoft Online Services Program</td>
+<td>By credit card, older</td>
+<td>Account → subscription</td>
 </tr>
 <tr>
-<td><code>MeterCategory</code></td>
-<td>Billing meter category</td>
-</tr>
-<tr>
-<td><code>TagValue</code></td>
-<td>Value of a specific tag (combine with TagKey filter)</td>
-</tr>
-<tr>
-<td><code>SubscriptionName</code></td>
-<td>Subscription (useful at MG scope)</td>
+<td>Cloud Solution Provider (CSP)</td>
+<td>Through a partner</td>
+<td>The bill comes from the partner</td>
 </tr>
 </tbody>
 </table>
-<h2 id="invoice-sections">Invoice Sections<a class="headerlink" href="#invoice-sections" title="Permanent link">&para;</a></h2>
-<p>Invoice sections (MCA) or departments (EA) allow cost to be split within a billing account. Each invoice section gets its own cost centre view.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List billing accounts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>billing<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># List invoice sections (Microsoft Customer Agreement accounts only)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>az<span class="w"> </span>billing<span class="w"> </span>invoice<span class="w"> </span>section<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--account-name<span class="w"> </span>&lt;billing-account-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--profile-name<span class="w"> </span>&lt;billing-profile-name&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Show details of an invoice section</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>az<span class="w"> </span>billing<span class="w"> </span>invoice<span class="w"> </span>section<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--account-name<span class="w"> </span>&lt;billing-account-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--profile-name<span class="w"> </span>&lt;billing-profile-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--name<span class="w"> </span>&lt;invoice-section-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/billing/invoice/section
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>With commands: <code>az billing account list --query "[].{name:displayName, type:agreementType}" --output table</code>.</p>
+<h2 id="two-worlds-of-rights">Two worlds of rights<a class="headerlink" href="#two-worlds-of-rights" title="Permanent link">&para;</a></h2>
+<p>Rights for the <strong>bill</strong> and rights for <strong>resources</strong> are separate. An owner of a subscription may not see the invoice, and accounting doesn't see any VMs. That's good.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>Role</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The specified billing profile '&lt;billing-profile-id&gt;' was not found.</code></td>
-<td>Confirm the billing profile ID exists under the specified billing account using <code>az billing profile list --account-name &lt;billing-account-name&gt;</code>.</td>
+<td>Accounting: see and download invoices</td>
+<td><em>Invoice manager</em> or <em>Billing profile reader</em> (MCA), <em>Enterprise Administrator (read only)</em> (EA)</td>
+</tr>
+<tr>
+<td>Create subscriptions</td>
+<td><em>Azure subscription creator</em> (MCA), <em>account owner</em> (EA)</td>
+</tr>
+<tr>
+<td>Team sees its own costs</td>
+<td><em>Cost Management Reader</em> at the subscription</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="billing-exports">Billing Exports<a class="headerlink" href="#billing-exports" title="Permanent link">&para;</a></h2>
-<p>Scheduled exports push daily or monthly cost data to an Azure Storage account in CSV format. This feeds downstream BI tools, cost dashboards, and data lakes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create a daily export of actual costs for a subscription</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>costmanagement<span class="w"> </span><span class="nb">export</span><span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"daily-actual-export"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--type<span class="w"> </span>ActualCost<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--timeframe<span class="w"> </span>MonthToDate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--recurrence<span class="w"> </span>Daily<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--recurrence-period<span class="w"> </span><span class="nv">from</span><span class="o">=</span><span class="s2">"2026-05-01T00:00:00Z"</span><span class="w"> </span><span class="nv">to</span><span class="o">=</span><span class="s2">"2027-05-01T00:00:00Z"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--storage-container<span class="w"> </span><span class="s2">"cost-exports"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--storage-account-id<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-finops/providers/Microsoft.Storage/storageAccounts/safinops01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--storage-directory<span class="w"> </span><span class="s2">"azure/subscriptions/&lt;sub-id&gt;"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># List exports on a scope</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>az<span class="w"> </span>costmanagement<span class="w"> </span><span class="nb">export</span><span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Trigger an export run on demand</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/exports/daily-actual-export/run?api-version=2026-06-01"</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># Delete an export</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>az<span class="w"> </span>costmanagement<span class="w"> </span><span class="nb">export</span><span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"daily-actual-export"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/costmanagement/export
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>InvalidScope : The provided scope is not valid for this operation.</code></td>
-<td>Confirm the subscription ID in the scope parameter matches your active subscription and is formatted as <code>/subscriptions/&lt;sub-id&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="export-types">Export Types<a class="headerlink" href="#export-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Export Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ActualCost</code></td>
-<td>Invoice-basis costs including reservations as one-time charges</td>
-</tr>
-<tr>
-<td><code>AmortizedCost</code></td>
-<td>Amortises RI and savings plan costs daily across the term</td>
-</tr>
-<tr>
-<td><code>Usage</code></td>
-<td>Raw usage data without cost (useful for capacity planning)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="cost-management-api">Cost Management API<a class="headerlink" href="#cost-management-api" title="Permanent link">&para;</a></h2>
-<p>The Cost Management REST API supports queries not yet available in the CLI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Use az rest to call the Cost Management query API directly</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>rest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--method<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;sub-id&gt;/providers/Microsoft.CostManagement/query?api-version=2023-11-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="s1">    "type": "Usage",</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="s1">    "timeframe": "MonthToDate",</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="s1">    "dataset": {</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="s1">      "granularity": "Daily",</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="s1">      "aggregation": {</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="s1">        "totalCost": {"name": "Cost", "function": "Sum"}</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="s1">      },</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="s1">      "grouping": [{"type": "Dimension", "name": "ServiceName"}]</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="s1">    }</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="s1">  }'</span>
-</code></pre></div>
-<h2 id="key-metrics-to-track">Key Metrics to Track<a class="headerlink" href="#key-metrics-to-track" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Description</th>
-<th>Review Cadence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Month-to-date spend</td>
-<td>Running total vs budget</td>
-<td>Daily</td>
-</tr>
-<tr>
-<td>Forecasted month-end</td>
-<td>Projected final spend</td>
-<td>Weekly</td>
-</tr>
-<tr>
-<td>Untagged resource spend</td>
-<td>Cost without attribution</td>
-<td>Weekly</td>
-</tr>
-<tr>
-<td>Top 5 services by cost</td>
-<td>Largest spend drivers</td>
-<td>Monthly</td>
-</tr>
-<tr>
-<td>Reservation utilisation</td>
-<td>% of RI hours consumed</td>
-<td>Monthly</td>
-</tr>
-</tbody>
-</table>
+<p>At least <strong>two</strong> people need the highest role at the billing account. If the only one leaves the company, it takes weeks with support.</p>
+<h2 id="check-an-invoice">Check an invoice<a class="headerlink" href="#check-an-invoice" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Total: does it fit the forecast?</li>
+<li>The three most expensive services: larger than last month? Why?</li>
+<li><strong>Marketplace</strong>: products of other companies are often on their own invoice, and discounts don't apply to them.</li>
+<li>Reservations: anything bought or renewed that you don't know?</li>
+<li>Subscriptions that nobody knows.</li>
+</ol>
+<p>For details: <strong>Invoices</strong> → <strong>Download</strong> → <strong>Azure usage and charges</strong> as CSV.</p>
+<h2 id="export-every-day">Export every day<a class="headerlink" href="#export-every-day" title="Permanent link">&para;</a></h2>
+<p>If you want to work with the data in Power BI or Excel:</p>
+<ol>
+<li><strong>Cost Management</strong> → <strong>Exports</strong> → <strong>Create</strong>.</li>
+<li>As the type, choose <strong>Cost and usage details (FOCUS)</strong>. That's an open format which AWS and Google can deliver too. It contains actual and amortized costs in one file.</li>
+<li>Daily for the current month, into a storage account.</li>
+<li>Also create an export of <strong>last month's costs</strong>: that's the final state.</li>
+</ol>
+<p>Files have several parts if they're large. Read all of them that are named in <code>manifest.json</code>. Protect the storage account: prices and names of projects are in there.</p>
+<h2 id="payment-problems">Payment problems<a class="headerlink" href="#payment-problems" title="Permanent link">&para;</a></h2>
+<p>If a credit card is refused, the subscription goes to <em>past due</em> and later <em>disabled</em>. Then VMs stop. Data is kept for a limited time. So:</p>
+<ul>
+<li>Enter a group address for invoices.</li>
+<li>Look at the end date of the card. Better: payment by invoice.</li>
+<li>After paying, it can take up to 24 hours until everything works again. You must start the VMs yourself.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/manage/view-all-accounts">Kinds of accounts</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/manage/understand-mca-roles">Roles in MCA</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-improved-exports">Exports</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/manage/resolve-past-due-balance">Past due</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cost-management/">Azure Cost Management</a></li>
+<li><a href="../../governance/subscriptions/">Subscriptions</a></li>
+</ul>
 
 
 
@@ -8603,7 +8478,7 @@ Azure Cost Management + Billing is the central hub for understanding, analysing,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

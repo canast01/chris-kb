@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Policy exemptions allow specific resources, resource groups, or subscriptions to be excluded from policy evaluation. Exemptions are preferred over...">
+        <meta name="description" content="Azure Policy exemptions: when they're right, create one with an end date, only for one rule of a package, who may do it, and find old ones.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Policy Exemptions", "url": "https://chrisanastasiadis.com/cloud/azure/governance/exemptions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Policy exemptions allow specific resources, resource groups, or subscriptions to be excluded from policy evaluation. Exemptions are preferred over...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Policy Exemptions", "url": "https://chrisanastasiadis.com/cloud/azure/governance/exemptions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Policy exemptions: when they're right, create one with an end date, only for one rule of a package, who may do it, and find old ones.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Policy Exemptions - Chris KB" />
-<meta property="og:description" content="Policy exemptions allow specific resources, resource groups, or subscriptions to be excluded from policy evaluation. Exemptions are preferred over..." />
+<meta property="og:description" content="Azure Policy exemptions: when they're right, create one with an end date, only for one rule of a package, who may do it, and find old ones." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/exemptions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/exemptions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Policy Exemptions - Chris KB" />
-<meta property="twitter:description" content="Policy exemptions allow specific resources, resource groups, or subscriptions to be excluded from policy evaluation. Exemptions are preferred over..." />
+<meta property="twitter:description" content="Azure Policy exemptions: when they're right, create one with an end date, only for one rule of a package, who may do it, and find old ones." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/exemptions/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,159 +8354,97 @@
 
 <h1 id="policy-exemptions">Policy Exemptions<a class="headerlink" href="#policy-exemptions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Policy exemptions allow specific resources, resource groups, or subscriptions to be excluded from policy evaluation. Exemptions are preferred over assignment exclusions because they are auditable, time-bound, and can be reviewed independently.
+An exemption says: this rule doesn't apply to this resource, for this reason, until this day.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="exemption-decision-flow">Exemption Decision Flow<a class="headerlink" href="#exemption-decision-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Exemption Decision Flow diagram: Resource doesn&#x27;t comply with a policy, Can it be fixed safely?, Fix it, then check that it complies" src="kroki-generated-e801bd17-bcce-3115-954d-4e9ccd6d01cb.svg" /></p>
-<p><em>The order of these questions is general guidance. <strong>Mitigated</strong> and <strong>Waiver</strong> are separate categories. An end date is optional in Azure, but we recommend setting one. After that date, Azure stops honoring the exemption but keeps its record. Source: <a href="https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure">Microsoft: exemption structure</a>.</em></p>
-<h2 id="creating-exemptions">Creating Exemptions<a class="headerlink" href="#creating-exemptions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create an exemption for a specific resource</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"legacy-vm-public-ip-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--exemption-category<span class="w"> </span>Waiver<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Legacy VM - public IP required until migration"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"This VM requires a public IP until the migration to private endpoint is complete in Q3 2026"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--expires-on<span class="w"> </span><span class="m">2026</span>-09-30T00:00:00Z
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Create an exemption for an entire resource group</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"sandbox-rg-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/require-cost-centre-tag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-sandbox"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--exemption-category<span class="w"> </span><span class="s2">"&lt;Mitigated-or-Waiver&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"&lt;approved reason for the exemption&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--expires-on<span class="w"> </span><span class="m">2026</span>-12-31T00:00:00Z
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># List all exemptions on a subscription</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># Show a specific exemption</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"legacy-vm-public-ip-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01"</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># Delete an exemption</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"legacy-vm-public-ip-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01"</span>
-</code></pre></div>
-<h2 id="waiver-vs-mitigated">Waiver vs Mitigated<a class="headerlink" href="#waiver-vs-mitigated" title="Permanent link">&para;</a></h2>
-<p>The exemption category communicates the rationale for the exemption and is important for audit purposes.</p>
+<p><img alt="Policy Exemptions diagram: Request: reason, end date, Security team decides, Exemption, End date: rule applies again" src="kroki-generated-fe6dcb30-40fb-3e85-9e34-3b8d9a4e4559.svg" /></p>
+<h2 id="which-category">Which category?<a class="headerlink" href="#which-category" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Category</th>
-<th>Meaning</th>
+<th>Means</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Waiver</code></td>
-<td>The policy intent does not apply to this resource</td>
-<td>Deny-public-IP exempted for a bastion jumpbox</td>
-</tr>
-<tr>
 <td><code>Mitigated</code></td>
-<td>The policy intent is satisfied through an alternative control</td>
-<td>No diagnostic settings because logs go to a 3rd-party SIEM instead</td>
+<td>The goal is reached in another way</td>
+<td>Virus protection from another company</td>
+</tr>
+<tr>
+<td><code>Waiver</code></td>
+<td>We accept the risk for some time</td>
+<td>Old application, will be switched off in June</td>
 </tr>
 </tbody>
 </table>
-<p>Always choose the correct category — auditors use this field to assess the validity of exemptions.</p>
-<h2 id="expiry">Expiry<a class="headerlink" href="#expiry" title="Permanent link">&para;</a></h2>
-<p>All exemptions should have an expiry date. Azure evaluates the <code>expiresOn</code> field and automatically re-applies policy evaluation when the exemption expires.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Update an exemption to extend its expiry</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"legacy-vm-public-ip-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--expires-on<span class="w"> </span><span class="m">2026</span>-12-31T00:00:00Z
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># List exemptions expiring within 30 days (manual filter using query)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?expiresOn != null].{Name:name, Scope:id, Expiry:expiresOn, Category:exemptionCategory}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p>If many ask for the same exemption, the <strong>rule</strong> is wrong. Then change the rule.</p>
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>legacy-shop-tls<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Shop needs TLS 1.0 until June, ticket CHG0012345"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--policy-assignment<span class="w"> </span>&lt;assignment-id&gt;<span class="w"> </span>--exemption-category<span class="w"> </span>Waiver<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--expires-on<span class="w"> </span><span class="m">2027</span>-06-30T22:00:00Z<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;resource-id&gt;<span class="w"> </span>--policy-definition-reference-ids<span class="w"> </span>storage-https
 </code></pre></div>
-<h3 id="exemption-lifecycle">Exemption Lifecycle<a class="headerlink" href="#exemption-lifecycle" title="Permanent link">&para;</a></h3>
+<ul>
+<li>As <strong>small</strong> as possible: one resource rather than the resource group.</li>
+<li><code>--policy-definition-reference-ids</code>: only this rule of the package. Without it, <strong>all</strong> rules of the package are off for this resource.</li>
+<li>Always with a ticket number and an end date.</li>
+</ul>
+<h2 id="after-the-end-date">After the end date<a class="headerlink" href="#after-the-end-date" title="Permanent link">&para;</a></h2>
+<p>The rule applies again by itself. The exemption stays in the list as expired; nobody deletes it for you. The resource keeps running, but with a <em>Deny</em> rule <strong>you can't change it any more</strong> until it fits. So speak to the team four weeks before.</p>
+<h2 id="who-may-do-that">Who may do that?<a class="headerlink" href="#who-may-do-that" title="Permanent link">&para;</a></h2>
+<p>It needs <code>Microsoft.Authorization/policyExemptions/write</code>, and also <code>policyAssignments/exempt/action</code> at the assignment. The roles <strong>Resource Policy Contributor</strong> and <strong>Security Admin</strong> have them. Application teams should request exemptions, not create them themselves.</p>
+<h2 id="find-old-ones">Find old ones<a class="headerlink" href="#find-old-ones" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">policyresources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.authorization/policyexemptions"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">until</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">todatetime</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">expiresOn</span><span class="p">),</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">exemptionCategory</span><span class="p">),</span><span class="w"> </span><span class="n">name2</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">displayName</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">|</span><span class="w"> </span><span class="k">extend</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">case</span><span class="p">(</span><span class="n">isnull</span><span class="p">(</span><span class="n">until</span><span class="p">),</span><span class="w"> </span><span class="s">"no end date"</span><span class="p">,</span><span class="w"> </span><span class="n">until</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">(),</span><span class="w"> </span><span class="s">"expired"</span><span class="p">,</span><span class="w"> </span><span class="n">until</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="p">+</span><span class="w"> </span><span class="mi">30</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="s">"ends soon"</span><span class="p">,</span><span class="w"> </span><span class="s">"ok"</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="p">!=</span><span class="w"> </span><span class="s">"ok"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">name2</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">until</span><span class="p">,</span><span class="w"> </span><span class="n">id</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="n">asc</span>
+</code></pre></div>
+<p>Run it in <strong>Resource Graph Explorer</strong> once a month. Everything with "no end date" gets one.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Stage</th>
-<th>Action</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Request</td>
-<td>Engineer submits exemption request with justification and owner</td>
+<td>Still forbidden</td>
+<td>Exemption is for another assignment</td>
+<td>Compare the assignment ID with the error text</td>
 </tr>
 <tr>
-<td>Approval</td>
-<td>Governance lead reviews and approves with expiry date</td>
+<td>Still shown as a problem</td>
+<td>Next check hasn't run</td>
+<td><code>az policy state trigger-scan --resource-group &lt;rg&gt;</code></td>
 </tr>
 <tr>
-<td>Creation</td>
-<td>Exemption created via CLI with category, description, and expiry</td>
-</tr>
-<tr>
-<td>Review</td>
-<td>Exemption reviewed at 60-day mark; extended or planned for removal</td>
-</tr>
-<tr>
-<td>Expiry</td>
-<td>Azure automatically removes the exemption; policy re-applies</td>
+<td>Exemption is gone</td>
+<td>It was at a resource that was deleted and created again</td>
+<td>Create it again, or at the resource group</td>
 </tr>
 </tbody>
 </table>
-<h2 id="audit-trail">Audit Trail<a class="headerlink" href="#audit-trail" title="Permanent link">&para;</a></h2>
-<p>Exemption creation, updates, and deletions are recorded in the Azure Activity Log. Use this for audit evidence.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Query Activity Log for exemption operations</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>activity-log<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--namespace<span class="w"> </span><span class="s2">"Microsoft.Authorization"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?contains(operationName.value, 'policyExemptions')].{Time:eventTimestamp, Operation:operationName.value, Caller:caller, Status:status.value}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--output<span class="w"> </span>table<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="m">2026</span>-05-01T00:00:00Z
-</code></pre></div>
-<h2 id="exemption-best-practices">Exemption Best Practices<a class="headerlink" href="#exemption-best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Practice</th>
-<th>Rationale</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Always set an expiry date</td>
-<td>Prevents exemptions from becoming permanent by default</td>
-</tr>
-<tr>
-<td>Choose the category that's true</td>
-<td>Use <code>Mitigated</code> only if another control really meets the policy's goal; record what it is and how you checked it</td>
-</tr>
-<tr>
-<td>Include ticket/Jira reference in description</td>
-<td>Links exemption to an approved work item</td>
-</tr>
-<tr>
-<td>Review all exemptions quarterly</td>
-<td>Catch expired justifications and unnecessary exemptions</td>
-</tr>
-<tr>
-<td>Scope as narrowly as possible</td>
-<td>Resource-level is preferable to resource-group-level</td>
-</tr>
-</tbody>
-</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure">Exemption</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/scope">Exclude or exempt?</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../assignments/">Policy and Initiative Assignments</a></li>
+<li><a href="../../security/secure-score/">Secure Score</a></li>
+</ul>
 
 
 
@@ -8522,7 +8467,7 @@ Policy exemptions allow specific resources, resource groups, or subscriptions to
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

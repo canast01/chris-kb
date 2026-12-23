@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those...">
+        <meta name="description" content="Azure budgets: create one for each subscription, sensible thresholds, forecast alerts, start an action, why warnings come late, and roll out to many subscriptions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Budgets", "url": "https://chrisanastasiadis.com/cloud/azure/cost/budgets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Budgets", "url": "https://chrisanastasiadis.com/cloud/azure/cost/budgets/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure budgets: create one for each subscription, sensible thresholds, forecast alerts, start an action, why warnings come late, and roll out to many subscriptions.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Budgets - Chris KB" />
-<meta property="og:description" content="Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those..." />
+<meta property="og:description" content="Azure budgets: create one for each subscription, sensible thresholds, forecast alerts, start an action, why warnings come late, and roll out to many subscriptions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/budgets/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/budgets/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Budgets - Chris KB" />
-<meta property="twitter:description" content="Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those..." />
+<meta property="twitter:description" content="Azure budgets: create one for each subscription, sensible thresholds, forecast alerts, start an action, why warnings come late, and roll out to many subscriptions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/budgets/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8347,243 +8354,164 @@
 
 <h1 id="budgets">Budgets<a class="headerlink" href="#budgets" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Cost Management budgets let you set spending thresholds and trigger alerts or automated actions when spending approaches or exceeds those thresholds. Budgets are scoped to a management group, subscription, or resource group.
+A budget sends a message when you spend more than planned. It doesn't stop anything.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="budget-alert-flow">Budget Alert Flow<a class="headerlink" href="#budget-alert-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Budget Alert Flow diagram: Budget subscription or resource group, Actual or forecast cost, Has it passed a threshold? for example 80% or 100%, Keep watching" src="kroki-generated-e1ac99be-7b3b-395b-84ec-02dce83e45be.svg" /></p>
-<h2 id="creating-a-budget">Creating a Budget<a class="headerlink" href="#creating-a-budget" title="Permanent link">&para;</a></h2>
-<p><code>az consumption budget create</code> (preview) makes a subscription or resource group budget, but has no notification option. To set alert rules in the same call, use the <a href="https://learn.microsoft.com/en-us/rest/api/consumption/budgets/create-or-update">Budgets REST API</a> through <code>az rest</code>. The start date must be the first of a month.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a monthly subscription-level budget with email alert at 80% and 100%</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>put<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.Consumption/budgets/monthly-sub-budget?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s1">    "properties": {</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">      "category": "Cost",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">      "amount": 5000,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">      "timeGrain": "Monthly",</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">      "timePeriod": {</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">        "startDate": "2026-12-01T00:00:00Z",</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">        "endDate": "2027-12-01T00:00:00Z"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">      },</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s1">      "notifications": {</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s1">        "Actual_GreaterThan_80_Percent": {</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s1">          "enabled": true,</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s1">          "operator": "GreaterThan",</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s1">          "threshold": 80,</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">          "thresholdType": "Actual",</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">          "contactEmails": ["finops@example.com"]</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">        },</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">        "Actual_GreaterThan_100_Percent": {</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">          "enabled": true,</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s1">          "operator": "GreaterThan",</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s1">          "threshold": 100,</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">          "thresholdType": "Actual",</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s1">          "contactEmails": ["finops@example.com", "eng-leads@example.com"]</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="s1">        }</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="s1">      }</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="s1">    }</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># List budgets on the current subscription</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>az<span class="w"> </span>consumption<span class="w"> </span>budget<span class="w"> </span>list
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># Show a specific budget</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>az<span class="w"> </span>consumption<span class="w"> </span>budget<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>--budget-name<span class="w"> </span><span class="s2">"monthly-sub-budget"</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="c1"># Delete a budget</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>az<span class="w"> </span>consumption<span class="w"> </span>budget<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">  </span>--budget-name<span class="w"> </span><span class="s2">"monthly-sub-budget"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
-</code></pre></div>
+<p><img alt="Budgets diagram: Costs (8 to 24 hours old), Budget (checked once a day), Mail to the team, Action group: ticket, automation" src="kroki-generated-f0511dc8-146b-3697-838f-56ea5b491552.svg" /></p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.</code></td>
-<td>Ensure your user account has the Cost Management Contributor role assigned on the subscription.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">A budget isn't a limit</p>
+<p>Everything keeps running, even at 500 %. And it's slow: costs are 8 to 24 hours old, and the budget is checked once a day. A mistake can run for two days before the mail comes.</p>
 </div>
-<h2 id="scope-options">Scope Options<a class="headerlink" href="#scope-options" title="Permanent link">&para;</a></h2>
-<p>Budgets can target different scopes. Use the narrowest scope that makes sense for the use case.</p>
+<h2 id="good-thresholds">Good thresholds<a class="headerlink" href="#good-thresholds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scope</th>
-<th>Resource ID Pattern</th>
-<th>Use Case</th>
+<th>Threshold</th>
+<th>Kind</th>
+<th>Who</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Management Group</td>
-<td><code>/providers/Microsoft.Management/managementGroups/&lt;mg-id&gt;</code></td>
-<td>Organisation-wide cap</td>
-</tr>
-<tr>
-<td>Subscription</td>
-<td><code>/subscriptions/&lt;sub-id&gt;</code></td>
-<td>Per-environment budget</td>
-</tr>
-<tr>
-<td>Resource Group</td>
-<td><code>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;</code></td>
-<td>Per-team or per-project</td>
-</tr>
-<tr>
-<td>Billing Account</td>
-<td><code>/providers/Microsoft.Billing/billingAccounts/&lt;id&gt;</code></td>
-<td>EA/MCA billing control</td>
-</tr>
-<tr>
-<td>Invoice Section</td>
-<td><code>/providers/Microsoft.Billing/billingAccounts/&lt;id&gt;/invoiceSections/&lt;id&gt;</code></td>
-<td>Department-level</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a resource-group-scoped budget (no notifications)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>consumption<span class="w"> </span>budget<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--budget-name<span class="w"> </span><span class="s2">"team-alpha-monthly"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-team-alpha<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--category<span class="w"> </span>cost<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--amount<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--time-grain<span class="w"> </span>monthly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--start-date<span class="w"> </span><span class="m">2026</span>-12-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--end-date<span class="w"> </span><span class="m">2027</span>-12-01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.Consumption/budgets/write'.</code></td>
-<td>Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="alert-thresholds">Alert Thresholds<a class="headerlink" href="#alert-thresholds" title="Permanent link">&para;</a></h2>
-<p>Each budget supports up to five notification rules. Notifications fire when actual or forecasted spend crosses a percentage of the budget amount.</p>
-<h3 id="threshold-types">Threshold Types<a class="headerlink" href="#threshold-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Actual</td>
-<td>Fires when cumulative spend in the period exceeds the threshold</td>
-</tr>
-<tr>
-<td>Forecasted</td>
-<td>Fires when projected end-of-period spend exceeds the threshold</td>
-</tr>
-</tbody>
-</table>
-<p>Recommended tier structure:</p>
-<table>
-<thead>
-<tr>
-<th>Threshold %</th>
-<th>Threshold Type</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>70 %</td>
-<td>Forecasted</td>
-<td>Early awareness</td>
-</tr>
-<tr>
-<td>90 %</td>
-<td>Forecasted</td>
-<td>Time to investigate</td>
-</tr>
 <tr>
 <td>80 %</td>
 <td>Actual</td>
-<td>Confirmed trending high</td>
+<td>Team</td>
+<td>Look</td>
+</tr>
+<tr>
+<td>100 %</td>
+<td><strong>Forecast</strong></td>
+<td>Team and its leader</td>
+<td>There's still time to act. This is the most useful one</td>
 </tr>
 <tr>
 <td>100 %</td>
 <td>Actual</td>
-<td>Budget breached</td>
+<td>The same, and accounting</td>
+<td>Explain</td>
+</tr>
+<tr>
+<td>120 %</td>
+<td>Actual</td>
+<td>Management</td>
+<td>Decide</td>
 </tr>
 </tbody>
 </table>
-<h2 id="action-groups">Action Groups<a class="headerlink" href="#action-groups" title="Permanent link">&para;</a></h2>
-<p>In addition to email notifications, budgets can trigger an Azure Action Group to run Logic Apps, webhooks, or Function Apps.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create an Action Group for budget alerts</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-finops<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--name<span class="w"> </span>ag-budget-alerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--short-name<span class="w"> </span>budg-alert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--action<span class="w"> </span>email<span class="w"> </span>finops-team<span class="w"> </span>finops@example.com
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Get the Action Group resource ID</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>az<span class="w"> </span>monitor<span class="w"> </span>action-group<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-finops<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--name<span class="w"> </span>ag-budget-alerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>--query<span class="w"> </span>id<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--output<span class="w"> </span>tsv
+<p>As the amount, take the average of the last three months plus 10 %. A budget that's exceeded each month is ignored.</p>
+<h2 id="create">Create<a class="headerlink" href="#create" title="Permanent link">&para;</a></h2>
+<p>In the portal: <strong>Cost Management</strong> → <strong>Budgets</strong> → <strong>Add</strong>. For many subscriptions, better as a file. <code>budget.bicep</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>targetScope = 'subscription'
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>param amount int
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>param contact string
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>param startDate string // first day of a month, for example 2027-01-01
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>resource budget 'Microsoft.Consumption/budgets@2024-08-01' = {
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  name: 'monthly'
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  properties: {
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    category: 'Cost'
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    amount: amount
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    timeGrain: 'Monthly'
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    timePeriod: { startDate: startDate }
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    notifications: {
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>      actual80: {
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        enabled: true
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        operator: 'GreaterThan'
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        threshold: 80
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        thresholdType: 'Actual'
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        contactEmails: [ contact ]
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      }
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      forecast100: {
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        enabled: true
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        operator: 'GreaterThan'
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        threshold: 100
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        thresholdType: 'Forecasted'
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        contactEmails: [ contact ]
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      }
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    }
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>  }
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>}
 </code></pre></div>
-<h2 id="budget-best-practices">Budget Best Practices<a class="headerlink" href="#budget-best-practices" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>deployment<span class="w"> </span>sub<span class="w"> </span>create<span class="w"> </span>--location<span class="w"> </span>westeurope<span class="w"> </span>--template-file<span class="w"> </span>budget.bicep<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--parameters<span class="w"> </span><span class="nv">amount</span><span class="o">=</span><span class="m">2000</span><span class="w"> </span><span class="nv">contact</span><span class="o">=</span>team-shop@example.com<span class="w"> </span><span class="nv">startDate</span><span class="o">=</span><span class="m">2027</span>-01-01
+</code></pre></div>
+<p>Without an end date, a budget from a file runs for ten years. In the portal, look at the date: after it, the budget is silent.</p>
+<h2 id="where">Where?<a class="headerlink" href="#where" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Practice</th>
-<th>Rationale</th>
+<th>Level</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Set budgets at subscription and RG level</td>
-<td>Dual coverage — broad and granular</td>
+<td>Subscription</td>
+<td>Always</td>
 </tr>
 <tr>
-<td>Use forecasted thresholds at 90%</td>
-<td>Early warning before actual breach</td>
+<td>Resource group</td>
+<td>Projects in a shared subscription</td>
 </tr>
 <tr>
-<td>Attach Action Group for auto-remediation</td>
-<td>Enables automated shutdown of non-prod VMs</td>
+<td>Management group</td>
+<td>Department</td>
 </tr>
 <tr>
-<td>Review and update amounts quarterly</td>
-<td>Aligns budgets with approved spend plans</td>
-</tr>
-<tr>
-<td>Tag budgets with owner metadata</td>
-<td>Accountability for overspend</td>
+<td>With a filter on a tag</td>
+<td>Application across several subscriptions</td>
 </tr>
 </tbody>
 </table>
+<h2 id="let-something-happen">Let something happen<a class="headerlink" href="#let-something-happen" title="Permanent link">&para;</a></h2>
+<p>A budget can start an <strong>action group</strong> (for subscriptions and resource groups): ticket, Teams, or an automation that stops test VMs. <strong>Never stop production automatically.</strong> For Sandbox it's a good idea.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No mail</td>
+<td>Address is wrong, spam, budget has ended</td>
+<td>Sender is <code>azure-noreply@microsoft.com</code></td>
+</tr>
+<tr>
+<td>Can't be created</td>
+<td>No rights to see costs (EA)</td>
+<td><a href="../cost-management/#rights">Rights</a></td>
+</tr>
+<tr>
+<td>Warning at the start of the month</td>
+<td>Reservation was paid at once</td>
+<td>Use the forecast, or plan for the month</td>
+</tr>
+<tr>
+<td>Amount is in another currency</td>
+<td>Always the currency of the contract</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets">Create budgets</a></li>
+<li><a href="https://learn.microsoft.com/azure/templates/microsoft.consumption/budgets">Bicep reference</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario">Start an automation</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cost-alerts/">Cost Alerts</a></li>
+<li><a href="../cost-management/">Azure Cost Management</a></li>
+</ul>
 
 
 
@@ -8606,7 +8534,7 @@ Azure Cost Management budgets let you set spending thresholds and trigger alerts
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

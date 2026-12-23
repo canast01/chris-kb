@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Policy compliance reviews evaluate the current state of resources against assigned policies and surface non-compliant resources. Regular compliance...">
+        <meta name="description" content="Monthly Azure Policy review: queries for all subscriptions, a list for each team, start a new check, repair, and proof for the auditor.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Compliance Review", "url": "https://chrisanastasiadis.com/cloud/azure/governance/compliance-review/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Policy compliance reviews evaluate the current state of resources against assigned policies and surface non-compliant resources. Regular compliance...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Compliance Review", "url": "https://chrisanastasiadis.com/cloud/azure/governance/compliance-review/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Monthly Azure Policy review: queries for all subscriptions, a list for each team, start a new check, repair, and proof for the auditor.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Compliance Review - Chris KB" />
-<meta property="og:description" content="Azure Policy compliance reviews evaluate the current state of resources against assigned policies and surface non-compliant resources. Regular compliance..." />
+<meta property="og:description" content="Monthly Azure Policy review: queries for all subscriptions, a list for each team, start a new check, repair, and proof for the auditor." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/compliance-review/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/compliance-review/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Compliance Review - Chris KB" />
-<meta property="twitter:description" content="Azure Policy compliance reviews evaluate the current state of resources against assigned policies and surface non-compliant resources. Regular compliance..." />
+<meta property="twitter:description" content="Monthly Azure Policy review: queries for all subscriptions, a list for each team, start a new check, repair, and proof for the auditor." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/compliance-review/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,196 +8354,141 @@
 
 <h1 id="compliance-review">Compliance Review<a class="headerlink" href="#compliance-review" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Policy compliance reviews evaluate the current state of resources against assigned policies and surface non-compliant resources. Regular compliance reviews are essential for maintaining governance standards and preparing for audits.
+Once a month: which rules are broken, by whom, and is it getting better?
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="compliance-review-cycle">Compliance Review Cycle<a class="headerlink" href="#compliance-review-cycle" title="Permanent link">&para;</a></h2>
-<p><img alt="Compliance Review Cycle diagram: Evaluation every 24 hours, on a change or on demand, Any resources non-compliant?, Export the report" src="kroki-generated-719fd3e6-a3ac-3f1e-b56d-280a8a20a6f2.svg" /></p>
-<h2 id="compliance-dashboard">Compliance Dashboard<a class="headerlink" href="#compliance-dashboard" title="Permanent link">&para;</a></h2>
-<p>The compliance dashboard in the portal shows an overall compliance percentage and breaks it down by policy assignment. Use the CLI for scripted reporting.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get overall compliance summary for a subscription</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Get compliance summary at management group scope</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Trigger an on-demand compliance scan</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>trigger-scan<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Trigger scan for a specific resource group</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>trigger-scan<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-production
+<p><img alt="Compliance Review diagram: 1. Numbers, 2. List for each team, 3. Repair or exempt, 4. Report, next month" src="kroki-generated-95a97499-8976-3fe6-a1a3-f3b92e3b4152.svg" /></p>
+<h2 id="1-the-numbers">1. The numbers<a class="headerlink" href="#1-the-numbers" title="Permanent link">&para;</a></h2>
+<p>In <strong>Resource Graph Explorer</strong>, for all subscriptions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">policyresources</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.policyinsights/policystates"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">complianceState</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"NonCompliant"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">Resources</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">dcount</span><span class="p">(</span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">resourceId</span><span class="p">))</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Rule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">policyDefinitionName</span><span class="p">),</span><span class="w"> </span><span class="n">Effect</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tostring</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">policyDefinitionAction</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">Resources</span><span class="w"> </span><span class="n">desc</span>
 </code></pre></div>
-<h3 id="compliance-state-values">Compliance State Values<a class="headerlink" href="#compliance-state-values" title="Permanent link">&para;</a></h3>
+<p>For ready policies, <code>Rule</code> is a long number. Its name: <code>az policy definition show --name &lt;number&gt; --query displayName</code>.</p>
+<p>Or with a command for one subscription:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span>--query<span class="w"> </span><span class="s2">"results.{resources:nonCompliantResources, rules:nonCompliantPolicies}"</span>
+</code></pre></div>
+<h2 id="2-a-list-for-each-team">2. A list for each team<a class="headerlink" href="#2-a-list-for-each-team" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"complianceState eq 'NonCompliant'"</span><span class="w"> </span>--top<span class="w"> </span><span class="m">5000</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{group:resourceGroup, resource:resourceId, rule:policyDefinitionReferenceId, since:timestamp}"</span><span class="w"> </span>--output<span class="w"> </span>tsv<span class="w"> </span>&gt;<span class="w"> </span>bad.tsv
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cut<span class="w"> </span>-f1<span class="w"> </span>bad.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
+</code></pre></div>
+<p>Find the team through the tag <code>owner</code> of the resource group. A list without a name isn't repaired by anybody.</p>
+<h2 id="3-repair-or-exempt">3. Repair or exempt<a class="headerlink" href="#3-repair-or-exempt" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Property is wrong</td>
+<td>The team corrects it in its Bicep or Terraform. <strong>Not</strong> only in the portal, otherwise it comes back</td>
+</tr>
+<tr>
+<td>Something is missing (logs, agent, tag)</td>
+<td><a href="../assignments/#policies-that-repair">Remediation task</a></td>
+</tr>
+<tr>
+<td>Resource isn't needed</td>
+<td>Delete it through the team</td>
+</tr>
+<tr>
+<td>Can't be changed now</td>
+<td><a href="../exemptions/">Exemption</a> with an end date</td>
+</tr>
+<tr>
+<td>Rule makes no sense</td>
+<td>Change the rule</td>
+</tr>
+</tbody>
+</table>
+<p>Afterwards start a new check. Without it, the result can be a day old:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>trigger-scan<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;
+</code></pre></div>
+<p>The command waits until it's finished. For a whole subscription, add <code>--no-wait</code>.</p>
+<h2 id="4-the-report">4. The report<a class="headerlink" href="#4-the-report" title="Permanent link">&para;</a></h2>
+<p>Four numbers are enough: percent compliant, new cases, solved cases, open exemptions. Compare them with last month.</p>
+<p><strong>For the auditor:</strong> Azure keeps only the newest state, and changes for a short time. If you have to prove how it was in March, export it every month, or send the data to a workspace. Standards such as ISO or PCI: <strong>Defender for Cloud</strong> → <strong>Regulatory compliance</strong> → <strong>Download report</strong>.</p>
+<h2 id="what-the-states-mean">What the states mean<a class="headerlink" href="#what-the-states-mean" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>State</th>
-<th>Description</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Compliant</td>
-<td>Resource satisfies all assigned policy conditions</td>
+<td>Fits</td>
 </tr>
 <tr>
-<td>NonCompliant</td>
-<td>Resource violates at least one policy condition</td>
+<td>Non-compliant</td>
+<td>Doesn't fit</td>
 </tr>
 <tr>
 <td>Exempt</td>
-<td>Resource has an active policy exemption</td>
+<td>Exemption</td>
 </tr>
 <tr>
-<td>Conflict</td>
-<td>Two policies produce conflicting evaluations</td>
+<td>Conflicting</td>
+<td>Two policies contradict each other</td>
 </tr>
 <tr>
 <td>Not started</td>
-<td>Evaluation has not yet run for this resource</td>
+<td>Not checked yet</td>
+</tr>
+<tr>
+<td>Unknown</td>
+<td>Somebody must judge it by hand</td>
 </tr>
 </tbody>
 </table>
-<h2 id="non-compliant-resources">Non-Compliant Resources<a class="headerlink" href="#non-compliant-resources" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all non-compliant resources in a subscription</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Non-compliant resources for a specific policy assignment</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"policyAssignmentName eq 'deny-public-ip' and complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Non-compliant resources with reason</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Resource:resourceId, Policy:policyDefinitionName, Reason:policyDefinitionReferenceId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># Count of non-compliant resources per policy</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[0].policyAssignments[].{Policy:policyAssignmentName, NonCompliant:results.nonCompliantResources}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="remediation-tasks">Remediation Tasks<a class="headerlink" href="#remediation-tasks" title="Permanent link">&para;</a></h2>
-<p>Policies with <code>deployIfNotExists</code> or <code>modify</code> effects can create remediation tasks to bring non-compliant resources into compliance automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a remediation task for a policy assignment</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"remediate-diag-settings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/deploy-diag-settings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--resource-discovery-mode<span class="w"> </span>ReEvaluateCompliance
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Create a remediation task for a specific resource group</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"remediate-tags-rg"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/inherit-env-tag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-production
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># List remediation tasks</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Show status of a remediation task</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"remediate-diag-settings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># Cancel a running remediation task</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>cancel<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"remediate-diag-settings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-</code></pre></div>
-<h3 id="remediation-task-states">Remediation Task States<a class="headerlink" href="#remediation-task-states" title="Permanent link">&para;</a></h3>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Description</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Queued</td>
-<td>Task created; waiting to start</td>
+<td>100 %, but you don't believe it</td>
+<td>The policy applies to no resource at all</td>
+<td>Look at the number of checked resources</td>
 </tr>
 <tr>
-<td>Running</td>
-<td>Actively remediating resources</td>
+<td>Percentage jumps</td>
+<td>Many new resources, or a new rule</td>
+<td>Look at numbers, not percent</td>
 </tr>
 <tr>
-<td>Succeeded</td>
-<td>All targeted resources remediated</td>
-</tr>
-<tr>
-<td>Failed</td>
-<td>One or more remediations failed</td>
-</tr>
-<tr>
-<td>Canceled</td>
-<td>Task was manually cancelled</td>
+<td>Resource is already deleted</td>
+<td>Old state</td>
+<td>New check</td>
 </tr>
 </tbody>
 </table>
-<h2 id="compliance-review-cadence">Compliance Review Cadence<a class="headerlink" href="#compliance-review-cadence" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Review Type</th>
-<th>Frequency</th>
-<th>Scope</th>
-<th>Owner</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Automated scan</td>
-<td>Daily (triggered by deployment)</td>
-<td>All subscriptions</td>
-<td>Platform team</td>
-</tr>
-<tr>
-<td>Non-compliant triage</td>
-<td>Weekly</td>
-<td>New non-compliant resources</td>
-<td>Governance lead</td>
-</tr>
-<tr>
-<td>Remediation sprint</td>
-<td>Monthly</td>
-<td>Backlog of non-compliant resources</td>
-<td>All engineering teams</td>
-</tr>
-<tr>
-<td>Audit preparation</td>
-<td>Quarterly</td>
-<td>Full compliance posture + exemptions review</td>
-<td>Security + Governance</td>
-</tr>
-</tbody>
-</table>
-<h2 id="exporting-compliance-data">Exporting Compliance Data<a class="headerlink" href="#exporting-compliance-data" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Export all compliance states to JSON for audit reporting</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>compliance-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Export non-compliant only</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>non-compliant-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data">Get results</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/compliance-states">What the states mean</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/samples/resource-graph-samples">Queries</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-policy/">Azure Policy</a></li>
+<li><a href="../../security/secure-score/">Secure Score</a></li>
+</ul>
 
 
 
@@ -8559,7 +8511,7 @@ Azure Policy compliance reviews evaluate the current state of resources against 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

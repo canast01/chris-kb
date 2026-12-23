@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism...">
+        <meta name="description" content="Assign Azure policies and initiatives: the right level, only watch at first, values, exclusions, rights for automatic repair, and changing an assignment without a gap.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Policy and Initiative Assignments", "url": "https://chrisanastasiadis.com/cloud/azure/governance/assignments/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Policy and Initiative Assignments", "url": "https://chrisanastasiadis.com/cloud/azure/governance/assignments/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Assign Azure policies and initiatives: the right level, only watch at first, values, exclusions, rights for automatic repair, and changing an assignment without a gap.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Policy and Initiative Assignments - Chris KB" />
-<meta property="og:description" content="A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism..." />
+<meta property="og:description" content="Assign Azure policies and initiatives: the right level, only watch at first, values, exclusions, rights for automatic repair, and changing an assignment without a gap." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/assignments/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/assignments/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Policy and Initiative Assignments - Chris KB" />
-<meta property="twitter:description" content="A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism..." />
+<meta property="twitter:description" content="Assign Azure policies and initiatives: the right level, only watch at first, values, exclusions, rights for automatic repair, and changing an assignment without a gap." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/assignments/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,180 +8354,145 @@
 
 <h1 id="policy-and-initiative-assignments">Policy and Initiative Assignments<a class="headerlink" href="#policy-and-initiative-assignments" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-A policy assignment connects a policy definition or initiative (policy set) to a specific scope in the Azure hierarchy. The assignment is the mechanism that makes a policy active and enforceable.
+A policy does nothing until you assign it. The assignment says where it applies, with which values, and whether it only watches.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="policy-assignment-scope-hierarchy">Policy Assignment Scope Hierarchy<a class="headerlink" href="#policy-assignment-scope-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="Policy Assignment Scope Hierarchy diagram: Management group, Subscription, Resource group, Resource, Exclusion or exemption leaves out a chosen scope, inherits" src="kroki-generated-69cca0cb-2726-3c24-a5db-eb5bcb9e7da8.svg" /></p>
-<h2 id="creating-a-policy-assignment">Creating a Policy Assignment<a class="headerlink" href="#creating-a-policy-assignment" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Assign a built-in policy by definition ID</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"9daedab3-fb2d-461e-b861-71790eead4f6"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Deny creation of public IP addresses"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Deny Public IP Addresses"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Assign policy at resource group scope</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"require-tags-rg"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"96670d01-0a4d-4649-9c89-2d3abc0a5025"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-production"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"tagName": {"value": "environment"}}'</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Assign policy at management group scope</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"audit-storage-https"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"404c3081-a854-4457-ae30-26a93ef643f9"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/mg-platform"</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># List all assignments on a scope</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># Show a specific assignment</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Delete an assignment</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span>
-</code></pre></div>
-<h2 id="assignment-scope">Assignment Scope<a class="headerlink" href="#assignment-scope" title="Permanent link">&para;</a></h2>
-<p>The scope of an assignment determines which resources are evaluated.</p>
+<p><img alt="Policy and Initiative Assignments diagram: Definition or initiative, Assignment: place, values, mode, Management group, subscription or resource group" src="kroki-generated-f33430b2-2118-35af-af9d-85aaba90d7eb.svg" /></p>
+<h2 id="where">Where?<a class="headerlink" href="#where" title="Permanent link">&para;</a></h2>
+<p>As high as the rule applies <strong>without</strong> many exceptions:</p>
 <table>
 <thead>
 <tr>
-<th>Scope Level</th>
+<th>Level</th>
 <th>Example</th>
-<th>Typical Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Management Group</td>
-<td><code>/providers/Microsoft.Management/managementGroups/&lt;mg&gt;</code></td>
-<td>Organisation-wide baseline</td>
+<td>Management group "Company"</td>
+<td>Allowed regions</td>
+</tr>
+<tr>
+<td>Management group "Production"</td>
+<td>Backup is required</td>
 </tr>
 <tr>
 <td>Subscription</td>
-<td><code>/subscriptions/&lt;sub-id&gt;</code></td>
-<td>Environment-level controls</td>
+<td>Special rules for one application</td>
 </tr>
 <tr>
-<td>Resource Group</td>
-<td><code>/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;</code></td>
-<td>Team or workload-specific</td>
-</tr>
-<tr>
-<td>Resource</td>
-<td>Full resource ARM ID</td>
-<td>Edge-case single-resource control</td>
+<td>Resource group</td>
+<td>Only for tests</td>
 </tr>
 </tbody>
 </table>
-<p>Assignments inherit downward — a policy assigned at MG scope applies to all subscriptions and resource groups within that MG.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p>Policy parameters allow a single policy definition to be reused across assignments with different configuration values.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Assign policy with multiple parameters</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"allowed-locations"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"e56962a6-4747-49cd-b67b-bf8b01975c4f"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    "listOfAllowedLocations": {</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">      "value": ["uksouth", "ukwest", "northeurope"]</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    }</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># View the parameters of an existing assignment</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"allowed-locations"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"parameters"</span>
+<p>It's inherited downwards. Several assignments add up; the strictest wins.</p>
+<h2 id="assign-only-watching">Assign, only watching<a class="headerlink" href="#assign-only-watching" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>allowed-regions<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Only European regions"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--policy<span class="w"> </span>e56962a6-4747-49cd-b67b-bf8b01975c4c<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--scope<span class="w"> </span>/providers/Microsoft.Management/managementGroups/mg-company<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"listOfAllowedLocations":{"value":["westeurope","northeurope","global"]}}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--enforcement-mode<span class="w"> </span>DoNotEnforce
 </code></pre></div>
-<h2 id="exemptions">Exemptions<a class="headerlink" href="#exemptions" title="Permanent link">&para;</a></h2>
-<p>Specific resources or resource groups can be excluded from an assignment using exclusions (set at assignment time) or exemptions (created post-assignment).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add an exclusion scope at assignment creation time</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"9daedab3-fb2d-461e-b861-71790eead4f6"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--not-scopes<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Create an exemption for a specific resource after assignment</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>az<span class="w"> </span>policy<span class="w"> </span>exemption<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"legacy-vm-exemption"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/deny-public-ip"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-legacy/providers/Microsoft.Compute/virtualMachines/vm-legacy-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--exemption-category<span class="w"> </span>Waiver<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--expires-on<span class="w"> </span><span class="m">2026</span>-12-31T00:00:00Z
+<ul>
+<li><code>e56962a6-…</code> is the ready policy <em>Allowed locations</em>.</li>
+<li><code>DoNotEnforce</code>: results are shown, but nothing is refused.</li>
+<li>For an initiative, use <code>--policy-set-definition</code> instead of <code>--policy</code>.</li>
+<li>The name can have up to 24 characters at a management group.</li>
+</ul>
+<p>Later turn it on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>update<span class="w"> </span>--name<span class="w"> </span>allowed-regions<span class="w"> </span>--scope<span class="w"> </span>/providers/Microsoft.Management/managementGroups/mg-company<span class="w"> </span>--enforcement-mode<span class="w"> </span>Default
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="a-message-that-helps">A message that helps<a class="headerlink" href="#a-message-that-helps" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>non-compliance-message<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>allowed-regions<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--scope<span class="w"> </span>/providers/Microsoft.Management/managementGroups/mg-company<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--message<span class="w"> </span><span class="s2">"Only West Europe and North Europe are allowed. Questions: cloud-team@example.com"</span>
+</code></pre></div>
+<h2 id="policies-that-repair">Policies that repair<a class="headerlink" href="#policies-that-repair" title="Permanent link">&para;</a></h2>
+<p><code>Modify</code> and <code>DeployIfNotExists</code> need an identity with rights:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>logs-to-ws<span class="w"> </span>--scope<span class="w"> </span>&lt;scope&gt;<span class="w"> </span>--policy<span class="w"> </span>&lt;policy-id&gt;<span class="w"> </span>--params<span class="w"> </span>@params.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--mi-system-assigned<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--role<span class="w"> </span>Contributor<span class="w"> </span>--identity-scope<span class="w"> </span>&lt;scope&gt;
+</code></pre></div>
+<p>Give only the role that the definition names under <code>roleDefinitionIds</code>, not always Contributor. New resources are repaired by themselves. For the <strong>old</strong> ones:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>logs-old<span class="w"> </span>--policy-assignment<span class="w"> </span>&lt;assignment-id&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>policy<span class="w"> </span>remediation<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>logs-old<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{state:provisioningState, done:deploymentStatus}"</span>
+</code></pre></div>
+<p>Start with one resource group. As standard, one task repairs 500 resources.</p>
+<h2 id="exclusion-or-exemption">Exclusion or exemption?<a class="headerlink" href="#exclusion-or-exemption" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>Exclusion (<code>--not-scopes</code>)</th>
+<th><a href="../exemptions/">Exemption</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Policy definition not found with id '9daedab3-fb2d-461e-b861-71790eead4f6'.</code></td>
-<td>Verify the policy definition ID exists in your subscription using <code>az policy definition show --name &lt;definition-id&gt;</code>; built-in IDs differ from custom ones.</td>
+<td>Visible in the report</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>End date</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Reason</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>For</td>
+<td>Whole areas such as Sandbox</td>
+<td>Single cases</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="assignment-managed-identity">Assignment Managed Identity<a class="headerlink" href="#assignment-managed-identity" title="Permanent link">&para;</a></h2>
-<p>Policies with the <code>deployIfNotExists</code> or <code>modify</code> effect require a managed identity to perform remediation actions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Assign policy with system-assigned managed identity for remediation</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"deploy-diag-settings"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"&lt;policy-definition-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--mi-system-assigned<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--location<span class="w"> </span>uksouth
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># List assignments that have a managed identity</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?identity != null].{Name:name, IdentityType:identity.type}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--output<span class="w"> </span>table
+<h2 id="what-applies-here">What applies here?<a class="headerlink" href="#what-applies-here" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--disable-scope-strict-match<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:displayName, mode:enforcementMode, from:scope}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="common-assignment-patterns">Common Assignment Patterns<a class="headerlink" href="#common-assignment-patterns" title="Permanent link">&para;</a></h2>
+<p><code>--disable-scope-strict-match</code> also shows the inherited ones.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Pattern</th>
-<th>Description</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Baseline at MG scope</td>
-<td>Apply audit policies to all subscriptions via management group</td>
+<td>New resource is allowed although it's forbidden</td>
+<td>Mode <code>DoNotEnforce</code>, or less than 15 minutes old</td>
+<td>Check the mode</td>
 </tr>
 <tr>
-<td>Deny at subscription scope</td>
-<td>Block dangerous operations per environment</td>
+<td>Repair does nothing</td>
+<td>Identity without a role; the portal gives it by itself, commands don't always</td>
+<td>Give the role at the right place</td>
 </tr>
 <tr>
-<td>Modify at RG scope</td>
-<td>Auto-tag resources on creation within a team's RG</td>
-</tr>
-<tr>
-<td>Exemption with expiry</td>
-<td>Time-bound exception for legacy resources or migration windows</td>
+<td>Values can't be changed</td>
+<td>Definition doesn't allow it</td>
+<td>Update the assignment with <code>--params</code>, or a new version of the definition</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure">Assignment</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/how-to/remediate-resources">Repair</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-policy/">Azure Policy</a></li>
+<li><a href="../initiatives/">Initiatives</a></li>
+</ul>
 
 
 
@@ -8543,7 +8515,7 @@ A policy assignment connects a policy definition or initiative (policy set) to a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

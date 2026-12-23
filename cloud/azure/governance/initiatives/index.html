@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies...">
+        <meta name="description" content="Azure Policy initiatives: ready packages for standards, build your own, one place for the values, turn off a single rule, and versions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Initiatives (Policy Sets)", "url": "https://chrisanastasiadis.com/cloud/azure/governance/initiatives/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Initiatives (Policy Sets)", "url": "https://chrisanastasiadis.com/cloud/azure/governance/initiatives/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Policy initiatives: ready packages for standards, build your own, one place for the values, turn off a single rule, and versions.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Initiatives (Policy Sets) - Chris KB" />
-<meta property="og:description" content="An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies..." />
+<meta property="og:description" content="Azure Policy initiatives: ready packages for standards, build your own, one place for the values, turn off a single rule, and versions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/initiatives/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/initiatives/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Initiatives (Policy Sets) - Chris KB" />
-<meta property="twitter:description" content="An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies..." />
+<meta property="twitter:description" content="Azure Policy initiatives: ready packages for standards, build your own, one place for the values, turn off a single rule, and versions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/initiatives/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,168 +8354,99 @@
 
 <h1 id="initiatives-policy-sets">Initiatives (Policy Sets)<a class="headerlink" href="#initiatives-policy-sets" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-An initiative (formerly called a policy set definition) groups multiple related policy definitions into a single assignable unit. This simplifies governance by allowing you to assign and track a set of related controls as one entity.
+An initiative puts many policies in one package. You assign it once and get one result.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="initiative-policy-set-structure">Initiative (Policy Set) Structure<a class="headerlink" href="#initiative-policy-set-structure" title="Permanent link">&para;</a></h2>
-<p><img alt="Initiative (Policy Set) Structure" src="../../../../assets/cloud-azure-governance-initiatives-mermaid-svg.svg" /></p>
-<h2 id="creating-an-initiative">Creating an Initiative<a class="headerlink" href="#creating-an-initiative" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a custom initiative from a JSON definition file</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"org-baseline-security"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Organisation Baseline Security Controls"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Core security policies applied to all subscriptions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--definitions<span class="w"> </span>initiative-policies.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--params<span class="w"> </span>initiative-params.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Create a simpler initiative at subscription scope</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"team-tagging-initiative"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--display-name<span class="w"> </span><span class="s2">"Team Tagging Standards"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--definitions<span class="w"> </span><span class="s1">'[</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s1">    {</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s1">      "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/96670d01-0a4d-4649-9c89-2d3abc0a5025",</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s1">      "policyDefinitionReferenceId": "require-environment-tag",</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">      "parameters": {"tagName": {"value": "environment"}}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">    },</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">    {</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">      "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/96670d01-0a4d-4649-9c89-2d3abc0a5025",</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">      "policyDefinitionReferenceId": "require-team-tag",</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s1">      "parameters": {"tagName": {"value": "team"}}</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s1">    }</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">  ]'</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># List all initiative definitions (built-in and custom)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Name:displayName, Type:policyType, ID:name}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Show a specific initiative</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"org-baseline-security"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="c1"># Update an initiative</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"org-baseline-security"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">  </span>--definitions<span class="w"> </span>updated-initiative-policies.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="c1"># Delete an initiative</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"org-baseline-security"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">  </span>--management-group<span class="w"> </span>&lt;mg-id&gt;
+<p><img alt="Initiatives (Policy Sets) diagram: Policy: regions, Policy: HTTPS, Policy: tags, Initiative &#x27;Company basics&#x27;, One assignment" src="kroki-generated-1188c873-ac25-351a-a7f0-537d871780cb.svg" /></p>
+<h2 id="why-a-package">Why a package?<a class="headerlink" href="#why-a-package" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One assignment instead of thirty. There can be only 200 for each place.</li>
+<li>One percentage in the report.</li>
+<li>A new rule comes into the package, and applies everywhere at once. That's an advantage and a danger.</li>
+</ul>
+<p>Even for a single policy, a package is a good idea if you expect more.</p>
+<h2 id="ready-packages">Ready packages<a class="headerlink" href="#ready-packages" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft cloud security benchmark</td>
+<td>Basis; Defender for Cloud assigns it by itself</td>
+</tr>
+<tr>
+<td>ISO 27001, PCI DSS, NIST SP 800-53, CIS</td>
+<td>Showing the auditor</td>
+</tr>
+<tr>
+<td>Enable Azure Monitor for VMs with AMA</td>
+<td>Agent on all servers</td>
+</tr>
+<tr>
+<td>Enable audit category group resource logging</td>
+<td>Logs of all services</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?policyType=='BuiltIn' &amp;&amp; contains(displayName, 'ISO')].{name:displayName, id:name}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="parameter-mapping">Parameter Mapping<a class="headerlink" href="#parameter-mapping" title="Permanent link">&para;</a></h2>
-<p>Initiative-level parameters allow a single assignment to pass values into multiple member policies. Define the initiative parameter once and reference it in member policy parameter values.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"allowedLocations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Array"</span><span class="p">,</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"displayName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allowed Locations"</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"List of Azure regions that resources may be deployed to"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
+<div class="admonition note">
+<p class="admonition-title">Green doesn't mean certified</p>
+<p>The packages check only what can be measured in Azure. A standard also demands processes, training and contracts.</p>
+</div>
+<h2 id="build-your-own">Build your own<a class="headerlink" href="#build-your-own" title="Permanent link">&para;</a></h2>
+<p><code>basics.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">[</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"policyDefinitionReferenceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"regions"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"policyDefinitionId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c"</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"listOfAllowedLocations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[parameters('regions')]"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"policyDefinitionReferenceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"storage-https"</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">"policyDefinitionId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9"</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"effect"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[parameters('storageEffect')]"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">]</span>
 </code></pre></div>
-<p>Reference initiative parameters from member policies:</p>
+<p><code>params.json</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"policyDefinitionId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4f"</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"policyDefinitionReferenceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allowed-locations-vms"</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">"listOfAllowedLocations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[parameters('allowedLocations')]"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"regions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Array"</span><span class="p">,</span><span class="w"> </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"displayName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allowed regions"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"storageEffect"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"String"</span><span class="p">,</span><span class="w"> </span><span class="nt">"allowedValues"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Audit"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Disabled"</span><span class="p">],</span><span class="w"> </span><span class="nt">"defaultValue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Audit"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="assigning-an-initiative">Assigning an Initiative<a class="headerlink" href="#assigning-an-initiative" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Assign a custom initiative to a subscription</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"baseline-security-assignment"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--policy-set-definition<span class="w"> </span><span class="s2">"org-baseline-security"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"allowedLocations": {"value": ["uksouth", "ukwest"]}}'</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Assign a built-in initiative (e.g., CIS Microsoft Azure Foundations Benchmark)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"cis-benchmark"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>--policy-set-definition<span class="w"> </span><span class="s2">"06f19060-9e68-4070-92ca-f15cc126059e"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--mi-system-assigned<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>--location<span class="w"> </span>uksouth
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># List initiative assignments</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?policyDefinitionId != null &amp;&amp; contains(policyDefinitionId, 'policySetDefinitions')]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>--output<span class="w"> </span>table
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>policy<span class="w"> </span>set-definition<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>company-basics<span class="w"> </span>--display-name<span class="w"> </span><span class="s2">"Company basics"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--definitions<span class="w"> </span>basics.json<span class="w"> </span>--params<span class="w"> </span>params.json<span class="w"> </span>--management-group<span class="w"> </span>mg-company
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The policy assignment 'baseline-security-assignment' already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="common-built-in-initiatives">Common Built-in Initiatives<a class="headerlink" href="#common-built-in-initiatives" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Initiative</th>
-<th>ID</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Azure Security Benchmark</td>
-<td>1f3afdf9-d0c9-4c3d-847f-89da613e70a8</td>
-<td>Microsoft security baseline</td>
-</tr>
-<tr>
-<td>CIS Azure Foundations Benchmark</td>
-<td>06f19060-9e68-4070-92ca-f15cc126059e</td>
-<td>CIS Level 1 controls</td>
-</tr>
-<tr>
-<td>NIST SP 800-53 Rev. 5</td>
-<td>cf25b9c1-bd23-4eb6-bd2c-f4f3ac644a5f</td>
-<td>US federal compliance</td>
-</tr>
-<tr>
-<td>ISO 27001:2013</td>
-<td>89c6cddc-1c73-4ac1-b19c-54d1a15a42f9</td>
-<td>ISO 27001 mapping</td>
-</tr>
-</tbody>
-</table>
-<h2 id="compliance-rollup">Compliance Rollup<a class="headerlink" href="#compliance-rollup" title="Permanent link">&para;</a></h2>
-<p>Initiatives aggregate compliance across all member policies. The initiative compliance percentage reflects how many resources satisfy all member policies.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get compliance summary for an initiative assignment</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"value[0].policyAssignments[?policyAssignmentId=='/subscriptions/&lt;sub-id&gt;/providers/Microsoft.Authorization/policyAssignments/baseline-security-assignment']"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># List non-compliant resources for each member policy in an initiative</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--filter<span class="w"> </span><span class="s2">"policyAssignmentName eq 'baseline-security-assignment' and complianceState eq 'NonCompliant'"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Resource:resourceId, MemberPolicy:policyDefinitionReferenceId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--output<span class="w"> </span>table
+<p><strong>Give each effect its own parameter.</strong> Then you can turn a single rule from <em>Audit</em> to <em>Deny</em> without changing the package. The <code>policyDefinitionReferenceId</code> is needed for exemptions, so choose readable names.</p>
+<h2 id="change-without-surprises">Change without surprises<a class="headerlink" href="#change-without-surprises" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Change it in Git, with a second person.</li>
+<li>New rules always start with <code>Audit</code>.</li>
+<li>First the test group, then production.</li>
+<li>Mark the change in the metadata: <code>"version": "1.2.0"</code>.</li>
+</ol>
+<p>If an old package has parameters without a standard value and you add a new one, existing assignments break. So always give a <code>defaultValue</code>.</p>
+<h2 id="how-is-each-rule-doing">How is each rule doing?<a class="headerlink" href="#how-is-each-rule-doing" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>summarize<span class="w"> </span>--policy-set-definition<span class="w"> </span>company-basics<span class="w"> </span>--management-group<span class="w"> </span>mg-company<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"policyAssignments[].policyDefinitions[].{rule:policyDefinitionReferenceId, bad:results.nonCompliantResources}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/initiative-definition-structure">Structure</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives">Ready packages</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../azure-policy/">Azure Policy</a></li>
+<li><a href="../compliance-review/">Compliance Review</a></li>
+</ul>
 
 
 
@@ -8531,7 +8469,7 @@ An initiative (formerly called a policy set definition) groups multiple related 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

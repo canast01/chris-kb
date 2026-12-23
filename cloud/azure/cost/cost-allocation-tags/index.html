@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres.">
+        <meta name="description" content="Split Azure costs with tags: inherit tags in the bill, find costs without a tag, divide shared services, and start with showing before charging.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Allocation Tags", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-allocation-tags/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cost Allocation Tags", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-allocation-tags/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Split Azure costs with tags: inherit tags in the bill, find costs without a tag, divide shared services, and start with showing before charging.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cost Allocation Tags - Chris KB" />
-<meta property="og:description" content="Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres." />
+<meta property="og:description" content="Split Azure costs with tags: inherit tags in the bill, find costs without a tag, divide shared services, and start with showing before charging." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-allocation-tags/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/cost-allocation-tags/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cost Allocation Tags - Chris KB" />
-<meta property="twitter:description" content="Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres." />
+<meta property="twitter:description" content="Split Azure costs with tags: inherit tags in the bill, find costs without a tag, divide shared services, and start with showing before charging." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-allocation-tags/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8347,103 +8354,100 @@
 
 <h1 id="cost-allocation-tags">Cost Allocation Tags<a class="headerlink" href="#cost-allocation-tags" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Tags are the primary mechanism for attributing Azure costs to teams, projects, environments, and cost centres.
+With tags you can say which team or application causes which costs. That works only if nearly everything has one.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Cost Allocation Tags diagram: Enforcement with Policy, Cost Allocation Rules, Tag Inheritance, Reporting on Tag Coverage" src="kroki-generated-7fe6173f-313c-3701-9164-12a7bbd3535b.svg" /></p>
-<h2 id="enforcement-with-policy">Enforcement with Policy<a class="headerlink" href="#enforcement-with-policy" title="Permanent link">&para;</a></h2>
-<p>Use Azure Policy to enforce tag presence and valid values. The built-in <code>Require a tag on resources</code> and <code>Require a tag and its value on resources</code> policies cover most cases.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Assign built-in "Require a tag on resources" policy at subscription scope</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"require-cost-centre-tag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"871b6d14-10aa-478d-b590-94f262ecfa99"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"tagName": {"value": "cost-centre"}}'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># List all policy assignments on a subscription</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check compliance state for the assignment</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>az<span class="w"> </span>policy<span class="w"> </span>state<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--policy-assignment<span class="w"> </span><span class="s2">"require-cost-centre-tag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?complianceState=='NonCompliant'].{Resource:resourceId}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h3 id="policy-effect-options-for-tag-enforcement">Policy Effect Options for Tag Enforcement<a class="headerlink" href="#policy-effect-options-for-tag-enforcement" title="Permanent link">&para;</a></h3>
+<p><img alt="Cost Allocation Tags diagram: Tag at the resource group, Inheritance in Cost Management, Each line of the bill, Report for each team" src="kroki-generated-6f2137f2-3c9b-3e42-ac0d-e3e02f5afd5b.svg" /></p>
+<h2 id="1-which-tag">1. Which tag?<a class="headerlink" href="#1-which-tag" title="Permanent link">&para;</a></h2>
+<p>One is enough: <code>costcenter</code>. Which others there are and how to enforce them: <a href="../../governance/tagging-standards/">Tagging Standards</a>.</p>
+<h2 id="2-turn-on-inheritance">2. Turn on inheritance<a class="headerlink" href="#2-turn-on-inheritance" title="Permanent link">&para;</a></h2>
+<p>Some resources can't have tags or don't pass them to the bill. <em>Tag inheritance</em> solves that: tags of the subscription and the resource group are written to each line of the bill. The resources themselves don't change.</p>
+<ol>
+<li><strong>Cost Management</strong> → scope: billing account (EA), billing profile (MCA) or subscription.</li>
+<li><strong>Settings</strong> → <strong>Configuration</strong> (with MCA: <strong>Manage billing profile</strong>) → <strong>Tag inheritance</strong> → <strong>Edit</strong> → <strong>Automatically apply subscription and resource group tags to new data</strong>.</li>
+<li>Decide what wins if the resource has the same tag with another value.</li>
+</ol>
+<p>It takes up to 24 hours and applies to the <strong>current month</strong>, not to the past.</p>
+<h2 id="3-what-has-no-tag">3. What has no tag?<a class="headerlink" href="#3-what-has-no-tag" title="Permanent link">&para;</a></h2>
+<p><strong>Cost analysis</strong> → <strong>Group by</strong> → <strong>Tag</strong> → <code>costcenter</code>. The bar <strong>Untagged</strong> should be under 5 %. Otherwise nobody believes the report.</p>
+<p>If there's more: reservations, support and Marketplace often have no tag. Put them in an extra line "shared", don't hide them.</p>
+<h2 id="4-shared-services">4. Shared services<a class="headerlink" href="#4-shared-services" title="Permanent link">&para;</a></h2>
+<p>Firewall, hub and logs belong to everybody. Three ways:</p>
 <table>
 <thead>
 <tr>
-<th>Effect</th>
-<th>Behaviour</th>
+<th>Way</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Audit</code></td>
-<td>Logs non-compliant resources; does not block creation</td>
+<td>One line "platform", nobody pays</td>
+<td>Start</td>
 </tr>
 <tr>
-<td><code>Deny</code></td>
-<td>Blocks resource creation/update if tag is missing</td>
+<td>Fixed percentage for each team</td>
+<td>Simple and predictable</td>
 </tr>
 <tr>
-<td><code>Modify</code></td>
-<td>Automatically adds or updates the tag at creation time</td>
+<td>By share of the other costs or by traffic</td>
+<td>Fair, but more work</td>
 </tr>
 </tbody>
 </table>
-<p>Start with <code>Audit</code> to baseline compliance, then switch to <code>Deny</code> or <code>Modify</code> after a remediation sprint.</p>
-<h2 id="cost-allocation-rules">Cost Allocation Rules<a class="headerlink" href="#cost-allocation-rules" title="Permanent link">&para;</a></h2>
-<p>In Microsoft Cost Management, cost allocation rules let you redistribute shared costs (e.g., a shared networking subscription) to other subscriptions or resource groups based on tag-defined proportions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Cost allocation rules are managed via the Cost Management REST API or portal.</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Use the CLI to verify tag coverage before configuring allocation:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Count resources per team tag value</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"sort_by([].{Team:tags.team, Name:name}, &amp;Team)"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
-<h2 id="tag-inheritance">Tag Inheritance<a class="headerlink" href="#tag-inheritance" title="Permanent link">&para;</a></h2>
-<p>Tags do not automatically inherit from resource group to child resources. Use the <code>Inherit a tag from the resource group</code> built-in policy to propagate resource group tags.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Assign tag inheritance policy for 'environment' tag</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"inherit-environment-tag"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"96670d01-0a4d-4649-9c89-2d3abc0a5025"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"tagName": {"value": "environment"}}'</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>With EA and MCA there are <em>cost allocation rules</em>: <strong>Cost Management</strong> → <strong>Settings</strong> → <strong>Cost allocation</strong>. They move costs in the views, <strong>not on the invoice</strong>.</p>
+<h2 id="5-first-show-then-charge">5. First show, then charge<a class="headerlink" href="#5-first-show-then-charge" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Show</strong> (<em>showback</em>): every team gets its costs each month. That alone often changes something, because nobody knew the numbers before.</li>
+<li>Correct mistakes for three months.</li>
+<li><strong>Charge</strong> (<em>chargeback</em>): only when nobody argues about the numbers any more.</li>
+</ol>
+<p>A mail each month by itself: save the view in cost analysis with a filter on the tag → <strong>Subscribe</strong>.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The policy assignment 'inherit-environment-tag' already exists at scope '/subscriptions/...'.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
+<td>Tag is there, but not in the report</td>
+<td>Set only today; the past doesn't change</td>
+<td>Wait until next month</td>
+</tr>
+<tr>
+<td><code>Shop</code> and <code>shop</code> are separate</td>
+<td>Values distinguish upper and lower case</td>
+<td>Policy with fixed values</td>
+</tr>
+<tr>
+<td>VMs of Kubernetes have no team</td>
+<td>They belong to the cluster</td>
+<td><em>Kubernetes cost views</em>, by namespace</td>
+</tr>
+<tr>
+<td>Tag not in the list</td>
+<td>Service doesn't send it</td>
+<td>Turn on inheritance</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="reporting-on-tag-coverage">Reporting on Tag Coverage<a class="headerlink" href="#reporting-on-tag-coverage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Export all resources with their tags to JSON for audit</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[].{Name:name, RG:resourceGroup, Tags:tags}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>resource-tags-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Resources with no tags at all</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?tags == null || tags == {}].{Name:name, RG:resourceGroup, Type:type}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>--output<span class="w"> </span>table
-</code></pre></div>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/enable-tag-inheritance">Tag inheritance</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/allocate-costs">Allocation rules</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data">Tags in the bill</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../governance/tagging-standards/">Tagging Standards</a></li>
+<li><a href="../cost-management/">Azure Cost Management</a></li>
+</ul>
 
 
 
@@ -8466,7 +8470,7 @@ Tags are the primary mechanism for attributing Azure costs to teams, projects, e
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

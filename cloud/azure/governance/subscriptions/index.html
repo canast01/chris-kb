@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An Azure subscription is a logical unit of Azure services that links to an Azure account. Subscriptions are the primary billing and access control...">
+        <meta name="description" content="Azure subscriptions: when you need another one, checklist for a new one, limits and quotas, moving resources, and what happens after you cancel one.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Subscriptions", "url": "https://chrisanastasiadis.com/cloud/azure/governance/subscriptions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An Azure subscription is a logical unit of Azure services that links to an Azure account. Subscriptions are the primary billing and access control...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Subscriptions", "url": "https://chrisanastasiadis.com/cloud/azure/governance/subscriptions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure subscriptions: when you need another one, checklist for a new one, limits and quotas, moving resources, and what happens after you cancel one.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Subscriptions - Chris KB" />
-<meta property="og:description" content="An Azure subscription is a logical unit of Azure services that links to an Azure account. Subscriptions are the primary billing and access control..." />
+<meta property="og:description" content="Azure subscriptions: when you need another one, checklist for a new one, limits and quotas, moving resources, and what happens after you cancel one." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/subscriptions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/subscriptions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Subscriptions - Chris KB" />
-<meta property="twitter:description" content="An Azure subscription is a logical unit of Azure services that links to an Azure account. Subscriptions are the primary billing and access control..." />
+<meta property="twitter:description" content="Azure subscriptions: when you need another one, checklist for a new one, limits and quotas, moving resources, and what happens after you cancel one." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/subscriptions/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8347,219 +8354,102 @@
 
 <h1 id="subscriptions">Subscriptions<a class="headerlink" href="#subscriptions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-An Azure subscription is a logical unit of Azure services that links to an Azure account. Subscriptions are the primary billing and access control boundary. Understanding subscription types, limits, and management operations is essential for scalable Azure governance.
+A subscription is a border: for the bill, for rights and for limits. It costs nothing to have several.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="azure-subscription-governance-model">Azure Subscription Governance Model<a class="headerlink" href="#azure-subscription-governance-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Azure Subscription Governance Model" src="../../../../assets/cloud-azure-governance-subscriptions-mermaid-svg.svg" /></p>
-<h2 id="subscription-types">Subscription Types<a class="headerlink" href="#subscription-types" title="Permanent link">&para;</a></h2>
+<p><img alt="Subscriptions diagram: Billing account, Production, Test, Platform, Entra ID (sign-in)" src="kroki-generated-1c5aacef-74c7-3cac-8e73-2b751790224c.svg" /></p>
+<h2 id="when-do-you-need-another-one">When do you need another one?<a class="headerlink" href="#when-do-you-need-another-one" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Description</th>
-<th>Use Case</th>
+<th>Reason</th>
+<th>Own subscription?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pay-As-You-Go</td>
-<td>Billed monthly for actual usage</td>
-<td>Development, small workloads</td>
+<td>Production and test</td>
+<td><strong>Yes</strong></td>
 </tr>
 <tr>
-<td>Enterprise Agreement (EA)</td>
-<td>Pre-committed spend with discounts</td>
-<td>Large enterprises</td>
+<td>Shared network, logs, sign-in</td>
+<td>Yes, "platform"</td>
 </tr>
 <tr>
-<td>Microsoft Customer Agreement (MCA)</td>
-<td>Modern EA replacement</td>
-<td>New enterprise enrolments</td>
+<td>Large application with its own team</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Visual Studio / Dev/Test</td>
-<td>Discounted rates for development</td>
-<td>Dev and test environments</td>
+<td>Limits are nearly reached</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Free Trial / Azure for Students</td>
-<td>Limited credits</td>
-<td>Learning and experimentation</td>
+<td>Each small project</td>
+<td>No, a resource group is enough</td>
 </tr>
 </tbody>
 </table>
-<h2 id="managing-subscriptions">Managing Subscriptions<a class="headerlink" href="#managing-subscriptions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List all subscriptions accessible to the current account</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Show details of the current subscription</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>account<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Set a default subscription for CLI commands</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id-or-name&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Rename a subscription</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>az<span class="w"> </span>account<span class="w"> </span>subscription<span class="w"> </span>rename<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--id<span class="w"> </span>&lt;subscription-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"sub-production-app1"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Cancel a subscription (irreversible after 90 days)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>account<span class="w"> </span>subscription<span class="w"> </span>cancel<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--id<span class="w"> </span>&lt;subscription-id&gt;
+<h2 id="checklist-for-a-new-one">Checklist for a new one<a class="headerlink" href="#checklist-for-a-new-one" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Put it in the right <a href="../management-groups/">management group</a>.</li>
+<li>Name with a purpose: <code>sub-shop-prod</code>.</li>
+<li>Give rights to groups. Two or three owners, through PIM.</li>
+<li><a href="../../cost/budgets/">Budget</a> with a mail to the team.</li>
+<li>Send the <a href="../../monitoring/activity-log/">activity log</a> to the workspace.</li>
+<li>Alert for <a href="../../monitoring/service-health/">Service Health</a>.</li>
+<li>Defender for Cloud: which plans?</li>
+<li>Connect the network with the hub, with an address range that nobody else uses.</li>
+</ol>
+<p>Do it with Bicep or Terraform. By hand, a step is missing each time.</p>
+<h2 id="look-and-change">Look and change<a class="headerlink" href="#look-and-change" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>az<span class="w"> </span>account<span class="w"> </span>list<span class="w"> </span>--all<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, id:id, state:state, tenant:tenantId}"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>az<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span>name<span class="w"> </span>--output<span class="w"> </span>tsv
 </code></pre></div>
-<h2 id="moving-resources-between-subscriptions">Moving Resources Between Subscriptions<a class="headerlink" href="#moving-resources-between-subscriptions" title="Permanent link">&para;</a></h2>
-<p>Resources can be moved between subscriptions as long as the target subscription is in the same tenant and the resource type supports cross-subscription moves.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Validate a move operation before executing it</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>resource<span class="w"> </span>invoke-action<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--action<span class="w"> </span>validateMoveResources<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--ids<span class="w"> </span><span class="s2">"/subscriptions/&lt;source-sub-id&gt;/resourceGroups/&lt;source-rg&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--request-body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">    "resources": [</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">      "/subscriptions/&lt;source-sub-id&gt;/resourceGroups/&lt;source-rg&gt;/providers/Microsoft.Compute/virtualMachines/vm-web-01"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">    ],</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    "targetResourceGroup": "/subscriptions/&lt;target-sub-id&gt;/resourceGroups/&lt;target-rg&gt;"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Move resources to a different subscription</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>az<span class="w"> </span>resource<span class="w"> </span>move<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--ids<span class="w"> </span><span class="s2">"/subscriptions/&lt;source-sub-id&gt;/resourceGroups/&lt;source-rg&gt;/providers/Microsoft.Compute/virtualMachines/vm-web-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--destination-group<span class="w"> </span>&lt;target-rg&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--destination-subscription-id<span class="w"> </span>&lt;target-sub-id&gt;
-</code></pre></div>
-<h3 id="resource-types-that-cannot-be-moved-cross-subscription">Resource Types That Cannot Be Moved Cross-Subscription<a class="headerlink" href="#resource-types-that-cannot-be-moved-cross-subscription" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Resource Type</th>
-<th>Move Limitation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Azure Active Directory Domain Services</td>
-<td>Cannot be moved</td>
-</tr>
-<tr>
-<td>Azure Backup vaults (with data)</td>
-<td>Requires data migration first</td>
-</tr>
-<tr>
-<td>ExpressRoute circuits</td>
-<td>Cannot be moved</td>
-</tr>
-<tr>
-<td>Azure Kubernetes Service (AKS)</td>
-<td>Limited support; check current docs</td>
-</tr>
-<tr>
-<td>Application Gateway V1</td>
-<td>Cannot be moved</td>
-</tr>
-</tbody>
-</table>
-<h2 id="subscription-policies">Subscription Policies<a class="headerlink" href="#subscription-policies" title="Permanent link">&para;</a></h2>
-<p>Policies can be applied directly to subscriptions or inherited from management groups.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all policy assignments on a subscription</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Apply a subscription-level policy</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>az<span class="w"> </span>policy<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--name<span class="w"> </span><span class="s2">"allowed-regions-sub"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--policy<span class="w"> </span><span class="s2">"e56962a6-4747-49cd-b67b-bf8b01975c4f"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--scope<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--params<span class="w"> </span><span class="s1">'{"listOfAllowedLocations": {"value": ["uksouth", "ukwest"]}}'</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Move subscription to a management group</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>az<span class="w"> </span>account<span class="w"> </span>management-group<span class="w"> </span>subscription<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--name<span class="w"> </span>mg-production<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--subscription<span class="w"> </span>&lt;subscription-id&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>The subscription is already assigned to a management group.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition tip">
+<p class="admonition-title">The wrong subscription</p>
+<p>Many accidents happen because a command ran in the wrong one. In scripts, always give <code>--subscription</code>.</p>
 </div>
-<h2 id="subscription-limits">Subscription Limits<a class="headerlink" href="#subscription-limits" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Resource</th>
-<th>Default Limit</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Resource groups per subscription</td>
-<td>980</td>
-<td>Can be increased via support request</td>
-</tr>
-<tr>
-<td>Resources per resource group</td>
-<td>800 per type</td>
-<td>Check per-type limits</td>
-</tr>
-<tr>
-<td>VNets per subscription</td>
-<td>1,000</td>
-<td></td>
-</tr>
-<tr>
-<td>Public IP addresses</td>
-<td>1,000</td>
-<td></td>
-</tr>
-<tr>
-<td>Role assignments</td>
-<td>4,000</td>
-<td>Hard limit; cannot be increased</td>
-</tr>
-<tr>
-<td>Policy assignments</td>
-<td>200</td>
-<td>Per scope</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check current usage against subscription limits</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>network<span class="w"> </span>list-usages<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--location<span class="w"> </span>uksouth<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>az<span class="w"> </span>vm<span class="w"> </span>list-usage<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>--location<span class="w"> </span>uksouth<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>--output<span class="w"> </span>table
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>Some limits are fixed, for example 980 resource groups for each subscription. Others are <strong>quotas</strong> that you can raise, for example CPUs for each region:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>vm<span class="w"> </span>list-usage<span class="w"> </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?currentValue!='0'].{what:localName, used:currentValue, limit:limit}"</span><span class="w"> </span>--output<span class="w"> </span>table
 </code></pre></div>
-<h2 id="subscription-tagging">Subscription Tagging<a class="headerlink" href="#subscription-tagging" title="Permanent link">&para;</a></h2>
-<p>Tag subscriptions themselves to enable filtering and reporting in cost management.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Tag a subscription</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>tag<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--resource-id<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">environment</span><span class="o">=</span>production<span class="w"> </span><span class="nv">team</span><span class="o">=</span>platform<span class="w"> </span>cost-centre<span class="o">=</span>CC-1001
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># List tags on a subscription</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>az<span class="w"> </span>tag<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--resource-id<span class="w"> </span><span class="s2">"/subscriptions/&lt;subscription-id&gt;"</span>
+<p>Request more under <strong>Quotas</strong> in the portal. Do it <strong>before</strong> a project and before an emergency: in the region for recovery, the quota is often still at the standard value.</p>
+<p>A quota isn't a promise that there's hardware. For that there are <em>capacity reservations</em>.</p>
+<h2 id="switch-on-services">Switch on services<a class="headerlink" href="#switch-on-services" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>provider<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[?registrationState=='Registered'].namespace"</span><span class="w"> </span>--output<span class="w"> </span>tsv
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>provider<span class="w"> </span>register<span class="w"> </span>--namespace<span class="w"> </span>Microsoft.RecoveryServices
 </code></pre></div>
+<p><code>MissingSubscriptionRegistration</code> means that exactly this is missing.</p>
+<h2 id="move-resources">Move resources<a class="headerlink" href="#move-resources" title="Permanent link">&para;</a></h2>
+<p>Many resources can move to another subscription, but not all, and often only together with everything that belongs to them. The resource gets a <strong>new ID</strong>: rights directly on it, alerts and scripts have to be adjusted. Test first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>resource<span class="w"> </span>invoke-action<span class="w"> </span>--action<span class="w"> </span>validateMoveResources<span class="w"> </span>--ids<span class="w"> </span>/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;rg&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--request-body<span class="w"> </span><span class="s1">'{"resources":["&lt;resource-id&gt;"],"targetResourceGroup":"/subscriptions/&lt;target-id&gt;/resourceGroups/&lt;target-rg&gt;"}'</span>
+</code></pre></div>
+<p>No answer means that it's possible.</p>
+<h2 id="change-the-tenant">Change the tenant<a class="headerlink" href="#change-the-tenant" title="Permanent link">&para;</a></h2>
+<p>If you move a subscription to another Entra tenant, <strong>all role assignments are deleted</strong> and managed identities stop working. Key Vaults need the new tenant. That's a project, not a click.</p>
+<h2 id="cancel">Cancel<a class="headerlink" href="#cancel" title="Permanent link">&para;</a></h2>
+<p>After canceling, everything stops at once. Data is kept for 30 to 90 days and then deleted for good. Before that:</p>
+<ol>
+<li>Is there anything still in it? Backups too?</li>
+<li>Reservations and savings plans don't end with it.</li>
+<li>First take rights away and wait two weeks. If nobody calls, cancel.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions">Plan subscriptions</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits">All limits</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/move-resource-group-and-subscription">Move resources</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription">Cancel</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../management-groups/">Management Groups</a></li>
+<li><a href="../../cost/">Azure Cost</a></li>
+</ul>
 
 
 
@@ -8582,7 +8472,7 @@ An Azure subscription is a logical unit of Azure services that links to an Azure
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

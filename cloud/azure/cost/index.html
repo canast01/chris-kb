@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Cost articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure cost: the seven steps that save most, in the right order, who should look at it each month, and hidden costs that surprise people.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Cost", "url": "https://chrisanastasiadis.com/cloud/azure/cost/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Cost", "url": "https://chrisanastasiadis.com/cloud/azure/cost/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure cost: the seven steps that save most, in the right order, who should look at it each month, and hidden costs that surprise people.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Cost - Chris KB" />
-<meta property="og:description" content="Azure Cost articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure cost: the seven steps that save most, in the right order, who should look at it each month, and hidden costs that surprise people." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Cost - Chris KB" />
-<meta property="twitter:description" content="Azure Cost articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure cost: the seven steps that save most, in the right order, who should look at it each month, and hidden costs that surprise people." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/index.png" />
 </head>
   
@@ -8306,6 +8306,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8315,12 +8322,103 @@
 
 <h1 id="azure-cost">Azure Cost<a class="headerlink" href="#azure-cost" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Cost articles, operational checks, troubleshooting notes, and references.
+In Azure, you pay for what exists, not only for what you use. The largest savings come from switching off, making smaller, and only then from discounts.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Cost diagram: 1. See who spends what, 2. Warn budget, anomaly, 3. Switch off what&#x27;s not needed, 4. Make smaller, 5. Discounts for the rest" src="kroki-generated-8fdb9a0a-0b7d-3bfe-935e-d7d51d71ff51.svg" /></p>
+<h2 id="the-seven-steps">The seven steps<a class="headerlink" href="#the-seven-steps" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Typical saving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Test servers off at night and on weekends</td>
+<td>About 65 % of their computing costs</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Delete disks, addresses and gateways that nobody uses</td>
+<td>Small, but forever</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Smaller sizes for servers that are bored: <a href="advisor-recommendations/">Advisor</a></td>
+<td>Half for each step down</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Use Windows and SQL licenses you already have (<em>Hybrid Benefit</em>)</td>
+<td>The license part</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Move old data to cooler storage: <a href="../storage/lifecycle-management/">Lifecycle</a></td>
+<td>Depends on the amount</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fewer logs: <a href="../monitoring/log-analytics/#what-fills-it">Log Analytics</a></td>
+<td>Often a surprise</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="reservations/">Reservation</a> or <a href="savings-plans/">savings plan</a> for what always runs</td>
+<td>Up to 72 % of computing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Keep the order.</strong> If you buy a reservation first, you pay for three years for servers that are too large.</p>
+<h2 id="surprises-on-the-bill">Surprises on the bill<a class="headerlink" href="#surprises-on-the-bill" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VM is "stopped" and still costs</td>
+<td>It was shut down <strong>inside</strong> Windows. Only <em>deallocated</em> costs no computing</td>
+</tr>
+<tr>
+<td>VM is deleted, disk still costs</td>
+<td>Disks stay</td>
+</tr>
+<tr>
+<td>Traffic</td>
+<td>Out to the internet, between regions, and through peering in both directions</td>
+</tr>
+<tr>
+<td>Firewall, VPN gateway, Bastion</td>
+<td>Cost for each hour, also without traffic</td>
+</tr>
+<tr>
+<td>Snapshots and backups</td>
+<td>Grow every month</td>
+</tr>
+<tr>
+<td>Defender for Cloud, logs</td>
+<td>For each server or GB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="every-month-30-minutes">Every month, 30 minutes<a class="headerlink" href="#every-month-30-minutes" title="Permanent link">&para;</a></h2>
+<ol>
+<li>What's more expensive than last month? <a href="cost-management/">Cost Management</a></li>
+<li>Did a <a href="budgets/">budget</a> or an <a href="cost-alerts/">anomaly</a> warn?</li>
+<li>The first ten points in <a href="advisor-recommendations/">Advisor</a>.</li>
+<li>Are the reservations used by at least 95 %?</li>
+<li>Costs without a tag: <a href="cost-allocation-tags/">who pays?</a></li>
+</ol>
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="advisor-recommendations/">
   <strong>Advisor Recommendations</strong>
@@ -8359,9 +8457,20 @@ Azure Cost articles, operational checks, troubleshooting notes, and references.
 
 <a class="kb-card" href="savings-plans/">
   <strong>Savings Plans</strong>
-  <span>Flexible hourly spend commitments for compute (VMs, AKS, App Service) with up to 65% savings.</span>
+  <span>Flexible hourly spend commitments for compute (VMs, AKS, App Service).</span>
 </a>
 </div>
+
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/overview-cost-management">Cost Management</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/cost-optimization/checklist">Optimize costs</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../governance/">Azure Governance</a></li>
+<li><a href="../compute/">Azure VM Sizes and Compute</a></li>
+</ul>
 
 
 
@@ -8384,7 +8493,7 @@ Azure Cost articles, operational checks, troubleshooting notes, and references.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

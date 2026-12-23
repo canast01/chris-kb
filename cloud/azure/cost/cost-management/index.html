@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Cost Management reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.">
+        <meta name="description" content="Azure cost analysis: find what became more expensive, the right view, amortized costs, queries with REST, unused resources, and why numbers differ from the bill.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Cost Management", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Cost Management reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Cost Management", "url": "https://chrisanastasiadis.com/cloud/azure/cost/cost-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure cost analysis: find what became more expensive, the right view, amortized costs, queries with REST, unused resources, and why numbers differ from the bill.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Cost Management - Chris KB" />
-<meta property="og:description" content="Azure Cost Management reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes." />
+<meta property="og:description" content="Azure cost analysis: find what became more expensive, the right view, amortized costs, queries with REST, unused resources, and why numbers differ from the bill." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-management/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/cost-management/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Cost Management - Chris KB" />
-<meta property="twitter:description" content="Azure Cost Management reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes." />
+<meta property="twitter:description" content="Azure cost analysis: find what became more expensive, the right view, amortized costs, queries with REST, unused resources, and why numbers differ from the bill." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/cost-management/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8347,120 +8354,120 @@
 
 <h1 id="azure-cost-management">Azure Cost Management<a class="headerlink" href="#azure-cost-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Cost Management reference covering Overview, Daily Checks, Operational Tasks, Common Issues, Maintenance Notes.
+Cost analysis answers: where does the money go, and what has changed? It's free for Azure costs.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<p><img alt="Azure Cost Management diagram: Daily Checks, Operational Tasks, Common Issues, Maintenance Notes" src="kroki-generated-60151a45-308e-30d4-91b9-fc67aa6b42cb.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Azure Cost Management is a core cloud infrastructure service used for production operations, automation, monitoring, and platform support.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Cost Management diagram: Usage (8 to 24 hours later), Cost Management, Views and charts, Budgets, Export to storage" src="kroki-generated-c2d02d41-0235-3939-93ae-5c10a5a0d8e1.svg" /></p>
+<h2 id="what-became-more-expensive">What became more expensive?<a class="headerlink" href="#what-became-more-expensive" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Cost Management</strong> → choose the right <strong>scope</strong> at the top: billing account, management group, subscription or resource group.</li>
+<li><strong>Cost analysis</strong> → <strong>Smart views</strong> → <strong>Services</strong>. The column on the right shows the change.</li>
+<li>Open the service, then the resource group, then the resource.</li>
+<li>Look in the <a href="../../monitoring/activity-log/">Activity Log</a> at what was created or changed on this day.</li>
+</ol>
+<p>Ten minutes are usually enough to find the reason.</p>
+<h2 id="the-right-settings">The right settings<a class="headerlink" href="#the-right-settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Setting</th>
+<th>Choose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review service health</td>
-<td></td>
-<td></td>
+<td>Actual or amortized cost</td>
+<td><strong>Actual</strong> to compare with the bill. <strong>Amortized</strong> to compare months, because a reservation is spread over its time</td>
 </tr>
 <tr>
-<td>Check active alerts</td>
-<td></td>
-<td></td>
+<td>Group by</td>
+<td>Service, resource group, or tag</td>
 </tr>
 <tr>
-<td>Validate access permissions</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm backup or recovery coverage where applicable</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review recent configuration changes</td>
-<td></td>
-<td></td>
+<td>Granularity</td>
+<td>Daily to find a jump, monthly for trends</td>
 </tr>
 </tbody>
 </table>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
+<p>Save a view and share it with the team, or have it sent by mail: <strong>Subscribe</strong>.</p>
+<h2 id="with-a-query">With a query<a class="headerlink" href="#with-a-query" title="Permanent link">&para;</a></h2>
+<p>There's no good command in the CLI for costs of today. Use the REST interface:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>q.json<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s">  "type": "ActualCost",</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s">  "timeframe": "MonthToDate",</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s">  "dataset": {</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s">    "granularity": "None",</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">    "aggregation": { "total": { "name": "Cost", "function": "Sum" } },</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">    "grouping": [ { "type": "Dimension", "name": "ResourceGroupName" } ]</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">  }</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">EOF</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span>--body<span class="w"> </span>@q.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--url<span class="w"> </span><span class="s1">'https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/query?api-version=2026-06-01'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"sort_by(properties.rows, &amp;[0])"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>If you ask too often, you get <code>429</code>. For regular evaluation, use an <a href="../cost-management-billing/#export-every-day">export</a>.</p>
+<h2 id="what-isnt-used">What isn't used?<a class="headerlink" href="#what-isnt-used" title="Permanent link">&para;</a></h2>
+<p>In <strong>Resource Graph Explorer</strong>:</p>
+<p>Disks that belong to no VM:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">resources</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.compute/disks"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">diskState</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Unattached"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">subscriptionId</span><span class="p">,</span><span class="w"> </span><span class="n">GB</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">diskSizeGB</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">sku</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">since</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">timeCreated</span>
+</code></pre></div>
+<p>Public addresses without a use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">resources</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.network/publicipaddresses"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">isnull</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">ipConfiguration</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">isnull</span><span class="p">(</span><span class="n">properties</span><span class="p">.</span><span class="n">natGateway</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">subscriptionId</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">sku</span><span class="p">.</span><span class="n">name</span>
+</code></pre></div>
+<p>VMs that are off but still cost:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">resources</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"microsoft.compute/virtualmachines"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="n">extended</span><span class="p">.</span><span class="n">instanceView</span><span class="p">.</span><span class="n">powerState</span><span class="p">.</span><span class="n">code</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"PowerState/stopped"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">resourceGroup</span><span class="p">,</span><span class="w"> </span><span class="n">subscriptionId</span>
+</code></pre></div>
+<p>Ask the owner before you delete something. Take a snapshot of disks: it costs much less than the disk.</p>
+<h2 id="rights">Rights<a class="headerlink" href="#rights" title="Permanent link">&para;</a></h2>
+<p><strong>Cost Management Reader</strong> at the subscription is enough. With an Enterprise Agreement, an administrator must also allow that owners see prices. Otherwise everything shows 0 or "no access".</p>
+<h2 id="why-do-the-numbers-differ">Why do the numbers differ?<a class="headerlink" href="#why-do-the-numbers-differ" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Task</th>
-<th>Command</th>
+<th>Difference</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Confirm resource status</td>
-<td></td>
+<td>Today and yesterday are too low</td>
+<td>Usage arrives after 8 to 24 hours</td>
 </tr>
 <tr>
-<td>Review logs and metrics</td>
-<td></td>
+<td>Portal and invoice</td>
+<td>Tax, credits, Marketplace, other period</td>
 </tr>
 <tr>
-<td>Validate security configuration</td>
-<td></td>
+<td>Month changes afterwards</td>
+<td>Until about 72 hours after the end of the month, usage can still arrive</td>
 </tr>
 <tr>
-<td>Check cost or capacity trends</td>
-<td></td>
-</tr>
-<tr>
-<td>Document changes</td>
-<td></td>
+<td>Costs without a resource group</td>
+<td>Reservations, support, some Marketplace offers</td>
 </tr>
 </tbody>
 </table>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Access denied</td>
-<td>IAM or RBAC issue</td>
-<td>Review permissions</td>
-</tr>
-<tr>
-<td>Service unavailable</td>
-<td>Regional or dependency issue</td>
-<td>Check service health</td>
-</tr>
-<tr>
-<td>High cost</td>
-<td>Resource growth or unused assets</td>
-<td>Review usage and tagging</td>
-</tr>
-<tr>
-<td>Connectivity failure</td>
-<td>Network or security rule issue</td>
-<td>Validate routes and rules</td>
-</tr>
-</tbody>
-</table>
-<h2 id="maintenance-notes">Maintenance Notes<a class="headerlink" href="#maintenance-notes" title="Permanent link">&para;</a></h2>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Review configuration before changes</li>
-<li>Validate rollback plan</li>
-<li>Test in non-production where possible</li>
-<li>Confirm monitoring after changes</li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/quick-acm-cost-analysis">Cost analysis</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data">How the data arrives</a></li>
+<li><a href="https://learn.microsoft.com/rest/api/cost-management/query/usage">Query interface</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../budgets/">Budgets</a></li>
+<li><a href="../cost-management-billing/">Cost Management and Billing</a></li>
 </ul>
 
 
@@ -8484,7 +8491,7 @@ Azure Cost Management reference covering Overview, Daily Checks, Operational Tas
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Governance articles, operational checks, troubleshooting notes, and references.">
+        <meta name="description" content="Azure governance: the order to build it in, how management groups, policies, roles and tags work together, and a small set of rules to start with.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Governance", "url": "https://chrisanastasiadis.com/cloud/azure/governance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Governance articles, operational checks, troubleshooting notes, and references.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure Governance", "url": "https://chrisanastasiadis.com/cloud/azure/governance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure governance: the order to build it in, how management groups, policies, roles and tags work together, and a small set of rules to start with.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Azure Governance - Chris KB" />
-<meta property="og:description" content="Azure Governance articles, operational checks, troubleshooting notes, and references." />
+<meta property="og:description" content="Azure governance: the order to build it in, how management groups, policies, roles and tags work together, and a small set of rules to start with." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/governance/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Azure Governance - Chris KB" />
-<meta property="twitter:description" content="Azure Governance articles, operational checks, troubleshooting notes, and references." />
+<meta property="twitter:description" content="Azure governance: the order to build it in, how management groups, policies, roles and tags work together, and a small set of rules to start with." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/governance/index.png" />
 </head>
   
@@ -8306,6 +8306,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">governance</span>
+      
+    
   </nav>
 
 
@@ -8315,12 +8322,84 @@
 
 <h1 id="azure-governance">Azure Governance<a class="headerlink" href="#azure-governance" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Governance articles, operational checks, troubleshooting notes, and references.
+Governance means: rules that apply by themselves. Who may create what, where, with which name, and who pays for it?
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="articles">Articles<a class="headerlink" href="#articles" title="Permanent link">&para;</a></h2>
+<p><img alt="Azure Governance diagram: Management groups: order, Subscriptions: one for each purpose, Resource groups, Policies: what&#x27;s allowed, Roles: who may do it" src="kroki-generated-54e52c14-a586-33a7-abbc-1e0870084b37.svg" /></p>
+<h2 id="build-it-in-this-order">Build it in this order<a class="headerlink" href="#build-it-in-this-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong><a href="management-groups/">Management groups</a></strong>: two or three levels, not more.</li>
+<li><strong><a href="subscriptions/">Subscriptions</a></strong>: production and test separate.</li>
+<li><strong><a href="tagging-standards/">Tags</a></strong>: four that everybody really fills in.</li>
+<li><strong><a href="azure-policy/">Policies</a></strong>: first only watch, then forbid.</li>
+<li><strong><a href="exemptions/">Exceptions</a></strong> with an end date.</li>
+<li><strong><a href="compliance-review/">Review</a></strong> once a month.</li>
+</ol>
+<h2 id="a-small-start">A small start<a class="headerlink" href="#a-small-start" title="Permanent link">&para;</a></h2>
+<p>These rules bring the most and disturb the least:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only allowed regions</td>
+<td>Forbid</td>
+</tr>
+<tr>
+<td>No public addresses at servers</td>
+<td>Forbid, with exceptions</td>
+</tr>
+<tr>
+<td>Storage without anonymous access</td>
+<td>Forbid</td>
+</tr>
+<tr>
+<td>Tags <code>owner</code> and <code>environment</code> on resource groups</td>
+<td>Forbid without them</td>
+</tr>
+<tr>
+<td>Logs of important services go to the workspace</td>
+<td>Repair by itself</td>
+</tr>
+<tr>
+<td>VMs without backup</td>
+<td>Only report</td>
+</tr>
+</tbody>
+</table>
+<h2 id="role-or-policy">Role or policy?<a class="headerlink" href="#role-or-policy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Role (RBAC)</th>
+<th>Policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td><strong>Who</strong> may do something?</td>
+<td><strong>What</strong> may exist?</td>
+</tr>
+<tr>
+<td>Applies to</td>
+<td>One person or group</td>
+<td>Everybody, owners too</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Anna may create VMs</td>
+<td>Nobody may create VMs in Brazil</td>
+</tr>
+</tbody>
+</table>
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="assignments/">
   <strong>Assignments</strong>
@@ -8363,6 +8442,17 @@ Azure Governance articles, operational checks, troubleshooting notes, and refere
 </a>
 </div>
 
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/">Azure landing zones</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../security/">Azure Security</a></li>
+<li><a href="../cost/">Azure Cost</a></li>
+</ul>
+
 
 
 
@@ -8384,7 +8474,7 @@ Azure Governance articles, operational checks, troubleshooting notes, and refere
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     

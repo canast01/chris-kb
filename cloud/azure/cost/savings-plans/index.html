@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved...">
+        <meta name="description" content="Azure savings plans for compute: what they cover, how the hourly amount works with an example, find the right amount, check use, and what can't be undone.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Savings Plans", "url": "https://chrisanastasiadis.com/cloud/azure/cost/savings-plans/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Savings Plans", "url": "https://chrisanastasiadis.com/cloud/azure/cost/savings-plans/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure savings plans for compute: what they cover, how the hourly amount works with an example, find the right amount, check use, and what can't be undone.", "dateModified": "2026-12-23", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Savings Plans - Chris KB" />
-<meta property="og:description" content="Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved..." />
+<meta property="og:description" content="Azure savings plans for compute: what they cover, how the hourly amount works with an example, find the right amount, check use, and what can't be undone." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/savings-plans/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/cloud/azure/cost/savings-plans/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Savings Plans - Chris KB" />
-<meta property="twitter:description" content="Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved..." />
+<meta property="twitter:description" content="Azure savings plans for compute: what they cover, how the hourly amount works with an example, find the right amount, check use, and what can't be undone." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/cloud/azure/cost/savings-plans/index.png" />
 </head>
   
@@ -8338,6 +8338,13 @@
         <span class="md-tag">azure</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">cost</span>
+      
+    
   </nav>
 
 
@@ -8347,252 +8354,113 @@
 
 <h1 id="savings-plans">Savings Plans<a class="headerlink" href="#savings-plans" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a consistent hourly compute spend commitment over 1 or 3 years. Unlike Reserved Instances, savings plans apply automatically across VM families, regions, and compute services, giving more flexibility.
+With a savings plan, you promise to spend a certain amount each hour on computing. In return, Azure gives a discount, no matter which size or region.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
-<h2 id="cost-commitment-options">Cost Commitment Options<a class="headerlink" href="#cost-commitment-options" title="Permanent link">&para;</a></h2>
-<p><img alt="Cost Commitment Options diagram: Is the usage steady?, Pay as you go no commitment, Will the VM family and region stay the same?, Reservation biggest discount" src="kroki-generated-f9c76878-3c1c-33e0-8c40-5c83c2fc0ceb.svg" /></p>
-<h2 id="savings-plan-vs-reserved-instances">Savings Plan vs Reserved Instances<a class="headerlink" href="#savings-plan-vs-reserved-instances" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Dimension</th>
-<th>Savings Plan</th>
-<th>Reserved Instance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Commitment basis</td>
-<td>Hourly spend (e.g., $10/hr)</td>
-<td>Specific VM SKU and region</td>
-</tr>
-<tr>
-<td>Flexibility</td>
-<td>Any VM family, region, OS</td>
-<td>Instance size flexible within family</td>
-</tr>
-<tr>
-<td>Max discount</td>
-<td>~65 %</td>
-<td>~72 %</td>
-</tr>
-<tr>
-<td>Best for</td>
-<td>Diverse or shifting workloads</td>
-<td>Stable, predictable single-SKU workloads</td>
-</tr>
-<tr>
-<td>Covered services</td>
-<td>VMs, AKS, Azure Functions Premium</td>
-<td>VMs, SQL DB, Cosmos DB, Storage, etc.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="hourly-commitment">Hourly Commitment<a class="headerlink" href="#hourly-commitment" title="Permanent link">&para;</a></h2>
-<p>The commitment is expressed as a consistent hourly spend in USD. Azure applies the discounted rate to eligible compute usage up to the committed amount; usage beyond the commitment is billed at pay-as-you-go.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List existing savings plan orders</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>billing-benefits<span class="w"> </span>savings-plan-order<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show a specific savings plan order</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>billing-benefits<span class="w"> </span>savings-plan-order<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--savings-plan-order-id<span class="w"> </span>&lt;order-id&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># List savings plans (all orders you can access)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>az<span class="w"> </span>billing-benefits<span class="w"> </span>savings-plan<span class="w"> </span>list
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Show a specific savings plan</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/&lt;order-id&gt;/savingsPlans/&lt;savings-plan-id&gt;?api-version=2026-06-01"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/billing-benefits
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>(ResourceNotFound) The resource 'Microsoft.BillingBenefits/savingsPlanOrders/&lt;order-id&gt;' does not exist.</code></td>
-<td>Verify the savings plan order ID is correct and exists in your subscription using <code>az billing-benefits savings-plan-order list</code>.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Savings Plans diagram: Computing costs of one hour, 1. Reservations, 2. Savings plan up to your amount, 3. Rest at the normal price" src="kroki-generated-8f1f352f-e6f3-32df-8d25-8768175dbe9f.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">It can't be undone</p>
+<p>You <strong>can't</strong> cancel, return or exchange a savings plan. Once bought, you pay for one or three years. So start small.</p>
 </div>
-<h3 id="choosing-the-right-hourly-commitment">Choosing the Right Hourly Commitment<a class="headerlink" href="#choosing-the-right-hourly-commitment" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Use Advisor to get a recommended commitment amount</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>advisor<span class="w"> </span>recommendation<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--category<span class="w"> </span>Cost<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?contains(shortDescription.solution, 'savings plan')]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Query current spend by meter category to estimate the commitment baseline</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>post<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/subscriptions/&lt;subscription-id&gt;/providers/Microsoft.CostManagement/query?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">    "type": "Usage",</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">    "timeframe": "MonthToDate",</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s1">    "dataset": {</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s1">      "granularity": "None",</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s1">      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s1">      "grouping": [{"type": "Dimension", "name": "MeterCategory"}]</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s1">    }</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
-</code></pre></div>
-<h2 id="flexibility-scope">Flexibility Scope<a class="headerlink" href="#flexibility-scope" title="Permanent link">&para;</a></h2>
-<p>Savings plans apply across the breadth of Azure compute. The scope determines which subscriptions benefit.</p>
+<h2 id="what-it-covers">What it covers<a class="headerlink" href="#what-it-covers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scope</th>
-<th>Description</th>
+<th>Yes</th>
+<th>No</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Shared</td>
-<td>Applies to all eligible compute across all subscriptions in the billing account</td>
+<td>Virtual machines and scale sets, in almost all series and regions</td>
+<td>Windows and SQL licenses</td>
 </tr>
 <tr>
-<td>Single subscription</td>
-<td>Applies only within the nominated subscription</td>
+<td>App Service</td>
+<td>Disks, network, backup</td>
 </tr>
 <tr>
-<td>Management group</td>
-<td>Applies to all subscriptions in the management group</td>
+<td>Azure Functions (Premium), Container Apps, Container Instances, dedicated hosts</td>
+<td>Marketplace</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Update the scope of an existing savings plan</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>patch<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/&lt;order-id&gt;/savingsPlans/&lt;savings-plan-id&gt;?api-version=2026-06-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--body<span class="w"> </span><span class="s1">'{"properties": {"appliedScopeType": "Shared"}}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/billingbenefits/savings-plan/update
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>There's a separate savings plan for <strong>databases</strong>: Azure SQL Database, SQL Managed Instance, PostgreSQL, MySQL, Cosmos DB and others.</p>
+<h2 id="how-the-amount-works">How the amount works<a class="headerlink" href="#how-the-amount-works" title="Permanent link">&para;</a></h2>
+<p>You promise, for example, 5 USD per hour, measured in <strong>discounted</strong> prices.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Hour</th>
+<th>Costs with discount</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The savings plan order ID '&lt;order-id&gt;' does not exist or you do not have access to it.</code></td>
-<td>Verify the order ID is correct and you have appropriate permissions on the subscription using <code>az billing-benefits savings-plan-order list</code>.</td>
+<td>Tuesday, 10:00</td>
+<td>8 USD</td>
+<td>5 are covered. The rest costs the normal price</td>
 </tr>
 <tr>
-<td><code>The savings plan cannot be updated because it is in 'Expired' status.</code></td>
-<td>Only active or pending savings plans can be updated; check the plan status with <code>az billing-benefits savings-plan list</code>.</td>
+<td>Sunday, 03:00</td>
+<td>3 USD</td>
+<td>You still pay 5. <strong>2 USD are lost</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="utilisation-monitoring">Utilisation Monitoring<a class="headerlink" href="#utilisation-monitoring" title="Permanent link">&para;</a></h2>
-<p>Monitor savings plan utilisation to ensure the committed hourly spend is being consumed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Get utilisation summary for a savings plan order</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>az<span class="w"> </span>rest<span class="w"> </span>--method<span class="w"> </span>get<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--url<span class="w"> </span><span class="s2">"https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/&lt;order-id&gt;/providers/Microsoft.CostManagement/benefitUtilizationSummaries?api-version=2026-06-01"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/benefit-utilization-summaries/list-by-savings-plan-order
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Unused money doesn't move to the next hour. So don't look at the average, but at the <strong>quiet hours</strong>.</p>
+<h2 id="the-right-amount">The right amount<a class="headerlink" href="#the-right-amount" title="Permanent link">&para;</a></h2>
+<ol>
+<li>First switch off, make smaller, and buy reservations for what doesn't change.</li>
+<li><strong>Savings plans</strong> → <strong>Add</strong>, or <strong>Advisor</strong> → <strong>Cost</strong>: Azure recommends an amount from the last 7, 30 or 60 days.</li>
+<li>Look in cost analysis at nights and weekends: how high are the computing costs then, after the discount? Not more than that.</li>
+<li>Buy about 70 % of it. Look at the use for a month, then buy a second plan. Several plans add up.</li>
+</ol>
+<h2 id="buy">Buy<a class="headerlink" href="#buy" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Setting</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The provided savings plan order ID is invalid or does not exist.</code></td>
-<td>Verify the order ID format and confirm it exists in your subscription using <code>az billing-benefits savings-plan-order list</code>.</td>
+<td>Scope</td>
+<td><strong>Shared</strong> or management group</td>
+</tr>
+<tr>
+<td>Term</td>
+<td>3 years gives more discount, 1 year less risk</td>
+</tr>
+<tr>
+<td>Payment</td>
+<td>Monthly costs the same</td>
+</tr>
+<tr>
+<td>Renewal</td>
+<td>Off, and a date in the calendar</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="utilisation-benchmarks">Utilisation Benchmarks<a class="headerlink" href="#utilisation-benchmarks" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Utilisation %</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&gt; 90 %</td>
-<td>Healthy</td>
-<td>No action required</td>
-</tr>
-<tr>
-<td>75–90 %</td>
-<td>Acceptable</td>
-<td>Review scope; ensure all eligible subs are covered</td>
-</tr>
-<tr>
-<td>50–75 %</td>
-<td>Warning</td>
-<td>Reduce commitment at next renewal or expand scope</td>
-</tr>
-<tr>
-<td>&lt; 50 %</td>
-<td>Critical</td>
-<td>Investigate — workload may have been decommissioned</td>
-</tr>
-</tbody>
-</table>
-<h2 id="combining-savings-plans-and-reserved-instances">Combining Savings Plans and Reserved Instances<a class="headerlink" href="#combining-savings-plans-and-reserved-instances" title="Permanent link">&para;</a></h2>
-<p>Savings plans and RIs can coexist. Azure applies the RI discount first (because it is more specific), then applies the savings plan discount to remaining eligible usage.</p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Stable VM fleet</td>
-<td>Use RIs for the stable base; savings plan for variable remainder</td>
-</tr>
-<tr>
-<td>Diverse or changing SKUs</td>
-<td>Savings plan only — avoids RI exchange overhead</td>
-</tr>
-<tr>
-<td>AKS node pools</td>
-<td>Savings plan (VM family flexibility across node pool changes)</td>
-</tr>
-<tr>
-<td>SQL Managed Instance</td>
-<td>Reserved Instances (savings plan does not cover SQL MI)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="purchase-checklist">Purchase Checklist<a class="headerlink" href="#purchase-checklist" title="Permanent link">&para;</a></h2>
+<p>Let a second person check amount, currency and "per hour" before the last click. 50 instead of 5 costs almost 400,000 USD more in one year.</p>
+<h2 id="is-it-used">Is it used?<a class="headerlink" href="#is-it-used" title="Permanent link">&para;</a></h2>
+<p><strong>Savings plans</strong> → <strong>Utilization</strong>: goal 100 %, at least 95 %. Look at <strong>coverage</strong> too: how much of your computing costs has a discount at all? 70 to 80 % is a good value.</p>
+<p>If the use is under 95 %: set the scope to <em>Shared</em>. That's the only thing you can still change. Then don't buy anything new until it's full.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm baseline compute spend over the last 30–90 days.</li>
-<li>Identify what percentage is consistent (good for RI) vs variable (good for savings plan).</li>
-<li>Use Advisor recommendations for suggested commitment amount.</li>
-<li>Choose 1-year term unless workload stability for 3 years is confirmed.</li>
-<li>Set <code>Shared</code> scope unless subscription isolation is required for chargeback.</li>
-<li>Review utilisation after 7 days and adjust scope if utilisation is below 80 %.</li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/savings-plan/savings-plan-compute-overview">Overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/savings-plan/decide-between-savings-plan-reservation">Plan or reservation?</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/savings-plan/choose-commitment-amount">The right amount</a></li>
+<li><a href="https://learn.microsoft.com/azure/cost-management-billing/savings-plan/cancel-savings-plan">No cancellation</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../reservations/">Reservations</a></li>
+<li><a href="../cost-management/">Azure Cost Management</a></li>
 </ul>
 
 
@@ -8616,7 +8484,7 @@ Azure Compute Savings Plans provide discounts (up to 65%) in exchange for a cons
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 23, 2026 01:02:58 UTC"><span class="timeago" datetime="2026-12-23T01:02:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 23, 2026 01:02:58 UTC">2026-12-23</span>
   </span>
 
     
