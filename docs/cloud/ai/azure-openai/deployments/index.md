@@ -116,20 +116,15 @@ response = client.chat.completions.create(
 
 ## Updating and Deleting Deployments
 
-```bash
-# Scale capacity up
-az cognitiveservices account deployment update \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --deployment-name gpt4o-prod \
-  --capacity 200
+**Change the capacity** in the Foundry portal: **Deployments** → select the deployment → **Edit**. The Azure CLI has no `update` command for deployments.
 
-# Delete a deployment (stops billing immediately)
-az cognitiveservices account deployment delete \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --deployment-name gpt4o-old
-```
+- More provisioned units (PTU) only work if the region has space at that moment.
+- Units you give back may not be available again later.
+- A reservation doesn't change with it. You keep paying for its full size.
+
+See [Scale provisioned deployments](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput-billing#scale-provisioned-deployments).
+
+**Before anyone removes a deployment:** look at its requests of the last 30 days, and ask the owner of each application that uses its name. They all get `DeploymentNotFound` afterwards.
 
 ## Common Deployment Issues
 

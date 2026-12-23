@@ -1,148 +1,125 @@
 ---
 tags:
-  - architecture
   - azure
-description: "Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation..."
+  - architecture
+description: "Azure integrations: hybrid identity and the 2027 deadline for Entra Connect, GitHub Actions without secrets, Terraform state, logs to a SIEM, and servers outside Azure."
 ---
 # Azure Integration
 
 <div class="kb-summary">
-Azure Integration reference covering Azure VM Deployment Flow, Azure AD Connect (Hybrid Identity), Azure Monitor → SIEM, GitHub Actions + OIDC Federation, Terraform Remote State and 2 more sections.
+How to connect Azure with your own Active Directory, your network, GitHub, Terraform and your SIEM, without passwords where possible.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
-## Azure VM Deployment Flow
 
 ```d2
 direction: right
 
-request: "Deployment Request\nPortal / CLI / Terraform" {shape: rectangle}
-rbacCheck: "RBAC Check\nMicrosoft.Compute/virtualMachines/write" {shape: rectangle}
-policyCheck: "Azure Policy Evaluation\nallowed SKUs · allowed regions" {shape: rectangle}
-resourceGroup: "Resource Group\nrg-prod-euw-app" {shape: rectangle}
-vnetPlace: "VNet / Subnet Placement\nsnet-prod-euw-app" {shape: rectangle}
-nsgApply: "NSG Applied\ndefault rules + custom" {shape: rectangle}
-diskAttach: "Managed Disk\nOS + data disks attached" {shape: rectangle}
-extensions: "Extensions Applied\nMonitor Agent · Defender · Custom Script" {shape: rectangle}
-running: "VM Running\nProvisioning State: Succeeded" {shape: rectangle}
+ad: "Your own AD"
+net: "Your own network"
+gh: "GitHub"
+tf: "Terraform"
+az: "Azure"
+siem: "SIEM"
 
-request -> rbacCheck
-rbacCheck -> policyCheck
-policyCheck -> resourceGroup
-resourceGroup -> vnetPlace
-vnetPlace -> nsgApply
-nsgApply -> diskAttach
-diskAttach -> extensions
-extensions -> running
+ad -> az: "Entra Connect"
+net -> az: "VPN, ExpressRoute"
+gh -> az: "OIDC"
+tf -> az: "state in storage"
+az -> siem: "Event Hubs"
 ```
 
-## Azure AD Connect (Hybrid Identity)
+## Active Directory
+
+!!! warning "Deadline: April 7, 2027"
+    *Microsoft Entra Connect Sync* must have version **2.6.84.0 or later** and sign in with an application by then. After that date, older servers stop synchronizing.
+
+On the server with Entra Connect:
 
 ```powershell
-# Check AD Connect sync status
 Import-Module ADSync
-Get-ADSyncScheduler           # Verify SyncCycleEnabled = True
-Get-ADSyncConnectorRunStatus  # Last sync status
+(Get-ADSyncGlobalSettings).Parameters | Where-Object Name -eq 'Microsoft.Synchronize.ServerConfigurationVersion' | Select-Object Value
+Get-ADSyncScheduler | Select-Object SyncCycleEnabled, StagingModeEnabled, NextSyncCycleStartTimeInUTC
+Start-ADSyncSyncCycle -PolicyType Delta
 ```
 
-Verify sync health in Entra ID admin center: Identity → Hybrid management → Azure AD Connect.
+- As standard it runs every 30 minutes. `Delta` starts it at once.
+- Every version ends 12 months after a newer one appears. So put an update in the calendar each year.
+- For new or simple environments, **Entra Cloud Sync** is easier: only small agents on two servers, and Microsoft updates them.
+- Protect the server like a domain controller.
 
-If sync fails:
-```powershell
-Start-ADSyncSyncCycle -PolicyType Delta   # Force delta sync
-Start-ADSyncSyncCycle -PolicyType Initial # Full sync (slow — only if required)
-```
+## Network
 
-## Azure Monitor → SIEM
+[VPN Gateway](../../networking/vpn-gateway/index.md) for the start, [ExpressRoute](../../networking/expressroute/index.md) if you need steady speed. For names in both directions: [Azure DNS](../../networking/azure-dns/index.md).
 
-Configure diagnostic settings to send to Log Analytics and Event Hub:
+## GitHub Actions without a password
 
-```bash
-# Enable diagnostic settings on a resource (example: NSG)
-az monitor diagnostic-settings create --name "to-log-analytics" \
-    --resource <nsg-resource-id> \
-    --workspace <log-analytics-workspace-id> \
-    --logs '[{"category": "NetworkSecurityGroupEvent", "enabled": true}]'
-
-# Stream to Splunk/Elastic via Event Hub
-az eventhubs eventhub create --name azure-logs --namespace-name <ns> -g <rg>
-# Configure Splunk Add-on for Microsoft Cloud Services to pull from Event Hub
-```
-
-## GitHub Actions + OIDC Federation
-
-No client secrets — use OIDC:
-
-```bash
-# Create federated credential on service principal
-az ad app federated-credential create --id <app-id> --parameters '{
-  "name": "github-actions-main",
-  "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "repo:org/repo:ref:refs/heads/main",
-  "audiences": ["api://AzureADTokenExchange"]
-}'
-```
+1. Create an app and connect it with the repository: [Authentication](../../security/authentication/index.md#programs).
+2. Give it a role only at the resource group it changes.
+3. In the workflow:
 
 ```yaml
-# .github/workflows/deploy.yml
-- uses: azure/login@v2
-  with:
-    client-id: ${{ secrets.AZURE_CLIENT_ID }}
-    tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-    subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az deployment group what-if --resource-group rg-shop-prod --template-file main.bicep
 ```
 
-## Terraform Remote State
+If the job has an `environment`, the `subject` must be `repo:<organization>/<repository>:environment:production`. If it doesn't fit exactly, you get `AADSTS700213` or `AADSTS70021`.
+
+## Terraform state
+
+The state file contains passwords in plain text. So keep it in a storage account that only the pipeline can read:
 
 ```hcl
 terraform {
   backend "azurerm" {
-    resource_group_name  = "rg-terraform-state"
-    storage_account_name = "corpterraformstateprod"
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "sttfstateprod01"
     container_name       = "tfstate"
-    key                  = "prod/vnet/terraform.tfstate"
+    key                  = "network/prod.tfstate"
+    use_azuread_auth     = true
+    use_oidc             = true
   }
 }
 ```
 
-State storage account standards:
-- Versioning enabled
-- Soft delete enabled (30-day retention)
-- Network access restricted to Terraform runner IPs
+- `use_azuread_auth`: sign-in with a role (*Storage Blob Data Contributor*), without the key of the account.
+- Turn on versions and soft delete for the container. That's your backup.
+- Azure locks the file while Terraform runs. If a run was aborted: `terraform force-unlock <id>`, but only if nobody else is working.
 
-## Azure Backup
+## Logs to a SIEM
 
-```bash
-# List recovery vaults
-az backup vault list --output table
+- **Microsoft Sentinel:** works directly on the Log Analytics workspace.
+- **Splunk, Elastic and others:** [diagnostic settings](../../monitoring/diagnostic-settings/index.md) → Event Hubs → the SIEM fetches it. Give it a consumer group of its own, otherwise two programs take data from each other.
 
-# List protected items in vault
-az backup item list --vault-name <vault> -g <rg> --output table
+At least send: activity log, sign-in and audit logs of Entra ID, Key Vault, firewall, and alerts of Defender for Cloud.
 
-# Trigger ad-hoc backup
-az backup protection backup-now --vault-name <vault> -g <rg> \
-    --item-name <vm-name> --container-name <container> \
-    --backup-management-type AzureIaasVM --retain-until 2026-12-31
-```
+## Servers outside of Azure
 
-## Key Vault Integration
+**Azure Arc** shows servers in your data center or at AWS as resources in Azure. Then policies, updates, monitoring and Defender work for them too. The agent needs only outgoing HTTPS. Whoever has rights to the Arc resource can run scripts on the server, so give few people access.
 
-```bash
-# Verify Key Vault is accessible
-az keyvault show --name <kv-name> --query 'properties.provisioningState'
+## Sources
 
-# Grant access to a managed identity
-az keyvault set-policy --name <kv-name> \
-    --object-id <managed-identity-object-id> \
-    --secret-permissions get list
-
-# Test secret retrieval
-az keyvault secret show --vault-name <kv-name> --name <secret-name>
-```
-
----
+- [Versions of Entra Connect](https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-version-history)
+- [Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-cloud-sync)
+- [GitHub Actions](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
+- [Terraform state](https://learn.microsoft.com/azure/developer/terraform/store-state-in-azure-storage)
+- [Azure Arc](https://learn.microsoft.com/azure/azure-arc/servers/overview)
 
 ## See also
 
-- [Azure — Design Standards](../design-standards/)
+- [Microsoft Entra ID](../../identity/entra-id/index.md)
+- [Azure — How It Works](../how-it-works/index.md)

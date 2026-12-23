@@ -1,131 +1,144 @@
 ---
 tags:
   - azure
-  - cloud
-  - networking
-  - firewall
   - ports
   - nsg
-description: "Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure..."
+description: "Azure firewall requirements: portal and CLI, VMs, Bastion, Application Gateway, VPN, SQL, Kubernetes, Azure Files, monitoring, backup and Arc, with test commands."
 ---
 # Microsoft Azure — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall and NSG port reference for Microsoft Azure infrastructure. Covers management access to Azure VMs, Azure API access from on-premises, Azure Virtual Network security design using Network Security Groups (NSGs), and common PaaS service ports. Azure uses NSGs (stateful, per-NIC or per-subnet) and Azure Firewall for egress control.
+Which connections must be open so that Azure works? Mostly only HTTPS going out. Where possible, use *service tags* instead of addresses.
 
-*Applies to: Azure IaaS/PaaS — ARM, VMs, VNet, AKS, SQL Database, Entra ID*
+*Applies to: Azure CLI 2.x*
 </div>
-![Microsoft Azure — Ports and Network Requirements](../../../assets/cloud-azure-architecture-ports.svg)
 
-## Network Zones
+```d2
+direction: right
 
-![Microsoft Azure — Ports and Network Requirements — Diagram](../../../assets/cloud-azure-architecture-ports-diagram.svg)
+w: "Admins and servers"
+f: "Your firewall"
+a: "Azure services\n443"
+g: "VPN gateway\nUDP 500, 4500"
+
+w -> f
+f -> a
+f -> g
+```
 
 ## Before you begin
 
-- Azure **Network Security Groups (NSGs)** are stateful — only specify the initiating direction.
-- Azure has default **deny-all inbound** rules on NSGs. Management ports (22, 3389) must be explicitly allowed.
-- Prefer **Azure Bastion** (browser-based RDP/SSH via HTTPS) over opening 22/3389 to internet — eliminates internet-exposed management ports.
-- Azure AD / Entra ID authentication uses **443** to `login.microsoftonline.com` — required from any host using Azure RBAC or MSI.
-- All Azure SDK, CLI, and Terraform calls go to `management.azure.com:443`.
+- Security groups remember connections. You need a rule only for the direction in which a connection **starts**.
+- **Service tags** such as `Storage.WestEurope` or `AzureMonitor` stand for all addresses of a service, and Microsoft keeps them up to date. For your own firewall there's a [weekly file](https://www.microsoft.com/download/details.aspx?id=56519).
+- Never open SSH, RDP or databases for `Internet`.
 
-## Outbound — On-Premises to Azure APIs
+## Admins and tools (outgoing, TCP 443)
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Admin workstations, automation | management.azure.com | Azure Resource Manager API |
-| 443 | TCP | Admin workstations, automation | login.microsoftonline.com | Entra ID (Azure AD) authentication — OIDC/OAuth2 |
-| 443 | TCP | Admin workstations | *.azure.com | Azure Portal, KeyVault, ACR, AKS API |
-| 443 | TCP | Entra ID-joined machines | enterpriseregistration.windows.net | Device registration |
+| Destination | For |
+|---|---|
+| `portal.azure.com`, `*.portal.azure.com`, `*.portal.azure.net` | Portal |
+| `management.azure.com` | All commands, Terraform |
+| `login.microsoftonline.com`, `*.msauth.net`, `*.msftauth.net` | Sign-in |
+| `graph.microsoft.com` | Users and groups |
+| `*.vault.azure.net` | Key Vault |
+| `*.blob.core.windows.net` | Storage, also deployment files |
 
-## VM Management
+TLS inspection by a proxy often breaks these. Exclude the sign-in addresses.
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 22 | TCP | Bastion / Jump IP | SSH — Linux VM access |
-| 3389 | TCP | Bastion / Jump IP | RDP — Windows VM access |
-| 443 | TCP | Azure Bastion subnet → VMs | Azure Bastion — tunneled RDP/SSH (no direct exposure) |
+## Always inside Azure
 
-## Azure Load Balancer / Application Gateway
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Internet / client IPs | HTTPS — production via Application Gateway or Load Balancer |
-| 80 | TCP | Internet / client IPs | HTTP — redirect to HTTPS |
-| 65200-65535 | TCP | Azure infrastructure | Application Gateway health probe traffic (required NSG allow) |
-
-## Azure SQL / Azure Database
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 1433 | TCP | Application NSG | Azure SQL Database (public endpoint) |
-| 11000-11999 | TCP | Application NSG | Azure SQL Database Redirect policy (preferred — lower latency) |
-| 1433 | TCP | App VNet | Azure SQL via Private Endpoint (within VNet) |
-
-## AKS (Azure Kubernetes Service)
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin workstations | AKS API server |
-| 10250 | TCP | AKS nodes (VNet-internal) | Kubelet API |
-| 30000-32767 | TCP | Internal/external | NodePort services |
-| 8472 | UDP | AKS node ↔ AKS node | VXLAN overlay (kubenet network plugin) |
-| 4789 | UDP | AKS node ↔ AKS node | VXLAN overlay (Azure CNI Overlay) |
-
-## Azure Monitor / Log Analytics (Outbound from VMs)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Azure VMs | ods.opinsights.azure.com | Log Analytics workspace — Azure Monitor Agent (AMA) |
-| 443 | TCP | Azure VMs | oms.opinsights.azure.com | Operations Management Suite agent |
-
-## ExpressRoute / VPN Gateway
-
-| Port / Protocol | Traffic | Purpose |
+| Address | Port | For |
 |---|---|---|
-| BGP 179 TCP | ExpressRoute circuit → VGW | BGP peering for route advertisement |
-| IKE 500 UDP / NAT-T 4500 UDP | Site-to-Site VPN | IPsec VPN tunnel establishment |
-| ESP (Protocol 50) | VPN tunnel | Encrypted VPN data |
+| `168.63.129.16` | TCP 80, 32526, UDP/TCP 53 | VM agent, DNS, health probes |
+| `169.254.169.254` | TCP 80 | Metadata and managed identity |
 
-## Firewall Zone Summary
+Don't block these two **in the operating system** of the VM either. Otherwise extensions and backup stop working.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin / automation | management.azure.com | 443 | All ARM API calls |
-| Admin / automation | login.microsoftonline.com | 443 | Entra ID auth — required |
-| Bastion / VPN | Azure Linux VMs | 22 | SSH |
-| Bastion / VPN | Azure Windows VMs | 3389 | RDP |
-| Internet clients | App Gateway / LB | 443, 80 | Application traffic |
-| Application tier | Azure SQL | 1433 or 11000-11999 | Database |
-| Azure VMs | ods.opinsights.azure.com | 443 | Log Analytics egress |
+## Bastion
+
+At the subnet `AzureBastionSubnet`:
+
+| Direction | From → to | Port |
+|---|---|---|
+| In | `Internet` or your addresses → `*` | 443 |
+| In | `GatewayManager` → `*` | 443 |
+| In | `AzureLoadBalancer` → `*` | 443 |
+| In and out | `VirtualNetwork` → `VirtualNetwork` | 8080, 5701 |
+| Out | `*` → `VirtualNetwork` | 22, 3389 |
+| Out | `*` → `AzureCloud` | 443 |
+| Out | `*` → `Internet` | 80 |
+
+At the VMs: 22 or 3389 **from the Bastion subnet**.
+
+## Load balancers
+
+| Service | Direction | Port |
+|---|---|---|
+| Load Balancer | `AzureLoadBalancer` → VM | Port of the health probe |
+| Application Gateway v2 | `GatewayManager` → subnet | **TCP 65200–65535**, don't block |
+| Application Gateway | Clients → subnet | 80, 443 |
+
+## VPN and ExpressRoute
+
+| Port | For |
+|---|---|
+| UDP 500, UDP 4500 | IPsec |
+| Protocol 50 (ESP) | IPsec without address translation |
+| TCP 179 | BGP, inside the tunnel |
+| TCP 443, UDP 1194 | Point-to-site (SSTP, OpenVPN) |
+
+## Data
+
+| Service | Port |
+|---|---|
+| SQL Database | TCP 1433. From inside Azure also **11000–11999** (*Redirect*) |
+| Azure Files, SMB | TCP 445. Many internet providers block it; use VPN |
+| Azure Files, NFS | TCP 2049, only through a private network |
+| PostgreSQL, MySQL | TCP 5432, 3306 |
+| Azure Cache for Redis | TCP 6380 (TLS) |
+
+## Kubernetes (AKS)
+
+| Destination | Port |
+|---|---|
+| API server | TCP 443, UDP 1194 and TCP 9000 for clusters with a public API |
+| `mcr.microsoft.com`, `*.data.mcr.microsoft.com` | TCP 443 |
+| `management.azure.com`, `login.microsoftonline.com` | TCP 443 |
+| Time server | UDP 123 |
+
+In Azure Firewall, there's a ready tag `AzureKubernetesService` for it.
+
+## Monitoring, backup, Arc (outgoing, TCP 443)
+
+| Service | Destination |
+|---|---|
+| Azure Monitor Agent | `global.handler.control.monitor.azure.com`, `<region>.handler.control.monitor.azure.com`, `<workspace-id>.ods.opinsights.azure.com` |
+| Backup in the VM (SQL, files) | Service tags `AzureBackup`, `Storage`, `AzureActiveDirectory` |
+| Site Recovery | Service tags `Storage`, `AzureActiveDirectory`, `EventHub`, `AzureSiteRecovery` |
+| Azure Arc | `*.his.arc.azure.com`, `*.guestconfiguration.azure.com`, `management.azure.com`, `login.microsoftonline.com` |
 
 ## Verify
 
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From on-premises — test Azure API endpoint
-curl -s -o /dev/null -w "%{http_code}" https://management.azure.com/
+# From outside of Azure. Any number such as 400 or 401 is good: it was reached
+curl -sS -o /dev/null -w '%{http_code}\n' https://management.azure.com/
+curl -sS -o /dev/null -w '%{http_code}\n' https://login.microsoftonline.com/
+nc -vz <server>.database.windows.net 1433
 
-# Azure CLI connectivity test
-az account show
-
-# Test Entra ID authentication endpoint
-curl -s -o /dev/null -w "%{http_code}" https://login.microsoftonline.com/
-
-# From Azure VM — test Log Analytics connectivity
-curl -s -o /dev/null -w "%{http_code}" https://ods.opinsights.azure.com/
-
-# List NSG rules for a resource group
-az network nsg list --resource-group <rg-name> --output table
-
-# Show effective NSG rules on a VM NIC
-az network nic list-effective-nsg --name <nic-name> --resource-group <rg-name>
+# Which rules really apply at a VM?
+az network nic list-effective-nsg --resource-group <rg> --name <nic> --output json
 ```
+
+## Sources
+
+- [Service tags](https://learn.microsoft.com/azure/virtual-network/service-tags-overview)
+- [Addresses for the portal](https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls)
+- [Bastion](https://learn.microsoft.com/azure/bastion/bastion-nsg)
+- [Kubernetes](https://learn.microsoft.com/azure/aks/outbound-rules-control-egress)
+- [SQL](https://learn.microsoft.com/azure/azure-sql/database/connectivity-architecture)
+- [168.63.129.16](https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16)
 
 ## See also
 
-- [Azure — Architecture](../how-it-works/)
-- [AWS — Ports](../../aws/architecture/ports.md)
-- [Terraform — Ports](../../../automation/terraform/architecture/ports.md)
-- [Ansible — Ports](../../../automation/ansible/architecture/ports.md)
-- [Windows Server — Ports](../../../compute/windows-server/architecture/ports.md)
+- [Network Security Groups](../networking/network-security-groups/index.md)
+- [Azure — Common Issues](../troubleshooting/common-issues/index.md)

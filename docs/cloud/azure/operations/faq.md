@@ -1,60 +1,99 @@
 ---
 tags:
   - azure
-  - faq
   - operations
-description: "Common questions about Microsoft Azure operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Azure questions and answers: stopped VMs that still cost money, roles, regions and zones, public addresses, backup, encryption, cost and support."
 ---
 # Microsoft Azure — Frequently Asked Questions
 
-*Applies to: Azure*
-
 <div class="kb-summary">
-Common questions about Microsoft Azure operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to the questions that come up most often, with a link to the full page.
+
+*Applies to: Azure*
 </div>
-![Microsoft Azure — Frequently Asked Questions](../../../assets/cloud-azure-operations-faq.svg)
 
-## General
+```d2
+direction: right
 
-**Q: How do I check which Azure CLI version I am using?**
-A: Run `az --version`. Update with `az upgrade`. The Azure PowerShell module version can be checked with `Get-Module Az -ListAvailable`.
+q: "Question"
+a: "Short answer"
+p: "Page with\ncommands"
 
-**Q: How do I check the current Microsoft Azure version?**
-A: `az --version`
+q -> a -> p
+```
 
-## Configuration
+## Servers
 
-**Q: What is the default Azure subscription context and how do I change it?**
-A: The default subscription is set during `az login`. Change with `az account set --subscription '<subscription-id>'`. Verify with `az account show`. Use service principals for automation.
+### Why does a VM cost money although it's off?
 
-**Q: How do I enable Azure Defender for Servers?**
-A: In the Azure Portal, go to Microsoft Defender for Cloud → Environment Settings → select the subscription → enable Defender for Servers Plan 2. This enables vulnerability assessment and JIT VM access.
+It was shut down in the operating system, so its state is *Stopped*. Only **Stopped (deallocated)** ends the computing costs. Disks and fixed addresses always cost money. [Procedures](procedures/index.md)
 
-## Operations
+### Why does my VM no longer start?
 
-**Q: How do I update VMs in an Azure Scale Set without downtime?**
-A: Use rolling upgrade policy on the VMSS (Manual, Automatic, or Rolling). For Rolling, set `maxBatchInstancePercent` and `pauseTimeBetweenBatches`. Trigger with `az vmss update-instances` or via ARM template.
+`AllocationFailed` means that Azure has no space for this size at the moment. Try another size or zone. [Common Issues](../troubleshooting/common-issues/index.md)
 
-**Q: What is the correct procedure to add a new Virtual Network?**
-A: Create via Portal, Bicep, or Terraform. Plan address space carefully — Azure reserves 5 IPs per subnet. Enable VNet peering for cross-VNet connectivity. Use Private DNS Zones for private endpoint resolution.
+### Do I need an availability set or zones?
 
-## Troubleshooting
+Zones for everything new. They protect against the failure of a whole building. [Availability Zones](../compute/availability-zones/index.md)
 
-**Q: Azure Monitor shows 'DTU limit reached' for SQL Database. What does it mean?**
-A: The SQL Database tier's DTU cap is being hit consistently. Upgrade to a higher DTU tier or switch to vCore model for more granular scaling. Check `sys.dm_db_resource_stats` for historical usage.
+## Network
 
-**Q: Application latency increased in Azure — where do I start?**
-A: Check Azure Monitor metrics and Application Insights if instrumented. Review Azure SQL Query Performance Insight. Check App Service Plan CPU/memory. Review ExpressRoute or VPN gateway metrics.
+### Why does a new VM have no internet?
 
-## Backup and Recovery
+New networks have private subnets. Set up a NAT gateway or go through a firewall. [Virtual Network](../networking/virtual-network/index.md)
 
-**Q: How often should I back up Azure resources?**
-A: Use Azure Backup for VMs (daily), SQL in VM, and Azure Files. Enable soft delete for Recovery Services Vault. Enable geo-redundant storage (GRS) for the vault. Test restores quarterly.
+### Which rule wins, the one at the subnet or at the network card?
 
-**Q: Can I restore a single file from an Azure VM backup without restoring the full VM?**
-A: Yes — in Recovery Services Vault, select the restore point, choose 'File Recovery', mount the backup disk as an iSCSI target, and copy the specific files. The mount is available for 12 hours.
+None. Incoming traffic must be allowed by **both**: first subnet, then card. For outgoing it's the other way round. [Network Security Groups](../networking/network-security-groups/index.md)
 
-## See Also
+### Can two spokes talk to each other?
 
-- [Microsoft Azure Operations](index.md)
-- [Microsoft Azure Troubleshooting](../../troubleshooting//)
+Not by themselves. Peering isn't passed on. The way goes through a firewall in the hub, or you connect them directly. [How It Works](../architecture/how-it-works/index.md#the-usual-network)
+
+## Rights
+
+### I'm Owner. Why can't I open a file in storage?
+
+Owner is for managing. For the data you need *Storage Blob Data Reader* or *Contributor*. [Azure RBAC](../identity/rbac/index.md)
+
+### Why does a new role not work yet?
+
+It can take up to 10 minutes. Sign out and in again. For managed identities it can take hours, because their token is kept for up to 24 hours.
+
+### Is Global Administrator the same as Owner?
+
+No. One is for Entra ID, the other for Azure. A Global Administrator can give themself access to Azure, and that's visible in the log.
+
+## Data
+
+### Does Azure back up my VMs automatically?
+
+**No.** You have to set it up, for each VM or with a policy. SQL Database does have automatic backups. [Azure Backup](../backup-dr/azure-backup/index.md)
+
+### Is a second copy (GRS) a backup?
+
+No. If you delete a file, it's deleted in the copy too. [Storage Accounts](../storage/storage-accounts/index.md)
+
+### Is my data encrypted?
+
+On the disk always, with keys from Microsoft. Your own keys only make sense if a rule demands it. [Encryption](../security/encryption/index.md)
+
+## Money and help
+
+### Does a budget stop the costs?
+
+No. It only sends a message. [Budgets](../cost/budgets/index.md)
+
+### How quickly does support answer?
+
+It depends on the plan. In the most serious case, with *Standard* within one hour. *Developer* has no such cases. [Escalation](../troubleshooting/escalation/index.md)
+
+## Sources
+
+- [Azure documentation](https://learn.microsoft.com/azure/)
+- [Security groups: order](https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works)
+
+## See also
+
+- [Azure — Common Issues](../troubleshooting/common-issues/index.md)
+- [Azure — How It Works](../architecture/how-it-works/index.md)

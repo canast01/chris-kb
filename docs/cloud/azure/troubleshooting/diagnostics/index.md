@@ -2,268 +2,135 @@
 tags:
   - azure
   - troubleshooting
-search:
-  boost: 1.5
-description: "Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity..."
+description: "Azure diagnostics step by step: context, change, health, network path, inside the VM, logs and metrics, with commands and how to read the result."
 ---
 # Azure — Diagnostics
 
 <div class="kb-summary">
-Azure diagnostic commands: check account and subscription context with az cli, diagnose VM boot and network issues with Network Watcher, query Activity Log for recent changes, run Log Analytics KQL queries, inspect Key Vault access, and collect resource diagnostic data for Microsoft support.
+How to find the cause with commands and logs, from outside to inside.
 
-*Applies to: Microsoft Azure — all core IaaS services*
+*Applies to: Azure CLI 2.x*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-step_1_verify_subscription_context: "Step 1 — Verify subscription context" {shape: rectangle}
-step_2_check_vm_state_and_health: "Step 2 — Check VM state and health" {shape: rectangle}
-step_3_read_boot_diagnostics: "Step 3 — Read boot diagnostics" {shape: rectangle}
-step_4_check_nsg_and_routing: "Step 4 — Check NSG and routing" {shape: rectangle}
-step_5_check_activity_log_for_recent: "Step 5 — Check Activity Log for recent changes" {shape: rectangle}
-step_6_query_log_analytics: "Step 6 — Query Log Analytics" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+c: "1. Context"
+a: "2. Change"
+h: "3. Health"
+n: "4. Network"
+i: "5. Inside the VM"
+l: "6. Logs"
 
-symptom -> step_1_verify_subscription_context: investigate
-symptom -> step_2_check_vm_state_and_health: investigate
-symptom -> step_3_read_boot_diagnostics: investigate
-symptom -> step_4_check_nsg_and_routing: investigate
-symptom -> step_5_check_activity_log_for_recent: investigate
-symptom -> step_6_query_log_analytics: investigate
-step_1_verify_subscription_context -> resolution
-step_2_check_vm_state_and_health -> resolution
-step_3_read_boot_diagnostics -> resolution
-step_4_check_nsg_and_routing -> resolution
-step_5_check_activity_log_for_recent -> resolution
-step_6_query_log_analytics -> resolution
+c -> a -> h -> n -> i -> l
 ```
 
 ## Before you begin
 
-- **Access:** Verify your Azure CLI is logged in and targeting the correct subscription before running any commands
-- **Gather first:** the affected VM name and resource group, the specific error (HTTP error code, SSH failure, application error), and the approximate time the issue started
-- **Scope:** confirm whether the issue affects a single VM, a VNet, a subscription, or appears in the Azure Service Health dashboard (platform incident)
-- **Check Azure Status first:** visit status.azure.com — if the region is degraded, customer-side investigation is limited until Microsoft resolves the platform issue
+- Note the exact error, time (**UTC**), and who is affected.
+- Role *Reader* is enough for most. *Run command* needs *Virtual Machine Contributor*.
+- `az network watcher` needs Network Watcher in the region. It's usually on by itself.
 
----
-
-## Step 1 — Verify subscription context
+## 1. Context
 
 ```bash
-# Confirm which account and subscription are active
-az account show
-# Check: id (subscription ID), name, state (Enabled), tenantId
-
-# List all subscriptions accessible to this identity
-az account list -o table
-
-# Switch to the correct subscription
-az account set --subscription "<subscription-name-or-id>"
-
-# Verify access to the affected resource group
-az group show -n <rg-name>
-# Error "ResourceGroupNotFound" = wrong subscription; error 403 = insufficient RBAC
+az account show --query "{name:name, id:id}" --output table
+az group show --name <rg> --query location --output tsv
 ```
 
----
+`ResourceGroupNotFound` nearly always means: wrong subscription.
 
-## Step 2 — Check VM state and health
+## 2. What was changed?
 
 ```bash
-# Get VM power state and guest agent / extension status
-az vm get-instance-view --name <vm-name> -g <rg> -o json
-# Key fields:
-#   statuses[].displayStatus: "VM running" (expected) or "VM stopped" / "VM deallocated"
-#   extensions[].statuses[].displayStatus: "Provisioning succeeded" (expected)
-#   extensions[].statuses[].message: extension error detail if failed
-
-# Start a stopped VM
-az vm start --name <vm-name> -g <rg>
-
-# List extensions and their statuses
-az vm extension list --vm-name <vm-name> -g <rg> -o table
-
-# Run a command on the VM via Azure guest agent (no SSH or RDP needed)
-az vm run-command invoke --command-id RunShellScript \
-  --name <vm-name> -g <rg> \
-  --scripts "df -h && ip addr show && ss -tulnp | grep LISTEN"
-# Use RunPowerShellScript for Windows VMs:
-# --scripts "Get-Service | Where-Object Status -eq Stopped"
+az monitor activity-log list --resource-group <rg> --offset 24h \
+  --query "[?category.value=='Administrative'].{time:eventTimestamp, who:caller, what:operationName.localizedValue, state:status.value}" --output table
 ```
 
----
+For changes to single fields, **Change Analysis** in the portal shows old and new values.
 
-## Step 3 — Read boot diagnostics
-
-Boot diagnostics captures the VM's serial console output — available even when the OS is unresponsive or crashed.
+## 3. Health
 
 ```bash
-# Get the serial console log (text)
-az vm boot-diagnostics get-boot-log --name <vm-name> -g <rg>
-# Look for:
-#   Kernel panic: system crashed; check disk or memory
-#   Starting: normal boot sequence
-#   GRUB error / fstab error: disk or volume mount failed
-#   cloud-init: cloud-init failure (SSH key injection, disk resize)
-
-# Enable boot diagnostics if not already enabled (requires storage account)
-az vm boot-diagnostics enable --name <vm-name> -g <rg> \
-  --storage "https://<sa-name>.blob.core.windows.net"
-
-# Get SAS URIs for the boot diagnostic logs
-az vm boot-diagnostics get-boot-log-uris --name <vm-name> -g <rg>
+az vm get-instance-view --resource-group <rg> --name <vm> \
+  --query "{state:instanceView.statuses[].displayStatus, agent:instanceView.vmAgent.statuses[0].displayStatus}" --output json
+az vm extension list --resource-group <rg> --vm-name <vm> --query "[].{name:name, state:provisioningState}" --output table
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `StorageAccountNotFound: The storage account 'diagstorage' was not found in the current subscription.` | Ensure the storage account exists in the current subscription and resource group (`az storage account list -o table`), or switch subscription with `az account set`. |
+Agent not `Ready`: then *Run command*, backup and extensions don't work. It's often a blocked `168.63.129.16`.
 
----
+## 4. Network
 
-## Step 4 — Check NSG and routing
+| Question | Command |
+|---|---|
+| Which rule applies? | `az network watcher test-ip-flow` |
+| Where does the packet go? | `az network watcher show-next-hop` |
+| Does the connection work? | `az network watcher test-connectivity` |
+| What's really on the wire? | `az network watcher packet-capture create` |
 
 ```bash
-# Show effective NSG rules applied to a VM's NIC
-az network nic list-effective-nsg --name <nic-name> -g <rg>
-# JSON fields: name, protocol, sourcePortRange, destinationPortRange, access (Allow/Deny), priority
-# Look for: a Deny rule that matches the traffic you expect to be allowed
-
-# Get the NIC name if unknown
-az network nic list --query "[?virtualMachine.id contains '${VM_NAME}'].{name: name, rg: resourceGroup}" -o table
-
-# Test connectivity from a source VM to a destination
-az network watcher test-connectivity \
-  --source-resource <source-vm-resource-id> \
-  --dest-address <destination-ip-or-fqdn> \
-  --dest-port 443
-# Returns: connectionStatus (Reachable/Unreachable), hop-by-hop path, and latency
-
-# Show effective routes on a NIC (to find blackhole routes)
-az network nic show-effective-route-table --name <nic-name> -g <rg> -o table
-# Look for: nextHopType = None (blackhole); addressPrefix matching your destination
-
-# Start a packet capture on a VM (requires Network Watcher extension on VM)
-az network watcher packet-capture create \
-  --vm <vm-name> -g <rg> \
-  --name diag-capture \
-  --storage-account <sa-name> \
-  --filters '[{"protocol":"TCP","localIPAddress":"","localPort":"","remoteIPAddress":"","remotePort":"443"}]'
+az network watcher show-next-hop --resource-group <rg> --vm <vm> --source-ip <vm-address> --dest-ip <destination>
+az network watcher test-connectivity --resource-group <rg> --source-resource <vm> --dest-address <name-or-address> --dest-port 443
 ```
 
----
+Next hop `None`: there's no route, so the packet is thrown away. Details: [Network Watcher](../../networking/network-watcher/index.md).
 
-## Step 5 — Check Activity Log for recent changes
+## 5. Inside the VM
 
 ```bash
-# Last 50 events in the subscription (sorted by most recent)
-az monitor activity-log list --max-events 50 \
-  --query '[*].[eventTimestamp,level,operationName.localizedValue,resourceGroupName,status.localizedValue]' \
-  -o table
+# Linux
+az vm run-command invoke --resource-group <rg> --name <vm> --command-id RunShellScript \
+  --scripts "uptime; free -m; df -h; ss -tlnp; journalctl -p err -n 50 --no-pager"
 
-# Filter by resource group and time window
-az monitor activity-log list \
-  --resource-group <rg> \
-  --start-time "2026-06-15T08:00:00Z" \
-  --end-time   "2026-06-15T12:00:00Z" \
-  --query '[*].[eventTimestamp,caller,operationName.localizedValue,status.localizedValue]' \
-  -o table
-
-# Filter for failed operations only
-az monitor activity-log list --resource-group <rg> --max-events 100 \
-  --query '[?status.value==`Failed`].[eventTimestamp,caller,operationName.localizedValue,properties.statusCode]' \
-  -o table
-
-# Look for: who made a change (caller), what operation (operationName), when (eventTimestamp)
-# Common patterns: NSG rule updates, VM extensions deployed/failed, scale events
+# Windows
+az vm run-command invoke --resource-group <rg> --name <vm> --command-id RunPowerShellScript \
+  --scripts "Get-Volume; Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2} -MaxEvents 20 | Format-List TimeCreated, Message"
 ```
 
----
+It runs as `root` or `SYSTEM`, shows only the last 4,096 bytes, and leaves an entry in the activity log.
 
-## Step 6 — Query Log Analytics
+**If the system doesn't respond:** boot log and picture of the screen, then the **serial console** in the portal.
+
+```bash
+az vm boot-diagnostics get-boot-log --resource-group <rg> --name <vm>
+```
+
+## 6. Logs and metrics
+
+```bash
+az monitor metrics list --resource <resource-id> --metric "Percentage CPU" --interval PT5M --offset 6h --aggregation Maximum --output table
+```
+
+In Log Analytics:
 
 ```kusto
-// VM heartbeat — find VMs that stopped reporting (may indicate crash or agent failure)
 Heartbeat
-| summarize LastSeen = max(TimeGenerated) by Computer
-| where LastSeen < ago(5m)
-| order by LastSeen asc
-
-// Failed Windows logins (brute force indicator)
-SecurityEvent
-| where EventID == 4625
-| summarize count() by Account, IpAddress, Computer
-| order by count_ desc
-
-// NSG denied flows (requires NSG flow logs enabled)
-AzureNetworkAnalytics_CL
-| where SubType_s == "FlowLog" and FlowStatus_s == "D"
-| project TimeGenerated, SrcIP_s, DestIP_s, DestPort_d, NSGName_s, NSGRule_s
-| order by TimeGenerated desc
-
-// VM CPU and memory (requires Azure Monitor agent)
-Perf
-| where ObjectName == "Processor" and CounterName == "% Processor Time"
-| summarize avg(CounterValue) by Computer, bin(TimeGenerated, 5m)
-| order by TimeGenerated desc
+| summarize Last = max(TimeGenerated) by Computer
+| where Last < ago(10m)
 ```
 
----
+More queries: [Log Analytics](../../monitoring/log-analytics/index.md).
 
-## Step 7 — Check Key Vault access
+**Slow, but nothing is at 100 %?** Look at the limits of the VM size and disk: metrics *VM Uncached IOPS Consumed Percentage* and *Data Disk IOPS Consumed Percentage*. At 100, Azure slows it down, although the system itself shows nothing.
 
-```bash
-# Verify Key Vault is accessible and show its state
-az keyvault show --name <kv-name> -o json
-# Check: properties.provisioningState = Succeeded; properties.enableSoftDelete = true
+## Save for later
 
-# List access policies (RBAC-disabled vaults)
-az keyvault show --name <kv-name> \
-  --query 'properties.accessPolicies[].{objectId:objectId,permissions:permissions}' -o table
-
-# Check Key Vault firewall rules
-az keyvault show --name <kv-name> --query 'properties.networkAcls' -o json
-# If networkAcls.defaultAction = Deny: the caller's IP must be in ipRules or bypass = AzureServices
-
-# Check RBAC permissions for a specific principal (RBAC-enabled vaults)
-az role assignment list --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<kv>" \
-  --assignee <object-id-or-upn> -o table
-
-# Test reading a secret from the Key Vault
-az keyvault secret show --vault-name <kv-name> --name <secret-name>
-# Error 403 = RBAC or access policy missing; Error 404 = secret does not exist
-```
-
----
-
-## Log locations
-
-| Source | Command / Location | What to look for |
-|---|---|---|
-| Boot diagnostics | `az vm boot-diagnostics get-boot-log` | OS crash, fstab, kernel panic |
-| Activity Log | `az monitor activity-log list` | Recent changes: NSG rules, deployments |
-| VM guest OS | `az vm run-command invoke` or SSH | Application errors, OS-level issues |
-| Log Analytics | KQL via portal or `az monitor log-analytics query` | Heartbeat, security events, performance |
-| NSG flow logs | `AzureNetworkAnalytics_CL` in Log Analytics | Denied flows, source/destination |
-| Azure Service Health | Portal: **Service Health** | Platform-level incidents |
-
----
-
-## See also
-
-- [Azure — Common Issues](../common-issues/)
-- [Azure — Escalation](../escalation/)
-- [Azure — Health Checks](../../operations/health-checks/)
+[azure-collect.sh](../../operations/scripts/index.md#2-collect-facts-for-an-incident) saves the most important things in one folder. Do it **before** you restart or repair anything.
 
 ## Verify resolution
 
-- `az vm get-instance-view` shows `displayStatus: VM running` and guest agent `Provisioning succeeded`
-- `az network watcher test-connectivity` returns `connectionStatus: Reachable` for the previously failing path
-- Log Analytics `Heartbeat` query shows the VM appearing with `TimeGenerated` within the last 5 minutes
-- The original application error does not recur for 15 minutes after the fix
-- Activity Log shows no new Failed operations on the affected resource after the fix
+- You can explain **why** it failed, not only what helped.
+- The same test as at the start now shows a good result.
+- Packet captures are removed. They contain customer data.
+
+## Sources
+
+- [Run command](https://learn.microsoft.com/azure/virtual-machines/run-command-overview)
+- [Serial console](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/serial-console-overview)
+- [Network Watcher](https://learn.microsoft.com/azure/network-watcher/network-watcher-overview)
+- [Disk metrics](https://learn.microsoft.com/azure/virtual-machines/disks-metrics)
+
+## See also
+
+- [Azure — Common Issues](../common-issues/index.md)
+- [Azure — Escalation](../escalation/index.md)

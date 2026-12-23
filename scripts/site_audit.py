@@ -1747,6 +1747,15 @@ for _p in all_md():
             if _n and _l[_n-1] and not re.match(r'\s|#|[-*+] |\d+\. ', _l[_n-1]):
                 warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n+1}: checkbox list needs an empty line before it')
 
+# Found 2026-12-22: Azure pages had az commands and options that don't exist, such as
+# "az network vnet list-usage". Every one is now compared with Microsoft's CLI reference.
+from az_cli_check import problems as _az_problems
+for _p in all_md():
+    _t = open(_p, encoding='utf-8').read()
+    if re.search(r'\baz [a-z]', _t):
+        for _cmd, _why in _az_problems(_t):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}: Azure command "{_cmd}" -> {_why}')
+
 # Found 2026-11-30: an unclosed kb-summary div turned off Markdown for a whole page
 # (its headings, warnings and tables showed as plain text). A line rule can't see this.
 for _p in all_md():

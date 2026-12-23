@@ -1,82 +1,109 @@
 ---
 tags:
-  - troubleshooting
   - azure
-  - cloud
+  - troubleshooting
   - known-issues
-description: "Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID."
+description: "Azure error codes explained: deployments, quotas, locks, policies, names, networks, sign-in and Kubernetes, with cause and solution."
 ---
 # Microsoft Azure — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Azure bugs, error codes, and workarounds covering ARM, VM provisioning, networking, and Entra ID.
+Error codes you see in Azure, what they mean and what to do.
 
-*Applies to: Azure IaaS/PaaS — ARM, VMs, VNet, AKS*
+*Applies to: Azure CLI 2.x*
 </div>
-![Microsoft Azure — Known Issues and Error Codes](../../../assets/cloud-azure-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-arm_provisioning: "ARM / Provisioning" {shape: rectangle}
-entra_id_azure_ad: "Entra ID (Azure AD)" {shape: rectangle}
-networking: "Networking" {shape: rectangle}
-aks: "AKS" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+e: "Error code"
+w: "Who says it?"
+d: "Resource Manager"
+i: "Entra ID:\nAADSTS…"
+s: "The service"
 
-symptom -> arm_provisioning: investigate
-symptom -> entra_id_azure_ad: investigate
-symptom -> networking: investigate
-symptom -> aks: investigate
-arm_provisioning -> resolution
-entra_id_azure_ad -> resolution
-networking -> resolution
-aks -> resolution
+e -> w
+w -> d
+w -> i
+w -> s
 ```
 
 ## Before you begin
 
-- Azure errors appear in the portal → Activity Log and in the resource-level Diagnose and solve problems blade.
-- `az <resource> show` and `az monitor activity-log list` for CLI diagnostics.
-- Check `status.azure.com` for service health incidents before deep troubleshooting.
+The portal often shows only *Deployment failed*. The real reason is one level lower:
 
-## ARM / Provisioning
+```bash
+az deployment operation group list --resource-group <rg> --name <deployment> \
+  --query "[?properties.provisioningState=='Failed'].properties.statusMessage.error" --output json
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `QuotaExceeded` during VM deployment | All | Subscription vCPU quota reached for VM family in region | Request quota increase via Portal → Subscriptions → Usage + quotas | N/A |
-| `AllocationFailed` for VM size | All | No capacity for requested VM size in region/zone | Try different size, different availability zone, or different region | N/A |
-| `ResourceGroupIsNotEmpty` deletion failure | All | Resources still exist in resource group | Delete all child resources first; use `az resource list -g <rg>` to find remaining resources | N/A |
+---
 
-## Entra ID (Azure AD)
+## Deployment
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `AADSTS70011: Invalid scope` | All | Incorrect OAuth2 scope in token request | Verify scope format: `api://<app-id>/.default` or `https://management.azure.com/.default` | N/A |
-| `Conditional Access policy blocking sign-in` | All | Device compliance or MFA policy not satisfied | Complete MFA; enroll device in Intune; contact Azure AD admin for policy exemption | N/A |
-| Service principal authentication failing after secret rotation | All | Old client secret cached by application | Update application config with new client secret; restart application | N/A |
+| Problem | Cause | Solution |
+|---|---|---|
+| `AuthorizationFailed` | Role is missing, or not active yet | The text says which action at which resource. Wait up to 10 minutes after a new role |
+| `RequestDisallowedByPolicy` | A policy forbids it | The text names the policy. Change the deployment, or ask for an [exemption](../governance/azure-policy/index.md) |
+| `ScopeLocked` | A lock | Ask who set it and why, before anybody removes it |
+| `MissingSubscriptionRegistration` | The service isn't switched on in the subscription | `az provider register --namespace <Microsoft.Name>`, then wait some minutes |
+| `InvalidTemplateDeployment` | Collection of errors | Look at the details below it |
+| `StorageAccountAlreadyTaken` | Name is used somewhere in the world | Another name |
+| `Conflict`, `AnotherOperationInProgress` | Something else is changing it right now | Wait, then try again |
+| `TooManyRequests` (429) | Too many calls | Wait as long as `Retry-After` says. Fewer calls in parallel |
 
-## Networking
+---
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| NSG rule change not applying to existing traffic | All | NSG changes apply immediately to new connections; existing sessions use connection tracking | Reconnect sessions to pick up updated NSG rules | N/A |
-| `Cannot delete subnet — delegated to service` | All | Subnet delegated to PaaS service (App Service, Container Instances) | Remove service delegation or delete delegated service first | N/A |
+## Space and quotas
 
-## AKS
+| Problem | Cause | Solution |
+|---|---|---|
+| `AllocationFailed`, `ZonalAllocationFailed` | Azure has no space for this size right now | Other size, zone or time. A higher quota doesn't help |
+| `SkuNotAvailable` | This size isn't available for you in this region | `az vm list-skus --location <region> --size Standard_D4 --output table` |
+| `OperationNotAllowed` with *quota*, `QuotaExceeded` | Your limit is used up | Request more under **Quotas** |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| AKS node `NotReady` after upgrade | AKS | Node pool upgrade timed out; node in degraded state | Cordon node; drain; delete node — node pool auto-replaces | N/A |
-| `Failed to pull image` from ACR | AKS | AKS cluster identity lacks `AcrPull` role on ACR | Assign role: `az role assignment create --role AcrPull --assignee <aks-identity> --scope <acr-id>` | N/A |
+---
+
+## Network
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `InUseSubnetCannotBeDeleted` | Something is still in the subnet, often a forgotten network card or private endpoint | `az network vnet subnet show --resource-group <rg> --vnet-name <vnet> --name <subnet> --query 'ipConfigurations[].id'` |
+| `SubnetIsFull` | No free addresses | Other subnet, or make it larger |
+| New rule doesn't act on a running connection | Existing connections may keep going | End the connection, for example restart the service |
+| Peering says *Disconnected* | It was removed on one side | Remove it on the other side too, and set up both again |
+
+---
+
+## Sign-in
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `AADSTS50076`, `AADSTS50079` | Second factor is required | Sign in again: `az login --tenant <tenant-id>` |
+| `AADSTS53003` | Conditional Access blocks it | Sign-in log → tab *Conditional Access* shows the policy |
+| `AADSTS7000222` | The password of the app has ended | New password, or better a [managed identity](../identity/managed-identities/index.md) |
+| `AADSTS700016` | App doesn't exist in this tenant | Wrong tenant or wrong ID |
+
+More codes: [Authentication](../security/authentication/index.md).
+
+---
+
+## Kubernetes (AKS)
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `ImagePullBackOff` from your registry | Cluster has no right | `az aks update --resource-group <rg> --name <cluster> --attach-acr <registry>` |
+| Node `NotReady` | Node is full, or can't reach the control plane | `kubectl describe node <node>`, then check outgoing ports: [Ports](../architecture/ports.md) |
+| Upgrade hangs | A *PodDisruptionBudget* allows no move | `kubectl get pdb --all-namespaces` |
+
+## Sources
+
+- [Deployment errors](https://learn.microsoft.com/azure/azure-resource-manager/troubleshooting/common-deployment-errors)
+- [Sign-in errors](https://learn.microsoft.com/entra/identity-platform/reference-error-codes)
+- [Troubleshoot AKS](https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/welcome-azure-kubernetes)
 
 ## See also
 
-- [Azure — Common Issues](../common-issues/)
+- [Azure — Common Issues](common-issues/index.md)
 - [AWS — Known Issues](../../aws/troubleshooting/known-issues.md)
 - [Active Directory — Known Issues](../../../compute/windows-server/active-directory/troubleshooting/known-issues.md)

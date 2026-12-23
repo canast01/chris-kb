@@ -2,165 +2,107 @@
 tags:
   - azure
   - operations
-description: "VM image management, patching via Azure Update Manager, and service upgrades."
+description: "Azure updates: Azure Update Manager with a schedule, an assessment and a one-time installation, AKS upgrades step by step, and updating the Azure CLI."
 ---
 # Azure — Install & Upgrade
 
 <div class="kb-summary">
-VM image management, patching via Azure Update Manager, and service upgrades.
+Microsoft updates the platform. The operating system in your VMs, the Kubernetes version and your tools are your job.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
----
 
 ```d2
 direction: right
 
-plan: "Plan" {shape: oval}
-azure_vm_patching_workflow: "Azure VM Patching Workflow" {shape: rectangle}
-vm_patching: "VM Patching" {shape: rectangle}
-aks_upgrade: "AKS Upgrade" {shape: rectangle}
-service_retirement_tracking: "Service Retirement Tracking" {shape: rectangle}
-subscription_lifecycle: "Subscription Lifecycle" {shape: rectangle}
-resource_group_expiry_nonproduction: "Resource Group Expiry (Non-Production)" {shape: rectangle}
-validate: "Validate" {shape: oval}
+t: "Test servers"
+w: "One week"
+p1: "Production,\nfirst half"
+p2: "Production,\nsecond half"
 
-plan -> azure_vm_patching_workflow
-azure_vm_patching_workflow -> vm_patching
-vm_patching -> aks_upgrade
-aks_upgrade -> service_retirement_tracking
-service_retirement_tracking -> subscription_lifecycle
-subscription_lifecycle -> resource_group_expiry_nonproduction
-resource_group_expiry_nonproduction -> validate
+t -> w -> p1 -> p2
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- A backup of the last 24 hours exists.
+- Never update both servers of a pair in the same window.
+- Somebody can test the application afterwards.
 
----
+## Update servers
 
-## Azure VM Patching Workflow
-
-## VM Patching
-
-VM OS images are patched via Azure Update Manager on a monthly schedule:
+**Azure Update Manager** replaces the old *Update Management* of Azure Automation. It needs no agent of its own.
 
 ```bash
-# List maintenance assignments for a VM
-az maintenance assignment list --resource-group <rg> --provider-name Microsoft.Compute \
-    --resource-type virtualMachines --resource-name <vm-name>
+# What's missing? Changes nothing
+az vm assess-patches --resource-group <rg> --name <vm>
 
-# Assess available patches (does not install anything)
-az vm assess-patches --resource-group <rg> --name <vm-name>
+# Install once, now
+az vm install-patches --resource-group <rg> --name <vm> --maximum-duration PT2H --reboot-setting IfRequired \
+  --classifications-to-include-linux Critical Security
 ```
 
+For Windows: `--classifications-to-include-win Critical Security`.
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/vm
-```
+**On a schedule:**
 
-Patching waves:
-- Development: Patch Tuesday + 1 day (auto-reboot allowed)
-- Staging: Patch Tuesday + 3 days
-- Production: maintenance window (manual reboot approval required)
+1. At each VM, set *Patch orchestration* to **Customer Managed Schedules**. Without it, the schedule does nothing.
+2. **Azure Update Manager** → **Maintenance configurations** → **Create**, scope **Guest**.
+3. Select servers by a **tag** (*dynamic scope*), for example `patch=group1`. Then new servers join on their own.
+4. Window: at least 1 hour 30 minutes. If time runs out, the rest is left out until next time.
 
-## AKS Upgrade
+| Group | When |
+|---|---|
+| Test | 1 day after Microsoft's patch day (second Tuesday) |
+| Production, first half | 1 week later |
+| Production, second half | 2 days after that |
 
-AKS supports N-2 minor Kubernetes versions. Clusters on unsupported versions receive no patches:
+## Upgrade Kubernetes (AKS)
+
+You can't skip a minor version, and each is supported for about a year. So plan it **two to three times a year**.
 
 ```bash
-# Check available upgrades
-az aks get-upgrades --name <cluster-name> -g <rg> --output table
+az aks get-upgrades --resource-group <rg> --name <cluster> --output table
 
-# Upgrade control plane first
-az aks upgrade --name <cluster-name> -g <rg> --kubernetes-version 1.30 --no-wait
+# 1. Only the control plane
+az aks upgrade --resource-group <rg> --name <cluster> --kubernetes-version <version> --control-plane-only
 
-# Monitor upgrade progress
-az aks show --name <cluster-name> -g <rg> --query 'provisioningState'
-
-# Upgrade node pools after control plane completes
-az aks nodepool upgrade --cluster-name <cluster-name> -g <rg> \
-    --name <nodepool-name> --kubernetes-version 1.30
+# 2. Then each node pool
+az aks nodepool upgrade --resource-group <rg> --cluster-name <cluster> --name <pool> --kubernetes-version <version> --max-surge 33%
 ```
 
-## Service Retirement Tracking
+- **There's no way back** to the old version. Test in a second cluster first.
+- Before that, look for removed interfaces: in the portal **Diagnose and solve problems** → **Create, Upgrade, Delete and Scale**.
+- If the upgrade hangs, it's usually a *PodDisruptionBudget* that allows no pod to be moved: `kubectl get pdb --all-namespaces`.
+- The subnet needs free addresses for the extra nodes.
 
-Monitor Azure service retirements:
-- Azure Portal → Home → Recommendations → Retirements
-- Subscribe to Azure Updates: [azure.microsoft.com/en-us/updates](https://azure.microsoft.com/en-us/updates/)
-- Azure Advisor: Operational Excellence recommendations
+## Tools
 
 ```bash
-# Check Advisor recommendations
-az advisor recommendation list --category OperationalExcellence \
-    --query "[?contains(shortDescription.solution, 'Upgrade')]"
+az version
+az upgrade
+az bicep upgrade
 ```
 
-## Subscription Lifecycle
-
-```bash
-# List all subscriptions in tenant
-az account list --all --output table
-
-# Move subscription to different management group
-az account management-group subscription add --name <mg-id> --subscription <sub-id>
-
-# Decommission subscription
-# 1. Cancel all resources
-# 2. Remove from management groups
-# 3. Cancel subscription (requires Billing Admin role)
-az account set --subscription <sub-id>
-# Cancel in Azure Portal → Subscriptions → Cancel
-```
-
-90-day hold period after cancellation before permanent deletion.
-
-## Resource Group Expiry (Non-Production)
-
-Tag non-production resource groups with expiry:
-
-```bash
-# Tag with expiry date
-az group update --name <rg-name> --tags ExpiryDate=2026-12-31 Environment=dev
-
-# Script to find expired RGs (run monthly)
-az group list --query "[?tags.ExpiryDate < '$(date +%Y-%m-%d)'].{Name:name,ExpiryDate:tags.ExpiryDate}" --output table
-```
-
-Expired RGs are notified to owner 14 days before deletion.
-
-## Entra ID App Registration Lifecycle
-
-```bash
-# List app registrations with credential expiry
-az ad app list --all --query "[*].{AppId:appId,DisplayName:displayName}" -o table
-
-# Check credential expiry dates
-az ad app credential list --id <app-id>
-
-# Rotate client secret
-# --append keeps existing credentials. Without it, reset clears ALL of them.
-# Remove the old credential after every client uses the new one.
-az ad app credential reset --id <app-id> --append --display-name "rotation-$(date +%Y%m)"
-```
-
-Alert 60 days before credential expiry — expired credentials break CI/CD pipelines silently.
-
----
+In pipelines, set a fixed version, and update it in a change of its own.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+az vm get-instance-view --resource-group <rg> --name <vm> --query "instanceView.patchStatus.lastPatchInstallationSummary.{state:status, failed:failedPatchCount, rest:pendingPatchCount}" --output table
+kubectl get nodes
+```
 
----
+Expected: `Succeeded`, 0 failed; all nodes `Ready` with the new version. Then test the application.
+
+## Sources
+
+- [Update Manager](https://learn.microsoft.com/azure/update-manager/overview)
+- [Requirements for schedules](https://learn.microsoft.com/azure/update-manager/prerequsite-for-schedule-patching)
+- [Upgrade AKS](https://learn.microsoft.com/azure/aks/upgrade-aks-cluster)
+- [AKS versions](https://learn.microsoft.com/azure/aks/supported-kubernetes-versions)
 
 ## See also
 
-- [Azure — Deploy](../../deploy/)
+- [Azure — Release Notes](../../release-notes.md)
+- [Azure — Procedures](../procedures/index.md)

@@ -2,204 +2,141 @@
 tags:
   - azure
   - troubleshooting
-search:
-  boost: 1.5
-description: "Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors..."
+description: "Common Azure problems: VM not reachable, VM does not start, no internet, sign-in fails, storage says 403, name not found, website shows 502, AKS pod does not start."
 ---
 # Azure — Common Issues
 
 <div class="kb-summary">
-Azure common issues — VM connectivity failures, NSG rule analysis, effective route troubleshooting, Azure Firewall and NVA blocks, DNS resolution errors, and VM provisioning failures. Includes connectivity triage flowchart and CLI diagnostic commands.
+The failures that happen most often, with the checks in the right order.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
-
-> Known failure modes, symptoms, causes, and fixes.
-
-See also: [Troubleshooting](../index.md) for full diagnostic procedures.
-
----
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-azure_connectivity_triage: "Azure Connectivity Triage" {shape: rectangle}
-vm_connectivity_issues: "VM Connectivity Issues" {shape: rectangle}
-nsg_troubleshooting: "NSG Troubleshooting" {shape: rectangle}
-azure_ad_authentication_errors: "Azure AD Authentication Errors" {shape: rectangle}
-azure_storage_access_denied: "Azure Storage Access Denied" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+s: "What doesn't work?"
+v: "Server not reachable"
+b: "Server doesn't start"
+r: "403 or\nno rights"
+w: "Website 502 or 503"
+k: "Pod doesn't start"
 
-symptom -> diagnostic_flow: investigate
-symptom -> azure_connectivity_triage: investigate
-symptom -> vm_connectivity_issues: investigate
-symptom -> nsg_troubleshooting: investigate
-symptom -> azure_ad_authentication_errors: investigate
-symptom -> azure_storage_access_denied: investigate
-diagnostic_flow -> resolution
-azure_connectivity_triage -> resolution
-vm_connectivity_issues -> resolution
-nsg_troubleshooting -> resolution
-azure_ad_authentication_errors -> resolution
-azure_storage_access_denied -> resolution
+s -> v
+s -> b
+s -> r
+s -> w
+s -> k
 ```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- Is it all users or one? Since when? What was changed then?
+- Look at [Service Health](../../monitoring/service-health/index.md) first.
+- Don't change several things at once. Otherwise you never know what helped.
 
----
-
-## Azure Connectivity Triage
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-## VM Connectivity Issues
+## VM isn't reachable
 
 ```bash
-# 1. Check effective NSG rules on the NIC
-az network nic list-effective-nsg --name <nic-name> -g <rg> | \
-    jq '.value[].effectiveSecurityRules[] | select(.access=="Deny")'
-
-# 2. Check effective routes on the NIC
-az network nic show-effective-route-table --name <nic-name> -g <rg>
-
-# 3. Use Network Watcher to test connectivity
-az network watcher test-connectivity \
-    --source-resource <source-vm-id> \
-    --dest-address <destination-ip> --dest-port 443
-
-# 4. Packet capture on NIC
-az network watcher packet-capture create \
-    --vm <vm-name> -g <rg> --name my-capture --storage-account <sa>
+az vm get-instance-view --resource-group <rg> --name <vm> --query "instanceView.statuses[].displayStatus" --output tsv
+az network watcher test-ip-flow --resource-group <rg> --vm <vm> --direction Inbound --protocol TCP --local <vm-address>:443 --remote <your-address>:50000
+az network nic show-effective-route-table --resource-group <rg> --name <nic> --output table
 ```
 
-Common causes:
-- NSG deny rule at NIC level (NIC NSG takes precedence over Subnet NSG)
-- User-defined route sending traffic to wrong next hop
-- Azure Firewall blocking traffic between hub and spoke
-- Service endpoint not configured on subnet (for PaaS services)
-
-## NSG Troubleshooting
+| Result | Cause | Fix |
+|---|---|---|
+| Not `VM running` | It's off | Start it, ask why |
+| `Deny` with a rule name | Security group | Change that rule. Both groups (subnet and card) must allow it |
+| Route to `VirtualAppliance` | Traffic goes through a firewall | Look there. The way back must go through it too |
+| Everything allowed | The service in the VM or its own firewall | Next command |
 
 ```bash
-# Check if traffic is allowed by NSG
-az network watcher test-ip-flow --direction Inbound \
-    --protocol TCP --local 10.0.0.4:443 \
-    --remote 10.1.0.10:52000 \
-    --vm <vm-name> --resource-group <rg>
-# Output: access = Allow or Deny, with matching rule name
-
-# View NSG flow logs (query Log Analytics)
-# Workspace → Logs:
-AzureNetworkAnalytics_CL
-| where SubType_s == "FlowLog"
-| where FlowStatus_s == "D"   // Denied flows
-| where DestIP_s == "<target-ip>"
-| project TimeGenerated, SrcIP_s, DestIP_s, DestPort_d, NSGName_s, NSGRule_s
+az vm run-command invoke --resource-group <rg> --name <vm> --command-id RunShellScript --scripts "ss -tlnp; df -h; systemctl --failed"
 ```
 
-## Azure AD Authentication Errors
+For Windows: `--command-id RunPowerShellScript --scripts "Get-NetTCPConnection -State Listen; Get-Volume"`.
+
+## VM doesn't start
 
 ```bash
-# Check token issuance via Entra ID sign-in logs
-az monitor activity-log list --correlation-id <correlation-id>
-
-# Via Entra ID portal: Monitor → Sign-in logs → filter by app/user
-# Look for: failure reason, conditional access policy that blocked sign-in
-
-# Check service principal credential expiry
-az ad sp credential list --id <sp-object-id>
-
-# If federated credential issue (OIDC):
-az ad app federated-credential list --id <app-id>
+az vm boot-diagnostics get-boot-log --resource-group <rg> --name <vm>
 ```
 
-Common causes:
-- Conditional Access policy blocking (no MFA, non-compliant device, suspicious location)
-- Service principal client secret expired
-- Missing API permission or admin consent not granted
+| Message | Cause | Fix |
+|---|---|---|
+| `AllocationFailed`, `ZonalAllocationFailed` | No space for this size | Other size or zone, or try later |
+| `OperationNotAllowed` with *quota* | Quota used up | Request more under **Quotas** |
+| Linux waits for a disk or goes into emergency mode | Wrong line in `/etc/fstab` | Serial console, correct the line, add `nofail` |
+| Windows wants BitLocker or repairs itself | Update or disk error | Attach the disk to a repair VM: `az vm repair create` |
 
-## Azure Storage Access Denied
+## VM has no internet
+
+A new subnet is private, without a way out. Set up a [NAT gateway](../../networking/virtual-network/index.md). If a route `0.0.0.0/0` leads to a firewall, it has to be allowed there.
+
+## Name isn't found, or the wrong address
 
 ```bash
-# Check storage firewall rules
-az storage account show -n <storage-account> --query 'networkRuleSet'
-
-# Check role assignments on storage account
-az role assignment list --scope <storage-account-resource-id>
-
-# Test access via SAS token
-az storage blob download --account-name <sa> --container-name <container> \
-    --name <blob> --file /tmp/test --sas-token "<sas>"
-
-# Check if data plane access uses Entra ID or key-based auth
-# Key-based access can be disabled in Shared Key authorization:
-az storage account show -n <sa> --query 'allowSharedKeyAccess'
+nslookup <account>.blob.core.windows.net
 ```
 
-## AKS Pod Not Starting
+With a private endpoint, a **private** address must come. If a public one comes, the private DNS zone isn't linked with this network, or your own DNS server doesn't forward to `168.63.129.16`. See [Private Link](../../security/private-link/index.md).
+
+## Sign-in fails
+
+Open **Entra ID** → **Sign-in logs**, and look for the user or app at that time. The error code says what's missing: [Authentication](../../security/authentication/index.md). The *activity log* doesn't contain sign-ins.
+
+## 403 when opening data
+
+| Service | First check |
+|---|---|
+| Storage: `AuthorizationPermissionMismatch` | Data role is missing, such as *Storage Blob Data Reader* |
+| Storage: `AuthorizationFailure` | The firewall of the account blocks your address |
+| Storage: `KeyBasedAuthenticationNotPermitted` | Access with keys is off. Use `--auth-mode login` |
+| Key Vault: `Forbidden` | Role, or the firewall of the vault. The text says which |
+
+New roles need up to 10 minutes.
+
+## Website shows 502 or 503
+
+- **Application Gateway, 502:** the servers behind it are *unhealthy*.
 
 ```bash
-# Get pod description and events
-kubectl describe pod <pod-name> -n <namespace>
-kubectl get events -n <namespace> --sort-by='.lastTimestamp' | tail -20
-
-# Check node resource pressure
-kubectl describe node <node-name> | grep -A 5 "Conditions:"
-kubectl top nodes
-
-# Image pull error
-kubectl get events -n <namespace> | grep "Failed to pull"
-# Check Azure Container Registry firewall if using private ACR:
-az acr show --name <acr-name> --query 'networkRuleSet'
-
-# DNS resolution in pod (network policy blocking?)
-kubectl run test-pod --rm -i --image=busybox -- nslookup kubernetes.default
+az network application-gateway show-backend-health --resource-group <rg> --name <gateway> \
+  --query "backendAddressPools[].backendHttpSettingsCollection[].servers[].{server:address, state:health, why:healthProbeLog}" --output table
 ```
 
-## App Service 502/503
+- Usually the probe asks for a page that gives 401, 404 or a redirect, or the certificate's name doesn't fit.
+- **App Service, 503:** the app is crashing or the plan is full. **Diagnose and solve problems** → **Availability and Performance**.
 
-1. Azure Portal → App Service → Diagnose and solve problems → Availability and Performance
-2. Check App Service Plan metrics: CPU %, Memory % (Metrics blade)
-3. Review application logs: App Service → App Service Logs → enable File System logging
-4. Check health probe configuration: App Service → Health Check — confirm probe returning 200
+## Pod in AKS doesn't start
 
 ```bash
-# Check App Service Plan scale out status
-az appservice plan show --name <plan-name> -g <rg> \
-    --query 'properties.numberOfWorkers'
-
-# Manual scale up (if throttled)
-az appservice plan update --name <plan-name> -g <rg> --sku P2V3
+kubectl describe pod <pod> --namespace <namespace>
+kubectl logs <pod> --namespace <namespace> --previous
 ```
 
----
+| State | Cause | Fix |
+|---|---|---|
+| `ImagePullBackOff` | Wrong name, or no right to the registry | `az aks check-acr --resource-group <rg> --name <cluster> --acr <registry>.azurecr.io` |
+| `CrashLoopBackOff` | The application ends | Read the log with `--previous` |
+| `Pending` | No node has enough space | Look at requests, or add nodes |
+| `OOMKilled` | Too little memory | Raise the limit, or find the leak |
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The original test works, from the **user's** place.
+- It still works after 15 minutes and after a restart.
+- Remove test rules again.
+- Write down cause and fix, and build an alert that would have shown it earlier.
 
----
+## Sources
+
+- [Troubleshoot VMs](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/)
+- [Allocation errors](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/allocation-failure)
+- [502 at Application Gateway](https://learn.microsoft.com/azure/application-gateway/application-gateway-troubleshooting-502)
+- [Storage errors](https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/authentication/storage-troubleshoot-403-errors)
 
 ## See also
 
-- [Azure — Diagnostics](../diagnostics/)
-- [Azure — Escalation](../escalation/)
-- [Azure — Health Checks](../../operations/health-checks/)
+- [Azure — Diagnostics](../diagnostics/index.md)
+- [Microsoft Azure — Known Issues and Error Codes](../known-issues.md)

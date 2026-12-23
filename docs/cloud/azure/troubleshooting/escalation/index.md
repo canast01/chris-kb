@@ -2,39 +2,27 @@
 tags:
   - azure
   - troubleshooting
-search:
-  boost: 1.5
-description: "What to collect before opening a support case and how to engage Microsoft support."
+description: "Azure support: when to open a case, severity and response times by plan, what to write in the case, and how to share logs safely."
 ---
 # Azure — Escalation
 
 <div class="kb-summary">
-What to collect before opening a support case and how to engage Microsoft support.
+When to open a case with Microsoft, how quickly they answer, and what they need to know so that you do not lose a day.
 
 *Applies to: Azure*
 </div>
 
----
+```d2
+direction: right
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+c: "Collect facts"
+s: "Check for\nsecrets"
+o: "Open a case"
+w: "Work with\nthe engineer"
+e: "Escalate"
 
-actor "On-Call Engineer" as ENG
-participant "Azure\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Azure Vendor Support
-SYS --> ENG: Output
-ENG -> SYS: Before Opening a Support Ticket
-SYS --> ENG: Output
-ENG -> SYS: Verify resolution
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+c -> s -> o -> w
+w -> e: "no progress"
 ```
 
 !!! danger "Check for secrets before you share anything with support"
@@ -50,84 +38,77 @@ SUP --> ENG: Case / resolution path
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- [Service Health](../../monitoring/service-health/index.md) shows no known problem. If it does, a case usually doesn't speed it up.
+- You have the role *Support Request Contributor*, *Contributor* or *Owner*.
+- You know your plan: **Help + support** → **Support plans**.
 
----
+## When to open a case
 
-## Azure Vendor Support
+- Production is down, and you don't know the cause after 30 minutes. Keep searching in parallel.
+- An error comes from the platform: `InternalServerError`, a resource stuck in *Updating*, resource health *Unavailable*.
+- Before a risky step, such as repairing a vault or a gateway.
 
-Azure Support plans range from Developer (business-hours email, general guidance) through Standard (24/7 phone, <2 hr critical response) and Professional Direct (24/7 phone, <1 hr critical response, ProDirect engineer) to Premier/Unified (dedicated support, <15 min critical response, proactive services). Support tickets are opened via the Azure Portal under Help + Support or programmatically via the Azure Support API. Before opening a ticket, collect the subscription ID, affected resource IDs, region, timestamp of the issue, and relevant diagnostic logs from Azure Monitor or the Activity Log.
+You don't need a paid plan for questions about billing, quotas and subscriptions.
 
-| Plan | Best for | Critical response SLA |
-|---|---|---|
-| Developer | Dev/test, non-production | < 8 hours (business hours) |
-| Standard | Production workloads | < 2 hours |
-| Professional Direct | Business-critical production | < 1 hour |
-| Premier / Unified | Enterprise / mission-critical | < 15 minutes + TAM |
+## How quickly do they answer?
 
-**Key resources:**
+The time until the **first answer**, not until it's solved:
 
-- Azure Portal Support: `portal.azure.com` → Help + Support → Create a support request
-- Azure Service Health: `portal.azure.com/#blade/Microsoft_Azure_Health` — service issues, planned maintenance, health advisories
-- Microsoft FastTrack for Azure: deployment guidance for eligible workloads (>= $5k/month spend)
-- Support API: `az support in-subscription tickets create` (requires appropriate support plan)
+| Severity | Means | Developer | Standard | ProDirect |
+|---|---|---|---|---|
+| **A** critical | Business stands still | Not possible | Under 1 hour | Under 1 hour |
+| **B** moderate | Works, but with trouble | Not possible | Under 4 hours | Under 2 hours |
+| **C** minimal | Small problem, question | Under 8 business hours | Under 8 business hours | Under 4 business hours |
 
----
+- With **A**, somebody at your company has to be reachable around the clock. Otherwise Microsoft can lower it to B.
+- If it gets worse, raise the severity in the case. You don't need a new one.
+- With *Unified*, your contract applies.
 
-## Before Opening a Support Ticket
+## Open a case
 
-Collect the following before contacting Microsoft Support:
+**Help + support** → **Create a support request**. One problem for each case.
 
-- Subscription ID: `az account show --query id -o tsv`
-- Affected resource IDs: `az resource show --name <name> -g <rg> --query id -o tsv`
-- Region and time of issue (UTC)
-- Activity Log events around the incident time
-- Azure Monitor alert details and metric screenshots
-- Diagnostic logs from the affected resource
-
-```bash
-# Collect subscription and resource info
-az account show --query '{SubscriptionId:id, Name:name, TenantId:tenantId}' -o json
-
-# Export Activity Log for the incident window
-az monitor activity-log list \
-  --start-time <start-utc> \
-  --end-time <end-utc> \
-  --resource-group <rg> \
-  --output json > activity-log-export.json
-
-# Create support ticket via CLI (requires active support plan)
-az support in-subscription tickets create \
-  --ticket-name "incident-$(date +%Y%m%d)" \
-  --title "Description of issue" \
-  --description "Detailed description" \
-  --problem-classification "/providers/Microsoft.Support/services/<service>/problemClassifications/<id>" \
-  --severity "critical" \
-  --contact-first-name "<name>" \
-  --contact-last-name "<name>" \
-  --contact-method "email" \
-  --contact-email "<email>" \
-  --contact-country "<country-code>" \
-  --contact-language "<language>" \
-  --contact-timezone "<timezone>" \
-  --advanced-diagnostic-consent "<Yes|No>"
+```text
+What:       VM vm-shop-prod-weu-01 can't be reached on port 443
+Resource:   /subscriptions/…/virtualMachines/vm-shop-prod-weu-01
+Since:      2026-12-22 08:14 UTC
+Impact:     Online shop is down, about 400 users
+Last change: none in the activity log in the last 24 hours
+Tested:     IP flow verify = Allow, next hop = Internet, service runs in the VM
+Error:      connection timeout, correlation ID …
+Question:   Why do packets not arrive at the network card?
 ```
 
----
+The full **resource ID**, **UTC time** and **correlation ID** save the most time:
+
+```bash
+az resource show --resource-group <rg> --name <name> --resource-type Microsoft.Compute/virtualMachines --query id --output tsv
+az monitor activity-log list --resource-group <rg> --offset 24h --status Failed \
+  --query "[].{time:eventTimestamp, what:operationName.value, correlation:correlationId}" --output table
+```
+
+If you select *Yes* for **Advanced diagnostic information**, Microsoft may collect logs from your resources. Ask your security team once and for all whether that's allowed.
+
+## No progress?
+
+1. Write in the case what's missing, and ask for a time for the next answer.
+2. Ask for the **manager on duty** or for another team.
+3. With ProDirect or Unified: call your contact at Microsoft.
+4. If the engineer's shift ends, ask for a handover in writing.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The cause is in the case in writing. Ask for it before you agree to close.
+- Diagnostic access and shared files are removed.
+- For failures of the platform: ask for the *Post Incident Review*, and check whether you're entitled to a credit under the SLA. You have to request it yourself.
 
----
+## Sources
+
+- [Response times](https://azure.microsoft.com/support/plans/response)
+- [Open a case](https://learn.microsoft.com/azure/azure-portal/supportability/how-to-create-azure-support-request)
+- [Plans](https://azure.microsoft.com/support/plans/)
 
 ## See also
 
-- [Azure — Diagnostics](../diagnostics/)
-- [Azure — Common Issues](../common-issues/)
+- [Azure — Diagnostics](../diagnostics/index.md)
+- [Azure Service Health](../../monitoring/service-health/index.md)

@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Azure architecture, operations and troubleshooting
+
+- The last 22 Azure pages are rewritten from Microsoft's documentation. All of [Azure](cloud/azure/index.md) is now done.
+- **What ends soon, with dates:** [Release Notes](cloud/azure/release-notes.md). The nearest one: Entra Connect Sync older than 2.6.84.0 stops on April 7, 2027.
+- New: five read-only [scripts](cloud/azure/operations/scripts/index.md), a table of [error codes](cloud/azure/troubleshooting/known-issues.md), and [Azure from scratch](cloud/azure/deploy/index.md) in nine steps.
+
 ### 2026-12-22 — Azure governance and cost pages
 
 - 18 Azure pages are rewritten from Microsoft's documentation: [governance](cloud/azure/governance/index.md) and [cost](cloud/azure/cost/index.md).

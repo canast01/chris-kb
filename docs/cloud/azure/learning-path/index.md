@@ -1,13 +1,12 @@
 ---
 tags:
   - azure
-  - learning-path
-description: "Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Azure in five steps: read, build, break and repair in a test subscription with a budget, with a check after each step."
 ---
 # Azure — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Microsoft Azure. Follow these stages in order to build a complete mental model before working with it in production.
+A path in five steps for people who know servers and networks but are new to Azure. After each step, you can do something real.
 
 *Applies to: Azure*
 </div>
@@ -15,111 +14,70 @@ Recommended reading order for Microsoft Azure. Follow these stages in order to b
 ```d2
 direction: right
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+a: "1. Understand"
+b: "2. Build"
+c: "3. Operate"
+d: "4. Protect"
+e: "5. Repair"
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a -> b -> c -> d -> e
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Management hierarchy, VNet, Entra ID | 4–6 h |
-| 2 — Deployment | ARM/Bicep, Update Manager, image lifecycle | 2–3 h |
-| 3 — Operations | Azure Monitor, backups, runbooks | ongoing |
-| 4 — Security | RBAC, Defender, Key Vault, Policy | 3–4 h |
-| 5 — Troubleshooting | Log Analytics, Network Watcher, support | as needed |
 
----
+## Before you begin
 
-## Stage 1 — Architecture
+- A **test subscription** of your own, with a [budget](../cost/budgets/index.md) of a few dollars a month.
+- Azure CLI on your computer, or the **Cloud Shell** in the portal.
+- Put everything in one resource group, and remove it in the evening. Then it costs almost nothing.
 
-**Goal**: Understand Azure's management hierarchy — tenants, management groups, subscriptions, and resource groups — and how VNet topology, Entra ID, and Azure Policy govern everything beneath them.
+## 1. Understand
 
-**Read in this order**:
+- [How It Works](../architecture/how-it-works/index.md)
+- [Management Groups](../governance/management-groups/index.md) and [Subscriptions](../governance/subscriptions/index.md)
+- [Azure RBAC](../identity/rbac/index.md)
 
-- [How It Works](../architecture/how-it-works/) — regions, availability zones, paired regions, and the Azure Resource Manager (ARM) control plane that mediates all resource operations
-- [Design Standards](../architecture/design-standards/) — hub-and-spoke VNet topology, subscription segmentation by environment or workload, naming conventions, and resource group design principles
-- [Integrations](../architecture/integrations/) — ExpressRoute for on-premises connectivity, Entra ID Connect (Azure AD Connect) for hybrid identity sync, and partner service integrations via Private Link
+**You can explain:** Why does a *Contributor* get an error when opening a file in storage? What's the difference between `AuthorizationFailed` and `RequestDisallowedByPolicy`?
 
-**Key concepts before moving on**:
+## 2. Build
 
-- Entra ID (Azure AD) is the identity backbone — every resource access decision passes through it
-- Azure Policy evaluates at resource creation time; non-compliant resources can be denied, audited, or auto-remediated
-- VNet address spaces cannot overlap across peered networks — plan CIDR allocation across all regions before deploying
-- Management group policy and RBAC cascade down to subscriptions, resource groups, and individual resources
+- [Virtual Network](../networking/virtual-network/index.md) and [Network Security Groups](../networking/network-security-groups/index.md)
+- [Virtual Machines](../compute/virtual-machines/index.md)
+- [Storage Accounts](../storage/storage-accounts/index.md)
 
-**Why first**: Azure's identity model (Entra ID) and management hierarchy determine who can do what to every resource. Understanding these before provisioning anything prevents irreversible structural mistakes.
+**Exercise:** A network with two subnets, a Linux VM without a public address, access through Bastion. Then remove it and build the same again with Bicep.
 
----
+## 3. Operate
 
-## Stage 2 — Deployment
+- [Health Checks](../operations/health-checks/index.md)
+- [Log Analytics](../monitoring/log-analytics/index.md) and [Alerts](../monitoring/alerts/index.md)
+- [Azure Backup](../backup-dr/azure-backup/index.md)
 
-**Goal**: Provision Azure resources repeatably using ARM templates or Bicep, without bypassing governance guardrails.
+**Exercise:** Back up the VM, delete a file and get it back. Make an alert that sends you a mail when the VM is off, and test it.
 
-**Read**:
+## 4. Protect
 
-- [Deploy](../deploy/) — ARM and Bicep deployment patterns, Azure DevOps / GitHub Actions pipelines for IaC, and policy-compliant resource creation via deployment stacks
-- [Install & Upgrade](../operations/install-upgrade/) — VM image lifecycle with Azure Compute Gallery, Update Manager for OS patching, and extension deployment via Azure Policy guest configuration
+- [Security](../security/index.md): the ten steps
+- [Managed Identities](../identity/managed-identities/index.md) and [Key Vault](../security/key-vault/index.md)
+- [Private Link](../security/private-link/index.md)
 
-**Deployment principles**:
+**Exercise:** The VM reads a secret from Key Vault without a password. Then close public access to the vault, and make it work again with a private endpoint.
 
-- Deploy all production resources via IaC — avoid portal-only changes that won't be reflected in your template state
-- Use Bicep parameter files per environment (dev, test, prod) to avoid hard-coding values
-- Assign mandatory tags at the resource group level using Azure Policy `deployIfNotExists` remediation
-- Test deployments in `what-if` mode before applying to production subscriptions
+## 5. Repair
 
----
+- [Common Issues](../troubleshooting/common-issues/index.md)
+- [Diagnostics](../troubleshooting/diagnostics/index.md)
+- [Network Watcher](../networking/network-watcher/index.md)
 
-## Stage 3 — Operations
+**Exercise:** Let a colleague break something: a security rule, a route, a missing role. Find it with commands, without clicking around.
 
-**Goal**: Keep Azure workloads healthy — monitoring VM performance, costs, and platform events on every shift.
+## Then every week
 
-**Read in this order**:
+Half an hour for [Release Notes](../release-notes.md) and Service Health. Azure changes faster than any book.
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; Azure Monitor dashboards, Service Health alerts, resource health per-VM, and Backup job status in Recovery Services Vault
-- [CLI Reference](../operations/cli-reference/) — `az vm`, `az network`, `az storage`, `az monitor`, `az backup` patterns; `--query` JMESPath and `--output table` for readable output
-- [Procedures](../operations/procedures/) — runbooks: VM resize, managed disk snapshot restore, subscription quota increase, and Recovery Services Vault failover test
-- [Backup & Restore](../operations/backup-restore/) — Recovery Services Vault backup policies, Azure Backup job monitoring, Azure Site Recovery failover and failback procedures, and restore testing cadence
-- [Scripts](../operations/scripts/) — PowerShell and Azure CLI scripts for tag compliance reporting, stale resource identification, cost allocation by tag, and backup policy audit
+## Sources
 
-**Daily rhythm**: Service Health → Monitor alerts → Backup job outcomes → Cost Management anomalies → resource health checks.
-
----
-
-## Stage 4 — Security
-
-**Goal**: Apply least-privilege RBAC, enforce policy compliance, and protect data at rest and in transit across all subscriptions.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — Azure RBAC role assignments at management group/subscription/resource scope, custom role definitions, and PIM for just-in-time privileged access activation
-- [Authentication](../security/authentication/) — Entra ID Conditional Access policies, MFA enforcement, managed identities for service-to-service authentication without credentials, and Workload Identity Federation
-- [Encryption](../security/encryption/) — Azure Key Vault key and secret management, disk encryption sets with customer-managed keys (CMK), and storage service encryption configuration
-- [Hardening](../security/hardening/) — Defender for Cloud secure score improvement, Azure Policy CIS initiative assignment, private endpoint adoption to eliminate public internet exposure, and Just-in-Time VM access
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose Azure failures using platform-native tooling — logs, metrics, and network diagnostics — without guessing.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — VM boot failures (boot diagnostics serial console), NSG blocking traffic (effective security rules), storage connectivity errors, and RBAC denial root cause with Activity Log
-- [Diagnostics](../troubleshooting/diagnostics/) — Log Analytics KQL queries for VM and platform logs, Network Watcher IP flow verify and packet capture, Activity Log correlation for ARM operations, and Connection Monitor for end-to-end testing
-- [Escalation](../troubleshooting/escalation/) — Azure Support case creation (severity and required data), Advisor recommendations for proactive issue resolution, and Microsoft account team escalation for business-critical outages
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state of Azure's control plane, ARM, and the specific services you run.
-
----
+- [Free courses from Microsoft](https://learn.microsoft.com/training/azure/)
+- [Free account](https://azure.microsoft.com/free/)
 
 ## See also
 
-- [Azure — Deploy](../deploy/)
-- [Azure — Procedures](../operations/procedures/)
-- [Azure — Common Issues](../troubleshooting/common-issues/)
+- [Azure](../index.md)
