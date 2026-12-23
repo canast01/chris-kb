@@ -2,152 +2,121 @@
 tags:
   - azure
   - security
-description: "Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations..."
+description: "Azure Secure Score: how it's calculated, the old and the new score, which points bring the most, exceptions with a reason, and the score of all subscriptions."
 ---
 # Azure — Secure Score
 
 <div class="kb-summary">
-Microsoft Defender for Cloud Secure Score is a quantified measure of an Azure environment's security posture. It aggregates security recommendations across subscriptions into a single percentage that rises as recommendations are remediated.
+Secure Score is a percentage: how many of Microsoft's security recommendations have you done? It shows where to start, but it isn't a proof of security.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-score_calculation: "Score Calculation" {shape: rectangle}
-viewing_secure_score: "Viewing Secure Score" {shape: rectangle}
-recommendations: "Recommendations" {shape: rectangle}
-common_highimpact_recommendations: "Common High-Impact Recommendations" {shape: rectangle}
-remediating_via_cli: "Remediating via CLI" {shape: rectangle}
-exemptions: "Exemptions" {shape: rectangle}
+r: "Recommendations"
+c: "Groups with points\n(controls)"
+s: "Secure Score\nin percent"
+t: "Tickets for teams"
 
-score_calculation -> viewing_secure_score: uses
-viewing_secure_score -> recommendations: uses
-recommendations -> common_highimpact_recommendations: uses
-common_highimpact_recommendations -> remediating_via_cli: uses
-remediating_via_cli -> exemptions: uses
+r -> c -> s
+r -> t: "repair"
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Security Reader** to look, rights on the resource to repair it.
+- There are **two** scores with different values: the classic one in the Azure portal, and the *Cloud Secure Score* in the Defender portal. The new one also considers how important a resource is. Always compare only the same one.
 
----
+## How the classic one works
 
-## Score Calculation
+Recommendations are in groups, for example "Enable MFA". Each group has a maximum number of points.
 
-```text
-Secure Score = (Sum of points earned) / (Sum of max points) × 100%
+- You get the points **in proportion** to healthy resources: if 8 of 10 are healthy, you get 80 % of the points.
+- One resource counts as healthy only if **all** recommendations of the group are done for it. So half-finished work can bring no points.
+- Recommendations marked as *Preview* don't count.
 
-Points earned per control = max points × (healthy resources / total resources)
-```
+## What to do first
 
-Security recommendations are grouped into **security controls** (e.g., "Enable MFA", "Protect applications with WAF"). Each control has a maximum point value. Partial completion of a control earns partial points.
+Don't start with the easiest points, but with what attackers use:
 
-## Viewing Secure Score
-
-```text
-Microsoft Defender for Cloud → Secure posture → Secure score
-```
-
-Shows:
-- Overall score across all subscriptions
-- Score per subscription
-- Score trend over time
-- Top recommendations by potential score increase
-
-## Recommendations
-
-Each recommendation shows:
-
-| Field | Meaning |
-|---|---|
-| **Severity** | High / Medium / Low |
-| **Score impact** | Points gained by remediating this recommendation |
-| **Unhealthy resources** | Resources not complying with the recommendation |
-| **Quick fix** | One-click automated remediation (where available) |
-| **Exemption** | Mark a resource as exempt if recommendation doesn't apply |
-
-## Common High-Impact Recommendations
-
-| Recommendation | Control | Score impact |
+| Group | Points | What it means |
 |---|---|---|
-| Enable MFA for accounts with owner permissions | Enable MFA | High |
-| Enable MFA for accounts with write permissions | Enable MFA | High |
-| Subscriptions should have a contact email address | Enable security contact | Medium |
-| System updates should be installed on machines | Apply system updates | High |
-| Vulnerabilities in security configuration should be remediated | Remediate security configurations | High |
-| Management ports should be closed on VMs | Restrict unauthorized network access | High |
-| Endpoint protection should be enabled on VMs | Enable endpoint protection | Medium |
-| Storage accounts should restrict network access | Restrict unauthorized network access | Medium |
-| Key vaults should have soft delete enabled | Enable encryption at rest | Medium |
+| Enable MFA | 10 | Second factor for people with rights |
+| Secure management ports | 8 | No open SSH and RDP |
+| Remediate vulnerabilities | 6 | Install updates, close gaps |
+| Apply system updates | 6 | The same for the system |
+| Encrypt data in transit | 4 | HTTPS, TLS 1.2 |
+| Restrict unauthorized network access | 4 | Private endpoints, firewalls |
 
-## Remediating via CLI
+The numbers may change; the portal shows the current ones.
+
+## With commands
 
 ```bash
-# View all recommendations for a subscription
-az security assessment list --output table
-
-# View details of a specific recommendation
-az security assessment show \
-  --name <assessment-name> \
-  --assessed-resource-id <resource-id>
+az security secure-scores list --query "[].{name:displayName, now:score.current, max:score.max, percent:score.percentage}" --output table
+az security secure-score-controls list --query "sort_by([].{group:displayName, now:score.current, max:score.max, open:unhealthyResourceCount}, &open)" --output table
 ```
 
+All subscriptions, in **Resource Graph Explorer**:
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/assessment
+```kusto
+securityresources
+| where type == "microsoft.security/securescores"
+| extend percent = round(todouble(properties.score.percentage) * 100, 0)
+| project subscriptionId, percent
+| order by percent asc
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `InvalidParameter : The value of parameter 'virtual-machines' is invalid.` | Ensure the parameter value uses the exact allowed name; check accepted values with the command's `--help` output. |
+What's open and serious:
 
-## Exemptions
-
-Mark a resource as exempt when a recommendation doesn't apply (e.g., a VM has a third-party endpoint agent that satisfies the requirement).
-
-```bash
-az security assessment create \
-  --name <assessment-name> \
-  --assessed-resource-id /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name> \
-  --status-code "NotApplicable" \
-  --status-cause "Exempt" \
-  --status-description "Third-party EDR solution in use"
+```kusto
+securityresources
+| where type == "microsoft.security/assessments"
+| where properties.status.code == "Unhealthy" and properties.metadata.severity == "High"
+| summarize Resources = count() by tostring(properties.displayName)
+| order by Resources desc
 ```
 
-## Regulatory Compliance
+## Repair
 
-Defender for Cloud maps recommendations to compliance standards (CIS, NIST SP 800-53, ISO 27001, PCI DSS).
+Open the recommendation. **Fix** changes the resources directly; look at the script first and test it with one resource. **Deny** or **Enforce** creates a policy, so that the same mistake can't happen again. That's worth more than the repair.
 
-```text
-Defender for Cloud → Regulatory compliance → select standard → view controls and evidence
-```
+Give each open point an owner and a date: **Assign owner** (*governance rules*, in paid plans).
 
-Custom compliance standards can be assigned via Azure Policy initiatives.
+## Exceptions
 
-## Score Targets
+Sometimes a recommendation doesn't fit. Then don't leave it open, and don't ignore it, but use **Exempt**:
 
-| Score | Posture assessment |
+| Reason | Means |
 |---|---|
-| < 50% | High risk — critical gaps in security controls |
-| 50–70% | Moderate — basic controls in place, significant gaps remain |
-| 70–90% | Good — most controls implemented, fine-tuning required |
-| > 90% | Strong — near-complete control implementation |
+| Mitigated | Solved in another way, for example with another product |
+| Waiver | Risk is accepted |
 
-A score above 75% is a reasonable operational target for most production environments. Scores near 100% are typically only achievable by exempting recommendations that don't apply to the workload.
+In both cases the resource counts as *Not applicable* and no longer affects the score.
 
-## Common Issues
+Always with an **end date** and a name. Look through them every six months. A score of 95 % with 200 exceptions is worse than an honest 70 %.
 
-| Symptom | Cause | Resolution |
+## Which score is good?
+
+There's no fixed number. The **direction** is important: is it higher than three months ago? If it falls suddenly, there are usually new resources or new recommendations. A high score doesn't mean that nobody can break in.
+
+## Common problems
+
+| Problem | Cause | Solution |
 |---|---|---|
-| Score dropped overnight | New resources created without controls; new recommendations added by MSFT | Review new unhealthy resources; enable Defender for new resource types |
-| Recommendation shows "Not applicable" but still counts against score | Exemption not applied | Create an exemption with a justification |
-| Score different per subscription | Each subscription is scored independently | Review per-subscription recommendations in Defender for Cloud |
-| Quick fix greyed out | Resource is in a locked or policy-restricted state | Check resource locks and Azure Policy deny effects |
-| Recommendation persists after remediation | Scan frequency — Defender re-evaluates on its own schedule (up to 12 hours) | Wait for next scan cycle; force re-evaluate via Portal |
+| Repaired, but no new points | Next check comes in up to 24 hours, or another recommendation of the group is open | Wait, look at the whole group |
+| Score is different in two portals | Two different models | Choose one for the report |
+| Score falls without a change | New recommendation, preview has ended | Look at the release notes |
+
+## Sources
+
+- [Secure Score](https://learn.microsoft.com/azure/defender-for-cloud/secure-score-security-controls)
+- [Exceptions](https://learn.microsoft.com/azure/defender-for-cloud/exempt-resource)
+- [Release notes](https://learn.microsoft.com/azure/defender-for-cloud/release-notes)
+
+## See also
+
+- [Defender for Cloud](../defender-for-cloud/index.md)
+- [Hardening](../hardening/index.md)

@@ -2,317 +2,134 @@
 tags:
   - azure
   - security
-description: "Azure authentication is managed through Microsoft Entra ID (formerly Azure Active Directory). All Azure resource access, API calls, and administrative..."
+description: "Azure authentication: which second factor, rules that block most attacks, emergency accounts, sign-ins for programs, hybrid accounts, and searches for attacks."
 ---
 # Azure — Authentication
 
 <div class="kb-summary">
-Azure authentication is managed through Microsoft Entra ID (formerly Azure Active Directory). All Azure resource access, API calls, and administrative actions authenticate through Entra ID.
+A password alone no longer protects anything. This page shows which second factor is good, how to block old sign-ins, and how to get in if everything fails.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
+```d2
+direction: right
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+u: "User"
+e: "Entra ID"
+ca: "Rules:\nwho, where, which device"
+az: "Azure"
+eg: "Emergency account"
 
-actor "User / Service" as USR
-participant "Azure" as SVC
-participant "Identity Provider\n(LDAP / OIDC / AD)" as IDP
-participant "Token / Session Store" as TOKEN
-
-USR -> SVC: Authentication request
-SVC -> IDP: Validate credentials
-IDP --> SVC: Identity confirmed
-SVC -> TOKEN: Issue session token
-TOKEN --> SVC: Token granted
-SVC --> USR: Access allowed
-
-note over SVC
-  Entra ID Tenants and Subscriptions
-  Multi-Factor Authentication (MFA)
-  Conditional Access Policies
-end note
-
-@enduml
+u -> e -> ca -> az
+eg -> az: "if the rules\nare wrong"
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- You need **Conditional Access Administrator** or **Security Administrator** for the rules.
+- The emergency accounts must work **before** you change a rule. Otherwise you may lock out everybody, yourself included.
+- Test each rule in *report-only* for some days.
 
----
+## Which second factor?
 
-## Entra ID Tenants and Subscriptions
-
-| Concept | Description |
+| Method | How good? |
 |---|---|
-| Tenant | A dedicated Entra ID directory — one per organisation |
-| Subscription | Billing and resource container — linked to one tenant |
-| Managed domain | `<tenantname>.onmicrosoft.com` — always available |
-| Custom domain | `corp.local` or `corp.com` — verified via DNS TXT record |
+| Passkey, FIDO2 key, Windows Hello, certificate | **Best.** Doesn't work on a false website |
+| Authenticator app with a number | Good, but can be caught by a false website |
+| Code from an app or hardware token | The same |
+| SMS or call | Weak. Only if there's nothing else |
 
-```bash
-# Show current tenant info
-az account show --output table
+Microsoft **demands** a second factor for the Azure portal since 2024, and since October 2025 step by step for the CLI, PowerShell and tools too, if they change something. This applies to emergency accounts as well. **Scripts that sign in as a user with a password stop working.** Change them to a managed identity or an app.
 
-# List all subscriptions in the tenant
-az account list --output table
+## Rules that block most attacks
 
-# Switch to a specific subscription
-az account set --subscription <sub-id>
-```
-
----
-
-## Multi-Factor Authentication (MFA)
-
-MFA should be enforced for all users via Conditional Access — not via per-user MFA (legacy setting).
-
-```bash
-# Who has not registered a method for MFA yet? Needs the right AuditLog.Read.All
-az rest --method GET \
-  --url 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails?$filter=isMfaRegistered eq false' \
-  --query "value[].{user:userPrincipalName, admin:isAdmin}" --output table
-```
-
-**MFA methods (in order of security preference):**
-
-| Method | Security Level | Notes |
-|---|---|---|
-| FIDO2 security key | Highest | Phishing-resistant; preferred for admins |
-| Microsoft Authenticator (passwordless) | High | Push approval + biometric |
-| Microsoft Authenticator (TOTP) | High | Time-based OTP |
-| OATH hardware token | Medium-high | Physical device |
-| SMS / voice call | Low | Vulnerable to SIM swap — avoid for admins |
-
----
-
-## Conditional Access Policies
-
-Conditional Access is the policy engine for access decisions: if `(user/group + app + condition)` then `(grant/block + controls)`.
-
-```bash
-# List all Conditional Access policies
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" | \
-  python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for p in data['value']:
-    print(f'{p[\"id\"]:40} {p[\"state\"]:15} {p[\"displayName\"]}')
-"
-```
-
-### Baseline Policies (Minimum Recommended)
-
-| Policy Name | Condition | Grant |
-|---|---|---|
-| Require MFA — All Users | All users, all apps, all locations | Require MFA |
-| Require MFA — Admin Roles | Directory roles (Global Admin, etc.) | Require MFA + compliant device |
-| Block Legacy Authentication | All users, legacy auth clients | Block |
-| Require compliant device — Corp Apps | All users, selected apps | Require Intune compliant device |
-| Block high-risk sign-in | High sign-in risk (Identity Protection) | Block |
-| Block risky users | High user risk | Block + require password change |
-
-### Create a Policy via API
-
-```bash
-az rest \
-  --method POST \
-  --url "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies" \
-  --headers "Content-Type=application/json" \
-  --body '{
-    "displayName": "Require MFA for All Users",
-    "state": "enabled",
-    "conditions": {
-      "users": {
-        "includeUsers": ["All"]
-      },
-      "applications": {
-        "includeApplications": ["All"]
-      }
-    },
-    "grantControls": {
-      "operator": "OR",
-      "builtInControls": ["mfa"]
-    }
-  }'
-```
-
----
-
-## Entra ID Authentication Logs
-
-```bash
-# Sign-in logs — last 24 hours for a specific user
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=userPrincipalName eq '<upn>' and createdDateTime ge $(date -u -v-1d +%Y-%m-%dT%H:%M:%SZ)" | \
-  python3 -m json.tool
-
-# Failed sign-ins (status.errorCode != 0)
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/auditLogs/signIns?\$filter=status/errorCode ne 0 and createdDateTime ge $(date -u -v-1d +%Y-%m-%dT%H:%M:%SZ)&\$top=50"
-
-# Sign-ins from risky locations (Identity Protection)
-az rest \
-  --method GET \
-  --url "https://graph.microsoft.com/v1.0/identityProtection/riskyUsers"
-```
-
----
-
-## Service Principal Authentication
-
-Service principals authenticate to Azure using one of three methods:
-
-| Method | Security | Use |
-|---|---|---|
-| Client secret | Lower | Simple automation, short-lived secrets only |
-| Certificate | Higher | CI/CD pipelines, long-running automation |
-| Federated identity (OIDC) | Highest | GitHub Actions, AKS workload identity |
-
-```bash
-# Login as service principal with secret
-az login \
-  --service-principal \
-  --username <app-id> \
-  --password <client-secret> \
-  --tenant <tenant-id>
-
-# Login as service principal with certificate
-az login \
-  --service-principal \
-  --username <app-id> \
-  --certificate /path/to/cert.pem \
-  --tenant <tenant-id>
-
-# List app registrations with expiring secrets/certificates
-az ad app list --output json | python3 -c "
-import json, sys
-from datetime import datetime, timezone
-data = json.load(sys.stdin)
-now = datetime.now(timezone.utc)
-for app in data:
-    for cred in app.get('passwordCredentials', []) + app.get('keyCredentials', []):
-        end = cred.get('endDateTime', '')
-        if end:
-            exp = datetime.fromisoformat(end.replace('Z', '+00:00'))
-            days_left = (exp - now).days
-            if days_left < 90:
-                print(f'{days_left:4}d  {app[\"displayName\"]}  {cred.get(\"displayName\",\"\")}')
-" 2>/dev/null | sort -n
-```
-
----
-
-## Workload Identity (OIDC Federation)
-
-For GitHub Actions and AKS workloads, use federated identity credentials instead of secrets. The workload exchanges an OIDC token for an Azure access token — no secret is stored anywhere.
-
-```bash
-# Create federated credential for GitHub Actions
-az ad app federated-credential create \
-  --id <app-object-id> \
-  --parameters '{
-    "name": "github-actions-prod",
-    "issuer": "https://token.actions.githubusercontent.com",
-    "subject": "repo:org/repo:environment:production",
-    "description": "GitHub Actions production deploy",
-    "audiences": ["api://AzureADTokenExchange"]
-  }'
-
-# Create federated credential for AKS workload identity
-az ad app federated-credential create \
-  --id <app-object-id> \
-  --parameters '{
-    "name": "aks-workload",
-    "issuer": "https://oidc.prod-aks.azure.com/<cluster-oidc-issuer>/",
-    "subject": "system:serviceaccount:<namespace>:<service-account>",
-    "audiences": ["api://AzureADTokenExchange"]
-  }'
-```
-
----
-
-## Break-Glass Accounts
-
-Break-glass accounts are emergency admin accounts used when Conditional Access or MFA is unavailable.
-
-| Requirement | Detail |
+| Rule | For |
 |---|---|
-| Count | Two accounts minimum |
-| Role | Global Administrator (permanent) |
-| Excluded from | All Conditional Access policies |
-| Not synced from | On-premises AD (cloud-only accounts) |
-| MFA | Use FIDO2 key stored in physically secure location |
-| Password | Complex, stored in sealed envelope in physical vault |
-| Monitoring | Alert on any sign-in via Azure Monitor |
+| Second factor for all users, all apps | Everybody |
+| *Phishing-resistant* factor | Admin roles |
+| Block old sign-in methods (*legacy authentication*) | Everybody |
+| Block the *device code flow* | Everybody, except where you really need it |
+| Azure administration only from company devices | Admins |
 
-```bash
-# Alert rule: fire on break-glass account sign-in
-az monitor scheduled-query create \
-  --name "Break-Glass Account Sign-In Alert" \
-  --resource-group <rg-monitoring> \
-  --scopes <log-analytics-workspace-id> \
-  --condition "count > 0" \
-  --condition-query "SigninLogs | where UserPrincipalName in ('breakglass1@corp.onmicrosoft.com', 'breakglass2@corp.onmicrosoft.com')" \
-  --evaluation-frequency "PT5M" \
-  --window-size "PT5M" \
-  --severity 0 \
-  --action-groups <action-group-id>
+This needs Entra ID P1. How to build and test them: [Conditional Access](../../identity/conditional-access/index.md). Without P1, turn on the *security defaults*: free, but without exceptions.
+
+## Emergency accounts
+
+For the day when a rule is wrong, or your company sign-in is broken:
+
+- **Two** accounts, only in the cloud, with a name ending in `.onmicrosoft.com`.
+- Permanent *Global Administrator*.
+- Sign in with a **passkey on a hardware key**. The keys lie in two safes at different places.
+- One of them, better both, excluded from your Conditional Access rules.
+- An **alert** for each sign-in with them.
+- **Test** them at least every 90 days, and after somebody with access to the safe leaves.
+
+```kusto
+SigninLogs
+| where UserId in ("<object-id-1>", "<object-id-2>")
+| project TimeGenerated, UserPrincipalName, IPAddress, ResultType, AppDisplayName
 ```
 
----
+## Programs
 
-## Entra ID Connect (Hybrid Identity)
-
-When syncing on-premises AD to Entra ID:
+A program must not sign in as a person. See [Access Control](../access-control/index.md#programs). For GitHub, for example, no password is needed:
 
 ```bash
-# Check sync status (run on Entra Connect server)
-Import-Module ADSync
-Get-ADSyncConnectorRunStatus
-
-# Force a delta sync
-Start-ADSyncSyncCycle -PolicyType Delta
-
-# Force a full sync
-Start-ADSyncSyncCycle -PolicyType Initial
-
-# Check sync errors
-Get-ADSyncConnectorStatistics -ConnectorName "corp.local"
+az ad app federated-credential create --id <app-id> --parameters '{
+  "name": "github-main",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:<organization>/<repository>:ref:refs/heads/main",
+  "audiences": ["api://AzureADTokenExchange"]
+}'
 ```
 
-**Authentication modes:**
+Write the `subject` exactly. If it's too open, other branches can sign in too.
 
-| Mode | Description | MFA location |
-|---|---|---|
-| Password Hash Sync (PHS) | Hash of password synced to Entra ID | Entra ID MFA |
-| Pass-through Authentication (PTA) | Auth forwarded to on-prem AD agents | On-prem AD + Entra ID MFA |
-| Federation (ADFS) | All auth goes to on-prem ADFS | ADFS MFA |
+## Accounts from your own Active Directory
 
-PHS is the recommended mode for most organisations — it provides cloud-only authentication resilience if on-premises connectivity is lost.
+- Use **password hash sync**. Then people can work if your own servers are down, and Microsoft can warn you about stolen passwords.
+- The server with *Entra Connect* is as important as a domain controller. Protect it in the same way.
+- **Don't** synchronize admin accounts of the own network to the cloud, and don't use cloud admins locally. Otherwise an attack goes from one to the other.
 
----
+## Find attacks
 
-## Related Reference
+Many wrong passwords from one address:
 
-- [Standard LDAP Integration](../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
+```kusto
+SigninLogs
+| where TimeGenerated > ago(1d) and ResultType in ("50126", "50053")
+| summarize Attempts = count(), Users = dcount(UserPrincipalName) by IPAddress
+| where Users > 10
+| order by Users desc
+```
 
----
+Sign-ins that still use only a password:
+
+```kusto
+SigninLogs
+| where TimeGenerated > ago(7d) and ResultType == "0" and AuthenticationRequirement == "singleFactorAuthentication"
+| summarize count() by UserPrincipalName, AppDisplayName
+| order by count_ desc
+```
+
+| Code | Meaning |
+|---|---|
+| 50126 | Wrong name or password |
+| 50053 | Locked after too many attempts, or bad address |
+| 50057 | Account is disabled |
+| 50074, 50076 | Second factor is needed |
+| 53003 | Blocked by a rule |
+| 500121 | Second factor failed or was refused |
+
+## Sources
+
+- [Second factor is mandatory](https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication)
+- [Emergency accounts](https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access)
+- [Error codes](https://learn.microsoft.com/entra/identity-platform/reference-error-codes)
+- [Federation](https://learn.microsoft.com/entra/workload-id/workload-identity-federation)
 
 ## See also
 
-- [Azure — Access Control](../access-control/)
-- [Azure — Hardening](../hardening/)
-- [Azure — Encryption](../encryption/)
+- [Conditional Access](../../identity/conditional-access/index.md)
+- [Microsoft Entra ID](../../identity/entra-id/index.md)

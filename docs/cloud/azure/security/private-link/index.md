@@ -2,213 +2,121 @@
 tags:
   - azure
   - security
-description: "Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating..."
+description: "Azure Private Link: create a private endpoint, the DNS part that causes most errors, access from your own network, close public access, and find problems."
 ---
 # Azure — Private Link
 
 <div class="kb-summary">
-Azure Private Link enables private connectivity to Azure PaaS services (Storage, Key Vault, SQL, etc.) over a private endpoint in your VNet — eliminating exposure to the public internet.
+A private endpoint gives a service such as storage or a database an address in your own network. Then you can close the door to the internet.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-concepts: "Concepts" {shape: rectangle}
-traffic_flow: "Traffic Flow" {shape: rectangle}
-creating_a_private_endpoint: "Creating a Private Endpoint" {shape: rectangle}
-dns_configuration: "DNS Configuration" {shape: rectangle}
-private_dns_zones_by_service: "Private DNS Zones by Service" {shape: rectangle}
-validating_connectivity: "Validating Connectivity" {shape: rectangle}
+vm: "VM or office"
+dns: "Private DNS zone:\nname -> 10.1.4.5"
+pe: "Private endpoint\n10.1.4.5"
+s: "Storage, SQL,\nKey Vault"
+net: "Internet"
 
-concepts -> traffic_flow: uses
-traffic_flow -> creating_a_private_endpoint: uses
-creating_a_private_endpoint -> dns_configuration: uses
-dns_configuration -> private_dns_zones_by_service: uses
-private_dns_zones_by_service -> validating_connectivity: uses
+vm -> dns: "1. name?"
+vm -> pe: "2. connect"
+pe -> s
+net -> s: "blocked" {style.stroke-dash: 4}
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Network Contributor** for the subnet and the DNS zone, and rights on the service itself.
+- Decide where the DNS zones are: **once** for the whole company, best in the hub. Several zones with the same name are the most common reason for problems.
+- Each service part needs its own endpoint: for one storage account, for example, one for `blob` and one for `file`.
 
----
-
-## Concepts
-
-| Term | Definition |
-|---|---|
-| **Private Link Service** | The Azure PaaS service resource being accessed privately |
-| **Private Endpoint** | A NIC with a private IP in your VNet, connected to the Private Link Service |
-| **Private DNS Zone** | Azure DNS zone that resolves the service's public FQDN to the private IP |
-| **DNS zone link** | Association between the Private DNS Zone and a VNet |
-
-## Traffic Flow
-
-```text
-App (in VNet) → resolves storage.blob.core.windows.net
-                → Private DNS Zone overrides → 10.1.0.5 (private endpoint IP)
-                → Traffic stays within VNet / Azure backbone
-                → Never traverses internet
-```
-
-Without Private Link, resolution returns a public IP and traffic exits to the internet (even if using a service endpoint).
-
-## Creating a Private Endpoint
-
-
-!!! danger "Step that could cut off vault access removed"
-    The old block turned off public access **before** it created the private connection. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still create resources, so check the names and get approval first. **Don't turn off public access until everything has been tested.** This is general safety guidance.
+## Create
 
 ```bash
-# Example: Key Vault private endpoint
+az network private-endpoint create --resource-group <rg> --name pe-<account>-blob --location <region> \
+  --subnet <subnet-id> --private-connection-resource-id <storage-id> --group-id blob --connection-name <account>-blob
 
-# 1. Create the private endpoint
-az network private-endpoint create \
-  --name "<vault-name>-pe" \
-  --resource-group <rg> \
-  --vnet-name <vnet-name> \
-  --subnet <subnet-name> \
-  --private-connection-resource-id \
-    /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name> \
-  --group-id vault \
-  --connection-name "<vault-name>-connection"
-
-# 2. Get the private endpoint NIC IP
-PE_IP=$(az network private-endpoint show \
-  --name "<vault-name>-pe" \
-  --resource-group <rg> \
-  --query 'customDnsConfigs[0].ipAddresses[0]' --output tsv)
-
-echo "Private endpoint IP: $PE_IP"
+az network private-endpoint dns-zone-group create --resource-group <rg> --endpoint-name pe-<account>-blob --name default \
+  --private-dns-zone <zone-id> --zone-name blob
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+The second command connects the endpoint with the DNS zone. Then Azure writes the entry itself and also removes it. **Don't write entries by hand.**
 
-**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
-
-## DNS Configuration
-
-### Private DNS Zone setup
-
-
-!!! danger "Linking a private DNS zone can stop other systems connecting"
-    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
-
-**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+The zone must exist, and must be linked to each network that uses it:
 
 ```bash
-# Create private DNS zone for Key Vault
-az network private-dns zone create \
-  --resource-group <rg> \
-  --name "privatelink.vaultcore.azure.net"
-
-# Add A record pointing to private endpoint IP
-az network private-dns record-set a create \
-  --resource-group <rg> \
-  --zone-name "privatelink.vaultcore.azure.net" \
-  --name <vault-name>
-
-az network private-dns record-set a add-record \
-  --resource-group <rg> \
-  --zone-name "privatelink.vaultcore.azure.net" \
-  --record-set-name <vault-name> \
-  --ipv4-address "$PE_IP"
+az network private-dns zone create --resource-group <dns-rg> --name privatelink.blob.core.windows.net
+az network private-dns link vnet create --resource-group <dns-rg> --zone-name privatelink.blob.core.windows.net \
+  --name hub --virtual-network <vnet-id> --registration-enabled false
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+## Names of the zones
 
-**Before you link the zone:**
-
-1. List every name in this zone that **each** network uses, **including systems without private connections**.
-2. Check that every private connection is approved, and that its record has the right address.
-3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
-4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
-5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
-
-```bash
-# Link DNS zone to VNet
-az network private-dns link vnet create \
-  --resource-group <rg> \
-  --zone-name "privatelink.vaultcore.azure.net" \
-  --name "<vnet-name>-link" \
-  --virtual-network <vnet-name> \
-  --registration-enabled false
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-
-### Auto-registration via `privateDnsZoneGroup`
-
-```bash
-# Attach private DNS zone group to the endpoint (auto-registers the A record)
-az network private-endpoint dns-zone-group create \
-  --endpoint-name "<vault-name>-pe" \
-  --resource-group <rg> \
-  --name "default" \
-  --private-dns-zone /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net \
-  --zone-name "privatelink.vaultcore.azure.net"
-```
-
-## Private DNS Zones by Service
-
-| Service | Private DNS Zone |
-|---|---|
-| Key Vault | `privatelink.vaultcore.azure.net` |
-| Storage (blob) | `privatelink.blob.core.windows.net` |
-| Storage (file) | `privatelink.file.core.windows.net` |
-| Storage (queue) | `privatelink.queue.core.windows.net` |
-| Azure SQL | `privatelink.database.windows.net` |
-| Azure Container Registry | `privatelink.azurecr.io` |
-| AKS API server | `<guid>.privatelink.<region>.azmk8s.io` |
-| Event Hub / Service Bus | `privatelink.servicebus.windows.net` |
-| App Service | `privatelink.azurewebsites.net` |
-
-## Validating Connectivity
-
-```bash
-# From a VM in the VNet — verify DNS resolves to private IP
-nslookup <vault-name>.vault.azure.net
-# Should return 10.x.x.x (private IP), not 52.x.x.x (public)
-
-# Test TCP connectivity to private endpoint
-nc -zv <vault-name>.vault.azure.net 443
-
-# From outside the VNet (on-premises via VPN/ExpressRoute)
-nslookup <vault-name>.vault.azure.net <dns-server-in-vnet>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Address: 52.231.x.x` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
-
-## On-Premises Access via ExpressRoute / VPN
-
-For on-premises hosts to reach private endpoints, they must:
-
-1. Route traffic over ExpressRoute or VPN to the VNet.
-2. Resolve the service FQDN to the private IP — either:
-   - Configure on-prem DNS to forward the `privatelink.*` zone to Azure DNS (168.63.129.16), or
-   - Add a static A record in on-prem DNS for the service FQDN pointing to the private endpoint IP.
-
-## Common Issues
-
-| Symptom | Cause | Resolution |
+| Service | `group-id` | Zone |
 |---|---|---|
-| Service still resolves to public IP | Private DNS zone not linked to VNet | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
-| 403 from VM in same VNet | Public access disabled but endpoint connection not approved | Check endpoint connection state: `az network private-endpoint show` → `privateLinkServiceConnectionState.status` should be `Approved` |
-| On-prem hosts cannot reach private endpoint | DNS not forwarding to Azure; traffic not routing via VPN/ER | Set up DNS conditional forwarder for `privatelink.*` zones to 168.63.129.16 |
-| Endpoint works but traffic slow | NSG on endpoint subnet blocking or hairpinning | Verify NSG allows traffic from app subnet to private endpoint subnet on required port |
-| Multiple VNets need access | DNS zone only linked to one VNet | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. Change and test **one network at a time**. |
+| Storage, blob | `blob` | `privatelink.blob.core.windows.net` |
+| Storage, files | `file` | `privatelink.file.core.windows.net` |
+| Data Lake | `dfs` and `blob` | `privatelink.dfs.core.windows.net` |
+| SQL Database | `sqlServer` | `privatelink.database.windows.net` |
+| Key Vault | `vault` | `privatelink.vaultcore.azure.net` |
+| App Service | `sites` | `privatelink.azurewebsites.net` |
+| Container Registry | `registry` | `privatelink.azurecr.io` |
+
+What a service offers: `az network private-link-resource list --id <resource-id> --output table`.
+
+## From your own network
+
+Servers in the office ask your own DNS. It doesn't know the private zone. So:
+
+1. In Azure, a **DNS Private Resolver** with an incoming endpoint in the hub.
+2. In your own DNS, a forwarding rule for `blob.core.windows.net` (**without** `privatelink`) to its address.
+
+`168.63.129.16` works only from inside Azure. Entering it in your own DNS doesn't help. More: [Azure DNS](../../networking/azure-dns/index.md).
+
+## Close the door
+
+An endpoint alone **doesn't close anything**. The service can still be reached from the internet. First test, then under **Networking** choose **Disable public access**. After that, look whether something came from outside in the last days: portals, pipelines, backups, colleagues at home.
+
+## Test
+
+```bash
+nslookup <account>.blob.core.windows.net
+curl -sS -o /dev/null -w '%{remote_ip} %{http_code}\n' https://<account>.blob.core.windows.net/
+```
+
+The address must be from your network. `400` or `403` as the answer is fine here: it was reached. A `ping` never works.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Name gives a public address | Zone isn't linked to this network, or own DNS | Link; forwarding |
+| Name isn't found at all | Zone exists and is linked, but has no entry for this account | Create the zone group |
+| It works in one network, but not in another | Second zone with the same name | Use only one zone |
+| Address is right, no connection | Security group, route through a firewall, no peering | [Network Watcher](../../networking/network-watcher/index.md) |
+| State is *Pending* | Owner of the service must agree | **Networking** → **Private endpoint connections** → **Approve** |
+| Security group has no effect | *Network policies* are off for the subnet | `az network vnet subnet update ... --private-endpoint-network-policies Enabled` |
+| Another company's storage can't be reached any more | They also have an endpoint, and your empty zone answers | In the link, `--resolution-policy NxDomainRedirect` |
+
+## Private endpoint or service endpoint?
+
+| | Private endpoint | Service endpoint |
+|---|---|---|
+| Address in your network | Yes | No |
+| From the office through VPN | Yes | No |
+| Only **this** account reachable | Yes | Only with extra policies |
+| Costs | Per hour and GB | None |
+
+## Sources
+
+- [Private endpoints](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)
+- [All DNS zones](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)
+- [Find problems](https://learn.microsoft.com/azure/private-link/troubleshoot-private-link-connectivity)
+
+## See also
+
+- [Azure DNS](../../networking/azure-dns/index.md)
+- [Private Endpoints for Storage](../../storage/private-endpoints/index.md)

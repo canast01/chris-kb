@@ -2,183 +2,141 @@
 tags:
   - azure
   - security
-description: "Azure Key Vault is a managed service for storing and controlling access to secrets, encryption keys, and certificates. It provides hardware security..."
+description: "Azure Key Vault: how to divide vaults, create one safely, who gets which role, network, deleted vaults, logs, and common errors such as 403 and 429."
 ---
 # Azure — Key Vault
 
 <div class="kb-summary">
-Azure Key Vault is a managed service for storing and controlling access to secrets, encryption keys, and certificates. It provides hardware security module (HSM) backing, RBAC-based access control, soft-delete protection, and audit logging.
+A Key Vault keeps passwords, keys and certificates. Programs fetch them when they start, so nothing secret is in the code.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-vault_vs_managed_hsm: "Vault vs Managed HSM" {shape: rectangle}
-access_model: "Access Model" {shape: rectangle}
-creating_a_key_vault: "Creating a Key Vault" {shape: rectangle}
-managing_secrets: "Managing Secrets" {shape: rectangle}
-soft_delete_and_purge_protection: "Soft Delete and Purge Protection" {shape: rectangle}
-networking_private_endpoint: "Networking — Private Endpoint" {shape: rectangle}
+app: "Program with\nmanaged identity"
+kv: "Key Vault"
+s: "Secrets"
+k: "Keys"
+c: "Certificates"
+l: "Log: who read what"
 
-vault_vs_managed_hsm -> access_model: uses
-access_model -> creating_a_key_vault: uses
-creating_a_key_vault -> managing_secrets: uses
-managing_secrets -> soft_delete_and_purge_protection: uses
-soft_delete_and_purge_protection -> networking_private_endpoint: uses
+app -> kv
+kv -> s
+kv -> k
+kv -> c
+kv -> l
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- To create a vault: **Key Vault Contributor**. That role **doesn't** allow reading secrets, and that's intended.
+- To read or write content you need a second role, see below.
+- Azure CLI from version 2.90.0 on creates vaults with roles (RBAC) as standard.
 
----
+## How many vaults?
 
-## Vault vs Managed HSM
+**One vault for each application and environment**, for example `kv-shop-prod`. Reasons:
 
-| Feature | Key Vault (Standard) | Key Vault (Premium) | Managed HSM |
-|---|---|---|---|
-| Secrets / Certs | Yes | Yes | No |
-| Keys (software) | Yes | Yes | No |
-| Keys (HSM-backed) | No | Yes | Yes |
-| FIPS 140-2 level | Level 1 | Level 2 | Level 3 |
-| Dedicated HSM | No | No | Yes |
-| Use case | General secrets and certs | HSM-backed keys alongside secrets | High-security key material only |
+- Whoever may read a vault can usually read everything in it.
+- A test system must never reach secrets of production.
+- Limits on requests apply for each vault.
 
-## Access Model
+A vault costs nothing; you pay for requests, and for keys in hardware.
 
-Key Vault supports two permission models (set at vault creation; cannot be changed):
+## Create
 
-| Model | How access is granted | Recommended |
+```bash
+az keyvault create --resource-group <rg> --name kv-<app>-prod --location <region> \
+  --enable-rbac-authorization true --enable-purge-protection true --retention-days 90
+```
+
+- Deleted content can be brought back for 7 to 90 days. You choose the number at creation and **can't change it later**.
+- **Purge protection** prevents anybody from deleting it finally before that time, attackers too. It can't be turned off again. For production always on; for disks and storage with your own key it's required.
+- During this time the name is taken.
+
+## Who may do what?
+
+| Role | May | For |
 |---|---|---|
-| **Vault access policy** | Legacy; per-vault principal-based permissions | No |
-| **Azure RBAC** | Standard Azure RBAC via role assignments | Yes |
-
-**Use RBAC.** It enables centralized access management, PIM eligibility, and Conditional Access.
-
-Key RBAC roles for Key Vault:
-
-| Role | Scope | Actions |
-|---|---|---|
-| Key Vault Administrator | Control + data plane | Full access to all object types |
-| Key Vault Secrets Officer | Data plane | Create, delete, manage secrets |
-| Key Vault Secrets User | Data plane | Read secret values |
-| Key Vault Crypto Officer | Data plane | Create, delete, manage keys |
-| Key Vault Crypto User | Data plane | Use keys for crypto operations |
-| Key Vault Certificates Officer | Data plane | Create, manage certificates |
-| Key Vault Reader | Control plane | Read vault metadata (not values) |
-
-## Creating a Key Vault
+| Key Vault Secrets User | Read secrets | Programs |
+| Key Vault Secrets Officer | Also create and delete them | Pipeline, team |
+| Key Vault Certificates Officer | Manage certificates | Team |
+| Key Vault Crypto Service Encryption User | Use a key for storage and disks | Services |
+| Key Vault Reader | See names, **not** values | Audit |
+| Key Vault Administrator | Everything in the vault | Few people, through PIM |
 
 ```bash
-# Create vault (RBAC model, soft-delete 90 days, purge protection)
-az keyvault create \
-  --name <vault-name> \
-  --resource-group <rg> \
-  --location <region> \
-  --enable-rbac-authorization true \
-  --retention-days 90 \
-  --enable-purge-protection true
-
-# Grant yourself Secrets Officer
-az role assignment create \
-  --assignee <your-object-id> \
-  --role "Key Vault Secrets Officer" \
-  --scope /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name>
+az role assignment create --assignee-object-id <identity-object-id> --assignee-principal-type ServicePrincipal \
+  --role "Key Vault Secrets User" --scope <vault-id>
 ```
 
-## Managing Secrets
+It can take up to 10 minutes until a new right works.
 
-
-!!! danger "Secret display, delete and purge commands removed"
-    The old block put a password in a command and **showed a secret's value**. It then deleted the secret, started recovering it, and tried to **delete it permanently**. **If someone used it, contact the security team and secret owner straight away.** Let the security team lead if the value may have been exposed. Check whether the secret still exists, what uses it, and whether apps are working. **Don't show, purge, recreate or suddenly replace it.** Ask Microsoft support how to recover it safely. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
+**Old vaults with access policies:** find them, and change them. Whoever is *Contributor* there can give themselves access to all secrets.
 
 ```bash
-# List secret names only. This doesn't show their values
-az keyvault secret list --vault-name <vault-name> --output table
+for v in $(az keyvault list --query "[].name" --output tsv); do
+  echo "$v $(az keyvault show --name "$v" --query properties.enableRbacAuthorization --output tsv)"
+done
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+First give all programs the right roles, and only then change the vault. With the change, all policies stop at once.
 
-**To change a secret safely:** follow the security team's approved process, and never put a value in a command or file. Update and test every app **before** you turn off the old version. Deleting one needs separate approval. **Never purge a secret to clear an error.**
+## Network
 
-## Soft Delete and Purge Protection
+A vault can be reached from the whole internet, but only with a valid sign-in. Better:
 
-**Soft delete** — deleted objects are retained for the configured period (7–90 days). The vault and all objects cannot be immediately destroyed; this prevents accidental loss.
+1. Create a [private endpoint](../private-link/index.md).
+2. Test from the application.
+3. Then turn off public access in the portal: **Networking** → **Disable public access**. Leave the exception for *trusted Microsoft services* on if disks, backup or Application Gateway use the vault. Azure DevOps isn't one of them.
 
-**Purge protection** — prevents permanent deletion of soft-deleted objects during the retention period, even by administrators. Mandatory for vaults used with CMK (customer-managed keys) in Azure services.
+## Logs
 
-```bash
-# Show soft-delete state
-az keyvault show --name <vault-name> --query properties.enableSoftDelete
-
-# Show purge protection state
-az keyvault show --name <vault-name> --query properties.enablePurgeProtection
-```
-
-## Networking — Private Endpoint
-
-Restrict Key Vault access to a private network:
-
-
-!!! danger "Commands that could cut off access to the vault removed"
-    The old block turned off public access **before** it created the private connection. The page left DNS until last. Apps could have **lost access to their secrets and keys**. **If someone used it, check every app with its owner and the security and network teams straight away.** Check the vault's network settings, the private connection, DNS and the activity log. **Don't turn public access back on, or delete the connection, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
-
-```bash
-# View the network setting only
-az keyvault show \
-  --name <vault-name> \
-  --query properties.publicNetworkAccess \
-  --output tsv
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**To move to a private connection safely:**
-
-1. List every app, server, Azure service and admin that uses the vault. Plan how to undo each change, and keep a tested way in.
-2. Get approval, and follow Microsoft's current guide. Set up the private connection, its approval and DNS **while the current access still works**.
-3. From **every** network that uses the vault, check that its name resolves to the private address. Then test each app.
-4. Get separate approval to turn off public access. Test every app again, and check backups and admin access.
-
-**Set up and test private DNS before you turn off public access.** Use Microsoft's current guide for the DNS zone, network links and records.
-
-## Audit Logging
-
-Enable diagnostic settings to send Key Vault audit logs to Log Analytics:
-
-```bash
-az monitor diagnostic-settings create \
-  --name "keyvault-audit" \
-  --resource /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<vault-name> \
-  --workspace <log-analytics-workspace-id> \
-  --logs '[{"category":"AuditEvent","enabled":true}]'
-```
-
-Query audit logs in Log Analytics:
+Without a [diagnostic setting](../../monitoring/diagnostic-settings/index.md), nobody knows who read a secret. Who was refused?
 
 ```kusto
-AzureDiagnostics
-| where ResourceType == "VAULTS"
-| where Category == "AuditEvent"
-| project TimeGenerated, OperationName, CallerIPAddress, identity_claim_upn_s, ResultType
-| order by TimeGenerated desc
+AZKVAuditLogs
+| where TimeGenerated > ago(1d) and HttpStatusCode in (401, 403)
+| summarize count() by OperationName, CallerIpAddress, HttpStatusCode
 ```
 
-## Common Issues
+A single 401 before a success is normal: that's how the program asks where to sign in.
 
-| Symptom | Cause | Resolution |
+## Common errors
+
+| Message | Cause | Solution |
 |---|---|---|
-| `Forbidden` when reading a secret | Missing data-plane role (Key Vault Reader is control-plane only) | Assign `Key Vault Secrets User` at vault or secret scope |
-| `VaultNotFound` | Vault deleted (soft-delete); or wrong subscription | Check `az keyvault list-deleted`; verify subscription context |
-| Cannot purge deleted vault | Purge protection enabled | Wait out the retention period |
-| Private endpoint — DNS resolution fails | Private DNS zone not linked to VNet or wrong A record | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. For Azure Key Vault, Microsoft says the zone must be called exactly `privatelink.vaultcore.azure.net`. |
-| Secret access works from VM but not from pipeline | Pipeline identity (SP/managed identity) lacks role assignment | Assign role to the pipeline service principal's object ID |
+| `403 Forbidden`, caller isn't authorized | Role is missing, or too new | Check role, wait 10 minutes |
+| `403`, `ForbiddenByFirewall` | Address isn't allowed | Private endpoint, or enter the address |
+| `403`, public network access is disabled | You come from outside | Work from inside the network |
+| `429 Too Many Requests` | Program fetches the secret at each request | Keep it in memory for some minutes, or more vaults |
+| `VaultAlreadyExists` | Name is taken worldwide, or the vault is only soft deleted | `az keyvault list-deleted` |
+| Name isn't found | DNS of the private endpoint is missing | [Private Link](../private-link/index.md) |
+
+## Bring back a deleted vault
+
+```bash
+az keyvault list-deleted --resource-type vault --output table
+az keyvault recover --name <vault>
+```
+
+**All role assignments and Event Grid subscriptions of the vault are gone** and must be created again. So keep them in a script or in Bicep.
+
+## Vault or Managed HSM?
+
+**Managed HSM** is hardware only for you, with much higher costs. You need it only if a rule demands it, for example keys that nobody else, not even in a shared system, may touch.
+
+## Sources
+
+- [Good practice](https://learn.microsoft.com/azure/key-vault/general/secure-key-vault)
+- [Roles](https://learn.microsoft.com/azure/key-vault/general/rbac-guide)
+- [New standard for access](https://learn.microsoft.com/azure/key-vault/general/access-control-default)
+- [Error codes](https://learn.microsoft.com/azure/key-vault/general/rest-error-codes)
+
+## See also
+
+- [Secrets](../secrets/index.md)
+- [Keys](../keys/index.md)
+- [Certificates](../certificates/index.md)

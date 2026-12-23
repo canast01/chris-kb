@@ -2,213 +2,117 @@
 tags:
   - azure
   - security
-description: "Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all..."
+description: "Azure Key Vault keys: which type and size, create one with automatic rotation, own keys for storage and disks, bring your own key, and what happens if a key is lost."
 ---
 # Azure — Key Vault Keys
 
 <div class="kb-summary">
-Key Vault keys are cryptographic keys used for encryption, signing, and wrapping operations. Unlike secrets, keys are never exported as plaintext — all cryptographic operations happen within Key Vault (or the HSM).
+A key in Key Vault never leaves the vault. Programs and services send something there and get it back encrypted, decrypted or signed.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-key_types: "Key Types" {shape: rectangle}
-key_operations: "Key Operations" {shape: rectangle}
-creating_keys: "Creating Keys" {shape: rectangle}
-key_rotation: "Key Rotation" {shape: rectangle}
-key_versions: "Key Versions" {shape: rectangle}
-byok_bring_your_own_key: "BYOK — Bring Your Own Key" {shape: rectangle}
+st: "Storage or disk"
+dk: "Data key\n(encrypts the data)"
+k: "Your key in the vault\n(encrypts the data key)"
 
-key_types -> key_operations: uses
-key_operations -> creating_keys: uses
-creating_keys -> key_rotation: uses
-key_rotation -> key_versions: uses
-key_versions -> byok_bring_your_own_key: uses
+st -> dk -> k
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Key Vault Crypto Officer** to create keys.
+- The vault needs **purge protection** if a service uses the key.
+- Do you need your own key at all? Azure already encrypts everything at rest. Your own key makes sense if a rule demands it, or if you want to be able to stop access at once.
 
----
+!!! danger "No key, no data"
+    If the key is gone for good, the data is gone too, including backups. Nobody can help, Microsoft neither.
 
-## Key Types
+## Which type?
 
-| Type | Algorithm family | Key sizes | Supports HSM backing |
-|---|---|---|---|
-| **RSA** | RSA | 2048, 3072, 4096 | Yes (Premium/Managed HSM) |
-| **EC** | Elliptic Curve | P-256, P-256K, P-384, P-521 | Yes |
-| **oct** (symmetric) | AES | 128, 192, 256 | Managed HSM only |
-
-## Key Operations
-
-| Operation | Description |
+| Type | For |
 |---|---|
-| `encrypt` / `decrypt` | Encrypt/decrypt data directly with the key |
-| `wrapKey` / `unwrapKey` | Wrap/unwrap another key (envelope encryption) |
-| `sign` / `verify` | Generate/verify digital signatures |
-| `import` | Import external key material |
-| `backup` / `restore` | Export encrypted key backup (vault-to-vault within same geography) |
+| RSA 3072 or 4096 | Storage, disks, databases. The normal choice |
+| RSA 2048 | Minimum, for old systems |
+| EC P-256, P-384 | Signing. Can't encrypt data |
+| `RSA-HSM`, `EC-HSM` | The same in hardware, needs a vault of the type *Premium* |
 
-## Creating Keys
+Before you choose, check what the service accepts. Not every service takes every size.
 
-```bash
-# Create RSA key (software-backed)
-az keyvault key create \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --kty RSA \
-  --size 4096
-
-# Create EC key
-az keyvault key create \
-  --vault-name <vault-name> \
-  --name "my-ec-key" \
-  --kty EC \
-  --curve P-256
-
-# Create HSM-backed RSA key (Premium vault required)
-az keyvault key create \
-  --vault-name <vault-name> \
-  --name "my-hsm-key" \
-  --kty RSA-HSM \
-  --size 4096
-
-# Create key with expiry and rotation policy
-az keyvault key create \
-  --vault-name <vault-name> \
-  --name "cmk-storage" \
-  --kty RSA \
-  --size 4096 \
-  --expires "2027-01-01T00:00:00Z"
-```
-
-## Key Rotation
+## Create, with rotation
 
 ```bash
-# Manually rotate a key (creates new version; old version retained)
-az keyvault key rotate --vault-name <vault-name> --name "my-rsa-key"
+az keyvault key create --vault-name <vault> --name cmk-storage --kty RSA --size 3072 --ops wrapKey unwrapKey
 
-# Set automatic rotation policy (rotate every 12 months)
-az keyvault key rotation-policy update \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --value '{
-    "lifetimeActions": [
-      {
-        "trigger": {"timeAfterCreate": "P12M"},
-        "action": {"type": "Rotate"}
-      },
-      {
-        "trigger": {"timeBeforeExpiry": "P30D"},
-        "action": {"type": "Notify"}
-      }
-    ],
-    "attributes": {
-      "expiryTime": "P18M"
-    }
-  }'
-
-# Get current rotation policy
-az keyvault key rotation-policy show --vault-name <vault-name> --name "my-rsa-key"
+cat > policy.json <<'EOF'
+{
+  "lifetimeActions": [
+    { "trigger": { "timeAfterCreate": "P18M" }, "action": { "type": "Rotate" } },
+    { "trigger": { "timeBeforeExpiry": "P30D" }, "action": { "type": "Notify" } }
+  ],
+  "attributes": { "expiryTime": "P2Y" }
+}
+EOF
+az keyvault key rotation-policy update --vault-name <vault> --name cmk-storage --value policy.json
 ```
 
-## Key Versions
+Now there's a new version every 18 months. Microsoft advises at least every two years. By hand: `az keyvault key rotate --vault-name <vault> --name cmk-storage`.
 
-Each rotation or import creates a new key version. Azure services using a CMK can be configured to auto-update to the latest version or pin to a specific version.
+**Don't delete or disable old versions** after a rotation. Data or backups may still need them.
+
+## Your own key for a service
+
+It's always the same three steps:
+
+1. The service gets an identity.
+2. The identity gets the role **Key Vault Crypto Service Encryption User** at the key.
+3. The service gets the address of the key, **without a version**. Then it takes new versions by itself.
+
+Examples: [Encryption](../encryption/index.md).
+
+## Bring your own key
+
+If a rule demands that you create the key yourself: create it in your own HSM, encrypt it with a *key exchange key* from the vault, and import it. It needs Premium and a supported HSM. **Keep a copy in your own HSM.** That's the only case where you have one outside of the vault.
+
+## Copy of a key
 
 ```bash
-# List all versions of a key
-az keyvault key list-versions --vault-name <vault-name> --name "my-rsa-key" --output table
-
-# Get a specific version
-az keyvault key show \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --version <version-id>
-
-# Disable an old key version
-az keyvault key set-attributes \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --version <old-version-id> \
-  --enabled false
+az keyvault key backup --vault-name <vault> --name cmk-storage --file cmk-storage.blob
 ```
 
-## BYOK — Bring Your Own Key
+The file is encrypted. It can be restored only in a vault of the **same subscription and geography**. It helps against deletion, not against the loss of the subscription.
 
-Import externally generated key material into Key Vault (HSM-backed vaults only for HSM-protected keys).
+## If you disable a key
 
-```bash
-# Download KEK (Key Exchange Key) from the vault
-az keyvault key download \
-  --vault-name <vault-name> \
-  --name "byok-kek" \
-  --file kek.pem
+The services notice it after some time, disks for example after about an hour. Then:
 
-# Generate key on-premises with your HSM, wrap with KEK, export as .byok file
-# (process is HSM-vendor specific — refer to vendor BYOK guide)
+| Service | Effect |
+|---|---|
+| Storage | All access gives an error (403) |
+| VM disks | VM stops and doesn't start |
+| SQL Database | Database isn't reachable |
 
-# Import the wrapped key
-az keyvault key import \
-  --vault-name <vault-name> \
-  --name "imported-key" \
-  --byok-file wrapped-key.byok \
-  --kty RSA-HSM
-```
+After you enable it again, storage works again soon; VMs you must start yourself. Databases need a repair in some cases.
 
-## Using Keys for Crypto Operations
+## Common errors
 
-```bash
-# Encrypt a value (base64 plaintext input)
-az keyvault key encrypt \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --algorithm RSA-OAEP \
-  --value "$(echo -n 'secret data' | base64)"
-
-# Decrypt (base64 ciphertext input)
-az keyvault key decrypt \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --algorithm RSA-OAEP \
-  --value "<base64-ciphertext>"
-
-# Sign a digest
-az keyvault key sign \
-  --vault-name <vault-name> \
-  --name "my-rsa-key" \
-  --algorithm RS256 \
-  --digest "$(echo -n 'data to sign' | sha256sum | awk '{print $1}')"
-```
-
-## Customer-Managed Keys (CMK)
-
-Azure services (Storage, SQL, Disk Encryption) can use a Key Vault key as a CMK instead of Microsoft-managed keys.
-
-```bash
-# Example: Enable CMK for a storage account
-az storage account update \
-  --name <storage-account> \
-  --resource-group <rg> \
-  --encryption-key-source Microsoft.Keyvault \
-  --encryption-key-vault https://<vault-name>.vault.azure.net \
-  --encryption-key-name "cmk-storage" \
-  --encryption-key-version ""   # empty = always use latest version
-```
-
-## Common Issues
-
-| Symptom | Cause | Resolution |
+| Message | Cause | Solution |
 |---|---|---|
-| `Forbidden` on key operation | Missing Crypto User role or wrong operation type | Assign `Key Vault Crypto User`; verify allowed operations on the key |
-| CMK service can't access key | Service identity lacks Key Vault Crypto Service Encryption User role | Assign role to the service's managed identity |
-| Key rotation breaks CMK service | Service pinned to old key version and auto-update disabled | Configure CMK to use latest version (empty version ID) |
-| Cannot delete key | Soft-delete and purge protection prevent immediate deletion | Wait out soft-delete retention; disable old key version instead |
-| HSM-backed key creation fails | Vault SKU is Standard (not Premium) | Upgrade vault to Premium or use Managed HSM |
+| Service demands purge protection | It isn't turned on | Turn it on, can't be undone |
+| Service has no access to the key | Role or firewall | Check role; allow trusted services |
+| Service still uses the old version | Address contains a version | Enter it without a version |
+| Rotation doesn't run | Policy or right is missing | `az keyvault key rotation-policy show` |
+
+## Sources
+
+- [Keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
+- [Rotation](https://learn.microsoft.com/azure/key-vault/keys/how-to-configure-key-rotation)
+- [Bring your own key](https://learn.microsoft.com/azure/key-vault/keys/byok-specification)
+
+## See also
+
+- [Encryption](../encryption/index.md)
+- [Key Vault](../key-vault/index.md)

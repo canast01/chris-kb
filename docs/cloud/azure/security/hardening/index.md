@@ -2,329 +2,138 @@
 tags:
   - azure
   - security
-description: "Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions..."
+description: "Azure hardening checklist: subscription, network, servers, storage, and databases, find open doors with queries, just-in-time access, and prevent new mistakes with policy."
 ---
 # Azure — Hardening
 
 <div class="kb-summary">
-Azure hardening applies the principle of least privilege, reduces the attack surface, and enforces security configuration standards across subscriptions, resource groups, and individual resources.
+Hardening means: turn off everything that nobody needs. This page is a list to work through, for one subscription and for each server.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-microsoft_defender_for_cloud: "Microsoft Defender for Cloud" {shape: rectangle}
-network_security_groups: "Network Security Groups" {shape: rectangle}
-justintime_vm_access: "Just-In-Time VM Access" {shape: rectangle}
-azure_policy_for_security: "Azure Policy for Security" {shape: rectangle}
-resource_locks: "Resource Locks" {shape: rectangle}
-defender_for_servers_hardening: "Defender for Servers — Hardening" {shape: rectangle}
+f: "1. Find\nopen doors"
+c: "2. Close\none after another"
+p: "3. Prevent\nwith policy"
+k: "4. Check\nevery month"
 
-microsoft_defender_for_cloud -> network_security_groups: hardens
-network_security_groups -> justintime_vm_access: hardens
-justintime_vm_access -> azure_policy_for_security: hardens
-azure_policy_for_security -> resource_locks: hardens
-resource_locks -> defender_for_servers_hardening: hardens
+f -> c -> p -> k
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Reader** for the searches, **Contributor** for repairs, **Resource Policy Contributor** for policies.
+- Before you close a door, look who's using it: [flow logs](../../networking/network-watcher/index.md).
+- One change at a time, and write down the old value.
 
----
+## Find open doors
 
-## Microsoft Defender for Cloud
+In **Resource Graph Explorer**, for all subscriptions at once.
 
-Defender for Cloud is the primary security posture dashboard. It aggregates recommendations, assigns a Secure Score, and provides threat detection.
+Security rules that let the whole internet in to SSH or RDP:
 
-```bash
-# Enable Defender plans (paid) for specific resource types
-az security pricing create --name VirtualMachines --tier Standard
-az security pricing create --name StorageAccounts --tier Standard
-az security pricing create --name SqlServers --tier Standard
-az security pricing create --name AppServices --tier Standard
-az security pricing create --name Containers --tier Standard
-
-# List all Defender plan states
-az security pricing list --output table
-
-# Get current Secure Score
-az security secure-scores list --output table
+```kusto
+resources
+| where type == "microsoft.network/networksecuritygroups"
+| mv-expand rule = properties.securityRules
+| extend p = rule.properties
+| where p.access == "Allow" and p.direction == "Inbound"
+| where p.sourceAddressPrefix in ("*", "Internet", "0.0.0.0/0")
+| extend ports = strcat(tostring(p.destinationPortRange), ",", tostring(p.destinationPortRanges))
+| where ports has_any ("22", "3389") or ports startswith "*"
+| project name, resourceGroup, subscriptionId, rule = rule.name, ports
 ```
 
-### Unhealthy Recommendations
+It doesn't find ranges such as `20-30`. So look at the rest of the rules from the internet too.
 
-```bash
-# List all unhealthy security recommendations
-az security assessment list \
-  --query "[?status.code=='Unhealthy']" \
-  --output table
+Storage accounts with weak settings:
 
-# Get details on a specific recommendation
-az security assessment show \
-  --name <assessment-name> \
-  --assessed-resource-id <resource-id>
-
-# Export all recommendations to JSON for remediation tracking
-az security assessment list --output json > security-assessments-$(date +%Y%m%d).json
+```kusto
+resources
+| where type == "microsoft.storage/storageaccounts"
+| extend public = properties.allowBlobPublicAccess, tls = properties.minimumTlsVersion, http = properties.supportsHttpsTrafficOnly
+| where public != false or tls in ("TLS1_0", "TLS1_1") or http == false
+| project name, resourceGroup, public, tls, http
 ```
 
----
+Public addresses, and what they belong to:
 
-## Network Security Groups
-
-NSGs filter traffic at the subnet or NIC level. Apply NSGs to subnets (preferred) rather than individual NICs.
-
-```bash
-# Create an NSG
-az network nsg create \
-  --name nsg-appsubnet \
-  --resource-group <rg-name> \
-  --location <region>
-
-# Add a rule — allow HTTPS inbound from a specific CIDR
-az network nsg rule create \
-  --nsg-name nsg-appsubnet \
-  --resource-group <rg-name> \
-  --name Allow-HTTPS-Inbound \
-  --priority 100 \
-  --direction Inbound \
-  --access Allow \
-  --protocol Tcp \
-  --source-address-prefixes 10.0.0.0/8 \
-  --destination-port-ranges 443
-
-# Deny all other inbound (explicit deny — NSGs have implicit deny but make it explicit for auditing)
-az network nsg rule create \
-  --nsg-name nsg-appsubnet \
-  --resource-group <rg-name> \
-  --name Deny-All-Inbound \
-  --priority 4000 \
-  --direction Inbound \
-  --access Deny \
-  --protocol '*' \
-  --source-address-prefixes '*' \
-  --destination-port-ranges '*'
-
-# Associate NSG with a subnet
-az network vnet subnet update \
-  --vnet-name <vnet-name> \
-  --name <subnet-name> \
-  --resource-group <rg-name> \
-  --network-security-group nsg-appsubnet
-
-# List effective NSG rules on a NIC (what actually applies including inheritance)
-az network nic list-effective-nsg \
-  --name <nic-name> \
-  --resource-group <rg-name>
+```kusto
+resources
+| where type == "microsoft.network/publicipaddresses"
+| project name, resourceGroup, ip = properties.ipAddress, usedBy = tostring(properties.ipConfiguration.id)
 ```
 
-### Virtual Network Flow Logs
+## The list
 
-NSG flow logs retire on September 30, 2027, and new ones can no longer be created. Use virtual network flow logs. See the [NSG flow logs overview](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview).
+**Subscription**
 
-Enable flow logs for all production virtual networks. Required for security investigations and network anomaly detection.
+- At most three permanent owners, others through PIM
+- Activity log goes to a workspace
+- Alerts for new rights and deleted locks: [Activity Log](../../monitoring/activity-log/index.md#alerts-that-are-worth-it)
+- Locks on network, vaults and backup
+- Only regions that you use are allowed
 
-```bash
-# Create a storage account for flow logs
-az storage account create \
-  --name <sa-nsgflowlogs> \
-  --resource-group <rg-name> \
-  --sku Standard_LRS
+**Network**
 
-# Enable virtual network flow logs with traffic analytics
-az network watcher flow-log create \
-  --location <region> \
-  --name flowlog-vnet-app \
-  --resource-group <rg-name> \
-  --vnet <vnet-resource-id> \
-  --storage-account <sa-resource-id> \
-  --enabled true \
-  --format JSON \
-  --log-version 2 \
-  --retention 90 \
-  --traffic-analytics true \
-  --workspace <log-analytics-workspace-id>
-```
+- No SSH, RDP, WinRM or database port from the internet
+- Administration through [Bastion](../../compute/virtual-machines/index.md) or VPN
+- Each subnet has a security group
+- Outgoing traffic goes through a firewall, at least from servers with important data
 
+**Servers**
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/network/watcher/flow-log
-```
----
+- Updates by plan: [Patching](../../compute/patching/index.md)
+- *Trusted Launch* (Secure Boot and vTPM)
+- Encryption at host
+- Sign-in with Entra ID, no shared local accounts
+- Defender for Endpoint runs
+- SSH only with keys
 
-## Just-In-Time VM Access
+**Storage and databases**
 
-JIT VM access blocks management ports (RDP/SSH) by default and opens them only for approved requests with time limits.
+- Anonymous access is off
+- TLS 1.2 or higher
+- Access with keys is off, if the programs can do without
+- Only through private endpoints
+- Soft delete and versions are on
+- Databases only with sign-in through Entra ID
 
-```powershell
-# Enable JIT on a VM (Az.Security PowerShell module)
-# "*" here lets the requester choose the source IP; a port opens only after a request
-$JitPolicy = (@{
-    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
-    ports=(@{
-        number=22;
-        protocol="*";
-        allowedSourceAddressPrefix=@("*");
-        maxRequestAccessDuration="PT3H"},
-        @{
-        number=3389;
-        protocol="*";
-        allowedSourceAddressPrefix=@("*");
-        maxRequestAccessDuration="PT3H"})})
-Set-AzJitNetworkAccessPolicy -Kind "Basic" -Location "<region>" -Name "default" -ResourceGroupName "<rg>" -VirtualMachine @($JitPolicy)
+## Close the management ports
 
-# Request JIT access to port 22 from one IP address
-$JitRequest = (@{
-    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
-    ports=(@{
-        number=22;
-        endTimeUtc="<end-time-utc>";
-        allowedSourceAddressPrefix=@("<your-ip>")})})
-Start-AzJitNetworkAccessPolicy -ResourceId "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Security/locations/<region>/jitNetworkAccessPolicies/default" -VirtualMachine @($JitRequest)
-```
+Best: no public address at the server, access with **Azure Bastion**.
 
+If that isn't possible, *Just-in-time access* (JIT) opens the port only on request, for one address and some hours. It needs Defender for Servers **Plan 2**. In the portal: **Defender for Cloud** → **Workload protections** → **Just-in-time VM access**. As standard, 3 hours are allowed; set it to one, and as the source only your company addresses.
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
-```
+## Settings inside the server
 
----
+Microsoft publishes a *security baseline* for Windows and Linux. Azure Policy can compare your servers with it, also those connected through Arc (*Machine Configuration*). Start with **audit** only. Repairing automatically can stop programs that still need old methods.
 
-## Azure Policy for Security
+## So that it stays
 
-Azure Policy enforces configuration standards automatically and audits for drift.
+Build rules instead of controlling again and again. Good first ones, all ready in Azure Policy:
 
-```bash
-# List all built-in security policies
-az policy definition list \
-  --query "[?policyType=='BuiltIn' && contains(displayName, 'Security')]" \
-  --output table
+| Policy | Effect |
+|---|---|
+| Allowed locations | Deny |
+| Storage accounts should prevent anonymous access | Deny |
+| Secure transfer to storage accounts should be enabled | Deny |
+| Management ports should be closed | Audit |
+| Network interfaces should not have public IPs | Deny, with exceptions |
 
-# Assign a built-in policy: require TLS 1.2 on storage accounts
-az policy assignment create \
-  --name "require-tls12-storage" \
-  --display-name "Require TLS 1.2 on Storage Accounts" \
-  --policy "fe83a0eb-a853-422d-aac2-1bffd182c5d0" \
-  --scope "/subscriptions/<sub-id>" \
-  --enforcement-mode Default
+First **Audit** for some weeks, then **Deny**. How: [Azure Policy](../../governance/azure-policy/index.md).
 
-# Assign CIS Microsoft Azure Foundations Benchmark initiative
-az policy assignment create \
-  --name "cis-azure-benchmark" \
-  --display-name "CIS Microsoft Azure Foundations Benchmark" \
-  --policy-set-definition "612b5213-9160-4969-8578-1518bd2a000c" \
-  --scope "/subscriptions/<sub-id>"
+## Sources
 
-# Get policy compliance state
-az policy state summarize \
-  --subscription <sub-id> \
-  --output table
-
-# Get non-compliant resources for a specific assignment
-az policy state list \
-  --policy-assignment <assignment-id> \
-  --filter "complianceState eq 'NonCompliant'" \
-  --output table
-```
-
----
-
-## Resource Locks
-
-Resource locks prevent accidental deletion or modification of critical resources.
-
-
-!!! danger "Commands that changed locks removed"
-    The old block added two locks, then **tried to remove the one that prevented deletion**. **If someone used it, check every lock with the resource owner and security team straight away.** Compare them with the approved record, check the activity log, and make sure nothing was changed or deleted. Don't guess at the old settings. Read-only locks can also stop normal work, so get approval before adding one. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
-
-```bash
-# List locks only
-az lock list --output table
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**Before anyone changes a lock:** check why it's there, what it covers and who owns it. Get approval and a second person's check. **Never remove one just to clear an error or finish a delete.**
-
-Apply `CanNotDelete` locks to all production resource groups, key vaults, virtual networks, and storage accounts that hold critical data.
-
----
-
-## Defender for Servers — Hardening
-
-When Defender for Servers (Plan 2) is enabled, it provides:
-- Microsoft Defender Vulnerability Management (MDVM) for OS and application CVE scanning
-- File Integrity Monitoring (FIM) — alerts on changes to critical system files
-- OS security baseline assessment (CIS benchmarks)
-
-```bash
-# List SQL vulnerability assessment scans for an Azure SQL database
-az security va sql scans list \
-  --resource-id /subscriptions/<sub-id>/resourceGroups/<rg-name>/providers/Microsoft.Sql/servers/<server>/databases/<db>
-
-# Get endpoint protection status on VMs
-az security assessment list \
-  --query "[?contains(displayName, 'endpoint protection')]" \
-  --output table
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/va/sql/scans
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `No assessments found matching the query.` | Check that Defender for Cloud is enabled on your subscription with `az security pricing list`. |
-
----
-
-## Security Baseline Hardening Checklist
-
-| Control | Azure Implementation | Status Check |
-|---|---|---|
-| MFA enforced for all users | Conditional Access policy | `az rest --url graph.microsoft.com/v1.0/identity/conditionalAccess/policies` |
-| Legacy auth blocked | Conditional Access → block legacy clients | Same as above |
-| No standing Owner assignments | PIM eligible assignments only | `az role assignment list --all --query "[?roleDefinitionName=='Owner']"` |
-| JIT VM access | Defender for Cloud → JIT | `az security jit-policy list` |
-| Virtual network flow logs | All production VNets | `az network watcher flow-log list --location <region>` |
-| Key Vault purge protection | Enabled on all vaults | `az keyvault list --query "[?properties.enablePurgeProtection!=true]"` |
-| Storage HTTPS only | All storage accounts | `az storage account list --query "[?enableHttpsTrafficOnly!=true]"` |
-| Storage TLS 1.2+ | All storage accounts | `az storage account list --query "[?minimumTlsVersion!='TLS1_2']"` |
-| Defender for Cloud enabled | All subscriptions | `az security pricing list` |
-| Diagnostic settings | All critical resources | `az monitor diagnostic-settings list` |
-| No public storage blobs | All storage accounts | `az storage account list --query "[?allowBlobPublicAccess==true]"` |
-
-```bash
-# Quick hardening audit — find storage accounts with HTTP allowed or public access
-az storage account list --output json | python3 -c "
-import json, sys
-accounts = json.load(sys.stdin)
-for a in accounts:
-    issues = []
-    if not a.get('enableHttpsTrafficOnly'): issues.append('HTTP allowed')
-    if a.get('allowBlobPublicAccess'): issues.append('public blob access')
-    if a.get('minimumTlsVersion','') != 'TLS1_2': issues.append('TLS < 1.2')
-    if issues:
-        print(f'{a[\"name\"]}: {\", \".join(issues)}')
-"
-```
-
----
+- [Checklist](https://learn.microsoft.com/azure/security/fundamentals/operational-checklist)
+- [Microsoft cloud security benchmark](https://learn.microsoft.com/security/benchmark/azure/introduction)
+- [Just-in-time access](https://learn.microsoft.com/azure/defender-for-cloud/just-in-time-access-overview)
+- [Trusted Launch](https://learn.microsoft.com/azure/virtual-machines/trusted-launch)
 
 ## See also
 
-- [Azure — Authentication](../authentication/)
-- [Azure — Access Control](../access-control/)
-- [Azure — Encryption](../encryption/)
+- [Secure Score](../secure-score/index.md)
+- [Network Security Groups](../../networking/network-security-groups/index.md)

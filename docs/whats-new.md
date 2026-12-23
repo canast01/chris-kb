@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — Azure security pages
+
+- 13 [Azure security](cloud/azure/security/index.md) pages are rewritten from Microsoft's documentation, with the ten most important steps in order.
+- New: searches that find [open doors](cloud/azure/security/hardening/index.md) in all subscriptions, how to change a [password without an outage](cloud/azure/security/secrets/index.md), and what to do about the end of Azure Disk Encryption in 2028.
+
 ### 2026-12-22 — Diagrams that are easier to read
 
 - Tap a diagram on a phone to open it large, then scroll around it. Tap again to close it. Before, it opened no bigger than on the page.

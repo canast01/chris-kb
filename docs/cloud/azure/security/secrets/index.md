@@ -2,198 +2,116 @@
 tags:
   - azure
   - security
-description: "Key Vault secrets store arbitrary string values — passwords, connection strings, API keys, tokens — with versioning, expiry, access control, and audit..."
+description: "Azure Key Vault secrets: do you need one at all, store it without traces, use it from App Service, VMs, Kubernetes and pipelines, change it without an outage, and expiry."
 ---
 # Azure — Key Vault Secrets
 
 <div class="kb-summary">
-Key Vault secrets store arbitrary string values — passwords, connection strings, API keys, tokens — with versioning, expiry, access control, and audit logging.
+A secret is a password, connection string or token. The best secret is the one you don't need.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
+
+```d2
+direction: right
+
+q: "Can the service use\na managed identity?"
+no: "No secret needed"
+kv: "Secret in Key Vault"
+app: "Program reads it\nat the start"
+
+q -> no: "yes"
+q -> kv: "no"
+kv -> app
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Key Vault Secrets Officer** to write, **Key Vault Secrets User** to read.
+- Is the secret needed at all? Azure SQL, Storage, Service Bus and many others accept a [managed identity](../../identity/managed-identities/index.md).
+- Never write a secret as text in a command. It stays in the history of the shell and in the process list.
 
----
+## Store
 
-## Secret Structure
-
-![Azure — Key Vault Secrets — Diagram](../../../../assets/cloud-azure-security-secrets-diagram.svg)
-
-Each `set` operation creates a new version. The current version is the most recently set enabled version.
-
-## Managing Secrets
+From a file, which you delete afterwards:
 
 ```bash
-# Create / update a secret (creates new version)
-az keyvault secret set \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --value "S3cur3P@ss!"
-
-# Set with expiry and content type
-az keyvault secret set \
-  --vault-name <vault-name> \
-  --name "api-key" \
-  --value "<api-key-value>" \
-  --expires "2026-12-31T00:00:00Z" \
-  --content-type "application/x-api-key"
-
-# Read current value
-az keyvault secret show \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --query value --output tsv
-
-# Read a specific version
-az keyvault secret show \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --version <version-id> \
-  --query value --output tsv
-
-# List secrets (names only — values require Secrets User role)
-az keyvault secret list --vault-name <vault-name> --output table
-
-# List all versions of a secret
-az keyvault secret list-versions \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --output table
-
-# Disable a specific version
-az keyvault secret set-attributes \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --version <version-id> \
-  --enabled false
-
-# Delete (soft-delete — recoverable)
-az keyvault secret delete --vault-name <vault-name> --name "db-password"
-
-# Recover deleted secret
-az keyvault secret recover --vault-name <vault-name> --name "db-password"
+umask 077
+read -rs SECRET && printf '%s' "$SECRET" > /tmp/s && unset SECRET
+az keyvault secret set --vault-name <vault> --name db-password --file /tmp/s --encoding utf-8 \
+  --expires "$(date -u -d '+180 days' +%Y-%m-%dT%H:%M:%SZ)" --content-type "SQL user shop, owner: team shop" --output none
+rm /tmp/s
 ```
 
-## Secret References in Azure Services
+- `--output none`, because otherwise the command shows the value.
+- `printf` instead of `echo`: `echo` adds a line break, and then the password is wrong.
+- `date -d` works on Linux. On a Mac, write the date by hand.
+- The **expiry date** is only a reminder. An expired secret **can still be read**, so to stop it you must disable it. The content type says what it is and whom to ask.
 
-### App Service — Key Vault Reference
+A new value with the same name becomes a new **version**. Old versions stay and still work until you disable them.
 
-Reference secrets directly in App Service configuration without copying them.
+## Use
+
+| Where | How |
+|---|---|
+| App Service, Functions | Setting with the value `@Microsoft.KeyVault(SecretUri=https://<vault>.vault.azure.net/secrets/db-password)` |
+| VM | Program uses the Azure library and the identity of the VM |
+| Kubernetes | *Secrets Store CSI driver*, add-on `azure-keyvault-secrets-provider` |
+| Bicep, ARM | `getSecret()`, the value doesn't appear in the deployment log |
+| GitHub Actions | Sign in with OIDC, fetch it in the job, mask it |
+
+**Always without a version** in the address. Otherwise you must change the setting after each new password. App Service fetches the new value within 24 hours, or at once after a restart.
+
+## Change a password without an outage
+
+If both sides change at different times, the application stands still. With two accounts it doesn't:
+
+1. The database has two users, `shop_a` and `shop_b`. The application uses `shop_a`.
+2. Give `shop_b` a new password.
+3. Write the name and password of `shop_b` into the secret, as a new version.
+4. Restart the application, or wait until it has the new value.
+5. Check that nobody uses `shop_a` anymore.
+6. Next time the other way round.
+
+Storage accounts have two keys for exactly this reason.
+
+Key Vault itself **doesn't** change passwords in other systems. For that, you need a function that's started by the event *near expiry*.
+
+## What expires soon?
 
 ```bash
-# Get the secret URI
-SECRET_URI=$(az keyvault secret show \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --query id --output tsv)
-
-# Set App Service config to reference the secret
-az webapp config appsettings set \
-  --name <app-name> \
-  --resource-group <rg> \
-  --settings "DB_PASSWORD=@Microsoft.KeyVault(SecretUri=${SECRET_URI})"
+az keyvault secret list --vault-name <vault> --query "sort_by([?attributes.expires!=null].{name:name, until:attributes.expires}, &until)" --output table
+az keyvault secret list --vault-name <vault> --query "[?attributes.expires==null].name" --output tsv
 ```
 
-The App Service managed identity must have `Key Vault Secrets User` role on the vault.
+The second list shows secrets **without** an expiry date.
 
-### AKS — External Secrets Operator (ESO)
+Key Vault sends the event `SecretNearExpiry` 30 days before. Connect it with **Events** → **Event Subscription** to a Logic App that opens a ticket.
 
-```yaml
-# ExternalSecret — pulls from Key Vault and creates a Kubernetes Secret
-apiVersion: external-secrets.io/v1beta1
-kind: ExternalSecret
-metadata:
-  name: db-credentials
-spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    name: azure-keyvault-store
-    kind: SecretStore
-  target:
-    name: db-credentials
-  data:
-    - secretKey: password
-      remoteRef:
-        key: db-password
-```
+## A secret became public
 
-### AKS — CSI Secret Store Driver
+1. Change it **at the source** (database, app), now. Not only in the vault.
+2. Disable the old version: `az keyvault secret set-attributes --vault-name <vault> --name <name> --version <old> --enabled false`
+3. In the log of the database: who has used it?
+4. Deleting it from Git isn't enough. It stays in the history, and robots find it within minutes.
 
-```yaml
-# SecretProviderClass
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
-metadata:
-  name: azure-kv-secrets
-spec:
-  provider: azure
-  parameters:
-    usePodIdentity: "false"
-    clientID: "<managed-identity-client-id>"
-    keyvaultName: <vault-name>
-    objects: |
-      array:
-        - |
-          objectName: db-password
-          objectType: secret
-    tenantID: <tenant-id>
-```
+## Common errors
 
-## Secret Rotation
-
-Secret rotation is a manual process (or automated via Event Grid + Azure Functions):
-
-```text
-Pattern: dual-secret rotation
-  1. Generate new credential and write to secret (new version)
-  2. Update application to use new version
-  3. Revoke old credential
-  4. Disable old secret version
-```
-
-```bash
-# Write new version
-az keyvault secret set --vault-name <vault-name> --name "db-password" --value "<new-password>"
-
-# After confirming app works on new version, disable old version
-az keyvault secret set-attributes \
-  --vault-name <vault-name> \
-  --name "db-password" \
-  --version <old-version-id> \
-  --enabled false
-```
-
-## Monitoring Secret Expiry
-
-```bash
-# List secrets expiring within 30 days
-az keyvault secret list --vault-name <vault-name> --query \
-  "[?attributes.expires != null && attributes.expires < '$(date -u -d '+30 days' +%Y-%m-%dT%H:%M:%SZ)'].{name:name, expires:attributes.expires}" \
-  --output table
-```
-
-Log Analytics alert for expiring secrets:
-
-```kusto
-AzureDiagnostics
-| where ResourceType == "VAULTS" and Category == "AuditEvent"
-| where OperationName == "SecretGet" and ResultType == "Success"
-| extend SecretName = tostring(id_s)
-| summarize LastAccessed=max(TimeGenerated) by SecretName
-```
-
-## Common Issues
-
-| Symptom | Cause | Resolution |
+| Problem | Cause | Solution |
 |---|---|---|
-| App returns empty string for secret reference | Managed identity lacks Secrets User role | Assign `Key Vault Secrets User` to the app's identity |
-| App Service reference shows `Microsoft.KeyVault(...)` instead of value | App hasn't restarted after config change, or vault reference URL malformed | Restart app; verify URI format includes `/secrets/` path |
-| Secret value is stale in app | App caches config at startup; Key Vault references refresh on app restart | Restart app or use SDK to read secrets dynamically |
-| Secret version missing | Deleted and purge-protected vault | List deleted: `az keyvault secret list-deleted --vault-name <vault>` |
-| Cannot list secrets | Missing `Key Vault Reader` or `Secrets Officer` on control plane | `az role assignment list --scope /subscriptions/.../vaults/<vault>` |
+| App Service shows the text `@Microsoft.KeyVault(...)` as the value | Identity or right is missing, or firewall | **Environment variables**: the column shows the reason |
+| Sign-in fails, but the password is right | Line break at the end | Store it again with `printf` |
+| Old password is still used | Program keeps it in memory | Restart |
+| Expired secret still works | The date is only information | Disable the version |
+
+## Sources
+
+- [Secrets](https://learn.microsoft.com/azure/key-vault/secrets/about-secrets)
+- [Good practice](https://learn.microsoft.com/azure/key-vault/secrets/secure-secrets)
+- [App Service](https://learn.microsoft.com/azure/app-service/app-service-key-vault-references)
+- [Change with two accounts](https://learn.microsoft.com/azure/key-vault/secrets/tutorial-rotation-dual)
+
+## See also
+
+- [Key Vault](../key-vault/index.md)
+- [Managed Identities](../../identity/managed-identities/index.md)

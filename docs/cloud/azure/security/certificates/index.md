@@ -2,182 +2,133 @@
 tags:
   - azure
   - security
-description: "Azure Key Vault manages X.509 certificates, providing lifecycle management including creation, import, auto-renewal, and expiry alerting. Key Vault..."
+description: "Azure certificates: free ones that renew themselves, Key Vault with DigiCert or your own CA, import, Application Gateway, shorter lifetimes, and find what expires soon."
 ---
 # Azure — Certificates
 
 <div class="kb-summary">
-Azure Key Vault manages X.509 certificates, providing lifecycle management including creation, import, auto-renewal, and expiry alerting. Key Vault integrates with App Gateway, API Management, App Service, and other services for SSL/TLS offloading.
+Expired certificates are one of the most common reasons for an outage. Let Azure renew them wherever possible.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-creating_a_key_vault_certificate: "Creating a Key Vault Certificate" {shape: rectangle}
-importing_certificates: "Importing Certificates" {shape: rectangle}
-certificate_versions_and_rotation: "Certificate Versions and Rotation" {shape: rectangle}
-autorotation_with_lifetime_actions: "Auto-Rotation with Lifetime Actions" {shape: rectangle}
-app_gateway_integration: "App Gateway Integration" {shape: rectangle}
-certificate_expiry_monitoring: "Certificate Expiry Monitoring" {shape: rectangle}
+ca: "Certificate authority"
+kv: "Key Vault"
+gw: "Application Gateway"
+app: "App Service"
+ev: "Warning before\nthe end"
 
-creating_a_key_vault_certificate -> importing_certificates: uses
-importing_certificates -> certificate_versions_and_rotation: uses
-certificate_versions_and_rotation -> autorotation_with_lifetime_actions: uses
-autorotation_with_lifetime_actions -> app_gateway_integration: uses
-app_gateway_integration -> certificate_expiry_monitoring: uses
+ca -> kv: "renews"
+kv -> gw: "checks every\n4 hours"
+kv -> app
+kv -> ev
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Key Vault Certificates Officer** for the vault.
+- You can change DNS records of the domain, because the authority checks that it's yours.
+- Public certificates get shorter: since March 2026 at most **200 days**, from March 2027 on **100**, from March 2029 on **47**. Renewing by hand no longer works in the long run.
 
----
+## Which one?
 
-## Creating a Key Vault Certificate
+| Case | Use | Renewal |
+|---|---|---|
+| App Service with an own domain | *App Service managed certificate*, free | By itself |
+| Front Door | Managed certificate, free | By itself |
+| Application Gateway, VMs, others | Key Vault with **DigiCert** or **GlobalSign** | By itself, needs a contract |
+| Let's Encrypt | Own program that writes into the vault | By your program |
+| Internal names | Own authority (AD CS) | Usually by hand |
+| Test | Self-signed | By itself, but nobody trusts it |
 
-```bash
-# Generate a self-signed certificate in Key Vault
-az keyvault certificate create \
-  --vault-name myKeyVault \
-  --name myCert \
-  --policy "$(az keyvault certificate get-default-policy)"
+## With an authority that's connected
 
-# Create with a custom policy (CA-issued, auto-renewal)
-cat > cert-policy.json <<'EOF'
-{
-  "issuerParameters": {"name": "DigiCert"},
-  "keyProperties": {"exportable": true, "keySize": 2048, "keyType": "RSA"},
-  "lifetimeActions": [{"action": {"actionType": "AutoRenew"}, "trigger": {"daysBeforeExpiry": 30}}],
-  "secretProperties": {"contentType": "application/x-pkcs12"},
-  "x509CertificateProperties": {
-    "subject": "CN=example.com",
-    "subjectAlternativeNames": {"dnsNames": ["example.com", "www.example.com"]},
-    "validityInMonths": 12
-  }
-}
-EOF
-
-az keyvault certificate create \
-  --vault-name myKeyVault \
-  --name my-ca-cert \
-  --policy @cert-policy.json
-```
-
-## Importing Certificates
+After you've connected the account under **Certificates** → **Certificate Authorities**:
 
 ```bash
-# Import a PFX certificate
-read -rsp 'PFX password: ' PFX_PW; echo   # typed, not saved in shell history
-az keyvault certificate import \
-  --vault-name myKeyVault \
-  --name imported-cert \
-  --file mycert.pfx \
-  --password "$PFX_PW"
-unset PFX_PW
-
-# Import a PEM certificate
-az keyvault certificate import \
-  --vault-name myKeyVault \
-  --name imported-pem-cert \
-  --file mycert.pem
-
-# List certificates in a vault
-az keyvault certificate list \
-  --vault-name myKeyVault \
-  --output table
-
-# Show certificate details including expiry
-az keyvault certificate show \
-  --vault-name myKeyVault \
-  --name myCert \
-  --output json
+az keyvault certificate get-default-policy > policy.json
 ```
 
-## Certificate Versions and Rotation
+In the file, change:
 
-Each update to a certificate creates a new version. The current version is the default unless a specific version is referenced.
+- `issuerParameters.name`: name of the connected authority
+- `x509CertificateProperties.subject`: `CN=www.example.com`
+- `x509CertificateProperties.subjectAlternativeNames`: `{"dnsNames": ["www.example.com"]}`. Browsers look only here
+- `lifetimeActions`: `AutoRenew` with `daysBeforeExpiry: 30`
 
 ```bash
-# List all versions of a certificate
-az keyvault certificate list-versions \
-  --vault-name myKeyVault \
-  --name myCert \
-  --output table
-
-# Download the certificate as a PEM file
-az keyvault certificate download \
-  --vault-name myKeyVault \
-  --name myCert \
-  --file downloaded-cert.pem \
-  --encoding PEM
-
-# Get the secret (includes private key) as base64 PFX
-az keyvault secret download \
-  --vault-name myKeyVault \
-  --name myCert \
-  --file cert-with-key.pfx \
-  --encoding base64
+az keyvault certificate create --vault-name <vault> --name www-example-com --policy @policy.json
 ```
 
-## Auto-Rotation with Lifetime Actions
+## With any other authority
 
-| Action Type     | Trigger                  | Effect                                   |
-|-----------------|--------------------------|------------------------------------------|
-| AutoRenew       | daysBeforeExpiry / pct   | Requests a new certificate automatically |
-| EmailContacts   | daysBeforeExpiry / pct   | Sends email to vault contacts            |
+1. In the policy, set the issuer to `Unknown`, and create the certificate as above. It stays in the state *in progress*.
+2. Fetch the request:
 
 ```bash
-# Update lifetime actions on an existing certificate policy
-az keyvault certificate get-default-policy | \
-  jq '.lifetimeActions = [{"action":{"actionType":"AutoRenew"},"trigger":{"daysBeforeExpiry":45}}]' > updated-policy.json
-
-az keyvault certificate set-attributes \
-  --vault-name myKeyVault \
-  --name myCert \
-  --policy @updated-policy.json
+az keyvault certificate pending show --vault-name <vault> --name www-example-com --query csr --output tsv
 ```
 
-## App Gateway Integration
-
-App Gateway can reference Key Vault certificates directly via a managed identity, avoiding manual certificate uploads.
+3. Put `-----BEGIN CERTIFICATE REQUEST-----` and the end line around it, and send it to the authority.
+4. Bring back the answer, with the intermediate certificates:
 
 ```bash
-# Assign managed identity to the App Gateway
-az network application-gateway identity assign \
-  --resource-group myRG \
-  --gateway-name myAppGW \
-  --identity /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myAppGWIdentity
-
-# Grant the identity access to Key Vault secrets (for certificate retrieval)
-az keyvault set-policy \
-  --name myKeyVault \
-  --object-id <identity-object-id> \
-  --secret-permissions get list
-
-# Add SSL cert to App Gateway referencing KV secret URI
-az network application-gateway ssl-cert create \
-  --gateway-name myAppGW \
-  --resource-group myRG \
-  --name kv-cert \
-  --key-vault-secret-id "https://myKeyVault.vault.azure.net/secrets/myCert"
+az keyvault certificate pending merge --vault-name <vault> --name www-example-com --file signed-chain.pem
 ```
 
-## Certificate Expiry Monitoring
+The private key never leaves the vault. Vaults don't renew such certificates; they only warn.
+
+## Import one that you have
 
 ```bash
-# Query Log Analytics for certificates expiring within 30 days
-az monitor log-analytics query \
-  --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --analytics-query "AzureDiagnostics | where ResourceType == 'VAULTS' | where OperationName == 'CertificateNearExpiry' | project TimeGenerated, requestUri_s, ResultDescription" \
-  --output table
-
-# Set up email contact for expiry alerts
-az keyvault certificate contact add \
-  --vault-name myKeyVault \
-  --email ops@example.com
+az keyvault certificate import --vault-name <vault> --name www-example-com --file www.pfx
 ```
+
+If the file has a password, the portal is safer than the command line. A PEM file must contain the key in the form *PKCS#8* and the whole chain. **Delete the file afterwards.**
+
+## Application Gateway
+
+Use the address of the secret **without a version**: `https://<vault>.vault.azure.net/secrets/www-example-com`. Then the gateway looks every 4 hours for a new one. It needs a *user-assigned identity* with the role **Key Vault Secrets User**.
+
+If the gateway loses its access to the vault, it turns off the affected listeners. So look at **Advisor** and resource health after each change to the vault.
+
+## What expires soon?
+
+```bash
+for v in $(az keyvault list --query "[].name" --output tsv); do
+  az keyvault certificate list --vault-name "$v" --query "[].{vault:'$v', name:name, until:attributes.expires}" --output tsv
+done | sort -k3
+```
+
+That shows only what's in vaults. What visitors really get:
+
+```bash
+echo | openssl s_client -connect www.example.com:443 -servername www.example.com 2>/dev/null | openssl x509 -noout -subject -enddate
+```
+
+In each certificate, enter a mail address of the team under **Certificate Contacts**.
+
+## Common errors
+
+| Problem | Cause | Solution |
+|---|---|---|
+| New certificate in the vault, old one on the website | Address contains a version, or the service hasn't looked yet | Without a version; wait 4 hours or change something at the gateway |
+| Some devices don't trust it | Intermediate certificate is missing | Import the whole chain |
+| Renewal failed | Contract, account or domain check at the authority | **Certificate Operation** shows the reason |
+| App Service managed certificate isn't renewed | The CNAME must point directly to `<app>.azurewebsites.net`. A step in between, for example a CDN, prevents it | Repair DNS, or use Key Vault |
+
+## Sources
+
+- [Certificates in Key Vault](https://learn.microsoft.com/azure/key-vault/certificates/about-certificates)
+- [Connected authorities](https://learn.microsoft.com/azure/key-vault/certificates/how-to-integrate-certificate-authority)
+- [Application Gateway](https://learn.microsoft.com/azure/application-gateway/key-vault-certs)
+- [App Service](https://learn.microsoft.com/azure/app-service/configure-ssl-certificate)
+- [Shorter lifetimes](https://cabforum.org/working-groups/server/baseline-requirements/requirements/)
+
+## See also
+
+- [TLS Validation](../tls-validation/index.md)
+- [Key Vault](../key-vault/index.md)

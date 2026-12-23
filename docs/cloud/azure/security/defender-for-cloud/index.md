@@ -2,208 +2,107 @@
 tags:
   - azure
   - security
-description: "Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection..."
+description: "Microsoft Defender for Cloud: what's free, which paid plans are worth it, turn it on for all subscriptions, who gets the alerts, and what to do with one."
 ---
 # Defender for Cloud
 
 <div class="kb-summary">
-Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection platform (CWPP).
+Defender for Cloud does two things: it shows what's set up badly, and it raises an alarm during attacks. The first is free, the second costs money for each resource.
 
-*Applies to: Azure*
+*Applies to: Azure CLI 2.x*
 </div>
 
- It provides security recommendations, threat protection, regulatory compliance assessment, and attack path analysis.
+```d2
+direction: right
+
+r: "Your subscriptions"
+f: "Free:\nadvice, score"
+p: "Paid plans:\nalerts about attacks"
+m: "Security team"
+s: "Sentinel or\nother SIEM"
+
+r -> f -> m
+r -> p -> m
+p -> s
+```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- To turn on plans: **Security Admin** or **Owner** of the subscription. To read: **Security Reader**.
+- Plans cost money for each server, database or storage account, from the first hour. Many have 30 free days. Look at the estimate under **Environment settings** → **Cost calculator** first.
+- Some functions are moving from the Azure portal to the [Defender portal](https://security.microsoft.com). Menus can differ from this page.
 
----
+## What's free, what isn't?
 
-## Defender for Cloud Coverage
+| Free (*Foundational CSPM*) | Paid |
+|---|---|
+| Advice on settings | Alerts about attacks |
+| [Secure Score](../secure-score/index.md) | Search for security gaps on servers |
+| Comparison with Microsoft's own standard | Other standards such as ISO 27001 or PCI |
+| | Paths an attacker could take (*Defender CSPM*) |
 
-![Defender for Cloud Coverage](../../../../assets/cloud-azure-security-defender-for-cloud-mermaid-svg.svg)
+## Which plan is worth it?
 
-## Security Posture Overview
+| Plan | Protects against | Advice |
+|---|---|---|
+| Servers, Plan 1 | Malware; contains Defender for Endpoint | Minimum for all servers |
+| Servers, Plan 2 | Also search without an agent, watching files, [JIT](../hardening/index.md) | Servers with important data |
+| Storage | Strange access, optional malware scan | If outsiders upload files. Set a monthly limit for the scan |
+| Databases | Attacks through SQL, strange logins | Production |
+| Key Vault | Unusual access to secrets | Cheap, turn it on |
+| Resource Manager | Attackers with stolen admin rights | Turn it on for each subscription |
+| App Service | Attacks on websites | If they're public |
+| Containers | Gaps in images, attacks in the cluster | With Kubernetes |
 
-```bash
-# List Defender plans for a subscription
-az security pricing list \
-  --output table
+If money is short: Resource Manager, Key Vault and Servers Plan 1 first.
 
-# List all security assessments (recommendations) for a subscription
-az security assessment list \
-  --output table
-
-# List assessments with unhealthy state only
-az security assessment list \
-  --query "[?status.code=='Unhealthy']" \
-  --output table
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: (AuthorizationFailed) The client 'user@contoso.com' with object id 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' does not have authorization to perform action 'Microsoft.Security/autoProvisioningSettings/read' over scope '/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890'.` | Ensure your user account has the Security Admin (or Security Reader for read-only) role on the subscription, then sign in again to refresh the token. |
-
-## Defender Plans
-
-Defender for Cloud has free (CSPM) and paid (Defender) plans per resource type. Enabling a plan activates threat detection, just-in-time VM access, file integrity monitoring, and other protections.
+## Turn it on
 
 ```bash
-# Enable Defender for Servers (Plan 2)
-az security pricing create \
-  --name VirtualMachines \
-  --tier Standard
-
-# Enable Defender for Storage
-az security pricing create \
-  --name StorageAccounts \
-  --tier Standard
-
-# Enable Defender for Key Vault
-az security pricing create \
-  --name KeyVaults \
-  --tier Standard
-
-# List current pricing tiers (shows which plans are enabled)
-az security pricing list \
-  --output table
+az security pricing list --query "value[].{plan:name, tier:pricingTier, sub:subPlan}" --output table
+az security pricing create --name KeyVaults --tier Standard
+az security pricing create --name Arm --tier Standard
+az security pricing create --name VirtualMachines --tier Standard --subplan P1
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The pricing resource 'VirtualMachines' already exists` | The plan is already enabled; use `az security pricing create` instead to change tiers. |
+`Standard` means paid, `Free` means off. The commands apply to the current subscription. For all, also future ones, use Azure Policy at the management group (*Configure Microsoft Defender for ... to be enabled*).
 
-## Defender Plans by Resource Type
+## Who gets the alerts?
 
-| Plan Name               | Protects                                      |
-|-------------------------|-----------------------------------------------|
-| VirtualMachines         | VMs (Linux/Windows), JIT, FIM                 |
-| SqlServers              | Azure SQL, SQL on VMs                         |
-| AppServices             | App Service plans                             |
-| StorageAccounts         | Blob, File, ADLS Gen2                         |
-| KeyVaults               | Key Vault access anomalies                    |
-| KubernetesService       | AKS clusters                                  |
-| ContainerRegistry       | ACR image vulnerability scanning             |
-| Dns                     | Azure DNS query anomalies                     |
-| Arm                     | ARM subscription-level attack detection       |
+As standard, mails go only to owners, and only for serious alerts. Under **Environment settings** → subscription → **Email notifications**, enter a group address of the security team. Test it with **Security alerts** → **Sample alerts**.
 
-## Recommendations and Remediation
+If you have a SIEM, connect it: Microsoft Sentinel has a ready connector; others get the data with **Continuous export** through Event Hubs.
+
+## An alert comes
+
+1. Read what happened and **which account and resource** are named.
+2. Ask the team: was it you? Security tests and new scripts often look like attacks.
+3. If not: turn off the account, separate the machine, keep a snapshot. See [An attack?](../index.md#an-attack)
+4. Look for the same account and the same address in other places.
+5. Close the alert with a reason.
+
+If the same false alarm comes each week, create a **suppression rule**, as narrow as possible and **with an end date**.
 
 ```bash
-# Show details of a specific recommendation
-az security assessment show \
-  --name <assessment-name> \
-  --assessed-resource-id /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
-  --output json
-
-# List security contacts
-az security contact list \
-  --output table
-
-# Set a security contact email
-az security contact create \
-  --name default \
-  --emails security@example.com \
-  --phone "+1-555-0100" \
-  --notifications-by-role '{"state":"On","roles":["Owner"]}'
+az security alert list --query "[?status=='Active'].{severity:severity, name:alertDisplayName, on:compromisedEntity, time:timeGeneratedUtc}" --output table
 ```
 
+## Common problems
 
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
-```
+| Problem | Cause | Solution |
+|---|---|---|
+| Server isn't protected although the plan is on | Defender for Endpoint isn't installed, no way out to the internet, old system | **Inventory**, look at the server |
+| Bill is higher than expected | New subscriptions, scan of storage without a limit | Limit for the scan, choose the plan for each resource |
+| Advice is still there after the repair | Checks run only every 12 to 24 hours | Wait a day |
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The provided subscription does not have an active Microsoft Defender for Cloud plan.` | Enable Defender for Cloud on the subscription via the Azure Portal or `az security pricing create` before managing security contacts. |
+## Sources
 
-## Regulatory Compliance
+- [Overview](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction)
+- [Plans for servers](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-servers-overview)
+- [Alerts](https://learn.microsoft.com/azure/defender-for-cloud/managing-and-responding-alerts)
+- [Prices](https://azure.microsoft.com/pricing/details/defender-for-cloud/)
 
-Defender for Cloud maps recommendations to compliance frameworks (e.g., ISO 27001, PCI DSS, NIST SP 800-53, CIS Azure Benchmark).
+## See also
 
-```bash
-# List available regulatory compliance standards
-az security regulatory-compliance-standards list \
-  --output table
-
-# List controls for a specific standard
-az security regulatory-compliance-controls list \
-  --standard-name "Azure-CIS-1.1.0" \
-  --output table
-
-# List assessments under a specific control
-az security regulatory-compliance-assessments list \
-  --standard-name "Azure-CIS-1.1.0" \
-  --control-name "1" \
-  --output table
-```
-
-## Alerts and Threat Detection
-
-```bash
-# List active security alerts
-az security alert list \
-  --output table
-
-# Show a specific alert
-az security alert show \
-  --resource-group myRG \
-  --location eastus \
-  --name <alert-name> \
-  --output json
-
-# Dismiss an alert
-az security alert update \
-  --resource-group myRG \
-  --location eastus \
-  --name <alert-name> \
-  --status Dismissed
-```
-
-## Just-in-Time VM Access
-
-JIT access reduces exposure by opening RDP/SSH ports only when requested, for a defined duration, to specific source IPs.
-
-```powershell
-# Enable JIT on a VM (Az.Security PowerShell module)
-# "*" here lets the requester choose the source IP; a port opens only after a request
-$JitPolicy = (@{
-    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
-    ports=(@{
-        number=22;
-        protocol="*";
-        allowedSourceAddressPrefix=@("*");
-        maxRequestAccessDuration="PT3H"},
-        @{
-        number=3389;
-        protocol="*";
-        allowedSourceAddressPrefix=@("*");
-        maxRequestAccessDuration="PT3H"})})
-Set-AzJitNetworkAccessPolicy -Kind "Basic" -Location "<region>" -Name "default" -ResourceGroupName "<rg>" -VirtualMachine @($JitPolicy)
-
-# Request JIT access to port 22 from one IP address
-$JitRequest = (@{
-    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
-    ports=(@{
-        number=22;
-        endTimeUtc="<end-time-utc>";
-        allowedSourceAddressPrefix=@("<your-ip>")})})
-Start-AzJitNetworkAccessPolicy -ResourceId "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Security/locations/<region>/jitNetworkAccessPolicies/default" -VirtualMachine @($JitRequest)
-```
-
-
-```text title="Expected output"
-Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
-```
+- [Secure Score](../secure-score/index.md)
+- [Hardening](../hardening/index.md)
