@@ -1,105 +1,95 @@
 ---
 tags:
   - servicenow
-description: "Maintenance Window Execution reference covering Overview, Go / No-Go at Window Open, Execution Checklist, Step-by-Step Discipline, Time Management During..."
+  - maintenance-windows
+  - change-management
+description: "Carry out a maintenance window: roles, the rhythm for each step, time checkpoints, silence monitoring with an end time, and what to do with surprises."
 ---
 # Maintenance Window Execution
 
 <div class="kb-summary">
-Maintenance Window Execution reference covering Overview, Go / No-Go at Window Open, Execution Checklist, Step-by-Step Discipline, Time Management During Execution and 1 more sections.
+Follow the plan, watch the clock, and stop when something is different from what you expected.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
+
+The commands and a log to copy are under [Deployment Procedure](../../change-management/deployment-procedure/index.md). This page is about how to lead the evening.
 
 ```d2
 direction: down
 
-go_nogo_at_window_open: "Go / No-Go at Window Open" {shape: rectangle}
-execution_checklist: "Execution Checklist" {shape: rectangle}
-stepbystep_discipline: "Step-by-Step Discipline" {shape: rectangle}
-time_management_during_execution: "Time Management During Execution" {shape: rectangle}
-handling_unexpected_issues_during_ex: "Handling Unexpected Issues During Execution" {shape: rectangle}
+r: "Read the step aloud"
+d: "Do it"
+c: "As expected?"
+w: "Write down the time"
+s: "Stop and think"
+b: "Go back"
 
-go_nogo_at_window_open -> execution_checklist: uses
-execution_checklist -> stepbystep_discipline: uses
-stepbystep_discipline -> time_management_during_execution: uses
-time_management_during_execution -> handling_unexpected_issues_during_ex: uses
+r -> d -> c
+c -> w: "yes"
+w -> r: "next step"
+c -> s: "no"
+s -> r: "explained"
+s -> b: "not explained,\nor time is up"
 ```
 
-## Overview
+## Roles
 
-Execution is where the planned work happens. The discipline during this phase — following the runbook, checking off steps, calling go/no-go at the right moments — determines whether the window succeeds. Improvisation during execution is a leading cause of extended windows and unplanned outages.
+| Role | Task |
+|---|---|
+| **Leads** | Has plan and clock, decides, informs |
+| **Does it** | Types |
+| **Reads along** | Looks at each command before Enter, writes the log |
+| **Tests** | Department or application team |
 
----
+Alone at night? Then only small things with a simple way back. For everything else, at least two.
 
-## Go / No-Go at Window Open
+## Start
 
-Before the first task starts, run a final go/no-go check on the bridge.
+1. Go or no-go: [Pre-Maintenance Checks](../pre-checks/index.md).
+2. Change to **Implement**.
+3. Silence monitoring, **only for the affected systems and with an end time**. Forgotten silence is one of the most frequent causes of failures nobody notices.
+4. Send the start message.
 
-| Condition                                          | Decision       |
-|----------------------------------------------------|----------------|
-| All pre-checks passed earlier in the day           | Go             |
-| All required team members confirmed on bridge      | Go             |
-| No active incidents on affected services           | Go             |
-| Monitoring alert firing on affected service        | No-Go          |
-| Required access or credentials unavailable         | No-Go          |
-| Team member missing with no confirmed backup       | No-Go          |
+## Watch the clock
 
-A no-go must be declared within the first 5 minutes of the window. After that, proceeding with a delay requires documented justification.
+Example with 3 hours, 22:00 to 1:00, way back 45 minutes:
 
----
+| Time | Question |
+|---|---|
+| 22:45 | Are we where we should be? |
+| 23:30 | Will we finish the rest? If not, what can be left out? |
+| **23:45** | **Decision: it works, or we go back** |
+| 0:30 | Way back finished, tests |
+| 1:00 | End |
 
-## Execution Checklist
+If you'd like more time: ask the owner of the service **before** the time is up, not after.
 
-- [ ] Change window confirmed open; start time recorded in ticket
-- [ ] Go/no-go passed and confirmed on the bridge
-- [ ] Pre-change baseline snapshot taken (if not done in pre-checks)
-- [ ] Step 1 of implementation plan started; time noted
-- [ ] Each step signed off before proceeding to the next
-- [ ] Progress updates posted to Slack/stakeholders per communications plan
-- [ ] Any deviations from the implementation plan noted in the ticket immediately
-- [ ] Rollback decision deadline monitored (alarm set if helpful)
-- [ ] Validation checks run after each major step, not only at the end
+## Something is different
 
----
+1. **Stop.** Don't try the next command quickly.
+2. Say aloud what you expected and what you see.
+3. Can you explain it? Then write it down and go on.
+4. If not: 10 minutes to search, then decide.
+5. If you find something else that's broken: note it, don't repair it now.
 
-## Step-by-Step Discipline
+Never enter commands from the internet at 11 p.m. on a production server that you don't understand.
 
-Each step in the implementation plan should follow this pattern:
+## When it's really broken
 
-1. Read the step aloud or confirm it with the second engineer
-2. Execute the action
-3. Verify the expected output
-4. Record completion in the ticket (step number + timestamp)
-5. Confirm no unexpected side effects before moving to the next step
+- The incident begins: open one, lead it as an [incident](../../incident-management/escalation/index.md).
+- Call the vendor early. The way back can go on at the same time.
+- Relieve people after several hours. Tired people make it worse.
 
-If the expected output differs from actual output: **stop, assess, do not proceed** to the next step until the discrepancy is understood.
+## Finish
 
----
+Go on with [Closeout](../closeout/index.md). Only when that's done is the window over.
 
-## Time Management During Execution
+## Sources
 
-| Checkpoint                              | Action                                       |
-|-----------------------------------------|----------------------------------------------|
-| 25% of window elapsed                   | Confirm task progress is on track            |
-| 50% of window elapsed                   | If behind schedule, assess remaining scope   |
-| 75% of window elapsed                   | Decision point: complete, defer, or extend   |
-| Rollback deadline reached               | Initiate backout if success not confirmed    |
-| Window end time approached              | Notify stakeholders; request extension or end|
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
 
-Never silently extend the window. Any extension beyond the approved time must be communicated to stakeholders and recorded.
+## See also
 
----
-
-## Handling Unexpected Issues During Execution
-
-When something unexpected occurs:
-
-- [ ] Stop the current step; do not continue blindly
-- [ ] Assess whether the unexpected issue is within the rollback decision criteria
-- [ ] Escalate to the bridge host if it may affect the window outcome
-- [ ] Document what was found in the ticket notes with a timestamp
-- [ ] Decide: resolve and continue, defer the affected task, or initiate backout
-- [ ] Communicate the status to stakeholders immediately
-
-Do not attempt to fix an unexpected issue silently and then continue — transparency on the bridge protects everyone.
+- [Backout Plan](../../change-management/backout-plan/index.md)
+- [Maintenance Window Communications](../communications/index.md)

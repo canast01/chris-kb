@@ -1,106 +1,79 @@
 ---
 tags:
   - servicenow
-description: "Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1..."
+  - maintenance-windows
+  - change-management
+description: "Close a maintenance window: the right order, monitoring back on, tell on-call what changed, open tasks with a date, and a look the next morning."
 ---
 # Maintenance Window Closeout
 
 <div class="kb-summary">
-Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1 more sections.
+The last 20 minutes decide whether Monday is quiet. Check, switch monitoring back on, inform, write down.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-closeout_sequence: "Closeout Sequence" {shape: rectangle}
-closeout_checklist: "Closeout Checklist" {shape: rectangle}
-deferred_task_handling: "Deferred Task Handling" {shape: rectangle}
-debrief_and_lessons_learned: "Debrief and Lessons Learned" {shape: rectangle}
-monitoring_reinstatement: "Monitoring Reinstatement" {shape: rectangle}
+t: "Tests are good"
+m: "Monitoring on\nand green"
+c: "Clean up"
+i: "Inform"
+o: "Handover\nto on-call"
+n: "Look again\nnext morning"
 
-closeout_sequence -> closeout_checklist: uses
-closeout_checklist -> deferred_task_handling: uses
-deferred_task_handling -> debrief_and_lessons_learned: uses
-debrief_and_lessons_learned -> monitoring_reinstatement: uses
+t -> m -> c -> i -> o -> n
 ```
 
-## Overview
+## In this order
 
-Closeout formally ends the maintenance window, ensures all tasks are accounted for, and hands the environment back to normal operations. A rushed or skipped closeout leaves ambiguity about what was completed, creates gaps in the audit trail, and can leave monitoring in a suppressed state.
+1. **Test**, technically and by the department. See [Change Validation](../../change-management/change-validation/index.md).
+2. **Switch monitoring on** and wait until all checks have run once. Look whether something was already red **during** the silence.
+3. **Clean up:** temporary accounts, rules, files with passwords, test data.
+4. **Is everything running that you stopped?** Jobs, backup, replication, load balancer, cluster nodes, antivirus.
+5. **Inform** everybody who got the announcement.
+6. **Hand over** to on-call.
+7. ServiceNow: change to **Review**, enter times and result. See [Change Closeout](../../change-management/closeout/index.md).
 
----
+Point 4 is forgotten most often. Write down during the work what you stop, then you have the list.
 
-## Closeout Sequence
+## Text for on-call
 
-Follow this order after the last task in the implementation plan is complete.
+```text
+Tonight 22:00 to 23:10: database servers db01 and db02 updated to 16.9.  CHG0031234
+Everything tested. Possible effects: slower queries until about 6:00, because statistics are rebuilt.
+If something happens: go back is possible until Tuesday, see plan step 7.
+Call: <name>, <phone>, any time until Monday 8:00.
+```
 
-| Step | Action                                           | Owner            |
-|------|--------------------------------------------------|------------------|
-| 1    | Run post-maintenance validation checks           | Lead Engineer    |
-| 2    | Confirm all planned tasks completed or deferred  | Lead Engineer    |
-| 3    | Re-enable any suppressed monitoring alerts       | Lead Engineer    |
-| 4    | Notify stakeholders that maintenance is complete | Comms lead       |
-| 5    | Update the maintenance window ticket             | Lead Engineer    |
-| 6    | Update CMDB for any CI changes made              | Asset Manager    |
-| 7    | Release the maintenance bridge / war room        | Incident Cmdr    |
-| 8    ] Schedule debrief if required               | Change Manager   |
+## What wasn't finished
 
-Do not suppress monitoring alerts beyond the agreed maintenance window. Re-enable alerts as the first act of closeout, before validation is complete, so that real issues are caught.
+| Situation | Do |
+|---|---|
+| No time left | New change with a date. The state in between must be stable |
+| Didn't work | Go back, close as *Unsuccessful*, look for the cause |
+| Only one of two nodes is done | **At most a few days.** Many clusters don't allow different versions for long |
+| Snapshot is still there | Task for deleting it, in 1 to 3 days |
 
----
+## The next morning
 
-## Closeout Checklist
+- Did the backup run tonight?
+- Did the night jobs work?
+- New messages at the service desk?
+- Is response time under load as before?
 
-- [ ] All implementation plan steps marked complete or deferred (with reason)
-- [ ] Post-maintenance health check passed for all affected services
-- [ ] Monitoring alerts re-enabled (confirm in alerting tool, not just by assumption)
-- [ ] Maintenance window status page / notification updated to "Complete"
-- [ ] Stakeholder close-out notification sent
-- [ ] Deferred tasks ticketed and assigned with due dates
-- [ ] Any issues encountered documented in the ticket notes
-- [ ] CMDB updated for all CI changes made during the window
-- [ ] Maintenance ticket closed with actual start and end time recorded
+Only then close the change.
 
----
+## 15 minutes together
 
-## Deferred Task Handling
+After larger evenings, in the same week: What took longer than planned? What was missing in the plan? What do we do differently? Change the plan or template **at once**, otherwise it's forgotten by next time.
 
-Not all tasks planned for a window will complete. Handle deferrals explicitly.
+## Sources
 
-| Scenario                         | Action                                           |
-|----------------------------------|--------------------------------------------------|
-| Task ran out of time             | Ticket the remaining work; schedule next window  |
-| Task blocked by unexpected issue | Ticket the blocker; notify relevant owner        |
-| Task found to be unnecessary     | Document why; close the task with explanation    |
-| Task partially complete          | Document completed portion; ticket remainder     |
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
 
-A task is not "done" until it is either fully completed and validated, or explicitly deferred with a follow-up ticket.
+## See also
 
----
-
-## Debrief and Lessons Learned
-
-A brief debrief is recommended after every Major maintenance window and mandatory after any window that encountered significant issues.
-
-Debrief agenda (30 minutes maximum):
-
-1. Did the window run to plan? What deviated?
-2. Were there any surprises — technical or logistical?
-3. What went well that we should repeat?
-4. What would we change for next time?
-5. Are there any follow-up actions not already ticketed?
-
-Debrief notes are stored in the maintenance ticket and shared with the change management team.
-
----
-
-## Monitoring Reinstatement
-
-| Alert Type              | When to Re-enable          | Confirmed By         |
-|-------------------------|----------------------------|----------------------|
-| Service availability    | Immediately after closeout | Monitoring dashboard |
-| Performance thresholds  | After baseline stabilises  | Lead engineer        |
-| Capacity alerts         | Immediately after closeout | Monitoring dashboard |
-| Custom change-related   | After observation period   | Change owner         |
+- [Maintenance Window Execution](../execution/index.md)
+- [Change Validation](../../change-management/change-validation/index.md)

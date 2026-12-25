@@ -1,105 +1,105 @@
 ---
 tags:
   - servicenow
-description: "Incident Triage reference covering Overview, Triage Process Flow, Initial Diagnosis Checklist, Priority Assignment Guide, Ticket Creation at Triage and 1..."
+  - incident-management
+description: "Incident triage in 15 minutes: seven questions, priority from impact and urgency as ServiceNow calculates it, what to write down, and when to get help at once."
 ---
 # Incident Triage
 
 <div class="kb-summary">
-Incident Triage reference covering Overview, Triage Process Flow, Initial Diagnosis Checklist, Priority Assignment Guide, Ticket Creation at Triage and 1 more sections.
+The first 15 minutes. You don't have to solve it yet: find out what it is, how bad it is, and who takes it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
 direction: down
 
-triage_process_flow: "Triage Process Flow" {shape: rectangle}
-initial_diagnosis_checklist: "Initial Diagnosis Checklist" {shape: rectangle}
-priority_assignment_guide: "Priority Assignment Guide" {shape: rectangle}
-ticket_creation_at_triage: "Ticket Creation at Triage" {shape: rectangle}
-escalate_or_investigate_solo: "Escalate or Investigate Solo?" {shape: rectangle}
+r: "Message comes in"
+k: "Already known?"
+c: "Connect it with the\nexisting incident"
+s: "Attack or data loss?"
+x: "Security team, at once"
+p: "Impact and urgency"
+m: "Many affected or\nimportant service?"
+j: "Propose a\nmajor incident"
+g: "Assign to the\nright group"
 
-triage_process_flow -> initial_diagnosis_checklist: uses
-initial_diagnosis_checklist -> priority_assignment_guide: uses
-priority_assignment_guide -> ticket_creation_at_triage: uses
-ticket_creation_at_triage -> escalate_or_investigate_solo: uses
+r -> k
+k -> c: "yes"
+k -> s: "no"
+s -> x: "yes"
+s -> p: "no"
+p -> m
+m -> j: "yes"
+m -> g: "no"
 ```
 
-## Overview
+## Seven questions
 
-Triage is the first structured activity after an alert fires or an issue is reported. The goal is to characterise the problem quickly — not to solve it. In 10–15 minutes, triage should produce a clear priority, an initial impact statement, and a decision about whether to escalate or investigate solo. Speed and accuracy both matter.
+1. **What** doesn't work? Exact error text, picture.
+2. **Since when?** Did it ever work?
+3. **Who** is affected: one, one office, all?
+4. **What still works?** Another browser, network, account?
+5. **What was changed?** Look at the changes of the last 24 hours, also for neighboring systems.
+6. **Is there already an incident** or a known error?
+7. **Is somebody waiting** for something with a deadline, such as payroll?
 
----
+Question 5 finds the cause surprisingly often. In ServiceNow: **Change** → **All**, filter by *Actual start*, or look at the configuration item.
 
-## Triage Process Flow
+## Priority
 
-1. Acknowledge the alert or report — stop the escalation timer
-2. Identify the affected service(s) and their criticality
-3. Assess current user impact (from monitoring and direct checks)
-4. Set an initial priority
-5. Open an incident ticket
-6. Determine whether to escalate immediately or continue solo investigation
-7. Post initial update to stakeholders
+You choose **impact** and **urgency**; ServiceNow calculates the priority. As delivered:
 
-Complete steps 1–6 within 15 minutes for P1s and within 30 minutes for P2s.
+| Impact ↓ / urgency → | 1 - High | 2 - Medium | 3 - Low |
+|---|---|---|---|
+| **1 - High** | 1 - Critical | 2 - High | 3 - Moderate |
+| **2 - Medium** | 2 - High | 3 - Moderate | 4 - Low |
+| **3 - Low** | 3 - Moderate | 4 - Low | 4 - Low |
 
----
+- **Impact:** how many people or how important is the service?
+- **Urgency:** how long can it wait?
 
-## Initial Diagnosis Checklist
+Example: printer of the shipping department is broken. Impact *3 - Low*, but trucks are waiting: urgency *1 - High*. Result: *3 - Moderate*.
 
-- [ ] Check monitoring dashboard for alerts on the affected service
-- [ ] Check the service health endpoint or status page
-- [ ] Review recent changes: any deployments, config changes, or infra work in the last 2 hours?
-- [ ] Check infrastructure health: CPU, memory, disk, network on affected hosts
-- [ ] Check application logs for errors around the time the issue started
-- [ ] Check database connectivity and query performance if applicable
-- [ ] Check upstream dependencies (are services this one relies on healthy?)
-- [ ] Check downstream reports (are services consuming this one reporting issues?)
+**If you're not sure, go one higher** and lower it later. An administrator can change the table under **System Policy** → **Rules** → **Priority Lookup Rules**.
 
----
+## Write this down
 
-## Priority Assignment Guide
+| Field | Content |
+|---|---|
+| **Short description** | What the user notices: *Sign-in to the shop shows error 502* |
+| **Configuration item** | The service or server. Often decides which SLA counts and who gets it |
+| **Impact, urgency** | As above |
+| **Description** | Answers to the seven questions |
+| **Work notes** | What you've checked, also what it was **not** |
+| **Assignment group** | A group, not only a person who may be on vacation |
 
-| Symptom                                           | Likely Priority |
-|---------------------------------------------------|-----------------|
-| Complete service unavailable to all users         | P1              |
-| Error rate > 50% on primary user-facing function  | P1              |
-| Partial outage affecting > 30% of users           | P1 or P2        |
-| Performance degraded, service still functional    | P2 or P3        |
-| Single user or team affected                      | P3              |
-| Alert firing but no confirmed user impact         | P3 or P4        |
-| Capacity warning (no current impact)              | P4              |
+Create the incident **before** you start to search. Otherwise the time is missing, and a second person starts from zero.
 
-When in doubt, start higher and de-escalate when you have more information.
+## First look
 
----
+- Is monitoring red? Also for network, DNS, sign-in, storage?
+- Does it work for you? From another network?
+- Is the server reachable, disk full, service running?
+- Has a certificate or password expired?
 
-## Ticket Creation at Triage
+## When to get help at once
 
-Create the incident ticket before deep investigation begins — not after. Minimum fields to complete at triage:
+- Critical or suspicion of an attack
+- **20 minutes without a new idea**
+- More than one system is affected
+- You'd have to do something you've never done before
 
-| Field              | What to Enter                                          |
-|--------------------|--------------------------------------------------------|
-| Title              | Short, factual description (e.g., "prod API returning 502") |
-| Priority           | Based on initial assessment                            |
-| Affected service   | CI name from CMDB                                      |
-| Detection time     | When alert fired or issue was reported                 |
-| Impact summary     | Who is affected and how                                |
-| Initial findings   | What you have checked so far                           |
-| Assigned engineer  | Named individual taking the investigation              |
+How: [Escalation](../escalation/index.md).
 
-Update the ticket as you learn more. A sparse ticket is better than a delayed one.
+## Sources
 
----
+- [Priority rules](https://www.servicenow.com/docs/r/it-service-management/incident-management/def-prio-lookup-rules.html)
+- [States](https://www.servicenow.com/docs/r/it-service-management/incident-management/c_IncidentManagementStateModel.html)
+- [Major incidents](https://www.servicenow.com/docs/r/it-service-management/incident-management/major-incident-management.html)
 
-## Escalate or Investigate Solo?
+## See also
 
-Make this decision at the end of triage, not after 45 minutes of solo debugging.
-
-- [ ] Is the priority P1? → Escalate immediately; open the bridge
-- [ ] Has investigation been going 20 minutes with no clear path forward? → Escalate
-- [ ] Does the scope suggest multiple services or systems? → Escalate
-- [ ] Is a recent change the suspected cause? → Involve the change owner
-- [ ] Is the issue in a vendor-managed component? → Open vendor ticket in parallel
-- [ ] Is this within your area of expertise and scope is contained? → Proceed solo with a check-in reminder set
+- [Business Impact Assessment](../impact/index.md)
+- [Incident Templates](../../templates/incident-templates/index.md)

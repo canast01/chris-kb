@@ -1,106 +1,95 @@
 ---
 tags:
   - servicenow
-description: "Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more..."
+  - maintenance-windows
+  - change-management
+description: "Plan a maintenance window: choose the time, calculate the length with way back and reserve, regular windows, dependencies, and schedules in ServiceNow."
 ---
 # Maintenance Window Planning
 
 <div class="kb-summary">
-Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more sections.
+When does it hurt least, and how long does it really take? With a calculation and the settings in ServiceNow.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-planning_checklist: "Planning Checklist" {shape: rectangle}
-window_scheduling_guidance: "Window Scheduling Guidance" {shape: rectangle}
-dependency_mapping: "Dependency Mapping" {shape: rectangle}
-risk_review: "Risk Review" {shape: rectangle}
-prewindow_communication_schedule: "Pre-Window Communication Schedule" {shape: rectangle}
+t: "Prepare\n15 min"
+w: "Work\n60 min"
+c: "Test\n20 min"
+d: "Decide"
+b: "Way back\n45 min"
+r: "Reserve\n30 min"
 
-planning_checklist -> window_scheduling_guidance: uses
-window_scheduling_guidance -> dependency_mapping: uses
-dependency_mapping -> risk_review: uses
-risk_review -> prewindow_communication_schedule: uses
+t -> w -> c -> d -> b -> r
 ```
 
-## Overview
+## How long?
 
-Good maintenance windows are won in the planning phase. The execution itself is often the easy part when planning has been thorough — the runbook is clear, dependencies are mapped, risks are understood, and stakeholders are prepared. This page covers the planning checklist and key decisions that must be made before a window is scheduled.
+```text
+Prepare, go or no-go         15
+Work, measured on test       60
+Test                         20
+Way back, measured           45     <- must always fit in
+Reserve                      30
+                            ---
+Window                      170 minutes, so announce 3 hours
+```
 
----
+Nobody complains if you finish early. If you don't know the time: ask those who did it last time, and look at the real times in the old change.
 
-## Planning Checklist
+## When?
 
-Start planning at least 10 business days before the target window for Major changes, and at least 5 for Normal changes.
+| Check | Why |
+|---|---|
+| When is it really quiet? Look at monitoring, not at the clock | Night in Europe is daytime in Asia |
+| Which jobs run at night? | Backup, billing, imports |
+| End of month, quarter, year? | Accounting |
+| Vendor and department reachable? | Sunday 3 a.m. is rarely good for questions |
+| Not directly before a weekend or holiday | Unless it takes that long and people are on duty |
+| Daylight saving time | In that night, an hour is missing or comes twice |
+| Is the team rested? | After midnight, errors increase |
 
-- [ ] Define the scope: what specific work will be done?
-- [ ] Identify all affected services and CIs (use CMDB relationships)
-- [ ] Identify all dependencies: upstream and downstream services
-- [ ] Write or review the implementation plan (step-by-step)
-- [ ] Write or review the backout plan (step-by-step, with decision triggers)
-- [ ] Identify required team members and confirm their availability
-- [ ] Identify required vendor support and pre-engage if needed
-- [ ] Select the maintenance window time (see scheduling guidance below)
-- [ ] Confirm no conflict with business freeze periods or other changes
-- [ ] Draft the stakeholder communication (advance notice)
-- [ ] Submit change request and obtain approval before sending comms
+**With two nodes, you often don't need the night at all.** Tuesday morning with everybody there can be safer than Saturday night alone.
 
----
+## Regular windows
 
-## Window Scheduling Guidance
+Agree on fixed times, for example each third Sunday from 8 to 12. Advantages: no discussion each time, users know it, and updates really get installed. Different groups at different times: test first, production one week later, and never both nodes at once.
 
-| Consideration           | Guidance                                                      |
-|-------------------------|---------------------------------------------------------------|
-| Day of week             | Avoid Monday (post-weekend issues) and Friday (no week buffer)|
-| Time of day             | Use lowest-traffic period for the service (check analytics)   |
-| Duration                | Add 30–50% buffer to estimated task time                      |
-| Rollback time           | Rollback must fit within the window; if not, extend the window|
-| Business events         | Avoid month-end, quarter-end, product launches, peak seasons  |
-| Downstream dependencies | Check if dependencies have their own freeze or change windows |
+## What depends on it?
 
-Schedule the rollback decision deadline explicitly — not just the window end time.
+- [ ] Relationships in the CMDB viewed, in both directions
+- [ ] Owners of the dependent services asked
+- [ ] Shared things checked: network, sign-in, DNS, storage, load balancer
+- [ ] No other change at the same time on the way back or the backup
+- [ ] Interfaces to other companies informed
 
----
+## In ServiceNow
 
-## Dependency Mapping
+1. **Change** → **Schedules** → **Maintenance Schedules** → **New**. For forbidden times: **Blackout Schedules**. Role: `itil_admin`.
+2. Name, **time zone** and source. *Floating* means: the time zone of the person who's looking.
+3. Under schedule entries: day, time, repetition.
+4. Set the **condition** so that it only fits the right devices.
+5. Test: create a change outside the time. Conflict detection must show it.
 
-Map dependencies before finalising scope. A change to one service can cascade.
+For a few devices, a normal schedule (`cmn_schedule`) entered directly at the device is faster than many maintenance schedules with conditions. That's what ServiceNow recommends.
 
-- [ ] List all services that the target system depends on (upstream)
-- [ ] List all services that depend on the target system (downstream)
-- [ ] Confirm each dependency owner is aware of the maintenance window
-- [ ] Identify whether any dependency needs its own maintenance window first
-- [ ] Check for any shared infrastructure (load balancers, databases, auth services)
+## Common problems
 
-Use the CMDB CI relationship view to generate the dependency list. Supplement with application architecture diagrams for complex services.
+| Problem | Cause | Solution |
+|---|---|---|
+| No conflict shown | Condition doesn't fit, or detection for this kind is off | Conflict properties |
+| Conflict although the time is right | Time zone, or a *parent* device has other times | Look at the details of the conflict |
 
----
+## Sources
 
-## Risk Review
+- [Create schedules](https://www.servicenow.com/docs/r/it-service-management/change-management/t_CreateBlkoutMaintSched.html)
+- [Recommendations for schedules](https://www.servicenow.com/docs/r/it-service-management/change-management/configuring-maintenance-schedules-best-practices.html)
+- [Kinds of schedules](https://www.servicenow.com/docs/r/it-service-management/change-management/schedule-types-conflict-detection.html)
 
-| Risk Category          | Questions to Ask                                             |
-|------------------------|--------------------------------------------------------------|
-| Technical risk         | What is the most likely failure mode? Is it recoverable?     |
-| Time risk              | What if the main task takes 2x as long as estimated?         |
-| Dependency risk        | What if an upstream service degrades during the window?      |
-| Data risk              | Is any data transformation or migration involved?            |
-| People risk            | What if the lead engineer is unavailable 30 min in?          |
-| Vendor risk            | Is any vendor support required? Is it confirmed?             |
+## See also
 
-Rate overall risk (Low/Medium/High/Critical) and document it in the change request.
-
----
-
-## Pre-Window Communication Schedule
-
-Agree on the communication schedule as part of planning — not the morning of the window.
-
-- [ ] Advance notice date and recipient list agreed
-- [ ] 48-hour reminder date and recipient list agreed
-- [ ] Day-of confirmation message owner assigned
-- [ ] Bridge/war room link created (for Medium risk and above)
-- [ ] Escalation contacts confirmed and added to the bridge invite
-- [ ] Status page event created with correct maintenance window times
+- [Pre-Maintenance Checks](../pre-checks/index.md)
+- [Change Risk Assessment](../../change-management/risk/index.md)

@@ -1,116 +1,81 @@
 ---
 tags:
   - servicenow
-description: "Maintenance Window Communications reference covering Overview, Communication Timeline, Stakeholder List, Notification Templates, Bridge and War Room..."
+  - maintenance-windows
+  - change-management
+description: "Communication for maintenance windows: schedule from announcement to end, who hears it how, objections, status page, and short messages to copy."
 ---
 # Maintenance Window Communications
 
 <div class="kb-summary">
-Maintenance Window Communications reference covering Overview, Communication Timeline, Stakeholder List, Notification Templates, Bridge and War Room Details and 1 more sections.
+When to announce maintenance, through which channel, and what to do if somebody objects.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
+Longer texts to copy, also for delays and going back, are under [Change Communication](../../change-management/change-communication/index.md).
+
 ```d2
-direction: down
+direction: right
 
-communication_timeline: "Communication Timeline" {shape: rectangle}
-stakeholder_list: "Stakeholder List" {shape: rectangle}
-notification_templates: "Notification Templates" {shape: rectangle}
-bridge_and_war_room_details: "Bridge and War Room Details" {shape: rectangle}
-status_page_updates: "Status Page Updates" {shape: rectangle}
+a: "5 to 10 days before:\nannouncement"
+r: "2 days before:\nreminder"
+s: "Start"
+u: "Every hour:\nstatus"
+e: "End"
 
-communication_timeline -> stakeholder_list: uses
-stakeholder_list -> notification_templates: uses
-notification_templates -> bridge_and_war_room_details: uses
-bridge_and_war_room_details -> status_page_updates: uses
+a -> r -> s -> u -> e
 ```
 
-## Overview
+## Schedule
 
-Clear, timely communications are as important as the technical work in a maintenance window. Users and stakeholders who are surprised by downtime are frustrated even when the work goes perfectly. A well-managed comms process sets expectations, reduces inbound queries during the window, and builds trust in the infrastructure team.
+| When | What | To | How |
+|---|---|---|---|
+| 5 to 10 working days before | Announcement | Everybody affected | Mail, status page |
+| 2 days before | Reminder | Same people | Mail or chat |
+| On the day, in the afternoon | *Please sign out by 21:45* | Users | Chat, message in the application |
+| Start | *Maintenance has begun* | Service desk, on-call | Chat, status page |
+| Every hour, if it's longer than 2 | Status | Service desk, on-call | Chat |
+| End | *Everything is available again* | Everybody who got the announcement | Mail, status page |
 
----
+For regular windows that users know, the reminder is enough. **Too many mails mean that nobody reads the important one.**
 
-## Communication Timeline
+## Who?
 
-| Notification             | When to Send                    | Channel                      |
-|--------------------------|---------------------------------|------------------------------|
-| Initial advance notice   | 5–10 business days before       | Email + ticket + status page |
-| Reminder                 | 48 hours before                 | Email + Slack                |
-| Day-of confirmation      | Morning of maintenance day      | Slack + status page          |
-| Window open notification | At the start of the window      | Slack + status page          |
-| Progress update (if long)| Every 60 minutes for windows >2h| Slack                        |
-| Completion notification  | Immediately on completion       | Email + Slack + status page  |
+- Users of the service. From the CMDB or the groups with access, not from memory
+- Owners of the dependent applications
+- Service desk, always before all the others
+- On-call and monitoring team
+- Partners and customers with interfaces. They often have longer notice periods in the contract
 
-For emergency or short-notice maintenance, compress the timeline but keep all stages.
+## Somebody objects
 
----
+That's good: better now than afterward. Answer on the same day. Does the reason count (deadline, event, trade fair)? Postpone, or do it for the others first. If not, the owner of the service decides, not IT.
 
-## Stakeholder List
+## Status page
 
-Maintain a stakeholder list specific to each maintenance window. Review before sending any notification.
+- Enter it in advance, so that it changes by itself at the right time.
+- State the affected **service**, not the server.
+- After the end, look at it: is it green again?
+- It must run somewhere else, not on the systems you're working on.
 
-| Stakeholder Group      | Notify For                    | Channel            |
-|------------------------|-------------------------------|--------------------|
-| End users              | All service-affecting windows | Status page + email|
-| Internal IT staff      | All windows                   | Slack + email      |
-| Application owners     | Windows affecting their apps  | Direct email       |
-| Management / Exec      | Major or high-risk windows    | Email              |
-| Vendors / third parties| Windows affecting integrations| Email or portal    |
-| On-call team           | All windows                   | PagerDuty + Slack  |
+## Short messages for the evening
 
----
-
-## Notification Templates
-
-**Advance notice:**
-```yaml
-Subject: Scheduled Maintenance – <Service Name> – <Date> <Start Time> to <End Time> <TZ>
-
-We are performing scheduled maintenance on <service/system>.
-
-What:    <Brief description of work>
-When:    <Date>, <Start Time> – <End Time> (<TZ>)
-Impact:  <Expected user-facing impact, e.g., "Service unavailable for up to 2 hours">
-Contact: <Bridge/Slack channel for queries>
-
-If you have concerns about this window, please respond to this message by <date>.
+```text
+22:00  Maintenance on the online shop has begun. Planned until 23:30 CET.  CHG0031234
+23:00  Going as planned. Next message at the end.
+23:12  Finished. The shop is available again. Problems? Please call the service desk.
 ```
 
-**Completion notification:**
-```yaml
-Subject: Maintenance Complete – <Service Name>
+## Call for the evening
 
-Maintenance on <service/system> completed at <HH:MM TZ>.
+One link for everybody, in the change and in the calendar entry. If possible a phone number too, in case the network is being worked on. For technical work, a second call helps, so that questions from management don't interrupt.
 
-Duration: <actual start> to <actual end>
-Outcome: <Completed as planned / Partially completed — see notes>
-Service status: Healthy
+## Sources
 
-Please report any issues to <contact/channel>.
-```
+- [Set up notifications](https://www.servicenow.com/docs/r/it-service-management/change-management/configure-state-change-notifications.html)
 
----
+## See also
 
-## Bridge and War Room Details
-
-For windows lasting more than 1 hour or rated Medium risk and above, open a bridge/virtual room.
-
-- [ ] Bridge link created and included in all notifications
-- [ ] Bridge host assigned (separate from the lead engineer)
-- [ ] Dial-in number provided for those without video access
-- [ ] Roll call at bridge open; non-essential attendees asked to mute
-- [ ] Updates pushed to the main Slack channel every 60 minutes from the bridge
-
----
-
-## Status Page Updates
-
-Keep the public or internal status page accurate throughout the window.
-
-- [ ] Maintenance event created on status page in advance
-- [ ] Status updated to "Under Maintenance" at window open
-- [ ] Any unexpected issues updated on the status page promptly
-- [ ] Status updated to "Operational" immediately on completion
-- [ ] Post-maintenance note added if any impact occurred beyond the planned scope
+- [Maintenance Window Planning](../planning/index.md)
+- [Incident Communications](../../incident-management/communications/index.md)

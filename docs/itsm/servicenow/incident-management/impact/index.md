@@ -1,103 +1,95 @@
 ---
 tags:
   - servicenow
-description: "Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and..."
+  - incident-management
+description: "Business impact during an incident: four questions, use the CMDB to find affected services, SLA time left, costs per hour, and duties to report."
 ---
 # Business Impact Assessment
 
 <div class="kb-summary">
-Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and 1 more sections.
+What does the failure mean for the company? With that you decide who has to know and what comes first.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-impact_dimensions: "Impact Dimensions" {shape: rectangle}
-user_impact_categories: "User Impact Categories" {shape: rectangle}
-sla_breach_assessment: "SLA Breach Assessment" {shape: rectangle}
-affected_services_inventory: "Affected Services Inventory" {shape: rectangle}
-financial_and_reputational_exposure: "Financial and Reputational Exposure" {shape: rectangle}
+s: "Failed system"
+d: "What depends\non it?"
+u: "Who can't work?"
+t: "How long until\nit really hurts?"
+i: "Impact and\nurgency"
 
-impact_dimensions -> user_impact_categories: uses
-user_impact_categories -> sla_breach_assessment: uses
-sla_breach_assessment -> affected_services_inventory: uses
-affected_services_inventory -> financial_and_reputational_exposure: uses
+s -> d -> u -> t -> i
 ```
 
-## Overview
+## Four questions
 
-A business impact assessment during an incident quantifies who is affected, which business processes are disrupted, what the financial and reputational exposure is, and whether SLA commitments are at risk. This assessment drives priority setting, escalation decisions, and stakeholder communication.
+| Question | How to find out |
+|---|---|
+| **Who** can't work? | Number of users, places, customers or only inside? |
+| **What** is stuck? | Orders, payments, production, phone? Is there a way with paper? |
+| **How long** can they hold out? | Ask the owner of the service, don't guess |
+| **Is data in danger?** | Lost, wrong, or seen by others? |
 
----
+After 15 minutes, a rough answer is enough. *About 200 people in sales, no orders since 9:40* helps more than an exact number in an hour.
 
-## Impact Dimensions
+Translate it into the fields:
 
-Assess impact across four dimensions simultaneously.
+| Situation | Impact |
+|---|---|
+| Whole company, or customers | 1 - High |
+| One department or place | 2 - Medium |
+| One or a few people | 3 - Low |
 
-| Dimension      | Questions to Answer                                              |
-|----------------|------------------------------------------------------------------|
-| User count     | How many users are affected? Internal only or external/customers? |
-| Service scope  | Which specific services or features are unavailable?            |
-| Business process | Which business workflows are blocked or degraded?              |
-| Data risk      | Is there any risk of data loss, corruption, or exposure?        |
+## What depends on it?
 
-Complete this assessment within 15 minutes of incident declaration for P1s.
+Open the configuration item in ServiceNow and look at the **dependency view**. Ask in both directions:
 
----
+- *What needs this server?* Shows who's affected.
+- *What does this server need?* Shows where the cause could be.
 
-## User Impact Categories
+If something is missing on the map, note it for the [CMDB](../../asset-inventory/cmdb/index.md) and correct it afterward.
 
-| Category              | Definition                                         | Priority Indicator |
-|-----------------------|----------------------------------------------------|--------------------|
-| All external users    | Full customer-facing outage                        | P1 automatic       |
-| Subset of customers   | Geographic, tier, or feature-based outage          | P1 or P2           |
-| All internal users    | Full internal service outage (e.g., VPN, email)    | P1 or P2           |
-| Specific teams only   | Isolated to one department or function             | P2 or P3           |
-| Single user           | Individual fault, no wider impact                  | P3 or P4           |
+## How much time does the SLA leave?
 
----
+In the incident: related list **Task SLAs**.
 
-## SLA Breach Assessment
+| Column | Means |
+|---|---|
+| **Stage** | In progress, Paused, Completed, Cancelled |
+| **Business time left** | Only counts time in the agreed schedule |
+| **Breach time** | Then it's too late |
 
-Check SLA status early — a P2 becomes a P1 if you are 30 minutes away from an SLA breach.
+- Usually there are two: one for the **response** and one for the **resolution**.
+- With *On Hold*, the clock often stops. That depends on the SLA definition. **Don't use it to make the numbers look better.**
+- If no SLA is there, its conditions don't fit. Often the configuration item is missing.
 
-- [ ] Identify which SLAs apply to affected services
-- [ ] Calculate time elapsed since incident start
-- [ ] Determine time remaining before SLA breach (if any)
-- [ ] If breach is within 30 minutes, escalate priority and notify account/customer success team
-- [ ] Document SLA breach or near-miss in the incident ticket for reporting
+An SLA about to break doesn't make an incident more important, but the right people should know.
 
-| SLA Metric            | Contracted Target | Current Status        |
-|-----------------------|-------------------|-----------------------|
-| Availability (monthly)| 99.9%             | (calculate from uptime)|
-| Response time P1      | 15 minutes        | (from alert to response)|
-| Resolution time P1    | 4 hours           | (from alert to resolved)|
+## What does it cost?
 
----
+A rough number helps with decisions, such as calling the vendor at night:
 
-## Affected Services Inventory
+```text
+People who can't work   200
+x share of their work    50 %
+x cost per hour          60
+= 6,000 per hour, plus lost orders: 40 per hour x 85 = 3,400
+```
 
-During the incident, maintain a live list of affected services. Update it as scope becomes clearer.
+## Duties to report
 
-- [ ] Primary service confirmed affected
-- [ ] Dependencies of the primary service assessed
-- [ ] Services that depend on the primary service assessed
-- [ ] Third-party integrations assessed
-- [ ] Internal tools that rely on the affected service assessed
+If personal data may be affected, **inform data protection and legal at once**, not after it's solved. In the EU, the data protection authority must usually be informed within **72 hours** after it's known (GDPR, Article 33). Other rules can apply for banks, energy, health or listed companies. Let legal decide that, not IT.
 
-Record the list in the incident ticket. Use the CMDB CI relationships view to speed up the dependency sweep.
+## Sources
 
----
+- [Task SLA](https://www.servicenow.com/docs/r/it-service-management/service-level-management/r_TaskSLATable.html)
+- [SLA conditions](https://www.servicenow.com/docs/r/it-service-management/service-level-management/c_SLAConditions.html)
+- [GDPR, Article 33](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng)
 
-## Financial and Reputational Exposure
+## See also
 
-For major incidents, estimating financial impact helps leadership make resource decisions.
-
-- **Revenue impact** — if the service is revenue-generating, estimate lost transactions per hour
-- **Contractual penalties** — check customer contracts for SLA penalty clauses
-- **Reputational risk** — is this incident publicly visible? Are customers posting on social media?
-- **Regulatory exposure** — does the incident involve personal data (GDPR, HIPAA)?
-
-If any regulatory exposure is identified, notify the Legal and Compliance team immediately — do not wait for the incident to be resolved.
+- [Incident Triage](../triage/index.md)
+- [Incident Communications](../communications/index.md)

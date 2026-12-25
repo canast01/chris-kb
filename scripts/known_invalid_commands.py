@@ -4029,4 +4029,8 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'itsm/servicenow/', 'pattern': 'racadm fwupdate|dd if=/dev/(zero|urandom)|shred .*/dev/', 'wrong': 'racadm fwupdate|dd if=/dev/(zero|urandom)|shred .*/dev/', 'right': 'No firmware or erase commands to copy without a check of the device', 'source': 'https://csrc.nist.gov/pubs/sp/800/88/r2/final'},
  # secrets in process arguments, 2026-12-22
  {'scope': '', 'pattern': 'jq\\b[^|]*--arg(?:json)? +\\w+ +"?\\$\\{?\\w*(?:SECRET|PASSWORD|PASSWD|PASS|PW|TOKEN)\\b', 'wrong': 'jq\\b[^|]*--arg(?:json)? +\\w+ +"?\\$\\{?\\w*(?:SECRET|PASSWORD|PASSWD|PASS|PW|TOKEN)\\b', 'right': 'jq --arg shows the secret in the process list: use printf %s "$SECRET" | jq -Rs', 'source': 'https://jqlang.org/manual/#invoking-jq'},
+ # itsm/servicenow rewrite 2, 2026-12-22
+ {'scope': 'itsm/servicenow/', 'pattern': 'incident should not be closed', 'wrong': 'incident should not be closed', 'right': 'Resolve the incident when the service runs; a problem tracks the open cause', 'source': 'https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html'},
+ {'scope': 'itsm/servicenow/', 'pattern': 'notes, checks, references, and validation', 'wrong': 'notes, checks, references, and validation', 'right': 'Say what the page is for', 'source': 'https://www.servicenow.com/docs/'},
+ {'scope': 'itsm/servicenow/incident-management/', 'pattern': 'System\\\\nSystem|ENG -> SYS: |SYS --> ENG: Output', 'wrong': 'System\\\\nSystem|ENG -> SYS: |SYS --> ENG: Output', 'right': 'Show what really happens; "Output" is a placeholder', 'source': 'https://www.servicenow.com/docs/'},
 ]

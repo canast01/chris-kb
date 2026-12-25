@@ -1,35 +1,32 @@
 ---
 tags:
   - servicenow
-description: "Incident Escalation reference covering Overview, Priority Definitions, Escalation Matrix, P1/P2 Escalation Checklist, Vendor Escalation and 1 more..."
+  - incident-management
+description: "Incident escalation: when to call whom, a three-sentence briefing, propose a major incident in ServiceNow, open a vendor case, and hand over between shifts."
 ---
 # Incident Escalation
 
 <div class="kb-summary">
-Incident Escalation reference covering Overview, Priority Definitions, Escalation Matrix, P1/P2 Escalation Checklist, Vendor Escalation and 1 more sections.
+Getting help early isn't a weakness. This page says when, from whom, and what you should have ready.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "On-Call Engineer" as ENG
-participant "ServiceNow\nSystem" as SYS
-participant "Vendor Support" as SUP
+a: "On-call"
+b: "Specialist team"
+m: "Major incident manager"
+v: "Vendor"
+g: "Management"
+s: "Security"
 
-ENG -> SYS: Priority Definitions
-SYS --> ENG: Output
-ENG -> SYS: Escalation Matrix
-SYS --> ENG: Output
-ENG -> SYS: P1/P2 Escalation Checklist
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+a -> b: "20 minutes\nwithout progress"
+b -> m: "critical, or\nseveral teams"
+b -> v: "error in\nthe product"
+m -> g: "1 hour, or\ndecision needed"
+a -> s: "suspicion:\nat once"
 ```
 
 !!! danger "Check for secrets before you share anything with support"
@@ -43,76 +40,76 @@ SUP --> ENG: Case / resolution path
 
     **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
-## Overview
+## When and to whom
 
-Escalation ensures that incidents get the right people involved at the right time. Failing to escalate promptly extends outage duration and can breach SLAs. Over-escalating creates alert fatigue and burns out senior staff on minor issues. The matrix below provides clear criteria for when and how to escalate.
+Times to adapt. Agree on them **before** something happens.
 
----
+| Situation | To | When |
+|---|---|---|
+| No progress | Specialist team | After 20 minutes when critical, otherwise 1 to 2 hours |
+| Several teams needed | Major incident manager | At once |
+| Error in the product | Vendor, **at the same time** as your own search | As soon as you suspect it |
+| Decision about money, risk, or switching off | Management | As soon as it's needed |
+| Attack, data lost or seen by others | Security and data protection | At once, also at night |
 
-## Priority Definitions
+Escalating means getting **more** people. The incident stays yours until somebody takes it over aloud: *I'm taking INC0045120.*
 
-| Priority | Criteria                                                               | Initial Response |
-|----------|------------------------------------------------------------------------|-----------------|
-| P1       | Complete service outage; data loss; security breach; SLA breach imminent | 15 minutes      |
-| P2       | Significant degradation; partial outage; subset of users affected      | 30 minutes      |
-| P3       | Minor degradation; workaround available; no SLA risk                   | 2 hours         |
-| P4       | Informational; no current user impact; monitoring warning only         | 8 hours / next day |
+## Three sentences are enough
 
-Priority is set at triage and can be upgraded or downgraded as more information becomes available. Upgrades must happen immediately; downgrades can wait until impact is confirmed reduced.
+```text
+What:      Since 9:40 nobody can sign in to the shop, about 200 people, INC0045120.
+Checked:   Server and network are fine. Log shows "certificate expired" for sso.example.com.
+Need:      Somebody who's allowed to install certificates on the sign-in service. Now.
+```
 
----
+Don't say *it's urgent*. Say what happens if nothing is done.
 
-## Escalation Matrix
+## Major incident in ServiceNow
 
-| Tier       | When to Escalate                                      | Escalate To                      |
-|------------|-------------------------------------------------------|----------------------------------|
-| Tier 1     | Initial response; standard tooling and runbooks       | On-call engineer                 |
-| Tier 2     | 30 min no progress on P1; P2 escalating; new scope    | Infra Lead / Senior Engineer     |
-| Tier 3     | P1 exceeding 1 hour; data loss confirmed; breach      | CTO / VP Infra                   |
-| Vendor     | Issue isolated to vendor-managed component            | Vendor support (see below)       |
-| Security   | Suspected breach, data exposure, or ransomware        | Security Lead + Legal (immediate)|
+- Anybody working on incidents: open the incident → menu in the header → **Propose Major Incident**.
+- The major incident manager accepts it (**Promote to Major Incident**) or rejects it.
+- Similar incidents become its **children**. If it's resolved, they are too, and all callers are informed.
+- The **Major Incident Workbench** has overview, messages, call and the report afterward in one place.
+- Rules can propose it automatically, for example for an important service with priority 1.
 
-Escalation does not transfer ownership — the original responder remains engaged until explicitly handed over.
+Roles in a large incident: **one person leads** and doesn't type. One informs. One writes down. The others search.
 
----
+## Vendor
 
-## P1/P2 Escalation Checklist
+Have this ready before you call:
 
-Before escalating to Tier 2 or above:
+- Contract number and serial number: [Support Contracts](../../asset-inventory/support-contracts/index.md)
+- Exact version, and since when it happens
+- **Business impact** in one sentence. It decides the severity
+- What has already been tried
+- Somebody who's reachable around the clock. For the highest level, vendors expect that
 
-- [ ] Incident ticket created with P1/P2 priority set
-- [ ] Initial impact assessment documented in the ticket
-- [ ] Basic diagnosis steps completed (service status, recent changes, log scan)
-- [ ] What you have tried and what you know documented in the ticket
-- [ ] Ready to brief the escalation contact with: symptom, impact, duration, steps taken
+If it gets stuck: ask for the *duty manager*, then your account manager. Write the case number in the work notes. If you're waiting: *On Hold*, reason **Awaiting Vendor**.
 
----
+## Handover between shifts
 
-## Vendor Escalation
+```text
+Status:       what works, what doesn't
+Tried:        with result, also what didn't help
+Running now:  restore, 60 %, until about 18:30
+Next step:    if restore works: start the application, then test with Lee
+Watch out:    don't restart db01, the vendor needs its state
+Contacts:     vendor case, name, phone
+```
 
-| Vendor Contact Step      | When                                         | What to Provide                        |
-|--------------------------|----------------------------------------------|----------------------------------------|
-| Standard support ticket  | Non-urgent, within SLA                       | Description, logs, screenshots         |
-| Priority/P1 hotline      | Active P1 with vendor component implicated   | Contract/account number, ticket ref    |
-| Account manager          | Escalation stalled; SLA breach at risk       | Ticket ref, business impact statement  |
-| Executive escalation     | Vendor unresponsive; major SLA breach        | Formal escalation email via management |
+By phone **and** in the incident. The person who takes over repeats the next step.
 
-Keep the vendor ticket number in your incident ticket. Update both tickets as the incident progresses.
+## Going back down
 
----
+If the service runs and has been stable for 30 minutes: lower the level, tell everybody, and send people to bed. The search for the cause can wait until tomorrow.
 
-## De-escalation Criteria
+## Sources
 
-Do not maintain P1 status indefinitely. De-escalate when:
-
-- [ ] Primary service fully restored and validated
-- [ ] Monitoring confirms stable state for 30+ minutes
-- [ ] No further immediate risk to users or data
-- [ ] Root cause understood well enough to confirm the fix holds
-- [ ] Senior stakeholders notified of de-escalation
-
-Document de-escalation time and reason in the incident ticket. Keep the ticket open for RCA work.
+- [Major incidents](https://www.servicenow.com/docs/r/it-service-management/incident-management/major-incident-management.html)
+- [Process for major incidents](https://www.servicenow.com/docs/r/it-service-management/incident-management/major-incident-management-process.html)
+- [Trigger rules](https://www.servicenow.com/docs/r/it-service-management/incident-management/major-incident-trigger-rules.html)
 
 ## See also
 
-- [ServiceNow — Overview](../../)
+- [Incident Communications](../communications/index.md)
+- [Emergency Change Procedure](../../change-management/emergency-change/index.md)

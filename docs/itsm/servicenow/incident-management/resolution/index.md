@@ -1,103 +1,92 @@
 ---
 tags:
   - servicenow
-description: "Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more..."
+  - incident-management
+description: "Resolve an incident in ServiceNow: fix or workaround, resolution notes that help others, automatic closing, reopening, and when a problem is needed."
 ---
 # Incident Resolution
 
 <div class="kb-summary">
-Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more sections.
+The service runs again. Now confirm it, write it down so that others find it, and hand the cause over to a problem.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-resolution_vs_workaround: "Resolution vs Workaround" {shape: rectangle}
-resolution_steps_process: "Resolution Steps Process" {shape: rectangle}
-rca_triggers: "RCA Triggers" {shape: rectangle}
-postresolution_monitoring: "Post-Resolution Monitoring" {shape: rectangle}
-incident_closure_checklist: "Incident Closure Checklist" {shape: rectangle}
+f: "Service runs again"
+c: "User confirms"
+r: "Resolved, with\ncause and fix"
+p: "Problem, if the\ncause is open"
+x: "Closed\nafter 7 days"
 
-resolution_vs_workaround -> resolution_steps_process: uses
-resolution_steps_process -> rca_triggers: uses
-rca_triggers -> postresolution_monitoring: uses
-postresolution_monitoring -> incident_closure_checklist: uses
+f -> c -> r -> x
+r -> p
+r -> f: "reopened"
 ```
 
-## Overview
+## Restore first
 
-Resolution is the phase where the immediate problem is fixed and service is restored. It is distinct from root cause analysis — resolution focuses on getting users back online; RCA focuses on understanding why the failure happened and preventing recurrence. Both are important, but do not let RCA work delay restoration.
+- **The fastest safe way counts**, not the most beautiful one: go back, switch over, restart.
+- Save logs and state **before** a restart.
+- One thing at a time, and look after each.
+- For a risky step, a second person looks along. If it changes something in production: [emergency change](../../change-management/emergency-change/index.md).
 
----
+## Fix or workaround?
 
-## Resolution vs Workaround
+| | Incident | And then |
+|---|---|---|
+| Cause is gone | Resolve | Done |
+| Workaround: service runs, cause is still there | **Resolve too** | Create a **problem**, or connect an existing one |
+| Only partly better | Leave open, lower the impact | Go on |
 
-Be explicit about whether you have applied a permanent fix or a temporary workaround.
+An incident is about the service, not the cause. If you leave it open for weeks because of the cause, nobody sees anymore what's really broken.
 
-| Type         | Definition                                              | Next Step                          |
-|--------------|---------------------------------------------------------|------------------------------------|
-| Permanent fix| Root cause addressed; problem will not recur            | Close incident after validation    |
-| Workaround   | Service restored but root cause still present           | Keep incident open; schedule fix   |
-| Mitigated    | Impact reduced but not fully resolved                   | Keep P1 open; re-assess priority   |
+**Create a problem:** open the incident → menu in the header → **Create Problem**. Under **Workaround**, enter what helped. With **Communicate Workaround**, all connected incidents get it.
 
-If a workaround is applied, the incident should not be closed — it should be downgraded to a lower priority with a permanent fix scheduled and tracked.
+## Resolve
 
----
+Under **Resolution Information**: **Resolution code** and **Resolution notes**.
 
-## Resolution Steps Process
+| Doesn't help | Helps |
+|---|---|
+| *Fixed* | *Sign-in failed because the certificate of sso.example.com had expired. New one installed, service restarted. Problem PRB0004001: automatic renewal* |
+| *User error* | *Account was locked: old password on the phone. Updated there* |
 
-Follow this sequence to restore service methodically.
+Think: which words will the next person search for? If it's worth it, create a knowledge article.
 
-- [ ] Identify the specific component or configuration causing the failure
-- [ ] Confirm the proposed fix with a second engineer before applying it
-- [ ] Apply the fix in a controlled manner (one step at a time where possible)
-- [ ] Validate immediately after each step — do not batch changes during resolution
-- [ ] Confirm service health before declaring resolved
-- [ ] Document each action taken and its timestamp in the incident ticket
-- [ ] Notify stakeholders when service is restored (use communication templates)
+## What happens then
 
----
+- The caller gets a mail and can reopen it: **Reopen incident**. It goes back to *In Progress*.
+- As standard, it's **closed automatically after 7 days**. Major incidents aren't.
+- A closed incident can't be reopened. Create a new one and connect it.
+- If you've asked the caller something and hear nothing, ServiceNow can remind them and then resolve it by itself.
 
-## RCA Triggers
+## Watch
 
-A formal Root Cause Analysis is required when any of the following are true:
+| Priority | How long |
+|---|---|
+| Critical | 2 hours actively, then until the next evening. On-call knows about it |
+| High | 1 hour, then look again the next morning |
+| Others | The caller will tell you |
 
-| Trigger                                        | RCA Owner           |
-|------------------------------------------------|---------------------|
-| P1 incident of any duration                    | Infra Lead          |
-| P2 incident exceeding SLA resolution time      | Infra Lead          |
-| Repeat incident (same root cause, third time)  | Engineering Manager |
-| Data loss or data exposure confirmed           | Security Lead + CTO |
-| Customer-reported incident (external visibility)| Engineering Manager|
+## When is an analysis needed?
 
-The RCA document must be started within 24 hours of resolution and completed within 5 business days. Use the RCA template in the project management section.
+- Every critical incident, every data loss
+- The same thing for the third time
+- Nobody knows why it works again. **That's the most dangerous case**
 
----
+Template: [Root Cause Analysis](../../templates/rca-template/index.md).
 
-## Post-Resolution Monitoring
+## Sources
 
-Service restoration is not the end of the incident window.
+- [Resolve and close](https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html)
+- [Automatic closing](https://www.servicenow.com/docs/r/it-service-management/incident-management/configure-incident-auto-close.html)
+- [Reopen](https://www.servicenow.com/docs/r/it-service-management/incident-management/reopening-incident.html)
+- [Communicate a workaround](https://www.servicenow.com/docs/r/it-service-management/problem-management/communicate-workaround.html)
 
-| Duration              | Monitoring Level                        |
-|-----------------------|-----------------------------------------|
-| First 30 minutes      | Active: engineer watching dashboards    |
-| First 2 hours (P1)    | Active: monitoring alerts, error rate   |
-| First 24 hours (P1)   | On-call aware; alert thresholds lowered |
-| First 4 hours (P2)    | Active: monitoring alerts               |
+## See also
 
-If the issue recurs during the monitoring window, reopen the incident immediately — do not open a new ticket; continue the original timeline.
-
----
-
-## Incident Closure Checklist
-
-- [ ] Service confirmed healthy and validated
-- [ ] Monitoring observation period completed without recurrence
-- [ ] Resolution type documented (permanent fix / workaround)
-- [ ] All stakeholders notified of resolution
-- [ ] Incident ticket updated with full resolution summary
-- [ ] RCA ticket created if required (linked to incident)
-- [ ] Any follow-up actions ticketed and assigned
-- [ ] Incident ticket closed with accurate start/end times and duration
+- [Incident Triage](../triage/index.md)
+- [Change Closeout](../../change-management/closeout/index.md)

@@ -1,114 +1,99 @@
 ---
 tags:
   - servicenow
-description: "Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more..."
+  - maintenance-windows
+  - change-management
+description: "Checks before a maintenance window: the day before and the last hour, commands for Linux and Windows, backup, access, and when to say no."
 ---
 # Pre-Maintenance Checks
 
 <div class="kb-summary">
-Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more sections.
+One day before, you can still solve problems. One hour before, you can only postpone.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-precheck_timeline: "Pre-Check Timeline" {shape: rectangle}
-environment_health_checklist: "Environment Health Checklist" {shape: rectangle}
-backup_verification: "Backup Verification" {shape: rectangle}
-rollback_readiness: "Rollback Readiness" {shape: rectangle}
-team_and_access_readiness: "Team and Access Readiness" {shape: rectangle}
-final_go_nogo: "Final Go / No-Go" {shape: rectangle}
+d: "Day before:\nstill time to repair"
+h: "Last hour"
+g: "Go"
+n: "Postpone"
 
-precheck_timeline -> environment_health_checklist: uses
-environment_health_checklist -> backup_verification: uses
-backup_verification -> rollback_readiness: uses
-rollback_readiness -> team_and_access_readiness: uses
-team_and_access_readiness -> final_go_nogo: uses
+d -> h
+h -> g: "all good"
+h -> n: "one no"
 ```
 
-## Overview
+## The day before
 
-Pre-maintenance checks are the final gate before a window opens. They confirm that the environment is in the expected state, backups are valid, the team is ready, and all logistical requirements are met. A failed pre-check is a reason to defer — not push through.
+- [ ] Change is approved, no new conflicts
+- [ ] Latest backup worked, **and a restore has been tested** in the last months
+- [ ] Files are on the server, checksum compared
+- [ ] Plan was read by a second person
+- [ ] Access works for everybody: VPN, admin account, console, vault
+- [ ] Somebody from the department will test, name and phone known
+- [ ] Vendor case is open, if needed
+- [ ] Announcement was sent
 
----
+Does the server already have a problem? Then the maintenance finds it, at the worst moment. Look:
 
-## Pre-Check Timeline
+=== "Linux"
 
-| Activity                           | When                           |
-|------------------------------------|--------------------------------|
-| Environment health sweep           | 24 hours before window         |
-| Backup verification                | 24 hours before window         |
-| Implementation plan review         | 24 hours before window         |
-| Team readiness confirmation        | Day of window (morning)        |
-| Final go/no-go sweep               | 30–60 minutes before window    |
-| Baseline metric snapshot           | Immediately before first task  |
+    ```bash
+    systemctl --failed
+    df -h -x tmpfs -x devtmpfs
+    df -i -x tmpfs -x devtmpfs | awk 'NR==1 || $5+0 > 80'
+    journalctl -p err -b --no-pager | tail -20
+    uptime
+    findmnt --verify
+    ```
 
-If the 24-hour sweep uncovers an issue, decide whether to resolve it or defer the window before the day-of checks begin.
+    `findmnt --verify` checks `/etc/fstab`. An error there can stop the server from starting.
 
----
+=== "Windows"
 
-## Environment Health Checklist
+    ```powershell
+    Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }
+    Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, @{N='FreeGB'; E={[math]::Round($_.SizeRemaining/1GB)}}
+    Get-WinEvent -FilterHashtable @{ LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1) } -MaxEvents 20
+    (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+    ```
 
-- [ ] All services affected by the maintenance window are currently healthy
-- [ ] No active incidents or degraded services on affected CIs
-- [ ] Monitoring dashboards showing normal state (no unexplained drift in metrics)
-- [ ] No alerts currently firing on affected services
-- [ ] Recent changes reviewed — nothing unexpected landed in the last 24 hours
-- [ ] Disk space adequate on all affected hosts (minimum 20% free)
-- [ ] Network connectivity confirmed between maintenance team and affected systems
+    Services with a delayed or triggered start may be stopped. That's normal for some.
 
----
+**Hasn't been restarted for more than half a year?** Then plan a restart *before* the change, as its own step. Otherwise you don't know whether an error comes from the change or was there before.
 
-## Backup Verification
+## The last hour
 
-Confirm backups before any destructive or irreversible task.
+- [ ] Monitoring is green, no incident on neighboring systems
+- [ ] No backup or large job is running
+- [ ] Everybody is there, call is open
+- [ ] Values before the change are recorded: [Change Validation](../../change-management/change-validation/index.md)
+- [ ] Snapshot or saved configuration is there
+- [ ] Time for the decision to go back is written where all can see it
 
-| Asset Type          | Backup Check                                        | Pass Criteria                  |
-|---------------------|-----------------------------------------------------|--------------------------------|
-| Database            | Last full backup completed without errors           | Within 24 hours; size normal   |
-| VM / server         | Snapshot or image taken                             | Snapshot exists and is healthy |
-| Config files        | Config exported and stored in version control       | Commit present in repo         |
-| Application data    | App-level export or backup job confirmed            | Export file present and sized  |
+## Go or no-go
 
-For critical databases or destructive migrations, perform a test restore of a subset before the window opens.
+| Situation | Decision |
+|---|---|
+| All good | Go |
+| Backup failed or is missing | **No** |
+| Second way in doesn't work | **No**, for network and firewall |
+| Somebody important is missing, no deputy | **No** |
+| Alert on the same service | **No**, until it's explained |
+| Alert somewhere else | Look at it, then decide |
+| Approval is missing | **No** |
 
----
+Postponing costs an email. Tell everybody at once, and give a new date if you have one.
 
-## Rollback Readiness
+## Sources
 
-- [ ] Backout plan reviewed by a second engineer
-- [ ] Rollback tested in non-production (where applicable)
-- [ ] Rollback decision deadline set and recorded in the ticket
-- [ ] All team members on the bridge aware of backout criteria
-- [ ] Any required vendor support for rollback confirmed and on standby
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
+- [findmnt](https://man7.org/linux/man-pages/man8/findmnt.8.html)
 
----
+## See also
 
-## Team and Access Readiness
-
-- [ ] All required engineers confirmed available and aware of their roles
-- [ ] Bridge/virtual room open and tested (audio, video, screen share)
-- [ ] VPN, jump hosts, and bastion access confirmed for all participants
-- [ ] Credentials and secrets confirmed accessible (vault, password manager)
-- [ ] Runbook / implementation plan visible to all participants
-- [ ] Escalation contacts available and notified of window time
-
----
-
-## Final Go / No-Go
-
-The go/no-go decision is made on the bridge 30 minutes before window open. Record the outcome in the ticket.
-
-| Condition                                             | Decision       |
-|-------------------------------------------------------|----------------|
-| All pre-check items passed                            | Go             |
-| All team members present on bridge                    | Go             |
-| Backup confirmed valid                                | Go             |
-| Active alert on affected service (unrelated)          | Assess; likely No-Go |
-| Backup failed or not found                            | No-Go          |
-| Required engineer absent, no backup available         | No-Go          |
-| Unexpected infrastructure event in last 2 hours       | No-Go          |
-
-A no-go defers the window. Communicate the deferral to stakeholders immediately.
+- [Maintenance Window Execution](../execution/index.md)
+- [Upgrade Readiness](../../lifecycle/upgrade-readiness/index.md)

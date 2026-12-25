@@ -1,114 +1,111 @@
 ---
 tags:
   - servicenow
-description: "Incident Communications reference covering Overview, Communication Principles, Update Cadence, Communication Templates, Stakeholder Distribution and 1..."
+  - incident-management
+description: "Incident communication: rhythm by priority, message templates to copy, one person who informs, channels that still work, and communication plans in ServiceNow."
 ---
 # Incident Communications
 
 <div class="kb-summary">
-Incident Communications reference covering Overview, Communication Principles, Update Cadence, Communication Templates, Stakeholder Distribution and 1 more sections.
+People can live with a failure. What makes them angry is hearing nothing. Rhythm, texts and channels for incidents.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-communication_principles: "Communication Principles" {shape: rectangle}
-update_cadence: "Update Cadence" {shape: rectangle}
-communication_templates: "Communication Templates" {shape: rectangle}
-stakeholder_distribution: "Stakeholder Distribution" {shape: rectangle}
-major_incident_bridge: "Major Incident Bridge" {shape: rectangle}
+t: "Team that\nsearches"
+c: "One person\ninforms"
+u: "Users"
+m: "Management"
+d: "Service desk"
 
-communication_principles -> update_cadence: uses
-update_cadence -> communication_templates: uses
-communication_templates -> stakeholder_distribution: uses
-stakeholder_distribution -> major_incident_bridge: uses
+t -> c: "every 30 minutes"
+c -> u: "what you notice"
+c -> m: "impact, decision"
+c -> d: "answer for\ncallers"
 ```
 
-## Overview
+## Rhythm
 
-Effective incident communication keeps stakeholders informed, reduces inbound noise to the response team, and builds trust with users and leadership. Poor communications during an incident — silence, vague updates, or contradictory messages — often cause as much damage as the incident itself.
+| Priority | First message | Then | At the end |
+|---|---|---|---|
+| Critical | Within 15 minutes | Every 30 minutes | At once |
+| High | Within 30 minutes | Every hour | At once |
+| Others | In the ticket | When something changes | In the ticket |
 
----
+**Keep to the time you named, even without news.** *We're still searching, next message at 11:00* is a good message.
 
-## Communication Principles
+## Texts
 
-- Communicate proactively: update stakeholders before they ask
-- Be factual: state what is known, what is unknown, and what is being investigated
-- Be consistent: one communication lead per incident; no competing updates
-- Set expectations: always include a time for the next update
-- Avoid speculation: never publish a root cause until it is confirmed
+**First message**
 
----
-
-## Update Cadence
-
-| Incident Priority | Initial Update    | Ongoing Updates    | Resolution Update  |
-|-------------------|-------------------|--------------------|--------------------|
-| P1                | Within 15 minutes | Every 30 minutes   | Within 30 min of fix |
-| P2                | Within 30 minutes | Every 60 minutes   | Within 1 hour of fix |
-| P3                | Within 2 hours    | As material changes occur | Within 4 hours of fix |
-
-Do not skip an update cycle — if there is nothing new to report, send an update saying that investigation is ongoing and the next update will be at a specified time.
-
----
-
-## Communication Templates
-
-**Initial notification:**
 ```text
-[P1 INCIDENT] <Service Name> degraded — <brief description>
-Time detected: <HH:MM TZ>
-Impact: <user-facing description>
-Affected services: <list>
-Status: Investigating
-Next update: <HH:MM TZ>
-Incident bridge: <link/number>
+Subject: [Disruption] Sign-in to the online shop doesn't work
+
+Since 9:40 CET you can't sign in to the shop. Orders already placed aren't lost.
+We're looking for the cause.
+What you can do: take orders by phone and write them down.
+Next message: 10:30 CET.                                   INC0045120
 ```
 
-**Ongoing update:**
+**In between**
+
 ```text
-[P1 UPDATE] <Service Name> — <HH:MM TZ>
-Current status: Investigating / Identified / Implementing fix
-What we know: <1-2 sentences>
-What we're doing: <1-2 sentences>
-Next update: <HH:MM TZ>
+Subject: [Disruption, update 10:30] Sign-in to the online shop
+
+We've found the cause and are repairing it. We expect sign-in to work again by 11:15 CET.
+Next message: 11:15 CET at the latest.                     INC0045120
 ```
 
-**Resolution:**
-```bash
-[P1 RESOLVED] <Service Name> — <HH:MM TZ>
-Service restored at: <HH:MM TZ>
-Duration: <X hours Y minutes>
-Root cause summary: <1-2 sentences — only if confirmed>
-Full RCA/PIR: To follow within <X days>
+**Finished**
+
+```text
+Subject: [Solved] Sign-in to the online shop works again
+
+Since 10:57 CET you can sign in again. If it doesn't work, close the browser once.
+If that doesn't help, call the service desk.
+We're examining how this could happen.                     INC0045120
 ```
 
----
+**For management**
 
-## Stakeholder Distribution
+```text
+Shop sign-in down since 9:40, about 200 employees and all customers, estimated 9,000 per hour.
+Cause: expired certificate. Repair is running, expected end 11:15.
+Decision needed: none.                                     Next message 11:15
+```
 
-Maintain a distribution list per priority tier. Review and update quarterly.
+## Rules
 
-| Audience               | P1 | P2 | P3 | Channel              |
-|------------------------|----|----|----|----------------------|
-| On-call engineer       | Y  | Y  | Y  | PagerDuty            |
-| Infra lead             | Y  | Y  | N  | Slack + page         |
-| CTO / VP Infra         | Y  | N  | N  | Slack DM             |
-| Customer Success       | Y  | Y  | N  | Email + Slack        |
-| Affected users         | Y  | Y  | N  | Status page          |
-| Security (if breach)   | Y  | Y  | N  | Direct escalation    |
+- **One person informs**, and it isn't the one who repairs.
+- Write what people notice and what they can do. No server names, no guesses about the cause.
+- Only name a time if you believe in it. Rather a time for the next message.
+- Never blame a person or a vendor.
+- After an attack, security and legal decide what's written. **Don't use the mail system if it could be affected.**
 
----
+## If mail and chat are down
 
-## Major Incident Bridge
+Prepare this before it happens:
 
-For P1 incidents, open an incident bridge immediately and keep it active until resolution.
+- Phone list on paper or on the phone, not only on the network drive
+- Status page that runs somewhere else
+- Text message or a second chat outside your own network
+- Announcement on the service desk's phone. It saves hundreds of calls
 
-- [ ] Bridge opened and link shared in the incident ticket and main comms channel
-- [ ] Incident Commander identified and named on the bridge
-- [ ] Communications lead identified (separate from technical lead if possible)
-- [ ] Roll call of attendees done; non-essential participants asked to drop
-- [ ] Updates posted to stakeholders every 30 minutes from the bridge
-- [ ] Bridge recording started if your organisation requires it
+## In ServiceNow
+
+- **Additional comments** go to the caller. **Work notes** stay inside. Mixing them up is the most frequent mistake.
+- For a major incident, a **communication plan** creates the messages as tasks with a rhythm. In the workbench, tab **Communicate**: write (**Compose**), send, and skip once (**Snooze**).
+- Connected child incidents inform all their callers when it's solved.
+
+## Sources
+
+- [Tab Communicate](https://www.servicenow.com/docs/r/it-service-management/incident-management/mi-workbench-communicate-tab.html)
+- [Process for major incidents](https://www.servicenow.com/docs/r/it-service-management/incident-management/major-incident-management-process.html)
+
+## See also
+
+- [Incident Escalation](../escalation/index.md)
+- [Change Communication](../../change-management/change-communication/index.md)

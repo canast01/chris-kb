@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-25 — ServiceNow incidents and maintenance windows
+
+- 12 ServiceNow pages are rewritten: [incidents](itsm/servicenow/incident-management/index.md) and [maintenance windows](itsm/servicenow/maintenance-windows/index.md).
+- Corrected: an incident with a workaround **is** resolved; the open cause belongs in a problem. The priority table is now the one from ServiceNow.
+
 ### 2026-12-22 — ServiceNow change management and assets
 
 - 22 ServiceNow pages are rewritten from ServiceNow's own documentation: [change management](itsm/servicenow/change-management/index.md), [templates](itsm/servicenow/templates/index.md) and part of the [inventory](itsm/servicenow/asset-inventory/index.md). Eleven of them only had a diagram with "Component A".
