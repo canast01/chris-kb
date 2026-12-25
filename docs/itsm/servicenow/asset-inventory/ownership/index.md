@@ -1,105 +1,99 @@
 ---
 tags:
   - servicenow
-description: "Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1..."
+  - cmdb
+description: "Asset ownership: technical and business owner, the ServiceNow fields for it, assign and hand over, what happens when somebody leaves, and find systems without an owner."
 ---
 # Asset Ownership and Accountability
 
 <div class="kb-summary">
-Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1 more sections.
+Every system has a person who decides about it. Without one, nobody updates it and nobody dares to switch it off.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-ownership_model: "Ownership Model" {shape: rectangle}
-ownership_assignment_process: "Ownership Assignment Process" {shape: rectangle}
-ownership_handover: "Ownership Handover" {shape: rectangle}
-cost_allocation: "Cost Allocation" {shape: rectangle}
-accountability_and_compliance: "Accountability and Compliance" {shape: rectangle}
+n: "New system"
+o: "Two owners"
+y: "Confirm\nonce a year"
+l: "Somebody\nleaves"
+h: "Handover"
 
-ownership_model -> ownership_assignment_process: uses
-ownership_assignment_process -> ownership_handover: uses
-ownership_handover -> cost_allocation: uses
-cost_allocation -> accountability_and_compliance: uses
+n -> o -> y -> o
+o -> l -> h -> o
 ```
 
-## Overview
+## Two people, two questions
 
-Every CI in the CMDB must have a named owner. Ownership determines who approves changes, who is accountable during incidents, who carries the cost, and who authorises decommission. Unowned assets are a governance risk and a common source of audit findings.
+| | Technical owner | Business owner |
+|---|---|---|
+| Decides | How it's run, when it's updated | Whether it's needed, what it may cost |
+| Approves | Changes to the technology | Interruptions, end of the system |
+| Asked in an incident | How do we repair it? | How bad is it? What comes first? |
+| Example | Team lead of database operations | Head of sales |
 
----
+- **Always a person**, with a deputy. *IT* isn't an owner.
+- For alerts and tickets, use a **group**. Otherwise they go to somebody on vacation.
 
-## Ownership Model
+## Fields in ServiceNow
 
-Use a two-level ownership model: Technical Owner and Business Owner.
+| Field | Content |
+|---|---|
+| **Owned by** (`owned_by`) | Business owner |
+| **Managed by** (`managed_by`) | Technical owner |
+| **Support group** (`support_group`) | Gets incidents |
+| **Approval group** (`change_control`) | Approves changes, if you use it that way |
+| **Assigned to** (`assigned_to`) | Person who uses the device, such as a laptop |
+| **Cost center** (`cost_center`) | Who pays |
 
-| Role             | Responsibility                                                   |
-|------------------|------------------------------------------------------------------|
-| Technical Owner  | Day-to-day operations, patching, incident response, change approval |
-| Business Owner   | Funding, strategic direction, decommission approval              |
-| Cost Centre       | Chargeback target; not a person but must be set on every CI     |
+Decide once what each field means in your company, write it down, and use it everywhere. Mixed meanings are worse than empty fields.
 
-Both owners must be individuals (not team aliases) so that accountability is unambiguous. Use team aliases only in the notification fields, not the owner fields.
+## Assign
 
----
+1. No new system without both names: make it a mandatory field in the request.
+2. Ask the person. **Somebody who doesn't know they're the owner isn't one.**
+3. Tell them what's expected: approve updates, answer in an incident, confirm once a year.
 
-## Ownership Assignment Process
+## Handover
 
-When a new CI is onboarded:
+Before the last day, not after it:
 
-- [ ] Identify technical owner from the team responsible for the service
-- [ ] Identify business owner from the sponsoring department
-- [ ] Confirm cost centre code with Finance
-- [ ] Populate all three fields in CMDB before setting status to Active
-- [ ] Send confirmation email to both owners with a link to the CI record
-- [ ] Set a 90-day review reminder for newly onboarded CIs
+- [ ] List of all systems, services, certificates, contracts and accounts of the person
+- [ ] New owner agreed
+- [ ] One hour together: what's special, what's open, who are the contacts?
+- [ ] Fields in ServiceNow changed, also the deputy
+- [ ] Reminder mails for certificates and contracts go to the new person
+- [ ] Rights of the old owner removed
 
-For bulk imports, include owner fields in the import template. Do not complete an import that leaves owner fields blank.
+Find everything of one person: open their user record in ServiceNow, or filter the list `cmdb_ci.list` by *Owned by* and *Managed by*.
 
----
+## Find systems without an owner
 
-## Ownership Handover
+```text
+cmdb_ci_server.list   →   Operational status is Operational
+                          AND Owned by is empty
+                          OR  Owned by.Active is false      <- people who left
+```
 
-When an owner changes (role change, team restructure, leaver):
+The second one is forgotten most often: the field is filled, but the person is gone.
 
-- [ ] Identify replacement owner before the current owner departs
-- [ ] Raise a CMDB update ticket with old and new owner details
-- [ ] Update CMDB within 5 business days of the handover date
-- [ ] Notify the new owner by email with CI list and key responsibilities
-- [ ] Update any related service catalogue entries and escalation paths
-- [ ] Run a 30-day check-in with the new owner to confirm no issues
+If nobody answers:
 
-| Trigger Event         | Action Required                         | SLA            |
-|-----------------------|-----------------------------------------|----------------|
-| Staff departure       | Replace owner before last day           | Before last day|
-| Team restructure      | Bulk update during transition project   | Within 2 weeks |
-| Service transfer      | Formal handover document required       | Before go-live |
-| Acquisition / merger  | Asset owner mapping exercise            | Within 30 days |
+1. Look who signs in, who's connected, who pays, who requested it.
+2. Announce it: *If nobody answers by March 1, we'll switch it off.*
+3. Agree with your manager, switch it off, and **wait four weeks** before anything is deleted. See [Decommission](../../lifecycle/system-decommission/index.md).
 
----
+## Once a year
 
-## Cost Allocation
+Each owner gets their list with three questions: *Still yours? Still needed? Are importance and support group right?* The certification function in ServiceNow can send this as tasks and count the answers.
 
-Ownership drives chargeback. The cost centre on a CI determines which department is billed for:
+## Sources
 
-- Cloud compute and storage costs
-- Licensing and support contract costs
-- Hardware depreciation
-- Managed service fees
+- [Desired State and certification](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/c_DesiredState.html)
 
-Review cost allocation quarterly. Ensure CIs transferred between teams have their cost centre updated promptly — delayed updates create reconciliation disputes at financial year-end.
+## See also
 
----
-
-## Accountability and Compliance
-
-During audits, every CI must be traceable to a responsible person.
-
-- [ ] Confirm no CIs have blank owner fields before each quarterly audit
-- [ ] Run an "unowned CI" report monthly and assign owners within 10 business days
-- [ ] Include ownership accuracy in the CMDB health dashboard
-- [ ] Escalate unresolved unowned CIs to the line manager of the relevant team
-- [ ] Document owner assignment rationale for shared infrastructure (e.g., shared DB clusters)
+- [CMDB Data Quality and Management](../cmdb/index.md)
+- [Environment Readiness Checklist](../../lifecycle/environment-readiness/index.md)

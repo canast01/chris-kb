@@ -1,101 +1,97 @@
 ---
 tags:
   - servicenow
-description: "Asset Audit Process reference covering Overview, Audit Scope and Frequency, Discovery Tools, CMDB Reconciliation Steps, Discrepancy Tracking and 1 more..."
+  - asset-management
+description: "Asset audit: scope and sample, compare the CMDB with other sources, walk through the data center, solve differences by cause, and measure the result."
 ---
 # Asset Audit Process
 
 <div class="kb-summary">
-Asset Audit Process reference covering Overview, Audit Scope and Frequency, Discovery Tools, CMDB Reconciliation Steps, Discrepancy Tracking and 1 more sections.
+Compare the list with reality. What matters is not the number of differences but why they occur.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-audit_scope_and_frequency: "Audit Scope and Frequency" {shape: rectangle}
-discovery_tools: "Discovery Tools" {shape: rectangle}
-cmdb_reconciliation_steps: "CMDB Reconciliation Steps" {shape: rectangle}
-discrepancy_tracking: "Discrepancy Tracking" {shape: rectangle}
-audit_signoff_and_reporting: "Audit Sign-Off and Reporting" {shape: rectangle}
+s: "Choose\na scope"
+c: "Compare\ntwo lists"
+l: "Go there\nand look"
+d: "Solve each\ndifference"
+w: "Change the\nprocess"
 
-audit_scope_and_frequency -> discovery_tools: uses
-discovery_tools -> cmdb_reconciliation_steps: uses
-cmdb_reconciliation_steps -> discrepancy_tracking: uses
-discrepancy_tracking -> audit_signoff_and_reporting: uses
+s -> c -> l -> d -> w
 ```
 
-## Overview
+## How often?
 
-Regular asset audits ensure your CMDB reflects reality. Without periodic reconciliation, configuration drift accumulates — shadow IT, decommissioned hardware still listed as active, and undocumented dependencies all erode trust in asset data. A structured audit process keeps records accurate and supports change, incident, and capacity management.
+| What | Rhythm | How |
+|---|---|---|
+| Servers, cloud | Monthly, automatically | Compare lists: [System Inventory](../system-inventory/index.md) |
+| Sample | Every three months | 50 random entries, checked closely |
+| Data center | Yearly | Go through with a scanner |
+| Laptops and phones | Yearly | Users confirm, management tool shows the last contact |
+| Stockroom | Every three months | Count |
 
----
+## Compare in both directions
 
-## Audit Scope and Frequency
+| Difference | Usual cause | Do |
+|---|---|---|
+| **In the list, not in reality** | Switched off without telling anybody, sold | Ask the owner, set to *Retired*. Can't be found: *Missing*, and tell security |
+| **In reality, not in the list** | Set up quickly, test, shadow IT | Find the owner, record it, secure it |
+| **Different value** | Moved, rebuilt, entered by hand | Correct it **at the source** |
+| **Twice** | Import without identification | [Clean up](../cleanup/index.md) |
 
-Define scope before starting. Audits can cover a single environment or span the full estate.
+Things in the second line are the most dangerous: nobody updates them.
 
-| Audit Type           | Frequency   | Scope                                |
-|----------------------|-------------|--------------------------------------|
-| Spot check           | Weekly      | High-risk or recently changed CIs    |
-| Environment scan     | Monthly     | Single environment (prod/staging)    |
-| Full estate          | Quarterly   | All CIs across all environments      |
-| Physical walkthrough | Annually    | Data centre racks, network gear      |
+## Scan the network
 
----
+Only in your own networks, and **with permission from the security and network teams**. Some old devices and industrial systems crash from scans.
 
-## Discovery Tools
+```bash
+sudo nmap -sn 10.20.30.0/24 -oG - | awk '/Status: Up/ {print $2}' > found.txt
+```
 
-Use automated discovery to reduce manual effort and catch undocumented assets.
+It only finds devices that answer. ARP tables of the router and the DHCP server's list show more.
 
-- **Nmap / Nessus** — network-layer host discovery
-- **Lansweeper / Snipe-IT** — agent and agentless inventory
-- **Ansible fact gathering** — pull OS, hardware, and software facts at scale
-- **AWS Config / Azure Resource Graph / GCP Asset Inventory** — cloud estate
-- **ServiceNow Discovery** — for environments already on the platform
+## In the data center
 
-Run scans from a consistent source host to avoid NAT and firewall blind spots. Schedule during low-traffic windows to avoid false positives from load-related timeouts.
+- [ ] List by room and rack printed or on the tablet
+- [ ] For each device: tag, serial number, height unit, state of the lamps
+- [ ] Devices without a tag: photo, position
+- [ ] Switched-on devices that aren't on the list
+- [ ] Empty places that should be occupied
+- [ ] Red lamps: open an incident at once
 
----
+Two people: one reads aloud, one checks it off.
 
-## CMDB Reconciliation Steps
+## Record the result
 
-Once discovery data is collected, compare it against the existing CMDB.
+```text
+Asset audit, data center North, January 2027               Checked: 412 of 412
+Right:             391   (94.9 %)
+Different:          21   of these solved: 18, open: 3 (tasks TASK…)
+  Not there:         6   4 disposed without a ticket, 2 missing (reported to security)
+  Not recorded:      5   3 test devices of the network team
+  Wrong place:      10   all after the move in October
+Cause:             The moving checklist has no step for ServiceNow
+Change:            Step added, responsible: <name>, until February 15
+```
 
-- [ ] Export current CMDB CI list (filter by environment and CI class)
-- [ ] Run discovery scan and export results
-- [ ] Diff the two datasets — identify CIs in CMDB but not discovered, and vice versa
-- [ ] Investigate discrepancies (see table below)
-- [ ] Update CMDB with confirmed corrections
-- [ ] Record audit run date and findings in the audit log
+**The last two lines are the reason for the audit.** Without them, you'll find the same thing next year.
 
-Use a spreadsheet or dedicated reconciliation tool to track row-by-row status: `Matched`, `CMDB Only`, `Discovered Only`, `Attribute Mismatch`.
+## In ServiceNow
 
----
+- *Hardware Asset Management*: **Hardware Asset Workspace** → **Inventory view** → tab **Asset audit**, with a scanner in the mobile app.
+- *Certification audits* (role `certification_admin`): compare fields with rules and create tasks for differences.
 
-## Discrepancy Tracking
+## Sources
 
-Not all discrepancies are errors. Some require investigation before action.
+- [Audit your inventory](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/audit-your-inventory.html)
+- [Certification audits](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/c_CertificationAudits.html)
 
-| Discrepancy Type    | Likely Cause                         | Action                              |
-|---------------------|--------------------------------------|-------------------------------------|
-| CMDB Only           | Decommissioned but not removed       | Verify offline; retire CI           |
-| Discovered Only     | Shadow IT or missed onboarding       | Assess, document, and add to CMDB   |
-| Attribute mismatch  | Manual update drift                  | Correct CMDB from authoritative source |
-| Status mismatch     | CI marked active but unreachable     | Check monitoring; update status     |
+## See also
 
-Log every discrepancy with a ticket reference. Assign an owner for resolution within an agreed SLA (e.g., 5 business days for non-critical CIs).
-
----
-
-## Audit Sign-Off and Reporting
-
-At the end of each audit cycle, produce a summary report covering:
-
-- Total CIs audited
-- Number of discrepancies found and resolved
-- Outstanding items with owner and target resolution date
-- CMDB accuracy score (matched count / total count)
-
-Distribute to the Asset Manager and relevant team leads. Store in the audit log directory with the date in the filename (e.g., `audit-2026-05-07.md`).
+- [Inventory — Asset Tracking](../asset-tracking/index.md)
+- [CMDB Data Quality and Management](../cmdb/index.md)

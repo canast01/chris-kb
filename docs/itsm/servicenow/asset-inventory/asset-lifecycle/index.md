@@ -1,114 +1,104 @@
 ---
 tags:
   - servicenow
-description: "Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections."
+  - asset-management
+description: "Asset lifecycle in ServiceNow: stages and states, receive a device, replacement planning by age and vendor dates, and a budget for the next three years."
 ---
 # Asset Lifecycle Management
 
 <div class="kb-summary">
-Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections.
+From the request to the replacement: who does what, which state it has in ServiceNow, and how to plan the money for it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-lifecycle_stages: "Lifecycle Stages" {shape: rectangle}
-refresh_cycles: "Refresh Cycles" {shape: rectangle}
-eol_tracking: "EOL Tracking" {shape: rectangle}
-budget_planning: "Budget Planning" {shape: rectangle}
-roles_and_responsibilities: "Roles and Responsibilities" {shape: rectangle}
+r: "Requested"
+o: "On order"
+s: "In stock"
+u: "In use"
+m: "In maintenance"
+x: "Retired"
 
-lifecycle_stages -> refresh_cycles: uses
-refresh_cycles -> eol_tracking: uses
-eol_tracking -> budget_planning: uses
-budget_planning -> roles_and_responsibilities: uses
+r -> o -> s -> u
+u -> m -> u
+u -> s: "returned"
+u -> x
+s -> x
 ```
 
-## Overview
+## Who does what
 
-Every asset moves through a predictable set of stages from procurement to disposal. Tracking these stages in the CMDB enables proactive refresh planning, accurate budgeting, and timely EOL management — avoiding the risk of running unsupported hardware or software in production.
+| Stage | State in ServiceNow | Responsible | Done when |
+|---|---|---|---|
+| Request | Request, no asset yet | Department | Approved, with cost center |
+| Order | *On order* | Purchasing | Order number is in the asset |
+| Receive | *In stock*, *Available* | Stockroom | Serial number scanned, tag attached |
+| Hand out | *In use* | Service desk, operations | Assigned to a person or place |
+| Repair | *In maintenance*, or *In stock*, *Pending repair* | Service desk | Back, or replaced |
+| Take back | *In stock* | Service desk | Data erased, state checked |
+| End | *Retired*, with the reason | Asset manager | Proof is attached |
 
----
+All states: [Asset Tracking](../asset-tracking/index.md). The technical side with vendor dates and erasing disks: [Hardware Lifecycle](../hardware-lifecycle/index.md).
 
-## Lifecycle Stages
+## Receive a device
 
-| Stage          | Description                                              | CMDB Status       |
-|----------------|----------------------------------------------------------|-------------------|
-| Requested       | Purchase request raised, not yet approved               | Ordered           |
-| Procurement     | PO raised, asset on order                               | Ordered           |
-| Receiving       | Asset received, tagged, and inventoried                 | In Stock          |
-| Deployment      | Asset configured and placed in service                  | Active            |
-| Operational     | Asset in production use                                 | Active            |
-| Under Review    | Flagged for refresh, evaluation in progress             | Under Review      |
-| Decommission    | Retirement approved, shutdown and wipe in progress      | Decommissioning   |
-| Retired         | Disposed or returned; record closed                     | Retired           |
+The best moment for correct data is when the box is opened:
 
-Stage transitions must be reflected in the CMDB within 48 hours of the physical change.
+1. Compare delivery note, order and content.
+2. Scan the serial number. Don't type it: O and 0 look the same.
+3. Attach the tag and enter it.
+4. Model, purchase date, price, cost center, warranty until.
+5. Stockroom and shelf.
 
----
+Without this step, everything later is guesswork.
 
-## Refresh Cycles
+## What needs replacing next?
 
-Default refresh cycles by asset class. Adjust based on vendor support timelines and actual failure rates.
+For each device, the **earliest** of these dates counts:
 
-| Asset Class         | Target Refresh Cycle | EOL Warning Lead Time |
-|---------------------|----------------------|-----------------------|
-| Physical servers    | 5 years              | 12 months             |
-| Laptops / desktops  | 4 years              | 6 months              |
-| Network switches    | 7 years              | 12 months             |
-| Firewalls           | 5 years              | 12 months             |
-| SAN / NAS storage   | 5 years              | 12 months             |
-| UPS units           | 7–10 years           | 18 months             |
+- End of support by the vendor
+- End of the contract that can no longer be extended
+- Planned age, for example five years for servers
+- Room or performance runs out
 
-Trigger a refresh review when: vendor EOL is announced, hardware failure rate exceeds 10% in a cohort, or the asset no longer meets performance requirements.
+And because of the time for purchase and moving, start 6 to 18 months earlier.
 
----
+## Budget for three years
 
-## EOL Tracking
+1. List of assets *In use* with model, purchase date and end of support.
+2. Calculate the year of replacement as above.
+3. Price per kind **today**, plus a reserve. Ask the vendor, prices for memory and storage change quickly.
+4. Add: licenses, support, installation, power, network ports, disposal.
+5. Check for alternatives: do we still need it? Virtual, cloud, used parts?
 
-Maintain an EOL register separate from the main CMDB for forward planning. At minimum track:
+An example with invented numbers:
 
-- Asset tag and CI reference
-- Vendor EOL date (hardware and OS/firmware)
-- Current contract / support end date
-- Assigned refresh budget year
-- Owner and escalation contact
+| Kind | 2027 | 2028 | 2029 |
+|---|---|---|---|
+| Servers | 4 × 14,000 = 56,000 | 0 | 6 × 15,000 = 90,000 |
+| Switches | 2 × 9,000 = 18,000 | 2 × 9,500 = 19,000 | 0 |
+| Laptops | 60 × 1,200 = 72,000 | 60 × 1,250 = 75,000 | 60 × 1,300 = 78,000 |
+| **Sum** | **146,000** | **94,000** | **168,000** |
 
-- [ ] Review EOL register monthly for items within 12-month window
-- [ ] Raise refresh project request at least 6 months before EOL
-- [ ] Confirm vendor support extension availability if refresh is delayed
-- [ ] Update CMDB with EOL dates from vendor bulletins as they are published
+If one year stands out, bring part of it forward. Finance likes even numbers. For everything that's postponed, write down the risk and **who accepts it**.
 
----
+## Small things with a large effect
 
-## Budget Planning
+- Take devices back on the last working day, with a task in the exit process.
+- Look at the stock before you order.
+- Devices older than their support never go to the internet.
+- One model for each purpose: fewer spare parts and images.
 
-Asset refresh planning feeds directly into the annual capital budget cycle.
+## Sources
 
-Steps to prepare the refresh budget:
+- [States and substates](https://www.servicenow.com/docs/r/it-asset-management/asset-management/t_SettingAssetStatesAndSubstates.html)
+- [Dates of a model](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/model-lifecycle-fields.html)
+- [Refresh and disposal](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/asset-lifecycle-disposal-ham.html)
 
-1. Export all CIs with `Active` status and deployment date
-2. Apply refresh cycle per asset class to calculate projected refresh year
-3. Cross-reference with EOL register
-4. Estimate replacement cost per unit (use current vendor pricing + 10% contingency)
-5. Group by budget year and present to finance by agreed submission deadline
+## See also
 
-| Budget Year | Assets Due for Refresh | Estimated Cost |
-|-------------|------------------------|----------------|
-| 2026        | (from CMDB export)     | TBD            |
-| 2027        | (from CMDB export)     | TBD            |
-| 2028        | (from CMDB export)     | TBD            |
-
----
-
-## Roles and Responsibilities
-
-| Role               | Responsibility                                        |
-|--------------------|-------------------------------------------------------|
-| Asset Manager      | Maintain lifecycle register; own CMDB accuracy        |
-| Infra Lead         | Trigger refresh projects; validate technical readiness|
-| Finance            | Approve capital spend; track depreciation             |
-| Procurement        | Manage vendor relationships and purchase orders       |
-| Change Manager     | Coordinate decommission within change process         |
+- [Inventory — Support Contracts](../support-contracts/index.md)
+- [Inventory — Hardware Lifecycle](../hardware-lifecycle/index.md)

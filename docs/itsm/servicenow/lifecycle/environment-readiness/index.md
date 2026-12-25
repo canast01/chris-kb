@@ -1,180 +1,104 @@
 ---
 tags:
   - servicenow
-description: "Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins."
+  - lifecycle
+description: "Environment readiness: capacity, network, names, time, certificates, monitoring, backup and ownership, with read-only checks before a new system is built."
 ---
 # Environment Readiness Checklist
 
 <div class="kb-summary">
-Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins.
+Before you build a new system: is there room, network, sign-in, backup, and somebody who is responsible for it?
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-## Readiness Assessment Flow
-
 ```d2
-direction: down
+direction: right
 
-a: "Workload requirements" {shape: rectangle}
-b: "Check capacity\nCPU, memory, storage" {shape: rectangle}
-c: "Check the network\nVLAN, firewall, DNS, time" {shape: rectangle}
-s: "Check security\nbaseline, access, certificates" {shape: rectangle}
-m: "Check monitoring\nand backup" {shape: rectangle}
-q: "Did every\ncheck pass?" {shape: diamond}
-y: "Ready to onboard" {shape: rectangle}
-x: "Fix what failed" {shape: rectangle}
+c: "Capacity"
+n: "Network\nand names"
+s: "Security"
+o: "Monitoring\nand backup"
+w: "Owner"
+g: "Ready to build"
 
-a -> b
-b -> c
-c -> s
-s -> m
-m -> q
-q -> y: "Yes"
-q -> x: "No"
-x -> b: "check again"
+c -> n -> s -> o -> w -> g
 ```
 
-## 2. Network Readiness
+All commands here only read.
+
+## Capacity
+
+- [ ] Enough CPU, memory and storage, **even if one host fails**
+- [ ] Growth for the next year included
+- [ ] Licenses are there: operating system, database, backup, monitoring
+
+```powershell
+# vSphere: room in the cluster and on the datastores
+Get-Cluster <cluster> | Get-VMHost | Select-Object Name, ConnectionState, @{N='CPU %'; E={[math]::Round(100*$_.CpuUsageMhz/$_.CpuTotalMhz)}}, @{N='RAM %'; E={[math]::Round(100*$_.MemoryUsageGB/$_.MemoryTotalGB)}}
+Get-Datastore | Select-Object Name, @{N='Free %'; E={[math]::Round(100*$_.FreeSpaceGB/$_.CapacityGB)}}
+```
+
+With four hosts, each may be used up to 75 % at most, so that three can carry everything.
+
+## Network and names
+
+- [ ] VLAN is there on **all** hosts, not only on one
+- [ ] Address is reserved in the address management
+- [ ] Name follows the rules and is in DNS, in both directions
+- [ ] Firewall rules are requested. That often takes longest
 
 ```bash
-# Uses the system's trusted CAs. Never skip the certificate check with -k
-# Confirm VLAN exists on target switch/fabric
-show vlan id <vlan_id>                 # Cisco
-Get-VDPortgroup -VDSwitch vDS-Prod     # VMware distributed switch
-
-# Confirm IP address allocated and not in use
-ping -c 1 <planned-ip> && echo "IP IN USE" || echo "IP available"
-nmap -sn <planned-ip>
-
-# DNS A record created
-nslookup <planned-hostname>.example.com
-dig +short <planned-hostname>.example.com
-
-# Firewall rules in place (test from source to destination)
-nc -zv <destination-ip> <port>
-curl -s --connect-timeout 5 https://<destination>:<port>/
-
-# NTP reachability
-chronyc sources -v | grep "^*"        # confirm preferred source
-ntpdate -q ntp.example.com
+dig +short app01.example.com          # name to address
+dig +short -x 10.20.30.41             # address to name
+nc -zv -w 5 db01.example.com 5432     # from a server in the same network
+chronyc sources                       # * is the time source in use
 ```
 
-| Network Check | Status |
-|---|---|
-| VLAN provisioned | ☐ |
-| IP address reserved | ☐ |
-| DNS A record created | ☐ |
-| DNS PTR record created | ☐ |
-| Firewall rules approved and active | ☐ |
-| NTP server reachable | ☐ |
-| Load balancer VIP configured (if needed) | ☐ |
-| SSL certificate issued / ready | ☐ |
+**A ping without an answer doesn't mean the address is free.** Many devices don't answer. Only the address management counts.
 
-## 3. Security Readiness
+## Security
 
-```bash
-# Confirm CyberArk PAM account created for server
-# CyberArk: Accounts → Add Account → Managed System: <hostname>
+- [ ] Which data is processed, and which protection does it need?
+- [ ] Sign-in through the directory, administrators in their own group
+- [ ] Local administrator's password is in the vault
+- [ ] Base image is up to date
+- [ ] Protection against malware is planned
+- [ ] Certificate is requested, and renewal is **automatic**
 
-# Check SSH hardening baseline
-sshd -T | grep -E "PermitRootLogin|PasswordAuthentication|MaxAuthTries|Protocol"
+## Monitoring and backup
 
-# SELinux / AppArmor enforcing
-getenforce                         # should return "Enforcing"
-aa-status | grep "profiles in enforce"
+- [ ] Monitoring reaches the network of the new server
+- [ ] It's clear who gets alerts, and what has to be done then
+- [ ] Backup: how much data may be lost (RPO), how long may a restore take (RTO)? The department decides that
+- [ ] Backup has enough room and time in the night
+- [ ] Logs go to a central place
 
-# Check OS baseline applied
-oscap xccdf eval \
-  --profile xccdf_org.ssgproject.content_profile_cis_server_l1 \
-  --results /tmp/oscap-results.xml \
-  /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
-```
+## Responsibility
 
-| Security Check | Status |
-|---|---|
-| PAM / CyberArk account created | ☐ |
-| SSH key-based auth only | ☐ |
-| OS security baseline applied | ☐ |
-| Host-based firewall configured | ☐ |
-| Antivirus / EDR agent installed | ☐ |
-| Vulnerability scan clean | ☐ |
-| TLS certificate valid and trusted | ☐ |
+- [ ] Technical and business owner, both by name
+- [ ] Who installs updates, and when?
+- [ ] End date, if it's only for a project
+- [ ] Entry in ServiceNow is prepared
 
-## 4. Monitoring Readiness
+**Without an owner, don't build.** Such servers stay forever, and nobody dares to switch them off.
 
-```bash
-# Install and verify Prometheus node_exporter
-systemctl is-active node_exporter
-curl -s http://localhost:9100/metrics | grep "node_uname_info"
+## Result
 
-# Confirm host visible in Prometheus/Grafana
-curl -s "http://prometheus:9090/api/v1/query?query=up{instance='<host>:9100'}" \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['result'])"
+| Area | Ready | Open, until when | By |
+|---|---|---|---|
+| Capacity | | | |
+| Network and names | | | |
+| Security | | | |
+| Monitoring and backup | | | |
+| Responsibility | | | |
 
-# Windows — confirm monitoring agent
-Get-Service "Prometheus Windows Exporter" | Select-Object Status
-# or for Zabbix / SCOM
-Get-Service "Zabbix Agent" | Select-Object Status
-```
+## Sources
 
-| Monitoring Check | Status |
-|---|---|
-| Monitoring agent installed and running | ☐ |
-| Host visible in monitoring platform | ☐ |
-| Alerting rules configured | ☐ |
-| Dashboard available | ☐ |
-| Log forwarding configured (syslog/Splunk) | ☐ |
-| On-call escalation configured | ☐ |
+- [chronyc](https://chrony-project.org/documentation.html)
+- [PowerCLI: Get-VMHost](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/get-vmhost)
 
-## 5. Backup Readiness
+## See also
 
-```bash
-# Veeam — confirm backup job exists and targets new VM
-Get-VBRJob | Where-Object {$_.GetObjectsInJob().Name -like "*HOSTNAME*"}
-
-# Commvault — confirm client registered
-qlist client -name HOSTNAME
-
-# Run first backup and verify
-Start-VBRJob -Job "Production VMs"
-Get-VBRSession | Where-Object JobName -like "*Production VMs*" | Select-Object -Last 1
-```
-
-| Backup Check | Status |
-|---|---|
-| Backup job includes new system | ☐ |
-| Backup policy meets RPO requirement | ☐ |
-| Retention period configured | ☐ |
-| First backup completed successfully | ☐ |
-| Restore test performed | ☐ |
-
-## 6. Documentation and CMDB
-
-```bash
-# Items to complete before handover
-# → CMDB entry created with: hostname, IP, owner, location, specs, environment
-# → Run book / system overview doc drafted
-# → Support contact assigned
-# → Patch schedule assigned
-```
-
-| Documentation | Status |
-|---|---|
-| CMDB entry created | ☐ |
-| System owner assigned | ☐ |
-| Patch schedule set | ☐ |
-| Runbook / system doc available | ☐ |
-| DR/recovery procedure documented | ☐ |
-
-## Readiness Sign-Off
-
-| Domain | Status | Signed Off By |
-|---|---|---|
-| Capacity | ☐ Ready / ☐ Blocked | |
-| Network | ☐ Ready / ☐ Blocked | |
-| Security | ☐ Ready / ☐ Blocked | |
-| Monitoring | ☐ Ready / ☐ Blocked | |
-| Backup | ☐ Ready / ☐ Blocked | |
-| Documentation | ☐ Ready / ☐ Blocked | |
-| **Overall** | ☐ **Ready** / ☐ **Not Ready** | |
+- [System Onboarding Procedure](../system-onboarding/index.md)
+- [Asset Ownership and Accountability](../../asset-inventory/ownership/index.md)

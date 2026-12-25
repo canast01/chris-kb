@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-25 — ServiceNow inventory and system lifecycle
+
+- 16 ServiceNow pages are rewritten: the rest of the [inventory](itsm/servicenow/asset-inventory/index.md) and the [system lifecycle](itsm/servicenow/lifecycle/index.md).
+- New: [compare lists](itsm/servicenow/asset-inventory/system-inventory/index.md) to find servers that nobody watches or backs up, and [which way back loses the least data](itsm/servicenow/lifecycle/rollback-procedure/index.md).
+
 ### 2026-12-25 — ServiceNow incidents and maintenance windows
 
 - 12 ServiceNow pages are rewritten: [incidents](itsm/servicenow/incident-management/index.md) and [maintenance windows](itsm/servicenow/maintenance-windows/index.md).

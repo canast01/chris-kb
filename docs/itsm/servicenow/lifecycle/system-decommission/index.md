@@ -1,162 +1,115 @@
 ---
 tags:
   - servicenow
-description: "Safely removes a server, VM, or cloud instance from production — preventing orphaned monitoring alerts, failed backup jobs, billing waste, and security..."
+  - lifecycle
+description: "Decommission a server: find who still uses it, archive data, switch off and wait, remove access, monitoring, backup and DNS, delete only after approval."
 ---
 # System Decommission Procedure
 
 <div class="kb-summary">
-Safely removes a server, VM, or cloud instance from production — preventing orphaned monitoring alerts, failed backup jobs, billing waste, and security exposure from unmanaged systems.
+Shut down a server for good, in steps that can be undone. Only the last one can't.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
-
-## Decommission Workflow
 
 ```d2
 direction: right
 
-A: "Decommission\nrequest raised" {shape: rectangle}
-B: "Owner approval\nand data sign-off" {shape: rectangle}
-C: "Dependency check\nand notification" {shape: rectangle}
-D: "Data retention\nreview" {shape: rectangle}
-E: "Remove from\nmonitoring + backup" {shape: rectangle}
-F: "Revoke access\nand credentials" {shape: rectangle}
-G: "Shut down\nand archive" {shape: rectangle}
-H: "Reclaim resources\nor delete VM" {shape: rectangle}
-I: "CMDB and\ndocumentation update" {shape: rectangle}
+q: "Who still\nuses it?"
+a: "Archive data"
+o: "Switch off"
+w: "Wait 2 to\n4 weeks"
+r: "Remove from\nall systems"
+d: "Delete"
 
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-F -> G
-G -> H
-H -> I
+q -> a -> o -> w -> r -> d
+w -> o: "somebody calls:\nswitch on again"
 ```
 
-| Data Category | Decision | Signed Off |
-|---|---|---|
-| Application data | Archive / Delete | ☐ |
-| Log files | Archive / Delete | ☐ |
-| Database data | Archive / Migrate | ☐ |
-| SSL certificates | Revoke | ☐ |
-| SSH keys | Rotate on dependents | ☐ |
+## 1. Who still uses it?
 
-## 4. Remove from Monitoring
+Ask the owner **and** look. On Linux, over at least one month end:
 
 ```bash
-# Prometheus — remove from scrape targets
-# Edit prometheus/targets/linux_hosts.yml — delete host entry
-
-# Verify no active alerts for this host
-curl -s "http://prometheus:9090/api/v1/alerts" | \
-  python3 -c "import sys,json; [print(a) for a in json.load(sys.stdin)['data']['alerts'] if '<hostname>' in str(a)]"
-
-# Zabbix — disable host via API
-curl -s -X POST http://zabbix.example.com/api_jsonrpc.php \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"host.update","params":{"hostid":"<id>","status":1},"auth":"<token>","id":1}'
+ss -Htn state established | awk '{print $3, $4}' | sort | uniq -c | sort -rn | head -20
+last -n 20
+sudo ls -l /var/spool/cron/ /etc/cron.d/; systemctl list-timers
 ```
 
-## 5. Remove from Backup
+- [ ] Relationships in the CMDB
+- [ ] Firewall logs: who connects to it?
+- [ ] DNS aliases that point to it
+- [ ] Service accounts and scheduled jobs on **other** servers that need it
+- [ ] Certificates and licenses bound to it
 
-```bash
-# Veeam — remove from backup job
-$job = Get-VBRJob -Name "Production VMs"
-$vm = Get-VBRJobObject -Job $job | Where-Object Name -eq "<hostname>"
-Remove-VBRJobObject -Job $job -Objects $vm
+## 2. Data
 
-# Delete backup data (only after retention period confirmed)
-# Veeam UI: Home → Backups → Disk → <hostname> → Delete from Disk
+| Question | Who decides |
+|---|---|
+| Must it be kept, for how long (tax, contracts, medicine)? | Data owner, legal |
+| Is there a legal hold? | Legal |
+| In which format can it still be read in 10 years? | Data owner |
+| Personal data that must be deleted? | Data protection |
 
-# Commvault — retire client
-# CommCell Console: Client Computers → <hostname> → Retire Client
+Archive, then **test-restore and read it**. Approval in writing.
+
+## 3. Switch off and wait
+
+1. Switch off its alerts, or you'll be called at night.
+2. Shut it down. Don't delete anything. For a VM, also turn off automatic start.
+3. **Wait two to four weeks, over at least one month end.** If somebody calls, it's back in five minutes.
+4. Note in the CMDB and at the VM: *off since …, CHG…, may be deleted from …, contact …*
+
+## 4. Remove it everywhere
+
+After the waiting time:
+
+- [ ] Load balancer, cluster
+- [ ] Monitoring, log collection
+- [ ] Backup: take it out of the job. **Existing backups stay** as long as they must be kept
+- [ ] Directory: disable the computer account, delete it 30 days later
+- [ ] Vault: accounts of this server
+- [ ] **Its keys on other servers**: `authorized_keys`, API keys, service accounts
+- [ ] Certificates: revoke if the key could get into other hands
+- [ ] Firewall rules. If the address is given to somebody else, they'd get the old access
+- [ ] DNS, in both directions, and aliases
+- [ ] Automation: inventory, Terraform
+- [ ] Licenses and [support contract](../../asset-inventory/support-contracts/index.md)
+
+```powershell
+Disable-ADAccount -Identity 'APP01$'
 ```
 
-## 6. Revoke Access and Credentials
+## 5. Delete
 
-```bash
-# Remove SSH authorized keys
-ssh root@<hostname> "rm -f /home/ansible/.ssh/authorized_keys"
-
-# CyberArk — remove managed account
-# CyberArk UI: Accounts → search <hostname> → Delete
-
-# Venafi — revoke SSL certificate
-# Venafi TLS Protect: Certificates → <hostname> → Revoke and Delete
-
-# Active Directory — disable computer account (disable first, delete after 30 days)
-Disable-ADComputer -Identity "<HOSTNAME>" -Confirm:$false
-
-# Remove DNS records
-nsupdate <<EOF
-server dns.example.com
-update delete <hostname>.example.com A
-update delete <reverse-ip>.in-addr.arpa. PTR
-send
-EOF
-
-# Verify removal
-nslookup <hostname>.example.com
-```
-
-## 7. Shutdown and Delete
-
-### Virtual Machine
+### Virtual machine
 
 !!! danger "Delete commands removed: deleting a VM can't be undone"
     They deleted the VM and its disks without asking for confirmation. Before anyone deletes a VM, check its exact name and ID with a second person. Make sure the backup has been test-restored, nothing else uses its disks, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.
 
-### Physical Server
-
-```bash
-shutdown -h now
-# DRAC: racadm serveraction powerdown
-# iLO:  ilorest set PowerState=Off
-
-# After physical removal:
-# → Coordinate rack removal with data centre team
-# → Complete hardware disposal form (WEEE compliance)
-# → Update asset management with disposal method
-```
-
-### Cloud Instance
+### Cloud
 
 !!! danger "Delete commands removed: they could delete live systems and data"
     Some skipped the confirmation, and deleting a cloud instance can delete its disks too. Before anyone deletes one, check its exact ID, account and region or zone with a second person. Make sure its data is backed up and test-restored, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.
 
-## 8. CMDB and Ansible Cleanup
+Look afterward for what's left and still costs money: disks, addresses, snapshots, load balancers.
 
-```bash
-# Ansible — remove from inventory
-git rm -r inventory/production/host_vars/<hostname>.example.com/
-# Remove host entry from hosts.yml
-git commit -m "Decommission <hostname> — CHG-XXXX"
-git push
+### Physical server
 
-# CMDB entry: Status → Retired, Decommission date → YYYY-MM-DD
-```
+Erase the disks and dispose of them with proof: [Hardware Lifecycle](../../asset-inventory/hardware-lifecycle/index.md#erase-disks).
 
-## Decommission Checklist
+## 6. Finish
 
-| Step | Done |
-|---|---|
-| Owner sign-off obtained | ☐ |
-| Change ticket approved | ☐ |
-| All dependents notified | ☐ |
-| Data retention review complete | ☐ |
-| Archive transferred (if required) | ☐ |
-| Removed from monitoring | ☐ |
-| Removed from backup jobs | ☐ |
-| SSH keys removed | ☐ |
-| PAM accounts removed | ☐ |
-| SSL certificates revoked | ☐ |
-| AD computer account disabled | ☐ |
-| DNS records removed | ☐ |
-| Powered off | ☐ |
-| VM deleted / hardware reclaimed | ☐ |
-| CMDB status set to Retired | ☐ |
-| Ansible inventory updated | ☐ |
-| Change ticket closed | ☐ |
+- [ ] CI is *Retired*, asset is *Retired* with *Disposed*, *Sold* or similar. **Don't delete the entries**
+- [ ] Documentation and network plans changed
+- [ ] Change closed, with the date until which backups are kept
+
+## Sources
+
+- [Asset states](https://www.servicenow.com/docs/r/it-asset-management/asset-management/t_SettingAssetStatesAndSubstates.html)
+- [Disable-ADAccount](https://learn.microsoft.com/powershell/module/activedirectory/disable-adaccount)
+
+## See also
+
+- [Asset Cleanup and Decommission](../../asset-inventory/cleanup/index.md)
+- [Inventory — Hardware Lifecycle](../../asset-inventory/hardware-lifecycle/index.md)

@@ -1,54 +1,57 @@
 ---
 tags:
   - servicenow
-description: "Brings a new physical server, VM, or cloud instance into full production management — covering identity, networking, security, monitoring, backup, and..."
+  - lifecycle
+description: "Onboard a new server: base settings, safe SSH and firewall changes, monitoring, logs, backup with a restore test, CMDB entry and handover."
 ---
 # System Onboarding Procedure
 
 <div class="kb-summary">
-Brings a new physical server, VM, or cloud instance into full production management — covering identity, networking, security, monitoring, backup, and documentation.
+A new server is only ready when it is secured, monitored, backed up and recorded. Until then, no production data goes on it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-## Onboarding Stages
-
 ```d2
-direction: down
+direction: right
 
-a: "System provisioned" {shape: rectangle}
-b: "Identity and network" {shape: rectangle}
-c: "OS hardening" {shape: rectangle}
-m: "Monitoring" {shape: rectangle}
-k: "Backup\nand a test restore" {shape: rectangle}
-r: "CMDB record\nand documentation" {shape: rectangle}
-h: "Handover to the\napplication or operations team" {shape: rectangle}
+b: "Base:\nname, time, updates"
+s: "Secure"
+m: "Monitoring\nand logs"
+k: "Backup and\nrestore test"
+c: "CMDB"
+h: "Handover"
 
-a -> b
-b -> c
-c -> m
-m -> k
-k -> r
-r -> h
+b -> s -> m -> k -> c -> h
 ```
 
-## 2. OS Hardening and Security Baseline
+First check whether everything is prepared: [Environment Readiness](../environment-readiness/index.md).
 
+## 1. Base
+
+```bash
+hostnamectl                              # name
+timedatectl                              # time zone, "System clock synchronized: yes"
+dig +short "$(hostname -f)"              # own name in DNS
+sudo dnf upgrade --refresh               # Debian and Ubuntu: apt update && apt upgrade
+```
+
+Then restart once and see whether everything comes back. This is the best time for it.
+
+## 2. Secure
 
 !!! danger "Commands that could lock people out removed"
     The old block made security, service, SSH and firewall changes all at once. It turned off SSH password sign-ins and limited who could use SSH, **without first testing an allowed key**. It also changed the firewall's default to `drop` before adding SSH access. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the server and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
 
-```bash
-# View or check only. Some commands only work on certain Linux versions
-sudo sshd -t
-sudo sshd -T
-sudo firewall-cmd --get-active-zones
-sudo firewall-cmd --list-all
-sudo ufw status verbose
-```
+Look at the present state. These commands change nothing:
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```bash
+sudo sshd -t                             # no output = no errors
+sudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|allowgroups'
+sudo firewall-cmd --get-active-zones && sudo firewall-cmd --list-all     # RHEL
+sudo ufw status verbose                                                  # Ubuntu
+getenforce                                                               # RHEL: Enforcing
+ss -tlnp                                 # what's listening? Explain each line
 ```
 
 **To make SSH safer without locking people out:**
@@ -71,125 +74,66 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 **Test security settings, SELinux and each service separately.** Check every owner and everything that uses them before turning off a service.
 
-### CyberArk PAM Registration
+**Administrator accounts:** put the password of the local account in the vault (for example CyberArk) and let the vault change it.
 
-```yaml
-CyberArk UI: Accounts → Safes → <Environment>-Safe → Add Account
-  Account type: Linux / Windows
-  Platform:     LinuxSSH / WinServerLocal
-  Address:      <hostname>.example.com
-  Username:     ansible / svc-admin
+## 3. Monitoring and logs
+
+- Install the agent from your own package source, not with a script from the internet.
+- The port of the agent, such as 9100 for `node_exporter`, may only be reachable from the monitoring server.
+- Test an **alert**, not only whether data arrives: stop a harmless service. Does the right person get the message?
+
+Logs with `rsyslog`, over TCP and with a queue, so that nothing is lost if the central server is down for a while:
+
+```text
+# /etc/rsyslog.d/90-central.conf
+*.* action(type="omfwd" target="syslog.example.com" port="514" protocol="tcp"
+           queue.type="LinkedList" queue.filename="central" queue.maxDiskSpace="1g"
+           queue.saveOnShutdown="on" action.resumeRetryCount="-1")
 ```
-
-## 3. Monitoring and Logging
 
 ```bash
-# Install Prometheus node_exporter
-useradd -r -s /sbin/nologin node_exporter
-curl -sL https://github.com/prometheus/node_exporter/releases/download/v1.8.0/node_exporter-1.8.0.linux-amd64.tar.gz \
-  | tar xz -C /tmp/
-install -m 755 /tmp/node_exporter-*/node_exporter /usr/local/bin/
-
-cat > /etc/systemd/system/node_exporter.service <<EOF
-[Unit]
-Description=Prometheus Node Exporter
-After=network.target
-[Service]
-User=node_exporter
-ExecStart=/usr/local/bin/node_exporter
-Restart=on-failure
-[Install]
-WantedBy=multi-user.target
-EOF
-
-systemctl daemon-reload
-systemctl enable --now node_exporter
-curl -s http://localhost:9100/metrics | head -3
-
-# Log forwarding to central syslog
-echo "*.* @syslog.example.com:514" >> /etc/rsyslog.conf
-systemctl restart rsyslog
-
-# Verify host visible in monitoring
-curl -s "http://prometheus:9090/api/v1/query?query=up{instance='<hostname>:9100'}" \
-  | python3 -c "import sys,json; r=json.load(sys.stdin)['data']['result']; print('UP' if r and r[0]['value'][1]=='1' else 'NOT VISIBLE')"
+sudo rsyslogd -N1                        # check the file
+sudo systemctl restart rsyslog
+logger "test from $(hostname -f)"        # does it arrive at the central server?
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `useradd: user 'node_exporter' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+This sends without encryption. If the logs contain sensitive data or leave your network, use TLS.
 
-## 4. Backup Configuration
+## 4. Backup
 
-```powershell
-# Veeam — add to backup job
-$job = Get-VBRJob -Name "Production Linux VMs"
-$vm = Find-VBRViEntity -Name "<hostname>"
-Add-VBRViJobObject -Job $job -Entities $vm
+1. Add the server to the backup job, or give it the tag from which the job is built.
+2. Run the job once.
+3. **Restore one file and compare it.** For a database, restore the database to another place.
+4. Write the duration down. That's your real RTO.
 
-# Run first backup and verify
-Start-VBRJob -Job $job
-Get-VBRSession | Where-Object JobName -eq "Production Linux VMs" | Select-Object -Last 1
-```
+## 5. Record it
 
-## 5. Ansible Inventory Registration
+In ServiceNow, best through Discovery and not by hand: name, serial number or VM ID, system, place, environment, **both owners**, support group, update group, protection level, end date. Relationships: what runs on it, what does it need?
+
+Also in the inventory of your automation, for example Ansible, and test it:
 
 ```bash
-# Add to inventory
-cat >> inventory/production/hosts.yml <<EOF
-    <hostname>.example.com:
-      ansible_host: <ip>
-EOF
-
-# Host-specific vars
-mkdir -p inventory/production/host_vars/<hostname>.example.com/
-cat > inventory/production/host_vars/<hostname>.example.com/main.yml <<EOF
-environment: production
-role: <app_role>
-owner: <team>
-EOF
-
-# Verify connectivity
-ansible <hostname>.example.com -i inventory/production/ -m ansible.builtin.ping
+ansible <host> -i inventory/production -m ansible.builtin.ping
 ```
 
-## 6. CMDB Entry
+## 6. Handover
 
-| Field | Value |
-|---|---|
-| Hostname | |
-| FQDN | |
-| IP Address | |
-| Environment | Production / Staging / Dev |
-| OS / Version | |
-| CPU / Memory / Disk | |
-| Hypervisor / Physical host | |
-| Owner / Team | |
-| Application | |
-| Backup job | |
-| Patch schedule | |
-| DR tier | |
-| CyberArk safe | |
-| Date onboarded | |
+- [ ] Name, time, updates, one restart tested
+- [ ] SSH and firewall tested from a **separate** session
+- [ ] Vulnerability scan without critical results
+- [ ] Alert arrived at the right person
+- [ ] Logs arrive
+- [ ] Restore tested, duration known
+- [ ] CMDB complete, with relationships
+- [ ] Team knows how to start, stop and reach somebody
+- [ ] Temporary accounts and rules are gone
 
-## Onboarding Checklist
+## Sources
 
-| Step | Status |
-|---|---|
-| Hostname and IP configured | ☐ |
-| DNS A + PTR records created | ☐ |
-| NTP synchronized | ☐ |
-| Domain joined | ☐ |
-| OS security baseline applied | ☐ |
-| SSH hardened (key-only) | ☐ |
-| Host firewall configured | ☐ |
-| CyberArk account created | ☐ |
-| Monitoring agent installed | ☐ |
-| Host visible in monitoring | ☐ |
-| Log forwarding configured | ☐ |
-| Backup job includes host | ☐ |
-| First backup successful | ☐ |
-| Ansible inventory updated | ☐ |
-| CMDB entry created | ☐ |
-| Handover to app team complete | ☐ |
+- [rsyslog: reliable forwarding](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)
+- [Identification rules](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/c_IdentificationRules.html)
+
+## See also
+
+- [Environment Readiness Checklist](../environment-readiness/index.md)
+- [CMDB Data Quality and Management](../../asset-inventory/cmdb/index.md)

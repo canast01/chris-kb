@@ -1,104 +1,87 @@
 ---
 tags:
   - servicenow
-description: "Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical..."
+  - cmdb
+description: "CMDB cleanup: decide by age and kind, retire instead of delete, resolve duplicates with de-duplication tasks, and prevent them from coming back."
 ---
 # Asset Cleanup and Decommission
 
 <div class="kb-summary">
-Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical Asset Disposal and 1 more sections.
+Remove old and duplicate entries so that the CMDB can be trusted, without losing the history of incidents and changes.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
+
+Shutting down a real server is another page: [System Decommission](../../lifecycle/system-decommission/index.md). This one is about the **entries**.
 
 ```d2
 direction: down
 
-decommission_workflow: "Decommission Workflow" {shape: rectangle}
-data_wiping_standards: "Data Wiping Standards" {shape: rectangle}
-dependency_verification_checklist: "Dependency Verification Checklist" {shape: rectangle}
-physical_asset_disposal: "Physical Asset Disposal" {shape: rectangle}
-cmdb_record_updates: "CMDB Record Updates" {shape: rectangle}
+e: "Entry not seen\nfor a long time"
+q: "Does the device\nstill exist?"
+f: "Repair Discovery:\naccess, network"
+r: "Set to Retired"
+a: "Archive or delete\nlater, by a rule"
 
-decommission_workflow -> data_wiping_standards: uses
-data_wiping_standards -> dependency_verification_checklist: uses
-dependency_verification_checklist -> physical_asset_disposal: uses
-physical_asset_disposal -> cmdb_record_updates: uses
+e -> q
+q -> f: "yes"
+q -> r: "no"
+r -> a
 ```
 
-## Overview
+## Before you clean up
 
-Asset cleanup covers the full workflow from decommission decision through physical disposal and CMDB record retirement. Skipping steps creates compliance gaps, security risks from data not wiped, and CMDB inaccuracies that affect downstream processes like change and incident management.
+- [ ] **Did Discovery run at all?** If hundreds are old at the same time, the cause is a password or a network, not the devices
+- [ ] Are you allowed to do it, and does the owner of the class know?
+- [ ] Export of the affected entries saved
+- [ ] Tested with ten entries first
 
----
+## Stale entries
 
-## Decommission Workflow
+| Last seen | Do |
+|---|---|
+| 14 days | Look why. Often switched off for a short time |
+| 30 days | Ask the owner |
+| 60 days | The standard rule in ServiceNow now counts it as *stale* |
+| 90 days, owner agrees | *Retired* |
 
-Follow this sequence for every asset decommission — server, VM, network device, or end-user hardware.
+Exceptions: devices without a network, stock, emergency systems that are normally off. Give them their own rule for the class.
 
-| Step | Action                                 | Owner            |
-|------|----------------------------------------|------------------|
-| 1    | Raise decommission request ticket      | Requestor        |
-| 2    | Confirm no active dependencies         | App / infra owner|
-| 3    | Obtain approval from asset owner       | Asset Manager    |
-| 4    | Notify affected teams (14-day notice)  | Change Manager   |
-| 5    | Shut down and isolate asset            | Infra Engineer   |
-| 6    | Perform data wipe or disk destruction  | Infra Engineer   |
-| 7    | Update CMDB status to Retired          | Asset Manager    |
-| 8    | Arrange physical disposal              | Facilities       |
+## Retire instead of delete
 
----
+Old incidents, changes and contracts point to the entry. If you delete it, nobody knows anymore what they were about.
 
-## Data Wiping Standards
+1. Set the status to *Retired*.
+2. Check the relationships. Does something that's running still point to it?
+3. Set the connected **asset** too: *Retired*, with *Disposed*, *Sold* and so on.
 
-Data must be handled appropriately based on asset classification.
+For large numbers and regular cleanup, there's the **CMDB Data Manager**: rules for retiring, archiving and deleting, with approval by the owners. Don't write your own script for it.
 
-- **Standard HDD/SSD** — NIST 800-88 compliant wipe (e.g., `shred`, `blkdiscard` for SSDs, or Blancco)
-- **Cloud volumes** — delete volume and snapshot; confirm no residual in object storage
-- **Encrypted disks** — key destruction sufficient if full-disk encryption was active
-- **Physical destruction** — required for damaged media or devices holding sensitive data; use certified vendor
+## Duplicates
 
-Document the wipe method, tool version, and operator in the decommission ticket.
+1. **Configuration** → **Identification/Reconciliation** → **De-duplication Tasks**. Role to solve them: `sn_cmdb_admin`.
+2. Compare: which entry has the serial number, the relationships, the tickets? **That one stays**, not simply the newest.
+3. Use the wizard. It moves relationships and references to the one that stays.
+4. Look at the result: incidents still connected?
 
----
+In the **CMDB Workspace**, many tasks of the same kind can be solved with a template.
 
-## Dependency Verification Checklist
+**Prevent them:** all imports go through identification rules. Cloned VMs need their own ID. Two sources with short and long names (`app01` and `app01.example.com`) need a rule.
 
-Before any shutdown, confirm no live dependencies remain.
+## Each month
 
-- [ ] Check monitoring: no active alerts referencing this asset
-- [ ] Check load balancer / DNS: asset removed from rotation
-- [ ] Check backup jobs: exclude asset from backup schedules
-- [ ] Check application config: no references in connection strings or env vars
-- [ ] Check CMDB relationships: all upstream/downstream CIs reviewed
-- [ ] Confirm with app owners in writing (email or ticket comment)
+- [ ] New duplicates: zero is the goal
+- [ ] Stale entries: number falls
+- [ ] Entries without a class (only *Configuration Item* or *Computer*)
+- [ ] Retired entries with open incidents
 
----
+## Sources
 
-## Physical Asset Disposal
+- [Stale rules](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/t_CreateCMDBHealthStaleRule.html)
+- [De-duplication tasks](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/t_ResolveDeDuplicationTask.html)
+- [CMDB Data Manager](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/cmdb-data-management.html)
 
-For physical hardware leaving the organisation:
+## See also
 
-- Use only approved WEEE-compliant disposal vendors
-- Obtain a certificate of destruction for each device containing persistent storage
-- Record vendor name, collection date, and certificate reference in the decommission ticket
-- For leased equipment, coordinate return with the vendor before disposal
-
-| Disposal Route     | When to Use                          | Documentation Required        |
-|--------------------|--------------------------------------|-------------------------------|
-| Certified vendor   | End-of-life owned hardware           | Certificate of destruction    |
-| Lease return       | Leased servers/laptops               | Vendor receipt                |
-| Internal reuse     | Hardware reassigned to another team  | Asset transfer form           |
-| Donation           | Non-sensitive, wiped end-user devices| Wipe certificate + donor form |
-
----
-
-## CMDB Record Updates
-
-After decommission is complete, update the following:
-
-- [ ] Set CI status to `Retired` with retirement date
-- [ ] Remove all active CI relationships
-- [ ] Record disposal method and certificate reference in the CI notes field
-- [ ] Close all open tickets linked to the CI
-- [ ] Notify cost allocation team if the asset carried a cost code
+- [Inventory — Configuration Management](../configuration-management/index.md)
+- [Inventory — Hardware Lifecycle](../hardware-lifecycle/index.md)
