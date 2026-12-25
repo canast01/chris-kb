@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more...">
+        <meta name="description" content="Checks before a maintenance window: the day before and the last hour, commands for Linux and Windows, backup, access, and when to say no.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Maintenance Checks", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/pre-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pre-Maintenance Checks", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/pre-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Checks before a maintenance window: the day before and the last hour, commands for Linux and Windows, backup, access, and when to say no.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Pre-Maintenance Checks - Chris KB" />
-<meta property="og:description" content="Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more..." />
+<meta property="og:description" content="Checks before a maintenance window: the day before and the last hour, commands for Linux and Windows, backup, access, and when to say no." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/pre-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/pre-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Pre-Maintenance Checks - Chris KB" />
-<meta property="twitter:description" content="Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more..." />
+<meta property="twitter:description" content="Checks before a maintenance window: the day before and the last hour, commands for Linux and Windows, backup, access, and when to say no." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/pre-checks/index.png" />
 </head>
   
@@ -7889,6 +7889,20 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">maintenance-windows</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -7901,158 +7915,106 @@
 
 <h1 id="pre-maintenance-checks">Pre-Maintenance Checks<a class="headerlink" href="#pre-maintenance-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness and 2 more sections.
+One day before, you can still solve problems. One hour before, you can only postpone.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Pre-Maintenance Checks diagram: Pre-Check Timeline, Environment Health Checklist, Backup Verification, Rollback Readiness, Team and Access Readiness" src="kroki-generated-1954e148-7223-3ba4-9605-0276eef8bba7.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Pre-maintenance checks are the final gate before a window opens. They confirm that the environment is in the expected state, backups are valid, the team is ready, and all logistical requirements are met. A failed pre-check is a reason to defer — not push through.</p>
-<hr />
-<h2 id="pre-check-timeline">Pre-Check Timeline<a class="headerlink" href="#pre-check-timeline" title="Permanent link">&para;</a></h2>
+<p><img alt="Pre-Maintenance Checks diagram: Day before: still time to repair, Last hour, Postpone, all good, one no" src="kroki-generated-2fbde152-c6b7-3acd-bb07-e6e5e93e21ac.svg" /></p>
+<h2 id="the-day-before">The day before<a class="headerlink" href="#the-day-before" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change is approved, no new conflicts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Latest backup worked, <strong>and a restore has been tested</strong> in the last months</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Files are on the server, checksum compared</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Plan was read by a second person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Access works for everybody: VPN, admin account, console, vault</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Somebody from the department will test, name and phone known</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Vendor case is open, if needed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Announcement was sent</li>
+</ul>
+<p>Does the server already have a problem? Then the maintenance finds it, at the worst moment. Look:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h<span class="w"> </span>-x<span class="w"> </span>tmpfs<span class="w"> </span>-x<span class="w"> </span>devtmpfs
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>df<span class="w"> </span>-i<span class="w"> </span>-x<span class="w"> </span>tmpfs<span class="w"> </span>-x<span class="w"> </span>devtmpfs<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $5+0 &gt; 80'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-b<span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uptime
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>findmnt<span class="w"> </span>--verify
+</code></pre></div>
+<p><code>findmnt --verify</code> checks <code>/etc/fstab</code>. An error there can stop the server from starting.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartType</span> <span class="o">-eq</span> <span class="s1">'Automatic'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s1">'Running'</span> <span class="p">}</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Volume</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DriveLetter</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DriveLetter</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeGB'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeRemaining</span><span class="p">/</span><span class="n">1GB</span><span class="p">)}}</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Level</span><span class="p">=</span><span class="n">1</span><span class="p">,</span><span class="n">2</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">(</span><span class="nb">Get-CimInstance</span> <span class="n">Win32_OperatingSystem</span><span class="p">).</span><span class="n">LastBootUpTime</span>
+</code></pre></div>
+<p>Services with a delayed or triggered start may be stopped. That's normal for some.</p>
+</div>
+</div>
+</div>
+<p><strong>Hasn't been restarted for more than half a year?</strong> Then plan a restart <em>before</em> the change, as its own step. Otherwise you don't know whether an error comes from the change or was there before.</p>
+<h2 id="the-last-hour">The last hour<a class="headerlink" href="#the-last-hour" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring is green, no incident on neighboring systems</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No backup or large job is running</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Everybody is there, call is open</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Values before the change are recorded: <a href="../../change-management/change-validation/">Change Validation</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot or saved configuration is there</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Time for the decision to go back is written where all can see it</li>
+</ul>
+<h2 id="go-or-no-go">Go or no-go<a class="headerlink" href="#go-or-no-go" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Activity</th>
-<th>When</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Environment health sweep</td>
-<td>24 hours before window</td>
-</tr>
-<tr>
-<td>Backup verification</td>
-<td>24 hours before window</td>
-</tr>
-<tr>
-<td>Implementation plan review</td>
-<td>24 hours before window</td>
-</tr>
-<tr>
-<td>Team readiness confirmation</td>
-<td>Day of window (morning)</td>
-</tr>
-<tr>
-<td>Final go/no-go sweep</td>
-<td>30–60 minutes before window</td>
-</tr>
-<tr>
-<td>Baseline metric snapshot</td>
-<td>Immediately before first task</td>
-</tr>
-</tbody>
-</table>
-<p>If the 24-hour sweep uncovers an issue, decide whether to resolve it or defer the window before the day-of checks begin.</p>
-<hr />
-<h2 id="environment-health-checklist">Environment Health Checklist<a class="headerlink" href="#environment-health-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All services affected by the maintenance window are currently healthy</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No active incidents or degraded services on affected CIs</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring dashboards showing normal state (no unexplained drift in metrics)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No alerts currently firing on affected services</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Recent changes reviewed — nothing unexpected landed in the last 24 hours</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Disk space adequate on all affected hosts (minimum 20% free)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Network connectivity confirmed between maintenance team and affected systems</li>
-</ul>
-<hr />
-<h2 id="backup-verification">Backup Verification<a class="headerlink" href="#backup-verification" title="Permanent link">&para;</a></h2>
-<p>Confirm backups before any destructive or irreversible task.</p>
-<table>
-<thead>
-<tr>
-<th>Asset Type</th>
-<th>Backup Check</th>
-<th>Pass Criteria</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Database</td>
-<td>Last full backup completed without errors</td>
-<td>Within 24 hours; size normal</td>
-</tr>
-<tr>
-<td>VM / server</td>
-<td>Snapshot or image taken</td>
-<td>Snapshot exists and is healthy</td>
-</tr>
-<tr>
-<td>Config files</td>
-<td>Config exported and stored in version control</td>
-<td>Commit present in repo</td>
-</tr>
-<tr>
-<td>Application data</td>
-<td>App-level export or backup job confirmed</td>
-<td>Export file present and sized</td>
-</tr>
-</tbody>
-</table>
-<p>For critical databases or destructive migrations, perform a test restore of a subset before the window opens.</p>
-<hr />
-<h2 id="rollback-readiness">Rollback Readiness<a class="headerlink" href="#rollback-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backout plan reviewed by a second engineer</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback tested in non-production (where applicable)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback decision deadline set and recorded in the ticket</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All team members on the bridge aware of backout criteria</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Any required vendor support for rollback confirmed and on standby</li>
-</ul>
-<hr />
-<h2 id="team-and-access-readiness">Team and Access Readiness<a class="headerlink" href="#team-and-access-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All required engineers confirmed available and aware of their roles</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Bridge/virtual room open and tested (audio, video, screen share)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VPN, jump hosts, and bastion access confirmed for all participants</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Credentials and secrets confirmed accessible (vault, password manager)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Runbook / implementation plan visible to all participants</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Escalation contacts available and notified of window time</li>
-</ul>
-<hr />
-<h2 id="final-go-no-go">Final Go / No-Go<a class="headerlink" href="#final-go-no-go" title="Permanent link">&para;</a></h2>
-<p>The go/no-go decision is made on the bridge 30 minutes before window open. Record the outcome in the ticket.</p>
-<table>
-<thead>
-<tr>
-<th>Condition</th>
+<th>Situation</th>
 <th>Decision</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All pre-check items passed</td>
+<td>All good</td>
 <td>Go</td>
 </tr>
 <tr>
-<td>All team members present on bridge</td>
-<td>Go</td>
+<td>Backup failed or is missing</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>Backup confirmed valid</td>
-<td>Go</td>
+<td>Second way in doesn't work</td>
+<td><strong>No</strong>, for network and firewall</td>
 </tr>
 <tr>
-<td>Active alert on affected service (unrelated)</td>
-<td>Assess; likely No-Go</td>
+<td>Somebody important is missing, no deputy</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>Backup failed or not found</td>
-<td>No-Go</td>
+<td>Alert on the same service</td>
+<td><strong>No</strong>, until it's explained</td>
 </tr>
 <tr>
-<td>Required engineer absent, no backup available</td>
-<td>No-Go</td>
+<td>Alert somewhere else</td>
+<td>Look at it, then decide</td>
 </tr>
 <tr>
-<td>Unexpected infrastructure event in last 2 hours</td>
-<td>No-Go</td>
+<td>Approval is missing</td>
+<td><strong>No</strong></td>
 </tr>
 </tbody>
 </table>
-<p>A no-go defers the window. Communicate the deferral to stakeholders immediately.</p>
+<p>Postponing costs an email. Tell everybody at once, and give a new date if you have one.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html">Process a change request</a></li>
+<li><a href="https://man7.org/linux/man-pages/man8/findmnt.8.html">findmnt</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../execution/">Maintenance Window Execution</a></li>
+<li><a href="../../lifecycle/upgrade-readiness/">Upgrade Readiness</a></li>
+</ul>
 
 
 
@@ -8075,7 +8037,7 @@ Pre-Maintenance Checks reference covering Overview, Pre-Check Timeline, Environm
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:20:19 UTC"><span class="timeago" datetime="2026-12-25T14:20:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:20:19 UTC">2026-12-25</span>
   </span>
 
     

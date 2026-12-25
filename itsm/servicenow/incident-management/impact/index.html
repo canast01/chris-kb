@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and...">
+        <meta name="description" content="Business impact during an incident: four questions, use the CMDB to find affected services, SLA time left, costs per hour, and duties to report.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Impact Assessment", "url": "https://chrisanastasiadis.com/itsm/servicenow/incident-management/impact/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Business Impact Assessment", "url": "https://chrisanastasiadis.com/itsm/servicenow/incident-management/impact/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Business impact during an incident: four questions, use the CMDB to find affected services, SLA time left, costs per hour, and duties to report.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Business Impact Assessment - Chris KB" />
-<meta property="og:description" content="Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and..." />
+<meta property="og:description" content="Business impact during an incident: four questions, use the CMDB to find affected services, SLA time left, costs per hour, and duties to report." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/incident-management/impact/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/incident-management/impact/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Business Impact Assessment - Chris KB" />
-<meta property="twitter:description" content="Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and..." />
+<meta property="twitter:description" content="Business impact during an incident: four questions, use the CMDB to find affected services, SLA time left, costs per hour, and duties to report." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/incident-management/impact/index.png" />
 </head>
   
@@ -7889,6 +7889,13 @@
       
       
       
+        <span class="md-tag">incident-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -7901,139 +7908,120 @@
 
 <h1 id="business-impact-assessment">Business Impact Assessment<a class="headerlink" href="#business-impact-assessment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Business Impact Assessment reference covering Overview, Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory and 1 more sections.
+What does the failure mean for the company? With that you decide who has to know and what comes first.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Business Impact Assessment diagram: Impact Dimensions, User Impact Categories, SLA Breach Assessment, Affected Services Inventory" src="kroki-generated-49279717-78ee-3943-b47d-dce792974159.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A business impact assessment during an incident quantifies who is affected, which business processes are disrupted, what the financial and reputational exposure is, and whether SLA commitments are at risk. This assessment drives priority setting, escalation decisions, and stakeholder communication.</p>
-<hr />
-<h2 id="impact-dimensions">Impact Dimensions<a class="headerlink" href="#impact-dimensions" title="Permanent link">&para;</a></h2>
-<p>Assess impact across four dimensions simultaneously.</p>
+<p><img alt="Business Impact Assessment diagram: Failed system, What depends on it?, Who can&#x27;t work?, How long until it really hurts?, Impact and urgency" src="kroki-generated-49a1a1a2-e980-3376-933a-7631ddc47f25.svg" /></p>
+<h2 id="four-questions">Four questions<a class="headerlink" href="#four-questions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Dimension</th>
-<th>Questions to Answer</th>
+<th>Question</th>
+<th>How to find out</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>User count</td>
-<td>How many users are affected? Internal only or external/customers?</td>
+<td><strong>Who</strong> can't work?</td>
+<td>Number of users, places, customers or only inside?</td>
 </tr>
 <tr>
-<td>Service scope</td>
-<td>Which specific services or features are unavailable?</td>
+<td><strong>What</strong> is stuck?</td>
+<td>Orders, payments, production, phone? Is there a way with paper?</td>
 </tr>
 <tr>
-<td>Business process</td>
-<td>Which business workflows are blocked or degraded?</td>
+<td><strong>How long</strong> can they hold out?</td>
+<td>Ask the owner of the service, don't guess</td>
 </tr>
 <tr>
-<td>Data risk</td>
-<td>Is there any risk of data loss, corruption, or exposure?</td>
+<td><strong>Is data in danger?</strong></td>
+<td>Lost, wrong, or seen by others?</td>
 </tr>
 </tbody>
 </table>
-<p>Complete this assessment within 15 minutes of incident declaration for P1s.</p>
-<hr />
-<h2 id="user-impact-categories">User Impact Categories<a class="headerlink" href="#user-impact-categories" title="Permanent link">&para;</a></h2>
+<p>After 15 minutes, a rough answer is enough. <em>About 200 people in sales, no orders since 9:40</em> helps more than an exact number in an hour.</p>
+<p>Translate it into the fields:</p>
 <table>
 <thead>
 <tr>
-<th>Category</th>
-<th>Definition</th>
-<th>Priority Indicator</th>
+<th>Situation</th>
+<th>Impact</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All external users</td>
-<td>Full customer-facing outage</td>
-<td>P1 automatic</td>
+<td>Whole company, or customers</td>
+<td>1 - High</td>
 </tr>
 <tr>
-<td>Subset of customers</td>
-<td>Geographic, tier, or feature-based outage</td>
-<td>P1 or P2</td>
+<td>One department or place</td>
+<td>2 - Medium</td>
 </tr>
 <tr>
-<td>All internal users</td>
-<td>Full internal service outage (e.g., VPN, email)</td>
-<td>P1 or P2</td>
-</tr>
-<tr>
-<td>Specific teams only</td>
-<td>Isolated to one department or function</td>
-<td>P2 or P3</td>
-</tr>
-<tr>
-<td>Single user</td>
-<td>Individual fault, no wider impact</td>
-<td>P3 or P4</td>
+<td>One or a few people</td>
+<td>3 - Low</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="sla-breach-assessment">SLA Breach Assessment<a class="headerlink" href="#sla-breach-assessment" title="Permanent link">&para;</a></h2>
-<p>Check SLA status early — a P2 becomes a P1 if you are 30 minutes away from an SLA breach.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify which SLAs apply to affected services</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Calculate time elapsed since incident start</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Determine time remaining before SLA breach (if any)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If breach is within 30 minutes, escalate priority and notify account/customer success team</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Document SLA breach or near-miss in the incident ticket for reporting</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>SLA Metric</th>
-<th>Contracted Target</th>
-<th>Current Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Availability (monthly)</td>
-<td>99.9%</td>
-<td>(calculate from uptime)</td>
-</tr>
-<tr>
-<td>Response time P1</td>
-<td>15 minutes</td>
-<td>(from alert to response)</td>
-</tr>
-<tr>
-<td>Resolution time P1</td>
-<td>4 hours</td>
-<td>(from alert to resolved)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="affected-services-inventory">Affected Services Inventory<a class="headerlink" href="#affected-services-inventory" title="Permanent link">&para;</a></h2>
-<p>During the incident, maintain a live list of affected services. Update it as scope becomes clearer.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Primary service confirmed affected</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Dependencies of the primary service assessed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Services that depend on the primary service assessed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Third-party integrations assessed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Internal tools that rely on the affected service assessed</li>
-</ul>
-<p>Record the list in the incident ticket. Use the CMDB CI relationships view to speed up the dependency sweep.</p>
-<hr />
-<h2 id="financial-and-reputational-exposure">Financial and Reputational Exposure<a class="headerlink" href="#financial-and-reputational-exposure" title="Permanent link">&para;</a></h2>
-<p>For major incidents, estimating financial impact helps leadership make resource decisions.</p>
+<h2 id="what-depends-on-it">What depends on it?<a class="headerlink" href="#what-depends-on-it" title="Permanent link">&para;</a></h2>
+<p>Open the configuration item in ServiceNow and look at the <strong>dependency view</strong>. Ask in both directions:</p>
 <ul>
-<li><strong>Revenue impact</strong> — if the service is revenue-generating, estimate lost transactions per hour</li>
-<li><strong>Contractual penalties</strong> — check customer contracts for SLA penalty clauses</li>
-<li><strong>Reputational risk</strong> — is this incident publicly visible? Are customers posting on social media?</li>
-<li><strong>Regulatory exposure</strong> — does the incident involve personal data (GDPR, HIPAA)?</li>
+<li><em>What needs this server?</em> Shows who's affected.</li>
+<li><em>What does this server need?</em> Shows where the cause could be.</li>
 </ul>
-<p>If any regulatory exposure is identified, notify the Legal and Compliance team immediately — do not wait for the incident to be resolved.</p>
+<p>If something is missing on the map, note it for the <a href="../../asset-inventory/cmdb/">CMDB</a> and correct it afterward.</p>
+<h2 id="how-much-time-does-the-sla-leave">How much time does the SLA leave?<a class="headerlink" href="#how-much-time-does-the-sla-leave" title="Permanent link">&para;</a></h2>
+<p>In the incident: related list <strong>Task SLAs</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stage</strong></td>
+<td>In progress, Paused, Completed, Cancelled</td>
+</tr>
+<tr>
+<td><strong>Business time left</strong></td>
+<td>Only counts time in the agreed schedule</td>
+</tr>
+<tr>
+<td><strong>Breach time</strong></td>
+<td>Then it's too late</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Usually there are two: one for the <strong>response</strong> and one for the <strong>resolution</strong>.</li>
+<li>With <em>On Hold</em>, the clock often stops. That depends on the SLA definition. <strong>Don't use it to make the numbers look better.</strong></li>
+<li>If no SLA is there, its conditions don't fit. Often the configuration item is missing.</li>
+</ul>
+<p>An SLA about to break doesn't make an incident more important, but the right people should know.</p>
+<h2 id="what-does-it-cost">What does it cost?<a class="headerlink" href="#what-does-it-cost" title="Permanent link">&para;</a></h2>
+<p>A rough number helps with decisions, such as calling the vendor at night:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>People who can't work   200
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>x share of their work    50 %
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>x cost per hour          60
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>= 6,000 per hour, plus lost orders: 40 per hour x 85 = 3,400
+</code></pre></div>
+<h2 id="duties-to-report">Duties to report<a class="headerlink" href="#duties-to-report" title="Permanent link">&para;</a></h2>
+<p>If personal data may be affected, <strong>inform data protection and legal at once</strong>, not after it's solved. In the EU, the data protection authority must usually be informed within <strong>72 hours</strong> after it's known (GDPR, Article 33). Other rules can apply for banks, energy, health or listed companies. Let legal decide that, not IT.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/service-level-management/r_TaskSLATable.html">Task SLA</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/service-level-management/c_SLAConditions.html">SLA conditions</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng">GDPR, Article 33</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../triage/">Incident Triage</a></li>
+<li><a href="../communications/">Incident Communications</a></li>
+</ul>
 
 
 
@@ -8056,7 +8044,7 @@ Business Impact Assessment reference covering Overview, Impact Dimensions, User 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:20:19 UTC"><span class="timeago" datetime="2026-12-25T14:20:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:20:19 UTC">2026-12-25</span>
   </span>
 
     

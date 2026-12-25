@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more...">
+        <meta name="description" content="Resolve an incident in ServiceNow: fix or workaround, resolution notes that help others, automatic closing, reopening, and when a problem is needed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Resolution", "url": "https://chrisanastasiadis.com/itsm/servicenow/incident-management/resolution/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Incident Resolution", "url": "https://chrisanastasiadis.com/itsm/servicenow/incident-management/resolution/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Resolve an incident in ServiceNow: fix or workaround, resolution notes that help others, automatic closing, reopening, and when a problem is needed.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Incident Resolution - Chris KB" />
-<meta property="og:description" content="Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more..." />
+<meta property="og:description" content="Resolve an incident in ServiceNow: fix or workaround, resolution notes that help others, automatic closing, reopening, and when a problem is needed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/incident-management/resolution/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/incident-management/resolution/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Incident Resolution - Chris KB" />
-<meta property="twitter:description" content="Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more..." />
+<meta property="twitter:description" content="Resolve an incident in ServiceNow: fix or workaround, resolution notes that help others, automatic closing, reopening, and when a problem is needed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/incident-management/resolution/index.png" />
 </head>
   
@@ -7889,6 +7889,13 @@
       
       
       
+        <span class="md-tag">incident-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -7901,131 +7908,117 @@
 
 <h1 id="incident-resolution">Incident Resolution<a class="headerlink" href="#incident-resolution" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Incident Resolution reference covering Overview, Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring and 1 more sections.
+The service runs again. Now confirm it, write it down so that others find it, and hand the cause over to a problem.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Incident Resolution diagram: Resolution vs Workaround, Resolution Steps Process, RCA Triggers, Post-Resolution Monitoring, Incident Closure Checklist" src="kroki-generated-f9bb70f1-ab59-31fa-81bf-bfcd60fb3b0b.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Resolution is the phase where the immediate problem is fixed and service is restored. It is distinct from root cause analysis — resolution focuses on getting users back online; RCA focuses on understanding why the failure happened and preventing recurrence. Both are important, but do not let RCA work delay restoration.</p>
-<hr />
-<h2 id="resolution-vs-workaround">Resolution vs Workaround<a class="headerlink" href="#resolution-vs-workaround" title="Permanent link">&para;</a></h2>
-<p>Be explicit about whether you have applied a permanent fix or a temporary workaround.</p>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Definition</th>
-<th>Next Step</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Permanent fix</td>
-<td>Root cause addressed; problem will not recur</td>
-<td>Close incident after validation</td>
-</tr>
-<tr>
-<td>Workaround</td>
-<td>Service restored but root cause still present</td>
-<td>Keep incident open; schedule fix</td>
-</tr>
-<tr>
-<td>Mitigated</td>
-<td>Impact reduced but not fully resolved</td>
-<td>Keep P1 open; re-assess priority</td>
-</tr>
-</tbody>
-</table>
-<p>If a workaround is applied, the incident should not be closed — it should be downgraded to a lower priority with a permanent fix scheduled and tracked.</p>
-<hr />
-<h2 id="resolution-steps-process">Resolution Steps Process<a class="headerlink" href="#resolution-steps-process" title="Permanent link">&para;</a></h2>
-<p>Follow this sequence to restore service methodically.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify the specific component or configuration causing the failure</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm the proposed fix with a second engineer before applying it</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Apply the fix in a controlled manner (one step at a time where possible)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Validate immediately after each step — do not batch changes during resolution</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm service health before declaring resolved</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Document each action taken and its timestamp in the incident ticket</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify stakeholders when service is restored (use communication templates)</li>
+<p><img alt="Incident Resolution diagram: Service runs again, User confirms, Resolved, with cause and fix, Problem, if the cause is open, Closed after 7 days, reopened" src="kroki-generated-f640ca31-4dd1-3d08-bed4-228bf9ce0082.svg" /></p>
+<h2 id="restore-first">Restore first<a class="headerlink" href="#restore-first" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>The fastest safe way counts</strong>, not the most beautiful one: go back, switch over, restart.</li>
+<li>Save logs and state <strong>before</strong> a restart.</li>
+<li>One thing at a time, and look after each.</li>
+<li>For a risky step, a second person looks along. If it changes something in production: <a href="../../change-management/emergency-change/">emergency change</a>.</li>
 </ul>
-<hr />
-<h2 id="rca-triggers">RCA Triggers<a class="headerlink" href="#rca-triggers" title="Permanent link">&para;</a></h2>
-<p>A formal Root Cause Analysis is required when any of the following are true:</p>
+<h2 id="fix-or-workaround">Fix or workaround?<a class="headerlink" href="#fix-or-workaround" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Trigger</th>
-<th>RCA Owner</th>
+<th></th>
+<th>Incident</th>
+<th>And then</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>P1 incident of any duration</td>
-<td>Infra Lead</td>
+<td>Cause is gone</td>
+<td>Resolve</td>
+<td>Done</td>
 </tr>
 <tr>
-<td>P2 incident exceeding SLA resolution time</td>
-<td>Infra Lead</td>
+<td>Workaround: service runs, cause is still there</td>
+<td><strong>Resolve too</strong></td>
+<td>Create a <strong>problem</strong>, or connect an existing one</td>
 </tr>
 <tr>
-<td>Repeat incident (same root cause, third time)</td>
-<td>Engineering Manager</td>
-</tr>
-<tr>
-<td>Data loss or data exposure confirmed</td>
-<td>Security Lead + CTO</td>
-</tr>
-<tr>
-<td>Customer-reported incident (external visibility)</td>
-<td>Engineering Manager</td>
+<td>Only partly better</td>
+<td>Leave open, lower the impact</td>
+<td>Go on</td>
 </tr>
 </tbody>
 </table>
-<p>The RCA document must be started within 24 hours of resolution and completed within 5 business days. Use the RCA template in the project management section.</p>
-<hr />
-<h2 id="post-resolution-monitoring">Post-Resolution Monitoring<a class="headerlink" href="#post-resolution-monitoring" title="Permanent link">&para;</a></h2>
-<p>Service restoration is not the end of the incident window.</p>
+<p>An incident is about the service, not the cause. If you leave it open for weeks because of the cause, nobody sees anymore what's really broken.</p>
+<p><strong>Create a problem:</strong> open the incident → menu in the header → <strong>Create Problem</strong>. Under <strong>Workaround</strong>, enter what helped. With <strong>Communicate Workaround</strong>, all connected incidents get it.</p>
+<h2 id="resolve">Resolve<a class="headerlink" href="#resolve" title="Permanent link">&para;</a></h2>
+<p>Under <strong>Resolution Information</strong>: <strong>Resolution code</strong> and <strong>Resolution notes</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Duration</th>
-<th>Monitoring Level</th>
+<th>Doesn't help</th>
+<th>Helps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>First 30 minutes</td>
-<td>Active: engineer watching dashboards</td>
+<td><em>Fixed</em></td>
+<td><em>Sign-in failed because the certificate of sso.example.com had expired. New one installed, service restarted. Problem PRB0004001: automatic renewal</em></td>
 </tr>
 <tr>
-<td>First 2 hours (P1)</td>
-<td>Active: monitoring alerts, error rate</td>
-</tr>
-<tr>
-<td>First 24 hours (P1)</td>
-<td>On-call aware; alert thresholds lowered</td>
-</tr>
-<tr>
-<td>First 4 hours (P2)</td>
-<td>Active: monitoring alerts</td>
+<td><em>User error</em></td>
+<td><em>Account was locked: old password on the phone. Updated there</em></td>
 </tr>
 </tbody>
 </table>
-<p>If the issue recurs during the monitoring window, reopen the incident immediately — do not open a new ticket; continue the original timeline.</p>
-<hr />
-<h2 id="incident-closure-checklist">Incident Closure Checklist<a class="headerlink" href="#incident-closure-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service confirmed healthy and validated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring observation period completed without recurrence</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Resolution type documented (permanent fix / workaround)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All stakeholders notified of resolution</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Incident ticket updated with full resolution summary</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> RCA ticket created if required (linked to incident)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Any follow-up actions ticketed and assigned</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Incident ticket closed with accurate start/end times and duration</li>
+<p>Think: which words will the next person search for? If it's worth it, create a knowledge article.</p>
+<h2 id="what-happens-then">What happens then<a class="headerlink" href="#what-happens-then" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The caller gets a mail and can reopen it: <strong>Reopen incident</strong>. It goes back to <em>In Progress</em>.</li>
+<li>As standard, it's <strong>closed automatically after 7 days</strong>. Major incidents aren't.</li>
+<li>A closed incident can't be reopened. Create a new one and connect it.</li>
+<li>If you've asked the caller something and hear nothing, ServiceNow can remind them and then resolve it by itself.</li>
+</ul>
+<h2 id="watch">Watch<a class="headerlink" href="#watch" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>How long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td>2 hours actively, then until the next evening. On-call knows about it</td>
+</tr>
+<tr>
+<td>High</td>
+<td>1 hour, then look again the next morning</td>
+</tr>
+<tr>
+<td>Others</td>
+<td>The caller will tell you</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-is-an-analysis-needed">When is an analysis needed?<a class="headerlink" href="#when-is-an-analysis-needed" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every critical incident, every data loss</li>
+<li>The same thing for the third time</li>
+<li>Nobody knows why it works again. <strong>That's the most dangerous case</strong></li>
+</ul>
+<p>Template: <a href="../../templates/rca-template/">Root Cause Analysis</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html">Resolve and close</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/configure-incident-auto-close.html">Automatic closing</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/reopening-incident.html">Reopen</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/problem-management/communicate-workaround.html">Communicate a workaround</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../triage/">Incident Triage</a></li>
+<li><a href="../../change-management/closeout/">Change Closeout</a></li>
 </ul>
 
 
@@ -8049,7 +8042,7 @@ Incident Resolution reference covering Overview, Resolution vs Workaround, Resol
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:20:19 UTC"><span class="timeago" datetime="2026-12-25T14:20:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:20:19 UTC">2026-12-25</span>
   </span>
 
     

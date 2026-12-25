@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1...">
+        <meta name="description" content="Close a maintenance window: the right order, monitoring back on, tell on-call what changed, open tasks with a date, and a look the next morning.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Window Closeout", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/closeout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Window Closeout", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/closeout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Close a maintenance window: the right order, monitoring back on, tell on-call what changed, open tasks with a date, and a look the next morning.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Maintenance Window Closeout - Chris KB" />
-<meta property="og:description" content="Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1..." />
+<meta property="og:description" content="Close a maintenance window: the right order, monitoring back on, tell on-call what changed, open tasks with a date, and a look the next morning." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/closeout/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/closeout/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Maintenance Window Closeout - Chris KB" />
-<meta property="twitter:description" content="Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1..." />
+<meta property="twitter:description" content="Close a maintenance window: the right order, monitoring back on, tell on-call what changed, open tasks with a date, and a look the next morning." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/closeout/index.png" />
 </head>
   
@@ -7889,6 +7889,20 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">maintenance-windows</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -7901,157 +7915,75 @@
 
 <h1 id="maintenance-window-closeout">Maintenance Window Closeout<a class="headerlink" href="#maintenance-window-closeout" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Maintenance Window Closeout reference covering Overview, Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned and 1 more sections.
+The last 20 minutes decide whether Monday is quiet. Check, switch monitoring back on, inform, write down.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Maintenance Window Closeout diagram: Closeout Sequence, Closeout Checklist, Deferred Task Handling, Debrief and Lessons Learned, Monitoring Reinstatement" src="kroki-generated-4fdf7577-7f9c-397f-8a4e-820f9aeb51fe.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Closeout formally ends the maintenance window, ensures all tasks are accounted for, and hands the environment back to normal operations. A rushed or skipped closeout leaves ambiguity about what was completed, creates gaps in the audit trail, and can leave monitoring in a suppressed state.</p>
-<hr />
-<h2 id="closeout-sequence">Closeout Sequence<a class="headerlink" href="#closeout-sequence" title="Permanent link">&para;</a></h2>
-<p>Follow this order after the last task in the implementation plan is complete.</p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Run post-maintenance validation checks</td>
-<td>Lead Engineer</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Confirm all planned tasks completed or deferred</td>
-<td>Lead Engineer</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Re-enable any suppressed monitoring alerts</td>
-<td>Lead Engineer</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Notify stakeholders that maintenance is complete</td>
-<td>Comms lead</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Update the maintenance window ticket</td>
-<td>Lead Engineer</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Update CMDB for any CI changes made</td>
-<td>Asset Manager</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Release the maintenance bridge / war room</td>
-<td>Incident Cmdr</td>
-</tr>
-<tr>
-<td>8    ] Schedule debrief if required</td>
-<td>Change Manager</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>Do not suppress monitoring alerts beyond the agreed maintenance window. Re-enable alerts as the first act of closeout, before validation is complete, so that real issues are caught.</p>
-<hr />
-<h2 id="closeout-checklist">Closeout Checklist<a class="headerlink" href="#closeout-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All implementation plan steps marked complete or deferred (with reason)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Post-maintenance health check passed for all affected services</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring alerts re-enabled (confirm in alerting tool, not just by assumption)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Maintenance window status page / notification updated to "Complete"</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Stakeholder close-out notification sent</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Deferred tasks ticketed and assigned with due dates</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Any issues encountered documented in the ticket notes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CMDB updated for all CI changes made during the window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Maintenance ticket closed with actual start and end time recorded</li>
-</ul>
-<hr />
-<h2 id="deferred-task-handling">Deferred Task Handling<a class="headerlink" href="#deferred-task-handling" title="Permanent link">&para;</a></h2>
-<p>Not all tasks planned for a window will complete. Handle deferrals explicitly.</p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Task ran out of time</td>
-<td>Ticket the remaining work; schedule next window</td>
-</tr>
-<tr>
-<td>Task blocked by unexpected issue</td>
-<td>Ticket the blocker; notify relevant owner</td>
-</tr>
-<tr>
-<td>Task found to be unnecessary</td>
-<td>Document why; close the task with explanation</td>
-</tr>
-<tr>
-<td>Task partially complete</td>
-<td>Document completed portion; ticket remainder</td>
-</tr>
-</tbody>
-</table>
-<p>A task is not "done" until it is either fully completed and validated, or explicitly deferred with a follow-up ticket.</p>
-<hr />
-<h2 id="debrief-and-lessons-learned">Debrief and Lessons Learned<a class="headerlink" href="#debrief-and-lessons-learned" title="Permanent link">&para;</a></h2>
-<p>A brief debrief is recommended after every Major maintenance window and mandatory after any window that encountered significant issues.</p>
-<p>Debrief agenda (30 minutes maximum):</p>
+<p><img alt="Maintenance Window Closeout diagram: Tests are good, Monitoring on and green, Clean up, Inform, Handover to on-call, Look again next morning" src="kroki-generated-3cb32adc-3b3a-3d12-a90c-6056b5a26bbd.svg" /></p>
+<h2 id="in-this-order">In this order<a class="headerlink" href="#in-this-order" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Did the window run to plan? What deviated?</li>
-<li>Were there any surprises — technical or logistical?</li>
-<li>What went well that we should repeat?</li>
-<li>What would we change for next time?</li>
-<li>Are there any follow-up actions not already ticketed?</li>
+<li><strong>Test</strong>, technically and by the department. See <a href="../../change-management/change-validation/">Change Validation</a>.</li>
+<li><strong>Switch monitoring on</strong> and wait until all checks have run once. Look whether something was already red <strong>during</strong> the silence.</li>
+<li><strong>Clean up:</strong> temporary accounts, rules, files with passwords, test data.</li>
+<li><strong>Is everything running that you stopped?</strong> Jobs, backup, replication, load balancer, cluster nodes, antivirus.</li>
+<li><strong>Inform</strong> everybody who got the announcement.</li>
+<li><strong>Hand over</strong> to on-call.</li>
+<li>ServiceNow: change to <strong>Review</strong>, enter times and result. See <a href="../../change-management/closeout/">Change Closeout</a>.</li>
 </ol>
-<p>Debrief notes are stored in the maintenance ticket and shared with the change management team.</p>
-<hr />
-<h2 id="monitoring-reinstatement">Monitoring Reinstatement<a class="headerlink" href="#monitoring-reinstatement" title="Permanent link">&para;</a></h2>
+<p>Point 4 is forgotten most often. Write down during the work what you stop, then you have the list.</p>
+<h2 id="text-for-on-call">Text for on-call<a class="headerlink" href="#text-for-on-call" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Tonight 22:00 to 23:10: database servers db01 and db02 updated to 16.9.  CHG0031234
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Everything tested. Possible effects: slower queries until about 6:00, because statistics are rebuilt.
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>If something happens: go back is possible until Tuesday, see plan step 7.
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Call: &lt;name&gt;, &lt;phone&gt;, any time until Monday 8:00.
+</code></pre></div>
+<h2 id="what-wasnt-finished">What wasn't finished<a class="headerlink" href="#what-wasnt-finished" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Alert Type</th>
-<th>When to Re-enable</th>
-<th>Confirmed By</th>
+<th>Situation</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Service availability</td>
-<td>Immediately after closeout</td>
-<td>Monitoring dashboard</td>
+<td>No time left</td>
+<td>New change with a date. The state in between must be stable</td>
 </tr>
 <tr>
-<td>Performance thresholds</td>
-<td>After baseline stabilises</td>
-<td>Lead engineer</td>
+<td>Didn't work</td>
+<td>Go back, close as <em>Unsuccessful</em>, look for the cause</td>
 </tr>
 <tr>
-<td>Capacity alerts</td>
-<td>Immediately after closeout</td>
-<td>Monitoring dashboard</td>
+<td>Only one of two nodes is done</td>
+<td><strong>At most a few days.</strong> Many clusters don't allow different versions for long</td>
 </tr>
 <tr>
-<td>Custom change-related</td>
-<td>After observation period</td>
-<td>Change owner</td>
+<td>Snapshot is still there</td>
+<td>Task for deleting it, in 1 to 3 days</td>
 </tr>
 </tbody>
 </table>
+<h2 id="the-next-morning">The next morning<a class="headerlink" href="#the-next-morning" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Did the backup run tonight?</li>
+<li>Did the night jobs work?</li>
+<li>New messages at the service desk?</li>
+<li>Is response time under load as before?</li>
+</ul>
+<p>Only then close the change.</p>
+<h2 id="15-minutes-together">15 minutes together<a class="headerlink" href="#15-minutes-together" title="Permanent link">&para;</a></h2>
+<p>After larger evenings, in the same week: What took longer than planned? What was missing in the plan? What do we do differently? Change the plan or template <strong>at once</strong>, otherwise it's forgotten by next time.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html">Process a change request</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../execution/">Maintenance Window Execution</a></li>
+<li><a href="../../change-management/change-validation/">Change Validation</a></li>
+</ul>
 
 
 
@@ -8074,7 +8006,7 @@ Maintenance Window Closeout reference covering Overview, Closeout Sequence, Clos
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:20:19 UTC"><span class="timeago" datetime="2026-12-25T14:20:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:20:19 UTC">2026-12-25</span>
   </span>
 
     

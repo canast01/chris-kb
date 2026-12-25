@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more...">
+        <meta name="description" content="Plan a maintenance window: choose the time, calculate the length with way back and reserve, regular windows, dependencies, and schedules in ServiceNow.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Window Planning", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/planning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maintenance Window Planning", "url": "https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/planning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan a maintenance window: choose the time, calculate the length with way back and reserve, regular windows, dependencies, and schedules in ServiceNow.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Maintenance Window Planning - Chris KB" />
-<meta property="og:description" content="Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more..." />
+<meta property="og:description" content="Plan a maintenance window: choose the time, calculate the length with way back and reserve, regular windows, dependencies, and schedules in ServiceNow." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/planning/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/maintenance-windows/planning/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Maintenance Window Planning - Chris KB" />
-<meta property="twitter:description" content="Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more..." />
+<meta property="twitter:description" content="Plan a maintenance window: choose the time, calculate the length with way back and reserve, regular windows, dependencies, and schedules in ServiceNow." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/maintenance-windows/planning/index.png" />
 </head>
   
@@ -7889,6 +7889,20 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">maintenance-windows</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -7901,125 +7915,113 @@
 
 <h1 id="maintenance-window-planning">Maintenance Window Planning<a class="headerlink" href="#maintenance-window-planning" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Maintenance Window Planning reference covering Overview, Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review and 1 more sections.
+When does it hurt least, and how long does it really take? With a calculation and the settings in ServiceNow.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Maintenance Window Planning diagram: Planning Checklist, Window Scheduling Guidance, Dependency Mapping, Risk Review, Pre-Window Communication Schedule" src="kroki-generated-cbbaca2c-21fb-3342-a058-bcd25f3f4aab.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Good maintenance windows are won in the planning phase. The execution itself is often the easy part when planning has been thorough — the runbook is clear, dependencies are mapped, risks are understood, and stakeholders are prepared. This page covers the planning checklist and key decisions that must be made before a window is scheduled.</p>
-<hr />
-<h2 id="planning-checklist">Planning Checklist<a class="headerlink" href="#planning-checklist" title="Permanent link">&para;</a></h2>
-<p>Start planning at least 10 business days before the target window for Major changes, and at least 5 for Normal changes.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Define the scope: what specific work will be done?</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify all affected services and CIs (use CMDB relationships)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify all dependencies: upstream and downstream services</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Write or review the implementation plan (step-by-step)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Write or review the backout plan (step-by-step, with decision triggers)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify required team members and confirm their availability</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify required vendor support and pre-engage if needed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Select the maintenance window time (see scheduling guidance below)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm no conflict with business freeze periods or other changes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Draft the stakeholder communication (advance notice)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Submit change request and obtain approval before sending comms</li>
-</ul>
-<hr />
-<h2 id="window-scheduling-guidance">Window Scheduling Guidance<a class="headerlink" href="#window-scheduling-guidance" title="Permanent link">&para;</a></h2>
+<p><img alt="Maintenance Window Planning diagram: Prepare 15 min, Work 60 min, Test 20 min, Decide, Way back 45 min, Reserve 30 min" src="kroki-generated-56dbc320-9828-3f1c-af97-8ac02b51c1b9.svg" /></p>
+<h2 id="how-long">How long?<a class="headerlink" href="#how-long" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Prepare, go or no-go         15
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Work, measured on test       60
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Test                         20
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Way back, measured           45     &lt;- must always fit in
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Reserve                      30
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                            ---
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Window                      170 minutes, so announce 3 hours
+</code></pre></div>
+<p>Nobody complains if you finish early. If you don't know the time: ask those who did it last time, and look at the real times in the old change.</p>
+<h2 id="when">When?<a class="headerlink" href="#when" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Consideration</th>
-<th>Guidance</th>
+<th>Check</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Day of week</td>
-<td>Avoid Monday (post-weekend issues) and Friday (no week buffer)</td>
+<td>When is it really quiet? Look at monitoring, not at the clock</td>
+<td>Night in Europe is daytime in Asia</td>
 </tr>
 <tr>
-<td>Time of day</td>
-<td>Use lowest-traffic period for the service (check analytics)</td>
+<td>Which jobs run at night?</td>
+<td>Backup, billing, imports</td>
 </tr>
 <tr>
-<td>Duration</td>
-<td>Add 30–50% buffer to estimated task time</td>
+<td>End of month, quarter, year?</td>
+<td>Accounting</td>
 </tr>
 <tr>
-<td>Rollback time</td>
-<td>Rollback must fit within the window; if not, extend the window</td>
+<td>Vendor and department reachable?</td>
+<td>Sunday 3 a.m. is rarely good for questions</td>
 </tr>
 <tr>
-<td>Business events</td>
-<td>Avoid month-end, quarter-end, product launches, peak seasons</td>
+<td>Not directly before a weekend or holiday</td>
+<td>Unless it takes that long and people are on duty</td>
 </tr>
 <tr>
-<td>Downstream dependencies</td>
-<td>Check if dependencies have their own freeze or change windows</td>
+<td>Daylight saving time</td>
+<td>In that night, an hour is missing or comes twice</td>
+</tr>
+<tr>
+<td>Is the team rested?</td>
+<td>After midnight, errors increase</td>
 </tr>
 </tbody>
 </table>
-<p>Schedule the rollback decision deadline explicitly — not just the window end time.</p>
-<hr />
-<h2 id="dependency-mapping">Dependency Mapping<a class="headerlink" href="#dependency-mapping" title="Permanent link">&para;</a></h2>
-<p>Map dependencies before finalising scope. A change to one service can cascade.</p>
+<p><strong>With two nodes, you often don't need the night at all.</strong> Tuesday morning with everybody there can be safer than Saturday night alone.</p>
+<h2 id="regular-windows">Regular windows<a class="headerlink" href="#regular-windows" title="Permanent link">&para;</a></h2>
+<p>Agree on fixed times, for example each third Sunday from 8 to 12. Advantages: no discussion each time, users know it, and updates really get installed. Different groups at different times: test first, production one week later, and never both nodes at once.</p>
+<h2 id="what-depends-on-it">What depends on it?<a class="headerlink" href="#what-depends-on-it" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List all services that the target system depends on (upstream)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List all services that depend on the target system (downstream)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm each dependency owner is aware of the maintenance window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify whether any dependency needs its own maintenance window first</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check for any shared infrastructure (load balancers, databases, auth services)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Relationships in the CMDB viewed, in both directions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Owners of the dependent services asked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Shared things checked: network, sign-in, DNS, storage, load balancer</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No other change at the same time on the way back or the backup</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Interfaces to other companies informed</li>
 </ul>
-<p>Use the CMDB CI relationship view to generate the dependency list. Supplement with application architecture diagrams for complex services.</p>
-<hr />
-<h2 id="risk-review">Risk Review<a class="headerlink" href="#risk-review" title="Permanent link">&para;</a></h2>
+<h2 id="in-servicenow">In ServiceNow<a class="headerlink" href="#in-servicenow" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Change</strong> → <strong>Schedules</strong> → <strong>Maintenance Schedules</strong> → <strong>New</strong>. For forbidden times: <strong>Blackout Schedules</strong>. Role: <code>itil_admin</code>.</li>
+<li>Name, <strong>time zone</strong> and source. <em>Floating</em> means: the time zone of the person who's looking.</li>
+<li>Under schedule entries: day, time, repetition.</li>
+<li>Set the <strong>condition</strong> so that it only fits the right devices.</li>
+<li>Test: create a change outside the time. Conflict detection must show it.</li>
+</ol>
+<p>For a few devices, a normal schedule (<code>cmn_schedule</code>) entered directly at the device is faster than many maintenance schedules with conditions. That's what ServiceNow recommends.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Risk Category</th>
-<th>Questions to Ask</th>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Technical risk</td>
-<td>What is the most likely failure mode? Is it recoverable?</td>
+<td>No conflict shown</td>
+<td>Condition doesn't fit, or detection for this kind is off</td>
+<td>Conflict properties</td>
 </tr>
 <tr>
-<td>Time risk</td>
-<td>What if the main task takes 2x as long as estimated?</td>
-</tr>
-<tr>
-<td>Dependency risk</td>
-<td>What if an upstream service degrades during the window?</td>
-</tr>
-<tr>
-<td>Data risk</td>
-<td>Is any data transformation or migration involved?</td>
-</tr>
-<tr>
-<td>People risk</td>
-<td>What if the lead engineer is unavailable 30 min in?</td>
-</tr>
-<tr>
-<td>Vendor risk</td>
-<td>Is any vendor support required? Is it confirmed?</td>
+<td>Conflict although the time is right</td>
+<td>Time zone, or a <em>parent</em> device has other times</td>
+<td>Look at the details of the conflict</td>
 </tr>
 </tbody>
 </table>
-<p>Rate overall risk (Low/Medium/High/Critical) and document it in the change request.</p>
-<hr />
-<h2 id="pre-window-communication-schedule">Pre-Window Communication Schedule<a class="headerlink" href="#pre-window-communication-schedule" title="Permanent link">&para;</a></h2>
-<p>Agree on the communication schedule as part of planning — not the morning of the window.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Advance notice date and recipient list agreed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> 48-hour reminder date and recipient list agreed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Day-of confirmation message owner assigned</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Bridge/war room link created (for Medium risk and above)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Escalation contacts confirmed and added to the bridge invite</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Status page event created with correct maintenance window times</li>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/t_CreateBlkoutMaintSched.html">Create schedules</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/configuring-maintenance-schedules-best-practices.html">Recommendations for schedules</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/schedule-types-conflict-detection.html">Kinds of schedules</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../pre-checks/">Pre-Maintenance Checks</a></li>
+<li><a href="../../change-management/risk/">Change Risk Assessment</a></li>
 </ul>
 
 
@@ -8043,7 +8045,7 @@ Maintenance Window Planning reference covering Overview, Planning Checklist, Win
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:20:19 UTC"><span class="timeago" datetime="2026-12-25T14:20:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:20:19 UTC">2026-12-25</span>
   </span>
 
     
