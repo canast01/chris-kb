@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Structured validation procedure to confirm system health and application functionality after any upgrade, patch, or configuration change. Complete within...">
+        <meta name="description" content="Post-upgrade validation: checks for Linux, Windows, ESXi, applications, monitoring, speed and replication, then clean up snapshots safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Upgrade Validation", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/post-upgrade-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Structured validation procedure to confirm system health and application functionality after any upgrade, patch, or configuration change. Complete within...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-Upgrade Validation", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/post-upgrade-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Post-upgrade validation: checks for Linux, Windows, ESXi, applications, monitoring, speed and replication, then clean up snapshots safely.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Post-Upgrade Validation - Chris KB" />
-<meta property="og:description" content="Structured validation procedure to confirm system health and application functionality after any upgrade, patch, or configuration change. Complete within..." />
+<meta property="og:description" content="Post-upgrade validation: checks for Linux, Windows, ESXi, applications, monitoring, speed and replication, then clean up snapshots safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/post-upgrade-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/lifecycle/post-upgrade-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Post-Upgrade Validation - Chris KB" />
-<meta property="twitter:description" content="Structured validation procedure to confirm system health and application functionality after any upgrade, patch, or configuration change. Complete within..." />
+<meta property="twitter:description" content="Post-upgrade validation: checks for Linux, Windows, ESXi, applications, monitoring, speed and replication, then clean up snapshots safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/post-upgrade-validation/index.png" />
 </head>
   
@@ -8009,6 +8009,13 @@
       
       
       
+        <span class="md-tag">lifecycle</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8021,251 +8028,144 @@
 
 <h1 id="post-upgrade-validation">Post-Upgrade Validation<a class="headerlink" href="#post-upgrade-validation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Structured validation procedure to confirm system health and application functionality after any upgrade, patch, or configuration change. Complete within the maintenance window before declaring success.
+After an upgrade: prove that the right version is running, that everything came back, and that it is as fast as before.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<h2 id="validation-flow">Validation Flow<a class="headerlink" href="#validation-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Validation Flow diagram: Upgrade finished, Did every check pass?, Stop making changes Protect the current data and get help, Yes, No or not sure" src="kroki-generated-3890ad13-e7b0-327c-aa4d-2c5ac167dba2.svg" /></p>
-<p><em>This is a general safety rule, not a vendor procedure. Passing checks isn't a reason to remove a snapshot straight away.</em></p>
-<h3 id="vmware-esxi">VMware ESXi<a class="headerlink" href="#vmware-esxi" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Host health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>get
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vim-cmd<span class="w"> </span>hostsvc/hostsummary<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"powerState|connectionState"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Confirm expected version</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>vmware<span class="w"> </span>-v
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># All VMs running (check no VMs failed to power on after host reboot)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>vim-cmd<span class="w"> </span>vmsvc/getallvms<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Storage paths healthy</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"Active (I/O)"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Dead\|Standby"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+<p><img alt="Post-Upgrade Validation diagram: Version, Services, Application, Monitoring and backup, Speed, Accepted" src="kroki-generated-c3be3d97-14bc-3823-9db0-10023b003616.svg" /></p>
+<p>Compare everything with the values from <strong>before</strong>: <a href="../../change-management/change-validation/">Change Validation</a>.</p>
+<h2 id="1-system">1. System<a class="headerlink" href="#1-system" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label><label for="__tabbed_1_3">ESXi</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uname<span class="w"> </span>-r<span class="p">;</span><span class="w"> </span>cat<span class="w"> </span>/etc/os-release<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-2
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-b<span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>needs-restarting<span class="w"> </span>-r<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span>ls<span class="w"> </span>/var/run/reboot-required<span class="w"> </span><span class="m">2</span>&gt;/dev/null
 </code></pre></div>
-<h2 id="2-service-health">2. Service Health<a class="headerlink" href="#2-service-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Linux — check all expected services are running</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">for</span><span class="w"> </span>svc<span class="w"> </span><span class="k">in</span><span class="w"> </span>nginx<span class="w"> </span>postgresql<span class="w"> </span>haproxy<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>systemctl<span class="w"> </span>is-active<span class="w"> </span><span class="nv">$svc</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$svc</span><span class="s2">: OK"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$svc</span><span class="s2">: FAILED"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">done</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Generic — check listening ports</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"80|443|5432|6379|9200"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>netstat<span class="w"> </span>-tulnp
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Windows — check services</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Get-Service<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.StartType<span class="w"> </span>-eq<span class="w"> </span><span class="s1">'Automatic'</span><span class="w"> </span>-and<span class="w"> </span><span class="nv">$_</span>.Status<span class="w"> </span>-ne<span class="w"> </span><span class="s1">'Running'</span><span class="o">}</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Expected Port</th>
-<th>Check Command</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Web / App</td>
-<td>443, 80</td>
-<td><code>curl -s https://localhost/health</code></td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Database</td>
-<td>5432 / 1433</td>
-<td><code>pg_isready</code> / <code>sqlcmd -Q "SELECT 1"</code></td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Monitoring agent</td>
-<td>9100 / 12489</td>
-<td><code>systemctl is-active node_exporter</code></td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Backup agent</td>
-<td>varies</td>
-<td>Check Veeam/Commvault agent status</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="3-application-health">3. Application Health<a class="headerlink" href="#3-application-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># HTTP health endpoint</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://&lt;app-url&gt;/health<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check response time (&lt; 2s expected)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{time_total}"</span><span class="w"> </span>https://&lt;app-url&gt;/
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Database connectivity from app</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;db-host&gt;<span class="w"> </span>-U<span class="w"> </span>appuser<span class="w"> </span>-d<span class="w"> </span>appdb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Check application logs for errors post-upgrade</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>myapp<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|exception|fatal"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/myapp/app.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|exception"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
 </div>
-<h2 id="4-monitoring-validation">4. Monitoring Validation<a class="headerlink" href="#4-monitoring-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Confirm no new alerts fired post-upgrade</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Check Prometheus alerts</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://prometheus:9090/api/v1/alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(a['labels']['alertname']) for a in json.load(sys.stdin)['data']['alerts'] if a['state']=='firing']"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Confirm metrics are flowing (not stale)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://prometheus:9090/api/v1/query?query<span class="o">=</span>up<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'"value"'</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Check node_exporter last scrape</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://&lt;host&gt;:9100/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"node_time_seconds"</span>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ComputerInfo</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">OsName</span><span class="p">,</span> <span class="n">OsVersion</span><span class="p">,</span> <span class="n">OsBuildNumber</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-HotFix</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InstalledOn</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartType</span> <span class="o">-eq</span> <span class="s1">'Automatic'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s1">'Running'</span> <span class="p">}</span>
 </code></pre></div>
-<h2 id="5-performance-baseline-comparison">5. Performance Baseline Comparison<a class="headerlink" href="#5-performance-baseline-comparison" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># CPU — compare to pre-upgrade baseline</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mpstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Memory</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>free<span class="w"> </span>-h
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Disk I/O</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Network</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>sar<span class="w"> </span>-n<span class="w"> </span>DEV<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>lo
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Application response time (compare to pre-upgrade SLA)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">{</span><span class="m">1</span>..10<span class="o">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{time_total}\n"</span><span class="w"> </span>https://&lt;app-url&gt;/
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{sum+=$1; count++} END {printf "Avg: %.3fs\n", sum/count}'</span>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span>get
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^   State:'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Compare the number of paths with before. <code>dead</code> means that a path is missing.</p>
+</div>
+</div>
+</div>
+<h2 id="2-services-and-application">2. Services and application<a class="headerlink" href="#2-services-and-application" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All ports from before are listening again: <code>ss -tln</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Signing in works, with a normal account and through the directory</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One real transaction, done by the department</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Interfaces: do files, messages and mails go in <strong>and</strong> out?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Scheduled jobs are active</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}  %{time_total}s\n'</span><span class="w"> </span>https://app.example.com/health
+</code></pre></div>
+<p>If curl complains about the certificate: <strong>don't skip the check with <code>-k</code>.</strong> Is the address right? Is the certificate chain complete? Does this server know your company's root certificate?</p>
+<h2 id="3-monitoring-and-backup">3. Monitoring and backup<a class="headerlink" href="#3-monitoring-and-backup" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All checks are green and <strong>current</strong>, not from before the upgrade</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Agents run and are supported with the new version</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A backup was made after the upgrade</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> End the silence</li>
+</ul>
+<h2 id="4-speed">4. Speed<a class="headerlink" href="#4-speed" title="Permanent link">&para;</a></h2>
+<p>Measure the same thing as before, at the same load:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">10</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-fsS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{time_total}\n'</span><span class="w"> </span>https://app.example.com/health<span class="p">;</span><span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'5p;10p'</span>
+</code></pre></div>
+<p>It shows the middle and the slowest value. After a database upgrade, it can be slower at first, until its statistics have been rebuilt. That should be over after the first day.</p>
+<h2 id="5-replication">5. Replication<a class="headerlink" href="#5-replication" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>System</th>
+<th>Look</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>PostgreSQL</td>
+<td><code>SELECT client_addr, state, replay_lag FROM pg_stat_replication;</code></td>
+</tr>
+<tr>
+<td>NetApp</td>
+<td><code>snapmirror show -fields state,healthy,lag-time</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>View <code>sys.dm_hadr_database_replica_states</code></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="6-replication-and-data-integrity">6. Replication and Data Integrity<a class="headerlink" href="#6-replication-and-data-integrity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># VMware vSphere Replication / SRM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Get-SpbmReplicationGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>State,<span class="w"> </span>RPO,<span class="w"> </span>LatestRpo
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># NetApp SnapMirror</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;svm:vol&gt;<span class="w"> </span>-fields<span class="w"> </span>state,lag-time
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Dell RecoverPoint</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Check via UNISPHERE: verify consistency groups healthy, lag within SLA</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Database replication</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># PostgreSQL streaming replication</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT client_addr, state, sent_lsn, replay_lsn, write_lag, flush_lag FROM pg_stat_replication;"</span>
-</code></pre></div>
-<h2 id="7-post-upgrade-cleanup">7. Post-Upgrade Cleanup<a class="headerlink" href="#7-post-upgrade-cleanup" title="Permanent link">&para;</a></h2>
+<h2 id="6-clean-up-only-after-acceptance">6. Clean up, only after acceptance<a class="headerlink" href="#6-clean-up-only-after-acceptance" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Snapshot delete command removed</p>
 <p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../../virtualization/vmware/products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Remove temp files</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rm<span class="w"> </span>-f<span class="w"> </span>/tmp/upgrade-*.log<span class="w"> </span>/tmp/pre-upgrade-backup-*.tar.gz
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Update CMDB / inventory</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># → Update firmware/OS version in asset management system</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Close change ticket</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># → Set status to "Implemented" with validation notes</span>
-</code></pre></div>
-<h2 id="validation-sign-off">Validation Sign-Off<a class="headerlink" href="#validation-sign-off" title="Permanent link">&para;</a></h2>
+<p>Keep the way back until the department has worked with it for one to three days. Some functions, such as a new format of the storage or the VM hardware, can't be undone. Turn them on <strong>later, as their own change</strong>.</p>
+<h2 id="acceptance">Acceptance<a class="headerlink" href="#acceptance" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Result</th>
-<th>Notes</th>
+<th>Area</th>
+<th>OK?</th>
+<th>By, time</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Platform health (OS/HW)</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>Version and services</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>All services running</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>Application, tested by the department</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Application responding</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>Monitoring and backup</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>No new monitoring alerts</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>Speed</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Performance within baseline</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>Replication</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Replication healthy</td>
-<td>☐ Pass / ☐ Fail</td>
+<td>CMDB: new version</td>
 <td></td>
-</tr>
-<tr>
-<td>Snapshot removed</td>
-<td>☐ Done / ☐ Pending</td>
-<td>Remove within 48h</td>
-</tr>
-<tr>
-<td>CMDB updated</td>
-<td>☐ Done</td>
-<td></td>
-</tr>
-<tr>
-<td>Change ticket closed</td>
-<td>☐ Done</td>
-<td></td>
-</tr>
-<tr>
-<td><strong>Overall outcome</strong></td>
-<td>☐ <strong>Success</strong> / ☐ <strong>Rolled back</strong></td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://developer.broadcom.com/xapis/esxcli-command-reference/latest/">ESXCLI reference</a></li>
+<li><a href="https://www.postgresql.org/docs/current/monitoring-stats.html">PostgreSQL: pg_stat_replication</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../upgrade-readiness/">Upgrade Readiness Checklist</a></li>
+<li><a href="../rollback-procedure/">Rollback Procedure</a></li>
+</ul>
 
 
 
@@ -8288,7 +8188,7 @@ Structured validation procedure to confirm system health and application functio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

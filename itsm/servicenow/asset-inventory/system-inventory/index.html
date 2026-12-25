@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="System Inventory Management reference covering Overview, Required Fields, Daily Checks, Workflow.">
+        <meta name="description" content="System inventory: the fields that matter, where they come from, read servers with Ansible and PowerCLI, compare the lists with ServiceNow, and a weekly check.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "System Inventory Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/system-inventory/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "System Inventory Management reference covering Overview, Required Fields, Daily Checks, Workflow.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "System Inventory Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/system-inventory/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "System inventory: the fields that matter, where they come from, read servers with Ansible and PowerCLI, compare the lists with ServiceNow, and a weekly check.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="System Inventory Management - Chris KB" />
-<meta property="og:description" content="System Inventory Management reference covering Overview, Required Fields, Daily Checks, Workflow." />
+<meta property="og:description" content="System inventory: the fields that matter, where they come from, read servers with Ansible and PowerCLI, compare the lists with ServiceNow, and a weekly check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/system-inventory/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/system-inventory/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="System Inventory Management - Chris KB" />
-<meta property="twitter:description" content="System Inventory Management reference covering Overview, Required Fields, Daily Checks, Workflow." />
+<meta property="twitter:description" content="System inventory: the fields that matter, where they come from, read servers with Ansible and PowerCLI, compare the lists with ServiceNow, and a weekly check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/system-inventory/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">cmdb</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8321,58 +8328,119 @@
 
 <h1 id="system-inventory-management">System Inventory Management<a class="headerlink" href="#system-inventory-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-System Inventory Management reference covering Overview, Required Fields, Daily Checks, Workflow.
+Which information each server needs, where it comes from, and how to check every week that nothing is missing.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="System Inventory Management diagram: Required Fields, Daily Checks, Workflow" src="kroki-generated-a6d89b8d-6936-378f-beb1-1534c9a15bd5.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>System inventory management tracks servers, storage, network devices, and infrastructure components across environments.</p>
-<h2 id="required-fields">Required Fields<a class="headerlink" href="#required-fields" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Hostname</li>
-<li>IP address</li>
-<li>Operating system</li>
-<li>Environment</li>
-<li>Owner</li>
-<li>Location</li>
-<li>Support team</li>
-</ul>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><img alt="System Inventory Management diagram: vCenter, AWS, Azure, Monitoring, Backup, ServiceNow, Compare, Gaps, with name and date" src="kroki-generated-21af98d2-bdac-391c-8eb9-75d7fbe22783.svg" /></p>
+<h2 id="fields-that-matter">Fields that matter<a class="headerlink" href="#fields-that-matter" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Field in ServiceNow</th>
+<th>Example</th>
+<th>Comes from</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Verify inventory records updated</td>
-<td></td>
-<td></td>
+<td>Name (<code>name</code>)</td>
+<td><code>app01</code></td>
+<td>Discovery</td>
 </tr>
 <tr>
-<td>Confirm new systems added</td>
-<td></td>
-<td></td>
+<td>Class (<code>sys_class_name</code>)</td>
+<td>Linux Server</td>
+<td>Discovery</td>
 </tr>
 <tr>
-<td>Validate decommissioned systems removed</td>
+<td>Serial number (<code>serial_number</code>)</td>
 <td></td>
+<td>Discovery</td>
+</tr>
+<tr>
+<td>Address (<code>ip_address</code>)</td>
+<td><code>10.20.30.41</code></td>
+<td>Discovery</td>
+</tr>
+<tr>
+<td>System, version (<code>os</code>, <code>os_version</code>)</td>
 <td></td>
+<td>Discovery</td>
+</tr>
+<tr>
+<td>Status (<code>operational_status</code>)</td>
+<td>Operational</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><strong>Owner</strong> (<code>owned_by</code>)</td>
+<td>A person</td>
+<td>By hand</td>
+</tr>
+<tr>
+<td><strong>Support group</strong> (<code>support_group</code>)</td>
+<td><code>Linux operations</code></td>
+<td>By hand</td>
+</tr>
+<tr>
+<td><strong>Importance</strong></td>
+<td>Business critical</td>
+<td>By hand</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Production, test</td>
+<td>By hand or from the name</td>
+</tr>
+<tr>
+<td>Last seen (<code>last_discovered</code>)</td>
+<td></td>
+<td>Discovery</td>
 </tr>
 </tbody>
 </table>
-<h2 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Identify new system</li>
-<li>Record system details</li>
-<li>Assign ownership</li>
-<li>Update inventory database</li>
-</ol>
+<p>Nobody should type in what a machine can read. Then there's time for the bold ones.</p>
+<h2 id="read-servers">Read servers<a class="headerlink" href="#read-servers" title="Permanent link">&para;</a></h2>
+<p><strong>vSphere</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Guest</span><span class="p">.</span><span class="n">OSFullName</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'IP'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Guest</span><span class="p">.</span><span class="n">IPAddress</span> <span class="n">-join</span> <span class="s1">' '</span><span class="p">}},</span> <span class="n">VMHost</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Export-Csv</span> <span class="p">.\</span><span class="n">vms</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p><strong>Linux with Ansible</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>inventory/production<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.setup<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-a<span class="w"> </span><span class="s1">'filter=ansible_distribution*,ansible_product_serial,ansible_default_ipv4'</span><span class="w"> </span>--become<span class="w"> </span>--tree<span class="w"> </span>./facts
+</code></pre></div>
+<p>It writes one file for each server to <code>./facts</code>. Servers that can't be reached are in the output. Those are the interesting ones.</p>
+<p><strong>AWS and Azure</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--query<span class="w"> </span><span class="s2">"Reservations[].Instances[].[InstanceId, State.Name, InstanceType, PrivateIpAddress]"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--show-details<span class="w"> </span>--query<span class="w"> </span><span class="s2">"[].{name:name, state:powerState, size:hardwareProfile.vmSize, ip:privateIps}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<h2 id="compare">Compare<a class="headerlink" href="#compare" title="Permanent link">&para;</a></h2>
+<p>Names from two lists, one per line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>norm<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">'A-Z'</span><span class="w"> </span><span class="s1">'a-z'</span><span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s/\..*//; s/[[:space:]]*$//'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>comm<span class="w"> </span>-23<span class="w"> </span>&lt;<span class="o">(</span>norm<span class="w"> </span>vcenter.txt<span class="o">)</span><span class="w"> </span>&lt;<span class="o">(</span>norm<span class="w"> </span>servicenow.txt<span class="o">)</span><span class="w">     </span><span class="c1"># running, but not in ServiceNow</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>comm<span class="w"> </span>-13<span class="w"> </span>&lt;<span class="o">(</span>norm<span class="w"> </span>vcenter.txt<span class="o">)</span><span class="w"> </span>&lt;<span class="o">(</span>norm<span class="w"> </span>servicenow.txt<span class="o">)</span><span class="w">     </span><span class="c1"># in ServiceNow, but not running</span>
+</code></pre></div>
+<p>The same with the lists from monitoring and backup finds servers that <strong>nobody watches</strong> or that <strong>aren't backed up</strong>. That's often the most important result.</p>
+<h2 id="each-week">Each week<a class="headerlink" href="#each-week" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New servers without an owner</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Servers not in monitoring or backup</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Not seen for more than 14 days</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test servers whose end date has passed</li>
+</ul>
+<p>Fifteen minutes. If it takes longer, the process for new servers is missing: <a href="../../lifecycle/system-onboarding/">System Onboarding</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/setup_module.html">Ansible: setup</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/t_CreateCMDBHealthStaleRule.html">Stale rules</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cmdb/">CMDB Data Quality and Management</a></li>
+<li><a href="../audit/">Asset Audit Process</a></li>
+</ul>
 
 
 
@@ -8395,7 +8463,7 @@ System Inventory Management reference covering Overview, Required Fields, Daily 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

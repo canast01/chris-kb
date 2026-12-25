@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Environment mapping: find dependencies with ss and firewall logs, record them for each application, a filled-in example, and keep the map up to date.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Environment Mapping", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/environment-mapping/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Environment Mapping", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/environment-mapping/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Environment mapping: find dependencies with ss and firewall logs, record them for each application, a filled-in example, and keep the map up to date.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Inventory — Environment Mapping - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Environment mapping: find dependencies with ss and firewall logs, record them for each application, a filled-in example, and keep the map up to date." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/environment-mapping/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/environment-mapping/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Inventory — Environment Mapping - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Environment mapping: find dependencies with ss and firewall logs, record them for each application, a filled-in example, and keep the map up to date." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/environment-mapping/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">cmdb</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8320,118 +8327,109 @@
 
 
 <h1 id="inventory-environment-mapping">Inventory — Environment Mapping<a class="headerlink" href="#inventory-environment-mapping" title="Permanent link">&para;</a></h1>
-<p><img alt="Inventory — Environment Mapping diagram: Application: Payments API" src="kroki-generated-265e26f2-e396-3fdb-95df-8f1705de9b57.svg" /></p>
-<h2 id="application-payments-api">Application: Payments API<a class="headerlink" href="#application-payments-api" title="Permanent link">&para;</a></h2>
-<p><strong>Tier:</strong> Production
-<strong>Hosts:</strong> pay-api-01, pay-api-02, pay-api-03 (load balanced via alb-pay-prod)
-<strong>Owner:</strong> Payments Team — payments-team@example.com</p>
-<h3 id="inbound-dependencies-who-calls-this-service">Inbound Dependencies (who calls this service)<a class="headerlink" href="#inbound-dependencies-who-calls-this-service" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Caller</th>
-<th>Protocol</th>
-<th>Port</th>
-<th>Auth</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Web frontend</td>
-<td>HTTPS</td>
-<td>443</td>
-<td>JWT</td>
-</tr>
-<tr>
-<td>Mobile app</td>
-<td>HTTPS</td>
-<td>443</td>
-<td>JWT</td>
-</tr>
-<tr>
-<td>Batch job (billing-cron)</td>
-<td>HTTPS</td>
-<td>443</td>
-<td>mTLS</td>
-</tr>
-</tbody>
-</table>
-<h3 id="outbound-dependencies-what-this-service-calls">Outbound Dependencies (what this service calls)<a class="headerlink" href="#outbound-dependencies-what-this-service-calls" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Target</th>
-<th>Protocol</th>
-<th>Port</th>
-<th>Auth</th>
-<th>Failure Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>payments-db-primary</td>
-<td>PostgreSQL</td>
-<td>5432</td>
-<td>DB user</td>
-<td>Full outage</td>
-</tr>
-<tr>
-<td>payments-db-replica</td>
-<td>PostgreSQL</td>
-<td>5432</td>
-<td>DB user</td>
-<td>Read-only degraded</td>
-</tr>
-<tr>
-<td>fraud-detection-api</td>
-<td>HTTPS</td>
-<td>443</td>
-<td>API key</td>
-<td>Transactions blocked</td>
-</tr>
-<tr>
-<td>vault</td>
-<td>HTTPS</td>
-<td>8200</td>
-<td>AppRole</td>
-<td>Auth fails; downtime</td>
-</tr>
-<tr>
-<td>smtp-relay</td>
-<td>SMTP</td>
-<td>25</td>
-<td>None</td>
-<td>Email receipts fail only</td>
-</tr>
-</tbody>
-</table>
-<h3 id="data-flows">Data Flows<a class="headerlink" href="#data-flows" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Payment transaction → payments-db → fraud-detection-api → response</li>
-<li>Audit log → kafka-payments-topic → SIEM</li>
-</ul>
-<h3 id="infrastructure">Infrastructure<a class="headerlink" href="#infrastructure" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Load Balancer: alb-pay-prod (AWS ALB)</li>
-<li>DNS: api.payments.example.com → alb-pay-prod CNAME</li>
-<li>TLS cert: *.payments.example.com — expires 2027-03-01</li>
-<li>Secrets: vault path <code>secret/payments/db_password</code>, <code>secret/payments/fraud_api_key</code></li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># netstat — find connections on a host</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ss<span class="w"> </span>-tnp<span class="w">    </span><span class="c1"># established TCP connections and owning process</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ss<span class="w"> </span>-tlnp<span class="w">   </span><span class="c1"># listening ports</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Find which process owns a port</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>lsof<span class="w"> </span>-i<span class="w"> </span>:&lt;port&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Trace network path to a service</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>traceroute<span class="w"> </span>&lt;target-host&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>mtr<span class="w"> </span>--report<span class="w"> </span>&lt;target-host&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># DNS record discovery</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>dig<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>ANY
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>dig<span class="w"> </span>-t<span class="w"> </span>SRV<span class="w"> </span>_service._proto.&lt;domain&gt;
+<div class="kb-summary">
+What does this application need, and who needs it? A map that helps at night, before changes and before a move.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="Inventory — Environment Mapping diagram: Web shop, Mobile app, Payments API pay-api-01 to 03, Database pay-db, Fraud check, Vault, Mail relay, HTTPS 443" src="kroki-generated-7d80d4d3-1a28-3ce9-bbbe-c6682f68c305.svg" /></p>
+<h2 id="find-dependencies">Find dependencies<a class="headerlink" href="#find-dependencies" title="Permanent link">&para;</a></h2>
+<p>Ask the team first, then look. People forget the job that only runs at the end of the month.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>ss<span class="w"> </span>-tlnp<span class="w">                                   </span><span class="c1"># what does this server offer?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>ss<span class="w"> </span>-Htnp<span class="w"> </span>state<span class="w"> </span>established<span class="w">                 </span><span class="c1"># who's connected right now?</span>
 </code></pre></div>
+<p>One look isn't enough. Collect for a few weeks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Every 5 minutes by cron, as root. Remote address and port of outgoing connections</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ss<span class="w"> </span>-Htn<span class="w"> </span>state<span class="w"> </span>established<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $4}'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/connections.txt
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sort<span class="w"> </span>/var/log/connections.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+</code></pre></div>
+<p>Also useful: firewall logs, VPC flow logs, configuration files (search for <code>host</code>, <code>url</code>, <code>server</code>), and DNS queries.</p>
+<h2 id="for-each-application-one-page">For each application, one page<a class="headerlink" href="#for-each-application-one-page" title="Permanent link">&para;</a></h2>
+<p>An invented example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>APPLICATION       Payments API                 Importance: business critical
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Does              Takes payments from shop and app
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Technical owner   &lt;name&gt;        Business owner   &lt;name&gt;        On-call   group Payments
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Runs on           pay-api-01, -02, -03 behind the load balancer pay-lb
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Address           api.payments.example.com, certificate renews by itself
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>WHO NEEDS IT
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Web shop          HTTPS 443     without it: no payment possible
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Mobile app        HTTPS 443     same
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Billing job       HTTPS 443     daily at 2:00, can catch up for 3 days
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>Port</th>
+<th>If it's missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database <code>pay-db</code></td>
+<td>5432</td>
+<td>Everything stops</td>
+</tr>
+<tr>
+<td>Vault</td>
+<td>8200</td>
+<td>Runs until the next restart, then nothing</td>
+</tr>
+<tr>
+<td>Fraud check</td>
+<td>443</td>
+<td>Payments wait</td>
+</tr>
+<tr>
+<td>Mail relay</td>
+<td>25</td>
+<td>Only confirmations are missing</td>
+</tr>
+<tr>
+<td>DNS, time, sign-in</td>
+<td>53, 123, 636</td>
+<td>Everything, after a while</td>
+</tr>
+</tbody>
+</table>
+<p>The last column is the most valuable one. It tells you at night what can wait.</p>
+<p><strong>No passwords here</strong>, and don't publish it: such a map is exactly what an attacker is looking for.</p>
+<h2 id="in-servicenow">In ServiceNow<a class="headerlink" href="#in-servicenow" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Applications and servers as CIs, connected with relationships: <a href="../cmdb/">CMDB</a>.</li>
+<li><em>Service Mapping</em> draws the map automatically from the entry address of an application.</li>
+<li>In the CI: icon for the <strong>dependency view</strong> shows the map.</li>
+</ul>
+<h2 id="start-order">Start order<a class="headerlink" href="#start-order" title="Permanent link">&para;</a></h2>
+<p>From the map you get the order after a power failure:</p>
+<ol>
+<li>Network, DNS, time</li>
+<li>Storage</li>
+<li>Virtualization</li>
+<li>Sign-in (directory)</li>
+<li>Vault, databases</li>
+<li>Applications</li>
+<li>Web servers, load balancer</li>
+</ol>
+<p>Look for <strong>circles</strong>: does the vault need the directory, whose server runs on a cluster whose password is in the vault? Then you need an emergency access that works without all of it.</p>
+<h2 id="keep-it-up-to-date">Keep it up to date<a class="headerlink" href="#keep-it-up-to-date" title="Permanent link">&para;</a></h2>
+<ul>
+<li>With each change that adds a connection</li>
+<li>Once a year with the team, 30 minutes for each important application</li>
+<li>After each incident: was the map right?</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../incident-management/impact/">Business Impact Assessment</a></li>
+<li><a href="../../lifecycle/migration-procedure/">Migration Procedure</a></li>
+</ul>
 
 
 
@@ -8454,7 +8452,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

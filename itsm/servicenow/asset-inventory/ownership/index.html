@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1...">
+        <meta name="description" content="Asset ownership: technical and business owner, the ServiceNow fields for it, assign and hand over, what happens when somebody leaves, and find systems without an owner.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Ownership and Accountability", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/ownership/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Ownership and Accountability", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/ownership/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset ownership: technical and business owner, the ServiceNow fields for it, assign and hand over, what happens when somebody leaves, and find systems without an owner.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Asset Ownership and Accountability - Chris KB" />
-<meta property="og:description" content="Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1..." />
+<meta property="og:description" content="Asset ownership: technical and business owner, the ServiceNow fields for it, assign and hand over, what happens when somebody leaves, and find systems without an owner." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/ownership/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/ownership/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Asset Ownership and Accountability - Chris KB" />
-<meta property="twitter:description" content="Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1..." />
+<meta property="twitter:description" content="Asset ownership: technical and business owner, the ServiceNow fields for it, assign and hand over, what happens when somebody leaves, and find systems without an owner." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/ownership/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">cmdb</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8321,113 +8328,123 @@
 
 <h1 id="asset-ownership-and-accountability">Asset Ownership and Accountability<a class="headerlink" href="#asset-ownership-and-accountability" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Asset Ownership and Accountability reference covering Overview, Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation and 1 more sections.
+Every system has a person who decides about it. Without one, nobody updates it and nobody dares to switch it off.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Asset Ownership and Accountability diagram: Ownership Model, Ownership Assignment Process, Ownership Handover, Cost Allocation, Accountability and Compliance" src="kroki-generated-a8d28936-8baf-34eb-93b7-2898e37b91cc.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Every CI in the CMDB must have a named owner. Ownership determines who approves changes, who is accountable during incidents, who carries the cost, and who authorises decommission. Unowned assets are a governance risk and a common source of audit findings.</p>
-<hr />
-<h2 id="ownership-model">Ownership Model<a class="headerlink" href="#ownership-model" title="Permanent link">&para;</a></h2>
-<p>Use a two-level ownership model: Technical Owner and Business Owner.</p>
+<p><img alt="Asset Ownership and Accountability diagram: New system, Two owners, Confirm once a year, Somebody leaves, Handover" src="kroki-generated-e489462d-7d83-3e85-a793-618560a49b83.svg" /></p>
+<h2 id="two-people-two-questions">Two people, two questions<a class="headerlink" href="#two-people-two-questions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Responsibility</th>
+<th></th>
+<th>Technical owner</th>
+<th>Business owner</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Technical Owner</td>
-<td>Day-to-day operations, patching, incident response, change approval</td>
+<td>Decides</td>
+<td>How it's run, when it's updated</td>
+<td>Whether it's needed, what it may cost</td>
 </tr>
 <tr>
-<td>Business Owner</td>
-<td>Funding, strategic direction, decommission approval</td>
+<td>Approves</td>
+<td>Changes to the technology</td>
+<td>Interruptions, end of the system</td>
 </tr>
 <tr>
-<td>Cost Centre</td>
-<td>Chargeback target; not a person but must be set on every CI</td>
+<td>Asked in an incident</td>
+<td>How do we repair it?</td>
+<td>How bad is it? What comes first?</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Team lead of database operations</td>
+<td>Head of sales</td>
 </tr>
 </tbody>
 </table>
-<p>Both owners must be individuals (not team aliases) so that accountability is unambiguous. Use team aliases only in the notification fields, not the owner fields.</p>
-<hr />
-<h2 id="ownership-assignment-process">Ownership Assignment Process<a class="headerlink" href="#ownership-assignment-process" title="Permanent link">&para;</a></h2>
-<p>When a new CI is onboarded:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify technical owner from the team responsible for the service</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify business owner from the sponsoring department</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm cost centre code with Finance</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Populate all three fields in CMDB before setting status to Active</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Send confirmation email to both owners with a link to the CI record</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Set a 90-day review reminder for newly onboarded CIs</li>
-</ul>
-<p>For bulk imports, include owner fields in the import template. Do not complete an import that leaves owner fields blank.</p>
-<hr />
-<h2 id="ownership-handover">Ownership Handover<a class="headerlink" href="#ownership-handover" title="Permanent link">&para;</a></h2>
-<p>When an owner changes (role change, team restructure, leaver):</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identify replacement owner before the current owner departs</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Raise a CMDB update ticket with old and new owner details</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update CMDB within 5 business days of the handover date</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify the new owner by email with CI list and key responsibilities</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update any related service catalogue entries and escalation paths</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run a 30-day check-in with the new owner to confirm no issues</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Trigger Event</th>
-<th>Action Required</th>
-<th>SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Staff departure</td>
-<td>Replace owner before last day</td>
-<td>Before last day</td>
-</tr>
-<tr>
-<td>Team restructure</td>
-<td>Bulk update during transition project</td>
-<td>Within 2 weeks</td>
-</tr>
-<tr>
-<td>Service transfer</td>
-<td>Formal handover document required</td>
-<td>Before go-live</td>
-</tr>
-<tr>
-<td>Acquisition / merger</td>
-<td>Asset owner mapping exercise</td>
-<td>Within 30 days</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cost-allocation">Cost Allocation<a class="headerlink" href="#cost-allocation" title="Permanent link">&para;</a></h2>
-<p>Ownership drives chargeback. The cost centre on a CI determines which department is billed for:</p>
 <ul>
-<li>Cloud compute and storage costs</li>
-<li>Licensing and support contract costs</li>
-<li>Hardware depreciation</li>
-<li>Managed service fees</li>
+<li><strong>Always a person</strong>, with a deputy. <em>IT</em> isn't an owner.</li>
+<li>For alerts and tickets, use a <strong>group</strong>. Otherwise they go to somebody on vacation.</li>
 </ul>
-<p>Review cost allocation quarterly. Ensure CIs transferred between teams have their cost centre updated promptly — delayed updates create reconciliation disputes at financial year-end.</p>
-<hr />
-<h2 id="accountability-and-compliance">Accountability and Compliance<a class="headerlink" href="#accountability-and-compliance" title="Permanent link">&para;</a></h2>
-<p>During audits, every CI must be traceable to a responsible person.</p>
+<h2 id="fields-in-servicenow">Fields in ServiceNow<a class="headerlink" href="#fields-in-servicenow" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Owned by</strong> (<code>owned_by</code>)</td>
+<td>Business owner</td>
+</tr>
+<tr>
+<td><strong>Managed by</strong> (<code>managed_by</code>)</td>
+<td>Technical owner</td>
+</tr>
+<tr>
+<td><strong>Support group</strong> (<code>support_group</code>)</td>
+<td>Gets incidents</td>
+</tr>
+<tr>
+<td><strong>Approval group</strong> (<code>change_control</code>)</td>
+<td>Approves changes, if you use it that way</td>
+</tr>
+<tr>
+<td><strong>Assigned to</strong> (<code>assigned_to</code>)</td>
+<td>Person who uses the device, such as a laptop</td>
+</tr>
+<tr>
+<td><strong>Cost center</strong> (<code>cost_center</code>)</td>
+<td>Who pays</td>
+</tr>
+</tbody>
+</table>
+<p>Decide once what each field means in your company, write it down, and use it everywhere. Mixed meanings are worse than empty fields.</p>
+<h2 id="assign">Assign<a class="headerlink" href="#assign" title="Permanent link">&para;</a></h2>
+<ol>
+<li>No new system without both names: make it a mandatory field in the request.</li>
+<li>Ask the person. <strong>Somebody who doesn't know they're the owner isn't one.</strong></li>
+<li>Tell them what's expected: approve updates, answer in an incident, confirm once a year.</li>
+</ol>
+<h2 id="handover">Handover<a class="headerlink" href="#handover" title="Permanent link">&para;</a></h2>
+<p>Before the last day, not after it:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm no CIs have blank owner fields before each quarterly audit</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run an "unowned CI" report monthly and assign owners within 10 business days</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Include ownership accuracy in the CMDB health dashboard</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Escalate unresolved unowned CIs to the line manager of the relevant team</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Document owner assignment rationale for shared infrastructure (e.g., shared DB clusters)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List of all systems, services, certificates, contracts and accounts of the person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New owner agreed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One hour together: what's special, what's open, who are the contacts?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Fields in ServiceNow changed, also the deputy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reminder mails for certificates and contracts go to the new person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rights of the old owner removed</li>
+</ul>
+<p>Find everything of one person: open their user record in ServiceNow, or filter the list <code>cmdb_ci.list</code> by <em>Owned by</em> and <em>Managed by</em>.</p>
+<h2 id="find-systems-without-an-owner">Find systems without an owner<a class="headerlink" href="#find-systems-without-an-owner" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cmdb_ci_server.list   →   Operational status is Operational
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                          AND Owned by is empty
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                          OR  Owned by.Active is false      &lt;- people who left
+</code></pre></div>
+<p>The second one is forgotten most often: the field is filled, but the person is gone.</p>
+<p>If nobody answers:</p>
+<ol>
+<li>Look who signs in, who's connected, who pays, who requested it.</li>
+<li>Announce it: <em>If nobody answers by March 1, we'll switch it off.</em></li>
+<li>Agree with your manager, switch it off, and <strong>wait four weeks</strong> before anything is deleted. See <a href="../../lifecycle/system-decommission/">Decommission</a>.</li>
+</ol>
+<h2 id="once-a-year">Once a year<a class="headerlink" href="#once-a-year" title="Permanent link">&para;</a></h2>
+<p>Each owner gets their list with three questions: <em>Still yours? Still needed? Are importance and support group right?</em> The certification function in ServiceNow can send this as tasks and count the answers.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/c_DesiredState.html">Desired State and certification</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cmdb/">CMDB Data Quality and Management</a></li>
+<li><a href="../../lifecycle/environment-readiness/">Environment Readiness Checklist</a></li>
 </ul>
 
 
@@ -8451,7 +8468,7 @@ Asset Ownership and Accountability reference covering Overview, Ownership Model,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

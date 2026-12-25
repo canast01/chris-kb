@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to decide on a rollback safely: stop changes, protect the current data, get help, and agree on a plan before restoring anything.">
+        <meta name="description" content="Rollback: choose the way back that loses the least data, protect the present state, steps for each kind, checks afterward, and questions for the data owner.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rollback Procedure", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/rollback-procedure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to decide on a rollback safely: stop changes, protect the current data, get help, and agree on a plan before restoring anything.", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rollback Procedure", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/rollback-procedure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rollback: choose the way back that loses the least data, protect the present state, steps for each kind, checks afterward, and questions for the data owner.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Rollback Procedure - Chris KB" />
-<meta property="og:description" content="How to decide on a rollback safely: stop changes, protect the current data, get help, and agree on a plan before restoring anything." />
+<meta property="og:description" content="Rollback: choose the way back that loses the least data, protect the present state, steps for each kind, checks afterward, and questions for the data owner." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/rollback-procedure/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/lifecycle/rollback-procedure/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Rollback Procedure - Chris KB" />
-<meta property="twitter:description" content="How to decide on a rollback safely: stop changes, protect the current data, get help, and agree on a plan before restoring anything." />
+<meta property="twitter:description" content="Rollback: choose the way back that loses the least data, protect the present state, steps for each kind, checks afterward, and questions for the data owner." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/rollback-procedure/index.png" />
 </head>
   
@@ -8009,6 +8009,13 @@
       
       
       
+        <span class="md-tag">lifecycle</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8021,98 +8028,100 @@
 
 <h1 id="rollback-procedure">Rollback Procedure<a class="headerlink" href="#rollback-procedure" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Restores a system to its last known-good state when a change produces failures, instability, or unacceptable risk. A rollback can erase newer data, so protect the current data and agree on a plan before choosing one.
+Going back can erase newer data. So first protect what is there now, then decide on the way back.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<h2 id="before-a-rollback">Before a Rollback<a class="headerlink" href="#before-a-rollback" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Rollback commands removed: they could erase newer data</p>
 <p>The old steps overwrote databases and restored a whole VM without protecting the current data. <strong>Don't use saved or printed copies.</strong> Uninstalling an update or changing settings can also cause an outage, so use the vendor's guide for your exact version.</p>
 </div>
-<p><img alt="Before a Rollback diagram: A change, upgrade or system has failed, Stop making changes Record the errors and what&#x27;s affected" src="kroki-generated-ab7ef796-c3e6-3ffe-9d9f-1f9a011ac829.svg" /></p>
-<p><em>This is a general safety rule, not a vendor procedure.</em></p>
+<p><img alt="Rollback Procedure diagram: Change failed, Was data written since the change?, Go back: configuration, package, Protect the new data, ask its owner" src="kroki-generated-d4cb931e-630d-3882-be19-251c6d7242c8.svg" /></p>
+<h2 id="first-always">First, always<a class="headerlink" href="#first-always" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Contact your incident lead, the data owner and the vendor.</li>
-<li>Stop changes and automatic cleanup. Pause backup and snapshot expiry if your backup team agrees it's safe.</li>
-<li>List what has changed since the backup or snapshot, and protect anything that exists only on the live system.</li>
-<li>If you can, restore to a <strong>separate, isolated</strong> system and have the owner check the data there first.</li>
-<li>Agree on the steps, who can stop the work, and how to undo it.</li>
+<li>Inform the incident lead, the data owner and, if needed, the vendor.</li>
+<li>Stop further changes. Pause automatic deletion of backups and snapshots, with the backup team.</li>
+<li><strong>Save the present state</strong>, even if it's broken: logs, configuration, database. You need it to find the cause, and for data that only exists there.</li>
+<li>Ask: what was entered since the change? Can it be entered again?</li>
+<li>Say who decides, and who may stop.</li>
 </ol>
-<h2 id="after-a-rollback">After a Rollback<a class="headerlink" href="#after-a-rollback" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Have the application and data owners check it, including any data added since the backup. Running services don't prove that the data is right.</li>
-<li>If any check fails or you aren't sure, stop and get help. Don't start another restore.</li>
-<li>Keep every backup, snapshot and log until the data owner and incident lead agree that they can be removed.</li>
-</ul>
-<h2 id="rollback-checklist">Rollback Checklist<a class="headerlink" href="#rollback-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="which-way-loses-the-least">Which way loses the least?<a class="headerlink" href="#which-way-loses-the-least" title="Permanent link">&para;</a></h2>
+<p>From top to bottom. Take the first one that solves it:</p>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Done</th>
+<th>Way</th>
+<th>What's lost</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Decision made by on-call lead or change manager</td>
-<td>☐</td>
+<td>Switch the function off again (<em>feature flag</em>)</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td>Rollback method selected</td>
-<td>☐</td>
+<td>Load balancer back to the old servers</td>
+<td>Nothing, if both use the same data</td>
 </tr>
 <tr>
-<td>Stakeholders notified of rollback</td>
-<td>☐</td>
+<td>Correct the setting</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td>Rollback executed</td>
-<td>☐</td>
+<td>Earlier package version</td>
+<td>Nothing, if the data format is the same</td>
 </tr>
 <tr>
-<td>Post-rollback validation complete</td>
-<td>☐</td>
+<td>Repair data in the database with a script</td>
+<td>Only what the script touches</td>
 </tr>
 <tr>
-<td>Services confirmed stable</td>
-<td>☐</td>
+<td>Snapshot of the VM</td>
+<td><strong>Everything</strong> on the VM since then</td>
 </tr>
 <tr>
-<td>Application team confirmed OK</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Monitoring alerts cleared</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Newer data protected <strong>before</strong> the rollback</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Data owner and incident lead approved what happens to each snapshot</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Change ticket updated to "Rolled Back"</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Incident / PIR ticket opened</td>
-<td>☐</td>
+<td>Restore from the backup</td>
+<td><strong>Everything</strong> since the last backup</td>
 </tr>
 </tbody>
 </table>
-<h2 id="post-rollback-actions">Post-Rollback Actions<a class="headerlink" href="#post-rollback-actions" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Incident ticket</strong> — document what failed and the timeline</li>
-<li><strong>Root cause analysis</strong> — identify why the change caused failure</li>
-<li><strong>Re-plan the change</strong> — fix the root cause before re-scheduling</li>
-<li><strong>PIR</strong> — for Sev1/Sev2 impact events</li>
-<li><strong>Test in staging</strong> — validate the fix in non-production first</li>
-</ol>
+<h2 id="watch-out-with">Watch out with<a class="headerlink" href="#watch-out-with" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Snapshots:</strong> all disks go back, also the database and logs. Several VMs that work together must go back to the <strong>same</strong> time.</li>
+<li><strong>Domain controllers and clusters:</strong> the others know newer data. Follow the vendor's instructions.</li>
+<li><strong>Databases:</strong> if possible, restore under a <strong>new name</strong>, compare, then switch over.</li>
+<li><strong>Interfaces:</strong> the other side has already received data. After going back, it's sent twice, or is missing.</li>
+<li><strong>Terraform and other automation:</strong> go back in Git too. Otherwise the next run installs the error again.</li>
+</ul>
+<h2 id="example-package-and-configuration">Example: package and configuration<a class="headerlink" href="#example-package-and-configuration" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-a<span class="w"> </span>/etc/nginx<span class="w"> </span><span class="s2">"/root/nginx-failed-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span><span class="s2">"</span><span class="w">      </span><span class="c1"># protect the present state</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span>list<span class="w"> </span>nginx<span class="w">                                          </span><span class="c1"># which step was it?</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span>info<span class="w"> </span>&lt;number&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span>undo<span class="w"> </span>&lt;number&gt;<span class="w">                                       </span><span class="c1"># shows everything first, then asks</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>nginx
+</code></pre></div>
+<p><code>undo</code> only works if the old package is still in the repository. Read the list before you answer <code>y</code>: it can also remove other packages.</p>
+<h2 id="afterward">Afterward<a class="headerlink" href="#afterward" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application <strong>and data</strong> checked by their owners. A running service doesn't prove that the data is right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Data entered since then has been added again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Interfaces checked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring green, backup runs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backups, snapshots and logs are kept until data owner and incident lead agree</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change closed as <em>Unsuccessful</em>, incident connected</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cause found <strong>before</strong> the next attempt</li>
+</ul>
+<p>If a check fails or you aren't sure: stop and get help. Don't start another restore on top.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://dnf.readthedocs.io/en/latest/command_ref.html">DNF: history</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../change-management/backout-plan/">Backout Plan</a></li>
+<li><a href="../../templates/rca-template/">Root Cause Analysis Template</a></li>
+</ul>
 
 
 
@@ -8135,7 +8144,7 @@ Restores a system to its last known-good state when a change produces failures, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 01:52:41 UTC"><span class="timeago" datetime="2026-12-01T01:52:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 01:52:41 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

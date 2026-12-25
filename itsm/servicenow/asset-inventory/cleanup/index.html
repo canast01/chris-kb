@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical...">
+        <meta name="description" content="CMDB cleanup: decide by age and kind, retire instead of delete, resolve duplicates with de-duplication tasks, and prevent them from coming back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Cleanup and Decommission", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Cleanup and Decommission", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CMDB cleanup: decide by age and kind, retire instead of delete, resolve duplicates with de-duplication tasks, and prevent them from coming back.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Asset Cleanup and Decommission - Chris KB" />
-<meta property="og:description" content="Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical..." />
+<meta property="og:description" content="CMDB cleanup: decide by age and kind, retire instead of delete, resolve duplicates with de-duplication tasks, and prevent them from coming back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/cleanup/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cleanup/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Asset Cleanup and Decommission - Chris KB" />
-<meta property="twitter:description" content="Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical..." />
+<meta property="twitter:description" content="CMDB cleanup: decide by age and kind, retire instead of delete, resolve duplicates with de-duplication tasks, and prevent them from coming back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/cleanup/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">cmdb</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8321,138 +8328,82 @@
 
 <h1 id="asset-cleanup-and-decommission">Asset Cleanup and Decommission<a class="headerlink" href="#asset-cleanup-and-decommission" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Asset Cleanup and Decommission reference covering Overview, Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical Asset Disposal and 1 more sections.
+Remove old and duplicate entries so that the CMDB can be trusted, without losing the history of incidents and changes.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Asset Cleanup and Decommission diagram: Decommission Workflow, Data Wiping Standards, Dependency Verification Checklist, Physical Asset Disposal" src="kroki-generated-169415d8-6b88-3e04-aa5a-956dbe628d46.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Asset cleanup covers the full workflow from decommission decision through physical disposal and CMDB record retirement. Skipping steps creates compliance gaps, security risks from data not wiped, and CMDB inaccuracies that affect downstream processes like change and incident management.</p>
-<hr />
-<h2 id="decommission-workflow">Decommission Workflow<a class="headerlink" href="#decommission-workflow" title="Permanent link">&para;</a></h2>
-<p>Follow this sequence for every asset decommission — server, VM, network device, or end-user hardware.</p>
+<p>Shutting down a real server is another page: <a href="../../lifecycle/system-decommission/">System Decommission</a>. This one is about the <strong>entries</strong>.</p>
+<p><img alt="Asset Cleanup and Decommission diagram: Entry not seen for a long time, Does the device still exist?, Repair Discovery: access, network, Set to Retired" src="kroki-generated-60702692-b0b1-39ed-8ca8-24cffe6abb83.svg" /></p>
+<h2 id="before-you-clean-up">Before you clean up<a class="headerlink" href="#before-you-clean-up" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Did Discovery run at all?</strong> If hundreds are old at the same time, the cause is a password or a network, not the devices</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Are you allowed to do it, and does the owner of the class know?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Export of the affected entries saved</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Tested with ten entries first</li>
+</ul>
+<h2 id="stale-entries">Stale entries<a class="headerlink" href="#stale-entries" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
+<th>Last seen</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>Raise decommission request ticket</td>
-<td>Requestor</td>
+<td>14 days</td>
+<td>Look why. Often switched off for a short time</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Confirm no active dependencies</td>
-<td>App / infra owner</td>
+<td>30 days</td>
+<td>Ask the owner</td>
 </tr>
 <tr>
-<td>3</td>
-<td>Obtain approval from asset owner</td>
-<td>Asset Manager</td>
+<td>60 days</td>
+<td>The standard rule in ServiceNow now counts it as <em>stale</em></td>
 </tr>
 <tr>
-<td>4</td>
-<td>Notify affected teams (14-day notice)</td>
-<td>Change Manager</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Shut down and isolate asset</td>
-<td>Infra Engineer</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Perform data wipe or disk destruction</td>
-<td>Infra Engineer</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Update CMDB status to Retired</td>
-<td>Asset Manager</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Arrange physical disposal</td>
-<td>Facilities</td>
+<td>90 days, owner agrees</td>
+<td><em>Retired</em></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="data-wiping-standards">Data Wiping Standards<a class="headerlink" href="#data-wiping-standards" title="Permanent link">&para;</a></h2>
-<p>Data must be handled appropriately based on asset classification.</p>
-<ul>
-<li><strong>Standard HDD/SSD</strong> — NIST 800-88 compliant wipe (e.g., <code>shred</code>, <code>blkdiscard</code> for SSDs, or Blancco)</li>
-<li><strong>Cloud volumes</strong> — delete volume and snapshot; confirm no residual in object storage</li>
-<li><strong>Encrypted disks</strong> — key destruction sufficient if full-disk encryption was active</li>
-<li><strong>Physical destruction</strong> — required for damaged media or devices holding sensitive data; use certified vendor</li>
-</ul>
-<p>Document the wipe method, tool version, and operator in the decommission ticket.</p>
-<hr />
-<h2 id="dependency-verification-checklist">Dependency Verification Checklist<a class="headerlink" href="#dependency-verification-checklist" title="Permanent link">&para;</a></h2>
-<p>Before any shutdown, confirm no live dependencies remain.</p>
+<p>Exceptions: devices without a network, stock, emergency systems that are normally off. Give them their own rule for the class.</p>
+<h2 id="retire-instead-of-delete">Retire instead of delete<a class="headerlink" href="#retire-instead-of-delete" title="Permanent link">&para;</a></h2>
+<p>Old incidents, changes and contracts point to the entry. If you delete it, nobody knows anymore what they were about.</p>
+<ol>
+<li>Set the status to <em>Retired</em>.</li>
+<li>Check the relationships. Does something that's running still point to it?</li>
+<li>Set the connected <strong>asset</strong> too: <em>Retired</em>, with <em>Disposed</em>, <em>Sold</em> and so on.</li>
+</ol>
+<p>For large numbers and regular cleanup, there's the <strong>CMDB Data Manager</strong>: rules for retiring, archiving and deleting, with approval by the owners. Don't write your own script for it.</p>
+<h2 id="duplicates">Duplicates<a class="headerlink" href="#duplicates" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Configuration</strong> → <strong>Identification/Reconciliation</strong> → <strong>De-duplication Tasks</strong>. Role to solve them: <code>sn_cmdb_admin</code>.</li>
+<li>Compare: which entry has the serial number, the relationships, the tickets? <strong>That one stays</strong>, not simply the newest.</li>
+<li>Use the wizard. It moves relationships and references to the one that stays.</li>
+<li>Look at the result: incidents still connected?</li>
+</ol>
+<p>In the <strong>CMDB Workspace</strong>, many tasks of the same kind can be solved with a template.</p>
+<p><strong>Prevent them:</strong> all imports go through identification rules. Cloned VMs need their own ID. Two sources with short and long names (<code>app01</code> and <code>app01.example.com</code>) need a rule.</p>
+<h2 id="each-month">Each month<a class="headerlink" href="#each-month" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check monitoring: no active alerts referencing this asset</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check load balancer / DNS: asset removed from rotation</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check backup jobs: exclude asset from backup schedules</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check application config: no references in connection strings or env vars</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check CMDB relationships: all upstream/downstream CIs reviewed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm with app owners in writing (email or ticket comment)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New duplicates: zero is the goal</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Stale entries: number falls</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Entries without a class (only <em>Configuration Item</em> or <em>Computer</em>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Retired entries with open incidents</li>
 </ul>
-<hr />
-<h2 id="physical-asset-disposal">Physical Asset Disposal<a class="headerlink" href="#physical-asset-disposal" title="Permanent link">&para;</a></h2>
-<p>For physical hardware leaving the organisation:</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use only approved WEEE-compliant disposal vendors</li>
-<li>Obtain a certificate of destruction for each device containing persistent storage</li>
-<li>Record vendor name, collection date, and certificate reference in the decommission ticket</li>
-<li>For leased equipment, coordinate return with the vendor before disposal</li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/t_CreateCMDBHealthStaleRule.html">Stale rules</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/t_ResolveDeDuplicationTask.html">De-duplication tasks</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/cmdb-data-management.html">CMDB Data Manager</a></li>
 </ul>
-<table>
-<thead>
-<tr>
-<th>Disposal Route</th>
-<th>When to Use</th>
-<th>Documentation Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Certified vendor</td>
-<td>End-of-life owned hardware</td>
-<td>Certificate of destruction</td>
-</tr>
-<tr>
-<td>Lease return</td>
-<td>Leased servers/laptops</td>
-<td>Vendor receipt</td>
-</tr>
-<tr>
-<td>Internal reuse</td>
-<td>Hardware reassigned to another team</td>
-<td>Asset transfer form</td>
-</tr>
-<tr>
-<td>Donation</td>
-<td>Non-sensitive, wiped end-user devices</td>
-<td>Wipe certificate + donor form</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cmdb-record-updates">CMDB Record Updates<a class="headerlink" href="#cmdb-record-updates" title="Permanent link">&para;</a></h2>
-<p>After decommission is complete, update the following:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Set CI status to <code>Retired</code> with retirement date</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove all active CI relationships</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Record disposal method and certificate reference in the CI notes field</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Close all open tickets linked to the CI</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify cost allocation team if the asset carried a cost code</li>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../configuration-management/">Inventory — Configuration Management</a></li>
+<li><a href="../hardware-lifecycle/">Inventory — Hardware Lifecycle</a></li>
 </ul>
 
 
@@ -8476,7 +8427,7 @@ Asset Cleanup and Decommission reference covering Overview, Decommission Workflo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

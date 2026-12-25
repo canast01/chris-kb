@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins.">
+        <meta name="description" content="Environment readiness: capacity, network, names, time, certificates, monitoring, backup and ownership, with read-only checks before a new system is built.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Environment Readiness Checklist", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/environment-readiness/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Environment Readiness Checklist", "url": "https://chrisanastasiadis.com/itsm/servicenow/lifecycle/environment-readiness/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Environment readiness: capacity, network, names, time, certificates, monitoring, backup and ownership, with read-only checks before a new system is built.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Environment Readiness Checklist - Chris KB" />
-<meta property="og:description" content="Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins." />
+<meta property="og:description" content="Environment readiness: capacity, network, names, time, certificates, monitoring, backup and ownership, with read-only checks before a new system is built." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/environment-readiness/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/lifecycle/environment-readiness/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Environment Readiness Checklist - Chris KB" />
-<meta property="twitter:description" content="Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins." />
+<meta property="twitter:description" content="Environment readiness: capacity, network, names, time, certificates, monitoring, backup and ownership, with read-only checks before a new system is built." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/lifecycle/environment-readiness/index.png" />
 </head>
   
@@ -8009,6 +8009,13 @@
       
       
       
+        <span class="md-tag">lifecycle</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8021,305 +8028,115 @@
 
 <h1 id="environment-readiness-checklist">Environment Readiness Checklist<a class="headerlink" href="#environment-readiness-checklist" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Validates that infrastructure is prepared to receive a new workload, application deployment, or system migration. Complete before any provisioning begins.
+Before you build a new system: is there room, network, sign-in, backup, and somebody who is responsible for it?
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<h2 id="readiness-assessment-flow">Readiness Assessment Flow<a class="headerlink" href="#readiness-assessment-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Readiness Assessment Flow diagram: Workload requirements, Check capacity CPU, memory, storage, Check the network VLAN, firewall, DNS, time" src="kroki-generated-8ecb6927-8b7f-358a-b9c3-5d92fc225b5d.svg" /></p>
-<h2 id="2-network-readiness">2. Network Readiness<a class="headerlink" href="#2-network-readiness" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Confirm VLAN exists on target switch/fabric</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>show<span class="w"> </span>vlan<span class="w"> </span>id<span class="w"> </span>&lt;vlan_id&gt;<span class="w">                 </span><span class="c1"># Cisco</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Get-VDPortgroup<span class="w"> </span>-VDSwitch<span class="w"> </span>vDS-Prod<span class="w">     </span><span class="c1"># VMware distributed switch</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Confirm IP address allocated and not in use</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>&lt;planned-ip&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"IP IN USE"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"IP available"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nmap<span class="w"> </span>-sn<span class="w"> </span>&lt;planned-ip&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># DNS A record created</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nslookup<span class="w"> </span>&lt;planned-hostname&gt;.example.com
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dig<span class="w"> </span>+short<span class="w"> </span>&lt;planned-hostname&gt;.example.com
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Firewall rules in place (test from source to destination)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;destination-ip&gt;<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>curl<span class="w"> </span>-s<span class="w"> </span>--connect-timeout<span class="w"> </span><span class="m">5</span><span class="w"> </span>https://&lt;destination&gt;:&lt;port&gt;/
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># NTP reachability</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"^*"</span><span class="w">        </span><span class="c1"># confirm preferred source</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>ntpdate<span class="w"> </span>-q<span class="w"> </span>ntp.example.com
+<p><img alt="Environment Readiness Checklist diagram: Capacity, Network and names, Security, Monitoring and backup, Owner, Ready to build" src="kroki-generated-da7fed2d-8d96-33fd-9e81-29cba8bbe313.svg" /></p>
+<p>All commands here only read.</p>
+<h2 id="capacity">Capacity<a class="headerlink" href="#capacity" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Enough CPU, memory and storage, <strong>even if one host fails</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Growth for the next year included</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Licenses are there: operating system, database, backup, monitoring</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># vSphere: room in the cluster and on the datastores</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="p">&lt;</span><span class="n">cluster</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CPU %'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span><span class="p">)}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'RAM %'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span><span class="p">)}}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Free %'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">)}}</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Network Check</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VLAN provisioned</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>IP address reserved</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>DNS A record created</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>DNS PTR record created</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Firewall rules approved and active</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>NTP server reachable</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Load balancer VIP configured (if needed)</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>SSL certificate issued / ready</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="3-security-readiness">3. Security Readiness<a class="headerlink" href="#3-security-readiness" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Confirm CyberArk PAM account created for server</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># CyberArk: Accounts → Add Account → Managed System: &lt;hostname&gt;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check SSH hardening baseline</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"PermitRootLogin|PasswordAuthentication|MaxAuthTries|Protocol"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># SELinux / AppArmor enforcing</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>getenforce<span class="w">                         </span><span class="c1"># should return "Enforcing"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>aa-status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"profiles in enforce"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Check OS baseline applied</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>oscap<span class="w"> </span>xccdf<span class="w"> </span><span class="nb">eval</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--profile<span class="w"> </span>xccdf_org.ssgproject.content_profile_cis_server_l1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--results<span class="w"> </span>/tmp/oscap-results.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>/usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+<p>With four hosts, each may be used up to 75 % at most, so that three can carry everything.</p>
+<h2 id="network-and-names">Network and names<a class="headerlink" href="#network-and-names" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VLAN is there on <strong>all</strong> hosts, not only on one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Address is reserved in the address management</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Name follows the rules and is in DNS, in both directions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Firewall rules are requested. That often takes longest</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dig<span class="w"> </span>+short<span class="w"> </span>app01.example.com<span class="w">          </span><span class="c1"># name to address</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dig<span class="w"> </span>+short<span class="w"> </span>-x<span class="w"> </span><span class="m">10</span>.20.30.41<span class="w">             </span><span class="c1"># address to name</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>db01.example.com<span class="w"> </span><span class="m">5432</span><span class="w">     </span><span class="c1"># from a server in the same network</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>chronyc<span class="w"> </span>sources<span class="w">                       </span><span class="c1"># * is the time source in use</span>
 </code></pre></div>
+<p><strong>A ping without an answer doesn't mean the address is free.</strong> Many devices don't answer. Only the address management counts.</p>
+<h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Which data is processed, and which protection does it need?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign-in through the directory, administrators in their own group</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Local administrator's password is in the vault</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Base image is up to date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Protection against malware is planned</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate is requested, and renewal is <strong>automatic</strong></li>
+</ul>
+<h2 id="monitoring-and-backup">Monitoring and backup<a class="headerlink" href="#monitoring-and-backup" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring reaches the network of the new server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It's clear who gets alerts, and what has to be done then</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup: how much data may be lost (RPO), how long may a restore take (RTO)? The department decides that</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup has enough room and time in the night</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logs go to a central place</li>
+</ul>
+<h2 id="responsibility">Responsibility<a class="headerlink" href="#responsibility" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Technical and business owner, both by name</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Who installs updates, and when?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> End date, if it's only for a project</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Entry in ServiceNow is prepared</li>
+</ul>
+<p><strong>Without an owner, don't build.</strong> Such servers stay forever, and nobody dares to switch them off.</p>
+<h2 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Security Check</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PAM / CyberArk account created</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>SSH key-based auth only</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>OS security baseline applied</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Host-based firewall configured</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Antivirus / EDR agent installed</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Vulnerability scan clean</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>TLS certificate valid and trusted</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="4-monitoring-readiness">4. Monitoring Readiness<a class="headerlink" href="#4-monitoring-readiness" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Install and verify Prometheus node_exporter</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>node_exporter
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:9100/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"node_uname_info"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Confirm host visible in Prometheus/Grafana</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://prometheus:9090/api/v1/query?query=up{instance='&lt;host&gt;:9100'}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin)['data']['result'])"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Windows — confirm monitoring agent</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Get-Service<span class="w"> </span><span class="s2">"Prometheus Windows Exporter"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Status
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># or for Zabbix / SCOM</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Get-Service<span class="w"> </span><span class="s2">"Zabbix Agent"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Status
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Monitoring Check</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Monitoring agent installed and running</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Host visible in monitoring platform</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Alerting rules configured</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Dashboard available</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Log forwarding configured (syslog/Splunk)</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>On-call escalation configured</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="5-backup-readiness">5. Backup Readiness<a class="headerlink" href="#5-backup-readiness" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Veeam — confirm backup job exists and targets new VM</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Get-VBRJob<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.GetObjectsInJob<span class="o">()</span>.Name<span class="w"> </span>-like<span class="w"> </span><span class="s2">"*HOSTNAME*"</span><span class="o">}</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Commvault — confirm client registered</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>qlist<span class="w"> </span>client<span class="w"> </span>-name<span class="w"> </span>HOSTNAME
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Run first backup and verify</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Start-VBRJob<span class="w"> </span>-Job<span class="w"> </span><span class="s2">"Production VMs"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Get-VBRSession<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span>JobName<span class="w"> </span>-like<span class="w"> </span><span class="s2">"*Production VMs*"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">1</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Backup Check</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup job includes new system</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Backup policy meets RPO requirement</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Retention period configured</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>First backup completed successfully</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Restore test performed</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="6-documentation-and-cmdb">6. Documentation and CMDB<a class="headerlink" href="#6-documentation-and-cmdb" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Items to complete before handover</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># → CMDB entry created with: hostname, IP, owner, location, specs, environment</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># → Run book / system overview doc drafted</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># → Support contact assigned</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># → Patch schedule assigned</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Documentation</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CMDB entry created</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>System owner assigned</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Patch schedule set</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>Runbook / system doc available</td>
-<td>☐</td>
-</tr>
-<tr>
-<td>DR/recovery procedure documented</td>
-<td>☐</td>
-</tr>
-</tbody>
-</table>
-<h2 id="readiness-sign-off">Readiness Sign-Off<a class="headerlink" href="#readiness-sign-off" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Domain</th>
-<th>Status</th>
-<th>Signed Off By</th>
+<th>Area</th>
+<th>Ready</th>
+<th>Open, until when</th>
+<th>By</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Capacity</td>
-<td>☐ Ready / ☐ Blocked</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Network</td>
-<td>☐ Ready / ☐ Blocked</td>
+<td>Network and names</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
 <td>Security</td>
-<td>☐ Ready / ☐ Blocked</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Monitoring</td>
-<td>☐ Ready / ☐ Blocked</td>
+<td>Monitoring and backup</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
-<td>Backup</td>
-<td>☐ Ready / ☐ Blocked</td>
+<td>Responsibility</td>
 <td></td>
-</tr>
-<tr>
-<td>Documentation</td>
-<td>☐ Ready / ☐ Blocked</td>
 <td></td>
-</tr>
-<tr>
-<td><strong>Overall</strong></td>
-<td>☐ <strong>Ready</strong> / ☐ <strong>Not Ready</strong></td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://chrony-project.org/documentation.html">chronyc</a></li>
+<li><a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/get-vmhost">PowerCLI: Get-VMHost</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../system-onboarding/">System Onboarding Procedure</a></li>
+<li><a href="../../asset-inventory/ownership/">Asset Ownership and Accountability</a></li>
+</ul>
 
 
 
@@ -8342,7 +8159,7 @@ Validates that infrastructure is prepared to receive a new workload, application
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

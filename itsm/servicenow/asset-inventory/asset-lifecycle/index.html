@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections.">
+        <meta name="description" content="Asset lifecycle in ServiceNow: stages and states, receive a device, replacement planning by age and vendor dates, and a budget for the next three years.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Lifecycle Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Asset Lifecycle Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset lifecycle in ServiceNow: stages and states, receive a device, replacement planning by age and vendor dates, and a budget for the next three years.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Asset Lifecycle Management - Chris KB" />
-<meta property="og:description" content="Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections." />
+<meta property="og:description" content="Asset lifecycle in ServiceNow: stages and states, receive a device, replacement planning by age and vendor dates, and a budget for the next three years." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/asset-lifecycle/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-lifecycle/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Asset Lifecycle Management - Chris KB" />
-<meta property="twitter:description" content="Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections." />
+<meta property="twitter:description" content="Asset lifecycle in ServiceNow: stages and states, receive a device, replacement planning by age and vendor dates, and a budget for the next three years." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/asset-lifecycle/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">asset-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8321,200 +8328,151 @@
 
 <h1 id="asset-lifecycle-management">Asset Lifecycle Management<a class="headerlink" href="#asset-lifecycle-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning and 1 more sections.
+From the request to the replacement: who does what, which state it has in ServiceNow, and how to plan the money for it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Asset Lifecycle Management diagram: Lifecycle Stages, Refresh Cycles, EOL Tracking, Budget Planning, Roles and Responsibilities" src="kroki-generated-08376f38-76b8-397f-93cd-b545284bcc31.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Every asset moves through a predictable set of stages from procurement to disposal. Tracking these stages in the CMDB enables proactive refresh planning, accurate budgeting, and timely EOL management — avoiding the risk of running unsupported hardware or software in production.</p>
-<hr />
-<h2 id="lifecycle-stages">Lifecycle Stages<a class="headerlink" href="#lifecycle-stages" title="Permanent link">&para;</a></h2>
+<p><img alt="Asset Lifecycle Management diagram: Requested, On order, In stock, In use, In maintenance, Retired, returned" src="kroki-generated-f5db18a6-69bb-3b59-a370-46a5f85cf7f6.svg" /></p>
+<h2 id="who-does-what">Who does what<a class="headerlink" href="#who-does-what" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Stage</th>
-<th>Description</th>
-<th>CMDB Status</th>
+<th>State in ServiceNow</th>
+<th>Responsible</th>
+<th>Done when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Requested</td>
-<td>Purchase request raised, not yet approved</td>
-<td>Ordered</td>
+<td>Request</td>
+<td>Request, no asset yet</td>
+<td>Department</td>
+<td>Approved, with cost center</td>
 </tr>
 <tr>
-<td>Procurement</td>
-<td>PO raised, asset on order</td>
-<td>Ordered</td>
+<td>Order</td>
+<td><em>On order</em></td>
+<td>Purchasing</td>
+<td>Order number is in the asset</td>
 </tr>
 <tr>
-<td>Receiving</td>
-<td>Asset received, tagged, and inventoried</td>
-<td>In Stock</td>
+<td>Receive</td>
+<td><em>In stock</em>, <em>Available</em></td>
+<td>Stockroom</td>
+<td>Serial number scanned, tag attached</td>
 </tr>
 <tr>
-<td>Deployment</td>
-<td>Asset configured and placed in service</td>
-<td>Active</td>
+<td>Hand out</td>
+<td><em>In use</em></td>
+<td>Service desk, operations</td>
+<td>Assigned to a person or place</td>
 </tr>
 <tr>
-<td>Operational</td>
-<td>Asset in production use</td>
-<td>Active</td>
+<td>Repair</td>
+<td><em>In maintenance</em>, or <em>In stock</em>, <em>Pending repair</em></td>
+<td>Service desk</td>
+<td>Back, or replaced</td>
 </tr>
 <tr>
-<td>Under Review</td>
-<td>Flagged for refresh, evaluation in progress</td>
-<td>Under Review</td>
+<td>Take back</td>
+<td><em>In stock</em></td>
+<td>Service desk</td>
+<td>Data erased, state checked</td>
 </tr>
 <tr>
-<td>Decommission</td>
-<td>Retirement approved, shutdown and wipe in progress</td>
-<td>Decommissioning</td>
-</tr>
-<tr>
-<td>Retired</td>
-<td>Disposed or returned; record closed</td>
-<td>Retired</td>
+<td>End</td>
+<td><em>Retired</em>, with the reason</td>
+<td>Asset manager</td>
+<td>Proof is attached</td>
 </tr>
 </tbody>
 </table>
-<p>Stage transitions must be reflected in the CMDB within 48 hours of the physical change.</p>
-<hr />
-<h2 id="refresh-cycles">Refresh Cycles<a class="headerlink" href="#refresh-cycles" title="Permanent link">&para;</a></h2>
-<p>Default refresh cycles by asset class. Adjust based on vendor support timelines and actual failure rates.</p>
-<table>
-<thead>
-<tr>
-<th>Asset Class</th>
-<th>Target Refresh Cycle</th>
-<th>EOL Warning Lead Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Physical servers</td>
-<td>5 years</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>Laptops / desktops</td>
-<td>4 years</td>
-<td>6 months</td>
-</tr>
-<tr>
-<td>Network switches</td>
-<td>7 years</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>Firewalls</td>
-<td>5 years</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>SAN / NAS storage</td>
-<td>5 years</td>
-<td>12 months</td>
-</tr>
-<tr>
-<td>UPS units</td>
-<td>7–10 years</td>
-<td>18 months</td>
-</tr>
-</tbody>
-</table>
-<p>Trigger a refresh review when: vendor EOL is announced, hardware failure rate exceeds 10% in a cohort, or the asset no longer meets performance requirements.</p>
-<hr />
-<h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
-<p>Maintain an EOL register separate from the main CMDB for forward planning. At minimum track:</p>
-<ul class="task-list">
-<li>Asset tag and CI reference</li>
-<li>Vendor EOL date (hardware and OS/firmware)</li>
-<li>Current contract / support end date</li>
-<li>Assigned refresh budget year</li>
-<li>
-<p>Owner and escalation contact</p>
-</li>
-<li class="task-list-item">
-<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review EOL register monthly for items within 12-month window</p>
-</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Raise refresh project request at least 6 months before EOL</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm vendor support extension availability if refresh is delayed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update CMDB with EOL dates from vendor bulletins as they are published</li>
-</ul>
-<hr />
-<h2 id="budget-planning">Budget Planning<a class="headerlink" href="#budget-planning" title="Permanent link">&para;</a></h2>
-<p>Asset refresh planning feeds directly into the annual capital budget cycle.</p>
-<p>Steps to prepare the refresh budget:</p>
+<p>All states: <a href="../asset-tracking/">Asset Tracking</a>. The technical side with vendor dates and erasing disks: <a href="../hardware-lifecycle/">Hardware Lifecycle</a>.</p>
+<h2 id="receive-a-device">Receive a device<a class="headerlink" href="#receive-a-device" title="Permanent link">&para;</a></h2>
+<p>The best moment for correct data is when the box is opened:</p>
 <ol>
-<li>Export all CIs with <code>Active</code> status and deployment date</li>
-<li>Apply refresh cycle per asset class to calculate projected refresh year</li>
-<li>Cross-reference with EOL register</li>
-<li>Estimate replacement cost per unit (use current vendor pricing + 10% contingency)</li>
-<li>Group by budget year and present to finance by agreed submission deadline</li>
+<li>Compare delivery note, order and content.</li>
+<li>Scan the serial number. Don't type it: O and 0 look the same.</li>
+<li>Attach the tag and enter it.</li>
+<li>Model, purchase date, price, cost center, warranty until.</li>
+<li>Stockroom and shelf.</li>
 </ol>
+<p>Without this step, everything later is guesswork.</p>
+<h2 id="what-needs-replacing-next">What needs replacing next?<a class="headerlink" href="#what-needs-replacing-next" title="Permanent link">&para;</a></h2>
+<p>For each device, the <strong>earliest</strong> of these dates counts:</p>
+<ul>
+<li>End of support by the vendor</li>
+<li>End of the contract that can no longer be extended</li>
+<li>Planned age, for example five years for servers</li>
+<li>Room or performance runs out</li>
+</ul>
+<p>And because of the time for purchase and moving, start 6 to 18 months earlier.</p>
+<h2 id="budget-for-three-years">Budget for three years<a class="headerlink" href="#budget-for-three-years" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List of assets <em>In use</em> with model, purchase date and end of support.</li>
+<li>Calculate the year of replacement as above.</li>
+<li>Price per kind <strong>today</strong>, plus a reserve. Ask the vendor, prices for memory and storage change quickly.</li>
+<li>Add: licenses, support, installation, power, network ports, disposal.</li>
+<li>Check for alternatives: do we still need it? Virtual, cloud, used parts?</li>
+</ol>
+<p>An example with invented numbers:</p>
 <table>
 <thead>
 <tr>
-<th>Budget Year</th>
-<th>Assets Due for Refresh</th>
-<th>Estimated Cost</th>
+<th>Kind</th>
+<th>2027</th>
+<th>2028</th>
+<th>2029</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2026</td>
-<td>(from CMDB export)</td>
-<td>TBD</td>
+<td>Servers</td>
+<td>4 × 14,000 = 56,000</td>
+<td>0</td>
+<td>6 × 15,000 = 90,000</td>
 </tr>
 <tr>
-<td>2027</td>
-<td>(from CMDB export)</td>
-<td>TBD</td>
+<td>Switches</td>
+<td>2 × 9,000 = 18,000</td>
+<td>2 × 9,500 = 19,000</td>
+<td>0</td>
 </tr>
 <tr>
-<td>2028</td>
-<td>(from CMDB export)</td>
-<td>TBD</td>
+<td>Laptops</td>
+<td>60 × 1,200 = 72,000</td>
+<td>60 × 1,250 = 75,000</td>
+<td>60 × 1,300 = 78,000</td>
+</tr>
+<tr>
+<td><strong>Sum</strong></td>
+<td><strong>146,000</strong></td>
+<td><strong>94,000</strong></td>
+<td><strong>168,000</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="roles-and-responsibilities">Roles and Responsibilities<a class="headerlink" href="#roles-and-responsibilities" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Responsibility</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Asset Manager</td>
-<td>Maintain lifecycle register; own CMDB accuracy</td>
-</tr>
-<tr>
-<td>Infra Lead</td>
-<td>Trigger refresh projects; validate technical readiness</td>
-</tr>
-<tr>
-<td>Finance</td>
-<td>Approve capital spend; track depreciation</td>
-</tr>
-<tr>
-<td>Procurement</td>
-<td>Manage vendor relationships and purchase orders</td>
-</tr>
-<tr>
-<td>Change Manager</td>
-<td>Coordinate decommission within change process</td>
-</tr>
-</tbody>
-</table>
+<p>If one year stands out, bring part of it forward. Finance likes even numbers. For everything that's postponed, write down the risk and <strong>who accepts it</strong>.</p>
+<h2 id="small-things-with-a-large-effect">Small things with a large effect<a class="headerlink" href="#small-things-with-a-large-effect" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Take devices back on the last working day, with a task in the exit process.</li>
+<li>Look at the stock before you order.</li>
+<li>Devices older than their support never go to the internet.</li>
+<li>One model for each purpose: fewer spare parts and images.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/asset-management/t_SettingAssetStatesAndSubstates.html">States and substates</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/model-lifecycle-fields.html">Dates of a model</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/asset-lifecycle-disposal-ham.html">Refresh and disposal</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../support-contracts/">Inventory — Support Contracts</a></li>
+<li><a href="../hardware-lifecycle/">Inventory — Hardware Lifecycle</a></li>
+</ul>
 
 
 
@@ -8537,7 +8495,7 @@ Asset Lifecycle Management reference covering Overview, Lifecycle Stages, Refres
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     

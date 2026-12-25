@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CMDB Data Quality and Management reference covering Overview, Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow...">
+        <meta name="description" content="ServiceNow CMDB: classes and tables, relationships, what belongs in it, sources with priorities, goals for data quality, and queries that find gaps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CMDB Data Quality and Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cmdb/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CMDB Data Quality and Management reference covering Overview, Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CMDB Data Quality and Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cmdb/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow CMDB: classes and tables, relationships, what belongs in it, sources with priorities, goals for data quality, and queries that find gaps.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CMDB Data Quality and Management - Chris KB" />
-<meta property="og:description" content="CMDB Data Quality and Management reference covering Overview, Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow..." />
+<meta property="og:description" content="ServiceNow CMDB: classes and tables, relationships, what belongs in it, sources with priorities, goals for data quality, and queries that find gaps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/cmdb/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/cmdb/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CMDB Data Quality and Management - Chris KB" />
-<meta property="twitter:description" content="CMDB Data Quality and Management reference covering Overview, Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow..." />
+<meta property="twitter:description" content="ServiceNow CMDB: classes and tables, relationships, what belongs in it, sources with priorities, goals for data quality, and queries that find gaps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/cmdb/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">cmdb</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8321,155 +8328,183 @@
 
 <h1 id="cmdb-data-quality-and-management">CMDB Data Quality and Management<a class="headerlink" href="#cmdb-data-quality-and-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-CMDB Data Quality and Management reference covering Overview, Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow Integration Notes and 1 more sections.
+The CMDB answers one question: what happens if this fails? It only can if relationships and owners are right.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="CMDB Data Quality and Management diagram: Core Data Quality Dimensions, CI Relationships, Import Sources and Integration, ServiceNow Integration Notes" src="kroki-generated-96d7ae4b-5940-3a3c-9411-aaf86e7217b4.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A CMDB is only valuable if the data in it is trusted. Poor data quality leads to failed changes, missed impact assessments, and incorrect billing. This page covers the practices that keep CI records accurate, relationships meaningful, and import processes reliable.</p>
-<hr />
-<h2 id="core-data-quality-dimensions">Core Data Quality Dimensions<a class="headerlink" href="#core-data-quality-dimensions" title="Permanent link">&para;</a></h2>
-<p>Target these quality dimensions across all CI classes.</p>
+<p><img alt="CMDB Data Quality and Management diagram: Service: online shop, Application, Database, VM app01, VM db01, ESXi cluster, Storage, depends on" src="kroki-generated-b660582b-ffd0-3fcc-b198-ce94e76e544c.svg" /></p>
+<h2 id="structure">Structure<a class="headerlink" href="#structure" title="Permanent link">&para;</a></h2>
+<p>Every entry is a <em>configuration item</em> (CI). Its class decides the table. Tables inherit fields from the one above:</p>
 <table>
 <thead>
 <tr>
-<th>Dimension</th>
-<th>Definition</th>
-<th>Target</th>
+<th>Table</th>
+<th>Contains</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Completeness</td>
-<td>All mandatory fields populated</td>
-<td>100%</td>
+<td><code>cmdb_ci</code></td>
+<td>Everything</td>
 </tr>
 <tr>
-<td>Accuracy</td>
-<td>Attribute values match discovered/actual state</td>
-<td>&gt; 95%</td>
+<td><code>cmdb_ci_computer</code></td>
+<td>Computers</td>
 </tr>
 <tr>
-<td>Timeliness</td>
-<td>Records updated within 48h of change</td>
-<td>&gt; 90%</td>
+<td><code>cmdb_ci_server</code></td>
+<td>Servers</td>
 </tr>
 <tr>
-<td>Consistency</td>
-<td>Naming and classification follows standards</td>
-<td>100%</td>
+<td><code>cmdb_ci_linux_server</code>, <code>cmdb_ci_win_server</code></td>
+<td>Servers by system</td>
 </tr>
 <tr>
-<td>Relationship</td>
-<td>CIs linked to upstream/downstream dependencies</td>
-<td>&gt; 80%</td>
+<td><code>cmdb_ci_vm_instance</code></td>
+<td>Virtual machines</td>
+</tr>
+<tr>
+<td><code>cmdb_ci_service</code></td>
+<td>Services</td>
+</tr>
+<tr>
+<td><code>cmdb_rel_ci</code></td>
+<td>Relationships: <em>parent</em>, <em>child</em>, <em>type</em></td>
 </tr>
 </tbody>
 </table>
-<p>Run a quality report monthly. Flag CIs scoring below threshold for remediation.</p>
-<hr />
-<h2 id="ci-relationships">CI Relationships<a class="headerlink" href="#ci-relationships" title="Permanent link">&para;</a></h2>
-<p>Relationships are what differentiate a CMDB from a flat asset spreadsheet. Common relationship types:</p>
+<p>Always choose the most exact class. A Linux server entered as <em>Computer</em> is missing in every report about servers.</p>
+<h2 id="what-belongs-in-it">What belongs in it?<a class="headerlink" href="#what-belongs-in-it" title="Permanent link">&para;</a></h2>
+<p>Ask for each kind: <strong>who makes which decision with it?</strong> No answer? Then leave it out. Start with production servers, their applications and the ten most important services. A small correct CMDB is better than a large wrong one.</p>
+<h2 id="relationships">Relationships<a class="headerlink" href="#relationships" title="Permanent link">&para;</a></h2>
+<p>A relationship has two directions with their own names, for example <em>Runs on::Runs</em> or <em>Depends on::Used by</em>. At least these should be there:</p>
 <ul>
-<li><strong>Hosted on</strong> — Application CI hosted on a server CI</li>
-<li><strong>Depends on</strong> — Service depends on a database CI</li>
-<li><strong>Connected to</strong> — Network device connected to another device</li>
-<li><strong>Runs on</strong> — Software running on an OS CI</li>
-<li><strong>Virtualised by</strong> — VM virtualised by a hypervisor CI</li>
+<li>Service → application</li>
+<li>Application → server and database</li>
+<li>VM → cluster → storage</li>
 </ul>
-<p>When onboarding a new CI, always map at minimum one upstream and one downstream relationship before marking the record as active.</p>
-<hr />
-<h2 id="import-sources-and-integration">Import Sources and Integration<a class="headerlink" href="#import-sources-and-integration" title="Permanent link">&para;</a></h2>
-<p>CIs should be populated from authoritative sources, not entered manually where avoidable.</p>
+<p>Test it with real life: take the last large failure. Would the map have shown who's affected?</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Source</th>
-<th>CI Classes</th>
-<th>Method</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ServiceNow Discovery</td>
-<td>Servers, network devices, VMs</td>
-<td>Scheduled probe</td>
+<td>Discovery</td>
+<td>Servers, network, storage in your own network</td>
 </tr>
 <tr>
-<td>AWS Config</td>
-<td>EC2, RDS, S3, VPC</td>
-<td>API integration</td>
+<td>Service Graph connectors</td>
+<td>AWS, Azure, Microsoft Intune, monitoring tools and others</td>
 </tr>
 <tr>
-<td>Azure Resource Graph</td>
-<td>All Azure resource types</td>
-<td>API integration</td>
+<td>Service Mapping</td>
+<td>Relationships of a service</td>
 </tr>
 <tr>
-<td>Ansible inventory</td>
-<td>Servers, containers</td>
-<td>Playbook fact export</td>
-</tr>
-<tr>
-<td>Manual import (CSV)</td>
-<td>Contracts, hardware not on-net</td>
-<td>Validated template import</td>
+<td>By hand</td>
+<td>Owner, importance, everything a scanner can't see</td>
 </tr>
 </tbody>
 </table>
-<p>Always validate imports against the CI naming standard before committing. Reject records with missing mandatory fields.</p>
-<hr />
-<h2 id="servicenow-integration-notes">ServiceNow Integration Notes<a class="headerlink" href="#servicenow-integration-notes" title="Permanent link">&para;</a></h2>
-<p>Key configuration items for ServiceNow CMDB integrations:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Discovery schedules set per environment (not a single global sweep)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Identification rules configured to prevent duplicate CI creation</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IRE (Identification and Reconciliation Engine) rules reviewed for each CI class</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Transform maps for CSV imports tested in dev before production</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Stale CI threshold set (e.g., flag CIs not discovered in 30 days)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CMDB Health Dashboard reviewed weekly by Asset Manager</li>
-</ul>
-<p>For reconciliation conflicts, prefer discovered data over manually entered data unless the CI is in a class excluded from discovery (e.g., third-party SaaS).</p>
-<hr />
-<h2 id="governance-and-review-cadence">Governance and Review Cadence<a class="headerlink" href="#governance-and-review-cadence" title="Permanent link">&para;</a></h2>
+<p><strong>Automatic values win over manual ones</strong>, except for owner and purpose. Set that as a reconciliation rule. Details: <a href="../configuration-management/">Configuration Management</a>.</p>
+<h2 id="goals">Goals<a class="headerlink" href="#goals" title="Permanent link">&para;</a></h2>
+<p>Examples to adapt:</p>
 <table>
 <thead>
 <tr>
-<th>Activity</th>
-<th>Frequency</th>
-<th>Owner</th>
+<th>What</th>
+<th>Goal</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CMDB health report review</td>
-<td>Weekly</td>
-<td>Asset Manager</td>
+<td>Servers with owner and support group</td>
+<td>100 %</td>
 </tr>
 <tr>
-<td>Stale CI remediation sprint</td>
-<td>Monthly</td>
-<td>Infra team</td>
+<td>Seen by Discovery in the last 14 days</td>
+<td>More than 95 %</td>
 </tr>
 <tr>
-<td>Relationship coverage review</td>
-<td>Quarterly</td>
-<td>Architect / CMDB Admin</td>
+<td>Duplicates</td>
+<td>None</td>
 </tr>
 <tr>
-<td>Full audit reconciliation</td>
-<td>Quarterly</td>
-<td>Asset Manager</td>
-</tr>
-<tr>
-<td>Naming standard review</td>
-<td>Annually</td>
-<td>Configuration Manager</td>
+<td>Important services with a complete map</td>
+<td>100 %</td>
 </tr>
 </tbody>
 </table>
+<h2 id="find-gaps">Find gaps<a class="headerlink" href="#find-gaps" title="Permanent link">&para;</a></h2>
+<p>In a list, right-click the last filter → <strong>Copy query</strong> gives you the text for a query. Or directly in the filter navigator:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cmdb_ci_server.list
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running servers without an owner</td>
+<td><code>operational_status=1^owned_byISEMPTY</code></td>
+</tr>
+<tr>
+<td>Without a support group</td>
+<td><code>operational_status=1^support_groupISEMPTY</code></td>
+</tr>
+<tr>
+<td>Not seen for 30 days</td>
+<td><code>operational_status=1^last_discovered&lt;javascript:gs.daysAgoStart(30)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Save them as reports and send them to the responsible people each month.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody trusts it</td>
+<td>Too much, too old</td>
+<td>Smaller scope, automatic sources</td>
+</tr>
+<tr>
+<td>Same server three times</td>
+<td>Several imports without identification</td>
+<td><a href="../cleanup/">Clean up</a></td>
+</tr>
+<tr>
+<td>Map ends at the server</td>
+<td>Applications missing</td>
+<td>Service Mapping, or by hand for the ten most important</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources_1">Sources<a class="headerlink" href="#sources_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/c_IdentificationRules.html">Identification rules</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/r_CMDBHealthMetrics.html">Health scores</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../environment-mapping/">Inventory — Environment Mapping</a></li>
+<li><a href="../audit/">Asset Audit Process</a></li>
+</ul>
 
 
 
@@ -8492,7 +8527,7 @@ CMDB Data Quality and Management reference covering Overview, Core Data Quality 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 14:40:46 UTC"><span class="timeago" datetime="2026-12-25T14:40:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 14:40:46 UTC">2026-12-25</span>
   </span>
 
     
