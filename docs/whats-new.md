@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-22 — ServiceNow change management and assets
+
+- 22 ServiceNow pages are rewritten from ServiceNow's own documentation: [change management](itsm/servicenow/change-management/index.md), [templates](itsm/servicenow/templates/index.md) and part of the [inventory](itsm/servicenow/asset-inventory/index.md). Eleven of them only had a diagram with "Component A".
+- New: [texts to copy](itsm/servicenow/templates/change-templates/index.md) for six frequent changes, a filled-in [change plan](itsm/servicenow/templates/change-plan-template/index.md), and a filled-in [root cause analysis](itsm/servicenow/templates/rca-template/index.md).
+- [Azure release notes](cloud/azure/release-notes.md): more VM sizes with an end date, and a warning that new VMs of old sizes can already fail.
+
 ### 2026-12-22 — Azure architecture, operations and troubleshooting
 
 - The last 22 Azure pages are rewritten from Microsoft's documentation. All of [Azure](cloud/azure/index.md) is now done.

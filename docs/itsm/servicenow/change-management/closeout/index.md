@@ -1,109 +1,96 @@
 ---
 tags:
   - servicenow
-description: "Change Closeout reference covering Overview, Closeout Checklist, Change Outcome Classification, PIR (Post-Implementation Review), Lessons Learned and 1..."
+  - change-management
+description: "Change closeout: choose an honest close code, clean up, update the CMDB, decide whether a review is needed, and learn from failed changes."
 ---
 # Change Closeout
 
 <div class="kb-summary">
-Change Closeout reference covering Overview, Closeout Checklist, Change Outcome Classification, PIR (Post-Implementation Review), Lessons Learned and 1 more sections.
+A change is only finished when it is written down, cleaned up, and the CMDB is right again.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-closeout_checklist: "Closeout Checklist" {shape: rectangle}
-change_outcome_classification: "Change Outcome Classification" {shape: rectangle}
-pir_postimplementation_review: "PIR (Post-Implementation Review)" {shape: rectangle}
-lessons_learned: "Lessons Learned" {shape: rectangle}
-cmdb_update_on_closeout: "CMDB Update on Closeout" {shape: rectangle}
+v: "Tested"
+c: "Clean up"
+m: "CMDB correct"
+r: "Review needed?"
+x: "Closed"
 
-closeout_checklist -> change_outcome_classification: uses
-change_outcome_classification -> pir_postimplementation_review: uses
-pir_postimplementation_review -> lessons_learned: uses
-lessons_learned -> cmdb_update_on_closeout: uses
+v -> c -> m -> r -> x
 ```
 
-## Overview
+## Close code
 
-Change closeout is the final phase of the change lifecycle. It ensures that the change is formally concluded, documentation is complete, CMDB records are updated, and any lessons learned are captured. Skipping closeout leaves the change process incomplete and can mask problems that should inform future changes.
+| Code | When |
+|---|---|
+| **Successful** | As planned, in time, nothing unexpected |
+| **Successful with issues** | Goal reached, but something was different from the plan |
+| **Unsuccessful** | Goal not reached, or went back |
 
----
+Nobody is blamed for *with issues*. If 100 % are *Successful*, people are not telling you something.
 
-## Closeout Checklist
+**Close notes** for the next person:
 
-Complete all items before setting change status to `Closed`.
+```text
+Done:       core switch 2 updated from 9.3(10) to 9.3(13), 22:05 to 22:41 CET
+Different:  restart took 19 instead of 12 minutes. Plan with 25 next time
+Tested:     ports, neighbors, 5 test servers, telephone. All good
+Open:       old firmware file is deleted on January 20, task CTASK0012345
+```
 
-- [ ] Implementation confirmed complete (or backout confirmed complete)
-- [ ] Post-change validation passed and signed off
-- [ ] All change window tasks ticked off in the implementation plan
-- [ ] Monitoring confirmed stable for the agreed observation period
-- [ ] All team members released from the change bridge
-- [ ] Incident tickets raised during the change window linked to the change record
-- [ ] Change ticket updated with actual start time, end time, and outcome
-- [ ] CMDB updated to reflect any CI modifications made during the change
-- [ ] PIR scheduled if change was Major, Emergency, or resulted in a backout
+## Before you close
 
----
+- [ ] Tests are finished and confirmed
+- [ ] Monitoring and alerts are on again
+- [ ] Snapshots, temporary rules, rights and accounts are gone, or have a task with a date
+- [ ] Documentation and diagrams are up to date
+- [ ] Incidents from the change are connected
+- [ ] Everybody is informed
+- [ ] All change tasks are closed
 
-## Change Outcome Classification
+## CMDB
 
-| Outcome               | Description                                             |
-|-----------------------|---------------------------------------------------------|
-| Successful            | Implemented as planned; no issues; validation passed    |
-| Successful with issues| Implemented but minor issues encountered and resolved   |
-| Backed out            | Change reversed due to failure or trigger condition met |
-| Partially implemented | Some tasks completed; remainder deferred                |
-| Cancelled             | Change not started within the approved window           |
+- [ ] New devices are there, removed ones are *Retired*
+- [ ] Version, address, place and owner are right
+- [ ] Relationships are right
 
-Set the outcome field on the ticket accurately. `Successful with issues` changes should have the issues described in the notes field.
+If Discovery does it by itself, look after the next run whether it worked.
 
----
+## Review
 
-## PIR (Post-Implementation Review)
+Needed after each emergency change, each time you had to go back, each incident caused by a change, and for large projects. 30 minutes within a week:
 
-A PIR is required for:
+1. What was planned, and what happened?
+2. What helped?
+3. What surprised us, and how could we have known before?
+4. What do we change? **One to three points, each with name and date.**
 
-- All Major changes
-- All Emergency changes
-- Any change that was backed out
-- Any change where unintended impact occurred
+It's about the process, not about who's to blame. Otherwise nobody will tell you anything next time.
 
-PIR agenda items:
+## Look at it as a whole
 
-1. What was the change, and did it achieve its objective?
-2. What went well?
-3. What went wrong or was unexpected?
-4. What would we do differently next time?
-5. Are there any follow-up actions required?
+Every three months:
 
-PIR output is stored in the change ticket and shared with the CAB at the next meeting.
+| Question | If it rises |
+|---|---|
+| Share of changes that failed | Better tests, smaller steps |
+| Share of emergency changes | Normal way is too slow, or there's a lack of planning |
+| Incidents within 2 days after a change | [Tests afterward](../change-validation/index.md) don't find enough |
+| Changes that took longer than planned | Estimate from old changes, not from feeling |
 
----
+ServiceNow has the *Change Success Score* for each team. It needs an *ITSM Professional* subscription. Use it to help, not as a ranking.
 
-## Lessons Learned
+## Sources
 
-Lessons from PIRs feed back into process improvement. Track recurring themes:
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
+- [Change Success Score](https://www.servicenow.com/docs/r/it-service-management/change-management/change-success-score.html)
 
-| Theme                         | Frequency | Action Taken                          |
-|-------------------------------|-----------|---------------------------------------|
-| Backout plan inadequate       | (count)   | Update backout plan template          |
-| Change window underestimated  | (count)   | Revise estimation guidance            |
-| Missing dependency identified | (count)   | Improve pre-change dependency check   |
-| Insufficient testing          | (count)   | Strengthen test plan requirements     |
+## See also
 
-Review lessons learned quarterly with the change management team. Update process documentation and templates as needed.
-
----
-
-## CMDB Update on Closeout
-
-Every closed change must leave the CMDB in an accurate state.
-
-- [ ] New CIs created during the change added to CMDB
-- [ ] Modified CIs updated (IP, OS version, config baseline)
-- [ ] Decommissioned CIs marked as Retired
-- [ ] CI relationships updated if dependencies changed
-- [ ] Change ticket linked to all affected CIs in CMDB
+- [Change Validation](../change-validation/index.md)
+- [Root Cause Analysis Template](../../templates/rca-template/index.md)

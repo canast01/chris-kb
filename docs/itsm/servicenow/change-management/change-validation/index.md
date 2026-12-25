@@ -1,115 +1,92 @@
 ---
 tags:
   - servicenow
+  - change-management
+description: "Change validation: record values before the change, compare after it, checks by kind of change, how long to watch, and who confirms the result."
 ---
 # Change Validation
 
-```bash
-# Service running
-systemctl status <service-name>
+<div class="kb-summary">
+Did it work, and is everything else still working? Measure before the change, so that you can compare afterward.
 
-# Process exists
-pgrep -a <process-name>
-
-# Port listening
-ss -tlnp | grep <port>
-
-# Recent errors in logs
-journalctl -u <service-name> --since "10 minutes ago" | grep -i error
-
-# HTTP endpoint health
-curl -sf http://localhost:<port>/health && echo "OK"
-```
-
-```bash
-# Check no active alerts after change
-# In Prometheus / Alertmanager:
-curl -s http://alertmanager:9093/api/v2/alerts | jq '[.[] | select(.status.state=="firing")]'
-
-# Check dashboard shows no anomalies — look for:
-# - Error rate spike
-# - Latency increase > 20% above baseline
-# - Resource utilisation jump (CPU, memory, disk I/O)
-```
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-validation_principles: "Validation Principles" {shape: rectangle}
-standard_validation_checklist: "Standard Validation Checklist" {shape: rectangle}
-validation_by_change_type: "Validation by Change Type" {shape: rectangle}
-monitoring_observation_period: "Monitoring Observation Period" {shape: rectangle}
-signoff: "Sign-Off" {shape: rectangle}
+b: "Before:\nmeasure"
+c: "Change"
+a: "After:\nsame measurement"
+u: "User tests"
+w: "Watch"
 
-validation_principles -> standard_validation_checklist: uses
-standard_validation_checklist -> validation_by_change_type: uses
-validation_by_change_type -> monitoring_observation_period: uses
-monitoring_observation_period -> signoff: uses
+b -> c -> a -> u -> w
+a -> b: "compare"
 ```
 
-## Overview
+## Before and after
 
-Validation confirms that a change achieved its intended outcome without introducing new problems. It is distinct from the implementation checklist — implementation confirms tasks were executed; validation confirms the service is healthy and behaving correctly. Both must be completed before a change is closed.
+If you only look afterward, you don't know whether an error is new. On Linux, for example:
 
----
+```bash
+state() {
+  systemctl --failed --no-legend --plain | awk '{print "failed", $1}'
+  ss -Htln | awk '{print "listens", $4}' | sort -u
+  findmnt -rn -o TARGET,SOURCE | sort
+  ip route | sort
+}
+state > before.txt
+# ... the change ...
+state > after.txt
+diff before.txt after.txt && echo "no difference"
+```
 
-## Validation Principles
+Each difference needs an explanation. Add the errors since the start:
 
-- Validate against the success criteria defined at the time of change approval — not a retrospective interpretation
-- Always check both the directly changed component and its dependencies
-- Validation must be performed by someone other than the sole implementer where possible
-- Time-box the validation period: agree the duration before the change window starts
+```bash
+journalctl -p err --since "1 hour ago" --no-pager | tail -30
+```
 
----
+## By kind of change
 
-## Standard Validation Checklist
+| Change | Check |
+|---|---|
+| Updates | New version is there, services run, nothing waits for a restart |
+| Application | Sign in, one real transaction, error rate, response time |
+| Network | Neighbors and routes as before, test destinations in **both** directions |
+| Database | Application can write, replication runs, backup job works |
+| Certificate | New end date, complete chain, from outside **and** from a phone |
+| Firewall | What's allowed works, **what's forbidden is still blocked** |
+| Storage | All paths back on every server, response time, no rebuild running |
 
-- [ ] Service health endpoint returns expected status
-- [ ] Application logs show no new errors or exceptions introduced by the change
-- [ ] Key user journeys tested (login, core function, data retrieval)
-- [ ] Monitoring dashboards reviewed — no unexpected alerts firing
-- [ ] Performance metrics within normal range (latency, error rate, queue depth)
-- [ ] Downstream services confirmed unaffected
-- [ ] Backup jobs still scheduled and functional
-- [ ] DNS, load balancer, and certificate status verified if networking was touched
+And always: monitoring is on again, and tonight's **backup** runs.
 
----
+## Who tests?
 
-## Validation by Change Type
+- Not only the person who did it. They test what they thought of.
+- Somebody from the department does something real. *The page loads* isn't a test.
+- Agree with them **before** who's available at 11 p.m.
 
-| Change Type              | Validation Focus                                          |
-|--------------------------|-----------------------------------------------------------|
-| OS patching              | Services restarted cleanly; no new errors in system logs  |
-| Application deployment   | Smoke test; error rate; key API endpoints return 200      |
-| Network change           | Connectivity between affected segments; routing correct   |
-| Database change          | Query execution; row counts; replication lag (if clustered)|
-| Certificate renewal      | TLS handshake succeeds; expiry date correct               |
-| Firewall rule change      | Expected traffic permitted; blocked traffic still blocked |
-| Storage change           | Read/write operations; capacity reported correctly        |
+## Watch
 
----
+| Risk | How long | Including |
+|---|---|---|
+| Low | 1 hour | |
+| Medium | Until the next working day, 11 a.m. | Morning load |
+| High | 2 to 3 working days | Night jobs, backup, first Monday |
 
-## Monitoring Observation Period
+Some errors only appear at the end of the month. Tell the on-call colleague what was changed. The first question for each new alert is: *what was changed?*
 
-After validation, maintain an elevated monitoring period proportional to risk.
+## Write it down
 
-| Risk Level | Observation Period | Who Monitors               |
-|------------|--------------------|-----------------------------|
-| Low        | 1 hour             | Implementing engineer       |
-| Medium     | 4 hours            | Implementing engineer       |
-| High       | 24 hours           | Engineer + on-call team     |
-| Critical   | 48–72 hours        | On-call team + management   |
+In the change: what was tested, by whom, at what time, with what result. In ServiceNow, that belongs in the task *Post implementation testing*. If something isn't right: a new incident, connected with the change.
 
-During the observation period, agree on escalation criteria. If a new alert fires within the observation window that may be related to the change, treat it as a post-change issue and raise an incident.
+## Sources
 
----
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
 
-## Sign-Off
+## See also
 
-Validation sign-off must be recorded in the change ticket before the change is closed.
-
-- [ ] Implementer confirms all validation checks passed
-- [ ] Change owner (or delegate) provides written sign-off in the ticket
-- [ ] If any check failed, document what was done to resolve it or why risk is accepted
-- [ ] Monitoring observation period confirmed active and owner assigned
-- [ ] Change status updated to reflect validated outcome
+- [Change Closeout](../closeout/index.md)
+- [Post-Upgrade Validation](../../lifecycle/post-upgrade-validation/index.md)

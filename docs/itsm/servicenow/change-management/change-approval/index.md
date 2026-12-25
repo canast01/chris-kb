@@ -1,154 +1,111 @@
 ---
 tags:
   - servicenow
-description: "Change Approval Process reference covering Change Types and Approval Requirements, CAB Approval Workflow, Risk Classification Matrix, ITSM Approval..."
+  - change-management
+description: "Change approval: who approves at which risk, what approvers should check, CAB meeting, emergency approval, freeze periods and frequent reasons for rejection."
 ---
 # Change Approval Process
 
 <div class="kb-summary">
-Change Approval Process reference covering Change Types and Approval Requirements, CAB Approval Workflow, Risk Classification Matrix, ITSM Approval Fields, Approval Checklist and 1 more sections.
+Small changes need little approval, risky ones a lot. This page says who decides, and what they should look at.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
 direction: down
 
-risk_classification_matrix: "Risk Classification Matrix" {shape: rectangle}
-itsm_approval_fields: "ITSM Approval Fields" {shape: rectangle}
-approval_checklist: "Approval Checklist" {shape: rectangle}
-common_rejection_reasons: "Common Rejection Reasons" {shape: rectangle}
-approval_tiers: "Approval Tiers" {shape: rectangle}
-cab_process: "CAB Process" {shape: rectangle}
+q: "Which type?"
+s: "Standard:\nalready approved"
+n: "Normal:\nrisk?"
+e: "Emergency:\n2 people, at once"
+l: "Low:\nteam lead"
+m: "Medium:\nCAB"
+h: "High:\nCAB and owner\nof the service"
 
-risk_classification_matrix -> itsm_approval_fields: uses
-itsm_approval_fields -> approval_checklist: uses
-approval_checklist -> common_rejection_reasons: uses
-common_rejection_reasons -> approval_tiers: uses
-approval_tiers -> cab_process: uses
+q -> s
+q -> n
+q -> e
+n -> l
+n -> m
+n -> h
 ```
 
-## Risk Classification Matrix
+## Who approves?
 
-| Impact ↓ / Likelihood → | Low | Medium | High |
+An example to adapt. How risk is measured: [Risk Assessment](../risk/index.md).
+
+| Type | Risk | Approval by | Hand in |
 |---|---|---|---|
-| Low | Low | Low | Medium |
-| Medium | Low | Medium | High |
-| High | Medium | High | Critical |
+| Standard | Always low | Nobody: the template is approved | Any time |
+| Normal | Low | Team lead | 2 working days before |
+| Normal | Medium | CAB | 5 working days before |
+| Normal | High | CAB, owner of the service, management | 10 working days before |
+| Emergency | Any | Two people from a fixed list | At once |
 
-- **Low / Medium**: Team lead approval
-- **High**: CAB approval required
-- **Critical**: CAB + service owner + management sign-off
+In ServiceNow, this belongs in a *change approval policy*. As delivered, a normal change needs two levels: technical approval in *Assess*, then CAB in *Authorize*.
 
-## ITSM Approval Fields
+**Nobody approves their own change.** That also applies to managers.
 
-Every RFC must include before approval:
+## What approvers should look at
 
-| Field | Requirement |
+1. Do I understand what's going to happen? If not, ask. That's not embarrassing.
+2. What's the worst that can happen, and who notices it?
+3. Is the way back **tested**? Does it fit in the planned time?
+4. Has it been done like this on a test system? What's different there?
+5. Are the right people there, also from neighbor teams?
+6. Is something else happening at the same time?
+
+An approval without reading is worse than none, because everybody relies on it.
+
+## Reasons for rejection
+
+| Reason | What helps |
 |---|---|
-| Business justification | Required |
-| Rollback plan | Required (tested in non-prod for High/Critical) |
-| Outage window | Required (start time, duration, affected services) |
-| Test results | Required for High risk |
-| Affected CIs | List all Configuration Items from CMDB |
-| Communication plan | Required for user-impacting changes |
+| No way back | Write it step by step, with duration |
+| Not tested | Do it on a test system, attach the result |
+| Conflict | Agree with the other team or choose another time |
+| Devices are missing | Add all of them under **Affected CIs** |
+| Nobody asked the owner | Get their consent in the change |
 
-## Approval Checklist
+## CAB meeting
 
-- [ ] RFC fully completed (no blank required fields)
-- [ ] Risk score calculated and documented
-- [ ] Rollback procedure documented and tested
-- [ ] Change window booked and communicated
-- [ ] Service owner has reviewed and approved
-- [ ] For High/Critical: CAB has reviewed in meeting (not async)
-- [ ] Post-implementation review scheduled
-- [ ] Related incidents/problems linked in ITSM
+The CAB (*Change Advisory Board*) advises on larger changes, usually once a week.
 
-## Common Rejection Reasons
+- The list goes out one or two days before. The meeting isn't for reading.
+- The person who does the change is there, or somebody who can answer questions.
+- Also look back: what went wrong last week?
+- **If hardly anything is ever discussed, the wrong changes are on the list.** Make standard changes out of them.
 
-| Reason | Remediation |
-|---|---|
-| No rollback plan | Document step-by-step rollback procedure |
-| Insufficient testing | Provide non-prod test evidence |
-| Change window conflicts | Coordinate with affected teams; rebook window |
-| Missing CMDB CIs | Update RFC with all affected configuration items |
-| No stakeholder sign-off | Obtain written approval from service owner |
+## Emergency
 
-## Overview
+Fixed list of people, with deputies, for day and night. Two of them approve: one knows the technology, one the business. By phone is fine; name and time go into the change. The complete text follows within one working day. See [Emergency Change Procedure](../emergency-change/index.md).
 
-The approval process ensures that changes are reviewed proportionally to their risk and impact before being implemented. Trivial changes should not require weeks of committee review; critical changes to production infrastructure should not be approved by a single engineer. The CAB (Change Advisory Board) and approval tiers below provide a framework for routing changes correctly.
+## Freeze periods
 
----
+For times such as the end of the financial year or a big sale:
 
-## Approval Tiers
+- In ServiceNow, enter them as a **blackout schedule**. Then they show up as conflicts by themselves.
+- Say exactly what's forbidden. *Nothing at all* is rarely right.
+- **Urgent security updates remain possible.** Attackers like holidays.
+- Plan the first days afterward. Otherwise everything happens at once.
 
-| Tier       | Change Type           | Approver(s)                  | Turnaround SLA  |
-|------------|-----------------------|------------------------------|-----------------|
-| Standard   | Pre-approved, low risk| Auto-approved (CAB pre-auth) | Same day        |
-| Normal     | Moderate risk         | CAB (weekly meeting)         | 5 business days |
-| Major      | High risk / wide impact | CAB + Senior Mgmt          | 10 business days|
-| Emergency  | P1 incident response  | Emergency CAB (2 approvers)  | 2 hours         |
+## Common problems
 
-Changes must be submitted with a completed change record before approval is sought. Incomplete records will be returned without review.
+| Problem | Cause | Solution |
+|---|---|---|
+| Stuck in *Assess* | Assignment group has no members, or the person is away | Check **Approvers**, set up a deputy |
+| Approver can't open the change | Only has `approval_user` | Details in the approval, or role `itil` |
+| Approval is requested again | The change went back to *New* | Intended, after important changes to the plan |
 
----
+## Sources
 
-## CAB Process
+- [Change approval policy](https://www.servicenow.com/docs/r/it-service-management/change-management/change-approval-policy.html)
+- [Change types](https://www.servicenow.com/docs/r/it-service-management/change-management/change-types.html)
+- [CAB Workbench](https://www.servicenow.com/docs/r/it-service-management/change-management/cab-workbench.html)
+- [Blackout and maintenance schedules](https://www.servicenow.com/docs/r/it-service-management/change-management/t_CreateBlkoutMaintSched.html)
 
-The CAB meets weekly (typically Thursday) to review Normal and Major changes scheduled for the following week.
+## See also
 
-- [ ] Submit change record at least 5 business days before the CAB meeting
-- [ ] Include risk score, implementation plan, backout plan, and test results
-- [ ] Confirm change window does not conflict with business freeze periods
-- [ ] Attend CAB meeting or nominate a delegate who can answer technical questions
-- [ ] Incorporate any CAB feedback before proceeding
-- [ ] Obtain written approval (ticket update) before starting implementation
-
-Minutes from each CAB meeting are stored in the change management log. Approval decisions are recorded directly on the change ticket.
-
----
-
-## Risk Scoring
-
-Each change is scored on impact and likelihood before submission to CAB.
-
-| Score | Impact Description                         | Likelihood Description         |
-|-------|--------------------------------------------|--------------------------------|
-| 1     | Minimal — affects a single non-critical CI | Very unlikely — tested, routine|
-| 2     | Low — affects a service with redundancy    | Unlikely — similar changes done|
-| 3     | Medium — affects multiple users or services| Possible — some unknowns remain|
-| 4     | High — affects critical service or data    | Likely — new territory         |
-| 5     | Critical — potential for widespread outage | Near certain — high complexity |
-
-`Risk Score = Impact × Likelihood`
-
-- Score 1–4: Standard or Normal change
-- Score 5–9: Normal change with enhanced review
-- Score 10–25: Major change; Senior Mgmt approval required
-
----
-
-## Emergency Change Process
-
-Emergency changes are used only to resolve active P1/P2 incidents or prevent imminent outage.
-
-- [ ] Confirm P1/P2 incident is open and linked to the change ticket
-- [ ] Obtain approval from any two of: Change Manager, Infra Lead, CTO/VP Infra
-- [ ] Document what will be done, estimated duration, and backout plan (even if brief)
-- [ ] Implement with an engineer and an independent reviewer on the call
-- [ ] Retrospectively complete full change record within 24 hours of resolution
-- [ ] Emergency change reviewed at next CAB meeting for PIR
-
-Emergency changes are audited monthly. Excessive use indicates inadequate normal-process capacity.
-
----
-
-## Freeze Periods
-
-No Normal or Major changes are approved during these periods without explicit executive sign-off:
-
-| Period              | Dates (typical)             | Exception Process              |
-|---------------------|-----------------------------|--------------------------------|
-| Financial year-end  | Last 2 weeks of fiscal year | CTO + CFO approval required    |
-| Major product launch| Defined per project         | Change Manager + Exec sign-off |
-| Holiday period      | Dec 23 – Jan 3              | On-call team approval only     |
+- [Change Risk Assessment](../risk/index.md)
+- [Maintenance Windows — Planning](../../maintenance-windows/planning/index.md)

@@ -1,48 +1,107 @@
 ---
 tags:
   - servicenow
+  - change-management
+description: "ServiceNow change request: choose the type, fields that matter, the states from New to Closed, risk and conflicts, and a filled-in example."
 ---
 # Change Request (RFC)
 
-```markdown
-Title:          [INFRA] Upgrade PostgreSQL 14 → 15 on db-prod-01
-Description:    In-place major version upgrade using pg_upgrade.
-Justification:  PG14 EoL November 2026; security patches no longer issued.
-Systems:        db-prod-01 (CMDB: CI-4421), app-server-01 (connection pool restart)
-Risk:           Medium — major version change; pg_upgrade has been tested
-Change Type:    Normal
-Window:         2026-05-12 22:00 UTC – 2026-05-13 01:00 UTC
-Rollback:       Restore from snapshot snap-xyz taken prior to upgrade; pg_upgrade preserves old cluster
+<div class="kb-summary">
+A good change request answers five questions: what, why, when, what could go wrong, and how do we get back?
 
-Implementation Steps:
-  1. Take VM snapshot at 21:50 UTC
-  2. Stop application connection pool on app-server-01
-  3. Stop postgresql-14.service
-  4. Run: pg_upgrade -b /usr/lib/postgresql/14/bin -B /usr/lib/postgresql/15/bin -d /var/lib/postgresql/14/main -D /var/lib/postgresql/15/main
-  5. Start postgresql-15.service
-  6. Run ./analyze_new_cluster.sh
-  7. Start application connection pool
-  8. Smoke test: psql -c "SELECT version();" and application health check
-
-Validation:
-  - psql SELECT version() returns PostgreSQL 15.x
-  - Application health endpoint returns HTTP 200
-  - Error rate = 0% for 30 min post-restart
-
-Rollback Steps:
-  1. Stop postgresql-15
-  2. Restore VM to snapshot snap-xyz
-  3. Start postgresql-14
-  4. Notify stakeholders
-```
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+n: "New"
+as: "Assess:\ntechnical check"
+au: "Authorize:\nCAB"
+s: "Scheduled"
+i: "Implement"
+r: "Review"
+c: "Closed"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+n -> as -> au -> s -> i -> r -> c
+n -> s: "standard"
+n -> au: "emergency"
 ```
+
+## Which type?
+
+| Type | Approval | For |
+|---|---|---|
+| **Standard** | Already given with the template | Often, small, always the same: [catalog](../standard-changes/index.md) |
+| **Normal** | Technical check, then CAB | Everything else |
+| **Emergency** | CAB approval group, without *Assess* | Service is down or in acute danger: [Emergency](../emergency-changes/index.md) |
+
+## Create it
+
+**Change** → **Create New**. Or from an incident or problem: right-click the header → **Create Normal Change**. Then they're connected. Role: `itil` or `sn_change_write`.
+
+| Field | What belongs in it |
+|---|---|
+| **Short description** | Verb, thing, place: *Update firmware of core switch 2, data center North* |
+| **Configuration item** | The real device or service. Without it, ServiceNow finds no conflicts |
+| **Planned start and end date** | Including tests **and** the time to go back |
+| **Justification** | What happens if we don't do it? |
+| **Implementation plan** | Numbered steps that a colleague could follow |
+| **Risk and impact analysis** | Who notices what, in the worst case? |
+| **Backout plan** | Steps back, duration, and the latest time for the decision |
+| **Test plan** | How do you prove that it works? Who tests? |
+
+After approval, the fields are locked. If you have to change something important, the change goes back to *New* and is approved again. That's intended.
+
+## Example
+
+```text
+Short description:   Update firmware of core switch 2, data center North
+Justification:       Security hole in the present version; vendor recommends the update
+Implementation plan: 1. Save the configuration, compare with yesterday's
+                     2. Check that core switch 1 is active for all networks
+                     3. Load the firmware, restart (about 12 minutes)
+                     4. Check ports, routes and neighbors against the list in the attachment
+Risk and impact:     No failure expected, because switch 1 takes over.
+                     Worst case: network of the data center is down until the way back is done
+Backout plan:        Start the old firmware from the second partition, 15 minutes.
+                     Decision at 23:15 at the latest
+Test plan:           Monitoring green, 5 test servers reachable, telephone works.
+                     Tester: network on-call
+```
+
+## Risk and conflicts
+
+- **Risk:** ServiceNow calculates it from rules (*Risk Calculator*) and, if set up, from questions you answer (*Risk Assessment*). With both, the **higher** value counts.
+- **Conflicts:** ServiceNow looks whether the device, or one it depends on, already has a change, is outside its maintenance window or in a blackout period. This needs configuration item, start and end.
+
+A conflict is a hint. You can still go on, but write down why.
+
+## During and after
+
+1. **Implement** when you start, not hours later. Then others see it.
+2. Note deviations from the plan in the work notes, with time.
+3. **Review:** did it work? Enter the close code honestly. *Successful with issues* helps more than a nice statistic.
+4. Update the configuration item if version, place or owner changed.
+
+To repeat a change, use **Copy Change** in the menu of the old one, and check every field. Standard changes can't be copied; create them from the catalog.
+
+## Common problems
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Fields can't be edited | Already approved | Ask for it to go back to *New*, or copy it |
+| Nobody approves | Wrong or empty group | Look at the related list **Approvers** |
+| No conflicts found although there are some | Configuration item or its relationships are missing | [CMDB](../../asset-inventory/cmdb/index.md) |
+
+## Sources
+
+- [Create a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_CreateAChange.html)
+- [States](https://www.servicenow.com/docs/r/it-service-management/change-management/c_ChangeStateModel.html)
+- [Risk](https://www.servicenow.com/docs/r/it-service-management/change-management/c_RskAsmtCalc.html)
+- [Conflicts](https://www.servicenow.com/docs/r/it-service-management/change-management/c_ConflictDetection.html)
+
+## See also
+
+- [Risk Assessment](../risk/index.md)
+- [Backout Plan](../backout-plan/index.md)

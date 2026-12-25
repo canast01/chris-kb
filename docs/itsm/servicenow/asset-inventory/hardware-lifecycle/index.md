@@ -1,31 +1,81 @@
 ---
 tags:
   - servicenow
+  - asset-management
+description: "Hardware lifecycle: the vendor dates that matter, plan replacements, firmware overview, decommission a device, erase or destroy disks safely, and keep the proof."
 ---
 # Inventory — Hardware Lifecycle
 
-```bash
-# Dell — check and update firmware via iDRAC
-racadm getversion                        # current firmware versions
-racadm fwupdate -g -u -a <tftp-server>  # update all components
+<div class="kb-summary">
+From purchase to disposal: plan replacements in time, and get rid of old devices without giving away your data.
 
-# HPE iLO — firmware inventory
-hponcfg -f get_fw_version.xml
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
 
-# Check vendor EoS dates
-# Dell: https://www.dell.com/support/lifecycle/
-# HPE: https://support.hpe.com/hpesc/public/home
+```d2
+direction: right
 
-# Linux — check BIOS version
-dmidecode -t bios | grep -E "Version|Release Date"
+p: "Plan and buy"
+i: "Install"
+u: "Run"
+e: "End of support\nis near"
+d: "Decommission"
+w: "Erase or\ndestroy disks"
+o: "Dispose,\nwith proof"
 
-# Check if fwupd supports the device
-fwupdmgr get-devices
-fwupdmgr refresh && fwupdmgr update  # update via LVFS
+p -> i -> u -> e -> d -> w -> o
 ```
 
+## Dates from the vendor
+
+| Date | Means | Do |
+|---|---|---|
+| End of sale | Can't be bought anymore | Buy the last expansions. Plan the successor |
+| End of support | No regular help or parts anymore | Must be replaced **before** that |
+| End of extended support | Only limited help until here | Only as a bridge, with a date |
+| End of life | Vendor has finished with it | Shouldn't be running anymore |
+
+ServiceNow stores them at the **model**, not at each device. So one entry covers all devices of the same type. *Publisher* dates come from the vendor, *Internal* ones are your own.
+
+**Security updates usually end with support.** For firewalls and other devices at the internet, that's the date that counts, even if they still work well.
+
+## Plan replacements
+
+| Device | Usual time | Start planning |
+|---|---|---|
+| Server | 5 to 7 years | 12 months before |
+| Storage | 5 to 7 years | 18 months before, because data has to move |
+| Switch | 7 to 10 years | 12 months before |
+| Firewall | 5 to 7 years | 12 months before |
+| Laptop | 3 to 5 years | 6 months before |
+| UPS battery | 3 to 5 years | At the yearly test |
+
+These are common values, not rules. What counts are the vendor's dates, failures and power use.
+
+## Firmware at a glance
+
+```bash
+sudo dmidecode -s bios-version
+sudo dmidecode -s bios-release-date
+fwupdmgr get-devices          # which devices can fwupd update?
+fwupdmgr get-updates          # only shows, installs nothing
+```
+
+An update needs a [change](../../change-management/change-request/index.md) with a way back. Often there's none for firmware.
+
+## Decommission a device
+
+1. Who still uses it? Look at connections and ask the owner in writing.
+2. Is the data somewhere else, and was a restore tested?
+3. Switch it off and wait two to four weeks. **Don't remove anything yet.**
+4. Remove it from monitoring, backup, DNS, directory, firewall rules and licenses.
+5. Set the CI to *Retired* and the asset to *In stock*, *Pending disposal*.
+6. End the [support contract](../support-contracts/index.md) for this serial number.
+
+## Erase disks
+
 !!! danger "Erasing a disk can't be undone"
-    There are **no erase commands to copy here**. The old ones named `/dev/sda`, which is
+    There are **no erase commands to copy here**. Old ones named `/dev/sda`, which is
     often the computer's **main disk**. If they were run on the wrong disk, stop using that
     system and contact the data owner straight away.
 
@@ -39,13 +89,23 @@ fwupdmgr refresh && fwupdmgr update  # update via LVFS
 5. Check the result and keep the erase or destruction record. If it fails, keep the disk
    secure and follow your destruction process.
 
-```d2
-direction: down
+The usual guide is NIST SP 800-88. It knows three levels: *Clear* (overwrite), *Purge* (for example the disk's own secure erase or deleting its key) and *Destroy*. Think also of flash memory in switches, printers and controllers.
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+## Dispose
 
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
+- Give it only to a company with a contract for data protection. Count the devices at handover, by serial number.
+- Keep the **certificate** with serial numbers at the asset.
+- With *Hardware Asset Management*, a **disposal order** leads through it: verify assets, schedule the pickup, departure, confirmation of the vendor, documents. It can be canceled only until the transit stage.
+- At the end: asset to *Retired*, *Disposed*. Don't delete it.
+
+## Sources
+
+- [Lifecycle dates](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/model-lifecycle-fields.html)
+- [Stages of a disposal order](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/hardware-disposal-stages.html)
+- [Create a disposal order](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/create-disposal-order.html)
+- [NIST SP 800-88](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
+
+## See also
+
+- [Asset Lifecycle Management](../asset-lifecycle/index.md)
+- [System Decommission](../../lifecycle/system-decommission/index.md)

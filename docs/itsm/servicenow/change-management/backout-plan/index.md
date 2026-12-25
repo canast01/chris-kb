@@ -1,102 +1,99 @@
 ---
 tags:
   - servicenow
-description: "Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections."
+  - change-management
+description: "Backout plan: calculate the latest time for the decision, ways back by kind of change, an example to copy, and what to do after going back."
 ---
 # Backout Plan
 
 <div class="kb-summary">
-Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections.
+How do we get back, how long does it take, and when at the latest do we decide? Written before the change, not during it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 ```d2
 direction: down
 
-backout_criteria: "Backout Criteria" {shape: rectangle}
-backout_steps_template: "Backout Steps Template" {shape: rectangle}
-backout_checklist: "Backout Checklist" {shape: rectangle}
-validation_after_backout: "Validation After Backout" {shape: rectangle}
-postbackout_communication: "Post-Backout Communication" {shape: rectangle}
+s: "Start"
+t: "Working?"
+d: "Time for the\ndecision reached?"
+b: "Go back"
+v: "Test everything again"
+o: "Done"
 
-backout_criteria -> backout_steps_template: uses
-backout_steps_template -> backout_checklist: uses
-backout_checklist -> validation_after_backout: uses
-validation_after_backout -> postbackout_communication: uses
+s -> t
+t -> o: "yes"
+t -> d: "no"
+d -> t: "not yet:\nkeep trying"
+d -> b: "yes:\nno discussion"
+b -> v
 ```
 
-## Overview
+## Calculate the latest time
 
-A backout plan defines exactly how to reverse a change if it fails or causes unintended impact. Every change with a risk score above 2 must have a documented backout plan approved before implementation begins. A vague "restore from backup" is not an acceptable backout plan — it must be specific, tested, and actionable in the heat of an incident.
+```text
+End of the window                      02:00
+- test after going back    20 min
+- way back, measured       35 min
+- reserve                  15 min
+= latest time to decide                00:50
+```
 
----
+At 00:50, if it isn't working, you go back. **Even if it's almost done.** Decide beforehand who says so. Ideally that's not the person who's typing.
 
-## Backout Criteria
+## When to go back
 
-Define trigger conditions clearly before the change window opens. The team should not need to debate whether to back out — the criteria decide it.
+- The service doesn't run by the time above.
+- More errors than before, and you don't know why.
+- Something happens that nobody expected.
+- A step can't be done as planned, and the plan has no answer.
+- Another service has problems.
 
-| Trigger Condition                              | Recommended Action       |
-|------------------------------------------------|--------------------------|
-| Service fails to come back online within X min | Initiate backout         |
-| Error rate exceeds pre-defined threshold       | Initiate backout         |
-| Monitoring alerts fire within rollback window  | Assess; likely backout   |
-| Dependency service reports degradation         | Assess; notify and pause |
-| Go/no-go check fails during implementation     | Stop and backout         |
+## Ways back
 
-Set the rollback decision deadline before starting — for example, "if service is not healthy by 02:30, we backout." Do not extend deadlines mid-window without explicit approval.
+| Change | Way back | Watch out |
+|---|---|---|
+| VM: update, setting | Snapshot | Delete it after 1 to 3 days. Not for domain controllers without thought, and not for databases that others write to |
+| Configuration | Saved file | Save it directly before the change |
+| Software package | Earlier version | Is it still in the repository? |
+| Database structure | Script for going back, or restore | **New data since then is lost** with a restore |
+| Network device | Saved configuration, automatic way back | Second way in |
+| Firmware | Often impossible | Ask the vendor before |
+| Certificate | Old certificate | Only works until it expires |
+| DNS | Old entry | Lower the TTL a day before |
+| Cloud, Terraform | Earlier version from Git, then `plan` | Deleted resources don't come back with their data |
 
----
+If there's **no** way back, say so in the change. Then the preparation has to be better, and the approval higher.
 
-## Backout Steps Template
+## Example
 
-Document backout steps as a numbered, executable list. Example structure:
+```text
+Way back for:     update of the web server from 1.26 to 1.28
+Prepared:         configuration saved to /root/before-CHG0031234.tgz, package 1.26 is there
+Decision:         at 00:50 at the latest, by <name>
+Steps:            1. Take web01 out of the load balancer                2 min
+                  2. Stop the service, install 1.26                     5 min
+                  3. Put the saved configuration back, start            3 min
+                  4. Test: start page, sign-in, order                  10 min
+                  5. Back into the load balancer, same for web02       15 min
+Tested:           on web-test on January 12, took 33 minutes
+```
 
-1. Stop the deployment or configuration process
-2. Revert configuration files from backup taken at step X of the implementation plan
-3. Restart affected services in dependency order
-4. Validate service health (checks listed in the Validation section)
-5. Notify the change bridge / incident bridge of backout status
-6. Open an incident ticket if service has not recovered within 15 minutes of backout completion
+## After going back
 
-Each step should include the exact command or GUI action, the expected output, and what to do if the output is not as expected.
+1. Test the same things as after a successful change.
+2. **Save logs before anything is cleaned up.** Otherwise it fails for the same reason next time.
+3. Inform everybody: [texts](../change-communication/index.md).
+4. Close the change as *Unsuccessful*, with cause.
+5. If the service is still disturbed: open an incident. Don't continue in the change.
+6. The next attempt is a **new** change that says what's different.
 
----
+## Sources
 
-## Backout Checklist
+- [Process a change request](https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html)
 
-- [ ] Backout plan written and reviewed by a peer before the change window
-- [ ] Snapshot, backup, or config export taken immediately before implementation
-- [ ] Rollback decision deadline agreed and documented
-- [ ] All team members on the change bridge aware of backout criteria
-- [ ] Backout has been tested in a non-production environment where possible
-- [ ] Backout duration estimated (does it fit within the change window?)
-- [ ] Customer / stakeholder communication drafted for backout scenario
+## See also
 
----
-
-## Validation After Backout
-
-After executing a backout, confirm the environment has returned to baseline state.
-
-| Check                            | Expected Result                      |
-|----------------------------------|--------------------------------------|
-| Service health endpoint          | HTTP 200 / healthy status            |
-| Application logs                 | No new errors introduced by change   |
-| Monitoring dashboards            | Metrics back to pre-change baseline  |
-| Downstream services              | No reported impact or degradation    |
-| CMDB / config records            | Reflect pre-change state             |
-
-Document backout completion time and validation results in the change ticket.
-
----
-
-## Post-Backout Communication
-
-Once backout is confirmed complete and the environment is stable:
-
-- Update the incident or change ticket with backout timestamp and outcome
-- Notify all stakeholders on the change distribution list
-- Keep the change status as `Backed Out` — do not mark it as `Successful`
-- Schedule a post-implementation review (PIR) within 5 business days
-- Identify root cause of backout trigger before rescheduling the change
+- [Rollback Procedure](../../lifecycle/rollback-procedure/index.md)
+- [Change Validation](../change-validation/index.md)

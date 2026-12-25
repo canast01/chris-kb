@@ -31,11 +31,12 @@ LDAP/vIDM). The token is valid for 5 hours; delete it with `DELETE /api/ni/auth/
 
 ```text
 read -rsp 'Password: ' PW; echo
-TOKEN=$(jq -n --arg u admin@local --arg p "$PW" '{username:$u,password:$p,domain:{domain_type:"LOCAL"}}' |
+TOKEN=$(printf %s "$PW" | jq -Rs '{username:"admin@local",password:.,domain:{domain_type:"LOCAL"}}' |
   curl -s --cacert "$CA" -H 'Content-Type: application/json' -d @- \
   https://aon.example.local/api/ni/auth/token | jq -r .token)
 unset PW
-curl -s --cacert "$CA" -H "Authorization: NetworkInsight $TOKEN" https://aon.example.local/api/ni/info/version
+printf 'header = "Authorization: NetworkInsight %s"\n' "$TOKEN" |
+  curl -s --cacert "$CA" -K - https://aon.example.local/api/ni/info/version
 ```
 
 ## Documented Paths

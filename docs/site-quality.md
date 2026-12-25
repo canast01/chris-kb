@@ -6,7 +6,7 @@ Quality gates and content standards for the chrisanastasiadis.com knowledge base
 
 ![Site Quality Dashboard — Diagram](assets/site-quality-diagram.svg)
 
-Generated: 2026-12-22
+Generated: 2026-12-25
 
 ## Current state
 
@@ -14,9 +14,9 @@ Generated: 2026-12-22
 |---|---:|
 | Total markdown pages | 2,851 |
 | Sections | 11 |
-| Pages with kb-summary | 2,666 |
+| Pages with kb-summary | 2,675 |
 | Pages with full-width ASCII diagram | 27 |
-| Pages with SVG diagrams | 854 |
+| Pages with SVG diagrams | 853 |
 | Pages with Mermaid diagrams | 519 |
 | Pages with tags | 2,823 |
 | Audit score | 54 / 55 |
