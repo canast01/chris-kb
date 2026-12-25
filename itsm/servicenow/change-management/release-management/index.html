@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Coordinates planning, scheduling, and execution of software and infrastructure releases to minimise risk and ensure controlled delivery.">
+        <meta name="description" content="Release management: kinds of releases, phases, go or no-go, ways to roll out with less risk, and how a release and its changes are connected in ServiceNow.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Release Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/release-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Coordinates planning, scheduling, and execution of software and infrastructure releases to minimise risk and ensure controlled delivery.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Release Management", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/release-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Release management: kinds of releases, phases, go or no-go, ways to roll out with less risk, and how a release and its changes are connected in ServiceNow.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Release Management - Chris KB" />
-<meta property="og:description" content="Coordinates planning, scheduling, and execution of software and infrastructure releases to minimise risk and ensure controlled delivery." />
+<meta property="og:description" content="Release management: kinds of releases, phases, go or no-go, ways to roll out with less risk, and how a release and its changes are connected in ServiceNow." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/release-management/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/change-management/release-management/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Release Management - Chris KB" />
-<meta property="twitter:description" content="Coordinates planning, scheduling, and execution of software and infrastructure releases to minimise risk and ensure controlled delivery." />
+<meta property="twitter:description" content="Release management: kinds of releases, phases, go or no-go, ways to roll out with less risk, and how a release and its changes are connected in ServiceNow." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/release-management/index.png" />
 </head>
   
@@ -8369,6 +8369,13 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8381,90 +8388,132 @@
 
 <h1 id="release-management">Release Management<a class="headerlink" href="#release-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Coordinates planning, scheduling, and execution of software and infrastructure releases to minimise risk and ensure controlled delivery.
+A release bundles several changes that belong together. This page shows how to plan it and when to stop it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Release Management diagram: Release Types, Release Lifecycle, Go / No-Go Decision, Post-Release Actions" src="kroki-generated-1e2b7109-e472-3e7c-adfb-500257185ad2.svg" /></p>
-<h2 id="release-types">Release Types<a class="headerlink" href="#release-types" title="Permanent link">&para;</a></h2>
+<p><img alt="Release Management diagram: Plan: what&#x27;s in it, Build and test, Go or no-go, Roll out: few, then all, Support for the first days, stopped" src="kroki-generated-1816267d-fea5-33b3-a2f5-294f6458d4cb.svg" /></p>
+<h2 id="release-or-change">Release or change?<a class="headerlink" href="#release-or-change" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Description</th>
-<th>Cadence</th>
-<th>Approval</th>
+<th></th>
+<th>Release</th>
+<th>Change</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Major release</td>
-<td>New features, architectural changes</td>
-<td>Quarterly / planned</td>
-<td>Full CAB</td>
+<td>Question</td>
+<td><strong>What</strong> do users get, and when?</td>
+<td><strong>How</strong> does it get to production, with what risk?</td>
 </tr>
 <tr>
-<td>Minor release</td>
-<td>Bug fixes, minor enhancements</td>
-<td>Monthly</td>
-<td>Team lead + service owner</td>
+<td>Contains</td>
+<td>Several features and corrections</td>
+<td>One technical step</td>
 </tr>
 <tr>
-<td>Patch / hotfix</td>
-<td>Security patch, critical bug fix</td>
-<td>As needed</td>
-<td>Emergency CAB or team lead</td>
-</tr>
-<tr>
-<td>Configuration release</td>
-<td>Config-only changes (no code)</td>
-<td>Weekly or ad hoc</td>
-<td>Standard change</td>
+<td>Example</td>
+<td>Version 5 of the shop</td>
+<td>Update the database for it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="release-lifecycle">Release Lifecycle<a class="headerlink" href="#release-lifecycle" title="Permanent link">&para;</a></h2>
-<h2 id="go-no-go-decision">Go / No-Go Decision<a class="headerlink" href="#go-no-go-decision" title="Permanent link">&para;</a></h2>
-<p>At the start of the change window, explicitly confirm go/no-go:</p>
+<p>A release has at least one change. Small teams with automatic deployments often need only changes.</p>
+<h2 id="kinds">Kinds<a class="headerlink" href="#kinds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Go Condition</th>
+<th>Kind</th>
+<th>Example</th>
+<th>Usual rhythm</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Source environment healthy</td>
-<td>All services green in staging</td>
+<td>Large</td>
+<td>New version, new structure</td>
+<td>1 to 4 times a year</td>
 </tr>
 <tr>
-<td>Target environment healthy</td>
-<td>No active incidents in prod</td>
+<td>Small</td>
+<td>Corrections, small additions</td>
+<td>Each month, or more often</td>
 </tr>
 <tr>
-<td>Team available</td>
-<td>Implementer + approver + on-call present</td>
-</tr>
-<tr>
-<td>Rollback confirmed available</td>
-<td>Rollback steps validated &lt; 4h ago</td>
-</tr>
-<tr>
-<td>Stakeholders notified</td>
-<td>Notification acknowledged</td>
+<td>Urgent</td>
+<td>Security hole</td>
+<td>At once, as an <a href="../emergency-change/">emergency change</a></td>
 </tr>
 </tbody>
 </table>
-<p>If any check fails: defer the release; communicate delay to stakeholders.</p>
-<h2 id="post-release-actions">Post-Release Actions<a class="headerlink" href="#post-release-actions" title="Permanent link">&para;</a></h2>
+<p><strong>Small and often is safer than large and rare.</strong> With few changes, you find the cause of an error quickly.</p>
+<h2 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Plan.</strong> Content, date, who depends on it? From an agreed day on, nothing new is added.</li>
+<li><strong>Build and test.</strong> The same package goes through all systems. Don't build it again for production.</li>
+<li><strong>Prepare.</strong> Changes, texts for users, training for the service desk, way back.</li>
+<li><strong>Go or no-go.</strong> One or two days before.</li>
+<li><strong>Roll out.</strong></li>
+<li><strong>Accompany.</strong> The team is available for the first days and looks at the incidents daily.</li>
+</ol>
+<h2 id="go-or-no-go">Go or no-go<a class="headerlink" href="#go-or-no-go" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No open error that stops people from working</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Tested by somebody from the department</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Way back is tested, also for the <strong>data</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Load test, if more users are expected</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service desk knows what's new and what's known not to work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Everybody needed is there in the first days</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All changes are approved, no freeze period</li>
+</ul>
+<p><strong>One person decides.</strong> Write down open points, with the reason why it still goes ahead.</p>
+<h2 id="roll-out-with-less-risk">Roll out with less risk<a class="headerlink" href="#roll-out-with-less-risk" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>How</th>
+<th>Suits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One after another (<em>rolling</em>)</td>
+<td>Replace one server after the other</td>
+<td>Several equal servers</td>
+</tr>
+<tr>
+<td>Two environments (<em>blue/green</em>)</td>
+<td>New one next to the old one, then switch over</td>
+<td>Fast way back needed</td>
+</tr>
+<tr>
+<td>Few first (<em>canary</em>)</td>
+<td>5 % of users, watch, then more</td>
+<td>Many users, good monitoring</td>
+</tr>
+<tr>
+<td>Switch in the program (<em>feature flag</em>)</td>
+<td>Installed but off</td>
+<td>New features</td>
+</tr>
+</tbody>
+</table>
+<p>For all of them: the <strong>database</strong> must work with the old and the new version during that time.</p>
+<h2 id="in-servicenow">In ServiceNow<a class="headerlink" href="#in-servicenow" title="Permanent link">&para;</a></h2>
+<p><em>Release Management</em> has its own records: product, release, features and tasks. Connect the changes to the release. If you plan in Jira or Azure DevOps, don't do it twice; a link in the change is enough.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Monitor for 30–60 min (production soak)</li>
-<li>Publish release notes to internal wiki / changelog</li>
-<li>Update CMDB with new software versions</li>
-<li>Close all linked change and release tickets</li>
-<li>Schedule post-release review for major releases (within 1 week)</li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/change-types.html">Change types</a></li>
+<li><a href="https://sre.google/workbook/canarying-releases/">Google: Canarying releases</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../deployment-procedure/">Deployment Procedure</a></li>
+<li><a href="../change-validation/">Change Validation</a></li>
 </ul>
 
 
@@ -8488,7 +8537,7 @@ Coordinates planning, scheduling, and execution of software and infrastructure r
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     

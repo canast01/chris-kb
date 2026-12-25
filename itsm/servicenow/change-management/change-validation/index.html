@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Change validation: record values before the change, compare after it, checks by kind of change, how long to watch, and who confirms the result.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Change Validation", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/change-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Change Validation", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/change-validation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Change validation: record values before the change, compare after it, checks by kind of change, how long to watch, and who confirms the result.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Change Validation - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Change validation: record values before the change, compare after it, checks by kind of change, how long to watch, and who confirms the result." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/change-validation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/change-management/change-validation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Change Validation - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Change validation: record values before the change, compare after it, checks by kind of change, how long to watch, and who confirms the result." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/change-validation/index.png" />
 </head>
   
@@ -8369,6 +8369,13 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8380,137 +8387,113 @@
 
 
 <h1 id="change-validation">Change Validation<a class="headerlink" href="#change-validation" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Service running</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Process exists</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>pgrep<span class="w"> </span>-a<span class="w"> </span>&lt;process-name&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Port listening</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Recent errors in logs</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service-name&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"10 minutes ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># HTTP endpoint health</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>curl<span class="w"> </span>-sf<span class="w"> </span>http://localhost:&lt;port&gt;/health<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK"</span>
+<div class="kb-summary">
+Did it work, and is everything else still working? Measure before the change, so that you can compare afterward.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="Change Validation diagram: Before: measure, Change, After: same measurement, User tests, Watch, compare" src="kroki-generated-5061699b-20a2-332a-9fc5-6a881bada53c.svg" /></p>
+<h2 id="before-and-after">Before and after<a class="headerlink" href="#before-and-after" title="Permanent link">&para;</a></h2>
+<p>If you only look afterward, you don't know whether an error is new. On Linux, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>state<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>systemctl<span class="w"> </span>--failed<span class="w"> </span>--no-legend<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print "failed", $1}'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>ss<span class="w"> </span>-Htln<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print "listens", $4}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>findmnt<span class="w"> </span>-rn<span class="w"> </span>-o<span class="w"> </span>TARGET,SOURCE<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>ip<span class="w"> </span>route<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="o">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>state<span class="w"> </span>&gt;<span class="w"> </span>before.txt
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># ... the change ...</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>state<span class="w"> </span>&gt;<span class="w"> </span>after.txt
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>diff<span class="w"> </span>before.txt<span class="w"> </span>after.txt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"no difference"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check no active alerts after change</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># In Prometheus / Alertmanager:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://alertmanager:9093/api/v2/alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'[.[] | select(.status.state=="firing")]'</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Check dashboard shows no anomalies — look for:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># - Error rate spike</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># - Latency increase &gt; 20% above baseline</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># - Resource utilisation jump (CPU, memory, disk I/O)</span>
+<p>Each difference needs an explanation. Add the errors since the start:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
 </code></pre></div>
-<p><img alt="Change Validation diagram: Validation Principles, Standard Validation Checklist, Validation by Change Type, Monitoring Observation Period, Sign-Off" src="kroki-generated-8054a2cf-4a82-3169-bf96-8506b6410ca4.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Validation confirms that a change achieved its intended outcome without introducing new problems. It is distinct from the implementation checklist — implementation confirms tasks were executed; validation confirms the service is healthy and behaving correctly. Both must be completed before a change is closed.</p>
-<hr />
-<h2 id="validation-principles">Validation Principles<a class="headerlink" href="#validation-principles" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Validate against the success criteria defined at the time of change approval — not a retrospective interpretation</li>
-<li>Always check both the directly changed component and its dependencies</li>
-<li>Validation must be performed by someone other than the sole implementer where possible</li>
-<li>Time-box the validation period: agree the duration before the change window starts</li>
-</ul>
-<hr />
-<h2 id="standard-validation-checklist">Standard Validation Checklist<a class="headerlink" href="#standard-validation-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service health endpoint returns expected status</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application logs show no new errors or exceptions introduced by the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Key user journeys tested (login, core function, data retrieval)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring dashboards reviewed — no unexpected alerts firing</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Performance metrics within normal range (latency, error rate, queue depth)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Downstream services confirmed unaffected</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup jobs still scheduled and functional</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DNS, load balancer, and certificate status verified if networking was touched</li>
-</ul>
-<hr />
-<h2 id="validation-by-change-type">Validation by Change Type<a class="headerlink" href="#validation-by-change-type" title="Permanent link">&para;</a></h2>
+<h2 id="by-kind-of-change">By kind of change<a class="headerlink" href="#by-kind-of-change" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Change Type</th>
-<th>Validation Focus</th>
+<th>Change</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>OS patching</td>
-<td>Services restarted cleanly; no new errors in system logs</td>
+<td>Updates</td>
+<td>New version is there, services run, nothing waits for a restart</td>
 </tr>
 <tr>
-<td>Application deployment</td>
-<td>Smoke test; error rate; key API endpoints return 200</td>
+<td>Application</td>
+<td>Sign in, one real transaction, error rate, response time</td>
 </tr>
 <tr>
-<td>Network change</td>
-<td>Connectivity between affected segments; routing correct</td>
+<td>Network</td>
+<td>Neighbors and routes as before, test destinations in <strong>both</strong> directions</td>
 </tr>
 <tr>
-<td>Database change</td>
-<td>Query execution; row counts; replication lag (if clustered)</td>
+<td>Database</td>
+<td>Application can write, replication runs, backup job works</td>
 </tr>
 <tr>
-<td>Certificate renewal</td>
-<td>TLS handshake succeeds; expiry date correct</td>
+<td>Certificate</td>
+<td>New end date, complete chain, from outside <strong>and</strong> from a phone</td>
 </tr>
 <tr>
-<td>Firewall rule change</td>
-<td>Expected traffic permitted; blocked traffic still blocked</td>
+<td>Firewall</td>
+<td>What's allowed works, <strong>what's forbidden is still blocked</strong></td>
 </tr>
 <tr>
-<td>Storage change</td>
-<td>Read/write operations; capacity reported correctly</td>
+<td>Storage</td>
+<td>All paths back on every server, response time, no rebuild running</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="monitoring-observation-period">Monitoring Observation Period<a class="headerlink" href="#monitoring-observation-period" title="Permanent link">&para;</a></h2>
-<p>After validation, maintain an elevated monitoring period proportional to risk.</p>
+<p>And always: monitoring is on again, and tonight's <strong>backup</strong> runs.</p>
+<h2 id="who-tests">Who tests?<a class="headerlink" href="#who-tests" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Not only the person who did it. They test what they thought of.</li>
+<li>Somebody from the department does something real. <em>The page loads</em> isn't a test.</li>
+<li>Agree with them <strong>before</strong> who's available at 11 p.m.</li>
+</ul>
+<h2 id="watch">Watch<a class="headerlink" href="#watch" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Risk Level</th>
-<th>Observation Period</th>
-<th>Who Monitors</th>
+<th>Risk</th>
+<th>How long</th>
+<th>Including</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Low</td>
 <td>1 hour</td>
-<td>Implementing engineer</td>
+<td></td>
 </tr>
 <tr>
 <td>Medium</td>
-<td>4 hours</td>
-<td>Implementing engineer</td>
+<td>Until the next working day, 11 a.m.</td>
+<td>Morning load</td>
 </tr>
 <tr>
 <td>High</td>
-<td>24 hours</td>
-<td>Engineer + on-call team</td>
-</tr>
-<tr>
-<td>Critical</td>
-<td>48–72 hours</td>
-<td>On-call team + management</td>
+<td>2 to 3 working days</td>
+<td>Night jobs, backup, first Monday</td>
 </tr>
 </tbody>
 </table>
-<p>During the observation period, agree on escalation criteria. If a new alert fires within the observation window that may be related to the change, treat it as a post-change issue and raise an incident.</p>
-<hr />
-<h2 id="sign-off">Sign-Off<a class="headerlink" href="#sign-off" title="Permanent link">&para;</a></h2>
-<p>Validation sign-off must be recorded in the change ticket before the change is closed.</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Implementer confirms all validation checks passed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change owner (or delegate) provides written sign-off in the ticket</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If any check failed, document what was done to resolve it or why risk is accepted</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring observation period confirmed active and owner assigned</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change status updated to reflect validated outcome</li>
+<p>Some errors only appear at the end of the month. Tell the on-call colleague what was changed. The first question for each new alert is: <em>what was changed?</em></p>
+<h2 id="write-it-down">Write it down<a class="headerlink" href="#write-it-down" title="Permanent link">&para;</a></h2>
+<p>In the change: what was tested, by whom, at what time, with what result. In ServiceNow, that belongs in the task <em>Post implementation testing</em>. If something isn't right: a new incident, connected with the change.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html">Process a change request</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../closeout/">Change Closeout</a></li>
+<li><a href="../../lifecycle/post-upgrade-validation/">Post-Upgrade Validation</a></li>
 </ul>
 
 
@@ -8534,7 +8517,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     

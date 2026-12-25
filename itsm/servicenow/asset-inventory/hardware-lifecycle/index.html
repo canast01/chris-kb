@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Hardware lifecycle: the vendor dates that matter, plan replacements, firmware overview, decommission a device, erase or destroy disks safely, and keep the proof.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Hardware Lifecycle", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/hardware-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Hardware Lifecycle", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/hardware-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardware lifecycle: the vendor dates that matter, plan replacements, firmware overview, decommission a device, erase or destroy disks safely, and keep the proof.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Inventory — Hardware Lifecycle - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Hardware lifecycle: the vendor dates that matter, plan replacements, firmware overview, decommission a device, erase or destroy disks safely, and keep the proof." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/hardware-lifecycle/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/hardware-lifecycle/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Inventory — Hardware Lifecycle - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Hardware lifecycle: the vendor dates that matter, plan replacements, firmware overview, decommission a device, erase or destroy disks safely, and keep the proof." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/hardware-lifecycle/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">asset-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8320,27 +8327,110 @@
 
 
 <h1 id="inventory-hardware-lifecycle">Inventory — Hardware Lifecycle<a class="headerlink" href="#inventory-hardware-lifecycle" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Dell — check and update firmware via iDRAC</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>racadm<span class="w"> </span>getversion<span class="w">                        </span><span class="c1"># current firmware versions</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>racadm<span class="w"> </span>fwupdate<span class="w"> </span>-g<span class="w"> </span>-u<span class="w"> </span>-a<span class="w"> </span>&lt;tftp-server&gt;<span class="w">  </span><span class="c1"># update all components</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># HPE iLO — firmware inventory</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>hponcfg<span class="w"> </span>-f<span class="w"> </span>get_fw_version.xml
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check vendor EoS dates</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Dell: https://www.dell.com/support/lifecycle/</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># HPE: https://support.hpe.com/hpesc/public/home</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Linux — check BIOS version</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>dmidecode<span class="w"> </span>-t<span class="w"> </span>bios<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Version|Release Date"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Check if fwupd supports the device</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>fwupdmgr<span class="w"> </span>get-devices
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>fwupdmgr<span class="w"> </span>refresh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>fwupdmgr<span class="w"> </span>update<span class="w">  </span><span class="c1"># update via LVFS</span>
+<div class="kb-summary">
+From purchase to disposal: plan replacements in time, and get rid of old devices without giving away your data.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="Inventory — Hardware Lifecycle diagram: Plan and buy, Install, Run, End of support is near, Decommission, Erase or destroy disks, Dispose, with proof" src="kroki-generated-751cbf7f-c3a6-312e-a70a-829cf18d3c64.svg" /></p>
+<h2 id="dates-from-the-vendor">Dates from the vendor<a class="headerlink" href="#dates-from-the-vendor" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Means</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End of sale</td>
+<td>Can't be bought anymore</td>
+<td>Buy the last expansions. Plan the successor</td>
+</tr>
+<tr>
+<td>End of support</td>
+<td>No regular help or parts anymore</td>
+<td>Must be replaced <strong>before</strong> that</td>
+</tr>
+<tr>
+<td>End of extended support</td>
+<td>Only limited help until here</td>
+<td>Only as a bridge, with a date</td>
+</tr>
+<tr>
+<td>End of life</td>
+<td>Vendor has finished with it</td>
+<td>Shouldn't be running anymore</td>
+</tr>
+</tbody>
+</table>
+<p>ServiceNow stores them at the <strong>model</strong>, not at each device. So one entry covers all devices of the same type. <em>Publisher</em> dates come from the vendor, <em>Internal</em> ones are your own.</p>
+<p><strong>Security updates usually end with support.</strong> For firewalls and other devices at the internet, that's the date that counts, even if they still work well.</p>
+<h2 id="plan-replacements">Plan replacements<a class="headerlink" href="#plan-replacements" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Usual time</th>
+<th>Start planning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td>5 to 7 years</td>
+<td>12 months before</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>5 to 7 years</td>
+<td>18 months before, because data has to move</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>7 to 10 years</td>
+<td>12 months before</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>5 to 7 years</td>
+<td>12 months before</td>
+</tr>
+<tr>
+<td>Laptop</td>
+<td>3 to 5 years</td>
+<td>6 months before</td>
+</tr>
+<tr>
+<td>UPS battery</td>
+<td>3 to 5 years</td>
+<td>At the yearly test</td>
+</tr>
+</tbody>
+</table>
+<p>These are common values, not rules. What counts are the vendor's dates, failures and power use.</p>
+<h2 id="firmware-at-a-glance">Firmware at a glance<a class="headerlink" href="#firmware-at-a-glance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dmidecode<span class="w"> </span>-s<span class="w"> </span>bios-version
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dmidecode<span class="w"> </span>-s<span class="w"> </span>bios-release-date
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>fwupdmgr<span class="w"> </span>get-devices<span class="w">          </span><span class="c1"># which devices can fwupd update?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>fwupdmgr<span class="w"> </span>get-updates<span class="w">          </span><span class="c1"># only shows, installs nothing</span>
 </code></pre></div>
+<p>An update needs a <a href="../../change-management/change-request/">change</a> with a way back. Often there's none for firmware.</p>
+<h2 id="decommission-a-device">Decommission a device<a class="headerlink" href="#decommission-a-device" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Who still uses it? Look at connections and ask the owner in writing.</li>
+<li>Is the data somewhere else, and was a restore tested?</li>
+<li>Switch it off and wait two to four weeks. <strong>Don't remove anything yet.</strong></li>
+<li>Remove it from monitoring, backup, DNS, directory, firewall rules and licenses.</li>
+<li>Set the CI to <em>Retired</em> and the asset to <em>In stock</em>, <em>Pending disposal</em>.</li>
+<li>End the <a href="../support-contracts/">support contract</a> for this serial number.</li>
+</ol>
+<h2 id="erase-disks">Erase disks<a class="headerlink" href="#erase-disks" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Erasing a disk can't be undone</p>
-<p>There are <strong>no erase commands to copy here</strong>. The old ones named <code>/dev/sda</code>, which is
+<p>There are <strong>no erase commands to copy here</strong>. Old ones named <code>/dev/sda</code>, which is
 often the computer's <strong>main disk</strong>. If they were run on the wrong disk, stop using that
 system and contact the data owner straight away.</p>
 </div>
@@ -8355,7 +8445,26 @@ system and contact the data owner straight away.</p>
 <li>Check the result and keep the erase or destruction record. If it fails, keep the disk
    secure and follow your destruction process.</li>
 </ol>
-<p><img alt="Inventory — Hardware Lifecycle diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p>The usual guide is NIST SP 800-88. It knows three levels: <em>Clear</em> (overwrite), <em>Purge</em> (for example the disk's own secure erase or deleting its key) and <em>Destroy</em>. Think also of flash memory in switches, printers and controllers.</p>
+<h2 id="dispose">Dispose<a class="headerlink" href="#dispose" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give it only to a company with a contract for data protection. Count the devices at handover, by serial number.</li>
+<li>Keep the <strong>certificate</strong> with serial numbers at the asset.</li>
+<li>With <em>Hardware Asset Management</em>, a <strong>disposal order</strong> leads through it: verify assets, schedule the pickup, departure, confirmation of the vendor, documents. It can be canceled only until the transit stage.</li>
+<li>At the end: asset to <em>Retired</em>, <em>Disposed</em>. Don't delete it.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/model-lifecycle-fields.html">Lifecycle dates</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/hardware-disposal-stages.html">Stages of a disposal order</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/create-disposal-order.html">Create a disposal order</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST SP 800-88</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../asset-lifecycle/">Asset Lifecycle Management</a></li>
+<li><a href="../../lifecycle/system-decommission/">System Decommission</a></li>
+</ul>
 
 
 
@@ -8378,7 +8487,7 @@ system and contact the data owner straight away.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     

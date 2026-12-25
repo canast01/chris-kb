@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Support contracts in ServiceNow: what to record, contract states, find contracts that end soon, a renewal calendar, and what to check before you sign.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Support Contracts", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/support-contracts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Support Contracts", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/support-contracts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Support contracts in ServiceNow: what to record, contract states, find contracts that end soon, a renewal calendar, and what to check before you sign.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Inventory — Support Contracts - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Support contracts in ServiceNow: what to record, contract states, find contracts that end soon, a renewal calendar, and what to check before you sign." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/support-contracts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/support-contracts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Inventory — Support Contracts - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Support contracts in ServiceNow: what to record, contract states, find contracts that end soon, a renewal calendar, and what to check before you sign." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/support-contracts/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">asset-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8320,23 +8327,142 @@
 
 
 <h1 id="inventory-support-contracts">Inventory — Support Contracts<a class="headerlink" href="#inventory-support-contracts" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Query contract CSV for near-expiry items</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Columns: Vendor,Product,ContractNumber,ExpiryDate,RenewalOwner,SLATier</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>awk<span class="w"> </span>-F<span class="s1">','</span><span class="w"> </span><span class="s1">'NR&gt;1 {</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s1">  cmd = "date -d \"" $4 "\" +%s"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s1">  cmd | getline expiry; close(cmd)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">  days = int((expiry - systime()) / 86400)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">  if (days &lt; 90 &amp;&amp; days &gt;= 0) printf "EXPIRING: %s | %s | %d days | Owner: %s\n", $1, $2, days, $5</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">  if (days &lt; 0) printf "EXPIRED: %s | %s | %d days ago | Owner: %s\n", $1, $2, -days, $5</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">}'</span><span class="w"> </span>support-contracts.csv
+<div class="kb-summary">
+Which contract covers which device, until when, and who renews it. So that nobody finds out at night that support ended last month.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="Inventory — Support Contracts diagram: Draft, Active, Renewed, Expired, approved and start date reached, in time, end date reached" src="kroki-generated-0ad6651f-2561-35cd-b1b6-edee0d91095e.svg" /></p>
+<h2 id="what-to-record">What to record<a class="headerlink" href="#what-to-record" title="Permanent link">&para;</a></h2>
+<p><strong>Contract</strong> → <strong>Contracts</strong> → <strong>All</strong> (table <code>ast_contract</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendor, contract number</td>
+<td>Support asks for it first</td>
+</tr>
+<tr>
+<td>Start and end</td>
+<td>ServiceNow sets the state from them each night</td>
+</tr>
+<tr>
+<td>Devices (<em>Assets Covered</em>) with serial number</td>
+<td>A contract without devices helps nobody</td>
+</tr>
+<tr>
+<td>Level: hours, response time, parts on site</td>
+<td><em>Next business day</em> doesn't help on a Saturday</td>
+</tr>
+<tr>
+<td>How to open a case: phone, portal, who is allowed</td>
+<td>Test it <strong>before</strong> you need it</td>
+</tr>
+<tr>
+<td>Contract manager, a person with a deputy</td>
+<td>Gets the reminders</td>
+</tr>
+<tr>
+<td>Notice period</td>
+<td>Some contracts renew by themselves</td>
+</tr>
+</tbody>
+</table>
+<p>ServiceNow keeps earlier versions when dates or terms change: related list <strong>Contract History</strong>.</p>
+<h2 id="find-contracts-that-end-soon">Find contracts that end soon<a class="headerlink" href="#find-contracts-that-end-soon" title="Permanent link">&para;</a></h2>
+<p>In the list: filter <strong>End date</strong> → <em>before</em> → 120 days from now. Or by script:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">END</span><span class="o">=</span><span class="k">$(</span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import datetime; print(datetime.date.today()+datetime.timedelta(days=120))"</span><span class="k">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>--fail<span class="w"> </span>--netrc-file<span class="w"> </span>~/.servicenow-netrc<span class="w"> </span>-G<span class="w"> </span><span class="s2">"https://&lt;instance&gt;.service-now.com/api/now/table/ast_contract"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s2">"sysparm_query=ends&gt;=</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">^ends&lt;=</span><span class="nv">$END</span><span class="s2">^ORDERBYends"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s2">"sysparm_fields=number,short_description,vendor,ends"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s2">"sysparm_display_value=true"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>120 days out → Identify contracts expiring &lt; 90 days; review scope (add/remove CIs)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>90 days out  → Request renewal quote from vendor; route to procurement
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>60 days out  → Quote approved by management; PO raised
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>30 days out  → PO submitted to vendor; confirmation received
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Day 0        → New contract active; update contract register; confirm portal access
-</code></pre></div>
-<p><img alt="Inventory — Support Contracts diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p>The user name and password are in a file that only you can read (<code>chmod 600</code>), not in the command. The account needs only read access.</p>
+<h2 id="calendar-for-a-renewal">Calendar for a renewal<a class="headerlink" href="#calendar-for-a-renewal" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Before the end</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120 days</td>
+<td>Is the device still needed? For how long does the vendor support it?</td>
+</tr>
+<tr>
+<td>90 days</td>
+<td>Get a quote. For large sums, two</td>
+</tr>
+<tr>
+<td>60 days</td>
+<td>Approval and order</td>
+</tr>
+<tr>
+<td>30 days</td>
+<td>Ordered. Confirmation is there</td>
+</tr>
+<tr>
+<td>Day 0</td>
+<td>New end date in ServiceNow, and the vendor's portal shows it for <strong>each serial number</strong></td>
+</tr>
+</tbody>
+</table>
+<p>After a gap, many vendors charge for the time in between or for a new inspection. Ask before you let one run out on purpose.</p>
+<h2 id="check-before-you-sign">Check before you sign<a class="headerlink" href="#check-before-you-sign" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Do the serial numbers match your list? Remove devices that are gone, and add new ones.</li>
+<li>Do all end on the same date? That makes the next renewal easier.</li>
+<li>Is the end of support of the device <strong>before</strong> the end of the contract?</li>
+<li>Are software updates included, or only parts?</li>
+<li>May you keep broken disks, if there's sensitive data on them?</li>
+</ul>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract stays <em>Draft</em></td>
+<td>Not approved, or the start date is in the future</td>
+<td><strong>Approvers</strong></td>
+</tr>
+<tr>
+<td>Fields can't be edited</td>
+<td>It's no longer a draft</td>
+<td><strong>Adjust</strong> or <strong>Renew</strong></td>
+</tr>
+<tr>
+<td>Vendor doesn't know the serial number</td>
+<td>Bought second-hand or registered to another company</td>
+<td>Have it transferred, with the proof of purchase</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/contract-management/c_ContractLifeCycle.html">Life of a contract</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/contract-management/t_RenewAContract.html">Renew</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/contract-management/t_MonitoringContracts.html">Monitor</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../hardware-lifecycle/">Inventory — Hardware Lifecycle</a></li>
+<li><a href="../license-management/">Inventory — License Management</a></li>
+</ul>
 
 
 
@@ -8359,7 +8485,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 23:38:21 UTC"><span class="timeago" datetime="2026-06-28T23:38:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 23:38:21 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections.">
+        <meta name="description" content="Backout plan: calculate the latest time for the decision, ways back by kind of change, an example to copy, and what to do after going back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backout Plan", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/backout-plan/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Backout Plan", "url": "https://chrisanastasiadis.com/itsm/servicenow/change-management/backout-plan/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backout plan: calculate the latest time for the decision, ways back by kind of change, an example to copy, and what to do after going back.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Backout Plan - Chris KB" />
-<meta property="og:description" content="Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections." />
+<meta property="og:description" content="Backout plan: calculate the latest time for the decision, ways back by kind of change, an example to copy, and what to do after going back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/backout-plan/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/change-management/backout-plan/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Backout Plan - Chris KB" />
-<meta property="twitter:description" content="Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections." />
+<meta property="twitter:description" content="Backout plan: calculate the latest time for the decision, ways back by kind of change, an example to copy, and what to do after going back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/change-management/backout-plan/index.png" />
 </head>
   
@@ -8369,6 +8369,13 @@
       
       
       
+        <span class="md-tag">change-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8381,114 +8388,114 @@
 
 <h1 id="backout-plan">Backout Plan<a class="headerlink" href="#backout-plan" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backout Plan reference covering Overview, Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout and 1 more sections.
+How do we get back, how long does it take, and when at the latest do we decide? Written before the change, not during it.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="Backout Plan diagram: Backout Criteria, Backout Steps Template, Backout Checklist, Validation After Backout, Post-Backout Communication" src="kroki-generated-53408880-95f4-333a-b24c-0f3e2352c90a.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A backout plan defines exactly how to reverse a change if it fails or causes unintended impact. Every change with a risk score above 2 must have a documented backout plan approved before implementation begins. A vague "restore from backup" is not an acceptable backout plan — it must be specific, tested, and actionable in the heat of an incident.</p>
-<hr />
-<h2 id="backout-criteria">Backout Criteria<a class="headerlink" href="#backout-criteria" title="Permanent link">&para;</a></h2>
-<p>Define trigger conditions clearly before the change window opens. The team should not need to debate whether to back out — the criteria decide it.</p>
-<table>
-<thead>
-<tr>
-<th>Trigger Condition</th>
-<th>Recommended Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Service fails to come back online within X min</td>
-<td>Initiate backout</td>
-</tr>
-<tr>
-<td>Error rate exceeds pre-defined threshold</td>
-<td>Initiate backout</td>
-</tr>
-<tr>
-<td>Monitoring alerts fire within rollback window</td>
-<td>Assess; likely backout</td>
-</tr>
-<tr>
-<td>Dependency service reports degradation</td>
-<td>Assess; notify and pause</td>
-</tr>
-<tr>
-<td>Go/no-go check fails during implementation</td>
-<td>Stop and backout</td>
-</tr>
-</tbody>
-</table>
-<p>Set the rollback decision deadline before starting — for example, "if service is not healthy by 02:30, we backout." Do not extend deadlines mid-window without explicit approval.</p>
-<hr />
-<h2 id="backout-steps-template">Backout Steps Template<a class="headerlink" href="#backout-steps-template" title="Permanent link">&para;</a></h2>
-<p>Document backout steps as a numbered, executable list. Example structure:</p>
-<ol>
-<li>Stop the deployment or configuration process</li>
-<li>Revert configuration files from backup taken at step X of the implementation plan</li>
-<li>Restart affected services in dependency order</li>
-<li>Validate service health (checks listed in the Validation section)</li>
-<li>Notify the change bridge / incident bridge of backout status</li>
-<li>Open an incident ticket if service has not recovered within 15 minutes of backout completion</li>
-</ol>
-<p>Each step should include the exact command or GUI action, the expected output, and what to do if the output is not as expected.</p>
-<hr />
-<h2 id="backout-checklist">Backout Checklist<a class="headerlink" href="#backout-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backout plan written and reviewed by a peer before the change window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot, backup, or config export taken immediately before implementation</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback decision deadline agreed and documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All team members on the change bridge aware of backout criteria</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backout has been tested in a non-production environment where possible</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backout duration estimated (does it fit within the change window?)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Customer / stakeholder communication drafted for backout scenario</li>
-</ul>
-<hr />
-<h2 id="validation-after-backout">Validation After Backout<a class="headerlink" href="#validation-after-backout" title="Permanent link">&para;</a></h2>
-<p>After executing a backout, confirm the environment has returned to baseline state.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Service health endpoint</td>
-<td>HTTP 200 / healthy status</td>
-</tr>
-<tr>
-<td>Application logs</td>
-<td>No new errors introduced by change</td>
-</tr>
-<tr>
-<td>Monitoring dashboards</td>
-<td>Metrics back to pre-change baseline</td>
-</tr>
-<tr>
-<td>Downstream services</td>
-<td>No reported impact or degradation</td>
-</tr>
-<tr>
-<td>CMDB / config records</td>
-<td>Reflect pre-change state</td>
-</tr>
-</tbody>
-</table>
-<p>Document backout completion time and validation results in the change ticket.</p>
-<hr />
-<h2 id="post-backout-communication">Post-Backout Communication<a class="headerlink" href="#post-backout-communication" title="Permanent link">&para;</a></h2>
-<p>Once backout is confirmed complete and the environment is stable:</p>
+<p><img alt="Backout Plan diagram: Start, Working?, Time for the decision reached?, Go back, Test everything again, Done, yes, not yet: keep trying" src="kroki-generated-1ab0894a-bc2e-3d09-914a-03979856b248.svg" /></p>
+<h2 id="calculate-the-latest-time">Calculate the latest time<a class="headerlink" href="#calculate-the-latest-time" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>End of the window                      02:00
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>- test after going back    20 min
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>- way back, measured       35 min
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>- reserve                  15 min
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>= latest time to decide                00:50
+</code></pre></div>
+<p>At 00:50, if it isn't working, you go back. <strong>Even if it's almost done.</strong> Decide beforehand who says so. Ideally that's not the person who's typing.</p>
+<h2 id="when-to-go-back">When to go back<a class="headerlink" href="#when-to-go-back" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Update the incident or change ticket with backout timestamp and outcome</li>
-<li>Notify all stakeholders on the change distribution list</li>
-<li>Keep the change status as <code>Backed Out</code> — do not mark it as <code>Successful</code></li>
-<li>Schedule a post-implementation review (PIR) within 5 business days</li>
-<li>Identify root cause of backout trigger before rescheduling the change</li>
+<li>The service doesn't run by the time above.</li>
+<li>More errors than before, and you don't know why.</li>
+<li>Something happens that nobody expected.</li>
+<li>A step can't be done as planned, and the plan has no answer.</li>
+<li>Another service has problems.</li>
+</ul>
+<h2 id="ways-back">Ways back<a class="headerlink" href="#ways-back" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Way back</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VM: update, setting</td>
+<td>Snapshot</td>
+<td>Delete it after 1 to 3 days. Not for domain controllers without thought, and not for databases that others write to</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Saved file</td>
+<td>Save it directly before the change</td>
+</tr>
+<tr>
+<td>Software package</td>
+<td>Earlier version</td>
+<td>Is it still in the repository?</td>
+</tr>
+<tr>
+<td>Database structure</td>
+<td>Script for going back, or restore</td>
+<td><strong>New data since then is lost</strong> with a restore</td>
+</tr>
+<tr>
+<td>Network device</td>
+<td>Saved configuration, automatic way back</td>
+<td>Second way in</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>Often impossible</td>
+<td>Ask the vendor before</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>Old certificate</td>
+<td>Only works until it expires</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Old entry</td>
+<td>Lower the TTL a day before</td>
+</tr>
+<tr>
+<td>Cloud, Terraform</td>
+<td>Earlier version from Git, then <code>plan</code></td>
+<td>Deleted resources don't come back with their data</td>
+</tr>
+</tbody>
+</table>
+<p>If there's <strong>no</strong> way back, say so in the change. Then the preparation has to be better, and the approval higher.</p>
+<h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Way back for:     update of the web server from 1.26 to 1.28
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Prepared:         configuration saved to /root/before-CHG0031234.tgz, package 1.26 is there
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Decision:         at 00:50 at the latest, by &lt;name&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Steps:            1. Take web01 out of the load balancer                2 min
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>                  2. Stop the service, install 1.26                     5 min
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                  3. Put the saved configuration back, start            3 min
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>                  4. Test: start page, sign-in, order                  10 min
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                  5. Back into the load balancer, same for web02       15 min
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Tested:           on web-test on January 12, took 33 minutes
+</code></pre></div>
+<h2 id="after-going-back">After going back<a class="headerlink" href="#after-going-back" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Test the same things as after a successful change.</li>
+<li><strong>Save logs before anything is cleaned up.</strong> Otherwise it fails for the same reason next time.</li>
+<li>Inform everybody: <a href="../change-communication/">texts</a>.</li>
+<li>Close the change as <em>Unsuccessful</em>, with cause.</li>
+<li>If the service is still disturbed: open an incident. Don't continue in the change.</li>
+<li>The next attempt is a <strong>new</strong> change that says what's different.</li>
+</ol>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/t_ProcessAChangeRequest.html">Process a change request</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../lifecycle/rollback-procedure/">Rollback Procedure</a></li>
+<li><a href="../change-validation/">Change Validation</a></li>
 </ul>
 
 
@@ -8512,7 +8519,7 @@ Backout Plan reference covering Overview, Backout Criteria, Backout Steps Templa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     

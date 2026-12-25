@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Asset tracking in ServiceNow: asset or CI, states and substates, collect serial numbers from Linux, Windows, vSphere, AWS and Azure, and an inventory check.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Asset Tracking", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-tracking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inventory — Asset Tracking", "url": "https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-tracking/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Asset tracking in ServiceNow: asset or CI, states and substates, collect serial numbers from Linux, Windows, vSphere, AWS and Azure, and an inventory check.", "dateModified": "2026-12-25", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Inventory — Asset Tracking - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Asset tracking in ServiceNow: asset or CI, states and substates, collect serial numbers from Linux, Windows, vSphere, AWS and Azure, and an inventory check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/asset-tracking/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/asset-inventory/asset-tracking/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Inventory — Asset Tracking - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Asset tracking in ServiceNow: asset or CI, states and substates, collect serial numbers from Linux, Windows, vSphere, AWS and Azure, and an inventory check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/asset-inventory/asset-tracking/index.png" />
 </head>
   
@@ -8309,6 +8309,13 @@
       
       
       
+        <span class="md-tag">asset-management</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">servicenow</span>
       
     
@@ -8320,43 +8327,163 @@
 
 
 <h1 id="inventory-asset-tracking">Inventory — Asset Tracking<a class="headerlink" href="#inventory-asset-tracking" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux — server hardware info</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dmidecode<span class="w"> </span>-t<span class="w"> </span>system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Manufacturer|Product|Serial|UUID"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>dmidecode<span class="w"> </span>-t<span class="w"> </span>bios<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Version|Release Date"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Storage</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>lsblk<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,VENDOR,MODEL,SERIAL,ROTA
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>smartctl<span class="w"> </span>-a<span class="w"> </span>/dev/sda<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Serial|Model|Capacity|Health"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Network interfaces</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/^[0-9]/{print $2}'</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ethtool<span class="w"> </span>&lt;interface&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Speed|Duplex"</span>
+<div class="kb-summary">
+Know at any time what you own, where it is, who uses it and in which state it is.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="Inventory — Asset Tracking diagram: On order, In stock, In use, In maintenance, Retired, Missing, returned" src="kroki-generated-d32e0ff3-38b8-3b41-8fee-51d220b120e4.svg" /></p>
+<h2 id="asset-or-configuration-item">Asset or configuration item?<a class="headerlink" href="#asset-or-configuration-item" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Asset</th>
+<th>Configuration item (CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>What does it cost, who owns it, where is it?</td>
+<td>What does it do, what depends on it?</td>
+</tr>
+<tr>
+<td>Table</td>
+<td><code>alm_asset</code></td>
+<td><code>cmdb_ci</code></td>
+</tr>
+<tr>
+<td>Lives</td>
+<td>From order to disposal</td>
+<td>While it's running</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Laptop in the cupboard</td>
+<td>Virtual server</td>
+</tr>
+</tbody>
+</table>
+<p>A physical server is both, and ServiceNow connects them. A cable is only an asset, a cluster only a CI.</p>
+<h2 id="states">States<a class="headerlink" href="#states" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+<th>Important substates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On order</td>
+<td>Ordered, not there yet</td>
+<td></td>
+</tr>
+<tr>
+<td>In stock</td>
+<td>In a stockroom</td>
+<td>Available, Reserved, Defective, Pending disposal, Legal hold</td>
+</tr>
+<tr>
+<td>In transit</td>
+<td>On its way</td>
+<td></td>
+</tr>
+<tr>
+<td>In use</td>
+<td>Somebody has it or it's running</td>
+<td></td>
+</tr>
+<tr>
+<td>In maintenance</td>
+<td>Being repaired</td>
+<td></td>
+</tr>
+<tr>
+<td>Retired</td>
+<td>No longer yours or no longer used</td>
+<td>Disposed, Sold, Donated, Lease return</td>
+</tr>
+<tr>
+<td>Missing</td>
+<td>Can't be found</td>
+<td>Lost, Stolen</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Don't change the list of states. Reports and processes depend on it. You can adapt substates.</li>
+<li><strong>Only delete an entry if it was created by mistake.</strong> Otherwise set it to <em>Retired</em>.</li>
+<li><em>Stolen</em>: tell the security team at once, so that the device can be locked.</li>
+</ul>
+<h2 id="collect-data">Collect data<a class="headerlink" href="#collect-data" title="Permanent link">&para;</a></h2>
+<p><strong>Linux</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dmidecode<span class="w"> </span>-s<span class="w"> </span>system-manufacturer
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dmidecode<span class="w"> </span>-s<span class="w"> </span>system-product-name
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>dmidecode<span class="w"> </span>-s<span class="w"> </span>system-serial-number
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>lsblk<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>NAME,MODEL,SERIAL,SIZE
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># All VMs across subscription</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[*].{Name:name,RG:resourceGroup,Size:hardwareProfile.vmSize,Location:location,OS:storageProfile.osDisk.osType}'</span><span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Untagged resources</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>az<span class="w"> </span>resource<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[?tags==null || !tags.Owner] | [*].{Name:name,Type:type,RG:resourceGroup}'</span><span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Deallocated VMs (not deleted, still costing storage)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>az<span class="w"> </span>vm<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[?powerState==`VM deallocated`] | [*].{Name:name,RG:resourceGroup}'</span><span class="w"> </span>-o<span class="w"> </span>table
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Unattached disks</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>az<span class="w"> </span>disk<span class="w"> </span>list<span class="w"> </span>--query<span class="w"> </span><span class="s1">'[?diskState==`Unattached`] | [*].{Name:name,Size:diskSizeGb,RG:resourceGroup}'</span><span class="w"> </span>-o<span class="w"> </span>table
+<p><strong>Windows</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_ComputerSystem</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Manufacturer</span><span class="p">,</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Name</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">(</span><span class="nb">Get-CimInstance</span> <span class="n">Win32_BIOS</span><span class="p">).</span><span class="n">SerialNumber</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Ordered → Received → Configured → In Service → Decommission Pending → Wiped → Disposed / Returned
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                                                                     ↓
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                                                            Spares Pool (if reusable)
+<p><strong>vSphere hosts</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Manufacturer</span><span class="p">,</span> <span class="n">Model</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Serial'</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Hardware</span><span class="p">.</span><span class="n">SystemInfo</span><span class="p">.</span><span class="n">SerialNumber</span><span class="p">}}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Apply tags to all EC2 instances in a group (AWS)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-tags<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--resources<span class="w"> </span>&lt;instance-id-1&gt;<span class="w"> </span>&lt;instance-id-2&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Environment,Value<span class="o">=</span>Production<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Owner,Value<span class="o">=</span>platform-team@example.com
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Azure — tag a resource group (applies to contained resources)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>az<span class="w"> </span>group<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span>--tags<span class="w"> </span><span class="nv">Environment</span><span class="o">=</span>Production<span class="w"> </span><span class="nv">Owner</span><span class="o">=</span><span class="s2">"platform-team@example.com"</span>
-</code></pre></div></p>
-<p><img alt="Inventory — Asset Tracking diagram: Component A, Component B, Component C" src="kroki-generated-1c6fb7ea-1c43-3954-b7f9-09f80077a665.svg" /></p>
+<p><strong>AWS and Azure:</strong> nobody needs to count. Tags are what's missing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--query<span class="w"> </span><span class="s2">"Reservations[].Instances[?!not_null(Tags[?Key=='owner'].Value | [0])][].[InstanceId, InstanceType]"</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>az<span class="w"> </span>graph<span class="w"> </span>query<span class="w"> </span>--output<span class="w"> </span>table<span class="w"> </span>--query<span class="w"> </span><span class="s2">"data[]"</span><span class="w"> </span>-q<span class="w"> </span><span class="s2">"resources | where isempty(tags['owner']) | project name, type, resourceGroup"</span>
+</code></pre></div>
+<p>In Azure, resources <strong>don't</strong> inherit the tags of their resource group. More: <a href="../../../../cloud/azure/governance/tagging-standards/">Tagging Standards</a>.</p>
+<h2 id="check-the-inventory">Check the inventory<a class="headerlink" href="#check-the-inventory" title="Permanent link">&para;</a></h2>
+<p>Once a year for everything, every three months for a sample:</p>
+<ol>
+<li>Go with a scanner or phone through <strong>one</strong> room or stockroom.</li>
+<li>Compare: in the list but not there? There but not in the list?</li>
+<li>Look for each difference <strong>on the same day</strong>. After a month nobody remembers.</li>
+<li>Under 2 % wrong is good. With more, look for the cause: usually return and relocation.</li>
+</ol>
+<p>With <em>Hardware Asset Management</em>, this is in the <strong>Hardware Asset Workspace</strong> under <strong>Asset audit</strong>.</p>
+<h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laptop still belongs to somebody who left</td>
+<td>No return in the exit process</td>
+<td>Task for each exit</td>
+</tr>
+<tr>
+<td>Serial number <em>To be filled by O.E.M.</em></td>
+<td>Maker didn't set it</td>
+<td>Use your own asset tag</td>
+</tr>
+<tr>
+<td>VM has a serial number like <code>VMware-56 4d …</code></td>
+<td>That's the ID of the VM</td>
+<td>Not an asset. Only a CI</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/asset-management/t_SettingAssetStatesAndSubstates.html">States and substates</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/audit-your-inventory.html">Audit your inventory</a></li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../hardware-lifecycle/">Inventory — Hardware Lifecycle</a></li>
+<li><a href="../audit/">Asset Audit</a></li>
+</ul>
 
 
 
@@ -8379,7 +8506,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 25, 2026 13:57:25 UTC"><span class="timeago" datetime="2026-12-25T13:57:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 25, 2026 13:57:25 UTC">2026-12-25</span>
   </span>
 
     
