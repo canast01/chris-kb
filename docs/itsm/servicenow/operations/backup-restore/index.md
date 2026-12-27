@@ -1,184 +1,157 @@
 ---
 tags:
-  - operations
   - servicenow
-description: "ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are Instance..."
+  - operations
+description: "ServiceNow recovery: restore deleted records within seven days, roll back scripts, patches and clones, clone an instance safely and export data as XML."
 ---
 # ServiceNow — Backup & Restore
 
 <div class="kb-summary">
-ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are **Instance Cloning** (for sub-production refresh and disaster recovery testing) and **Export Sets** (for selective data export).
+ServiceNow makes the backups. But you can restore deleted records yourself, roll back a script or a clone, and most of this only works for a few days.
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
- This page covers both in detail.
+```d2
+direction: down
 
----
+w: "What went wrong?"
+d: "Record deleted"
+s: "Script did damage"
+c: "Clone was a mistake"
+u: "Patch or plugin\ncauses problems"
+g: "Much data wrong,\nor not sure"
+dr: "Delete Recovery,\n7 days"
+sr: "Script Execution\nHistory, 7 days"
+cr: "Clone rollback,\n7 days"
+ur: "Rollback Contexts,\n10 days"
+n: "Stop, change nothing,\ncall Now Support"
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(ServiceNow)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Instance Clone Overview
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Post-Clone Validation Checklist
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Data Export via Export Sets
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: ServiceNow Backup Infrastructure (HI-Managed)
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
+w -> d -> dr
+w -> s -> sr
+w -> c -> cr
+w -> u -> ur
+w -> g -> n
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Time counts.** Write down when it happened, and start straight away.
+- Stop what caused it: the scheduled job, the import, the script.
+- **A rollback deletes data too:** also evidence of the cause. Save what you need first, as a screenshot or export.
+- Not sure? Then don't try things out on production. Open a case with Now Support.
 
----
+## How long do I have?
 
-## Instance Clone Overview
+| What | Where | Time |
+|---|---|---|
+| Deleted record with everything that was deleted along with it | *Rollback & Recovery > Delete Recovery* | 7 days |
+| Deleted record in an audited table | *System Definition > Deleted Records* | Longer, but without everything deleted along with it |
+| Background script | *Rollback & Recovery > Script Execution History* | 7 days, only if **Record for Rollback** was selected |
+| Patch, plugin | *Rollback & Recovery > Rollback Contexts* | 10 days by default |
+| Clone | *Clone Admin Console > Clone Home* | 7 days, only the latest. For sharded instances 2 days |
 
-Instance cloning copies the full data and configuration of a source instance to a target instance. The most common use case is refreshing a sub-production instance with a recent production snapshot.
+Delete Recovery works with MySQL and MariaDB. On your own servers with Oracle there's only rollback, and with SQL Server neither.
 
-```d2
-direction: right
+## Restore a deleted record
 
-PROD: "Production Instance\n(source" {shape: rectangle}
-UAT: "UAT Instance\n(target" {shape: rectangle}
-DEV: "Dev Instance\n(target" {shape: rectangle}
+Role: `admin`.
 
-```
+1. *Rollback & Recovery > Delete Recovery*
+2. Open the entry. **Check what it contains:** other records may belong to it.
+3. *Related Links > Rollback...*
+4. Type `yes`, and confirm.
+5. Read the summary, open the record, and check its connections, such as tasks and attachments.
 
-Typical schedule options: daily, weekly, bi-weekly, monthly.
+If it isn't listed there: *System Definition > Deleted Records*. There, **Undelete Record** brings back only this one record. It's inserted again, so **business rules can run** and, for example, send emails or change other records. If both choices are offered, **Undelete With Related** is more complete.
 
----
+## A script has changed or deleted too much
 
-## Post-Clone Validation Checklist
+1. *Rollback & Recovery > Script Execution History*
+2. Open the run, and check time and user.
+3. Roll back. Records that someone has changed since then aren't touched. Look at these by hand.
 
-After a clone completes, validate the target instance before returning it to use:
+For next time: before running a script, select **Record for Rollback**, and count first how many records it will change.
 
-### System Health
+## Clone an instance
 
-- [ ] Log in as admin — confirm no errors on homepage
-- [ ] Navigate to **System Diagnostics > Stats** — confirm no critical alerts
-- [ ] Check **MID Server > MID Servers** — MID Servers should auto-reconnect and show **Up** within 15 minutes
-- [ ] Check **System Logs > All** — review for ERROR-level entries from the past hour
+A clone copies production to a test instance. **Everything on the target is overwritten.**
 
-### Integration Validation
+!!! danger "Look at the target twice"
+    Source is production, target is test. The other way round, you lose production data.
 
-- [ ] Open **System Properties > Email** — confirm outbound email is **disabled** or pointing to a test mailbox
-- [ ] Open each outbound REST Message and verify URLs point to non-production endpoints
-- [ ] Review OAuth entity records — rotate or replace credentials as needed
-- [ ] Verify LDAP server configuration points to the correct directory (production LDAP is usually acceptable for sub-production)
+### Before
 
-### Functional Validation
+- [ ] Everyone who works on the target knows about it
+- [ ] Update sets on the target are completed and **exported**. Otherwise the work is gone
+- [ ] *Preserve Data* contains what must stay on the target: addresses of test systems, sign-in, own system properties
+- [ ] *Exclude Tables* contains what doesn't belong there, such as large attachments or personal data
+- [ ] If you exclude or preserve users, do it with **all** the related tables. Otherwise nobody may be able to sign in. The list is in the guidelines below
+- [ ] A cleanup script switches off emails and connections to production systems on the target
 
-- [ ] Create a test incident and confirm assignment rules, notifications (to test mailbox), and SLA calculation work
-- [ ] Run a Discovery scan against a test IP range and confirm CMDB population
-- [ ] Execute a sample Flow Designer flow end-to-end
-- [ ] Confirm Scheduled Jobs list matches expected configuration (not production)
+### Start
 
-### Data Integrity
+1. On the source: *Clone Admin Console > Request Clone*. Role: `clone_admin`.
+2. Select target, profile and time. Two clones to the same target must be at least 5 days apart.
+3. By default, the latest daily backup is used. It can be up to 36 hours old. If you need newer data, choose **On-demand backup**.
+4. Check everything, then submit.
 
-- [ ] Spot-check record counts in key tables (incidents, changes, CIs) match expected production snapshot
-- [ ] Confirm user list is current (LDAP import may need to be re-run)
+### Afterward, before others use it
 
----
+- [ ] The name of the instance and the color of the header show that it's **test**
+- [ ] **Outgoing email is off**, or goes to a test mailbox
+- [ ] REST and SOAP addresses, OAuth, single sign-on and LDAP point to test systems. No production passwords
+- [ ] MID Servers are *Up*. The clone copies users, but not the MID Server table, so passwords often no longer match
+- [ ] Scheduled jobs: none that write to production. In the *Scheduled Jobs Dashboard*, look at *Stuck Jobs*
+- [ ] Real personal data is protected as on production, or anonymized
 
-## Data Export via Export Sets
+### Roll back a clone
 
-For selective data backup or migration, use Export Sets rather than cloning.
+*Clone Admin Console > Clone Home >* tile of the clone *> Rollback*. Work done on the target since the clone is lost.
 
-### Creating an Export Set
+## Export records as XML
 
-1. Navigate to **System Import Sets > Export Sets**
-2. Click **New**
-3. Configure:
+Good for a few records, for example before a delicate change.
 
-| Field | Value |
-|---|---|
-| Label | `Incident Export - 2026-Q2` |
-| Table | `incident` |
-| Filter | Encoded query (e.g., `active=true`) |
-| Export columns | Select relevant fields |
+1. Filter the list, right-click a column heading > *Export > XML*.
+2. To import: in any list, right-click a column heading > *Import XML*.
 
-4. Click **Export Now** or schedule via Export Schedule
+Watch out:
 
-### Export Formats
+- **Business rules don't run** when importing, and nothing is checked.
+- Records with the same `sys_id` are the same record. An old file can overwrite newer data.
+- Images aren't included.
+- Connected records in other tables aren't exported with it.
 
-| Format | Use Case |
-|---|---|
-| XML | Full fidelity; reimportable via Import Sets |
-| CSV | Analysis in Excel / data warehouse |
-| JSON | REST consumer import |
-| PDF | Audit evidence |
-| Excel | Reporting |
+This isn't a replacement for a backup.
 
-### Reimporting from XML Export
+## When only a full restore helps
 
-1. Navigate to **System Import Sets > Load Data**
-2. Choose **Import from XML file**
-3. Upload the exported XML
-4. Map to target table (usually auto-detected)
-5. Run the Transform Map
-6. Review import log for errors
+You can't do that yourself. Open a case with Now Support with the highest priority that fits, and **call**. Have ready:
 
----
+- Instance, and exact time of the event in UTC
+- What's wrong, and which tables are affected
+- What was stopped, and what has been changed since
+- Who on your side decides that newer data may be lost
 
-## ServiceNow Backup Infrastructure (HI-Managed)
+Ask **now**, not in an emergency: how long backups are kept, how a restore works and how long it takes. It's in your contract, and this page can't tell you.
 
-ServiceNow takes automated database snapshots of all customer instances at the infrastructure level. These are not directly accessible to customers but can be requested via the HI portal for specific point-in-time restores.
+## Practice it
 
-| Backup Type | Retention |
-|---|---|
-| Daily snapshots | 7 days |
-| Weekly snapshots | 4 weeks |
-| Monthly snapshots | 12 months |
+Twice a year on a test instance: delete a test record with tasks and an attachment, restore it, write down the time.
 
-**Requesting a HI-level restore:**
+## Sources
 
-This is a last-resort option for catastrophic data loss. Raise a P1 case on the HI portal with:
-- Instance name
-- Target point-in-time (UTC)
-- Description of the data loss event
-- Business justification
-
-ServiceNow SLA for restore initiation: 4 hours (P1 priority).
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- [Roll back and delete recovery](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/rollback-delete-recovery.html)
+- [Delete Recovery](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/delete-recovery.html)
+- [Deleted Records](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_RestoreADeletedRecordAndRef.html)
+- [Exploring Instance Clone](https://www.servicenow.com/docs/r/platform-administration/exploring-instance-clone.html)
+- [Request a clone](https://www.servicenow.com/docs/r/platform-administration/t_StartAClone.html)
+- [Guidelines for excluding tables](https://www.servicenow.com/docs/r/platform-administration/clone-exclusions-guidelines.html)
+- [Roll back a clone](https://www.servicenow.com/docs/r/platform-administration/roll-back-a-cac-clone.html)
+- [XML export and import](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/c_ExportAndImportXMLFiles.html)
 
 ## See also
 
-- [Servicenow — Procedures](../procedures/)
-- [Servicenow — Health Checks](../health-checks/)
-- [Servicenow — Common Issues](../../troubleshooting/common-issues/)
+- [ServiceNow — Install & Upgrade](../install-upgrade/index.md)
+- [ServiceNow — Health Checks](../health-checks/index.md)

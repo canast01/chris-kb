@@ -1,93 +1,128 @@
 ---
 tags:
-  - operations
   - servicenow
+  - operations
+description: "ServiceNow scripts: MID Server status, export of resolved incidents, import of CIs and closing old incidents, with preview and checks for each record."
 ---
 # ServiceNow — Operations Scripts
 
+<div class="kb-summary">
+Four scripts for regular work. They stop if something is unclear, instead of reporting a false success.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+```d2
+direction: right
+
+r: "Read"
+c: "Check each record,\nand the number"
+p: "Preview"
+y: "A person\nconfirms"
+w: "Change, and\ncheck the answer"
+s: "Stop, with\nan error code"
+
+r -> c -> p -> y -> w
+c -> s: "unclear"
+```
+
+!!! info "What was tested"
+    All four ran against a simulated ServiceNow, with wrong passwords, missing fields, hidden records and invalid filters too. **They weren't run on a real instance.** Try them on a test instance first.
+
+## Before you begin
+
+- Python 3 with `requests`, and Bash for the first script.
+- A separate account with only the roles it needs. For the first two scripts, reading is enough.
+- User and password in `~/.netrc`, protected with `chmod 600`: [Sign in](../cli-reference/index.md#sign-in).
+
 ```bash
-# Set environment variables before running any script
-export SN_INSTANCE="https://mycompany.service-now.com"
-export SN_USER="api_svc_account"
-export SN_PASS="your-password"
+export SN_INSTANCE="https://<instance>.service-now.com"      # no slash at the end
 ```
 
-```csv
-username,first_name,last_name,email,title,department,roles
-jdoe,John,Doe,jdoe@example.com,Senior Engineer,Infrastructure,itil|catalog
-asmith,Alice,Smith,asmith@example.com,Manager,Operations,itil|change_manager
+## MID Server status
+
+Only reads. With the expected number, it also notices when one is missing completely.
+
+```bash
+#!/bin/bash
+# sn_mid_status.sh
+# Usage: sn_mid_status.sh [expected number of MID Servers]
+# Exit codes: 0 = OK, 1 = problem found, 3 = UNKNOWN (could not check)
+set -uo pipefail
+
+INSTANCE="${SN_INSTANCE:?set SN_INSTANCE first}"
+EXPECTED="${1:-}"
+LIMIT=1000
+
+echo "MID Server Status Report — $(date -u '+%Y-%m-%d %H:%M UTC')"
+echo "================================================================"
+
+RESPONSE=$(curl -sSf --max-time 60 --netrc \
+  "$INSTANCE/api/now/table/ecc_agent" \
+  -G \
+  --data "sysparm_fields=name,status,validated,version" \
+  --data "sysparm_display_value=false" \
+  --data "sysparm_limit=$LIMIT" \
+  --data "sysparm_exclude_reference_link=true" \
+  -H "Accept: application/json") || { echo "UNKNOWN: could not read MID Servers" >&2; exit 3; }
+
+printf '%s' "$RESPONSE" | python3 -c '
+import json, sys
+
+def unknown(text):
+    print("UNKNOWN: " + text, file=sys.stderr)
+    sys.exit(3)
+
+expected, limit = sys.argv[1], int(sys.argv[2])
+# No data, or data that is not complete, must never look healthy
+try:
+    mids = json.load(sys.stdin)["result"]
+except (ValueError, KeyError, TypeError):
+    unknown("the answer is not valid")
+if not isinstance(mids, list) or not mids:
+    unknown("no MID Servers returned. Check the login and its access.")
+if len(mids) >= limit:
+    unknown("the limit was reached, so the list is not complete")
+if any(not m.get(f) for m in mids for f in ("name", "status", "validated")):
+    unknown("a field is empty or missing. Check the access of the account.")
+
+issues = 0
+for m in sorted(mids, key=lambda m: m["name"]):
+    flag = ""
+    if m["status"].lower() != "up":
+        flag = "  <<< NOT UP"
+    elif m["validated"].lower() != "true":
+        flag = "  <<< NOT VALIDATED"
+    issues += bool(flag)
+    print("  {:<30} {:<10} validated={:<10} {}{}".format(
+        m["name"], m["status"], m["validated"], m.get("version", ""), flag))
+
+print("\nMID Servers: {} | Problems: {}".format(len(mids), issues))
+if expected and int(expected) != len(mids):
+    unknown("expected {} MID Servers, but {} were returned".format(expected, len(mids)))
+sys.exit(1 if issues else 0)
+' "$EXPECTED" "$LIMIT"
 ```
-```python
-#!/usr/bin/env python3
-# sn_import_cis.py
-# Usage: python3 sn_import_cis.py servers.json
 
-import json
-import sys
-import os
-import requests
-from requests.auth import HTTPBasicAuth
-
-INSTANCE = os.environ["SN_INSTANCE"]
-AUTH = HTTPBasicAuth(os.environ["SN_USER"], os.environ["SN_PASS"])
-HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
-
-# Staging table name — must have a Transform Map configured in ServiceNow
-STAGING_TABLE = "u_import_cmdb_server"
-
-def import_ci(ci: dict) -> list:
-    payload = {
-        "u_name":          ci["name"],
-        "u_ip_address":    ci.get("ip", ""),
-        "u_os":            ci.get("os", ""),
-        "u_environment":   ci.get("environment", "production"),
-        "u_support_group": ci.get("support_group", ""),
-        "u_location":      ci.get("location", ""),
-        "u_serial_number": ci.get("serial", ""),
-        "u_source":        "external_cmdb_sync",
-    }
-    r = requests.post(
-        f"{INSTANCE}/api/now/import/{STAGING_TABLE}",
-        json=payload, auth=AUTH, headers=HEADERS, timeout=60
-    )
-    r.raise_for_status()
-    # "result" is a list, with one entry for each transform map
-    results = r.json()["result"]
-    if not isinstance(results, list) or not results:
-        raise RuntimeError("no transform result: check the import set before rerunning")
-    return results
-
-def main(json_path: str) -> None:
-    with open(json_path) as f:
-        servers = json.load(f)
-
-    success, failed = 0, 0
-    for ci in servers:
-        try:
-            results = import_ci(ci)
-            statuses = [x.get("status", "unknown") for x in results]
-            print(f"  {ci['name']}: {', '.join(statuses)}")
-            # Anything else needs checking, including "skipped" and "error"
-            if any(s not in ("inserted", "updated", "ignored") for s in statuses):
-                print(f"    Check this record: {results}")
-                failed += 1
-            else:
-                success += 1
-        except Exception as e:
-            print(f"  {ci['name']}: EXCEPTION — {e}")
-            failed += 1
-
-    print(f"\nSummary: {success} OK, {failed} to check")
-    # A record may have been saved even if it is listed here: check before rerunning
-    if failed or not success:
-        sys.exit(1)
-
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print(f"Usage: {sys.argv[0]} <servers.json>")
-        sys.exit(1)
-    main(sys.argv[1])
+```bash
+bash sn_mid_status.sh 3; echo "exit code: $?"
 ```
+
+```text title="Example output"
+  mid-prod-01                    Up         validated=true       <version>
+  mid-prod-02                    Down       validated=true       <version>  <<< NOT UP
+  mid-prod-03                    Up         validated=true       <version>
+
+MID Servers: 3 | Problems: 1
+exit code: 1
+```
+
+In monitoring, **3 means unknown, not OK**. Set an alarm for it too.
+
+## Export resolved incidents
+
+Only reads. Writes a CSV file with the incidents of the last 7 days.
+
 ```python
 #!/usr/bin/env python3
 # sn_export_report.py - export incidents resolved in about the last 7 days to CSV
@@ -101,7 +136,7 @@ from datetime import date
 import requests
 
 INSTANCE = os.environ["SN_INSTANCE"]
-AUTH = (os.environ["SN_USER"], os.environ["SN_PASS"])
+AUTH = None  # requests reads user and password from ~/.netrc
 OUTDIR = os.environ.get("SN_EXPORT_DIR", "/var/exports/servicenow")
 LIMIT = 10000
 FIELDS = ["number", "short_description", "priority", "state", "resolved_by",
@@ -134,6 +169,11 @@ if len(rows) >= LIMIT:
 if any(row["state"]["value"] != "6" or not row["resolved_at"]["value"] for row in rows):
     sys.exit("ERROR: the filter was not applied. Nothing was saved.")
 
+# Records the account may not read are left out, but they are still counted
+total = r.headers.get("X-Total-Count")
+if total is None or int(total) != len(rows):
+    sys.exit(f"ERROR: {total} records match, but {len(rows)} were returned. Check the access.")
+
 os.makedirs(OUTDIR, exist_ok=True)
 outfile = os.path.join(OUTDIR, f"incidents_{date.today():%Y%m%d}.csv")
 with open(outfile + ".tmp", "w", newline="", encoding="utf-8") as f:
@@ -144,6 +184,103 @@ with open(outfile + ".tmp", "w", newline="", encoding="utf-8") as f:
 os.replace(outfile + ".tmp", outfile)
 print(f"Exported {len(rows)} records to {outfile}")
 ```
+
+```bash
+SN_EXPORT_DIR="$HOME/exports" python3 sn_export_report.py
+```
+
+It saves nothing if the filter wasn't applied, the limit was reached, or the account can't see all the records. The file contains names, so protect it and delete it when it's no longer needed.
+
+## Import CIs
+
+**Writes.** You need a staging table with a transform map. Test it first with **one** entry.
+
+```python
+#!/usr/bin/env python3
+# sn_import_cis.py
+# Usage: python3 sn_import_cis.py servers.json
+
+import json
+import sys
+import os
+import requests
+
+INSTANCE = os.environ["SN_INSTANCE"]
+AUTH = None  # requests reads user and password from ~/.netrc
+HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
+
+# Staging table: must have a Transform Map configured in ServiceNow
+STAGING_TABLE = "u_import_cmdb_server"
+
+def import_ci(ci: dict) -> list:
+    payload = {
+        "u_name":          ci["name"],
+        "u_ip_address":    ci.get("ip", ""),
+        "u_os":            ci.get("os", ""),
+        "u_environment":   ci.get("environment", ""),
+        "u_support_group": ci.get("support_group", ""),
+        "u_location":      ci.get("location", ""),
+        "u_serial_number": ci.get("serial", ""),
+        "u_source":        "external_cmdb_sync",
+    }
+    r = requests.post(
+        f"{INSTANCE}/api/now/import/{STAGING_TABLE}",
+        json=payload, auth=AUTH, headers=HEADERS, timeout=60
+    )
+    r.raise_for_status()
+    # "result" is a list, with one entry for each transform map
+    results = r.json()["result"]
+    if not isinstance(results, list) or not results:
+        raise RuntimeError("no transform result: check the import set before rerunning")
+    return results
+
+def main(json_path: str) -> None:
+    with open(json_path) as f:
+        servers = json.load(f)
+
+    success, failed = 0, 0
+    for ci in servers:
+        name = ci.get("name") or "(no name)"
+        try:
+            results = import_ci(ci)
+            statuses = [x.get("status", "unknown") for x in results]
+            print(f"  {name}: {', '.join(statuses)}")
+            # Anything else needs checking, including "skipped" and "error"
+            if any(s not in ("inserted", "updated", "ignored") for s in statuses):
+                print(f"    Check this record: {results}")
+                failed += 1
+            else:
+                success += 1
+        except Exception as e:
+            print(f"  {name}: EXCEPTION: {e}")
+            failed += 1
+
+    print(f"\nSummary: {success} OK, {failed} to check")
+    # A record may have been saved even if it is listed here: check before rerunning
+    if failed or not success:
+        sys.exit(1)
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(f"Usage: {sys.argv[0]} <servers.json>")
+        sys.exit(1)
+    main(sys.argv[1])
+```
+
+```json
+[
+  {"name": "web01", "ip": "192.0.2.10", "os": "Rocky Linux 9", "environment": "test", "serial": "ABC123"}
+]
+```
+
+An interrupted run may have saved part of the data. Before you repeat it, check that the transform map finds existing records, for example by serial number. Otherwise you get duplicates.
+
+## Close old incidents
+
+**Changes records, and may send emails to callers.** Get approval from the owner of the process first.
+
+By default it only shows a list. With `--execute`, you have to type in the number. It checks each incident again just before closing it.
+
 ```python
 #!/usr/bin/env python3
 # sn_bulk_close_incidents.py - close old, unassigned P4 incidents
@@ -158,7 +295,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 INSTANCE = os.environ["SN_INSTANCE"]
-AUTH = (os.environ["SN_USER"], os.environ["SN_PASS"])
+AUTH = None  # requests reads user and password from ~/.netrc
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
 URL = f"{INSTANCE}/api/now/table/incident"
 DAYS = 90
@@ -239,6 +376,9 @@ def main():
             r = requests.patch(f"{URL}/{inc['sys_id']}", json=CLOSE_PAYLOAD,
                                auth=AUTH, headers=HEADERS, timeout=60)
             r.raise_for_status()
+            # A rule on the server can stop the change without an error
+            if r.json()["result"]["state"] != CLOSE_PAYLOAD["state"]:
+                raise ValueError("the state didn't change")
             print(f"  Closed: {inc['number']}")
             closed += 1
         except (requests.RequestException, KeyError, ValueError) as e:
@@ -252,101 +392,21 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 ```
-```bash
-#!/bin/bash
-# sn_mid_status.sh
-# Reports MID Server health from ServiceNow instance
-# Exit codes: 0 = OK, 1 = problem found, 3 = UNKNOWN (could not check)
-set -uo pipefail
 
-INSTANCE="$SN_INSTANCE"
+1. Run it without `--execute`, and read the list.
+2. Look at a few of the incidents: is it really nobody's?
+3. Set `close_code` to a value that exists on your instance.
+4. Try it on the test instance, and look at the emails that are sent.
+5. Then on production.
 
-echo "MID Server Status Report — $(date -u '+%Y-%m-%d %H:%M UTC')"
-echo "================================================================"
+There's no undo at the press of a button. Keep the list from the preview.
 
-RESPONSE=$(curl -sSf --max-time 60 -u "$SN_USER:$SN_PASS" \
-  "$INSTANCE/api/now/table/ecc_agent" \
-  -G \
-  --data "sysparm_fields=name,status,validated,mid_version,last_refreshed,ip_address" \
-  --data "sysparm_display_value=true" \
-  --data "sysparm_limit=100" \
-  --data "sysparm_exclude_reference_link=true" \
-  -H "Accept: application/json") || { echo "UNKNOWN: could not read MID Servers" >&2; exit 3; }
+## Sources
 
-printf '%s' "$RESPONSE" | python3 -c "
-import sys, json
-
-# No data, or no MID Servers, must never look healthy
-try:
-    mids = json.load(sys.stdin)['result']
-except (ValueError, KeyError, TypeError):
-    mids = None
-if not isinstance(mids, list) or not mids:
-    print('UNKNOWN: no MID Servers returned. Check the login and its access.', file=sys.stderr)
-    sys.exit(3)
-
-issues = 0
-for m in mids:
-    status = m.get('status', 'unknown')
-    validated = m.get('validated', 'false')
-    name = m.get('name', 'unknown')
-    version = m.get('mid_version', 'unknown')
-    last_refresh = m.get('last_refreshed', '')
-    ip = m.get('ip_address', '')
-
-    flag = ''
-    if status != 'Up':
-        flag = '  <<< STATUS NOT UP'
-        issues += 1
-    elif validated == 'false':
-        flag = '  <<< NOT VALIDATED'
-        issues += 1
-
-    print(f'  {name:<30} {status:<10} validated={validated:<5} v={version:<15} ip={ip}{flag}')
-
-print()
-print(f'Total MID Servers: {len(mids)} | Issues: {issues}')
-sys.exit(1 if issues > 0 else 0)
-"
-```
-```text
-MID Server Status Report — 2026-05-08 08:00 UTC
-================================================================
-  mid-lon-prod-01                Up         validated=true  v=8.4.0.123      ip=10.10.1.200
-  mid-lon-prod-02                Up         validated=true  v=8.4.0.123      ip=10.10.1.201
-  mid-nyc-prod-01                Down       validated=true  v=8.4.0.100      ip=10.20.1.200  <<< STATUS NOT UP
-
-Total MID Servers: 3 | Issues: 1
-```
-
-```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
-```
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- [Table API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html)
+- [Import Set API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_ImportSetAPI.html)
 
 ## See also
 
-- [Servicenow — Procedures](../procedures/)
-- [Servicenow — CLI Reference](../cli-reference/)
-- [Servicenow — Health Checks](../health-checks/)
+- [ServiceNow — CLI Reference](../cli-reference/index.md)
+- [ServiceNow — Health Checks](../health-checks/index.md)

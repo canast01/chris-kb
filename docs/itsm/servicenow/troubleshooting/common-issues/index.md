@@ -4,82 +4,123 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "ServiceNow common issues: sign-in, missing records and menus, slow pages, MID Server down, email, failed imports, approvals and assignment."
 ---
 # ServiceNow Common Issues
 
-```javascript
-// To find long-running transactions, run in Background Scripts:
-var gr = new GlideRecord('sys_running_transaction');
-gr.query();
-while (gr.next()) {
-    gs.print(gr.getValue('name') + ' | ' + gr.getValue('duration') + ' | ' + gr.getValue('thread'));
-}
-```
+<div class="kb-summary">
+The problems that come up most often, with the checks in the order that saves the most time.
 
-```bash
-# Uses the system's trusted CAs. Never skip the certificate check with -k
-# Linux — check if MID service is running
-systemctl status mid-server
-journalctl -u mid-server -n 50
-
-# Check wrapper.log for auth or connectivity errors
-tail -100 /opt/servicenow/mid/agent/logs/wrapper.log | grep -i "error\|warn\|401\|connect"
-
-# Verify connectivity to instance
-curl -s https://<instance>.service-now.com/api/now/table/sys_user?sysparm_limit=1 -o /dev/null -w "%{http_code}\n"
-```
-```powershell
-# Windows — check service
-Get-Service -Name "snc_mid" | Select-Object Status, StartType
-Start-Service -Name "snc_mid"
-
-# View recent log lines
-Get-Content "C:\ServiceNow\MID Server\agent\logs\wrapper.log" -Tail 50 | Select-String "ERROR|WARN|401"
-```
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+q: "Who has the problem?"
+o: "One person"
+s: "Some people"
+a: "Everybody"
+o1: "Account, role,\nbrowser"
+s1: "Same group, place\nor page?"
+a1: "Status, network,\nsingle sign-on"
+e: "Call Now Support"
 
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+q -> o -> o1
+q -> s -> s1
+q -> a -> a1 -> e
 ```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- Ask: **what exactly, since when, who else, what was changed?** Have them send the exact message, the time and the number of the record.
+- Try it yourself with a comparable account, not as an administrator.
+- Look first, change later. Only one thing at a time, and write it down.
 
----
+## Sign-in
 
----
+| What you see | Look at | Solution |
+|---|---|---|
+| Nobody can sign in | Does the sign-in page open? Also from a phone, without the company network? | No: Now Support. Yes: check single sign-on |
+| Error after single sign-on | Certificate of the identity provider expired or changed? Clock correct? | Update the certificate: [Authentication](../../security/authentication/index.md) |
+| One person | *User Administration > Users*: active, not locked, user ID the same as in the directory? | Correct it in the directory, and import again |
+| Interface gets 401 | Password changed, account locked, or basic sign-in switched off | Set a new password in the password store. Don't let it keep trying |
 
-## Verify resolution
+## Something is missing
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+| What you see | Look at | Solution |
+|---|---|---|
+| Menu is missing | Role | Add the person to the right **group**, don't give the role directly |
+| Records are missing | Filter of the list, then access rules | [Access Control](../../security/access-control/index.md) |
+| *Rows removed by security constraints* | An access rule hides them | Often intended. Ask the owner of the data |
+| Record is gone | *Rollback & Recovery > Delete Recovery* | [Restore](../../operations/backup-restore/index.md#restore-a-deleted-record), within 7 days |
+| Button is missing | State of the record, role | Example: only `itil_admin` or `admin` can close an incident |
 
----
+## Slow
+
+1. Only one person? Private window, other browser, other network.
+2. Only one list or page? Remove the filter and columns, set fewer rows per page.
+3. Everybody? [Diagnostics](../diagnostics/index.md#slow).
+
+## MID Server is *Down*
+
+1. Is it still being upgraded? Then wait, and look at *MID Server Upgrade History*.
+2. On the host: is the service running, is there space on the disk, is the clock right?
+3. Can it reach the instance?
+
+    ```bash
+    curl -sS -o /dev/null -w '%{http_code}\n' https://<instance>.service-now.com/
+    ```
+
+    Certificate error? A proxy probably opens the connection. **Never switch off the check.**
+
+4. In `agent/logs/agent0.log.0`, look for *User cannot be authenticated or is missing the proper roles*. Then it's the password or role of the MID Server user.
+5. Save the log, then restart once.
+
+More: [Diagnostics](../diagnostics/index.md#mid-server).
+
+## Email
+
+| What you see | Look at |
+|---|---|
+| No emails at all | *Email Diagnostics*: is sending switched on? On test instances it's often off on purpose |
+| One person gets none | Their address, their notification settings, then *System Logs > Bounce Email Addresses* |
+| One notification is missing | *System Notification > Email > Notifications*: active, condition met? The person who made the change usually gets none |
+| Replies don't reach the ticket | *System Logs > Emails*, then the inbound actions |
+
+## Jobs and imports
+
+| What you see | Look at | Solution |
+|---|---|---|
+| Import didn't run | *Scheduled Jobs Dashboard* | [Scheduled jobs](../../operations/health-checks/index.md#scheduled-jobs) |
+| Import has errors | Rows with errors in the import set | Correct the data at the source |
+| Duplicates | *Coalesce* in the transform map | Choose a field that's really unique. Then clean up, first on test |
+| Discovery finds nothing | Status of the run, then its log | Port, password or address range |
+
+## Processes
+
+| What you see | Look at |
+|---|---|
+| Ticket has no group | Assignment rules, category, CI |
+| Change is stuck | Open approvals, empty mandatory fields. With the API, `nextstates` shows [what's missing](../../operations/procedures/index.md#change-states). **Don't force the state** |
+| Approver is on vacation | Set up a delegate. Nobody approves in someone else's name |
+| Flow has stopped | The execution details of the run, and the error there |
+
+## Is it solved?
+
+- [ ] The person affected has confirmed it, not only you
+- [ ] The cause is known. If not: open a [problem](../../operations/procedures/index.md#create-a-problem)
+- [ ] Debug settings are switched off again
+- [ ] The solution is in the ticket, so that the next person finds it
+
+## Sources
+
+- [MID Server user and connection](https://www.servicenow.com/docs/r/servicenow-platform/mid-server/mid-server-connectivity-issues.html)
+- [Email diagnostics](https://www.servicenow.com/docs/r/platform-administration/r_MailDiagnostics.html)
+- [Resolve and close an incident](https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html)
 
 ## See also
 
-- [Servicenow — Diagnostics](../diagnostics/)
-- [Servicenow — Escalation](../escalation/)
-- [Servicenow — Health Checks](../../operations/health-checks/)
+- [ServiceNow — Diagnostics](../diagnostics/index.md)
+- [ServiceNow — Known Issues](../known-issues.md)
+- [ServiceNow — Health Checks](../../operations/health-checks/index.md)

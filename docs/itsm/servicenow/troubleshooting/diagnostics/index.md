@@ -4,408 +4,196 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System..."
+description: "ServiceNow diagnostics: read transaction times, find slow queries and scripts, active transactions, session debug, MID Server logs and a read-only overview script."
 ---
 # ServiceNow — Diagnostics
 
 <div class="kb-summary">
-ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System Diagnostics self-test suite, tail MID Server agent logs, enable per-session debug tracing, and collect instance and log information for ServiceNow HI support tickets.
+Where the time goes and where the error comes from: transactions, slow queries, logs and the MID Server. Everything here only reads, unless it says otherwise.
 
-*Applies to: ServiceNow Washington / Xanadu*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-step_1_check_instance_health_via_sta: "Step 1 — Check instance health via stats.do" {shape: rectangle}
-step_2_inspect_db_activity_monitor_f: "Step 2 — Inspect DB Activity Monitor for slow queries" {shape: rectangle}
-step_3_run_system_diagnostics_selfte: "Step 3 — Run System Diagnostics self-test" {shape: rectangle}
-step_4_review_application_and_mid_se: "Step 4 — Review application and MID Server logs" {shape: rectangle}
-step_5_enable_session_debug_for_targ: "Step 5 — Enable Session Debug for targeted\ninvestigation" {shape: rectangle}
-step_6_run_background_script_diagnos: "Step 6 — Run Background Script diagnostic snapshot" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+t: "Transaction log:\nwhere is the time?"
+s: "SQL time high"
+b: "Business rule\ntime high"
+n: "Network time high"
+w: "Waiting, everything\nis slow"
+s1: "Slow Queries"
+b1: "Slow Scripts"
+n1: "Connection, proxy,\nsize of the page"
+w1: "Active Transactions,\njobs"
 
-symptom -> step_1_check_instance_health_via_sta: investigate
-symptom -> step_2_inspect_db_activity_monitor_f: investigate
-symptom -> step_3_run_system_diagnostics_selfte: investigate
-symptom -> step_4_review_application_and_mid_se: investigate
-symptom -> step_5_enable_session_debug_for_targ: investigate
-symptom -> step_6_run_background_script_diagnos: investigate
-step_1_check_instance_health_via_sta -> resolution
-step_2_inspect_db_activity_monitor_f -> resolution
-step_3_run_system_diagnostics_selfte -> resolution
-step_4_review_application_and_mid_se -> resolution
-step_5_enable_session_debug_for_targ -> resolution
-step_6_run_background_script_diagnos -> resolution
+t -> s -> s1
+t -> b -> b1
+t -> n -> n1
+t -> w -> w1
 ```
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Diagnostics \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "Heap used",
-        "zone": "Safe",
-        "val": 85
-      },
-      {
-        "metric": "Heap used",
-        "zone": "Alert",
-        "val": 15
-      },
-      {
-        "metric": "DB pool usage",
-        "zone": "Safe",
-        "val": 90
-      },
-      {
-        "metric": "DB pool usage",
-        "zone": "Alert",
-        "val": 10
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
-```
+!!! danger "Flowcharts removed: don't use old copies"
+    The old flowchart had lost labels and arrows, and the limits in the old table had no source. **Don't use saved or printed copies.**
 
 ## Before you begin
 
-- **Access:** ServiceNow admin role; MID Server host SSH access (for integration issues)
-- **Gather first:** the specific symptom (slow page, script error, integration failure, scheduled job failing), the affected table or module name, and the time window when the issue occurred
-- **Scope:** confirm whether the issue affects one user, one instance node, one integration, or all users
+- You need: exact time with time zone, user, number of the record or address of the page.
+- Is it still happening? Then save evidence first, and repair afterward.
+- Compare with a normal day. A single value on its own says little.
 
----
+## Slow
 
-## Step 1 — Check instance health via stats.do
+### 1. Where is the time?
 
-The Stats page is the first place to check during any performance issue. It surfaces real-time system health.
+*System Logs > Transactions*. Filter by time, user or address, and sort by response time.
 
-```text
-Access: https://<instance>.service-now.com/stats.do
-```
+| Column | High value means |
+|---|---|
+| *SQL time*, *SQL count* | Database: large table, missing index, too many queries |
+| *Business rule time* | A script when loading or saving |
+| *Network time* | The way to the user |
+| *Output length* | The page is too large: too many rows or columns |
 
-Key metrics to check:
+The response time also contains waiting. Is it much more than the parts together? Then the request had to wait, often because of other work.
 
-| Metric | Location in stats.do | Problem Threshold |
-|---|---|---|
-| Heap used | System Information → Memory | > 85% of max heap |
-| Active threads | System Information → Threads | Near max (typically 200+) |
-| Request queue depth | System Information → Requests | > 50 queued requests |
-| DB pool usage | Database → Connection Pool | > 90% of pool connections |
-| Semaphore wait | System Information → Semaphores | Any semaphore with large wait count |
+The time in the browser isn't included. If the server is fast and the page is still slow, look at the browser and client scripts.
+
+### 2. Slow queries and scripts
+
+*System Diagnostics > Stats*:
+
+| List | Shows |
+|---|---|
+| *Slow Queries* | Similar queries together, if they took more than 5 seconds **in total** |
+| *Slow Scripts* | Scripts, with their source |
+| *Slow Transactions* | Pages and background work |
+
+Sort by total time **and** by average. Something that takes 0.2 seconds but runs a million times costs more than one long query. The lists contain old entries too, so look at when it last happened.
+
+What helps, in this order:
+
+1. Make the query smaller: a better filter, fewer rows, no *contains* on long text.
+2. Give the business rule a condition.
+3. Index: *Index Suggestion* in the entry. Try it on a test instance, and schedule it. On large tables it can take an hour or more.
+
+**Don't quickly switch off a business rule on production.** It may be calculating prices, checking access or sending alarms. That's a change, with approval.
+
+### 3. What's running at the moment?
+
+*System Diagnostics > Active Transactions (All Nodes)*
+
+!!! warning "Kill changes something"
+    *Kill* is meant for background work, not for the work of users. Before that: what is it, who started it, what happens to work that's half done? Will it start again by itself? Write down name, user and time.
+
+## Logs
+
+| Log | Where |
+|---|---|
+| Errors and warnings | *System Logs > System Log* |
+| Transactions | *System Logs > Transactions* |
+| Canceled transactions | *System Logs > System Log > Transaction Cancellations* |
+| Emails | *System Logs > Emails* |
+| Files of the nodes | *System Logs > Utilities > Node Log File Browser* |
+| Exchange with MID Servers | *ECC > Queue* |
+| Upgrades | *Upgrade History* |
+
+Always limit the **time** first. The log is large, and a query without a time slows down the instance even more.
+
+The *first* error in the period is usually the interesting one. The others often follow from it.
+
+## Watch one session
+
+Debugging shows messages for **your** session. For missing access: *System Security > Debug Security Rules*. For other things, such as data policies: *System Diagnostics > Session Debug*.
+
+1. On a test instance if possible.
+2. Switch on only what you need.
+3. Repeat the problem, and read the messages. For access rules, a small bug icon next to each field shows which rule decided.
+4. **Switch it off again** in the same menu, and sign out.
+
+For problems of another user, administrators can use *Impersonate User*. This is logged, and you see that person's data: only with a reason and a ticket.
+
+## MID Server
+
+### On the instance
+
+- *MID Server > Servers*: status, version, validated.
+- *MID Server Issue*: sign-in problems and lack of resources, in plain words.
+- *ECC > Queue*: filter by *Agent* and state *error*. *Error string* says why.
+- On the MID Server record, you can fetch the logs without signing in on the host.
+
+### On the host
 
 ```bash
-# Retrieve instance metrics via REST API
-curl -s -u "$SN_USER:$SN_PASS" \
-  "$SN_INSTANCE/api/now/table/sys_properties?sysparm_query=nameLIKEglide.buildtag&sysparm_fields=name,value" \
-  -H "Accept: application/json" | python3 -m json.tool
-
-# Check MID server status via API
-curl -s -u "$SN_USER:$SN_PASS" \
-  "$SN_INSTANCE/api/now/table/ecc_agent?sysparm_fields=name,status,version&sysparm_query=status!=Up" \
-  -H "Accept: application/json" | python3 -m json.tool
-# Expected: empty results (all MID servers Up)
+cd /opt/servicenow/mid/agent                     # adjust the path
+ls -l logs/ | head                               # agent0.log.0 is the newest
+grep -nE 'WARNING|SEVERE|ERROR' logs/agent0.log.0 | tail -50
+tail -50 logs/wrapper.log                        # start, stop, memory, upgrade
+df -h . ; free -m ; timedatectl | grep -i synchronized
 ```
 
----
-
-## Step 2 — Inspect DB Activity Monitor for slow queries
-
-```text
-Navigate to: System Diagnostics > DB Activity Monitor
+```powershell
+Set-Location 'C:\ServiceNow\MID Server\agent'    # adjust the path
+Select-String -Path .\logs\agent0.log.0 -Pattern 'WARNING|SEVERE|ERROR' | Select-Object -Last 50
+Get-Content .\logs\wrapper.log -Tail 50
 ```
 
-Key columns:
-
-| Column | Meaning |
+| In the log | Meaning |
 |---|---|
-| Duration (ms) | Query execution time |
-| Table | Target table |
-| SQL | Query text (may be truncated) |
-| User | ServiceNow user who triggered the query |
-| Business Rule | Script that initiated the query |
+| *User cannot be authenticated or is missing the proper roles* | Password or role of the MID Server user |
+| Timeout, connection refused to the instance | Firewall, proxy, DNS |
+| Certificate error | Proxy opens the connection, or a certificate authority is missing |
+| `OutOfMemoryError` | Too little memory for its work |
+| Errors for one target only | Password, port or the target itself |
 
-```text
-Slow query log: System Diagnostics > Slow Queries
-```
+More detail: parameter `mid.log.level` of the MID Server. It fills the disk quickly, so set it back afterward. The older parameters `debug` and `debug.logging` are deprecated.
 
-ServiceNow logs queries exceeding 10 seconds. For persistent slow queries:
+## An overview by script
 
-1. Identify the table and query condition from the Slow Queries log
-2. Check if an index exists: System Definition > Tables & Columns → select table → Indexes tab
-3. Add a composite index if missing (requires HI request for cloud instances)
-4. For immediate relief: identify the Business Rule or report causing the query and disable it
-
----
-
-## Step 3 — Run System Diagnostics self-test
-
-```text
-Navigate to: System Diagnostics > Diagnostics
-```
-
-The self-test suite checks:
-
-- Database connectivity
-- Scheduler health
-- Email configuration
-- MID Server connectivity
-- File system access
-- Session manager
-
-Results appear as Pass, Warning, or Fail. Screenshot and attach to any support ticket.
-
----
-
-## Step 4 — Review application and MID Server logs
-
-### Application logs (in-UI access only for SaaS instances)
-
-| Log | Navigation Path | Content |
-|---|---|---|
-| Application log | System Logs > All | All app events, errors, warnings |
-| Script log | System Logs > Script Log Statements | `gs.log()` / `gs.error()` output |
-| Email log | System Logs > Emails | Outbound email delivery log |
-| Transaction log | System Diagnostics > Transactions | Per-request timing data |
-| ECC Queue log | MID Server > ECC Queue | MID-instance message bus errors |
-| Workflow log | Workflow > Workflow Contexts | Workflow execution history |
-
-### MID Server logs (on-premises host)
-
-```bash
-# Linux MID Server: tail for errors
-tail -500 /opt/servicenow/mid/agent/logs/agent0.log.0 | grep -i "error\|exception\|failed"
-
-# Watch live log
-tail -f /opt/servicenow/mid/agent/logs/agent0.log.0
-
-# Auth failures (wrong credentials)
-grep -i "401\|unauthorized\|invalid credentials" /opt/servicenow/mid/agent/logs/agent0.log.0
-
-# Connectivity issues (unreachable instance)
-grep -i "connection refused\|timeout\|unreachable" /opt/servicenow/mid/agent/logs/agent0.log.0
-```
-
-Log file locations:
-
-- **Linux:** `/opt/servicenow/mid/agent/logs/agent0.log.0` (current), `.log.1` (previous), `agent.err.0` (errors)
-- **Windows:** `C:\ServiceNow\MID Server\agent\logs\agent0.log.0`
-
-To increase verbosity, edit `config.xml` — set `loglevel` to `DEBUG` and restart the MID Server service. Reset to `INFO` after debugging.
-
----
-
-## Step 5 — Enable Session Debug for targeted investigation
-
-Session Debug captures granular diagnostic data for a specific session without impacting other users.
-
-```text
-Enable: https://<instance>.service-now.com/session_debug.do
-```
-
-Available debug flags:
-
-| Flag | What It Captures |
-|---|---|
-| Business Rules | BR evaluation per request |
-| ACLs | Access control evaluation trace |
-| SQL | All database queries for the session |
-| GlideRecord | Record read/write operations |
-| Scripting | Script execution trace |
-
-After enabling, reproduce the issue. Debug output appears in **System Diagnostics > Session Debug Log**.
-
-**Caution:** SQL debug generates very large output. Enable only for targeted investigation and disable immediately after.
-
----
-
-## Step 6 — Run Background Script diagnostic snapshot
-
-Navigate to: **System Definition > Scripts - Background**
+Only reads. *System Definition > Scripts - Background*, role `admin`. `setStrictQuery(true)` matters: without it, a wrong field name is ignored and **the number is wrong**.
 
 ```javascript
-// Run this to capture a key instance diagnostic snapshot
-var output = [];
-
-// Instance version and node
-output.push('=== Instance Info ===');
-output.push('Version: ' + gs.getProperty('glide.buildtag'));
-output.push('Node: ' + gs.getNodeName());
-
-// Active sessions
-var sessions = new GlideAggregate('sys_user_session');
-sessions.addQuery('active', 'true');
-sessions.addAggregate('COUNT');
-sessions.query();
-sessions.next();
-output.push('Active sessions: ' + sessions.getAggregate('COUNT'));
-
-// Failed scheduled jobs
-var jobs = new GlideAggregate('sysauto');
-jobs.addQuery('state', 'error');
-jobs.addAggregate('COUNT');
-jobs.query();
-jobs.next();
-output.push('Failed scheduled jobs: ' + jobs.getAggregate('COUNT'));
-
-// MID Servers not Up
-var mids = new GlideRecord('ecc_agent');
-mids.addQuery('status', '!=', 'Up');
-mids.query();
-output.push('MID Servers not Up: ' + mids.getRowCount());
-
-// ECC queue errors
-var ecc = new GlideAggregate('ecc_queue');
-ecc.addQuery('state', 'error');
-ecc.addAggregate('COUNT');
-ecc.query();
-ecc.next();
-output.push('ECC Queue errors: ' + ecc.getAggregate('COUNT'));
-
-gs.print(output.join('\n'));
+(function () {
+    gs.getSession().setStrictQuery(true);   // wrong field names return nothing, not everything
+    function count(table, query) {
+        var ga = new GlideAggregate(table);
+        if (!ga.isValid()) { return 'UNKNOWN (no such table)'; }
+        ga.addEncodedQuery(query);
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? ga.getAggregate('COUNT') : 'UNKNOWN';
+    }
+    var day = '^sys_created_on>=javascript:gs.hoursAgoStart(24)';
+    gs.info('Build: ' + gs.getProperty('glide.buildtag'));
+    gs.info('MID Servers in total: ' + count('ecc_agent', 'sys_idISNOTEMPTY'));
+    gs.info('MID Servers not Up: ' + count('ecc_agent', 'status!=Up'));
+    gs.info('ECC errors, 24 h: ' + count('ecc_queue', 'state=error' + day));
+    gs.info('Emails failed, 24 h: ' + count('sys_email', 'type=send-failed' + day));
+    gs.getSession().setStrictQuery(false);  // the default
+}());
 ```
 
----
+If your instance has `glide.invalid_query.returns_no_rows` = `true`, leave out the last line. A 0 is only good news if the total is right too. **This script wasn't run on a real instance.** Never put scripts from the internet into *Scripts - Background* without understanding each line: they run with full access.
 
-## Step 7 — Collect support information for HI ticket
+## Is it solved?
 
-```text
-ServiceNow support portal: https://hi.service-now.com
-```
+- [ ] The same action is as fast as on a normal day, measured in the transaction log
+- [ ] No new errors of this kind for an hour, and at the time of the next busy period
+- [ ] Session debug, log level and temporary accounts are back to normal
 
-HI ticket template:
+Not found? [Escalation](../escalation/index.md).
 
-```yaml
-Subject: [Instance: mycompany] <Short description>
+## Sources
 
-Instance: mycompany.service-now.com
-Version: Xanadu Patch 3
-Affected node: (from stats.do System Information)
-Time of issue: 2026-06-15 09:15 UTC
-Impact: P2 — Department-level degradation
-
-DESCRIPTION:
-<What is happening vs expected behavior>
-
-STEPS TO REPRODUCE:
-1.
-2.
-
-LOGS:
-[Paste relevant log excerpts from System Logs > All]
-
-DIAGNOSTICS:
-[Attach stats.do screenshot]
-[Attach thread_monitor.do screenshot if performance-related]
-
-BUSINESS IMPACT:
-<Number of users affected, critical process affected>
-```
-
----
-
-## Log locations
-
-| Source | Path / Tool | What to look for |
-|---|---|---|
-| Application log | System Logs > All | Script errors, workflow failures |
-| Transaction log | System Diagnostics > Transactions | Slow requests (>5 sec) |
-| Slow queries | System Diagnostics > Slow Queries | Queries > 10 seconds |
-| MID Server | `/opt/servicenow/mid/agent/logs/agent0.log.0` | Auth failures, timeouts |
-| ECC Queue | MID Server > ECC Queue | Error state messages |
-| Scheduler jobs | `sysauto` table, filter `state=error` | Failed scheduled jobs |
-
----
+- [Transaction logs](https://www.servicenow.com/docs/r/platform-administration/platform-performance/c_TransactionLogResponseTimes.html)
+- [Slow queries](https://www.servicenow.com/docs/r/platform-administration/platform-performance/t_UseASlowQueryLog.html)
+- [Resolving slow queries](https://www.servicenow.com/docs/r/platform-administration/platform-performance/resolving-slow-queries.html)
+- [Active transactions](https://www.servicenow.com/docs/r/platform-administration/platform-performance/t_ViewAndKillAnActiveTransaction.html)
+- [Debugging access rules](https://www.servicenow.com/docs/r/platform-security/access-control/c_AccessControlRulesDebug.html)
+- [Stats Tools](https://www.servicenow.com/docs/r/platform-administration/c_StatsToolsDiagnosticsPlugin.html)
+- [Resolving MID Server issues](https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerTroubleshooting.html)
 
 ## See also
 
-- [ServiceNow — Common Issues](../common-issues/)
-- [ServiceNow — Escalation](../escalation/)
-
-## Verify resolution
-
-- `stats.do` shows heap below 85%, thread count normal, queue depth at 0
-- DB Activity Monitor shows no queries exceeding 10 seconds
-- `GET /api/now/table/ecc_agent?sysparm_query=status!=Up` returns empty results
-- The affected Business Rule, workflow, or integration executes successfully on retest
-- System Logs > All shows no new Error-level events for the affected source since the fix
+- [ServiceNow — Common Issues](../common-issues/index.md)
+- [ServiceNow — Health Checks](../../operations/health-checks/index.md)

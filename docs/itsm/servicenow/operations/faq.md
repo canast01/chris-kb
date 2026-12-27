@@ -3,58 +3,91 @@ tags:
   - servicenow
   - faq
   - operations
-description: "Common questions about ServiceNow operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "ServiceNow FAQ: version, deleted records, backups, upgrades, assignment, CI classes, slow pages and the API."
 ---
 # ServiceNow — Frequently Asked Questions
 
-*Applies to: ServiceNow*
-
 <div class="kb-summary">
-Common questions about ServiceNow operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers, with a link to the details.
+
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
-![ServiceNow — Frequently Asked Questions](../../../assets/itsm-servicenow-operations-faq.svg)
+
+```d2
+direction: right
+
+q: "Question"
+u: "How do I use it?"
+a: "Role, menu or\nsetting is missing"
+s: "Instance is down,\nor a full restore"
+p: "Procedures"
+i: "Your ServiceNow\nadministrator"
+n: "Now Support"
+
+q -> u -> p
+q -> a -> i
+q -> s -> n
+```
 
 ## General
 
-**Q: How do I check which ServiceNow release is running?**
-A: Navigate to System Diagnostics → Stats → Build Information, or check the browser URL for the instance version. Release names follow alphabetical convention (Xanadu, Yokohama, etc.). Check Xanadu = Nov 2024.
+### Which version is running?
 
-**Q: How do I check the current ServiceNow version?**
-A: `System Diagnostics → Stats → Build Information`
+Type `stats.do` in the navigator. The page shows the build of the instance. Only administrators, or people from permitted addresses, should be able to see it.
+
+### Why can't I see a menu that's described here?
+
+Usually a role is missing, or the application isn't installed. Ask the administrator, and don't ask for the `admin` role just to see a menu.
+
+## Data
+
+### Can I restore one deleted record?
+
+Yes. *Rollback & Recovery > Delete Recovery* works for **seven days** after the deletion, on MySQL and MariaDB. After that, *System Definition > Deleted Records* may still help if the table is audited. Steps: [Backup & Restore](backup-restore/index.md#restore-a-deleted-record).
+
+### Does ServiceNow make backups?
+
+Yes, daily. Clones use the latest one. You can't open these backups yourself. How long they are kept and what a restore involves is in your contract, or ask Now Support.
+
+### Is a clone a backup?
+
+No. It's overwritten by the next clone, and it leaves out some tables, such as audit and log data by default.
 
 ## Configuration
 
-**Q: What is the default incident assignment rule and when should it change?**
-A: By default, incidents are unassigned unless auto-assignment rules are configured. Set up Assignment Rules (System Policy → Rules → Assignment) to route incidents based on category, CMDB CI, or other criteria.
+### Why is my incident not assigned to anyone?
 
-**Q: How do I enable ServiceNow ITSM with CMDB auto-discovery?**
-A: Enable the Discovery plugin (com.snc.discovery). Configure MID Servers for network access. Set up Discovery Schedules to scan IP ranges. Map discovered CIs to CMDB classes via Discovery Patterns.
+Look at the assignment rules, and whether one fits the category or CI. If none fits, the field stays empty. A daily list of tickets without a group catches these.
 
-## Operations
+### How do I add a new CI class?
 
-**Q: How do I manage a ServiceNow release upgrade?**
-A: ServiceNow Cloud upgrades are managed by ServiceNow. Schedule via the Upgrade Centre. Test in sub-production (PDI) first. Review upgrade notes for skipped plugins. Complete upgrade tasks in the Upgrade Monitor post-upgrade.
+First look for an existing class that fits. If there really is none, extend the closest one, never start from nothing. Try it with Discovery on a test instance. See [CMDB](../asset-inventory/cmdb/index.md).
 
-**Q: What is the correct procedure to add a new CMDB CI class?**
-A: Extend an existing CMDB table (e.g., `cmdb_ci_computer`) rather than creating from scratch. Add custom fields as dictionary extensions. Follow CSDM alignment for class placement. Test with Discovery before go-live.
+## Operation
 
-## Troubleshooting
+### Who starts an upgrade?
 
-**Q: ServiceNow shows 'Workflow version out of date'. What does it mean?**
-A: A workflow is running against an older checked-out version. Publish the current version under Workflow → Workflow Editor → Publish. Existing running instances continue on the old version; new activations use the published version.
+You schedule it in Now Support, ServiceNow carries it out. Try it first on a copy of production. See [Install & Upgrade](install-upgrade/index.md).
 
-**Q: ServiceNow portal is slow for users — where do I start?**
-A: Check the System Diagnostics → Instance Health page. Review slow transactions in System Logs → Transactions. Check Business Rules for non-conditional scripts running on large tables. Review table indexes.
+### Can I undo an upgrade?
 
-## Backup and Recovery
+You can roll back a **patch within the same release**, for 10 days. You can't go back to the previous release that way. See [Going back](install-upgrade/index.md#going-back).
 
-**Q: How often does ServiceNow back up data?**
-A: ServiceNow SaaS instances are backed up daily by ServiceNow. You can export data via Data Export or use the Table API for custom extracts. Clone production to sub-production environments for additional safety.
+### Everything is slow. Where do I start?
 
-**Q: Can I restore a single record that was accidentally deleted?**
-A: If the Audit table captured the deletion, data can be reconstructed. Use the sys_audit table to retrieve field values at the time of deletion. ServiceNow does not have native single-record restore from backup.
+Is it one person, one page or everybody? Then follow [Diagnostics](../troubleshooting/diagnostics/index.md).
 
-## See Also
+### My API query returns too many records. Why?
 
-- [ServiceNow Operations](index.md)
-- [ServiceNow Troubleshooting](../../troubleshooting//)
+Probably a field name is wrong. By default, ServiceNow **ignores the invalid part** and returns the rest. See [CLI Reference](cli-reference/index.md#traps).
+
+## Sources
+
+- [Roll back and delete recovery](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/rollback-delete-recovery.html)
+- [Exploring Instance Clone](https://www.servicenow.com/docs/r/platform-administration/exploring-instance-clone.html)
+- [Table API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html)
+
+## See also
+
+- [ServiceNow — Operations](index.md)
+- [ServiceNow — Troubleshooting](../troubleshooting/index.md)

@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-27 — ServiceNow operations and troubleshooting
+
+- The last 13 ServiceNow pages are rewritten: [operations](itsm/servicenow/operations/index.md) and [troubleshooting](itsm/servicenow/troubleshooting/index.md).
+- **Corrected:** the [change states](itsm/servicenow/operations/procedures/index.md#change-states) had wrong numbers. `-1` means *Implement*, not *Authorize*. Check scripts that were built from the old page.
+- **Corrected:** a single deleted record [can be restored](itsm/servicenow/operations/backup-restore/index.md#restore-a-deleted-record), for seven days.
+- Removed: backup and response times without a source, and the advice to set failed queue entries to *processed*.
+- The four [scripts](itsm/servicenow/operations/scripts/index.md) now stop when something is unclear. They were tested against a simulated ServiceNow, not a real one.
+
 ### 2026-12-27 — ServiceNow architecture, security and setup
 
 - 13 ServiceNow pages are rewritten: [architecture](itsm/servicenow/architecture/index.md), [security](itsm/servicenow/security/index.md), [setup](itsm/servicenow/deploy/index.md) and the [learning path](itsm/servicenow/learning-path/index.md).

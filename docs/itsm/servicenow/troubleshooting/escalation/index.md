@@ -4,35 +4,33 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation..."
+description: "ServiceNow escalation: when to call Now Support, what to check and collect first, a template for the case, and what not to do in the meantime."
 ---
 # ServiceNow — Escalation
 
 <div class="kb-summary">
-ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation path for instance unavailability, upgrade failures, and integration errors.
+A good case has a time, an effect and the last change. For an outage: open the case, then call.
 
-*Applies to: ServiceNow (SaaS — any release)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "On-Call Engineer" as ENG
-participant "ServiceNow\nSystem" as SYS
-participant "Vendor Support" as SUP
+f: "Problem with\nServiceNow"
+o: "Is it on our side?\nNetwork, single sign-on, MID Server"
+i: "Our own teams"
+q: "Can people work?"
+h: "Open a case\nand CALL"
+n: "Open a case"
+r: "Report regularly\nto users"
 
-ENG -> SYS: Severity Levels
-SYS --> ENG: Output
-ENG -> SYS: Pre-Escalation Triage Checklist
-SYS --> ENG: Output
-ENG -> SYS: Step-by-Step Data Collection
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+f -> o
+o -> i: "yes"
+o -> q: "no, or not sure"
+q -> h: "no"
+q -> n: "yes, limited"
+h -> r
 ```
 
 !!! danger "Check for secrets before you share anything with support"
@@ -48,245 +46,110 @@ SUP --> ENG: Case / resolution path
 
 ## Before you begin
 
-- **Access:** System Administrator role on the ServiceNow instance; HI portal account with access to your instance
-- **Gather first:** instance name (e.g., `mycompany.service-now.com`), exact error message, and whether the issue is in production or sub-production
-- **Status check:** check `status.servicenow.com` before escalating — platform-wide incidents are tracked there
-- **Sub-production:** always try to reproduce on a non-production instance first; if you can reproduce there, it is a configuration or upgrade issue, not a platform incident
-- **Logging:** always export `sys_log` filtered to error level and the time window before creating the case
+Prepare this **today**, not during an outage:
 
----
+- [ ] At least two people can sign in to [Now Support](https://support.servicenow.com/) and are allowed to open cases
+- [ ] The phone number for your region is written down **outside** ServiceNow
+- [ ] The names of the instances, and a list of contacts, are there too
+- [ ] There's a way to handle tickets if ServiceNow is down: a form, a shared mailbox, a phone list
 
-## Severity Levels
+## Is it on our side?
 
-| Severity | Definition | Response SLA |
-|---|---|---|
-| P1 — Critical | Production instance completely unavailable; all users blocked; no workaround | 1 hour (24×7) — call ServiceNow support phone |
-| P2 — High | Major function broken (ITSM incident management down, critical integration failing); workaround unavailable | 4 hours (business hours + on-call) |
-| P3 — Medium | Non-critical function impaired; workaround available; sub-production only | 1 business day |
-| P4 — Low | General guidance; feature question; configuration how-to | 2 business days |
+Five minutes, while someone else opens the case:
 
-## Pre-Escalation Triage Checklist
-
-| Check | Where to check | Expected |
-|---|---|---|
-| Instance accessible | Browse to `https://<instance>.service-now.com` | Login page loads |
-| ServiceNow status page | `status.servicenow.com` | No active incidents for your region |
-| stats.do shows JVM healthy | `https://<instance>.service-now.com/stats.do` | JVM uptime > 0; no OutOfMemoryError |
-| Database connections adequate | `stats.do` → DB connection pool | Not exhausted (fewer than max connections) |
-| Scheduler running | `stats.do` → Scheduler status | `Running` |
-| ECC queue activity | sys_ecc_queue list filtered by `state=error` | No persistent errors in the ECC queue |
-| MID Server heartbeat (if integration issue) | MID Server → Status | Agent is "UP"; last heartbeat < 5 min ago |
-| Recent upgrade | `sys_upgrade_history` list | Last upgrade completed without errors |
-
----
-
-## Step-by-Step Data Collection
-
-### 1. Capture stats.do output
-
-```text
-1. Navigate to: https://<instance>.service-now.com/stats.do
-2. Use Ctrl+A and Ctrl+C to copy the entire page content
-3. Paste into a text file: stats-<date>-<time>.txt
-4. Key items to note from stats.do:
-   - Java version and uptime
-   - Number of database connections (current vs max)
-   - Scheduler state
-   - Any WARN or ERROR messages at the top
-   - Memory usage (heap used / heap max)
-```
-
-### 2. Export sys_log entries
-
-```javascript
-// From ServiceNow Navigator, go to: System Log > All
-// Apply these filters:
-//   Level = error
-//   Created > [start time of issue - 1 hour]
-// Export: right-click column header → Export → CSV
-
-// Or use the REST API:
-// GET /api/now/table/sys_log?sysparm_query=level=error^sys_created_on>2026-06-15 09:00:00&sysparm_limit=200&sysparm_fields=sys_created_on,level,source,message
-```
-
-### 3. Collect a thread dump (for hangs or slow performance)
-
-```text
-1. Navigate to: https://<instance>.service-now.com/thread_dump.do
-   (requires System Administrator role)
-2. Click "Get Thread Dump"
-3. Save the output to: thread-dump-<date>-<time>.txt
-4. Repeat 3 times, 60 seconds apart, to capture thread state over time
-```
-
-### 4. Collect the diagnostics archive
-
-```text
-1. Navigate to: https://<instance>.service-now.com/diag_stats.do
-2. Click "Download Diagnostics" (creates a ZIP of stats, logs, and configuration)
-3. Save: diagnostics-<instance>-<date>.zip
-
-Alternatively, for a full support bundle:
-1. Navigate to: System Diagnostics > Support Bundle
-2. Click "Create Bundle" — may take 3–5 minutes
-3. Download the resulting ZIP when complete
-```
-
-### 5. Collect integration-specific data (if the issue is in an integration)
-
-```text
-For MID Server issues:
-  - MID Server logs: <mid-server-install-dir>/logs/agent0.log
-  - MID Server status: https://<instance>.service-now.com/mid_server.do
-
-For REST/SOAP integration issues:
-  - Outbound REST log: System Log > Outbound REST Messages
-  - Filter by: Response Status != 200, Created > [issue start time]
-
-For email issues:
-  - Email log: System Mailboxes > Email Logs
-  - ECC queue errors: sys_ecc_queue filtered by state=error
-```
-
-### 6. Write the timeline and case template
-
-```text
-INSTANCE: mycompany.service-now.com
-VERSION: Yokohama Patch 5 (from stats.do)
-PRIORITY REQUESTED: P1 Critical
-
-ISSUE START TIME: 2026-06-15 09:00 UTC
-
-ISSUE DESCRIPTION:
-Production instance returning HTTP 503 for all requests since 09:00 UTC.
-Users cannot log in. All ITSM operations affected.
-
-IMPACT:
-- 500+ users unable to access ServiceNow
-- ITSM incident management unavailable
-- Critical integrations (Jira, Splunk) not able to call ServiceNow APIs
-
-STEPS TO REPRODUCE:
-1. Navigate to https://mycompany.service-now.com
-2. Observe HTTP 503 response (confirmed via curl from multiple locations)
-
-WHAT HAS BEEN CHECKED:
-- status.servicenow.com: No active incidents for EMEA at 09:00 UTC
-- stats.do: Unreachable (503)
-- Network: Outbound from user locations confirmed working via alternate SaaS tools
-
-CHANGES IN PRIOR 24H:
-- No administrative changes made to the instance
-- No scheduled upgrades
-
-CONTACT:
-Primary: <name>, <email>, <phone>
-Secondary: <name>, <email>
-```
-
----
-
-## How to Open a HI Support Case
-
-1. Go to **hi.service-now.com** and sign in with your ServiceNow support account.
-   - If no account: contact your ServiceNow account team to create credentials for your company's HI account.
-
-2. Click **Create Case** (top navigation).
-
-3. Under **Instance**, enter your instance name (`mycompany.service-now.com`).
-
-4. Under **Category**, select:
-   - **Platform / Application Availability** — for instance down or unreachable
-   - **Upgrade / Patch** — for upgrade failures or regression after patching
-   - **Integration** — for MID Server, REST, or SOAP issues
-   - **Performance** — for slow response times or timeouts
-
-5. Under **Priority**, select:
-   - **P1 — Critical**: Instance completely unavailable; no users can access
-   - **P2 — High**: Major function broken; significant business impact
-   - **P3 — Moderate**: Non-critical issue; workaround available
-   - **P4 — Low**: General question or feature request
-
-6. In the **Short Description**: `[PROD] P1 — Instance unavailable — HTTP 503 since 09:00 UTC 2026-06-15`.
-
-7. In the **Description**, paste the timeline and template from step 6 above.
-
-8. Upload attachments:
-   - `stats-<date>.txt` — stats.do output
-   - `thread-dump-*.txt` — three thread dumps (if performance/hang issue)
-   - `sys_log-export.csv` — sys_log error entries
-   - `diagnostics-<instance>-<date>.zip` — full diagnostics bundle
-   - MID Server `agent0.log` (if MID Server issue)
-
-9. Click **Submit**. Case number arrives by email immediately.
-
-10. **P1 only:** The case confirmation page shows the ServiceNow support phone number for your region (NA, EMEA, APAC). Call it immediately — do not wait for an email response.
-
----
-
-## Escalation Path
-
-![ServiceNow — Escalation — Diagram](../../../../assets/itsm-servicenow-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart the MID Server repeatedly during a P1 incident | Clears the ECC queue and loses in-flight messages that ServiceNow support needs | Stop the MID Server once; capture `agent0.log`; restart only after ServiceNow guidance |
-| Apply a ServiceNow upgrade during an active incident | Upgrades modify system tables and can mask or worsen the root cause | Freeze all upgrades until P1 is resolved |
-| Roll back a customisation by deactivating all business rules | Can break dependent processes across the platform | Identify the specific customisation that changed; revert only that record |
-| Export sys_log to a public file share for attachment | sys_log may contain sensitive data (user names, API keys in error messages) | Export to a secured location; upload directly to HI portal case only |
-| Open multiple P1 cases for the same instance issue | Splits the engineering team's focus | Add updates to the original case; reference the case ID in all communications |
-
----
-
-## Useful Commands for Case Updates
-
-```javascript
-// REST API calls — run from a browser or curl with your ServiceNow credentials
-
-// Get recent error log count (include in every case update)
-// GET https://<instance>.service-now.com/api/now/stats/sys_log?sysparm_query=level=error^sys_created_onONLast 1 hours@javascript:gs.beginningOfLast1Hours()@javascript:gs.endOfLast1Hours()&sysparm_count=true
-// → Returns total count of error log entries in the last hour
-
-// Check scheduler is running
-// GET https://<instance>.service-now.com/api/now/table/sys_trigger?sysparm_query=claim^sys_updated_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()&sysparm_limit=1
-
-// Check active user sessions count
-// GET https://<instance>.service-now.com/api/now/stats/sys_user_session?sysparm_count=true&sysparm_query=active=true
-```
+| Check | Result points to |
+|---|---|
+| Sign-in page from a phone, without company network and VPN | Opens there, but not in the office: your network or proxy |
+| A test instance | Works, but production doesn't: only this instance |
+| Emergency account without single sign-on | Works: single sign-on |
+| Only Discovery, imports or interfaces | [MID Server](../diagnostics/index.md#mid-server) |
+| Changes in the last 24 hours | Update set, plugin, property, certificate, firewall |
 
 ```bash
-# Uses the system's trusted CAs. Never skip the certificate check with -k
-# From CLI — check instance availability
-curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/
-
-# Check MID Server log for connection errors (on MID Server host)
-grep -i "error\|exception\|fail" <mid-install-dir>/logs/agent0.log | tail -50
-
-# Test outbound connectivity from MID Server
-curl -s -o /dev/null -w "%{http_code}" https://<instance>.service-now.com/api/now/table/incident?sysparm_limit=1
+date -u; curl -sS -o /dev/null -w 'HTTP %{http_code}, %{time_total} s\n' https://<instance>.service-now.com/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+In Now Support you also see the state of your instances, and planned maintenance.
 
----
+## How urgent?
+
+The exact levels and response times are **in your contract** and in Now Support. As a guide:
+
+| Situation | What to do |
+|---|---|
+| Production can't be used, or data is being lost | Highest priority, **and call** |
+| An important process doesn't work, no workaround | High priority. Call if it gets worse |
+| Limited, but there's a workaround | Normal |
+| Question, test instance | Low |
+
+Describe the **effect** honestly: how many people, which work isn't getting done. If everything is urgent, nobody believes it anymore.
+
+## What to collect
+
+- [ ] Instance and build, from `stats.do`
+- [ ] Beginning and end with time zone, best in UTC
+- [ ] One example: user, record number, address, exact message
+- [ ] Steps that show the problem, and whether it also happens on a test instance
+- [ ] What was changed before
+- [ ] For slowness: a few lines from *System Logs > Transactions*
+- [ ] For a MID Server: `agent0.log.0` and `wrapper.log`, for the right period
+
+Support usually has access to the logs of the instance itself. So don't collect everything, but what they can't see: the time, the example and your changes.
+
+## Open the case
+
+1. Sign in to Now Support, and create a case for the **right instance**.
+2. Title: effect, not a guess. *Production: incidents can't be saved since 09:00 UTC*
+3. Fill in the template.
+4. Attach only checked files, see above.
+5. For an outage: write down the case number and **call**.
+
+```text
+Instance: <instance>, production, build: <from stats.do>
+Since: 2027-01-08 09:00 UTC, still happening
+Effect: 400 people in the service desk can't save incidents. Workaround: paper form
+Example: user <name>, 09:12 UTC, INC0012345, message: "..."
+Steps: 1. open incident  2. save  3. message appears. Not on the test instance
+Changed: 08:40 UTC update set "ITSM January" committed
+Already checked: network, single sign-on, MID Server: OK
+Question: how can we go back safely, without losing incidents since 08:40?
+Contact: <name>, <phone>, until 18:00 UTC, then <name>, <phone>
+```
+
+## While you wait
+
+- One person speaks with support, and writes everything down with the time.
+- Update the users regularly, even if there's nothing new: [Communications](../../incident-management/communications/index.md).
+- No answer in the agreed time, or it's getting worse? Call, give the case number, and ask for the duty manager. Inform your ServiceNow contact too.
+- **One** case per problem. Several make it slower.
+
+## Don't do this
+
+| Don't | Why |
+|---|---|
+| Restart the MID Server again and again | Interrupts running work, and the log rolls over. Once, after you've saved it |
+| Roll back without asking support | A rollback deletes data, also evidence of the cause |
+| Set ECC errors to *processed* | Hides the failure |
+| Switch off business rules on suspicion | They may protect or calculate something |
+| Switch off a certificate check | Opens the door for others, and doesn't solve the cause |
+| Start an upgrade, hoping it will help | A second unknown on top of the first |
+| Give support your password | They don't need it. Create a separate account with an end date if they ask for access |
+
+## Afterward
+
+- [ ] Users have confirmed that it works
+- [ ] Data entered in the meantime has been added
+- [ ] Access for support is removed again
+- [ ] Cause and permanent solution from support are in the case, and in your [RCA](../../templates/rca-template/index.md)
+- [ ] What would have made it faster? Change this page
+
+## Sources
+
+- [Now Support](https://support.servicenow.com/)
+- [Roll back and delete recovery](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/rollback-delete-recovery.html)
+- [Resolving MID Server issues](https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerTroubleshooting.html)
 
 ## See also
 
-- [ServiceNow — Diagnostics](../diagnostics/)
-- [ServiceNow — Common Issues](../common-issues/)
-
----
-
-## Verify resolution
-
-- Confirm `https://<instance>.service-now.com` loads the login page and users can authenticate
-- Check `stats.do` for healthy JVM uptime, adequate database connections, and scheduler in Running state
-- Verify the specific function that was broken (ITSM incident creation, integration, upgrade) works end-to-end
-- Monitor `sys_log` error count for 30 minutes after resolution before closing the case
+- [ServiceNow — Diagnostics](../diagnostics/index.md)
+- [Incident Escalation](../../incident-management/escalation/index.md)
