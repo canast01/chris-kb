@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-27 — ServiceNow architecture, security and setup
+
+- 13 ServiceNow pages are rewritten: [architecture](itsm/servicenow/architecture/index.md), [security](itsm/servicenow/security/index.md), [setup](itsm/servicenow/deploy/index.md) and the [learning path](itsm/servicenow/learning-path/index.md).
+- Corrected: [hardening](itsm/servicenow/security/hardening/index.md) named security settings that ServiceNow doesn't document. It now has the real ones, with a check script that only reads.
+
 ### 2026-12-25 — ServiceNow inventory and system lifecycle
 
 - 16 ServiceNow pages are rewritten: the rest of the [inventory](itsm/servicenow/asset-inventory/index.md) and the [system lifecycle](itsm/servicenow/lifecycle/index.md).

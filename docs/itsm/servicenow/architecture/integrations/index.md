@@ -1,170 +1,120 @@
 ---
 tags:
-  - architecture
   - servicenow
-description: "ServiceNow is designed as an integration hub as much as an ITSM platform. Integration patterns range from simple REST API calls to complex bidirectional..."
+  - architecture
+description: "ServiceNow integrations: REST, import sets, MID Server and ECC queue, clusters, directory, email and monitoring, with rules for reliable connections."
 ---
 # ServiceNow — Integration Patterns
 
 <div class="kb-summary">
-ServiceNow is designed as an integration hub as much as an ITSM platform. Integration patterns range from simple REST API calls to complex bidirectional event streams via MID Servers. This page covers the primary patterns in use.
+How data gets in and out: which way suits which purpose, and what to look out for so that an integration still works next year.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
----
+```d2
+direction: right
 
-## Integration Architecture Overview
+s: "Your system"
+r: "REST interface"
+i: "Import set"
+t: "Table"
+m: "MID Server"
+x: "Internal systems"
+o: "Cloud service"
 
-![Integration Architecture Overview](../../../../assets/itsm-servicenow-architecture-integrations-mermaid-svg.svg)
-
----
-
-## SOAP Web Services
-
-Legacy integrations often use SOAP. ServiceNow auto-generates WSDL for every table:
-
-```text
-https://<instance>.service-now.com/<table_name>.do?WSDL
+s -> r -> t: "single records"
+s -> i -> t: "many records,\nwith mapping"
+t -> m -> x: "inside your network"
+t -> o: "spoke or REST"
 ```
 
-Inbound SOAP is consumed via **Web Service Import Sets** or direct table SOAP endpoints. Outbound SOAP is configured under **System Web Services > Outbound > SOAP Message**.
+## Which way?
 
-SOAP is considered legacy — prefer REST for new integrations.
-
----
-
-## MID Server Architecture
-
-The Management, Instrumentation, and Discovery (MID) Server is a Java application running on a customer-managed host. It bridges the ServiceNow cloud and on-premises resources.
-
-### MID Server Communication Flow
-
-```mermaid
-sequenceDiagram
-    participant SNOW as ServiceNow Cloud
-    participant MID as MID Server (on-prem)
-    participant TGT as Target System
-
-    SNOW->>MID: ECC Queue record (outbound probe)
-    Note right of MID: MID polls ECC Queue\nover HTTPS every 40ms
-    MID->>TGT: SSH / WMI / SNMP / HTTP
-    TGT-->>MID: Response payload
-    MID->>SNOW: ECC Queue record (inbound payload)
-    SNOW->>SNOW: Process payload / update CMDB
-```
-
-### ECC Queue
-
-The External Communication Channel (ECC) Queue is the asynchronous message bus between the instance and MID Servers. MID Servers long-poll the queue rather than listening on an open port.
-
-| Queue Direction | Meaning |
+| Need | Use |
 |---|---|
-| Output | Instance → MID (commands, probes) |
-| Input | MID → Instance (results, payloads) |
+| Create or change single records | Table API |
+| Many records from a list or other system | Import set with a transform map |
+| CIs from another source | *Identification and Reconciliation* API, so that no duplicates occur |
+| ServiceNow calls a cloud service | Integration Hub *spoke*, or a REST message |
+| ServiceNow reaches an internal system | The same, through a MID Server |
+| Users from the directory | SSO with SCIM or LDAP import |
 
-**ECC Queue monitoring:** Navigate to **MID Server > ECC Queue** and filter by `state = error` to surface failed communication records.
+**Don't write directly into CMDB tables with the Table API.** It skips the rules that recognize an existing server.
 
-### MID Server Sizing Guidelines
+## Rules for each integration
 
-| Workload | Min RAM | Min CPU | Max concurrent probes |
-|---|---|---|---|
-| Light (Discovery only, <500 CIs) | 4 GB | 2 vCPU | 50 |
-| Medium (<5,000 CIs + Orchestration) | 8 GB | 4 vCPU | 100 |
-| Heavy (>5,000 CIs + Orchestration + JDBC) | 16 GB | 8 vCPU | 200 |
+- [ ] Its own account, **only** for this integration, marked as *Web service access only*
+- [ ] Only the roles it needs, never `admin`
+- [ ] OAuth instead of a password: [Authentication](../../security/authentication/index.md)
+- [ ] A key that recognizes a repeated record, for example `correlation_id`
+- [ ] Repeat after an error with a growing pause, and stop at some point
+- [ ] Someone notices when nothing arrives anymore
+- [ ] Owner and purpose are written down
+- [ ] Tested on a test instance with its **own** address and credentials
 
-### MID Server High Availability
+## MID Server
 
-Deploy a minimum of two MID Servers per on-premises zone. ServiceNow load-balances probes across validated MID Servers in the same cluster. If one MID Server fails, the instance automatically routes work to the remaining healthy MID Servers.
+The instance puts work into the **ECC queue**. The MID Server asks for it, does it and puts the result back into the queue.
 
-Configure MID Server clusters under **MID Server > Clusters**.
-
----
-
-## LDAP / Active Directory Integration
-
-ServiceNow uses LDAP to import and authenticate users from AD.
-
-### Configuration Path
-
-**System LDAP > LDAP Server**
-
-Key fields:
-
-| Field | Example Value |
+| Direction in the queue | Meaning |
 |---|---|
-| Server URL | `ldaps://dc01.corp.example.com:636` |
-| User | `CN=svc-snow,OU=Service Accounts,DC=corp,DC=example,DC=com` |
-| Base DN | `DC=corp,DC=example,DC=com` |
-| Encryption | SSL/TLS (recommended) |
+| *output* | Work from the instance to the MID Server |
+| *input* | Result from the MID Server |
 
-### LDAP Import Schedule
+If something doesn't work, look there first: **MID Server** → **ECC Queue**, by time and *Agent*. A lot of *output* in *Ready* means that nobody collects the work.
 
-LDAP imports run via a scheduled job. The default interval is once per day; increase frequency if near-real-time user provisioning is required. The import maps LDAP attributes to `sys_user` table fields via **LDAP OU Definition** field map.
+### Size
 
-### LDAP Troubleshooting Quick Reference
+ServiceNow names 4 CPU cores with at least 2 GHz as the minimum for one MID Server with 25 threads. By default, it uses 1 GB of memory for Java. How much more you need depends on what it does. High CPU load for a short time during Discovery is normal.
 
-| Symptom | Check |
+- Only one MID Server for each host, and no other applications.
+- Linux is enough for Linux, network and REST. **For Windows servers, you need a MID Server on Windows.**
+
+### More than one
+
+**MID Server** → **Clusters**, type *Load Balance* or *Failover*. All members need the same abilities, networks and firewall rules.
+
+LDAP, JDBC imports and exports don't belong in a cluster according to ServiceNow: after a failure, the next one starts from the beginning, and records can appear twice. Use a separate MID Server for them.
+
+## Directory
+
+Two different tasks that are often mixed up:
+
+| Task | Solution |
 |---|---|
-| Import job errors | **LDAP > LDAP Listener Log** |
-| Users not syncing | Verify Base DN and filter query |
-| SSL handshake failures | Check certificate chain on LDAP server; import CA cert to ServiceNow keystore |
-| Duplicate users | IRE deduplication rules on `sys_user` |
+| **Signing in** | Single sign-on (SAML or OpenID Connect) |
+| **Creating, changing and locking users** | SCIM from the identity provider, or LDAP import through a MID Server |
 
----
+SSO alone doesn't lock anybody in ServiceNow. Somebody who left can't sign in anymore, but keeps their roles and appears in lists.
 
-## Email Integration
+LDAP isn't available for signing in through a MID Server, only for the import.
 
-ServiceNow sends and receives email natively.
+## Email
 
-**Inbound:** ServiceNow polls a configured mailbox (IMAP/POP3) and creates or updates records based on email rules. Configure under **System Mailboxes > Incoming**.
+- **Outgoing:** notifications. On test instances, switch sending off or redirect it to one address. Otherwise your users get test mails after a clone.
+- **Incoming:** *inbound actions* create or update records. The number in the subject and the hidden reference in the text decide where an answer belongs.
 
-**Outbound:** SMTP relay configuration under **System Mailboxes > Outgoing**. For cloud instances, ServiceNow's shared SMTP infrastructure is used by default; a customer SMTP relay can be specified.
+## Monitoring
 
-**Email Notification Rules** trigger on record insert/update and are filtered by condition, recipients, and email template.
+Don't create an incident directly for each alert. A failure of one switch would create hundreds.
 
----
+1. Send alerts to *Event Management* or, without it, through the monitoring tool's official connection.
+2. Combine what belongs together.
+3. Create **one** incident for each cause, with the CI.
+4. When the alert ends, add a note. Close automatically only if you really trust it.
 
-## Monitoring Tool Integrations
+Ready-made connections, for example for Dynatrace, Splunk or PagerDuty, are in the ServiceNow Store or at the vendor. Check there which version suits your release.
 
-### Dynatrace
+## Sources
 
-ServiceNow provides a certified Dynatrace integration that pushes Dynatrace problem events as ServiceNow incidents via REST.
-
-- Integration package: **ServiceNow Integration** in Dynatrace Hub
-- Creates incidents on problem open; resolves on problem close
-- Populates `cmdb_ci` lookup for affected entities
-- Configuration on Dynatrace side: webhook URL = `https://<instance>.service-now.com/api/now/table/incident`
-
-### Splunk
-
-Two patterns are common:
-
-1. **Splunk Phantom / SOAR → ServiceNow:** Create incidents/changes from Splunk playbooks via Table API
-2. **ServiceNow → Splunk:** Outbound REST message sends alert or audit data to Splunk HEC
-
-Splunk App for ServiceNow (available on Splunkbase) provides pre-built dashboards that query the ServiceNow Table API for incident, change, and CMDB data.
-
-### PagerDuty
-
-Bidirectional integration:
-
-```mermaid
-sequenceDiagram
-    participant SNOW as ServiceNow
-    participant PD as PagerDuty
-
-    SNOW->>PD: Create Incident (via Events API v2)\nOn P1 incident creation
-    PD->>SNOW: Webhook: acknowledge / resolve
-    SNOW->>SNOW: Update incident state\nbased on PD webhook payload
-```
-
-Configure via **PagerDuty** spoke in Flow Designer (ServiceNow Integration Hub) or manually via REST Messages. Required fields:
-- `routing_key` (PagerDuty Integration Key)
-- `dedup_key` (ServiceNow `sys_id` — prevents duplicate PD incidents)
-
----
+- [Table API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html)
+- [Import Set API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_ImportSetAPI.html)
+- [Identification and Reconciliation API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_IdentifyReconcileAPI.html)
+- [MID Server clusters](https://www.servicenow.com/docs/r/servicenow-platform/mid-server/t_ConfigureAMIDServerCluster.html)
+- [LDAP server](https://www.servicenow.com/docs/r/platform-security/ldap-integration/t_DefineAnLDAPServer.html)
 
 ## See also
 
-- [Servicenow — Design Standards](../design-standards/)
+- [ServiceNow — Ports and Network Requirements](../ports.md)
+- [ServiceNow — CLI Reference](../../operations/cli-reference/index.md)

@@ -1,181 +1,119 @@
 ---
 tags:
-  - architecture
   - servicenow
-description: "This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming..."
+  - architecture
+description: "ServiceNow standards: priorities and target times, names for CIs, groups and accounts, CI classes, and rules for changes to the platform."
 ---
 # ServiceNow — ITSM Standards
 
 <div class="kb-summary">
-This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming conventions, SLA targets, and change governance procedures.
+Agreements that make the system understandable for everybody: names, priorities, times, and rules for changing the platform.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
----
-
 ```d2
-direction: down
+direction: right
 
-incident_priority_matrix: "Incident Priority Matrix" {shape: rectangle}
-sla_targets: "SLA Targets" {shape: rectangle}
-change_risk_scoring: "Change Risk Scoring" {shape: rectangle}
-change_types: "Change Types" {shape: rectangle}
-change_advisory_board_cab_workflow: "Change Advisory Board (CAB) Workflow" {shape: rectangle}
-cmdb_data_quality_standards: "CMDB Data Quality Standards" {shape: rectangle}
+s: "Use the\nstandard"
+c: "Configure"
+d: "Develop"
+r: "Reason, owner,\nend date"
 
-incident_priority_matrix -> sla_targets: hardens
-sla_targets -> change_risk_scoring: hardens
-change_risk_scoring -> change_types: hardens
-change_types -> change_advisory_board_cab_workflow: hardens
-change_advisory_board_cab_workflow -> cmdb_data_quality_standards: hardens
+s -> c: "not enough"
+c -> d: "not enough"
+d -> r: "only with"
 ```
 
-## Incident Priority Matrix
+What's marked as an example here is a suggestion. Decide once, write it down, and stay with it.
 
-Priority is calculated from Impact × Urgency. ServiceNow evaluates this automatically on incident submission if auto-calculation is enabled (Business Rule: **Calculate Priority**).
+## Priority
 
-| | **Urgency 1 — Critical** | **Urgency 2 — High** | **Urgency 3 — Medium** | **Urgency 4 — Low** |
-|---|---|---|---|---|
-| **Impact 1 — Enterprise** | P1 — Critical | P1 — Critical | P2 — High | P3 — Medium |
-| **Impact 2 — Department** | P1 — Critical | P2 — High | P3 — Medium | P4 — Low |
-| **Impact 3 — Individual** | P2 — High | P3 — Medium | P4 — Low | P4 — Low |
+ServiceNow calculates it from impact and urgency. The delivered table:
 
-### Definitions
-
-**Impact** — breadth of the disruption:
-
-| Value | Definition |
-|---|---|
-| 1 — Enterprise | Multiple departments or a business-critical service unavailable |
-| 2 — Department | One department or a significant service degraded |
-| 3 — Individual | Single user or minor function affected |
-
-**Urgency** — speed at which the business impact increases:
-
-| Value | Definition |
-|---|---|
-| 1 — Critical | No workaround; business operations halting now |
-| 2 — High | Workaround available but costly; significant degradation |
-| 3 — Medium | Workaround available; limited business impact |
-| 4 — Low | Cosmetic or trivial issue; business fully operational |
-
----
-
-## SLA Targets
-
-SLA clocks start when the incident moves to **In Progress** and pause when state is **On Hold - Awaiting Vendor** or **On Hold - Awaiting User**.
-
-| Priority | Initial Response | Acknowledgement | Resolution Target |
+| | Urgency 1 – High | Urgency 2 – Medium | Urgency 3 – Low |
 |---|---|---|---|
-| P1 — Critical | 15 minutes | 30 minutes | 4 hours |
-| P2 — High | 30 minutes | 1 hour | 8 hours |
-| P3 — Medium | 2 hours | 4 hours | 3 business days |
-| P4 — Low | 8 hours | 1 business day | 10 business days |
+| **Impact 1 – High** | 1 – Critical | 2 – High | 3 – Moderate |
+| **Impact 2 – Medium** | 2 – High | 3 – Moderate | 4 – Low |
+| **Impact 3 – Low** | 3 – Moderate | 4 – Low | 5 – Planning |
 
-**SLA breach notifications:**
+It's in **System Policy** → **Priority Lookup Rules**. More about it: [Business Impact Assessment](../../incident-management/impact/index.md).
 
-- 75% elapsed — notification to assignee and assignment group manager
-- 90% elapsed — escalation to service owner
-- 100% elapsed (breach) — auto-escalation to director; OLA breach recorded
+## Target times (example)
 
----
-
-## Change Risk Scoring
-
-Change risk is assessed using ServiceNow's **Change Risk Assessment** questionnaire. Risk score drives the approval workflow:
-
-| Risk Score | Risk Level | CAB Required | Standard Window |
+| Priority | Response | Solution | Time counts |
 |---|---|---|---|
-| 0–25 | Low | No | Any approved window |
-| 26–50 | Medium | Optional (Delegate) | Approved window only |
-| 51–75 | High | Yes | Approved change window |
-| 76–100 | Critical | Full CAB + ECAB | Emergency window |
+| 1 | 15 minutes | 4 hours | Around the clock |
+| 2 | 30 minutes | 8 hours | Around the clock |
+| 3 | 4 hours | 3 working days | Working time |
+| 4 | 1 working day | 10 working days | Working time |
 
-### Risk Assessment Factors (weighted inputs)
+A time only makes sense if somebody works then. Four hours around the clock without an on-call service is a promise nobody can keep. How it's set up: [SLA and Escalation](../../incident-management/escalation/index.md).
 
-| Factor | Weight |
+## Changes
+
+Three types: *standard*, *normal*, *emergency*. States with the numbers that programs need:
+
+| Number | State |
 |---|---|
-| Number of CIs affected | 20% |
-| Is the CI in production? | 20% |
-| Has this change been done before? | 15% |
-| Rollback plan documented? | 15% |
-| Testing in sub-production completed? | 15% |
-| Off-hours implementation? | 15% |
+| -5 | New |
+| -4 | Assess |
+| -3 | Authorize |
+| -2 | Scheduled |
+| -1 | Implement |
+| 0 | Review |
+| 3 | Closed |
+| 4 | Canceled |
 
----
+These are the numbers of the delivered model. Check them if your company has its own models. More: [Change Request](../../change-management/change-request/index.md).
 
-## Change Types
+## Names (example)
 
-| Type | Description | Auto-Approval | CAB |
-|---|---|---|---|
-| Standard | Pre-approved, low-risk, repeatable | Yes | No |
-| Normal | Assessed, planned change | No | Yes (if High/Critical) |
-| Emergency | Urgent fix, post-implementation review | CAB Chair only | ECAB |
-
-**Standard Changes** must be registered in the Standard Change Catalog with a documented template before they can bypass the approval workflow.
-
----
-
-## Change Advisory Board (CAB) Workflow
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-| Token | Values | Example |
+| What | Rule | Example |
 |---|---|---|
-| `site` | 3-letter site code (LON, NYC, SYD, AWS, AZR) | `LON` |
-| `type` | Server type abbreviation | `SRV`, `DB`, `LB`, `FW`, `SW` |
-| `function` | Functional descriptor | `WEB`, `APP`, `MQ`, `CACHE` |
-| `sequence` | Zero-padded 2-digit number | `01`, `02` |
+| Servers | Place, purpose, number. **The same as in DNS** | `lon-web-01` |
+| Groups | Team and task | `Linux Operations` |
+| Accounts for integrations | `svc_` and system | `svc_monitoring` |
+| Update sets | Date, ticket, purpose | `2027-01-15 STRY0012345 New incident form` |
+| Own tables and fields | ServiceNow adds `u_` or `x_`, then a clear word | `u_backup_class` |
 
-**Examples:**
+- Lowercase in names of servers. DNS doesn't care, but many scripts and comparisons of lists do.
+- **No status in the name** (`old`, `new`, `test2`). That's what fields are for.
+- Discovery uses the real host name. If you type in another one, you get two entries.
 
-| CI Name | Meaning |
+## CI classes
+
+| What | Table |
 |---|---|
-| `LON-SRV-WEB-01` | London data center, server, web tier, unit 1 |
-| `NYC-DB-MYSQL-02` | New York, database server, MySQL, unit 2 |
-| `AWS-LB-APP-01` | AWS hosted, load balancer, application tier, unit 1 |
-| `AZR-SRV-APP-03` | Azure hosted, server, application tier, unit 3 |
-
-### CI Class Mapping
-
-| Infrastructure Type | CMDB Class |
-|---|---|
-| Physical server | `cmdb_ci_server` |
-| Virtual machine | `cmdb_ci_vmware_instance` |
-| Cloud VM (AWS) | `cmdb_ci_ec2_instance` |
-| Cloud VM (Azure) | `cmdb_ci_azure_virtualmachine` |
-| Network device | `cmdb_ci_netgear` / `cmdb_ci_ip_switch` |
-| Database | `cmdb_ci_database` |
+| Linux server, Windows server | `cmdb_ci_linux_server`, `cmdb_ci_win_server` |
+| Virtual machine, also in the cloud | `cmdb_ci_vm_instance`, VMware: `cmdb_ci_vmware_instance` |
+| Switch, router | `cmdb_ci_ip_switch`, `cmdb_ci_ip_router` |
+| Database | `cmdb_ci_db_instance` and below |
 | Application | `cmdb_ci_appl` |
-| Business service | `cmdb_ci_service` |
+| Service | `cmdb_ci_service` and below |
 
-### Prohibited Naming Patterns
+A VM has two entries: the *instance* in the hypervisor and the *server* with the operating system. They're connected by a relationship.
 
-- Generic names: `server1`, `test`, `temp`, `myapp`
-- IP addresses as CI names
-- Spaces or special characters (underscores permitted)
-- Duplicate names within the same CI class
+## Changing the platform
 
----
+- [ ] Can the standard do it? Look in the Store and in the settings first
+- [ ] Never change delivered rules and scripts. **Turn them off and copy them**, or extend them. Changed ones are skipped by upgrades, and you have to compare them by hand
+- [ ] Own things in their own application (*scope*)
+- [ ] No fixed `sys_id` in scripts: use system properties
+- [ ] No `current.update()` in business rules: it can call itself endlessly
+- [ ] Automatic tests (ATF) for what your company can't do without
+- [ ] Reviewed by a second person
+- [ ] Through development and test into production
 
-## CMDB Data Quality Standards
+The *Instance Scan* finds many violations automatically.
 
-| Attribute | Mandatory | Source |
-|---|---|---|
-| Name | Yes | Discovery / manual |
-| IP Address | Yes (servers) | Discovery |
-| OS | Yes (servers) | Discovery |
-| Owner (support group) | Yes | Manual / LDAP |
-| Environment | Yes | Discovery tag / manual |
-| Location | Yes | Discovery / manual |
-| Managed by | Recommended | LDAP / manual |
+## Sources
 
-CI completeness is measured by the **CMDB Health Dashboard**. Target: >90% completeness score for Tier 1 CIs.
-
----
+- [State values of changes](https://www.servicenow.com/docs/r/it-service-management/change-management/state-model-activate-tasks.html)
+- [Define a priority](https://www.servicenow.com/docs/r/it-service-management/incident-management/def-prio-lookup-rules.html)
+- [Skipped records in an upgrade](https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-process-skipped-records.html)
 
 ## See also
 
-- [Servicenow — Deploy](../../deploy/)
+- [ServiceNow — How It Works](../how-it-works/index.md)
+- [CMDB Data Quality and Management](../../asset-inventory/cmdb/index.md)

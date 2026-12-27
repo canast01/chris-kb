@@ -1,133 +1,97 @@
 ---
 tags:
-  - security
   - servicenow
+  - security
+description: "ServiceNow encryption: in transit, on disk, single fields with Column Level Encryption and the Key Management Framework, and safe storage of credentials."
 ---
 # ServiceNow Encryption
 
-```javascript
-// Verify TLS certificate validation is enforced for outbound calls
-// System Properties → glide.http.ssl_check_cert = true (default)
+<div class="kb-summary">
+Connections are always encrypted. For especially sensitive fields, you can add your own encryption, but it has a price in functions.
 
-gs.getProperty('glide.http.ssl_check_cert')  // Should return 'true'
-
-// For a specific REST message — verify SSL is enforced
-// System Web Services → Outbound → REST Messages
-// Open REST Message → HTTP Methods → SSL enforcement: Enforce SSL/TLS
-```
-
-```javascript
-// Enable field encryption on a specific field
-// Navigate to: Dictionary Entry for the field
-// System Definition → Dictionary → find table/field
-// Set: Encryption context = Default Encryption Context
-
-// Example: encrypt the 'password' field on an integration table
-// Table: u_integration_credentials
-// Field: u_password
-// In Dictionary: Encryption context → select encryption context
-```
-```javascript
-// Script to list fields with encryption enabled
-var dictRec = new GlideRecord('sys_dictionary');
-dictRec.addQuery('encryption_type', 'ENCRYPT');
-dictRec.query();
-while (dictRec.next()) {
-    gs.info('Table: ' + dictRec.name + ' | Field: ' + dictRec.element);
-}
-```
-```javascript
-// Retrieve a credential programmatically (Script Include)
-var credMgr = new CredentialResolver();
-var creds = credMgr.getCredentials('basic', 'target-host.corp.example.com');
-// Returns: {user_name: '...', password: '...'}  — encrypted in transit within the instance
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# List all discovery credentials via REST API
-curl -u admin \
-  -H "Accept: application/json" \
-  "https://<instance>.service-now.com/api/now/table/discovery_credentials" \
-  | jq '.result[] | {name: .name, type: .type, active: .active}'
-```
-```javascript
-// External credential resolver — CyberArk integration
-// Plugin: com.snc.integration.credential_resolver.cyberark
-
-// System Properties:
-// credential_resolver.cyberark.url = https://cyberark.corp.example.com
-// credential_resolver.cyberark.app_id = SNOW-Integration
-// credential_resolver.cyberark.safe = SNOW-Credentials
-// credential_resolver.cyberark.certificate = <path to cert>
-```
-```javascript
-// Enforce per REST message via script
-var sm = new sn_ws.RESTMessageV2('MyIntegration', 'get_data');
-sm.setEndpoint('https://api.corp.example.com/data');
-sm.setHttpMethod('GET');
-
-// These are set in the UI on the REST Message record:
-// Authentication Type: Basic | OAuth 2.0 | Mutual Authentication
-// Mutual Authentication: Select certificate alias
-// Enforce SSL: true
-
-var response = sm.execute();
-gs.info('Status: ' + response.getStatusCode());
-```
-```bash
-# Import a CA certificate into ServiceNow trust store
-# Navigate to: System Definition → Certificates → New
-# Type: CA certificate
-# PEM certificate: paste CA certificate PEM
-
-# Import a client certificate for mTLS
-# Navigate to: System Definition → Certificates → New
-# Type: Client certificate
-# PEM certificate: paste client cert
-# PEM private key: paste private key (stored encrypted)
-```
-```javascript
-// Test SMTP configuration
-var mailer = new GlideEmailOutbound();
-mailer.setSubject('Test email from ServiceNow');
-mailer.setBody('TLS connectivity test');
-mailer.addAddress('to', 'admin@corp.example.com', 'Admin');
-mailer.send();
-```
-```javascript
-// ACL preventing export of sensitive tables
-// Name: read_sc_request.export
-// Operation: export (custom operation)
-// Condition:
-gs.hasRole('report_admin') || gs.hasRole('admin')
-```
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
 
 ```d2
-direction: down
+direction: right
 
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
+b: "Browser"
+i: "Instance"
+f: "Field,\nencrypted"
+d: "Disk,\nencrypted"
+m: "MID Server"
 
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+b -> i: "TLS"
+m -> i: "TLS"
+i -> f: "only for certain roles"
+f -> d
 ```
+
+## Which protects against what?
+
+| Kind | Protects against | Doesn't protect against |
+|---|---|---|
+| TLS in transit | Listening on the network | Somebody who's signed in |
+| Disk or database encryption | Stolen disks | Anybody with access to the application |
+| Single fields | Administrators and users **without the role** | Users with the role, and scripts that you allow |
+| Edge encryption | ServiceNow itself sees no plain text | Costs many functions and your own proxy |
+
+Which of them is included depends on the contract. Ask your ServiceNow contact, and get it in writing for an audit.
+
+**First question: does it have to be in ServiceNow at all?** What isn't stored doesn't have to be encrypted. Passwords, credit card numbers and medical data don't belong in tickets.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Role `security_admin` or `sn_kmf.admin`.
+- Decide with the data protection team which fields need it.
+- **Test everything that uses the field**: reports, search, imports, integrations, flows.
 
----
+## Encrypt single fields
 
----
+1. Give yourself `sn_kmf.admin` in the *Key Management Framework*.
+2. Create a **cryptographic module**: what's protected, with which method (AES-256).
+3. Key from ServiceNow or your own? With your own, **you** are responsible for not losing it.
+4. **Module access policy:** which roles and which scripts may read it?
+5. Assign the field, and encrypt the existing data.
+
+What it costs you: searching, sorting, grouping and calculating with this field only work in a limited way. Integrations without the role get nothing or unreadable text.
+
+**If the key is lost, the data is lost.** Write down who may delete or replace keys. Two people.
+
+## Certificates and outgoing connections
+
+| Property | Recommended |
+|---|---|
+| `com.glide.communications.httpclient.verify_hostname` | `true` |
+| `com.glide.communications.httpclient.verify_revoked_certificate` | `true` |
+| `com.glide.communications.trustmanager_trust_all` | `false` |
+
+If a connection to an internal system fails because of its certificate: upload **your company's root certificate** in **System Definition** → **Certificates**. Never set *trust all*: then ServiceNow accepts every certificate, also an attacker's.
+
+## Credentials
+
+- Accounts for Discovery and integrations belong in **Connections & Credentials**, never in scripts, properties or descriptions.
+- Better still: they stay in your own vault, such as CyberArk or HashiCorp Vault, and the **MID Server** collects them there (*external credential storage*). Then they're never in ServiceNow.
+- For Discovery: a separate account that can only read.
+- On the MID Server, `config.xml` contains its password. The program encrypts it at the first start. Check it, and restrict the file to the service account.
+
+## Verify
+
+- [ ] User without the role sees asterisks or nothing, also in reports, exports and through the API
+- [ ] User with the role can work with it
+- [ ] Integrations still run
+- [ ] Rotation of the key was tested on a test instance
+
+Find secrets that somebody wrote into tickets: search the work notes for words such as `password`, `BEGIN PRIVATE KEY` or `AKIA`. **Replace what you find.** Deleting the text isn't enough: it's in the history, in mails and in backups.
+
+## Sources
+
+- [Key Management Framework](https://www.servicenow.com/docs/r/platform-security/platform-encryption/explore-kmf.html)
+- [Column Level Encryption](https://www.servicenow.com/docs/r/platform-security/exploring-column-level-encryption.html)
+- [Full disk encryption](https://www.servicenow.com/docs/r/platform-security/full-disk-encryption.html)
+- [Certificate chain and host name](https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-verify-certificate-chain-and-hostname.html)
 
 ## See also
 
-- [Servicenow — Hardening](../hardening/)
-- [Servicenow — Authentication](../authentication/)
-- [Servicenow — Access Control](../access-control/)
+- [ServiceNow Hardening](../hardening/index.md)
+- [ServiceNow Authentication](../authentication/index.md)
