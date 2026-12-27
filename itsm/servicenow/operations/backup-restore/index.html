@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are Instance...">
+        <meta name="description" content="ServiceNow recovery: restore deleted records within seven days, roll back scripts, patches and clones, clone an instance safely and export data as XML.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are Instance...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow recovery: restore deleted records within seven days, roll back scripts, patches and clones, clone an instance safely and export data as XML.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are Instance..." />
+<meta property="og:description" content="ServiceNow recovery: restore deleted records within seven days, roll back scripts, patches and clones, clone an instance safely and export data as XML." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are Instance..." />
+<meta property="twitter:description" content="ServiceNow recovery: restore deleted records within seven days, roll back scripts, patches and clones, clone an instance safely and export data as XML." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/backup-restore/index.png" />
 </head>
   
@@ -7996,178 +7996,147 @@
 
 <h1 id="servicenow-backup-restore">ServiceNow — Backup &amp; Restore<a class="headerlink" href="#servicenow-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ServiceNow cloud instances do not expose direct database backup access. The primary mechanisms for instance protection and data recovery are **Instance Cloning** (for sub-production refresh and disaster recovery testing) and **Export Sets** (for selective data export).
+ServiceNow makes the backups. But you can restore deleted records yourself, roll back a script or a clone, and most of this only works for a few days.
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p>This page covers both in detail.</p>
-<hr />
-<p><img alt="ServiceNow — Backup &amp; Restore diagram: Source (ServiceNow), Backup Engine, Target / Vault" src="kroki-generated-329ed533-5b95-3a91-8398-c3239115131e.svg" /></p>
+<p><img alt="ServiceNow — Backup &amp; Restore diagram: What went wrong?, Record deleted, Script did damage, Clone was a mistake, Patch or plugin causes problems" src="kroki-generated-f34dff89-cbf9-3025-94b6-eb4668f017c3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Time counts.</strong> Write down when it happened, and start straight away.</li>
+<li>Stop what caused it: the scheduled job, the import, the script.</li>
+<li><strong>A rollback deletes data too:</strong> also evidence of the cause. Save what you need first, as a screenshot or export.</li>
+<li>Not sure? Then don't try things out on production. Open a case with Now Support.</li>
 </ul>
-<hr />
-<h2 id="instance-clone-overview">Instance Clone Overview<a class="headerlink" href="#instance-clone-overview" title="Permanent link">&para;</a></h2>
-<p>Instance cloning copies the full data and configuration of a source instance to a target instance. The most common use case is refreshing a sub-production instance with a recent production snapshot.</p>
-<p><img alt="Instance Clone Overview diagram: Production Instance (source), UAT Instance (target), Dev Instance (target)" src="kroki-generated-6aa53b21-4191-3c71-a6e0-2f8829ec5cbc.svg" /></p>
-<p>Typical schedule options: daily, weekly, bi-weekly, monthly.</p>
-<hr />
-<h2 id="post-clone-validation-checklist">Post-Clone Validation Checklist<a class="headerlink" href="#post-clone-validation-checklist" title="Permanent link">&para;</a></h2>
-<p>After a clone completes, validate the target instance before returning it to use:</p>
-<h3 id="system-health">System Health<a class="headerlink" href="#system-health" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Log in as admin — confirm no errors on homepage</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Navigate to <strong>System Diagnostics &gt; Stats</strong> — confirm no critical alerts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check <strong>MID Server &gt; MID Servers</strong> — MID Servers should auto-reconnect and show <strong>Up</strong> within 15 minutes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check <strong>System Logs &gt; All</strong> — review for ERROR-level entries from the past hour</li>
-</ul>
-<h3 id="integration-validation">Integration Validation<a class="headerlink" href="#integration-validation" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Open <strong>System Properties &gt; Email</strong> — confirm outbound email is <strong>disabled</strong> or pointing to a test mailbox</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Open each outbound REST Message and verify URLs point to non-production endpoints</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review OAuth entity records — rotate or replace credentials as needed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify LDAP server configuration points to the correct directory (production LDAP is usually acceptable for sub-production)</li>
-</ul>
-<h3 id="functional-validation">Functional Validation<a class="headerlink" href="#functional-validation" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create a test incident and confirm assignment rules, notifications (to test mailbox), and SLA calculation work</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run a Discovery scan against a test IP range and confirm CMDB population</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Execute a sample Flow Designer flow end-to-end</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm Scheduled Jobs list matches expected configuration (not production)</li>
-</ul>
-<h3 id="data-integrity">Data Integrity<a class="headerlink" href="#data-integrity" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Spot-check record counts in key tables (incidents, changes, CIs) match expected production snapshot</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm user list is current (LDAP import may need to be re-run)</li>
-</ul>
-<hr />
-<h2 id="data-export-via-export-sets">Data Export via Export Sets<a class="headerlink" href="#data-export-via-export-sets" title="Permanent link">&para;</a></h2>
-<p>For selective data backup or migration, use Export Sets rather than cloning.</p>
-<h3 id="creating-an-export-set">Creating an Export Set<a class="headerlink" href="#creating-an-export-set" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>System Import Sets &gt; Export Sets</strong></li>
-<li>Click <strong>New</strong></li>
-<li>Configure:</li>
-</ol>
+<h2 id="how-long-do-i-have">How long do I have?<a class="headerlink" href="#how-long-do-i-have" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Value</th>
+<th>What</th>
+<th>Where</th>
+<th>Time</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Label</td>
-<td><code>Incident Export - 2026-Q2</code></td>
-</tr>
-<tr>
-<td>Table</td>
-<td><code>incident</code></td>
-</tr>
-<tr>
-<td>Filter</td>
-<td>Encoded query (e.g., <code>active=true</code>)</td>
-</tr>
-<tr>
-<td>Export columns</td>
-<td>Select relevant fields</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li>Click <strong>Export Now</strong> or schedule via Export Schedule</li>
-</ol>
-<h3 id="export-formats">Export Formats<a class="headerlink" href="#export-formats" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Format</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>XML</td>
-<td>Full fidelity; reimportable via Import Sets</td>
-</tr>
-<tr>
-<td>CSV</td>
-<td>Analysis in Excel / data warehouse</td>
-</tr>
-<tr>
-<td>JSON</td>
-<td>REST consumer import</td>
-</tr>
-<tr>
-<td>PDF</td>
-<td>Audit evidence</td>
-</tr>
-<tr>
-<td>Excel</td>
-<td>Reporting</td>
-</tr>
-</tbody>
-</table>
-<h3 id="reimporting-from-xml-export">Reimporting from XML Export<a class="headerlink" href="#reimporting-from-xml-export" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Navigate to <strong>System Import Sets &gt; Load Data</strong></li>
-<li>Choose <strong>Import from XML file</strong></li>
-<li>Upload the exported XML</li>
-<li>Map to target table (usually auto-detected)</li>
-<li>Run the Transform Map</li>
-<li>Review import log for errors</li>
-</ol>
-<hr />
-<h2 id="servicenow-backup-infrastructure-hi-managed">ServiceNow Backup Infrastructure (HI-Managed)<a class="headerlink" href="#servicenow-backup-infrastructure-hi-managed" title="Permanent link">&para;</a></h2>
-<p>ServiceNow takes automated database snapshots of all customer instances at the infrastructure level. These are not directly accessible to customers but can be requested via the HI portal for specific point-in-time restores.</p>
-<table>
-<thead>
-<tr>
-<th>Backup Type</th>
-<th>Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Daily snapshots</td>
+<td>Deleted record with everything that was deleted along with it</td>
+<td><em>Rollback &amp; Recovery &gt; Delete Recovery</em></td>
 <td>7 days</td>
 </tr>
 <tr>
-<td>Weekly snapshots</td>
-<td>4 weeks</td>
+<td>Deleted record in an audited table</td>
+<td><em>System Definition &gt; Deleted Records</em></td>
+<td>Longer, but without everything deleted along with it</td>
 </tr>
 <tr>
-<td>Monthly snapshots</td>
-<td>12 months</td>
+<td>Background script</td>
+<td><em>Rollback &amp; Recovery &gt; Script Execution History</em></td>
+<td>7 days, only if <strong>Record for Rollback</strong> was selected</td>
+</tr>
+<tr>
+<td>Patch, plugin</td>
+<td><em>Rollback &amp; Recovery &gt; Rollback Contexts</em></td>
+<td>10 days by default</td>
+</tr>
+<tr>
+<td>Clone</td>
+<td><em>Clone Admin Console &gt; Clone Home</em></td>
+<td>7 days, only the latest. For sharded instances 2 days</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Requesting a HI-level restore:</strong></p>
-<p>This is a last-resort option for catastrophic data loss. Raise a P1 case on the HI portal with:
-- Instance name
-- Target point-in-time (UTC)
-- Description of the data loss event
-- Business justification</p>
-<p>ServiceNow SLA for restore initiation: 4 hours (P1 priority).</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<p>Delete Recovery works with MySQL and MariaDB. On your own servers with Oracle there's only rollback, and with SQL Server neither.</p>
+<h2 id="restore-a-deleted-record">Restore a deleted record<a class="headerlink" href="#restore-a-deleted-record" title="Permanent link">&para;</a></h2>
+<p>Role: <code>admin</code>.</p>
+<ol>
+<li><em>Rollback &amp; Recovery &gt; Delete Recovery</em></li>
+<li>Open the entry. <strong>Check what it contains:</strong> other records may belong to it.</li>
+<li><em>Related Links &gt; Rollback...</em></li>
+<li>Type <code>yes</code>, and confirm.</li>
+<li>Read the summary, open the record, and check its connections, such as tasks and attachments.</li>
+</ol>
+<p>If it isn't listed there: <em>System Definition &gt; Deleted Records</em>. There, <strong>Undelete Record</strong> brings back only this one record. It's inserted again, so <strong>business rules can run</strong> and, for example, send emails or change other records. If both choices are offered, <strong>Undelete With Related</strong> is more complete.</p>
+<h2 id="a-script-has-changed-or-deleted-too-much">A script has changed or deleted too much<a class="headerlink" href="#a-script-has-changed-or-deleted-too-much" title="Permanent link">&para;</a></h2>
+<ol>
+<li><em>Rollback &amp; Recovery &gt; Script Execution History</em></li>
+<li>Open the run, and check time and user.</li>
+<li>Roll back. Records that someone has changed since then aren't touched. Look at these by hand.</li>
+</ol>
+<p>For next time: before running a script, select <strong>Record for Rollback</strong>, and count first how many records it will change.</p>
+<h2 id="clone-an-instance">Clone an instance<a class="headerlink" href="#clone-an-instance" title="Permanent link">&para;</a></h2>
+<p>A clone copies production to a test instance. <strong>Everything on the target is overwritten.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Look at the target twice</p>
+<p>Source is production, target is test. The other way round, you lose production data.</p>
+</div>
+<h3 id="before">Before<a class="headerlink" href="#before" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Everyone who works on the target knows about it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update sets on the target are completed and <strong>exported</strong>. Otherwise the work is gone</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>Preserve Data</em> contains what must stay on the target: addresses of test systems, sign-in, own system properties</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>Exclude Tables</em> contains what doesn't belong there, such as large attachments or personal data</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If you exclude or preserve users, do it with <strong>all</strong> the related tables. Otherwise nobody may be able to sign in. The list is in the guidelines below</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A cleanup script switches off emails and connections to production systems on the target</li>
 </ul>
-<hr />
+<h3 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h3>
+<ol>
+<li>On the source: <em>Clone Admin Console &gt; Request Clone</em>. Role: <code>clone_admin</code>.</li>
+<li>Select target, profile and time. Two clones to the same target must be at least 5 days apart.</li>
+<li>By default, the latest daily backup is used. It can be up to 36 hours old. If you need newer data, choose <strong>On-demand backup</strong>.</li>
+<li>Check everything, then submit.</li>
+</ol>
+<h3 id="afterward-before-others-use-it">Afterward, before others use it<a class="headerlink" href="#afterward-before-others-use-it" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The name of the instance and the color of the header show that it's <strong>test</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Outgoing email is off</strong>, or goes to a test mailbox</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> REST and SOAP addresses, OAuth, single sign-on and LDAP point to test systems. No production passwords</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MID Servers are <em>Up</em>. The clone copies users, but not the MID Server table, so passwords often no longer match</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Scheduled jobs: none that write to production. In the <em>Scheduled Jobs Dashboard</em>, look at <em>Stuck Jobs</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Real personal data is protected as on production, or anonymized</li>
+</ul>
+<h3 id="roll-back-a-clone">Roll back a clone<a class="headerlink" href="#roll-back-a-clone" title="Permanent link">&para;</a></h3>
+<p><em>Clone Admin Console &gt; Clone Home &gt;</em> tile of the clone <em>&gt; Rollback</em>. Work done on the target since the clone is lost.</p>
+<h2 id="export-records-as-xml">Export records as XML<a class="headerlink" href="#export-records-as-xml" title="Permanent link">&para;</a></h2>
+<p>Good for a few records, for example before a delicate change.</p>
+<ol>
+<li>Filter the list, right-click a column heading &gt; <em>Export &gt; XML</em>.</li>
+<li>To import: in any list, right-click a column heading &gt; <em>Import XML</em>.</li>
+</ol>
+<p>Watch out:</p>
+<ul>
+<li><strong>Business rules don't run</strong> when importing, and nothing is checked.</li>
+<li>Records with the same <code>sys_id</code> are the same record. An old file can overwrite newer data.</li>
+<li>Images aren't included.</li>
+<li>Connected records in other tables aren't exported with it.</li>
+</ul>
+<p>This isn't a replacement for a backup.</p>
+<h2 id="when-only-a-full-restore-helps">When only a full restore helps<a class="headerlink" href="#when-only-a-full-restore-helps" title="Permanent link">&para;</a></h2>
+<p>You can't do that yourself. Open a case with Now Support with the highest priority that fits, and <strong>call</strong>. Have ready:</p>
+<ul>
+<li>Instance, and exact time of the event in UTC</li>
+<li>What's wrong, and which tables are affected</li>
+<li>What was stopped, and what has been changed since</li>
+<li>Who on your side decides that newer data may be lost</li>
+</ul>
+<p>Ask <strong>now</strong>, not in an emergency: how long backups are kept, how a restore works and how long it takes. It's in your contract, and this page can't tell you.</p>
+<h2 id="practice-it">Practice it<a class="headerlink" href="#practice-it" title="Permanent link">&para;</a></h2>
+<p>Twice a year on a test instance: delete a test record with tasks and an attachment, restore it, write down the time.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/rollback-delete-recovery.html">Roll back and delete recovery</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/delete-recovery.html">Delete Recovery</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_RestoreADeletedRecordAndRef.html">Deleted Records</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/exploring-instance-clone.html">Exploring Instance Clone</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/t_StartAClone.html">Request a clone</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/clone-exclusions-guidelines.html">Guidelines for excluding tables</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/roll-back-a-cac-clone.html">Roll back a clone</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/c_ExportAndImportXMLFiles.html">XML export and import</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Servicenow — Procedures</a></li>
-<li><a href="../health-checks/">Servicenow — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Servicenow — Common Issues</a></li>
+<li><a href="../install-upgrade/">ServiceNow — Install &amp; Upgrade</a></li>
+<li><a href="../health-checks/">ServiceNow — Health Checks</a></li>
 </ul>
 
 
@@ -8191,7 +8160,7 @@ ServiceNow cloud instances do not expose direct database backup access. The prim
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

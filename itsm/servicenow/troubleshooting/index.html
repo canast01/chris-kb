@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnosing ServiceNow outages, workflow errors, integration failures, MID server connectivity, and slow performance.">
+        <meta name="description" content="ServiceNow troubleshooting: where to start with sign-in problems, slow pages, MID Servers, email, imports and interfaces.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Troubleshooting", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing ServiceNow outages, workflow errors, integration failures, MID server connectivity, and slow performance.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Troubleshooting", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow troubleshooting: where to start with sign-in problems, slow pages, MID Servers, email, imports and interfaces.", "dateModified": "2026-12-27", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Diagnosing ServiceNow outages, workflow errors, integration failures, MID server connectivity, and slow performance." />
+<meta property="og:description" content="ServiceNow troubleshooting: where to start with sign-in problems, slow pages, MID Servers, email, imports and interfaces." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Diagnosing ServiceNow outages, workflow errors, integration failures, MID server connectivity, and slow performance." />
+<meta property="twitter:description" content="ServiceNow troubleshooting: where to start with sign-in problems, slow pages, MID Servers, email, imports and interfaces." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/index.png" />
 </head>
   
@@ -7784,29 +7784,50 @@
 
 <h1 id="servicenow-troubleshooting">ServiceNow — Troubleshooting<a class="headerlink" href="#servicenow-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Diagnosing ServiceNow outages, workflow errors, integration failures, MID server connectivity, and slow performance.
+First find out how many people are affected and since when. Then it's usually clear where to look.
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="common-issues/">
-  <strong>Common Issues</strong>
-  <span>Frequently encountered problems and fixes.</span>
-</a>
-
-<a class="kb-card" href="diagnostics/">
-  <strong>Diagnostics</strong>
-  <span>Diagnostic commands and log analysis.</span>
-</a>
-
-<a class="kb-card" href="escalation/">
-  <strong>Escalation</strong>
-  <span>Escalation paths and vendor support procedures.</span>
-</a>
-
+<a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Symptom, cause and solution.</span></a>
+<a class="kb-card" href="diagnostics/"><strong>Diagnostics</strong><span>Find the cause: logs, slow queries, MID Server.</span></a>
+<a class="kb-card" href="known-issues/"><strong>Known Issues</strong><span>Behavior that surprises people, from the documentation.</span></a>
+<a class="kb-card" href="escalation/"><strong>Escalation</strong><span>Open a good case with Now Support.</span></a>
 </div>
+
+<h2 id="where-do-i-start">Where do I start?<a class="headerlink" href="#where-do-i-start" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Who or what is affected?</th>
+<th>Look here first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody can sign in</td>
+<td><a href="escalation/">Escalation</a>, and at the same time your own network and single sign-on</td>
+</tr>
+<tr>
+<td>One person</td>
+<td>Their account, roles and browser: <a href="common-issues/">Common Issues</a></td>
+</tr>
+<tr>
+<td>One page, one list</td>
+<td><a href="diagnostics/#slow">Diagnostics: slow</a></td>
+</tr>
+<tr>
+<td>Discovery, imports, interfaces</td>
+<td><a href="diagnostics/#mid-server">Diagnostics: MID Server</a></td>
+</tr>
+<tr>
+<td>Since an upgrade or a clone</td>
+<td><a href="known-issues/">Known Issues</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What was changed last?</strong> This question finds the cause more often than any log.</p>
 
 
 
@@ -7829,7 +7850,7 @@ Diagnosing ServiceNow outages, workflow errors, integration failures, MID server
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

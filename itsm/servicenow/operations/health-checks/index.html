@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Routine health checks detect degradation before users are impacted. This page defines the daily, weekly, and on-demand checks for a ServiceNow production...">
+        <meta name="description" content="ServiceNow health checks: MID Servers, scheduled jobs, email, imports, ECC queue, slow transactions and logs, with what to do for each finding.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Health Checks", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Routine health checks detect degradation before users are impacted. This page defines the daily, weekly, and on-demand checks for a ServiceNow production...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Health Checks", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow health checks: MID Servers, scheduled jobs, email, imports, ECC queue, slow transactions and logs, with what to do for each finding.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Health Checks - Chris KB" />
-<meta property="og:description" content="Routine health checks detect degradation before users are impacted. This page defines the daily, weekly, and on-demand checks for a ServiceNow production..." />
+<meta property="og:description" content="ServiceNow health checks: MID Servers, scheduled jobs, email, imports, ECC queue, slow transactions and logs, with what to do for each finding." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Routine health checks detect degradation before users are impacted. This page defines the daily, weekly, and on-demand checks for a ServiceNow production..." />
+<meta property="twitter:description" content="ServiceNow health checks: MID Servers, scheduled jobs, email, imports, ECC queue, slow transactions and logs, with what to do for each finding." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/health-checks/index.png" />
 </head>
   
@@ -7996,239 +7996,179 @@
 
 <h1 id="servicenow-health-checks">ServiceNow — Health Checks<a class="headerlink" href="#servicenow-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Routine health checks detect degradation before users are impacted. This page defines the daily, weekly, and on-demand checks for a ServiceNow production instance, covering availability, performance, background processing, and MID Server health.
+Ten minutes a day. The aim is to notice what fails silently: imports, emails, jobs and MID Servers.
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<hr />
-<p><img alt="ServiceNow — Health Checks diagram: Begin Checks, Health Check Decision Flow, Run This Routine, 4. Scheduled Job Health, 5. MID Server Health" src="kroki-generated-3c2aa99d-c843-3979-ad03-46b3e01ca5f9.svg" /></p>
+<p><img alt="ServiceNow — Health Checks diagram: Can users sign in?, MID Servers, Jobs and imports, Email, Errors and slow pages, Write it down, open a ticket" src="kroki-generated-44968a96-244d-316c-afbc-b45f1dbef27f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>You need the role <code>admin</code>, or a role that can read these pages.</li>
+<li>All checks <strong>only read</strong>. Don't repair anything along the way: open a ticket first.</li>
+<li>You only recognize unusual values if you know the usual ones. For two weeks, write down the figures at the same time each day.</li>
 </ul>
-<hr />
-<h2 id="health-check-decision-flow">Health Check Decision Flow<a class="headerlink" href="#health-check-decision-flow" title="Permanent link">&para;</a></h2>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Instance health</strong> — Open <code>https://&lt;instance&gt;.service-now.com/api/now/stats</code> in a browser or run <code>curl -s -u "$SN_USER:$SN_PASS" "https://&lt;instance&gt;.service-now.com/api/now/stats"</code>; confirm the instance is accessible and returns stats data; a login redirect or timeout indicates instance availability issues.</li>
-<li><strong>MID Server status</strong> — Navigate to <strong>ServiceNow → MID Server → MID Servers</strong>; all MID Servers must show <strong>Status: Up</strong> and <strong>Validated: true</strong>; a MID Server that is down will cause all associated discovery jobs and integration spokes to fail silently.</li>
-<li><strong>Import and export jobs</strong> — Navigate to <strong>ServiceNow → System Import Sets → Import Sets</strong>; review recent import set runs and check for any in a <code>Failed</code> or <code>Error</code> state; failed imports mean data from integrated sources (CMDB feeds, HR systems, monitoring tools) has not been ingested.</li>
-<li><strong>Scheduled jobs</strong> — Navigate to <strong>ServiceNow → System Scheduler → Scheduled Jobs</strong> and filter for <code>state = error</code>; review all jobs in error state and check the execution log for root cause; jobs most critical to check include LDAP Import, SLA Workflow, Email Reader, and any custom integrations.</li>
-<li><strong>Integration health</strong> — Navigate to <strong>ServiceNow → Integration Hub → Spokes</strong> or <strong>IntegrationHub → Activity Stream</strong>; confirm all active spoke connections show a healthy status and recent successful executions; a failed spoke may be silently dropping event data from monitored systems.</li>
-<li><strong>Storage usage</strong> — Navigate to <strong>ServiceNow → System Diagnostics → Stats</strong> or check with your ServiceNow administrator for database storage consumption; review the largest tables by row count to identify runaway growth from event logs or import staging tables that require archiving.</li>
-<li><strong>Recent errors</strong> — Navigate to <strong>ServiceNow → System Logs → Application Log</strong>; filter by <code>level = error</code> and <code>sys_created_on &gt; last 24 hours</code>; review error patterns — repeated stack traces from the same script indicate a bug in a business rule or script include that should be raised as a defect.</li>
-</ol>
-<p>Baseline your active session count over 2 weeks to establish normal business-hours peaks. An unexplained 3x spike often indicates a script loop or runaway REST integration.</p>
-<hr />
-<h2 id="4-scheduled-job-health">4. Scheduled Job Health<a class="headerlink" href="#4-scheduled-job-health" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>System Scheduler &gt; Scheduled Jobs</strong></p>
-<p>Filter for jobs in <strong>Error</strong> state:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>state = error
-</code></pre></div>
-<h3 id="common-scheduled-jobs-to-monitor">Common Scheduled Jobs to Monitor<a class="headerlink" href="#common-scheduled-jobs-to-monitor" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Job Name</th>
-<th>Expected Frequency</th>
-<th>Impact if Failed</th>
+<th>#</th>
+<th>Look at</th>
+<th>Good</th>
+<th>If not</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LDAP Import - Users</td>
-<td>Daily</td>
-<td>User accounts not synced</td>
+<td>1</td>
+<td>Sign in like a user, in a private window</td>
+<td>Works, as fast as usual</td>
+<td><a href="../../troubleshooting/common-issues/">Common Issues</a></td>
 </tr>
 <tr>
-<td>Discovery - Infrastructure</td>
-<td>Daily / Weekly</td>
-<td>CMDB stale</td>
+<td>2</td>
+<td><em>MID Server &gt; Servers</em></td>
+<td>Each <em>Up</em> and <em>Validated: Yes</em></td>
+<td><a href="#mid-server">MID Server</a></td>
 </tr>
 <tr>
-<td>SLA Workflow</td>
-<td>Every 5 minutes</td>
-<td>SLA breach not escalated</td>
+<td>3</td>
+<td><em>System Diagnostics &gt; System Events and Job Monitoring &gt; Scheduled Jobs Dashboard</em></td>
+<td>No <em>Stuck Jobs</em>, no <em>Permanent Error Jobs</em></td>
+<td><a href="#scheduled-jobs">Jobs</a></td>
 </tr>
 <tr>
-<td>Import Set Cleanup</td>
-<td>Daily</td>
-<td>Staging tables grow unbounded</td>
+<td>4</td>
+<td><em>System Import Sets &gt; Import Sets</em>, since yesterday</td>
+<td>Each expected import is there and processed</td>
+<td><a href="#imports">Imports</a></td>
 </tr>
 <tr>
-<td>Incident Inactivity Closer</td>
-<td>Daily</td>
-<td>Old incidents not auto-closed</td>
+<td>5</td>
+<td><em>System Diagnostics &gt; Email Diagnostics</em></td>
+<td>Sending and receiving operational, queue isn't growing</td>
+<td><a href="#email">Email</a></td>
 </tr>
 <tr>
-<td>Email Reader</td>
-<td>Every 2 minutes</td>
-<td>Inbound emails not processed</td>
+<td>6</td>
+<td><em>ECC &gt; Queue</em>, state <em>error</em>, since yesterday</td>
+<td>None, or known ones</td>
+<td><a href="#ecc-queue">ECC queue</a></td>
 </tr>
 <tr>
-<td>ATF Test Runner</td>
-<td>On demand</td>
-<td>Not applicable to production</td>
-</tr>
-</tbody>
-</table>
-<p>For any job in Error state:</p>
-<ol>
-<li>Click the job to view the execution log</li>
-<li>Check <strong>System Logs &gt; All</strong> filtered to the job's last run time</li>
-<li>Review the script for logic errors or external dependency failures</li>
-<li>Manually trigger the job once the root cause is resolved</li>
-</ol>
-<hr />
-<h2 id="5-mid-server-health">5. MID Server Health<a class="headerlink" href="#5-mid-server-health" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>MID Server &gt; MID Servers</strong></p>
-<p>All production MID Servers should show <strong>Status: Up</strong> and <strong>Validated: true</strong>.</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Healthy Value</th>
-<th>Action if Not</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Status</td>
-<td>Up</td>
-<td>Restart MID service on host</td>
+<td>7</td>
+<td><em>System Logs &gt; Transactions</em>, today</td>
+<td>Response time as usual</td>
+<td><a href="../../troubleshooting/diagnostics/">Diagnostics</a></td>
 </tr>
 <tr>
-<td>Validated</td>
-<td>true</td>
-<td>Check MID credentials; re-validate</td>
-</tr>
-<tr>
-<td>Last refreshed</td>
-<td>&lt; 5 minutes ago</td>
-<td>MID Server may be hung; restart</td>
-</tr>
-<tr>
-<td>Version</td>
-<td>Current or N-1</td>
-<td>Upgrade if two versions behind</td>
+<td>8</td>
+<td><em>System Logs &gt; System Log &gt; Errors</em>, today</td>
+<td>No new kind of error</td>
+<td><a href="../../troubleshooting/diagnostics/">Diagnostics</a></td>
 </tr>
 </tbody>
 </table>
-<h3 id="mid-server-service-check-linux">MID Server Service Check (Linux)<a class="headerlink" href="#mid-server-service-check-linux" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On the MID Server host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mid-server
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Restart if needed</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>mid-server
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Tail MID Server log</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/servicenow/mid/agent/logs/agent0.log.0
-</code></pre></div>
-<h3 id="mid-server-service-check-windows">MID Server Service Check (Windows)<a class="headerlink" href="#mid-server-service-check-windows" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Check service state</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"ServiceNow MID Server_*"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Restart</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Restart-Service</span> <span class="n">-Name</span> <span class="s2">"ServiceNow MID Server_myinstance"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># View log</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-Content</span> <span class="s2">"C:\ServiceNow\MID Server\agent\logs\agent0.log.0"</span> <span class="n">-Tail</span> <span class="n">50</span>
-</code></pre></div>
-<hr />
-<h2 id="6-ecc-queue-error-review">6. ECC Queue Error Review<a class="headerlink" href="#6-ecc-queue-error-review" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>MID Server &gt; ECC Queue</strong></p>
-<p>Filter: <code>state = error</code></p>
-<p>A healthy instance should have zero ECC queue errors. Errors indicate failed communication between the instance and MID Servers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check ECC error count via API</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">:</span><span class="nv">$SN_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$INSTANCE</span><span class="s2">/api/now/stats/ecc_queue?sysparm_query=state=error&amp;sysparm_count=true"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result.stats.count'</span>
-</code></pre></div>
-<p><strong>Resolution steps:</strong></p>
+<p><strong>"Nothing there" isn't always good.</strong> If an import didn't run at all, there's no error either. So check that what you expect is there.</p>
+<h2 id="mid-server">MID Server<a class="headerlink" href="#mid-server" title="Permanent link">&para;</a></h2>
+<p>The instance checks each MID Server every 5 minutes. If there's no answer, it becomes <em>Down</em>.</p>
 <ol>
-<li>Identify the MID Server referenced in the error record</li>
-<li>Check MID Server status (above)</li>
-<li>If MID is Up but errors persist, check the <strong>Error</strong> field on the ECC record for the failure message</li>
-<li>Stale error records older than 24 hours can be purged: change <code>state</code> to <code>processed</code> in bulk</li>
+<li>Open the MID Server, and look at its issues in <em>MID Server Issue</em>.</li>
+<li>
+<p>On its host: is the service running, is the disk full?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mid<span class="w">     </span><span class="c1"># the name was chosen at installation</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Service</span> <span class="n">-DisplayName</span> <span class="s2">"ServiceNow MID Server*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span>
+</code></pre></div>
+</li>
+<li>
+<p>Read <code>agent/logs/agent0.log.0</code>, <strong>before</strong> you restart.</p>
+</li>
+<li>Restart <strong>once</strong>, if the log shows no other cause: <code>./restart.sh</code> or <code>restart.bat</code> in the folder <code>agent</code>. Running jobs are interrupted.</li>
 </ol>
-<hr />
-<h2 id="7-ldap-directory-sync-status">7. LDAP / Directory Sync Status<a class="headerlink" href="#7-ldap-directory-sync-status" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>System LDAP &gt; LDAP Listener Log</strong></p>
-<p>Confirm the most recent successful run timestamp is within the last 25 hours (for daily sync schedules).</p>
+<p><em>Validated</em> isn't <em>Yes</em>? Find out why, before you validate it: a server that you don't know must not get your passwords.</p>
+<p>Checking automatically: <a href="../scripts/#mid-server-status">MID Server status</a>.</p>
+<h2 id="scheduled-jobs">Scheduled jobs<a class="headerlink" href="#scheduled-jobs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Log Entry</th>
+<th>Card</th>
 <th>Meaning</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Refreshed X users</code></td>
-<td>Successful import</td>
+<td>Stuck Jobs</td>
+<td>Tied to a node that no longer exists, often after a clone</td>
+<td>Is the job still needed? Then <em>recover</em></td>
 </tr>
 <tr>
-<td><code>SSL handshake failed</code></td>
-<td>Certificate or connectivity issue</td>
-</tr>
-<tr>
-<td><code>Invalid credentials</code></td>
-<td>Service account password expired</td>
-</tr>
-<tr>
-<td><code>No records returned</code></td>
-<td>Base DN or filter misconfigured</td>
+<td>Permanent Error Jobs</td>
+<td>Doesn't run anymore</td>
+<td>Find the cause, then <em>recover</em></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="8-system-log-review">8. System Log Review<a class="headerlink" href="#8-system-log-review" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>System Logs &gt; All</strong></p>
-<p>Filter: <code>level = error</code>, <code>sys_created_on &gt; last 1 hour</code></p>
-<p>Review for patterns:</p>
+<p><strong>Recover can start a job straight away.</strong> What does it do: send emails, change data? Then choose the time carefully. <em>Delete</em> removes it permanently.</p>
+<p>Know the jobs that matter for you, and write down when they last ran: user import, closing old tickets, reports for customers, interfaces.</p>
+<h2 id="imports">Imports<a class="headerlink" href="#imports" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Repeated stack traces from the same script — indicates a bug in a business rule or script include</li>
-<li>Database timeout errors — high query load or missing index</li>
-<li>Outbound REST failures — external system unreachable</li>
-<li>Authentication failures — potential brute force or misconfigured integration account</li>
+<li>Number of rows as usual? 50 instead of 5,000 users is an error, even if the state is green.</li>
+<li>Look at the rows with errors, not only the total.</li>
+<li>User import: check that new people are there <strong>and that people who left are deactivated</strong>.</li>
 </ul>
-<hr />
-<h2 id="health-check-log-template">Health Check Log Template<a class="headerlink" href="#health-check-log-template" title="Permanent link">&para;</a></h2>
-<p>Record daily health check results in a shared log (ticket, spreadsheet, or knowledge article):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">Date</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-05-08</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">Checked by</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">C. Anastasiadis</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">Instance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mycompany.service-now.com</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">Availability</span><span class="p">:</span><span class="w">       </span><span class="l l-Scalar l-Scalar-Plain">PASS  (HTTP 200, login OK)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">Stats page</span><span class="p">:</span><span class="w">         </span><span class="l l-Scalar l-Scalar-Plain">PASS  (heap 62%, no thread alerts)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nt">Active sessions</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">PASS  (142 — within baseline 120-160)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nt">Scheduled jobs</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">WARN  (LDAP Import failed — investigating)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nt">MID Server health:  PASS  (MID1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Up, MID2</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Up)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nt">ECC queue errors</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">PASS  (0 errors)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nt">LDAP sync:          FAIL  (Last sync</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30 hours ago — see above)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nt">System log errors</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">PASS  (2 errors — duplicate key, non-critical)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nt">Actions</span><span class="p">:</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Triggered manual LDAP import at 08:15 — resolved</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Opened INC0042187 for LDAP import job failure root cause</span>
+<h2 id="email">Email<a class="headerlink" href="#email" title="Permanent link">&para;</a></h2>
+<ol>
+<li><em>Email Diagnostics</em>: is sending switched on, when was the last one sent, how many are waiting?</li>
+<li><em>System Logs &gt; Emails</em>: look at failed ones.</li>
+<li>Send a test email to yourself, and answer it if incoming email creates tickets.</li>
+</ol>
+<h2 id="ecc-queue">ECC queue<a class="headerlink" href="#ecc-queue" title="Permanent link">&para;</a></h2>
+<p>This is the exchange between instance and MID Servers. The state is set automatically.</p>
+<ol>
+<li>Open an error, and read <em>Error string</em>, <em>Agent</em> and <em>Topic</em>.</li>
+<li>Many from <strong>one</strong> MID Server: look there. Many for <strong>one</strong> target: password or firewall.</li>
+<li>Remove the cause, and run the job again.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Don't set errors to <em>processed</em></p>
+<p>The old version of this page recommended that. It only hides the failure: the work still wasn't done, and the evidence is gone.</p>
+</div>
+<h2 id="once-a-month">Once a month<a class="headerlink" href="#once-a-month" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Largest tables, and are they growing faster than usual?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>System Diagnostics &gt; Stats &gt; Slow Queries</em>: anything new at the top?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Accounts with <code>admin</code>: does everyone still need it?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificates and passwords of interfaces: which ones expire next?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Next upgrade: date known, test planned?</li>
+</ul>
+<h2 id="write-it-down">Write it down<a class="headerlink" href="#write-it-down" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2027-01-08 08:10 UTC</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">checked_by</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;name&gt;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">sign_in</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ok</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">mid_servers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3 of 3 up, validated</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">jobs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ok</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">imports</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">users 5,012 (yesterday 5,009), CIs MISSING -&gt; INC0012345</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ok, 2 waiting</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nt">ecc_errors</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4, all from srv-17, password expired -&gt; INC0012346</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nt">response_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.9 s (usual 0.8-1.1)</span>
 </code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p><em>Not checked</em> is a result too. Write it down instead of <em>ok</em>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerHeartbeat.html">MID Server heartbeat</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/scheduled-jobs-dashboard.html">Scheduled Jobs dashboard</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/r_MailDiagnostics.html">Email diagnostics</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/ecc-queue-mid-server.html">ECC queue</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/platform-performance/c_TransactionLogResponseTimes.html">Transaction logs</a></li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Servicenow — Procedures</a></li>
-<li><a href="../cli-reference/">Servicenow — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Servicenow — Common Issues</a></li>
+<li><a href="../scripts/">ServiceNow — Scripts</a></li>
+<li><a href="../../troubleshooting/diagnostics/">ServiceNow — Diagnostics</a></li>
 </ul>
 
 
@@ -8252,7 +8192,7 @@ Routine health checks detect degradation before users are impacted. This page de
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

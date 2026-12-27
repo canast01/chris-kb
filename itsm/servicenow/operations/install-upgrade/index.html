@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade...">
+        <meta name="description" content="ServiceNow upgrades: clone and test, upgrade plan, schedule in Now Support, skipped records, MID Servers, checks afterward and what can be rolled back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow upgrades: clone and test, upgrade plan, schedule in Now Support, skipped records, MID Servers, checks afterward and what can be rolled back.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade..." />
+<meta property="og:description" content="ServiceNow upgrades: clone and test, upgrade plan, schedule in Now Support, skipped records, MID Servers, checks afterward and what can be rolled back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade..." />
+<meta property="twitter:description" content="ServiceNow upgrades: clone and test, upgrade plan, schedule in Now Support, skipped records, MID Servers, checks afterward and what can be rolled back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/install-upgrade/index.png" />
 </head>
   
@@ -7996,135 +7996,145 @@
 
 <h1 id="servicenow-install-upgrade">ServiceNow — Install &amp; Upgrade<a class="headerlink" href="#servicenow-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade validation.
+You don't install an instance yourself. Your work in an upgrade is the test: what have we changed, and does it still work?
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<hr />
-<p><img alt="ServiceNow — Install &amp; Upgrade diagram: Plan, Release Cadence, Upgrade Lifecycle, Post-Upgrade Testing Checklist, Rollback Options, Verify, Validate" src="kroki-generated-f71286ec-979c-3d78-8012-cdf96cdbf355.svg" /></p>
+<p><img alt="ServiceNow — Install &amp; Upgrade diagram: Clone production to test, Upgrade test, resolve skipped records, Users test, Go or no-go, Upgrade production, Check" src="kroki-generated-4e25ef1b-094d-392b-9fa8-4ba2015a9599.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Roles: <code>upgrade_admin</code> for the upgrade, <code>clone_admin</code> for the clone.</li>
+<li>Access to Now Support, with permission to schedule upgrades.</li>
+<li>A test instance that nobody else needs for the time being. The clone overwrites it.</li>
+<li>People from the departments who have time to test. Without them, don't set a date.</li>
 </ul>
-<hr />
-<h2 id="release-cadence">Release Cadence<a class="headerlink" href="#release-cadence" title="Permanent link">&para;</a></h2>
-<p>ServiceNow releases two major platform versions per year, each named after a city in alphabetical order:</p>
+<h2 id="patch-or-release">Patch or release?<a class="headerlink" href="#patch-or-release" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Year</th>
-<th>Releases (approximate)</th>
+<th></th>
+<th>Patch</th>
+<th>New release, such as Brazil</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2024</td>
-<td>Washington DC (Q1), Xanadu (Q3)</td>
+<td>Content</td>
+<td>Corrections</td>
+<td>New functions, changed behavior</td>
 </tr>
 <tr>
-<td>2025</td>
-<td>Yokohama (Q1), Zurich (Q3)</td>
+<td>Test</td>
+<td>Your most important processes</td>
+<td>Everything that you changed, and all interfaces</td>
 </tr>
 <tr>
-<td>2026</td>
-<td>Accelerate (Q1), Balboa (Q3)</td>
+<td>Going back</td>
+<td>Within 10 days, see <a href="#going-back">below</a></td>
+<td><strong>Not by yourself</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Each major release includes feature updates, security patches, and bug fixes. <strong>Patch releases</strong> (e.g., Xanadu Patch 3) are applied automatically by ServiceNow on a rolling basis and require no customer action.</p>
-<hr />
-<h2 id="upgrade-lifecycle">Upgrade Lifecycle<a class="headerlink" href="#upgrade-lifecycle" title="Permanent link">&para;</a></h2>
-<h3 id="upgrading-plugins">Upgrading Plugins<a class="headerlink" href="#upgrading-plugins" title="Permanent link">&para;</a></h3>
-<p>Some plugins have their own release cycle independent of the platform. After a major platform upgrade:</p>
+<p>Which versions are supported and until when, and which updates ServiceNow schedules for you, is shown in Now Support. Look at the date for your instance there: <strong>don't assume that nothing happens on its own.</strong></p>
+<h2 id="1-prepare">1. Prepare<a class="headerlink" href="#1-prepare" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Release notes read, for each release in between too</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> List of interfaces, with someone who tests each one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test cases written, automated with the <em>Automated Test Framework</em> if possible</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update sets on the test instance completed and <strong>exported</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test instance freshly <a href="../backup-restore/#clone-an-instance">cloned</a> from production</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No other changes to the platform until the upgrade is finished</li>
+</ul>
+<p><em>Upgrade Console</em> guides you through these steps. Role: <code>upgrade_admin</code>. <em>Upgrade Preview</em> shows in advance what would be affected.</p>
+<h2 id="2-upgrade-the-test-instance">2. Upgrade the test instance<a class="headerlink" href="#2-upgrade-the-test-instance" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>System Definitions &gt; Plugins</strong></li>
-<li>Filter: <strong>Upgrade Available = true</strong></li>
-<li>Review each plugin's changelog</li>
-<li>Upgrade in Dev first, validate, then promote to UAT and Production via the same change process</li>
+<li>In <em>Upgrade Monitor</em> or <em>Upgrade Console</em>: <em>Schedule upgrade</em>. This takes you to Now Support.</li>
+<li>Select version and time.</li>
+<li>Follow the progress in <em>Upgrade Monitor</em>. Write down how long it takes. Production can take longer: more data, more nodes.</li>
+<li>If <em>Upgrade Monitor</em> reports a problem with the upgrade jobs, solve it first. Otherwise the upgrade may not start.</li>
 </ol>
-<h3 id="plugin-upgrade-via-cli">Plugin Upgrade via CLI<a class="headerlink" href="#plugin-upgrade-via-cli" title="Permanent link">&para;</a></h3>
-<p>The ServiceNow CLI has no built-in command for this. Its <a href="https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html">command reference</a> doesn't list <code>snc plugin</code>. Use the steps above, and test in Dev first.</p>
-<hr />
-<h2 id="post-upgrade-testing-checklist">Post-Upgrade Testing Checklist<a class="headerlink" href="#post-upgrade-testing-checklist" title="Permanent link">&para;</a></h2>
-<h3 id="automated">Automated<a class="headerlink" href="#automated" title="Permanent link">&para;</a></h3>
+<h2 id="3-skipped-records">3. Skipped records<a class="headerlink" href="#3-skipped-records" title="Permanent link">&para;</a></h2>
+<p>If you've changed something that came with the system, the upgrade <strong>leaves your version</strong> and lists it as skipped. So corrections, also for security, may be missing there.</p>
+<ol>
+<li>Open the list in <em>Upgrade History</em>, highest priority first.</li>
+<li>For each one, decide: keep your version, take the new one, or merge.</li>
+<li>Write down why.</li>
+<li>Collect the decisions in an <em>Upgrade Plan</em> or update set, so that you don't do everything again on production.</li>
+</ol>
+<p>A long list each time means: too much of the standard was changed.</p>
+<h2 id="4-test">4. Test<a class="headerlink" href="#4-test" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> ATF Core Regression Suite passes (0 failures)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> API availability check returns HTTP 200</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MID Servers reconnect and show <strong>Up</strong> within 15 minutes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Incident: create, assign, escalate, resolve, with an ordinary account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change with approval, request from the catalog</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign in with single sign-on, and with the emergency account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Email out and in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each interface, in both directions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Discovery and imports, with a comparison of the numbers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Portal, on a phone too</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reports that others rely on</li>
 </ul>
-<h3 id="itsm-process-validation">ITSM Process Validation<a class="headerlink" href="#itsm-process-validation" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create test incident — confirm priority calculation, assignment, SLA start</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Escalate test incident — confirm SLA breach notification fires</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Resolve test incident — confirm resolution workflow completes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create test change request — confirm approval workflow routes correctly</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Submit test service catalog request — confirm fulfillment flow</li>
-</ul>
-<h3 id="integrations">Integrations<a class="headerlink" href="#integrations" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LDAP import runs successfully</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Outbound REST messages reach test endpoints (use test webhooks)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> PagerDuty test event creates and resolves incident</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Discovery scan completes and populates CMDB</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Email: send test notification; confirm receipt at test mailbox</li>
-</ul>
-<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>stats.do</code> — no new heap or thread alerts post-upgrade</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Homepage load time &lt; 3 seconds (compare to pre-upgrade baseline)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run at least 2 business days before declaring the upgrade stable</li>
-</ul>
-<hr />
-<h2 id="rollback-options">Rollback Options<a class="headerlink" href="#rollback-options" title="Permanent link">&para;</a></h2>
-<p>ServiceNow cloud upgrades are <strong>not directly reversible</strong> by the customer. Rollback options are:</p>
+<p>People from the departments test their own processes. An administrator sees too much, so missing access isn't noticed.</p>
+<h2 id="5-production">5. Production<a class="headerlink" href="#5-production" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Change approved, users informed, people for the test available.</li>
+<li>Schedule the time in Now Support.</li>
+<li>Pause interfaces that can't deal with an interruption.</li>
+<li>After the upgrade: apply the upgrade plan, look at the skipped records.</li>
+<li>Check the MID Servers. They update themselves from <code>install.service-now.com</code>, and check for it hourly. If one is stuck: <em>MID Server Upgrade History</em>.</li>
+<li>Run the tests, the short list first.</li>
+<li>Look more closely at the <a href="../health-checks/">health checks</a> for a week.</li>
+</ol>
+<p>Store applications have their own versions. They can't be downgraded, so try each update on test first.</p>
+<h2 id="going-back">Going back<a class="headerlink" href="#going-back" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Option</th>
-<th>Timeframe</th>
+<th>What</th>
+<th>Possible?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Critical defect within 4 hours</td>
-<td>Request ServiceNow emergency rollback (HI P1)</td>
-<td>4–8 hours</td>
+<td>Patch, within the same release</td>
+<td>Yes, for 10 days by default, one step at a time</td>
 </tr>
 <tr>
-<td>Defect discovered after 4 hours</td>
-<td>ServiceNow may restore from pre-upgrade snapshot (HI P1)</td>
-<td>8–24 hours</td>
+<td>Plugin</td>
+<td>Only if it supports it. Same place, same time</td>
 </tr>
 <tr>
-<td>Non-critical issue</td>
-<td>Fix forward via hotfix Update Set</td>
-<td>Days</td>
+<td>New release back to the previous one</td>
+<td>Not with this function. Ask Now Support <strong>before</strong> the upgrade what's possible</td>
 </tr>
 <tr>
-<td>Plugin-specific issue</td>
-<td>Deactivate plugin (if possible)</td>
-<td>Minutes</td>
+<td>Store application</td>
+<td>Can't be downgraded</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Pre-upgrade snapshot:</strong> ServiceNow automatically takes a snapshot before each upgrade. Request restoration via a P1 HI case within 72 hours. After 72 hours, the snapshot may be overwritten.</p>
-<p><strong>Recommendation:</strong> Plan to fix forward for non-P1 issues. The rollback window is narrow and the process disruptive. Thorough pre-upgrade testing is the primary risk mitigation.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>For a patch: <em>Rollback &amp; Recovery &gt; Rollback Contexts</em>, select it, <em>Rollback</em>. But first:</p>
+<ol>
+<li><strong>Talk to Now Support.</strong> ServiceNow asks for this itself, because the rollback also deletes evidence of the cause.</li>
+<li>Ask what has been entered since then, and what would be lost.</li>
+<li>The plugins <code>com.snc.undelete</code> and <code>com.glide.delete_recovery</code> must be active. Check that before the upgrade.</li>
+</ol>
+<p>A single thing that doesn't work can usually be repaired faster than the whole upgrade can be undone.</p>
+<h2 id="install-a-mid-server">Install a MID Server<a class="headerlink" href="#install-a-mid-server" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../deploy/">Deploy</a> and <a href="../../architecture/ports/">Ports</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-pre-upgrade-activities.html">Before the upgrade</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-implement-instance-upgrade-prod.html">Carrying it out</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-post-upgrade-activities.html">After the upgrade</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-factors-duration.html">What the duration depends on</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/roll-back-rollback-context.html">Roll back patches and plugins</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/c_UpgradeAndTestMIDServer.html">MID Server upgrades</a></li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Servicenow — Deploy</a></li>
+<li><a href="../../lifecycle/upgrade-readiness/">Upgrade Readiness Checklist</a></li>
+<li><a href="../../lifecycle/post-upgrade-validation/">Post-Upgrade Validation</a></li>
 </ul>
 
 
@@ -8148,7 +8158,7 @@ ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

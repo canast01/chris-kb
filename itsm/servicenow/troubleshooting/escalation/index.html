@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation...">
+        <meta name="description" content="ServiceNow escalation: when to call Now Support, what to check and collect first, a template for the case, and what not to do in the meantime.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Escalation", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Escalation", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow escalation: when to call Now Support, what to check and collect first, a template for the case, and what not to do in the meantime.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Escalation - Chris KB" />
-<meta property="og:description" content="ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation..." />
+<meta property="og:description" content="ServiceNow escalation: when to call Now Support, what to check and collect first, a template for the case, and what not to do in the meantime." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Escalation - Chris KB" />
-<meta property="twitter:description" content="ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation..." />
+<meta property="twitter:description" content="ServiceNow escalation: when to call Now Support, what to check and collect first, a template for the case, and what not to do in the meantime." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7816,12 +7816,12 @@
 
 <h1 id="servicenow-escalation">ServiceNow — Escalation<a class="headerlink" href="#servicenow-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ServiceNow escalation: how to collect stats.do output and sys_log entries, open a case on the HI support portal, set severity, and follow the escalation path for instance unavailability, upgrade failures, and integration errors.
+A good case has a time, an effect and the last change. For an outage: open the case, then call.
 
-*Applies to: ServiceNow (SaaS — any release)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="ServiceNow — Escalation diagram: On-Call Engineer, ServiceNow System, Vendor Support" src="kroki-generated-5d9902fe-76a7-30c3-b4c4-c60de93283ab.svg" /></p>
+<p><img alt="ServiceNow — Escalation diagram: Problem with ServiceNow, Is it on our side? Network, single sign-on, MID Server, Our own teams, Can people work?" src="kroki-generated-5e434e5f-5f92-3e55-a8eb-5e71be4b5251.svg" /></p>
 <div class="admonition danger">
 <p class="admonition-title">Check for secrets before you share anything with support</p>
 <p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
@@ -7835,333 +7835,170 @@ ServiceNow escalation: how to collect stats.do output and sys_log entries, open 
 <p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> System Administrator role on the ServiceNow instance; HI portal account with access to your instance</li>
-<li><strong>Gather first:</strong> instance name (e.g., <code>mycompany.service-now.com</code>), exact error message, and whether the issue is in production or sub-production</li>
-<li><strong>Status check:</strong> check <code>status.servicenow.com</code> before escalating — platform-wide incidents are tracked there</li>
-<li><strong>Sub-production:</strong> always try to reproduce on a non-production instance first; if you can reproduce there, it is a configuration or upgrade issue, not a platform incident</li>
-<li><strong>Logging:</strong> always export <code>sys_log</code> filtered to error level and the time window before creating the case</li>
+<p>Prepare this <strong>today</strong>, not during an outage:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> At least two people can sign in to <a href="https://support.servicenow.com/">Now Support</a> and are allowed to open cases</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The phone number for your region is written down <strong>outside</strong> ServiceNow</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The names of the instances, and a list of contacts, are there too</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> There's a way to handle tickets if ServiceNow is down: a form, a shared mailbox, a phone list</li>
 </ul>
-<hr />
-<h2 id="severity-levels">Severity Levels<a class="headerlink" href="#severity-levels" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P1 — Critical</td>
-<td>Production instance completely unavailable; all users blocked; no workaround</td>
-<td>1 hour (24×7) — call ServiceNow support phone</td>
-</tr>
-<tr>
-<td>P2 — High</td>
-<td>Major function broken (ITSM incident management down, critical integration failing); workaround unavailable</td>
-<td>4 hours (business hours + on-call)</td>
-</tr>
-<tr>
-<td>P3 — Medium</td>
-<td>Non-critical function impaired; workaround available; sub-production only</td>
-<td>1 business day</td>
-</tr>
-<tr>
-<td>P4 — Low</td>
-<td>General guidance; feature question; configuration how-to</td>
-<td>2 business days</td>
-</tr>
-</tbody>
-</table>
-<h2 id="pre-escalation-triage-checklist">Pre-Escalation Triage Checklist<a class="headerlink" href="#pre-escalation-triage-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="is-it-on-our-side">Is it on our side?<a class="headerlink" href="#is-it-on-our-side" title="Permanent link">&para;</a></h2>
+<p>Five minutes, while someone else opens the case:</p>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Where to check</th>
-<th>Expected</th>
+<th>Result points to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Instance accessible</td>
-<td>Browse to <code>https://&lt;instance&gt;.service-now.com</code></td>
-<td>Login page loads</td>
+<td>Sign-in page from a phone, without company network and VPN</td>
+<td>Opens there, but not in the office: your network or proxy</td>
 </tr>
 <tr>
-<td>ServiceNow status page</td>
-<td><code>status.servicenow.com</code></td>
-<td>No active incidents for your region</td>
+<td>A test instance</td>
+<td>Works, but production doesn't: only this instance</td>
 </tr>
 <tr>
-<td>stats.do shows JVM healthy</td>
-<td><code>https://&lt;instance&gt;.service-now.com/stats.do</code></td>
-<td>JVM uptime &gt; 0; no OutOfMemoryError</td>
+<td>Emergency account without single sign-on</td>
+<td>Works: single sign-on</td>
 </tr>
 <tr>
-<td>Database connections adequate</td>
-<td><code>stats.do</code> → DB connection pool</td>
-<td>Not exhausted (fewer than max connections)</td>
+<td>Only Discovery, imports or interfaces</td>
+<td><a href="../diagnostics/#mid-server">MID Server</a></td>
 </tr>
 <tr>
-<td>Scheduler running</td>
-<td><code>stats.do</code> → Scheduler status</td>
-<td><code>Running</code></td>
-</tr>
-<tr>
-<td>ECC queue activity</td>
-<td>sys_ecc_queue list filtered by <code>state=error</code></td>
-<td>No persistent errors in the ECC queue</td>
-</tr>
-<tr>
-<td>MID Server heartbeat (if integration issue)</td>
-<td>MID Server → Status</td>
-<td>Agent is "UP"; last heartbeat &lt; 5 min ago</td>
-</tr>
-<tr>
-<td>Recent upgrade</td>
-<td><code>sys_upgrade_history</code> list</td>
-<td>Last upgrade completed without errors</td>
+<td>Changes in the last 24 hours</td>
+<td>Update set, plugin, property, certificate, firewall</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-capture-statsdo-output">1. Capture stats.do output<a class="headerlink" href="#1-capture-statsdo-output" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>1. Navigate to: https://&lt;instance&gt;.service-now.com/stats.do
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>2. Use Ctrl+A and Ctrl+C to copy the entire page content
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>3. Paste into a text file: stats-&lt;date&gt;-&lt;time&gt;.txt
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>4. Key items to note from stats.do:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   - Java version and uptime
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   - Number of database connections (current vs max)
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   - Scheduler state
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   - Any WARN or ERROR messages at the top
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   - Memory usage (heap used / heap max)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>date<span class="w"> </span>-u<span class="p">;</span><span class="w"> </span>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'HTTP %{http_code}, %{time_total} s\n'</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/
 </code></pre></div>
-<h3 id="2-export-sys_log-entries">2. Export sys_log entries<a class="headerlink" href="#2-export-sys_log-entries" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// From ServiceNow Navigator, go to: System Log &gt; All</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">// Apply these filters:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">//   Level = error</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">//   Created &gt; [start time of issue - 1 hour]</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">// Export: right-click column header → Export → CSV</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">// Or use the REST API:</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">// GET /api/now/table/sys_log?sysparm_query=level=error^sys_created_on&gt;2026-06-15 09:00:00&amp;sysparm_limit=200&amp;sysparm_fields=sys_created_on,level,source,message</span>
-</code></pre></div>
-<h3 id="3-collect-a-thread-dump-for-hangs-or-slow-performance">3. Collect a thread dump (for hangs or slow performance)<a class="headerlink" href="#3-collect-a-thread-dump-for-hangs-or-slow-performance" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>1. Navigate to: https://&lt;instance&gt;.service-now.com/thread_dump.do
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>   (requires System Administrator role)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2. Click "Get Thread Dump"
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>3. Save the output to: thread-dump-&lt;date&gt;-&lt;time&gt;.txt
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>4. Repeat 3 times, 60 seconds apart, to capture thread state over time
-</code></pre></div>
-<h3 id="4-collect-the-diagnostics-archive">4. Collect the diagnostics archive<a class="headerlink" href="#4-collect-the-diagnostics-archive" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>1. Navigate to: https://&lt;instance&gt;.service-now.com/diag_stats.do
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2. Click "Download Diagnostics" (creates a ZIP of stats, logs, and configuration)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>3. Save: diagnostics-&lt;instance&gt;-&lt;date&gt;.zip
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Alternatively, for a full support bundle:
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>1. Navigate to: System Diagnostics &gt; Support Bundle
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2. Click "Create Bundle" — may take 3–5 minutes
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>3. Download the resulting ZIP when complete
-</code></pre></div>
-<h3 id="5-collect-integration-specific-data-if-the-issue-is-in-an-integration">5. Collect integration-specific data (if the issue is in an integration)<a class="headerlink" href="#5-collect-integration-specific-data-if-the-issue-is-in-an-integration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>For MID Server issues:
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  - MID Server logs: &lt;mid-server-install-dir&gt;/logs/agent0.log
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  - MID Server status: https://&lt;instance&gt;.service-now.com/mid_server.do
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>For REST/SOAP integration issues:
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  - Outbound REST log: System Log &gt; Outbound REST Messages
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  - Filter by: Response Status != 200, Created &gt; [issue start time]
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>For email issues:
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  - Email log: System Mailboxes &gt; Email Logs
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  - ECC queue errors: sys_ecc_queue filtered by state=error
-</code></pre></div>
-<h3 id="6-write-the-timeline-and-case-template">6. Write the timeline and case template<a class="headerlink" href="#6-write-the-timeline-and-case-template" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>INSTANCE: mycompany.service-now.com
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>VERSION: Yokohama Patch 5 (from stats.do)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>PRIORITY REQUESTED: P1 Critical
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ISSUE START TIME: 2026-06-15 09:00 UTC
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ISSUE DESCRIPTION:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Production instance returning HTTP 503 for all requests since 09:00 UTC.
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Users cannot log in. All ITSM operations affected.
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>IMPACT:
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>- 500+ users unable to access ServiceNow
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>- ITSM incident management unavailable
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>- Critical integrations (Jira, Splunk) not able to call ServiceNow APIs
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>STEPS TO REPRODUCE:
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>1. Navigate to https://mycompany.service-now.com
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>2. Observe HTTP 503 response (confirmed via curl from multiple locations)
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>WHAT HAS BEEN CHECKED:
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>- status.servicenow.com: No active incidents for EMEA at 09:00 UTC
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>- stats.do: Unreachable (503)
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>- Network: Outbound from user locations confirmed working via alternate SaaS tools
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>CHANGES IN PRIOR 24H:
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>- No administrative changes made to the instance
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>- No scheduled upgrades
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>CONTACT:
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>Primary: &lt;name&gt;, &lt;email&gt;, &lt;phone&gt;
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>Secondary: &lt;name&gt;, &lt;email&gt;
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-a-hi-support-case">How to Open a HI Support Case<a class="headerlink" href="#how-to-open-a-hi-support-case" title="Permanent link">&para;</a></h2>
+<p>In Now Support you also see the state of your instances, and planned maintenance.</p>
+<h2 id="how-urgent">How urgent?<a class="headerlink" href="#how-urgent" title="Permanent link">&para;</a></h2>
+<p>The exact levels and response times are <strong>in your contract</strong> and in Now Support. As a guide:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Production can't be used, or data is being lost</td>
+<td>Highest priority, <strong>and call</strong></td>
+</tr>
+<tr>
+<td>An important process doesn't work, no workaround</td>
+<td>High priority. Call if it gets worse</td>
+</tr>
+<tr>
+<td>Limited, but there's a workaround</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>Question, test instance</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<p>Describe the <strong>effect</strong> honestly: how many people, which work isn't getting done. If everything is urgent, nobody believes it anymore.</p>
+<h2 id="what-to-collect">What to collect<a class="headerlink" href="#what-to-collect" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Instance and build, from <code>stats.do</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Beginning and end with time zone, best in UTC</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One example: user, record number, address, exact message</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Steps that show the problem, and whether it also happens on a test instance</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> What was changed before</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> For slowness: a few lines from <em>System Logs &gt; Transactions</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> For a MID Server: <code>agent0.log.0</code> and <code>wrapper.log</code>, for the right period</li>
+</ul>
+<p>Support usually has access to the logs of the instance itself. So don't collect everything, but what they can't see: the time, the example and your changes.</p>
+<h2 id="open-the-case">Open the case<a class="headerlink" href="#open-the-case" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Go to <strong>hi.service-now.com</strong> and sign in with your ServiceNow support account.</li>
-<li>
-<p>If no account: contact your ServiceNow account team to create credentials for your company's HI account.</p>
-</li>
-<li>
-<p>Click <strong>Create Case</strong> (top navigation).</p>
-</li>
-<li>
-<p>Under <strong>Instance</strong>, enter your instance name (<code>mycompany.service-now.com</code>).</p>
-</li>
-<li>
-<p>Under <strong>Category</strong>, select:</p>
-</li>
-<li><strong>Platform / Application Availability</strong> — for instance down or unreachable</li>
-<li><strong>Upgrade / Patch</strong> — for upgrade failures or regression after patching</li>
-<li><strong>Integration</strong> — for MID Server, REST, or SOAP issues</li>
-<li>
-<p><strong>Performance</strong> — for slow response times or timeouts</p>
-</li>
-<li>
-<p>Under <strong>Priority</strong>, select:</p>
-</li>
-<li><strong>P1 — Critical</strong>: Instance completely unavailable; no users can access</li>
-<li><strong>P2 — High</strong>: Major function broken; significant business impact</li>
-<li><strong>P3 — Moderate</strong>: Non-critical issue; workaround available</li>
-<li>
-<p><strong>P4 — Low</strong>: General question or feature request</p>
-</li>
-<li>
-<p>In the <strong>Short Description</strong>: <code>[PROD] P1 — Instance unavailable — HTTP 503 since 09:00 UTC 2026-06-15</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong>, paste the timeline and template from step 6 above.</p>
-</li>
-<li>
-<p>Upload attachments:</p>
-</li>
-<li><code>stats-&lt;date&gt;.txt</code> — stats.do output</li>
-<li><code>thread-dump-*.txt</code> — three thread dumps (if performance/hang issue)</li>
-<li><code>sys_log-export.csv</code> — sys_log error entries</li>
-<li><code>diagnostics-&lt;instance&gt;-&lt;date&gt;.zip</code> — full diagnostics bundle</li>
-<li>
-<p>MID Server <code>agent0.log</code> (if MID Server issue)</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. Case number arrives by email immediately.</p>
-</li>
-<li>
-<p><strong>P1 only:</strong> The case confirmation page shows the ServiceNow support phone number for your region (NA, EMEA, APAC). Call it immediately — do not wait for an email response.</p>
-</li>
+<li>Sign in to Now Support, and create a case for the <strong>right instance</strong>.</li>
+<li>Title: effect, not a guess. <em>Production: incidents can't be saved since 09:00 UTC</em></li>
+<li>Fill in the template.</li>
+<li>Attach only checked files, see above.</li>
+<li>For an outage: write down the case number and <strong>call</strong>.</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<p><img alt="ServiceNow — Escalation — Diagram" src="../../../../assets/itsm-servicenow-troubleshooting-escalation-diagram.svg" /></p>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Instance: &lt;instance&gt;, production, build: &lt;from stats.do&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Since: 2027-01-08 09:00 UTC, still happening
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Effect: 400 people in the service desk can't save incidents. Workaround: paper form
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Example: user &lt;name&gt;, 09:12 UTC, INC0012345, message: "..."
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Steps: 1. open incident  2. save  3. message appears. Not on the test instance
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Changed: 08:40 UTC update set "ITSM January" committed
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Already checked: network, single sign-on, MID Server: OK
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Question: how can we go back safely, without losing incidents since 08:40?
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Contact: &lt;name&gt;, &lt;phone&gt;, until 18:00 UTC, then &lt;name&gt;, &lt;phone&gt;
+</code></pre></div>
+<h2 id="while-you-wait">While you wait<a class="headerlink" href="#while-you-wait" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One person speaks with support, and writes everything down with the time.</li>
+<li>Update the users regularly, even if there's nothing new: <a href="../../incident-management/communications/">Communications</a>.</li>
+<li>No answer in the agreed time, or it's getting worse? Call, give the case number, and ask for the duty manager. Inform your ServiceNow contact too.</li>
+<li><strong>One</strong> case per problem. Several make it slower.</li>
+</ul>
+<h2 id="dont-do-this">Don't do this<a class="headerlink" href="#dont-do-this" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Do NOT do this</th>
+<th>Don't</th>
 <th>Why</th>
-<th>What to do instead</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Restart the MID Server repeatedly during a P1 incident</td>
-<td>Clears the ECC queue and loses in-flight messages that ServiceNow support needs</td>
-<td>Stop the MID Server once; capture <code>agent0.log</code>; restart only after ServiceNow guidance</td>
+<td>Restart the MID Server again and again</td>
+<td>Interrupts running work, and the log rolls over. Once, after you've saved it</td>
 </tr>
 <tr>
-<td>Apply a ServiceNow upgrade during an active incident</td>
-<td>Upgrades modify system tables and can mask or worsen the root cause</td>
-<td>Freeze all upgrades until P1 is resolved</td>
+<td>Roll back without asking support</td>
+<td>A rollback deletes data, also evidence of the cause</td>
 </tr>
 <tr>
-<td>Roll back a customisation by deactivating all business rules</td>
-<td>Can break dependent processes across the platform</td>
-<td>Identify the specific customisation that changed; revert only that record</td>
+<td>Set ECC errors to <em>processed</em></td>
+<td>Hides the failure</td>
 </tr>
 <tr>
-<td>Export sys_log to a public file share for attachment</td>
-<td>sys_log may contain sensitive data (user names, API keys in error messages)</td>
-<td>Export to a secured location; upload directly to HI portal case only</td>
+<td>Switch off business rules on suspicion</td>
+<td>They may protect or calculate something</td>
 </tr>
 <tr>
-<td>Open multiple P1 cases for the same instance issue</td>
-<td>Splits the engineering team's focus</td>
-<td>Add updates to the original case; reference the case ID in all communications</td>
+<td>Switch off a certificate check</td>
+<td>Opens the door for others, and doesn't solve the cause</td>
+</tr>
+<tr>
+<td>Start an upgrade, hoping it will help</td>
+<td>A second unknown on top of the first</td>
+</tr>
+<tr>
+<td>Give support your password</td>
+<td>They don't need it. Create a separate account with an end date if they ask for access</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">// REST API calls — run from a browser or curl with your ServiceNow credentials</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">// Get recent error log count (include in every case update)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">// GET https://&lt;instance&gt;.service-now.com/api/now/stats/sys_log?sysparm_query=level=error^sys_created_onONLast 1 hours@javascript:gs.beginningOfLast1Hours()@javascript:gs.endOfLast1Hours()&amp;sysparm_count=true</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">// → Returns total count of error log entries in the last hour</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">// Check scheduler is running</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">// GET https://&lt;instance&gt;.service-now.com/api/now/table/sys_trigger?sysparm_query=claim^sys_updated_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()&amp;sysparm_limit=1</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1">// Check active user sessions count</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1">// GET https://&lt;instance&gt;.service-now.com/api/now/stats/sys_user_session?sysparm_count=true&amp;sysparm_query=active=true</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># From CLI — check instance availability</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Check MID Server log for connection errors (on MID Server host)</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|fail"</span><span class="w"> </span>&lt;mid-install-dir&gt;/logs/agent0.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Test outbound connectivity from MID Server</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/api/now/table/incident?sysparm_limit<span class="o">=</span><span class="m">1</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<h2 id="afterward">Afterward<a class="headerlink" href="#afterward" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Users have confirmed that it works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Data entered in the meantime has been added</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Access for support is removed again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cause and permanent solution from support are in the case, and in your <a href="../../templates/rca-template/">RCA</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> What would have made it faster? Change this page</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://support.servicenow.com/">Now Support</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/rollback-delete-recovery.html">Roll back and delete recovery</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerTroubleshooting.html">Resolving MID Server issues</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">ServiceNow — Diagnostics</a></li>
-<li><a href="../common-issues/">ServiceNow — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm <code>https://&lt;instance&gt;.service-now.com</code> loads the login page and users can authenticate</li>
-<li>Check <code>stats.do</code> for healthy JVM uptime, adequate database connections, and scheduler in Running state</li>
-<li>Verify the specific function that was broken (ITSM incident creation, integration, upgrade) works end-to-end</li>
-<li>Monitor <code>sys_log</code> error count for 30 minutes after resolution before closing the case</li>
+<li><a href="../../incident-management/escalation/">Incident Escalation</a></li>
 </ul>
 
 
@@ -8185,7 +8022,7 @@ ServiceNow escalation: how to collect stats.do output and sys_log entries, open 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

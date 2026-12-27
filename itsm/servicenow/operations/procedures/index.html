@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="ServiceNow procedures: create, escalate and resolve incidents, change states and approvals, requests, problems, business rules, LDAP import, export and history.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Operations Procedures", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Operations Procedures", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow procedures: create, escalate and resolve incidents, change states and approvals, requests, problems, business rules, LDAP import, export and history.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Operations Procedures - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="ServiceNow procedures: create, escalate and resolve incidents, change states and approvals, requests, problems, business rules, LDAP import, export and history." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Operations Procedures - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="ServiceNow procedures: create, escalate and resolve incidents, change states and approvals, requests, problems, business rules, LDAP import, export and history." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/operations/procedures/index.png" />
 </head>
   
@@ -7995,404 +7995,321 @@
 
 
 <h1 id="servicenow-operations-procedures">ServiceNow — Operations Procedures<a class="headerlink" href="#servicenow-operations-procedures" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="l l-Scalar l-Scalar-Plain">New → In Progress → On Hold → Resolved → Closed</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="l l-Scalar l-Scalar-Plain">New</span><span class="p p-Indicator">:</span><span class="w">         </span><span class="l l-Scalar l-Scalar-Plain">Ticket created; not yet assigned or acknowledged</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">In Progress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Assignee is actively working the issue</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">On Hold</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Waiting for external input (vendor, customer info)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">Resolved</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">Fix applied; awaiting confirmation from caller</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nt">Closed</span><span class="p">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">Caller confirmed resolution or auto-closed after N days</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Manually reassign an incident</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s1">    "assignment_group": "network-ops",</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s1">    "assigned_to": "jdoe",</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s1">    "work_notes": "Reassigned to network-ops — suspected BGP issue"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s1">  }'</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Query unassigned P1/P2 incidents</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=priority&lt;=2^assigned_to=NULL^active=true'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,priority,opened_at'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Flag an incident for escalation</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    "escalation": "1",</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">    "work_notes": "Escalating — no progress after 2 hours. Notified manager."</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">  }'</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Resolve an incident</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">    "state": "6",</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s1">    "close_code": "Solved (Permanently)",</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s1">    "close_notes": "Root cause: memory leak in v2.3.0. Fixed in v2.3.1. Deployed 15:45 UTC.",</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s1">    "resolved_by": "jsmith"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">Category</span><span class="p">:</span><span class="w">         </span><span class="l l-Scalar l-Scalar-Plain">Infrastructure / Application / Network / Security</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">Risk</span><span class="p">:</span><span class="w">             </span><span class="l l-Scalar l-Scalar-Plain">Low / Medium / High / Critical</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">Impact</span><span class="p">:</span><span class="w">           </span><span class="l l-Scalar l-Scalar-Plain">1 (Enterprise) to 4 (Minimal)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">Assignment group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Platform / Network / Security</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">Planned start</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">Date and time (UTC)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">Planned end</span><span class="p">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">Date and time (UTC)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nt">Short description: &lt;Component&gt;</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;what is changing&gt;</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nt">Description</span><span class="p">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">Full details including scope and method</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Create a change request via REST API</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="s1">    "short_description": "Upgrade Postgres to 15.6 on prod-db-01",</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s1">    "category": "Database",</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s1">    "risk": "2",</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="s1">    "impact": "2",</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="s1">    "type": "normal",</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="s1">    "assignment_group": "platform-team",</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="s1">    "start_date": "2025-05-10 02:00:00",</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="s1">    "end_date": "2025-05-10 04:00:00"</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="s1">  }'</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="c1"># Get a change request by number</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request?number=CHG0012345"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="l l-Scalar l-Scalar-Plain">Draft → Assess → Authorize → Scheduled → Implement → Review → Closed</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="l l-Scalar l-Scalar-Plain">Draft</span><span class="p p-Indicator">:</span><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">Requester fills in all fields and attachments</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nt">Assess</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Change manager reviews risk, impact, and scope</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nt">Authorize</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">CAB approves (or rejects) the change</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nt">Scheduled</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Change is confirmed for the maintenance window</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nt">Implement</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Work is performed; work notes updated in real time</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nt">Review</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Post-implementation review; confirm success or document issues</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nt">Closed</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Change closed as Successful / Unsuccessful / Cancelled</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Move a change to a new state</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state": "-1"}'</span><span class="w">   </span><span class="c1"># -1 = Authorize, 0 = Scheduled, 1 = Implement</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Create an emergency change</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s1">    "short_description": "Emergency: revert broken nginx config on prod-lb-01",</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="s1">    "type": "emergency",</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="s1">    "risk": "3",</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="s1">    "justification": "Production outage since 14:32 UTC. Revert to last known good config."</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Query upcoming normal changes pending CAB review</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=state=-1^type=normal'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,risk,start_date,assignment_group'</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Export CAB agenda to CSV</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=state=-1^type=normal'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,risk,start_date'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.result[] | [.number, .short_description, .risk, .start_date] | @csv'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Query open requests for a user</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_request"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=requested_for=jsmith^active=true'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,state,opened_at'</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Get request items for a request</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_req_item"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=request.number=REQ0001234'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,cat_item,state,approval'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># Get variables for a request item</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_item_option_mtom"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=request_item=RITM_SYS_ID'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=sc_item_option.item_option_new.question_text,sc_item_option.value'</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Create a request programmatically (submit a catalog item)</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/sn_sc/servicecatalog/items/CATALOG_ITEM_SYS_ID/order_now"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="s1">    "sysparm_quantity": "1",</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="s1">    "variables": {</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="s1">      "environment": "dev",</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="s1">      "instance_type": "t3.medium",</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="s1">      "requested_by_date": "2025-05-15"</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="s1">    }</span>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Query pending approvals for a request</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>api<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sysapproval_approver"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=sysapproval.number=REQ0001234^state=requested'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=approver,state,due_date'</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Approve a request item as the approver</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sysapproval_approver/APPROVAL_SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state": "approved", "comments": "Approved for dev environment use"}'</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># Reject an approval</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sysapproval_approver/APPROVAL_SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state": "rejected", "comments": "Budget approval required first"}'</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># List fulfillment tasks for a request item</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>api<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_task"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=request_item.number=RITM0001234'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,state,assigned_to'</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Update a fulfillment task</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_task/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="s1">    "state": "2",</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="s1">    "work_notes": "VM provisioned in dev VPC. IP: 10.0.4.55"</span>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="s1">  }'</span>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="c1"># Close a fulfillment task</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_task/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state": "3", "work_notes": "Confirmed by requester — closing task"}'</span>
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Find overdue request items</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sc_req_item"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=due_date&lt;javascript:gs.now()^active=true^state!=3'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,cat_item,due_date,assigned_to,state'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'user password or API token: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "user:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Add a work note to an incident</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"work_notes": "Checked error logs on prod-api-01. OOM kill at 14:28 UTC. Restarting service and monitoring."}'</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># Add an additional comment (customer-visible)</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"comments": "We have identified the issue and are working on a fix. Expected resolution within 2 hours."}'</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="c1"># Add a work note to a change request</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>api<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/change_request/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"work_notes": "Step 1 complete: database backup verified. Proceeding to step 2."}'</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Good work note format</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="o">[</span><span class="m">14</span>:35<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>Checked<span class="w"> </span>nginx<span class="w"> </span>access<span class="w"> </span>logs<span class="w"> </span>—<span class="w"> </span>confirmed<span class="w"> </span>503s<span class="w"> </span>starting<span class="w"> </span><span class="m">14</span>:28<span class="w"> </span>UTC
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="o">[</span><span class="m">14</span>:40<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>Correlated<span class="w"> </span>with<span class="w"> </span>deployment<span class="w"> </span>at<span class="w"> </span><span class="m">14</span>:25<span class="w"> </span>UTC<span class="w"> </span>by<span class="w"> </span>@jsmith
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="o">[</span><span class="m">14</span>:42<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>Rolled<span class="w"> </span>back<span class="w"> </span>to<span class="w"> </span>previous<span class="w"> </span>image.<span class="w"> </span>Error<span class="w"> </span>rate<span class="w"> </span>dropping.
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="o">[</span><span class="m">14</span>:50<span class="w"> </span>UTC<span class="o">]</span><span class="w"> </span>Error<span class="w"> </span>rate<span class="w"> </span>back<span class="w"> </span>to<span class="w"> </span>baseline<span class="w"> </span><span class="m">0</span>.1%.<span class="w"> </span>Monitoring<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="m">30</span><span class="w"> </span>min<span class="w"> </span>before<span class="w"> </span>closing.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># Set resolution notes when closing an incident</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/incident/SYS_ID"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="s1">    "state": "6",</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="s1">    "close_code": "Solved (Permanently)",</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="s1">    "close_notes": "A misconfigured deployment caused the service to run out of memory. We have rolled back to the previous version and applied a fix. The service has been stable since 15:00 UTC. We will deploy the corrected version during the next maintenance window."</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="s1">  }'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Get audit history for a record</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sys_audit"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=documentkey=SYS_ID'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=fieldname,oldvalue,newvalue,sys_created_by,sys_created_on'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result[] | {field: .fieldname, from: .oldvalue, to: .newvalue, by: .sys_created_by, at: .sys_created_on}'</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Get journal entries (work notes + comments) for a ticket</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>curl<span class="w"> </span>-u<span class="w"> </span>user<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="w">  </span><span class="s2">"https://your-instance.service-now.com/api/now/table/sys_journal_field"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=element_id=SYS_ID'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=name,element,value,sys_created_by,sys_created_on'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result | sort_by(.sys_created_on)[] | {type: .element, author: .sys_created_by, time: .sys_created_on, note: .value}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Add the same work note to multiple incidents (e.g., all P1s during a major outage)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># Set SN_INSTANCE (https://...), SN_USER and SN_PASS first.</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-uo<span class="w"> </span>pipefail
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="nv">INCIDENTS</span><span class="o">=</span><span class="s2">"INC0001 INC0002 INC0003"</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="nv">NOTE</span><span class="o">=</span><span class="s2">"Major outage identified. Bridge open in #incident-bridge."</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="nv">BODY</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-n<span class="w"> </span>--arg<span class="w"> </span>n<span class="w"> </span><span class="s2">"</span><span class="nv">$NOTE</span><span class="s2">"</span><span class="w"> </span><span class="s1">'{work_notes: $n}'</span><span class="k">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="nv">FAILED</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="k">for</span><span class="w"> </span>INC<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$INCIDENTS</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="w">  </span><span class="c1"># Continue only if exactly one incident comes back, and its number matches</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="nv">SYS_ID</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sSf<span class="w"> </span>--max-time<span class="w"> </span><span class="m">60</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">:</span><span class="nv">$SN_PASS</span><span class="s2">"</span><span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="w">      </span><span class="s2">"</span><span class="nv">$SN_INSTANCE</span><span class="s2">/api/now/table/incident"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a><span class="w">      </span>--data-urlencode<span class="w"> </span><span class="s2">"sysparm_query=number=</span><span class="si">${</span><span class="nv">INC</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="w">      </span>--data<span class="w"> </span><span class="s2">"sysparm_fields=sys_id,number"</span><span class="w"> </span>--data<span class="w"> </span><span class="s2">"sysparm_limit=2"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="w">      </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-er<span class="w"> </span>--arg<span class="w"> </span>n<span class="w"> </span><span class="s2">"</span><span class="nv">$INC</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a><span class="w">        </span><span class="s1">'if (.result | length) == 1 and .result[0].number == $n then .result[0].sys_id else empty end'</span><span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>--max-time<span class="w"> </span><span class="m">60</span><span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">:</span><span class="nv">$SN_PASS</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a><span class="w">      </span><span class="s2">"</span><span class="nv">$SN_INSTANCE</span><span class="s2">/api/now/table/incident/</span><span class="si">${</span><span class="nv">SYS_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a><span class="w">      </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$BODY</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK     </span><span class="nv">$INC</span><span class="s2">"</span>
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a><span class="w">  </span><span class="k">else</span>
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED </span><span class="nv">$INC</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nv">FAILED</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a><span class="w">  </span><span class="k">fi</span>
-<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a><span class="k">done</span>
-<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a><span class="nb">exit</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FAILED</span><span class="s2">"</span>
-<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a><span class="o">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>OK     INC0001
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>OK     INC0002
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>OK     INC0003
-</code></pre></div>
-<hr />
-<p><img alt="ServiceNow — Operations Procedures diagram: Create an Incident, Escalate an Incident, Create a Change Request, Approve or Reject a Change" src="kroki-generated-08790a0c-bb26-3424-8fd5-2927e12bde37.svg" /></p>
+<div class="kb-summary">
+The most common tasks, step by step in the web interface. Where it helps, with the matching API call.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="ServiceNow — Operations Procedures diagram: Incident: it&#x27;s broken, Problem: why?, Change: fix it for good, Known error, workaround" src="kroki-generated-f6aeb5ff-c34f-345e-9e3f-66f0c054033a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>The examples use an account with only the roles it needs. To work on incidents, that's usually <code>itil</code>.</li>
+<li><strong>Names and numbers can be different on your instance.</strong> Administrators can change states, categories and close codes. Look at an existing record first.</li>
+<li>For the API, prepare the function <code>sn</code> in Bash:</li>
 </ul>
-<hr />
-<h2 id="create-an-incident">Create an Incident<a class="headerlink" href="#create-an-incident" title="Permanent link">&para;</a></h2>
-<p>Log a new incident when a service disruption or degradation is detected or reported.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SN_INSTANCE</span><span class="o">=</span><span class="s2">"https://&lt;instance&gt;.service-now.com"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'User: '</span><span class="w"> </span>SN_USER<span class="p">;</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'Password: '</span><span class="w"> </span>SN_PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">     </span><span class="c1"># not saved in the history</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># sn PATH [curl options]: the password goes to curl through a pipe, not the command line</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sn<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">path</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="nv">pw</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">SN_PW</span><span class="p">//</span><span class="se">\\</span><span class="p">/</span><span class="se">\\\\</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span>shift<span class="p">;</span><span class="w"> </span><span class="nv">pw</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">pw</span><span class="p">//</span><span class="se">\"</span><span class="p">/</span><span class="se">\\\"</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>curl<span class="w"> </span>-sS<span class="w"> </span>--fail-with-body<span class="w"> </span>--max-time<span class="w"> </span><span class="m">60</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "%s:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pw</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Accept: application/json'</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SN_INSTANCE$path</span><span class="s2">"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="o">}</span>
+</code></pre></div>
+<p>In the examples, <code>&lt;sys_id&gt;</code> is the 32-character ID of the record. For users and groups too, give the <code>sys_id</code>, not the name. Try API calls that change something on a test instance first.</p>
+<h2 id="create-an-incident">Create an incident<a class="headerlink" href="#create-an-incident" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>Incident &gt; New</strong> in the ServiceNow menu.</li>
-<li>Set <strong>Category</strong> and <strong>Subcategory</strong> to classify the issue type.</li>
-<li>Set <strong>Impact</strong> (scope of users affected) and <strong>Urgency</strong> (speed of business impact required) — these drive the calculated Priority.</li>
-<li>Set the <strong>Assignment Group</strong> to route the ticket to the correct team.</li>
-<li>Enter a clear short description and detailed description of the issue.</li>
-<li>Click <strong>Submit</strong> and note the INC number for tracking and communication.</li>
+<li><em>Incident &gt; Create New</em></li>
+<li>Fill in <strong>Caller</strong>, <strong>Category</strong>, <strong>Service</strong> or <strong>Configuration item</strong>.</li>
+<li>Set <strong>Impact</strong> and <strong>Urgency</strong>. ServiceNow works out the priority from them. How to choose: <a href="../../incident-management/impact/">Impact</a>.</li>
+<li>Short description: what doesn't work, where, since when. Not "Help!".</li>
+<li>Set the assignment group, and <strong>Submit</strong>.</li>
 </ol>
-<hr />
-<h2 id="escalate-an-incident">Escalate an Incident<a class="headerlink" href="#escalate-an-incident" title="Permanent link">&para;</a></h2>
-<p>Escalate when the assigned team is unable to resolve within the SLA threshold or when business impact increases.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sn<span class="w"> </span>/api/now/table/incident<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">  "short_description": "Order portal: login fails for all users since 09:10 UTC",</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="s1">  "impact": "1", "urgency": "1",</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s1">  "caller_id": "&lt;sys_id of the user&gt;",</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="s1">  "assignment_group": "&lt;sys_id of the group&gt;"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s1">}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result | {number, sys_id, priority, assignment_group}'</span>
+</code></pre></div>
+<p>Read the answer. An unknown field name is easy to miss, so check that the values really were saved.</p>
+<h2 id="find-open-incidents-without-an-owner">Find open incidents without an owner<a class="headerlink" href="#find-open-incidents-without-an-owner" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sn<span class="w"> </span>/api/now/table/incident<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=active=true^priorityIN1,2^assigned_toISEMPTY^ORDERBYsys_created_on'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,priority,short_description,sys_created_on'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_limit=100'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.result[] | [.number, .priority, .short_description] | @tsv'</span>
+</code></pre></div>
+<h2 id="escalate-an-incident">Escalate an incident<a class="headerlink" href="#escalate-an-incident" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open the INC record.</li>
-<li>Change the <strong>Assignment Group</strong> to the escalation team (e.g., a senior ops or vendor team).</li>
-<li>Increase the <strong>Priority</strong> level if the impact has grown.</li>
-<li>Add a <strong>Work Note</strong> documenting the escalation reason, actions taken to date, and who was notified.</li>
-<li>Notify the on-call engineer or escalation contact via chat or phone — do not rely on the ticket notification alone.</li>
+<li><strong>Call</strong> the next team. A ticket alone may not be seen.</li>
+<li>Write in the work notes: what's affected, what has been tried, what you need, who you spoke to.</li>
+<li>Change the assignment group when the other team has accepted.</li>
+<li>Has the impact grown? Correct impact and urgency, not the priority itself.</li>
 </ol>
-<hr />
-<h2 id="create-a-change-request">Create a Change Request<a class="headerlink" href="#create-a-change-request" title="Permanent link">&para;</a></h2>
-<p>Raise a Change Request before making any modification to production infrastructure or services.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sn<span class="w"> </span>/api/now/table/incident/&lt;sys_id&gt;<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="s1">  "assignment_group": "&lt;sys_id of the group&gt;",</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">  "work_notes": "Accepted by the network team at 14:20 UTC. BGP session to the provider is down. Tried so far: ..."</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s1">}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result | {number, assignment_group, assigned_to}'</span>
+</code></pre></div>
+<p>When and to whom: <a href="../../incident-management/escalation/">Escalation</a>.</p>
+<h2 id="work-notes-or-comments">Work notes or comments?<a class="headerlink" href="#work-notes-or-comments" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Who sees it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Work notes</strong> (<code>work_notes</code>)</td>
+<td>Only people who work on it</td>
+</tr>
+<tr>
+<td><strong>Additional comments</strong> (<code>comments</code>)</td>
+<td><strong>The caller too</strong>, often by email</td>
+</tr>
+</tbody>
+</table>
+<p>Good notes have a time, a finding and the next step. No passwords, tokens or customer data in either of them.</p>
+<h2 id="resolve-an-incident">Resolve an incident<a class="headerlink" href="#resolve-an-incident" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>Change &gt; Create New</strong>.</li>
-<li>Select the change type: <strong>Normal</strong> (CAB approval required), <strong>Standard</strong> (pre-approved template), or <strong>Emergency</strong> (expedited approval path).</li>
-<li>Fill in: short description, full description, implementation plan, back-out plan, and risk assessment.</li>
-<li>Set planned start and end dates, assignment group, and impacted CIs.</li>
-<li>Submit the record — it enters the approval workflow automatically based on change type.</li>
+<li>Check with the caller that it works again.</li>
+<li>Fill in <strong>Resolution code</strong> and <strong>Resolution notes</strong>: cause, solution, how it was checked.</li>
+<li><strong>Resolve</strong>.</li>
 </ol>
-<hr />
-<h2 id="approve-or-reject-a-change">Approve or Reject a Change<a class="headerlink" href="#approve-or-reject-a-change" title="Permanent link">&para;</a></h2>
-<p>Review and action pending change approvals assigned to you or your group.</p>
+<p>A resolved incident is closed automatically, by default after seven business days. If the caller says it's not fixed, it goes back to <em>In Progress</em>. Closing by hand needs the role <code>itil_admin</code> or <code>admin</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Incident state</th>
+<th>Usual value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New</td>
+<td>1</td>
+</tr>
+<tr>
+<td>In Progress</td>
+<td>2</td>
+</tr>
+<tr>
+<td>On Hold</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Closed</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Canceled</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="create-a-change">Create a change<a class="headerlink" href="#create-a-change" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>My Approvals</strong> in the ServiceNow menu.</li>
-<li>Open the change record awaiting approval.</li>
-<li>Review the description, implementation plan, back-out plan, and risk rating.</li>
-<li>Click <strong>Approve</strong> or <strong>Reject</strong> — add a comment explaining the decision, especially for rejections.</li>
-<li>Normal changes follow CAB review; the CAB chair collates approvals before scheduling the change.</li>
+<li><em>Change &gt; Create New</em>, and choose the kind: normal, standard or emergency.</li>
+<li>Fill in: what and why, configuration items, plan, <strong>backout plan</strong>, test plan, risk, start and end.</li>
+<li>Check for conflicts with other changes.</li>
+<li><strong>Request Approval</strong>.</li>
 </ol>
-<hr />
-<h2 id="create-a-problem-record">Create a Problem Record<a class="headerlink" href="#create-a-problem-record" title="Permanent link">&para;</a></h2>
-<p>Raise a Problem record when an incident recurs or when root cause investigation is required.</p>
+<p>What belongs in it: <a href="../../change-management/change-request/">Change Request</a>. For something urgent: <a href="../../change-management/emergency-change/">Emergency Change</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sn<span class="w"> </span>/api/sn_chg_rest/change/normal<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="s1">  "short_description": "db01: update PostgreSQL to the current minor version",</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s1">  "assignment_group": "&lt;sys_id of the group&gt;",</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s1">  "start_date": "2027-01-16 21:00:00", "end_date": "2027-01-16 23:00:00"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s1">}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result | {number, sys_id, state, start_date}'</span>
+</code></pre></div>
+<p>Check the times in the web interface afterward. The API and the form can use different time zones.</p>
+<h2 id="change-states">Change states<a class="headerlink" href="#change-states" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">The old version of this page had wrong numbers</p>
+<p>It said that <code>-1</code> means <em>Authorize</em>. <strong><code>-1</code> means <em>Implement</em>.</strong> Don't use saved copies, and check scripts that were built from it.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New</td>
+<td>-5</td>
+<td>Being written</td>
+</tr>
+<tr>
+<td>Assess</td>
+<td>-4</td>
+<td>Technical check</td>
+</tr>
+<tr>
+<td>Authorize</td>
+<td>-3</td>
+<td>Waiting for approval by the CAB</td>
+</tr>
+<tr>
+<td>Scheduled</td>
+<td>-2</td>
+<td>Approved, waiting for the start</td>
+</tr>
+<tr>
+<td>Implement</td>
+<td>-1</td>
+<td>Work is in progress</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>0</td>
+<td>Done, being checked. Can't be canceled anymore</td>
+</tr>
+<tr>
+<td>Closed</td>
+<td>3</td>
+<td>Finished</td>
+</tr>
+<tr>
+<td>Canceled</td>
+<td>4</td>
+<td>Not carried out</td>
+</tr>
+</tbody>
+</table>
+<p>Normal changes go through all states up to <em>Closed</em>. Standard changes skip <em>Assess</em> and <em>Authorize</em>. Emergency changes skip <em>Assess</em>, but <strong>still need the approval</strong>.</p>
+<p><strong>Don't write a state directly into the table to get around an approval.</strong> Ask which states are possible now, and what's missing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sn<span class="w"> </span>/api/sn_chg_rest/change/&lt;sys_id&gt;/nextstates<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result'</span>
+</code></pre></div>
+<p>Which changes are waiting for the CAB?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sn<span class="w"> </span>/api/now/table/change_request<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=active=true^type=normal^state=-3^ORDERBYstart_date'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,risk,start_date'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_limit=100'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.result[] | [.number, .risk, .start_date, .short_description] | @csv'</span>
+</code></pre></div>
+<h2 id="approve-or-reject">Approve or reject<a class="headerlink" href="#approve-or-reject" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>Problem &gt; New</strong>.</li>
-<li>Link all related incident records to the Problem to establish impact.</li>
-<li>Assign to the problem management team responsible for the affected service.</li>
-<li>Document any known <strong>workaround</strong> so incident teams can apply it while the root cause is investigated.</li>
-<li>Investigate root cause — update the record with findings as they develop.</li>
-<li>When resolved, document the Root Cause Analysis (RCA) and close the Problem record.</li>
+<li><em>Self-Service &gt; My Approvals</em></li>
+<li>Open the change itself, not only the approval. Read plan, backout plan and risk.</li>
+<li><strong>Approve</strong> or <strong>Reject</strong>. A rejection needs a reason.</li>
 </ol>
-<hr />
-<h2 id="configure-a-business-rule-or-workflow">Configure a Business Rule or Workflow<a class="headerlink" href="#configure-a-business-rule-or-workflow" title="Permanent link">&para;</a></h2>
-<p>Business rules automate field updates, notifications, or record creation on insert or update events.</p>
+<p>With the API you approve <strong>as the user who is signed in</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sn<span class="w"> </span>/api/sn_chg_rest/change/&lt;sys_id&gt;/approvals<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state": "rejected", "comments": "The backout plan is missing"}'</span>
+</code></pre></div>
+<p>Never approve for someone else, and never your own change. An administrator who sets approvals in the table makes the record worthless as evidence.</p>
+<h2 id="requests-from-the-catalog">Requests from the catalog<a class="headerlink" href="#requests-from-the-catalog" title="Permanent link">&para;</a></h2>
+<p>One order consists of three levels:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Table</th>
+<th>Number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Request, the whole order</td>
+<td><code>sc_request</code></td>
+<td>REQ…</td>
+</tr>
+<tr>
+<td>Item, what was ordered</td>
+<td><code>sc_req_item</code></td>
+<td>RITM…</td>
+</tr>
+<tr>
+<td>Task, what someone has to do</td>
+<td><code>sc_task</code></td>
+<td>SCTASK…</td>
+</tr>
+</tbody>
+</table>
+<p>Work on the <strong>task</strong>. When all tasks are done, the flow normally closes item and request.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Items that are overdue</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sn<span class="w"> </span>/api/now/table/sc_req_item<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=active=true^due_date&lt;javascript:gs.nowDateTime()^ORDERBYdue_date'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=number,short_description,due_date,assigned_to'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_display_value=true'</span><span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_limit=100'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result'</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Order an item. This starts real work: test instance first</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>sn<span class="w"> </span>/api/sn_sc/servicecatalog/items/&lt;sys_id&gt;/order_now<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"sysparm_quantity": "1", "variables": {"environment": "dev"}}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result'</span>
+</code></pre></div>
+<h2 id="create-a-problem">Create a problem<a class="headerlink" href="#create-a-problem" title="Permanent link">&para;</a></h2>
+<p>For incidents that keep coming back, or a serious one with an unknown cause.</p>
 <ol>
-<li>Navigate to <strong>ServiceNow Studio</strong> or <strong>Process Automation &gt; Business Rules</strong>.</li>
-<li>Select the correct application scope to avoid modifying out-of-box rules.</li>
-<li>Create a new business rule: set <strong>When</strong> (Before / After), <strong>Operation</strong> (Insert / Update / Delete), and the <strong>Table</strong> it applies to.</li>
-<li>Write the <strong>Condition</strong> (filter) and <strong>Script</strong> (server-side JavaScript).</li>
-<li>Test the rule in the development instance by triggering the relevant record operation.</li>
-<li>Promote to production only after UAT passes in the dev/test instance.</li>
+<li>From the incident: menu of the form &gt; <em>Create Problem</em>. So the two are connected.</li>
+<li>Connect the other incidents.</li>
+<li>Write down the workaround, and make it available to the service desk.</li>
+<li>Find the cause. Template: <a href="../../templates/rca-template/">RCA</a>.</li>
+<li>Fix it with a change. Close the problem only when the fix has proved itself.</li>
 </ol>
-<hr />
-<h2 id="import-users-from-active-directory-ldap">Import Users from Active Directory (LDAP)<a class="headerlink" href="#import-users-from-active-directory-ldap" title="Permanent link">&para;</a></h2>
-<p>Use LDAP integration to auto-provision and sync user accounts from Active Directory into ServiceNow.</p>
+<h2 id="business-rules-and-flows">Business rules and flows<a class="headerlink" href="#business-rules-and-flows" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>LDAP &gt; New LDAP Server</strong>.</li>
-<li>Configure the server: hostname, port, Base DN, and bind credentials (service account).</li>
-<li>Click <strong>Test Connection</strong> to verify connectivity.</li>
-<li>Configure the <strong>Import Set</strong> (staging table) and <strong>Transform Map</strong> (field mapping from LDAP attributes to <code>sys_user</code> fields).</li>
-<li>Schedule the import to run on a recurring basis (e.g., every 30 minutes) to keep accounts in sync.</li>
-<li>Verify imported users appear in <strong>User Management</strong> with correct groups and roles.</li>
+<li>On the <strong>development</strong> instance, select your own update set.</li>
+<li>Is there a standard function? If not, use Flow Designer first. A business rule is for small checks when saving.</li>
+<li>Business rule: <em>System Definition &gt; Business Rules</em>. Set the table and a <strong>condition</strong>, so that it doesn't run for each record.</li>
+<li>Don't change rules that came with the system. They are skipped in upgrades from then on.</li>
+<li>Test with an ordinary user, not only as an administrator.</li>
+<li>Move it with the update set: <em>Preview</em>, solve problems, <em>Commit</em>.</li>
 </ol>
-<hr />
-<h2 id="export-data-to-excel-csv">Export Data to Excel / CSV<a class="headerlink" href="#export-data-to-excel-csv" title="Permanent link">&para;</a></h2>
-<p>Export list view data for reporting, auditing, or offline analysis.</p>
+<h2 id="import-users-from-active-directory">Import users from Active Directory<a class="headerlink" href="#import-users-from-active-directory" title="Permanent link">&para;</a></h2>
+<p>Through a MID Server, with LDAPS, and an account that can <strong>only read</strong>. Never open the domain controller to the internet.</p>
 <ol>
-<li>Navigate to the module containing the records you need (e.g., <strong>Incident</strong>, <strong>Change</strong>, <strong>CMDB</strong>).</li>
-<li>Apply filters to scope the export (e.g., date range, assignment group, state).</li>
-<li>Right-click any column header and select <strong>Export</strong>, or use the list <strong>Actions</strong> menu and choose <strong>Export</strong>.</li>
-<li>Choose the format: <strong>Excel</strong> (<code>.xlsx</code>) or <strong>CSV</strong> — CSV is preferred for large datasets or scripted processing.</li>
-<li>Download the file from the browser.</li>
+<li><em>System LDAP &gt; Create New Server</em>, and select the MID Server.</li>
+<li>Test the connection. Limit it to the organizational units you need.</li>
+<li>Look at the mapping. Which attribute identifies a person permanently? Not the name, it can change.</li>
+<li>Import a <strong>few test users</strong> and check them.</li>
+<li>Then schedule the import.</li>
+<li>What happens to people who leave? Test exactly this case.</li>
 </ol>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>People sign in with single sign-on: <a href="../../security/authentication/">Authentication</a>.</p>
+<h2 id="export-a-list">Export a list<a class="headerlink" href="#export-a-list" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open the list, filter it, and select only the columns you need.</li>
+<li>Right-click a column heading &gt; <em>Export</em>, and choose the format.</li>
+<li>Check the number of rows against the list. Large exports can be cut off by limits.</li>
+</ol>
+<p>An export contains personal data. Save it where only the right people have access, and delete it afterward. For regular reports: <a href="../scripts/#export-resolved-incidents">Scripts</a>.</p>
+<h2 id="who-changed-what">Who changed what?<a class="headerlink" href="#who-changed-what" title="Permanent link">&para;</a></h2>
+<p>In the record: menu of the form &gt; <em>History &gt; List</em>. With the API, if the table is audited:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sn<span class="w"> </span>/api/now/table/sys_audit<span class="w"> </span>-G<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_query=documentkey=&lt;sys_id&gt;^ORDERBYsys_created_on'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_fields=sys_created_on,user,fieldname,oldvalue,newvalue'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'sysparm_limit=200'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.result[] | [.sys_created_on, .user, .fieldname, .oldvalue, .newvalue] | @tsv'</span>
+</code></pre></div>
+<p>An empty result doesn't prove that nothing was changed. Perhaps the table isn't audited, or the account isn't allowed to read it.</p>
+<h2 id="when-youre-done">When you're done<a class="headerlink" href="#when-youre-done" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">unset</span><span class="w"> </span>SN_PW
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The record shows the values you wanted, checked in the web interface</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No unwanted notifications were sent</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/c_IncidentManagementStateModel.html">Incident life cycle</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html">Resolve and close an incident</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/c_ChangeStateModel.html">Change states and values</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/normal-standard-emergency-states.html">Order of states for each kind of change</a></li>
+<li><a href="https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html">Change Management API</a></li>
+<li><a href="https://www.servicenow.com/docs/r/api-reference/rest-apis/c_ServiceCatalogAPI.html">Service Catalog API</a></li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Servicenow — Health Checks</a></li>
-<li><a href="../cli-reference/">Servicenow — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Servicenow — Common Issues</a></li>
+<li><a href="../cli-reference/">ServiceNow — CLI Reference</a></li>
+<li><a href="../../troubleshooting/common-issues/">ServiceNow — Common Issues</a></li>
 </ul>
 
 
@@ -8416,7 +8333,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     

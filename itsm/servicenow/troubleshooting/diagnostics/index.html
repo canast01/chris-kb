@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System...">
+        <meta name="description" content="ServiceNow diagnostics: read transaction times, find slow queries and scripts, active transactions, session debug, MID Server logs and a read-only overview script.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow diagnostics: read transaction times, find slow queries and scripts, active transactions, session debug, MID Server logs and a read-only overview script.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Diagnostics - Chris KB" />
-<meta property="og:description" content="ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System..." />
+<meta property="og:description" content="ServiceNow diagnostics: read transaction times, find slow queries and scripts, active transactions, session debug, MID Server logs and a read-only overview script." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System..." />
+<meta property="twitter:description" content="ServiceNow diagnostics: read transaction times, find slow queries and scripts, active transactions, session debug, MID Server logs and a read-only overview script." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7816,364 +7816,234 @@
 
 <h1 id="servicenow-diagnostics">ServiceNow — Diagnostics<a class="headerlink" href="#servicenow-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ServiceNow diagnostic tools: check instance health and thread state via stats.do, inspect live DB queries in the DB Activity Monitor, run the System Diagnostics self-test suite, tail MID Server agent logs, enable per-session debug tracing, and collect instance and log information for ServiceNow HI support tickets.
+Where the time goes and where the error comes from: transactions, slow queries, logs and the MID Server. Everything here only reads, unless it says otherwise.
 
-*Applies to: ServiceNow Washington / Xanadu*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
+<p><img alt="ServiceNow — Diagnostics diagram: Transaction log: where is the time?, SQL time high, Business rule time high, Network time high, Waiting, everything is slow" src="kroki-generated-955236a7-a0d4-3af0-b9cf-57afa3d2001f.svg" /></p>
 <div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p class="admonition-title">Flowcharts removed: don't use old copies</p>
+<p>The old flowchart had lost labels and arrows, and the limits in the old table had no source. <strong>Don't use saved or printed copies.</strong></p>
 </div>
-<p><img alt="ServiceNow — Diagnostics diagram: Step 1 — Check instance health via stats.do, Step 2 — Inspect DB Activity Monitor for slow queries" src="kroki-generated-fe977358-ec88-3c9c-8b8e-1e1607014ae0.svg" /></p>
-<p><img alt="ServiceNow — Diagnostics diagram: Threshold boundary" src="kroki-generated-199909e8-2104-3bde-b0d5-5fe7fa609685.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> ServiceNow admin role; MID Server host SSH access (for integration issues)</li>
-<li><strong>Gather first:</strong> the specific symptom (slow page, script error, integration failure, scheduled job failing), the affected table or module name, and the time window when the issue occurred</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one user, one instance node, one integration, or all users</li>
+<li>You need: exact time with time zone, user, number of the record or address of the page.</li>
+<li>Is it still happening? Then save evidence first, and repair afterward.</li>
+<li>Compare with a normal day. A single value on its own says little.</li>
 </ul>
-<hr />
-<h2 id="step-1-check-instance-health-via-statsdo">Step 1 — Check instance health via stats.do<a class="headerlink" href="#step-1-check-instance-health-via-statsdo" title="Permanent link">&para;</a></h2>
-<p>The Stats page is the first place to check during any performance issue. It surfaces real-time system health.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Access: https://&lt;instance&gt;.service-now.com/stats.do
-</code></pre></div>
-<p>Key metrics to check:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Location in stats.do</th>
-<th>Problem Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Heap used</td>
-<td>System Information → Memory</td>
-<td>&gt; 85% of max heap</td>
-</tr>
-<tr>
-<td>Active threads</td>
-<td>System Information → Threads</td>
-<td>Near max (typically 200+)</td>
-</tr>
-<tr>
-<td>Request queue depth</td>
-<td>System Information → Requests</td>
-<td>&gt; 50 queued requests</td>
-</tr>
-<tr>
-<td>DB pool usage</td>
-<td>Database → Connection Pool</td>
-<td>&gt; 90% of pool connections</td>
-</tr>
-<tr>
-<td>Semaphore wait</td>
-<td>System Information → Semaphores</td>
-<td>Any semaphore with large wait count</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Retrieve instance metrics via REST API</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">:</span><span class="nv">$SN_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$SN_INSTANCE</span><span class="s2">/api/now/table/sys_properties?sysparm_query=nameLIKEglide.buildtag&amp;sysparm_fields=name,value"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Check MID server status via API</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_USER</span><span class="s2">:</span><span class="nv">$SN_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$SN_INSTANCE</span><span class="s2">/api/now/table/ecc_agent?sysparm_fields=name,status,version&amp;sysparm_query=status!=Up"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Expected: empty results (all MID servers Up)</span>
-</code></pre></div>
-<hr />
-<h2 id="step-2-inspect-db-activity-monitor-for-slow-queries">Step 2 — Inspect DB Activity Monitor for slow queries<a class="headerlink" href="#step-2-inspect-db-activity-monitor-for-slow-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Navigate to: System Diagnostics &gt; DB Activity Monitor
-</code></pre></div>
-<p>Key columns:</p>
+<h2 id="slow">Slow<a class="headerlink" href="#slow" title="Permanent link">&para;</a></h2>
+<h3 id="1-where-is-the-time">1. Where is the time?<a class="headerlink" href="#1-where-is-the-time" title="Permanent link">&para;</a></h3>
+<p><em>System Logs &gt; Transactions</em>. Filter by time, user or address, and sort by response time.</p>
 <table>
 <thead>
 <tr>
 <th>Column</th>
+<th>High value means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>SQL time</em>, <em>SQL count</em></td>
+<td>Database: large table, missing index, too many queries</td>
+</tr>
+<tr>
+<td><em>Business rule time</em></td>
+<td>A script when loading or saving</td>
+</tr>
+<tr>
+<td><em>Network time</em></td>
+<td>The way to the user</td>
+</tr>
+<tr>
+<td><em>Output length</em></td>
+<td>The page is too large: too many rows or columns</td>
+</tr>
+</tbody>
+</table>
+<p>The response time also contains waiting. Is it much more than the parts together? Then the request had to wait, often because of other work.</p>
+<p>The time in the browser isn't included. If the server is fast and the page is still slow, look at the browser and client scripts.</p>
+<h3 id="2-slow-queries-and-scripts">2. Slow queries and scripts<a class="headerlink" href="#2-slow-queries-and-scripts" title="Permanent link">&para;</a></h3>
+<p><em>System Diagnostics &gt; Stats</em>:</p>
+<table>
+<thead>
+<tr>
+<th>List</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Slow Queries</em></td>
+<td>Similar queries together, if they took more than 5 seconds <strong>in total</strong></td>
+</tr>
+<tr>
+<td><em>Slow Scripts</em></td>
+<td>Scripts, with their source</td>
+</tr>
+<tr>
+<td><em>Slow Transactions</em></td>
+<td>Pages and background work</td>
+</tr>
+</tbody>
+</table>
+<p>Sort by total time <strong>and</strong> by average. Something that takes 0.2 seconds but runs a million times costs more than one long query. The lists contain old entries too, so look at when it last happened.</p>
+<p>What helps, in this order:</p>
+<ol>
+<li>Make the query smaller: a better filter, fewer rows, no <em>contains</em> on long text.</li>
+<li>Give the business rule a condition.</li>
+<li>Index: <em>Index Suggestion</em> in the entry. Try it on a test instance, and schedule it. On large tables it can take an hour or more.</li>
+</ol>
+<p><strong>Don't quickly switch off a business rule on production.</strong> It may be calculating prices, checking access or sending alarms. That's a change, with approval.</p>
+<h3 id="3-whats-running-at-the-moment">3. What's running at the moment?<a class="headerlink" href="#3-whats-running-at-the-moment" title="Permanent link">&para;</a></h3>
+<p><em>System Diagnostics &gt; Active Transactions (All Nodes)</em></p>
+<div class="admonition warning">
+<p class="admonition-title">Kill changes something</p>
+<p><em>Kill</em> is meant for background work, not for the work of users. Before that: what is it, who started it, what happens to work that's half done? Will it start again by itself? Write down name, user and time.</p>
+</div>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Errors and warnings</td>
+<td><em>System Logs &gt; System Log</em></td>
+</tr>
+<tr>
+<td>Transactions</td>
+<td><em>System Logs &gt; Transactions</em></td>
+</tr>
+<tr>
+<td>Canceled transactions</td>
+<td><em>System Logs &gt; System Log &gt; Transaction Cancellations</em></td>
+</tr>
+<tr>
+<td>Emails</td>
+<td><em>System Logs &gt; Emails</em></td>
+</tr>
+<tr>
+<td>Files of the nodes</td>
+<td><em>System Logs &gt; Utilities &gt; Node Log File Browser</em></td>
+</tr>
+<tr>
+<td>Exchange with MID Servers</td>
+<td><em>ECC &gt; Queue</em></td>
+</tr>
+<tr>
+<td>Upgrades</td>
+<td><em>Upgrade History</em></td>
+</tr>
+</tbody>
+</table>
+<p>Always limit the <strong>time</strong> first. The log is large, and a query without a time slows down the instance even more.</p>
+<p>The <em>first</em> error in the period is usually the interesting one. The others often follow from it.</p>
+<h2 id="watch-one-session">Watch one session<a class="headerlink" href="#watch-one-session" title="Permanent link">&para;</a></h2>
+<p>Debugging shows messages for <strong>your</strong> session. For missing access: <em>System Security &gt; Debug Security Rules</em>. For other things, such as data policies: <em>System Diagnostics &gt; Session Debug</em>.</p>
+<ol>
+<li>On a test instance if possible.</li>
+<li>Switch on only what you need.</li>
+<li>Repeat the problem, and read the messages. For access rules, a small bug icon next to each field shows which rule decided.</li>
+<li><strong>Switch it off again</strong> in the same menu, and sign out.</li>
+</ol>
+<p>For problems of another user, administrators can use <em>Impersonate User</em>. This is logged, and you see that person's data: only with a reason and a ticket.</p>
+<h2 id="mid-server">MID Server<a class="headerlink" href="#mid-server" title="Permanent link">&para;</a></h2>
+<h3 id="on-the-instance">On the instance<a class="headerlink" href="#on-the-instance" title="Permanent link">&para;</a></h3>
+<ul>
+<li><em>MID Server &gt; Servers</em>: status, version, validated.</li>
+<li><em>MID Server Issue</em>: sign-in problems and lack of resources, in plain words.</li>
+<li><em>ECC &gt; Queue</em>: filter by <em>Agent</em> and state <em>error</em>. <em>Error string</em> says why.</li>
+<li>On the MID Server record, you can fetch the logs without signing in on the host.</li>
+</ul>
+<h3 id="on-the-host">On the host<a class="headerlink" href="#on-the-host" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/servicenow/mid/agent<span class="w">                     </span><span class="c1"># adjust the path</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>logs/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w">                               </span><span class="c1"># agent0.log.0 is the newest</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>grep<span class="w"> </span>-nE<span class="w"> </span><span class="s1">'WARNING|SEVERE|ERROR'</span><span class="w"> </span>logs/agent0.log.0<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>tail<span class="w"> </span>-50<span class="w"> </span>logs/wrapper.log<span class="w">                        </span><span class="c1"># start, stop, memory, upgrade</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>df<span class="w"> </span>-h<span class="w"> </span>.<span class="w"> </span><span class="p">;</span><span class="w"> </span>free<span class="w"> </span>-m<span class="w"> </span><span class="p">;</span><span class="w"> </span>timedatectl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>synchronized
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-Location</span> <span class="s1">'C:\ServiceNow\MID Server\agent'</span>    <span class="c"># adjust the path</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">logs</span><span class="p">\</span><span class="n">agent0</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">0</span> <span class="n">-Pattern</span> <span class="s1">'WARNING|SEVERE|ERROR'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-Content</span> <span class="p">.\</span><span class="n">logs</span><span class="p">\</span><span class="n">wrapper</span><span class="p">.</span><span class="n">log</span> <span class="n">-Tail</span> <span class="n">50</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>In the log</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Duration (ms)</td>
-<td>Query execution time</td>
+<td><em>User cannot be authenticated or is missing the proper roles</em></td>
+<td>Password or role of the MID Server user</td>
 </tr>
 <tr>
-<td>Table</td>
-<td>Target table</td>
+<td>Timeout, connection refused to the instance</td>
+<td>Firewall, proxy, DNS</td>
 </tr>
 <tr>
-<td>SQL</td>
-<td>Query text (may be truncated)</td>
+<td>Certificate error</td>
+<td>Proxy opens the connection, or a certificate authority is missing</td>
 </tr>
 <tr>
-<td>User</td>
-<td>ServiceNow user who triggered the query</td>
+<td><code>OutOfMemoryError</code></td>
+<td>Too little memory for its work</td>
 </tr>
 <tr>
-<td>Business Rule</td>
-<td>Script that initiated the query</td>
+<td>Errors for one target only</td>
+<td>Password, port or the target itself</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Slow query log: System Diagnostics &gt; Slow Queries
+<p>More detail: parameter <code>mid.log.level</code> of the MID Server. It fills the disk quickly, so set it back afterward. The older parameters <code>debug</code> and <code>debug.logging</code> are deprecated.</p>
+<h2 id="an-overview-by-script">An overview by script<a class="headerlink" href="#an-overview-by-script" title="Permanent link">&para;</a></h2>
+<p>Only reads. <em>System Definition &gt; Scripts - Background</em>, role <code>admin</code>. <code>setStrictQuery(true)</code> matters: without it, a wrong field name is ignored and <strong>the number is wrong</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">(</span><span class="kd">function</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getSession</span><span class="p">().</span><span class="nx">setStrictQuery</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span><span class="w">   </span><span class="c1">// wrong field names return nothing, not everything</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="kd">function</span><span class="w"> </span><span class="nx">count</span><span class="p">(</span><span class="nx">table</span><span class="p">,</span><span class="w"> </span><span class="nx">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nx">ga</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideAggregate</span><span class="p">(</span><span class="nx">table</span><span class="p">);</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">ga</span><span class="p">.</span><span class="nx">isValid</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s1">'UNKNOWN (no such table)'</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">        </span><span class="nx">ga</span><span class="p">.</span><span class="nx">addEncodedQuery</span><span class="p">(</span><span class="nx">query</span><span class="p">);</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nx">ga</span><span class="p">.</span><span class="nx">addAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">);</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nx">ga</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">ga</span><span class="p">.</span><span class="nx">next</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">ga</span><span class="p">.</span><span class="nx">getAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'UNKNOWN'</span><span class="p">;</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'^sys_created_on&gt;=javascript:gs.hoursAgoStart(24)'</span><span class="p">;</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'Build: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getProperty</span><span class="p">(</span><span class="s1">'glide.buildtag'</span><span class="p">));</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'MID Servers in total: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">count</span><span class="p">(</span><span class="s1">'ecc_agent'</span><span class="p">,</span><span class="w"> </span><span class="s1">'sys_idISNOTEMPTY'</span><span class="p">));</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'MID Servers not Up: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">count</span><span class="p">(</span><span class="s1">'ecc_agent'</span><span class="p">,</span><span class="w"> </span><span class="s1">'status!=Up'</span><span class="p">));</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'ECC errors, 24 h: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">count</span><span class="p">(</span><span class="s1">'ecc_queue'</span><span class="p">,</span><span class="w"> </span><span class="s1">'state=error'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">day</span><span class="p">));</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'Emails failed, 24 h: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">count</span><span class="p">(</span><span class="s1">'sys_email'</span><span class="p">,</span><span class="w"> </span><span class="s1">'type=send-failed'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">day</span><span class="p">));</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getSession</span><span class="p">().</span><span class="nx">setStrictQuery</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// the default</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="p">}());</span>
 </code></pre></div>
-<p>ServiceNow logs queries exceeding 10 seconds. For persistent slow queries:</p>
-<ol>
-<li>Identify the table and query condition from the Slow Queries log</li>
-<li>Check if an index exists: System Definition &gt; Tables &amp; Columns → select table → Indexes tab</li>
-<li>Add a composite index if missing (requires HI request for cloud instances)</li>
-<li>For immediate relief: identify the Business Rule or report causing the query and disable it</li>
-</ol>
-<hr />
-<h2 id="step-3-run-system-diagnostics-self-test">Step 3 — Run System Diagnostics self-test<a class="headerlink" href="#step-3-run-system-diagnostics-self-test" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Navigate to: System Diagnostics &gt; Diagnostics
-</code></pre></div>
-<p>The self-test suite checks:</p>
-<ul>
-<li>Database connectivity</li>
-<li>Scheduler health</li>
-<li>Email configuration</li>
-<li>MID Server connectivity</li>
-<li>File system access</li>
-<li>Session manager</li>
+<p>If your instance has <code>glide.invalid_query.returns_no_rows</code> = <code>true</code>, leave out the last line. A 0 is only good news if the total is right too. <strong>This script wasn't run on a real instance.</strong> Never put scripts from the internet into <em>Scripts - Background</em> without understanding each line: they run with full access.</p>
+<h2 id="is-it-solved">Is it solved?<a class="headerlink" href="#is-it-solved" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The same action is as fast as on a normal day, measured in the transaction log</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No new errors of this kind for an hour, and at the time of the next busy period</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Session debug, log level and temporary accounts are back to normal</li>
 </ul>
-<p>Results appear as Pass, Warning, or Fail. Screenshot and attach to any support ticket.</p>
-<hr />
-<h2 id="step-4-review-application-and-mid-server-logs">Step 4 — Review application and MID Server logs<a class="headerlink" href="#step-4-review-application-and-mid-server-logs" title="Permanent link">&para;</a></h2>
-<h3 id="application-logs-in-ui-access-only-for-saas-instances">Application logs (in-UI access only for SaaS instances)<a class="headerlink" href="#application-logs-in-ui-access-only-for-saas-instances" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Log</th>
-<th>Navigation Path</th>
-<th>Content</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Application log</td>
-<td>System Logs &gt; All</td>
-<td>All app events, errors, warnings</td>
-</tr>
-<tr>
-<td>Script log</td>
-<td>System Logs &gt; Script Log Statements</td>
-<td><code>gs.log()</code> / <code>gs.error()</code> output</td>
-</tr>
-<tr>
-<td>Email log</td>
-<td>System Logs &gt; Emails</td>
-<td>Outbound email delivery log</td>
-</tr>
-<tr>
-<td>Transaction log</td>
-<td>System Diagnostics &gt; Transactions</td>
-<td>Per-request timing data</td>
-</tr>
-<tr>
-<td>ECC Queue log</td>
-<td>MID Server &gt; ECC Queue</td>
-<td>MID-instance message bus errors</td>
-</tr>
-<tr>
-<td>Workflow log</td>
-<td>Workflow &gt; Workflow Contexts</td>
-<td>Workflow execution history</td>
-</tr>
-</tbody>
-</table>
-<h3 id="mid-server-logs-on-premises-host">MID Server logs (on-premises host)<a class="headerlink" href="#mid-server-logs-on-premises-host" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Linux MID Server: tail for errors</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>tail<span class="w"> </span>-500<span class="w"> </span>/opt/servicenow/mid/agent/logs/agent0.log.0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|failed"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Watch live log</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/servicenow/mid/agent/logs/agent0.log.0
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Auth failures (wrong credentials)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"401\|unauthorized\|invalid credentials"</span><span class="w"> </span>/opt/servicenow/mid/agent/logs/agent0.log.0
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Connectivity issues (unreachable instance)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"connection refused\|timeout\|unreachable"</span><span class="w"> </span>/opt/servicenow/mid/agent/logs/agent0.log.0
-</code></pre></div>
-<p>Log file locations:</p>
+<p>Not found? <a href="../escalation/">Escalation</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Linux:</strong> <code>/opt/servicenow/mid/agent/logs/agent0.log.0</code> (current), <code>.log.1</code> (previous), <code>agent.err.0</code> (errors)</li>
-<li><strong>Windows:</strong> <code>C:\ServiceNow\MID Server\agent\logs\agent0.log.0</code></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/platform-performance/c_TransactionLogResponseTimes.html">Transaction logs</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/platform-performance/t_UseASlowQueryLog.html">Slow queries</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/platform-performance/resolving-slow-queries.html">Resolving slow queries</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/platform-performance/t_ViewAndKillAnActiveTransaction.html">Active transactions</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/access-control/c_AccessControlRulesDebug.html">Debugging access rules</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/c_StatsToolsDiagnosticsPlugin.html">Stats Tools</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerTroubleshooting.html">Resolving MID Server issues</a></li>
 </ul>
-<p>To increase verbosity, edit <code>config.xml</code> — set <code>loglevel</code> to <code>DEBUG</code> and restart the MID Server service. Reset to <code>INFO</code> after debugging.</p>
-<hr />
-<h2 id="step-5-enable-session-debug-for-targeted-investigation">Step 5 — Enable Session Debug for targeted investigation<a class="headerlink" href="#step-5-enable-session-debug-for-targeted-investigation" title="Permanent link">&para;</a></h2>
-<p>Session Debug captures granular diagnostic data for a specific session without impacting other users.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Enable: https://&lt;instance&gt;.service-now.com/session_debug.do
-</code></pre></div>
-<p>Available debug flags:</p>
-<table>
-<thead>
-<tr>
-<th>Flag</th>
-<th>What It Captures</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Business Rules</td>
-<td>BR evaluation per request</td>
-</tr>
-<tr>
-<td>ACLs</td>
-<td>Access control evaluation trace</td>
-</tr>
-<tr>
-<td>SQL</td>
-<td>All database queries for the session</td>
-</tr>
-<tr>
-<td>GlideRecord</td>
-<td>Record read/write operations</td>
-</tr>
-<tr>
-<td>Scripting</td>
-<td>Script execution trace</td>
-</tr>
-</tbody>
-</table>
-<p>After enabling, reproduce the issue. Debug output appears in <strong>System Diagnostics &gt; Session Debug Log</strong>.</p>
-<p><strong>Caution:</strong> SQL debug generates very large output. Enable only for targeted investigation and disable immediately after.</p>
-<hr />
-<h2 id="step-6-run-background-script-diagnostic-snapshot">Step 6 — Run Background Script diagnostic snapshot<a class="headerlink" href="#step-6-run-background-script-diagnostic-snapshot" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>System Definition &gt; Scripts - Background</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// Run this to capture a key instance diagnostic snapshot</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1">// Instance version and node</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'=== Instance Info ==='</span><span class="p">);</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'Version: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getProperty</span><span class="p">(</span><span class="s1">'glide.buildtag'</span><span class="p">));</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'Node: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getNodeName</span><span class="p">());</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1">// Active sessions</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="kd">var</span><span class="w"> </span><span class="nx">sessions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideAggregate</span><span class="p">(</span><span class="s1">'sys_user_session'</span><span class="p">);</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nx">sessions</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'active'</span><span class="p">,</span><span class="w"> </span><span class="s1">'true'</span><span class="p">);</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nx">sessions</span><span class="p">.</span><span class="nx">addAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">);</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="nx">sessions</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="nx">sessions</span><span class="p">.</span><span class="nx">next</span><span class="p">();</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'Active sessions: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">sessions</span><span class="p">.</span><span class="nx">getAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">));</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c1">// Failed scheduled jobs</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="kd">var</span><span class="w"> </span><span class="nx">jobs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideAggregate</span><span class="p">(</span><span class="s1">'sysauto'</span><span class="p">);</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="nx">jobs</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'state'</span><span class="p">,</span><span class="w"> </span><span class="s1">'error'</span><span class="p">);</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="nx">jobs</span><span class="p">.</span><span class="nx">addAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">);</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="nx">jobs</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="nx">jobs</span><span class="p">.</span><span class="nx">next</span><span class="p">();</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'Failed scheduled jobs: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">jobs</span><span class="p">.</span><span class="nx">getAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">));</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="c1">// MID Servers not Up</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="kd">var</span><span class="w"> </span><span class="nx">mids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'ecc_agent'</span><span class="p">);</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="nx">mids</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'status'</span><span class="p">,</span><span class="w"> </span><span class="s1">'!='</span><span class="p">,</span><span class="w"> </span><span class="s1">'Up'</span><span class="p">);</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="nx">mids</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'MID Servers not Up: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">mids</span><span class="p">.</span><span class="nx">getRowCount</span><span class="p">());</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="c1">// ECC queue errors</span>
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="kd">var</span><span class="w"> </span><span class="nx">ecc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideAggregate</span><span class="p">(</span><span class="s1">'ecc_queue'</span><span class="p">);</span>
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="nx">ecc</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'state'</span><span class="p">,</span><span class="w"> </span><span class="s1">'error'</span><span class="p">);</span>
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="nx">ecc</span><span class="p">.</span><span class="nx">addAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">);</span>
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a><span class="nx">ecc</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a><span class="nx">ecc</span><span class="p">.</span><span class="nx">next</span><span class="p">();</span>
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a><span class="nx">output</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'ECC Queue errors: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">ecc</span><span class="p">.</span><span class="nx">getAggregate</span><span class="p">(</span><span class="s1">'COUNT'</span><span class="p">));</span>
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">output</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">'\n'</span><span class="p">));</span>
-</code></pre></div>
-<hr />
-<h2 id="step-7-collect-support-information-for-hi-ticket">Step 7 — Collect support information for HI ticket<a class="headerlink" href="#step-7-collect-support-information-for-hi-ticket" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ServiceNow support portal: https://hi.service-now.com
-</code></pre></div>
-<p>HI ticket template:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">Subject</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Instance</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="nv">mycompany</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;Short description&gt;</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nt">Instance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mycompany.service-now.com</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nt">Version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Xanadu Patch 3</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nt">Affected node</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(from stats.do System Information)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nt">Time of issue</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-06-15 09:15 UTC</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nt">Impact</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">P2 — Department-level degradation</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nt">DESCRIPTION</span><span class="p">:</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="l l-Scalar l-Scalar-Plain">&lt;What is happening vs expected behavior&gt;</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="nt">STEPS TO REPRODUCE</span><span class="p">:</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="l l-Scalar l-Scalar-Plain">1.</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="l l-Scalar l-Scalar-Plain">2.</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="nt">LOGS</span><span class="p">:</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="p p-Indicator">[</span><span class="nv">Paste relevant log excerpts from System Logs &gt; All</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="nt">DIAGNOSTICS</span><span class="p">:</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="p p-Indicator">[</span><span class="nv">Attach stats.do screenshot</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="p p-Indicator">[</span><span class="nv">Attach thread_monitor.do screenshot if performance-related</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="nt">BUSINESS IMPACT</span><span class="p">:</span>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="l l-Scalar l-Scalar-Plain">&lt;Number of users affected, critical process affected&gt;</span>
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Path / Tool</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Application log</td>
-<td>System Logs &gt; All</td>
-<td>Script errors, workflow failures</td>
-</tr>
-<tr>
-<td>Transaction log</td>
-<td>System Diagnostics &gt; Transactions</td>
-<td>Slow requests (&gt;5 sec)</td>
-</tr>
-<tr>
-<td>Slow queries</td>
-<td>System Diagnostics &gt; Slow Queries</td>
-<td>Queries &gt; 10 seconds</td>
-</tr>
-<tr>
-<td>MID Server</td>
-<td><code>/opt/servicenow/mid/agent/logs/agent0.log.0</code></td>
-<td>Auth failures, timeouts</td>
-</tr>
-<tr>
-<td>ECC Queue</td>
-<td>MID Server &gt; ECC Queue</td>
-<td>Error state messages</td>
-</tr>
-<tr>
-<td>Scheduler jobs</td>
-<td><code>sysauto</code> table, filter <code>state=error</code></td>
-<td>Failed scheduled jobs</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">ServiceNow — Common Issues</a></li>
-<li><a href="../escalation/">ServiceNow — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>stats.do</code> shows heap below 85%, thread count normal, queue depth at 0</li>
-<li>DB Activity Monitor shows no queries exceeding 10 seconds</li>
-<li><code>GET /api/now/table/ecc_agent?sysparm_query=status!=Up</code> returns empty results</li>
-<li>The affected Business Rule, workflow, or integration executes successfully on retest</li>
-<li>System Logs &gt; All shows no new Error-level events for the affected source since the fix</li>
+<li><a href="../../operations/health-checks/">ServiceNow — Health Checks</a></li>
 </ul>
 
 
@@ -8197,7 +8067,7 @@ ServiceNow diagnostic tools: check instance health and thread state via stats.do
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 18:05:05 UTC"><span class="timeago" datetime="2026-12-27T18:05:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 18:05:05 UTC">2026-12-27</span>
   </span>
 
     
