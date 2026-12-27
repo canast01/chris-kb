@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming...">
+        <meta name="description" content="ServiceNow standards: priorities and target times, names for CIs, groups and accounts, CI classes, and rules for changes to the platform.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — ITSM Standards", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — ITSM Standards", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow standards: priorities and target times, names for CIs, groups and accounts, CI classes, and rules for changes to the platform.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — ITSM Standards - Chris KB" />
-<meta property="og:description" content="This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming..." />
+<meta property="og:description" content="ServiceNow standards: priorities and target times, names for CIs, groups and accounts, CI classes, and rules for changes to the platform." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — ITSM Standards - Chris KB" />
-<meta property="twitter:description" content="This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming..." />
+<meta property="twitter:description" content="ServiceNow standards: priorities and target times, names for CIs, groups and accounts, CI classes, and rules for changes to the platform." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/design-standards/index.png" />
 </head>
   
@@ -7816,419 +7816,229 @@
 
 <h1 id="servicenow-itsm-standards">ServiceNow — ITSM Standards<a class="headerlink" href="#servicenow-itsm-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-This page documents operational standards enforced within the ServiceNow platform, including incident priority, change risk scoring, CMDB naming conventions, SLA targets, and change governance procedures.
+Agreements that make the system understandable for everybody: names, priorities, times, and rules for changing the platform.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<hr />
-<p><img alt="ServiceNow — ITSM Standards diagram: Incident Priority Matrix, SLA Targets, Change Risk Scoring, Change Types, Change Advisory Board (CAB) Workflow" src="kroki-generated-68e40388-362c-3528-8da4-7bde18392af5.svg" /></p>
-<h2 id="incident-priority-matrix">Incident Priority Matrix<a class="headerlink" href="#incident-priority-matrix" title="Permanent link">&para;</a></h2>
-<p>Priority is calculated from Impact × Urgency. ServiceNow evaluates this automatically on incident submission if auto-calculation is enabled (Business Rule: <strong>Calculate Priority</strong>).</p>
+<p><img alt="ServiceNow — ITSM Standards diagram: Use the standard, Configure, Develop, Reason, owner, end date, not enough, only with" src="kroki-generated-fe155244-2d87-3c42-a947-7147499cb218.svg" /></p>
+<p>What's marked as an example here is a suggestion. Decide once, write it down, and stay with it.</p>
+<h2 id="priority">Priority<a class="headerlink" href="#priority" title="Permanent link">&para;</a></h2>
+<p>ServiceNow calculates it from impact and urgency. The delivered table:</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th><strong>Urgency 1 — Critical</strong></th>
-<th><strong>Urgency 2 — High</strong></th>
-<th><strong>Urgency 3 — Medium</strong></th>
-<th><strong>Urgency 4 — Low</strong></th>
+<th>Urgency 1 – High</th>
+<th>Urgency 2 – Medium</th>
+<th>Urgency 3 – Low</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Impact 1 — Enterprise</strong></td>
-<td>P1 — Critical</td>
-<td>P1 — Critical</td>
-<td>P2 — High</td>
-<td>P3 — Medium</td>
+<td><strong>Impact 1 – High</strong></td>
+<td>1 – Critical</td>
+<td>2 – High</td>
+<td>3 – Moderate</td>
 </tr>
 <tr>
-<td><strong>Impact 2 — Department</strong></td>
-<td>P1 — Critical</td>
-<td>P2 — High</td>
-<td>P3 — Medium</td>
-<td>P4 — Low</td>
+<td><strong>Impact 2 – Medium</strong></td>
+<td>2 – High</td>
+<td>3 – Moderate</td>
+<td>4 – Low</td>
 </tr>
 <tr>
-<td><strong>Impact 3 — Individual</strong></td>
-<td>P2 — High</td>
-<td>P3 — Medium</td>
-<td>P4 — Low</td>
-<td>P4 — Low</td>
+<td><strong>Impact 3 – Low</strong></td>
+<td>3 – Moderate</td>
+<td>4 – Low</td>
+<td>5 – Planning</td>
 </tr>
 </tbody>
 </table>
-<h3 id="definitions">Definitions<a class="headerlink" href="#definitions" title="Permanent link">&para;</a></h3>
-<p><strong>Impact</strong> — breadth of the disruption:</p>
-<table>
-<thead>
-<tr>
-<th>Value</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 — Enterprise</td>
-<td>Multiple departments or a business-critical service unavailable</td>
-</tr>
-<tr>
-<td>2 — Department</td>
-<td>One department or a significant service degraded</td>
-</tr>
-<tr>
-<td>3 — Individual</td>
-<td>Single user or minor function affected</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Urgency</strong> — speed at which the business impact increases:</p>
-<table>
-<thead>
-<tr>
-<th>Value</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 — Critical</td>
-<td>No workaround; business operations halting now</td>
-</tr>
-<tr>
-<td>2 — High</td>
-<td>Workaround available but costly; significant degradation</td>
-</tr>
-<tr>
-<td>3 — Medium</td>
-<td>Workaround available; limited business impact</td>
-</tr>
-<tr>
-<td>4 — Low</td>
-<td>Cosmetic or trivial issue; business fully operational</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="sla-targets">SLA Targets<a class="headerlink" href="#sla-targets" title="Permanent link">&para;</a></h2>
-<p>SLA clocks start when the incident moves to <strong>In Progress</strong> and pause when state is <strong>On Hold - Awaiting Vendor</strong> or <strong>On Hold - Awaiting User</strong>.</p>
+<p>It's in <strong>System Policy</strong> → <strong>Priority Lookup Rules</strong>. More about it: <a href="../../incident-management/impact/">Business Impact Assessment</a>.</p>
+<h2 id="target-times-example">Target times (example)<a class="headerlink" href="#target-times-example" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Priority</th>
-<th>Initial Response</th>
-<th>Acknowledgement</th>
-<th>Resolution Target</th>
+<th>Response</th>
+<th>Solution</th>
+<th>Time counts</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>P1 — Critical</td>
+<td>1</td>
 <td>15 minutes</td>
-<td>30 minutes</td>
 <td>4 hours</td>
+<td>Around the clock</td>
 </tr>
 <tr>
-<td>P2 — High</td>
+<td>2</td>
 <td>30 minutes</td>
-<td>1 hour</td>
 <td>8 hours</td>
+<td>Around the clock</td>
 </tr>
 <tr>
-<td>P3 — Medium</td>
-<td>2 hours</td>
+<td>3</td>
 <td>4 hours</td>
-<td>3 business days</td>
+<td>3 working days</td>
+<td>Working time</td>
 </tr>
 <tr>
-<td>P4 — Low</td>
-<td>8 hours</td>
-<td>1 business day</td>
-<td>10 business days</td>
+<td>4</td>
+<td>1 working day</td>
+<td>10 working days</td>
+<td>Working time</td>
 </tr>
 </tbody>
 </table>
-<p><strong>SLA breach notifications:</strong></p>
-<ul>
-<li>75% elapsed — notification to assignee and assignment group manager</li>
-<li>90% elapsed — escalation to service owner</li>
-<li>100% elapsed (breach) — auto-escalation to director; OLA breach recorded</li>
-</ul>
-<hr />
-<h2 id="change-risk-scoring">Change Risk Scoring<a class="headerlink" href="#change-risk-scoring" title="Permanent link">&para;</a></h2>
-<p>Change risk is assessed using ServiceNow's <strong>Change Risk Assessment</strong> questionnaire. Risk score drives the approval workflow:</p>
+<p>A time only makes sense if somebody works then. Four hours around the clock without an on-call service is a promise nobody can keep. How it's set up: <a href="../../incident-management/escalation/">SLA and Escalation</a>.</p>
+<h2 id="changes">Changes<a class="headerlink" href="#changes" title="Permanent link">&para;</a></h2>
+<p>Three types: <em>standard</em>, <em>normal</em>, <em>emergency</em>. States with the numbers that programs need:</p>
 <table>
 <thead>
 <tr>
-<th>Risk Score</th>
-<th>Risk Level</th>
-<th>CAB Required</th>
-<th>Standard Window</th>
+<th>Number</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0–25</td>
-<td>Low</td>
-<td>No</td>
-<td>Any approved window</td>
+<td>-5</td>
+<td>New</td>
 </tr>
 <tr>
-<td>26–50</td>
-<td>Medium</td>
-<td>Optional (Delegate)</td>
-<td>Approved window only</td>
+<td>-4</td>
+<td>Assess</td>
 </tr>
 <tr>
-<td>51–75</td>
-<td>High</td>
-<td>Yes</td>
-<td>Approved change window</td>
+<td>-3</td>
+<td>Authorize</td>
 </tr>
 <tr>
-<td>76–100</td>
-<td>Critical</td>
-<td>Full CAB + ECAB</td>
-<td>Emergency window</td>
-</tr>
-</tbody>
-</table>
-<h3 id="risk-assessment-factors-weighted-inputs">Risk Assessment Factors (weighted inputs)<a class="headerlink" href="#risk-assessment-factors-weighted-inputs" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Factor</th>
-<th>Weight</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Number of CIs affected</td>
-<td>20%</td>
+<td>-2</td>
+<td>Scheduled</td>
 </tr>
 <tr>
-<td>Is the CI in production?</td>
-<td>20%</td>
+<td>-1</td>
+<td>Implement</td>
 </tr>
 <tr>
-<td>Has this change been done before?</td>
-<td>15%</td>
+<td>0</td>
+<td>Review</td>
 </tr>
 <tr>
-<td>Rollback plan documented?</td>
-<td>15%</td>
+<td>3</td>
+<td>Closed</td>
 </tr>
 <tr>
-<td>Testing in sub-production completed?</td>
-<td>15%</td>
-</tr>
-<tr>
-<td>Off-hours implementation?</td>
-<td>15%</td>
+<td>4</td>
+<td>Canceled</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="change-types">Change Types<a class="headerlink" href="#change-types" title="Permanent link">&para;</a></h2>
+<p>These are the numbers of the delivered model. Check them if your company has its own models. More: <a href="../../change-management/change-request/">Change Request</a>.</p>
+<h2 id="names-example">Names (example)<a class="headerlink" href="#names-example" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Description</th>
-<th>Auto-Approval</th>
-<th>CAB</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Standard</td>
-<td>Pre-approved, low-risk, repeatable</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Normal</td>
-<td>Assessed, planned change</td>
-<td>No</td>
-<td>Yes (if High/Critical)</td>
-</tr>
-<tr>
-<td>Emergency</td>
-<td>Urgent fix, post-implementation review</td>
-<td>CAB Chair only</td>
-<td>ECAB</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Standard Changes</strong> must be registered in the Standard Change Catalog with a documented template before they can bypass the approval workflow.</p>
-<hr />
-<h2 id="change-advisory-board-cab-workflow">Change Advisory Board (CAB) Workflow<a class="headerlink" href="#change-advisory-board-cab-workflow" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<table>
-<thead>
-<tr>
-<th>Token</th>
-<th>Values</th>
+<th>What</th>
+<th>Rule</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>site</code></td>
-<td>3-letter site code (LON, NYC, SYD, AWS, AZR)</td>
-<td><code>LON</code></td>
+<td>Servers</td>
+<td>Place, purpose, number. <strong>The same as in DNS</strong></td>
+<td><code>lon-web-01</code></td>
 </tr>
 <tr>
-<td><code>type</code></td>
-<td>Server type abbreviation</td>
-<td><code>SRV</code>, <code>DB</code>, <code>LB</code>, <code>FW</code>, <code>SW</code></td>
+<td>Groups</td>
+<td>Team and task</td>
+<td><code>Linux Operations</code></td>
 </tr>
 <tr>
-<td><code>function</code></td>
-<td>Functional descriptor</td>
-<td><code>WEB</code>, <code>APP</code>, <code>MQ</code>, <code>CACHE</code></td>
+<td>Accounts for integrations</td>
+<td><code>svc_</code> and system</td>
+<td><code>svc_monitoring</code></td>
 </tr>
 <tr>
-<td><code>sequence</code></td>
-<td>Zero-padded 2-digit number</td>
-<td><code>01</code>, <code>02</code></td>
+<td>Update sets</td>
+<td>Date, ticket, purpose</td>
+<td><code>2027-01-15 STRY0012345 New incident form</code></td>
+</tr>
+<tr>
+<td>Own tables and fields</td>
+<td>ServiceNow adds <code>u_</code> or <code>x_</code>, then a clear word</td>
+<td><code>u_backup_class</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Examples:</strong></p>
+<ul>
+<li>Lowercase in names of servers. DNS doesn't care, but many scripts and comparisons of lists do.</li>
+<li><strong>No status in the name</strong> (<code>old</code>, <code>new</code>, <code>test2</code>). That's what fields are for.</li>
+<li>Discovery uses the real host name. If you type in another one, you get two entries.</li>
+</ul>
+<h2 id="ci-classes">CI classes<a class="headerlink" href="#ci-classes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>CI Name</th>
-<th>Meaning</th>
+<th>What</th>
+<th>Table</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>LON-SRV-WEB-01</code></td>
-<td>London data center, server, web tier, unit 1</td>
+<td>Linux server, Windows server</td>
+<td><code>cmdb_ci_linux_server</code>, <code>cmdb_ci_win_server</code></td>
 </tr>
 <tr>
-<td><code>NYC-DB-MYSQL-02</code></td>
-<td>New York, database server, MySQL, unit 2</td>
+<td>Virtual machine, also in the cloud</td>
+<td><code>cmdb_ci_vm_instance</code>, VMware: <code>cmdb_ci_vmware_instance</code></td>
 </tr>
 <tr>
-<td><code>AWS-LB-APP-01</code></td>
-<td>AWS hosted, load balancer, application tier, unit 1</td>
-</tr>
-<tr>
-<td><code>AZR-SRV-APP-03</code></td>
-<td>Azure hosted, server, application tier, unit 3</td>
-</tr>
-</tbody>
-</table>
-<h3 id="ci-class-mapping">CI Class Mapping<a class="headerlink" href="#ci-class-mapping" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Infrastructure Type</th>
-<th>CMDB Class</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Physical server</td>
-<td><code>cmdb_ci_server</code></td>
-</tr>
-<tr>
-<td>Virtual machine</td>
-<td><code>cmdb_ci_vmware_instance</code></td>
-</tr>
-<tr>
-<td>Cloud VM (AWS)</td>
-<td><code>cmdb_ci_ec2_instance</code></td>
-</tr>
-<tr>
-<td>Cloud VM (Azure)</td>
-<td><code>cmdb_ci_azure_virtualmachine</code></td>
-</tr>
-<tr>
-<td>Network device</td>
-<td><code>cmdb_ci_netgear</code> / <code>cmdb_ci_ip_switch</code></td>
+<td>Switch, router</td>
+<td><code>cmdb_ci_ip_switch</code>, <code>cmdb_ci_ip_router</code></td>
 </tr>
 <tr>
 <td>Database</td>
-<td><code>cmdb_ci_database</code></td>
+<td><code>cmdb_ci_db_instance</code> and below</td>
 </tr>
 <tr>
 <td>Application</td>
 <td><code>cmdb_ci_appl</code></td>
 </tr>
 <tr>
-<td>Business service</td>
-<td><code>cmdb_ci_service</code></td>
+<td>Service</td>
+<td><code>cmdb_ci_service</code> and below</td>
 </tr>
 </tbody>
 </table>
-<h3 id="prohibited-naming-patterns">Prohibited Naming Patterns<a class="headerlink" href="#prohibited-naming-patterns" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Generic names: <code>server1</code>, <code>test</code>, <code>temp</code>, <code>myapp</code></li>
-<li>IP addresses as CI names</li>
-<li>Spaces or special characters (underscores permitted)</li>
-<li>Duplicate names within the same CI class</li>
+<p>A VM has two entries: the <em>instance</em> in the hypervisor and the <em>server</em> with the operating system. They're connected by a relationship.</p>
+<h2 id="changing-the-platform">Changing the platform<a class="headerlink" href="#changing-the-platform" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Can the standard do it? Look in the Store and in the settings first</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Never change delivered rules and scripts. <strong>Turn them off and copy them</strong>, or extend them. Changed ones are skipped by upgrades, and you have to compare them by hand</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Own things in their own application (<em>scope</em>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No fixed <code>sys_id</code> in scripts: use system properties</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No <code>current.update()</code> in business rules: it can call itself endlessly</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Automatic tests (ATF) for what your company can't do without</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reviewed by a second person</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Through development and test into production</li>
 </ul>
-<hr />
-<h2 id="cmdb-data-quality-standards">CMDB Data Quality Standards<a class="headerlink" href="#cmdb-data-quality-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Attribute</th>
-<th>Mandatory</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Name</td>
-<td>Yes</td>
-<td>Discovery / manual</td>
-</tr>
-<tr>
-<td>IP Address</td>
-<td>Yes (servers)</td>
-<td>Discovery</td>
-</tr>
-<tr>
-<td>OS</td>
-<td>Yes (servers)</td>
-<td>Discovery</td>
-</tr>
-<tr>
-<td>Owner (support group)</td>
-<td>Yes</td>
-<td>Manual / LDAP</td>
-</tr>
-<tr>
-<td>Environment</td>
-<td>Yes</td>
-<td>Discovery tag / manual</td>
-</tr>
-<tr>
-<td>Location</td>
-<td>Yes</td>
-<td>Discovery / manual</td>
-</tr>
-<tr>
-<td>Managed by</td>
-<td>Recommended</td>
-<td>LDAP / manual</td>
-</tr>
-</tbody>
-</table>
-<p>CI completeness is measured by the <strong>CMDB Health Dashboard</strong>. Target: &gt;90% completeness score for Tier 1 CIs.</p>
-<hr />
+<p>The <em>Instance Scan</em> finds many violations automatically.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/change-management/state-model-activate-tasks.html">State values of changes</a></li>
+<li><a href="https://www.servicenow.com/docs/r/it-service-management/incident-management/def-prio-lookup-rules.html">Define a priority</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/upgrade-management/um-process-skipped-records.html">Skipped records in an upgrade</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Servicenow — Deploy</a></li>
+<li><a href="../how-it-works/">ServiceNow — How It Works</a></li>
+<li><a href="../../asset-inventory/cmdb/">CMDB Data Quality and Management</a></li>
 </ul>
 
 
@@ -8252,7 +8062,7 @@ This page documents operational standards enforced within the ServiceNow platfor
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

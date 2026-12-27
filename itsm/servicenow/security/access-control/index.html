@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="ServiceNow access control: roles through groups, how ACLs are checked, create and test a rule, find problems, and review administrators regularly.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow Access Control", "url": "https://chrisanastasiadis.com/itsm/servicenow/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow Access Control", "url": "https://chrisanastasiadis.com/itsm/servicenow/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow access control: roles through groups, how ACLs are checked, create and test a rule, find problems, and review administrators regularly.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow Access Control - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="ServiceNow access control: roles through groups, how ACLs are checked, create and test a rule, find problems, and review administrators regularly." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow Access Control - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="ServiceNow access control: roles through groups, how ACLs are checked, create and test a rule, find problems, and review administrators regularly." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/security/access-control/index.png" />
 </head>
   
@@ -7847,152 +7847,152 @@
 
 
 <h1 id="servicenow-access-control">ServiceNow Access Control<a class="headerlink" href="#servicenow-access-control" title="Permanent link">&para;</a></h1>
-<hr />
-<p><img alt="ServiceNow Access Control diagram: ServiceNow Authentication, Access Control Lists (ACLs)" src="kroki-generated-29f9aee1-4b36-3084-ba09-fe7e14f8bf32.svg" /></p>
+<div class="kb-summary">
+Roles say what somebody may do. Access rules (ACLs) check it on every table and field, no matter whether through a form, a list or a program.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="ServiceNow Access Control diagram: Person, Group, Role, Rule for the table, Rule for the field, Data" src="kroki-generated-8ee81867-4b70-3062-a15f-cb8f3a4dc3ea.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>To change ACLs, you need <code>security_admin</code>. Even administrators have to <strong>elevate</strong> to it: click your picture → <strong>Elevate role</strong>. It ends when you sign out.</li>
+<li>Build and test it in development, then move it with an update set.</li>
 </ul>
-<hr />
-<h2 id="access-control-lists-acls">Access Control Lists (ACLs)<a class="headerlink" href="#access-control-lists-acls" title="Permanent link">&para;</a></h2>
-<p>ACLs define who can perform which operations on which data. Navigate to: System Security → Access Control (ACL).</p>
-<h3 id="acl-structure">ACL Structure<a class="headerlink" href="#acl-structure" title="Permanent link">&para;</a></h3>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">Name</span><span class="p">:</span><span class="w">       </span><span class="l l-Scalar l-Scalar-Plain">&lt;operation&gt;_&lt;table&gt;_&lt;field&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">Operation</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">read, write, create, delete, execute</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">Object</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Table name (e.g., incident, change_request)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">Name</span><span class="p">:</span><span class="w">       </span><span class="err">*</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(all fields) or specific field name</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">Type</span><span class="p">:</span><span class="w">       </span><span class="l l-Scalar l-Scalar-Plain">record (row-level) or field-level</span>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give roles <strong>to groups</strong>, people to groups. Never give a role to a person directly: nobody finds it later.</li>
+<li>Best: groups come from the identity provider, so somebody who changes department loses the rights automatically.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>May</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No role</td>
+<td>Order from the portal, see their own tickets</td>
+</tr>
+<tr>
+<td><code>itil</code></td>
+<td>Work on incidents, changes, problems</td>
+</tr>
+<tr>
+<td><code>itil_admin</code></td>
+<td>Also delete some of it</td>
+</tr>
+<tr>
+<td><code>change_manager</code>, <code>problem_manager</code></td>
+<td>Control the process</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>Almost everything</td>
+</tr>
+<tr>
+<td><code>security_admin</code></td>
+<td>Also change ACLs and security settings</td>
+</tr>
+</tbody>
+</table>
+<p>Roles can contain others. Look at <em>Contains Roles</em> before you give one away. Many roles also cost a license.</p>
+<h2 id="how-a-rule-is-checked">How a rule is checked<a class="headerlink" href="#how-a-rule-is-checked" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>First the table, then the field.</strong> Both must allow it.</li>
+<li>ServiceNow looks from exact to general.<ul>
+<li>Tables: <code>incident</code>, then the parent <code>task</code>, then <code>*</code>.</li>
+<li>Fields: <code>incident.number</code>, <code>task.number</code>, <code>*.number</code>, then <code>incident.*</code>, <code>task.*</code>, <code>*.*</code>.</li>
+</ul>
+</li>
+<li>For a rule to be passed, <strong>everything</strong> in it must be right: role, condition <strong>and</strong> script.</li>
+<li>Several rules for the same thing: one that allows it is enough.</li>
+<li><strong>Deny Unless</strong> rules are checked first. If one of them isn't passed, access is denied, no matter what the others say.</li>
+</ol>
+<p>If a new table has no rule of its own, only administrators have access by default.</p>
+<h2 id="create-a-rule">Create a rule<a class="headerlink" href="#create-a-rule" title="Permanent link">&para;</a></h2>
+<p>Example: only HR may see the field <em>Private phone</em>.</p>
+<ol>
+<li>Elevate to <code>security_admin</code>.</li>
+<li><strong>System Security</strong> → <strong>Access Control (ACL)</strong> → <strong>New</strong>.</li>
+<li><em>Type</em> <code>record</code>, <em>Operation</em> <code>read</code>, <em>Name</em> <code>sys_user</code> and the field.</li>
+<li><em>Requires role</em>: the HR role.</li>
+<li><em>Admin overrides</em>: should administrators see it too?</li>
+<li>Do the same for <code>write</code>. <strong>Each operation needs its own rule.</strong></li>
+</ol>
+<p>Use roles and conditions first. A script is slower and more difficult to check. If one is needed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// Only the person for whom it was ordered. Roles are above, in the role list</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nx">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">requested_for</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getUserID</span><span class="p">();</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// ACL Rule</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">// Name: delete_incident</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">// Operation: delete</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">// Table: incident</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">// Active: true</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">// Roles: admin, itil_admin</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">// Condition (Script):</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">(</span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'itil_admin'</span><span class="p">);</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">})()</span>
+<h2 id="test">Test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Impersonate user:</strong> see the page like somebody else. Test with a person who <strong>should</strong> see it and one who <strong>shouldn't</strong>.</li>
+<li>Test it also <strong>through the API</strong> with a service account. Hidden in a form doesn't mean protected.</li>
+<li><em>Access Analyzer</em>: shows what a user, group or role may do.</li>
+<li><em>Debug Security Rules</em>: shows each checked rule at the bottom of the page.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Usual cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody sees a new table</td>
+<td>No rule for the table</td>
+</tr>
+<tr>
+<td>Field rule has no effect</td>
+<td>The rule for the table already denies it</td>
+</tr>
+<tr>
+<td>Works in the list, not in the form</td>
+<td>Condition or script depends on the form</td>
+</tr>
+<tr>
+<td>Suddenly nobody has access</td>
+<td>The role in the rule no longer exists. <strong>Access Management</strong> → <strong>Access Findings</strong></td>
+</tr>
+<tr>
+<td><em>Number of rows removed by Security constraints</em></td>
+<td>Correct: the rows are there, but this person may not see them</td>
+</tr>
+</tbody>
+</table>
+<h2 id="review-every-three-months">Review every three months<a class="headerlink" href="#review-every-three-months" title="Permanent link">&para;</a></h2>
+<p>Who's an administrator? In the list <code>sys_user_has_role.list</code>, with these conditions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Role is admin   AND   User.Active is true
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Also: security_admin, user_admin, impersonator
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// Name: read_sys_user.salary</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">// Operation: read</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">// Table: sys_user</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">// Field: salary</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">// Roles: hr_admin, admin</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">// Condition:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'hr_admin'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// Name: read_sc_request (self-only)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">// Operation: read</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">// Table: sc_request</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">// Condition script:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">(</span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">requested_for</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getUserID</span><span class="p">()</span><span class="w"> </span><span class="o">||</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">           </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'itil'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">           </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">);</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">})()</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// Script to list all ACLs granting admin access</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">aclRec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_security_acl'</span><span class="p">);</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nx">aclRec</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'admin_overrides'</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nx">aclRec</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">aclRec</span><span class="p">.</span><span class="nx">next</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'ACL: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">aclRec</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">' | Operation: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">aclRec</span><span class="p">.</span><span class="nx">operation</span><span class="p">);</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1">// List ACLs with no role restriction (potentially open)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="kd">var</span><span class="w"> </span><span class="nx">openAcl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_security_acl'</span><span class="p">);</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nx">openAcl</span><span class="p">.</span><span class="nx">addNullQuery</span><span class="p">(</span><span class="s1">'roles'</span><span class="p">);</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nx">openAcl</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'active'</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nx">openAcl</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">openAcl</span><span class="p">.</span><span class="nx">next</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'OPEN ACL: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">openAcl</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">' | '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">openAcl</span><span class="p">.</span><span class="nx">operation</span><span class="p">);</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// Verify domain separation is active</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">getProperty</span><span class="p">(</span><span class="s1">'glide.sys.domain.access_check'</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'true'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">// ACL on sys_user_group — restrict group visibility</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">// Only return groups where the user is a member or the group is marked public</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">(</span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'itil_admin'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_user_grmember'</span><span class="p">);</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'user'</span><span class="p">,</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">getUserID</span><span class="p">());</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'group'</span><span class="p">,</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">sys_id</span><span class="p">);</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">hasNext</span><span class="p">();</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="p">})()</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// Scheduled job: remove expired temporary admin access</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">// u_expiry_date is a custom date/time field that you need to add to sys_user_grmember.</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1">// ServiceNow ignores an invalid field by default. Without the check below,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1">// this could remove EVERY member of the group.</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">(</span><span class="kd">function</span><span class="w"> </span><span class="nx">removeExpiredAdmins</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">PREVIEW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">  </span><span class="c1">// Check the log, then change to false</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">GROUP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SNOW-Temp-Admins'</span><span class="p">;</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideDateTime</span><span class="p">();</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_user_grmember'</span><span class="p">);</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">member</span><span class="p">.</span><span class="nx">isValidField</span><span class="p">(</span><span class="s1">'u_expiry_date'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">        </span><span class="nx">gs</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Temp admin cleanup stopped: u_expiry_date does not exist'</span><span class="p">);</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">        </span><span class="k">return</span><span class="p">;</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'group.name'</span><span class="p">,</span><span class="w"> </span><span class="nx">GROUP</span><span class="p">);</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">addNotNullQuery</span><span class="p">(</span><span class="s1">'u_expiry_date'</span><span class="p">);</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'u_expiry_date'</span><span class="p">,</span><span class="w"> </span><span class="s1">'&lt;'</span><span class="p">,</span><span class="w"> </span><span class="nx">now</span><span class="p">);</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="nx">member</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">member</span><span class="p">.</span><span class="nx">next</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">        </span><span class="c1">// Check each record too, in case a filter was ignored</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nx">expiry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">getValue</span><span class="p">(</span><span class="s1">'u_expiry_date'</span><span class="p">);</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">expiry</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">group</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">toString</span><span class="p">()</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">GROUP</span><span class="w"> </span><span class="o">||</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">                </span><span class="o">!</span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideDateTime</span><span class="p">(</span><span class="nx">expiry</span><span class="p">).</span><span class="nx">before</span><span class="p">(</span><span class="nx">now</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="w">            </span><span class="nx">gs</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Temp admin cleanup stopped: unexpected record '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">getUniqueValue</span><span class="p">());</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">            </span><span class="k">return</span><span class="p">;</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">        </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">((</span><span class="nx">PREVIEW</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'Would remove'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Removing'</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">' temp admin: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">PREVIEW</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">member</span><span class="p">.</span><span class="nx">deleteRecord</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="w">            </span><span class="nx">gs</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Could not remove temp admin: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">member</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="p">})();</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// Create a custom minimal role for an integration</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">// System Definition → Roles → New</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1">// Name: svc_monitoring_role</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1">// Contains roles: (none)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1">// Then create ACLs granting only what this role needs:</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1">// read incident: role = svc_monitoring_role</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1">// read sys_user: role = svc_monitoring_role (name, email fields only)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// Run in Script Editor — export admin group membership</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kd">var</span><span class="w"> </span><span class="nx">adminGroup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_user_grmember'</span><span class="p">);</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'group.name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SNOW-Administrators'</span><span class="p">);</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">orderBy</span><span class="p">(</span><span class="s1">'user.name'</span><span class="p">);</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">next</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nx">report</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">        </span><span class="nx">user</span><span class="o">:</span><span class="w"> </span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">user_name</span><span class="p">.</span><span class="nx">toString</span><span class="p">(),</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">toString</span><span class="p">(),</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">        </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="p">.</span><span class="nx">toString</span><span class="p">(),</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">        </span><span class="nx">lastLogin</span><span class="o">:</span><span class="w"> </span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">last_login</span><span class="p">.</span><span class="nx">toString</span><span class="p">(),</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">        </span><span class="nx">active</span><span class="o">:</span><span class="w"> </span><span class="nx">adminGroup</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">active</span><span class="p">.</span><span class="nx">toString</span><span class="p">()</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">    </span><span class="p">});</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="p">}</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">report</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">));</span>
-</code></pre></div></p>
-<hr />
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is each person still in this task? Two to five administrators are enough for most companies</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No shared accounts, no integration with <code>admin</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Accounts not used for 90 days: lock them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Roles given directly, not through a group: <em>Inherited</em> is <code>false</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Persons who left: active in ServiceNow, but not in the directory?</li>
+</ul>
+<p>Temporary administrator rights are better given by your identity system, for example with <em>Privileged Identity Management</em> on the group. Then nobody has to remember to remove them.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Allowed person sees it, not allowed person doesn't, in the form, list <strong>and</strong> through the API</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reports and exports show the same</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rule is in the update set and described</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/access-control/exploring-access-control-list.html">Access control lists</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/access-control/t_CreateAnACLRule.html">Create an ACL</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/access-control/acl-denial-behavior.html">Deny-Unless</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/access-control/r_ACLTroubleshoot.html">Troubleshooting</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Servicenow — Authentication</a></li>
-<li><a href="../hardening/">Servicenow — Hardening</a></li>
-<li><a href="../encryption/">Servicenow — Encryption</a></li>
+<li><a href="../authentication/">ServiceNow Authentication</a></li>
+<li><a href="../hardening/">ServiceNow Hardening</a></li>
 </ul>
 
 
@@ -8016,7 +8016,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:21:15 UTC"><span class="timeago" datetime="2026-11-29T08:21:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:21:15 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

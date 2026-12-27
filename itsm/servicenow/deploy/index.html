@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step guide to requesting a ServiceNow developer instance, configuring admin settings, connecting LDAP, importing users, configuring email and MID...">
+        <meta name="description" content="Set up a ServiceNow instance: basics, SSO, users and groups from the directory, MID Server on Linux and Windows, email, processes, tests and go-live.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Initial Instance Setup", "url": "https://chrisanastasiadis.com/itsm/servicenow/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to requesting a ServiceNow developer instance, configuring admin settings, connecting LDAP, importing users, configuring email and MID...", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Initial Instance Setup", "url": "https://chrisanastasiadis.com/itsm/servicenow/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up a ServiceNow instance: basics, SSO, users and groups from the directory, MID Server on Linux and Windows, email, processes, tests and go-live.", "dateModified": "2026-12-27", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Initial Instance Setup - Chris KB" />
-<meta property="og:description" content="Step-by-step guide to requesting a ServiceNow developer instance, configuring admin settings, connecting LDAP, importing users, configuring email and MID..." />
+<meta property="og:description" content="Set up a ServiceNow instance: basics, SSO, users and groups from the directory, MID Server on Linux and Windows, email, processes, tests and go-live." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Initial Instance Setup - Chris KB" />
-<meta property="twitter:description" content="Step-by-step guide to requesting a ServiceNow developer instance, configuring admin settings, connecting LDAP, importing users, configuring email and MID..." />
+<meta property="twitter:description" content="Set up a ServiceNow instance: basics, SSO, users and groups from the directory, MID Server on Linux and Windows, email, processes, tests and go-live." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/deploy/index.png" />
 </head>
   
@@ -7571,322 +7571,118 @@
 
 <h1 id="servicenow-initial-instance-setup">ServiceNow — Initial Instance Setup<a class="headerlink" href="#servicenow-initial-instance-setup" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Step-by-step guide to requesting a ServiceNow developer instance, configuring admin settings, connecting LDAP, importing users, configuring email and MID Server, and validating the instance.
+Set up a new instance in an order that saves work later: basics, sign-in, people, MID Server, email, and only then the processes.
 
-*Applies to: ServiceNow (Washington / Xanadu)*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="ServiceNow — Initial Instance Setup diagram: Plan, Request Development Instance, Configure Admin Account, Connect LDAP/Active Directory, Import Users and Groups" src="kroki-generated-56a57d26-5efc-366e-b35b-c832792c7263.svg" /></p>
+<p><img alt="ServiceNow — Initial Instance Setup diagram: Basics, Sign-in with SSO, Users and groups, MID Server, Email, Processes, Go-live" src="kroki-generated-b26ee4d4-e177-308e-bc23-304e0288dbdd.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Instances:</strong> you get them from ServiceNow under your contract, usually development, test and production. For learning, there's a free personal instance at <a href="https://developer.servicenow.com/">developer.servicenow.com</a>. It's not for real data, and it's deleted if you don't use it.</li>
+<li><strong>Set up everything in development</strong> and move it with update sets.</li>
+<li><strong>Decided beforehand:</strong> who runs the platform, which processes start first, which priorities and target times apply.</li>
+<li><strong>Prepared:</strong> contact for the identity provider, address for incoming mail, server for the MID Server.</li>
 </ul>
-<hr />
-<h2 id="request-development-instance">Request Development Instance<a class="headerlink" href="#request-development-instance" title="Permanent link">&para;</a></h2>
-<p>ServiceNow is delivered as a SaaS product. Instances are provisioned by ServiceNow and accessed via a browser — there is no software to install on-premises for the application tier.</p>
-<p><strong>Development/personal developer instance (PDI):</strong></p>
+<h2 id="1-basics">1. Basics<a class="headerlink" href="#1-basics" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <code>https://developer.servicenow.com</code> and sign in or create a free account.</li>
-<li>Click <strong>Request Instance</strong> and select the desired ServiceNow release (e.g. Xanadu, Yokohama).</li>
-<li>The instance is provisioned within 10–30 minutes.</li>
-<li>You receive an email with the instance URL (<code>https://&lt;instance-name&gt;.service-now.com</code>) and initial admin credentials.</li>
+<li>Sign in as <code>admin</code>, change the password, and put it in the vault. It becomes one of the <a href="../security/authentication/#local-accounts">emergency accounts</a>.</li>
+<li>Your own account with your name and the role <code>admin</code>. From now on, work only with it.</li>
+<li><strong>System Properties</strong> → <strong>Basic Configuration</strong>: company name, logo, time zone, date format.</li>
+<li><strong>Different colors</strong> for development, test and production. This prevents many mistakes.</li>
+<li>Create an update set. Everything after this goes into it.</li>
 </ol>
-<p><strong>Enterprise production/sub-production instance:</strong></p>
+<h2 id="2-sign-in">2. Sign-in<a class="headerlink" href="#2-sign-in" title="Permanent link">&para;</a></h2>
+<p><a href="../security/authentication/#single-sign-on">Single sign-on</a> first. Then nobody gets a local password that you have to remove later.</p>
+<h2 id="3-users-and-groups">3. Users and groups<a class="headerlink" href="#3-users-and-groups" title="Permanent link">&para;</a></h2>
+<p>Best with SCIM directly from the identity provider. With LDAP:</p>
 <ol>
-<li>Work with your ServiceNow account team to order the required subscription.</li>
-<li>ServiceNow provisions the instance and delivers access credentials via the ServiceNow Customer Success Portal (<code>https://hi.service-now.com</code>).</li>
-<li>Note the instance URL, admin username, and initial password from the provisioning email.</li>
-</ol>
-<p><strong>First login:</strong></p>
-<ol>
-<li>Open a browser to <code>https://&lt;instance-name&gt;.service-now.com</code>.</li>
-<li>Log in with the provided admin credentials.</li>
-<li>You are prompted to change the admin password immediately — set a strong password and store it in the team password manager.</li>
-</ol>
-<hr />
-<h2 id="configure-admin-account">Configure Admin Account<a class="headerlink" href="#configure-admin-account" title="Permanent link">&para;</a></h2>
-<ol>
-<li>After first login, navigate to <strong>System Properties → Basic Configuration</strong> (or use the filter navigator: type <code>sys_properties.list</code>).</li>
-<li>Set the following system properties:</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>Value</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>glide.instance.name</code></td>
-<td>your instance name</td>
-<td>Displayed in the browser tab and emails</td>
-</tr>
-<tr>
-<td><code>glide.email.smtp.server</code></td>
-<td>SMTP server FQDN</td>
-<td>Required for outbound email</td>
-</tr>
-<tr>
-<td><code>glide.timezone</code></td>
-<td>e.g. <code>Europe/London</code></td>
-<td>Set to the primary user timezone</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li>Navigate to <strong>System Properties → UI16</strong> and set the company name and logo.</li>
-<li>Navigate to <strong>User Administration → Users</strong> and open the <code>admin</code> user record:</li>
-<li>Set <strong>Email</strong> to an active mailbox (admin notifications are sent here)</li>
-<li>Set <strong>Time zone</strong> to the correct timezone</li>
-<li>Set <strong>First name</strong> and <strong>Last name</strong> appropriately</li>
-</ol>
-<p><strong>Enable multi-factor authentication for admin:</strong></p>
-<ol>
-<li>Navigate to <strong>System Properties → Multi-Factor Authentication</strong>.</li>
-<li>Enable MFA and set the required roles (at minimum, require MFA for <code>admin</code> and <code>security_admin</code> roles).</li>
-</ol>
-<hr />
-<h2 id="connect-ldapactive-directory">Connect LDAP/Active Directory<a class="headerlink" href="#connect-ldapactive-directory" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Navigate to <strong>System LDAP → LDAP Servers</strong>.</li>
-<li>Click <strong>New</strong> to create a new LDAP server configuration.</li>
-<li>Configure the server:</li>
-<li><strong>Name:</strong> descriptive name (e.g. <code>AD - company.local</code>)</li>
-<li><strong>Server URL:</strong> <code>ldaps://dc01.company.local:636</code> (LDAPS recommended) or <code>ldap://dc01.company.local:389</code></li>
-<li><strong>Bind DN:</strong> service account DN (e.g. <code>CN=svc-snow,OU=ServiceAccounts,DC=company,DC=local</code>)</li>
-<li><strong>Bind password:</strong> service account password</li>
-<li>Click <strong>Test Connection</strong> — must return <strong>Connection Successful</strong> before proceeding.</li>
-<li>Under <strong>LDAP Listener → OU</strong>, set the base DN for user search (e.g. <code>OU=Users,DC=company,DC=local</code>).</li>
-<li>Configure the <strong>Target field</strong> mappings to map AD attributes to ServiceNow user fields:</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>ServiceNow field</th>
-<th>LDAP attribute</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>user_name</code></td>
-<td><code>sAMAccountName</code></td>
-</tr>
-<tr>
-<td><code>first_name</code></td>
-<td><code>givenName</code></td>
-</tr>
-<tr>
-<td><code>last_name</code></td>
-<td><code>sn</code></td>
-</tr>
-<tr>
-<td><code>email</code></td>
-<td><code>mail</code></td>
-</tr>
-<tr>
-<td><code>phone</code></td>
-<td><code>telephoneNumber</code></td>
-</tr>
-<tr>
-<td><code>department</code></td>
-<td><code>department</code></td>
-</tr>
-<tr>
-<td><code>manager</code></td>
-<td><code>manager</code></td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li>Click <strong>Save</strong>.</li>
-</ol>
-<hr />
-<h2 id="import-users-and-groups">Import Users and Groups<a class="headerlink" href="#import-users-and-groups" title="Permanent link">&para;</a></h2>
-<p><strong>Create an LDAP Import Set:</strong></p>
-<ol>
-<li>Navigate to <strong>System LDAP → LDAP Listeners</strong>.</li>
-<li>Open the listener for the LDAP server configured above.</li>
-<li>Click <strong>Load All Records</strong> to trigger a full import of all users matching the configured OU.</li>
-<li>Navigate to <strong>System Import Sets → Import Sets</strong> and monitor the import progress.</li>
-<li>Once the import completes, verify: <strong>User Administration → Users</strong> — AD users should appear in the user list.</li>
-</ol>
-<p><strong>Import groups:</strong></p>
-<ol>
-<li>Add a second listener (or extend the existing one) to import from the groups OU.</li>
-<li>Set the <strong>Target table</strong> to <code>sys_user_group</code>.</li>
-<li>Map LDAP attributes:</li>
-<li><code>cn</code> → <code>name</code></li>
-<li><code>member</code> → group member (handled by ServiceNow transform map — use the built-in LDAP group transform)</li>
-<li>Run the group import and confirm groups appear under <strong>User Administration → Groups</strong>.</li>
-</ol>
-<p><strong>Schedule recurring LDAP sync:</strong></p>
-<ol>
-<li>Navigate to <strong>System LDAP → LDAP Listeners</strong> and open the listener.</li>
-<li>Under <strong>Scheduled Import</strong>, set a sync frequency (recommended: every 4 hours).</li>
-<li>Click <strong>Save</strong>.</li>
-</ol>
-<hr />
-<h2 id="configure-email-smtp">Configure Email (SMTP)<a class="headerlink" href="#configure-email-smtp" title="Permanent link">&para;</a></h2>
-<p><strong>Outbound email (SMTP):</strong></p>
-<ol>
-<li>Navigate to <strong>System Properties → Email</strong>.</li>
-<li>Set the following properties:</li>
-<li><code>glide.email.smtp.server</code> — SMTP server FQDN (e.g. <code>smtp.company.local</code>)</li>
-<li><code>glide.email.smtp.port</code> — <code>25</code> (unauthenticated) or <code>587</code> (STARTTLS)</li>
-<li><code>glide.email.smtp.user</code> — SMTP auth username (if required)</li>
-<li><code>glide.email.smtp.password</code> — SMTP auth password (if required)</li>
-<li><code>glide.email.from.name</code> — display name for outbound emails (e.g. <code>ServiceNow</code>)</li>
-<li><code>glide.email.reply_to</code> — reply-to address (e.g. <code>snow-noreply@company.local</code>)</li>
-<li>Click <strong>Send test email</strong> and confirm delivery to the admin mailbox.</li>
-</ol>
-<p><strong>Inbound email (IMAP/POP3 for email-to-ticket):</strong></p>
-<ol>
-<li>Navigate to <strong>System Mailboxes → Inbound</strong>.</li>
-<li>Click <strong>New</strong> and configure:</li>
-<li><strong>Server:</strong> IMAP server FQDN</li>
-<li><strong>Port:</strong> 993 (IMAPS) or 143</li>
-<li><strong>Mailbox:</strong> the shared mailbox address (e.g. <code>helpdesk@company.local</code>)</li>
-<li><strong>Type:</strong> IMAP (recommended)</li>
-<li>Click <strong>Test</strong> to confirm connection and authentication.</li>
-<li>Set the <strong>Target table</strong> to <code>incident</code> or the appropriate table for inbound emails to create records.</li>
-</ol>
-<hr />
-<h2 id="install-required-plugins">Install Required Plugins<a class="headerlink" href="#install-required-plugins" title="Permanent link">&para;</a></h2>
-<p>Plugins extend ServiceNow functionality. Most production instances require the following.</p>
-<ol>
-<li>Navigate to <strong>System Applications → All Available Applications → All</strong>.</li>
-<li>Search for and activate the following (activation requires admin privileges and may take 10–30 minutes per plugin):</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Plugin</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>ITSM (IT Service Management)</strong></td>
-<td>Incident, Problem, Change, Service Catalog — core ITSM</td>
-</tr>
-<tr>
-<td><strong>CMDB</strong></td>
-<td>Configuration Management Database — CI tracking</td>
-</tr>
-<tr>
-<td><strong>Discovery</strong></td>
-<td>Automated infrastructure discovery to populate the CMDB</td>
-</tr>
-<tr>
-<td><strong>Service Portal</strong></td>
-<td>Modern end-user self-service portal</td>
-</tr>
-<tr>
-<td><strong>Flow Designer</strong></td>
-<td>No-code/low-code workflow automation</td>
-</tr>
-<tr>
-<td><strong>Integrations Hub</strong></td>
-<td>Pre-built integration spokes (Slack, Teams, Jira, etc.)</td>
-</tr>
-</tbody>
-</table>
-<ol>
-<li>After activation, navigate to <strong>System Applications → Applications</strong> and confirm each plugin shows <strong>Active</strong>.</li>
-</ol>
-<hr />
-<h2 id="configure-mid-server">Configure MID Server<a class="headerlink" href="#configure-mid-server" title="Permanent link">&para;</a></h2>
-<p>The MID (Management, Instrumentation, and Discovery) Server is a Windows or Linux agent that runs on-premises, enabling ServiceNow to reach internal network resources (for Discovery, LDAP, JDBC, etc.).</p>
-<p><strong>Install the MID Server:</strong></p>
-<ol>
-<li>Navigate to <strong>MID Server → Downloads</strong> in the ServiceNow instance.</li>
-<li>Download the installer for the target OS (Windows .exe or Linux .zip).</li>
-<li>On the MID Server host (a VM with outbound HTTPS access to the instance):</li>
-</ol>
-<p><strong>Linux:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Extract the MID Server package</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>unzip<span class="w"> </span>agent.zip<span class="w"> </span>-d<span class="w"> </span>/opt/servicenow/mid
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Edit the config file</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>vi<span class="w"> </span>/opt/servicenow/mid/agent/config.xml
+<li><strong>System LDAP</strong> → <strong>Create New Server</strong>. Address with <code>ldaps://…:636</code>, an account that can only read, and the MID Server from step 4.</li>
+<li>
+<p><em>Starting search directory</em> as narrow as possible, and a filter. In Active Directory for active people, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>(&amp;(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))
 </code></pre></div>
-<p>Edit <code>config.xml</code> with the instance details:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">&lt;parameter</span><span class="w"> </span><span class="na">name=</span><span class="s">"url"</span><span class="w"> </span><span class="na">value=</span><span class="s">"https://&lt;instance-name&gt;.service-now.com"</span><span class="nt">/&gt;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">&lt;parameter</span><span class="w"> </span><span class="na">name=</span><span class="s">"mid.instance.username"</span><span class="w"> </span><span class="na">value=</span><span class="s">"mid.server.svc"</span><span class="nt">/&gt;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">&lt;parameter</span><span class="w"> </span><span class="na">name=</span><span class="s">"mid.instance.password"</span><span class="w"> </span><span class="na">value=</span><span class="s">"&lt;service-account-password&gt;"</span><span class="nt">/&gt;</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">&lt;parameter</span><span class="w"> </span><span class="na">name=</span><span class="s">"name"</span><span class="w"> </span><span class="na">value=</span><span class="s">"mid-server-prod-01"</span><span class="nt">/&gt;</span>
+</li>
+<li>
+<p><strong>Browse</strong>: are they the right ones? Service accounts and test users don't belong here.</p>
+</li>
+<li>Check the <em>transform map</em>. It must recognize people by a value that never changes.</li>
+<li>First load ten people, look at them, then everybody.</li>
+</ol>
+<p><strong>People who left</strong> disappear from this filter, and stay active in ServiceNow. Decide how they'll be deactivated, for example with a job that compares both lists.</p>
+<p>Give groups the roles, not the people: <a href="../security/access-control/">Access Control</a>.</p>
+<h2 id="4-mid-server">4. MID Server<a class="headerlink" href="#4-mid-server" title="Permanent link">&para;</a></h2>
+<p>A server of its own with at least 4 cores. Windows if you want to reach Windows servers. Firewall as described in <a href="../architecture/ports/">Ports</a>.</p>
+<ol>
+<li>Create a user for it in ServiceNow with the role <code>mid_server</code>. One account for each MID Server.</li>
+<li><strong>MID Server</strong> → <strong>Downloads</strong>: package for your system, and the signature with it.</li>
+</ol>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check the signature first. The .pem and .bin are in the signature ZIP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>dgst<span class="w"> </span>-sha256<span class="w"> </span>-verify<span class="w"> </span>&lt;key&gt;.pem<span class="w"> </span>-signature<span class="w"> </span>&lt;signature&gt;.bin<span class="w"> </span>&lt;package&gt;.rpm<span class="w">     </span><span class="c1"># Verified OK</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>svc_mid
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>rpm<span class="w"> </span>-ivh<span class="w"> </span>&lt;package&gt;.rpm<span class="w">                    </span><span class="c1"># Ubuntu, Debian: sudo dpkg -i &lt;package&gt;.deb</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">cd</span><span class="w"> </span>/opt/servicenow/mid/agent
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>./installer.sh<span class="w">                            </span><span class="c1"># asks for address, user, password, name</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Start the MID Server</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>/opt/servicenow/mid/agent/bin/mid.sh<span class="w"> </span>start
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check status</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>sudo<span class="w"> </span>/opt/servicenow/mid/agent/bin/mid.sh<span class="w"> </span>status
-</code></pre></div>
+<p>At <em>run_as_user</em>, enter <code>svc_mid</code>, not <code>root</code>. There's also a silent installation, but with it the password is visible in the command.</p>
+</div>
+<div class="tabbed-block">
 <ol>
-<li>In the ServiceNow instance, navigate to <strong>MID Server → Servers</strong>.</li>
-<li>The new MID Server appears with status <strong>Validating</strong>.</li>
-<li>Click the MID Server record and click <strong>Validate</strong> to approve it.</li>
-<li>After validation, the MID Server status changes to <strong>Up</strong>.</li>
+<li>Turn on <em>File and Printer Sharing</em> for the installation.</li>
+<li>Start the MSI as administrator. Enter the address, user, password and name.</li>
+<li>Run the service with a domain account that has administrator rights <strong>on the targets</strong>. It must not be a domain administrator.</li>
 </ol>
-<p><strong>Assign MID Server to applications:</strong></p>
+</div>
+</div>
+</div>
 <ol>
-<li>Navigate to <strong>MID Server → Applications</strong> and assign the MID Server to Discovery, LDAP, and any other applications that require on-premises access.</li>
+<li><strong>MID Server</strong> → <strong>Servers</strong>: status is <em>Up</em>.</li>
+<li>Open it → <strong>Validate</strong>. Choose only the applications and IP ranges that it needs.</li>
+<li>After a few minutes, <em>Validated</em> is <em>Yes</em>.</li>
 </ol>
-<hr />
-<h2 id="validate-instance">Validate Instance<a class="headerlink" href="#validate-instance" title="Permanent link">&para;</a></h2>
-<p>Run through the following checks before handing the instance to users.</p>
-<p><strong>Authentication:</strong></p>
-<ul>
-<li>Log in as admin — dashboard loads successfully</li>
-<li>Log in as an LDAP-imported user — login succeeds with the correct name and email shown</li>
-<li>Confirm MFA prompts for admin login if MFA was enabled</li>
-</ul>
-<p><strong>Email:</strong></p>
-<ul>
-<li>Send a test email from <strong>System Properties → Email → Send test email</strong></li>
-<li>Create a test incident and confirm the assigned user receives an email notification</li>
-<li>If inbound email is configured, send an email to the mailbox and confirm a ticket is created</li>
-</ul>
-<p><strong>LDAP:</strong></p>
-<ul>
-<li>Navigate to <strong>User Administration → Users</strong> — LDAP-imported users are present</li>
-<li>Navigate to <strong>User Administration → Groups</strong> — LDAP-imported groups are present and membership is correct</li>
-</ul>
-<p><strong>MID Server:</strong></p>
-<ul>
-<li>Navigate to <strong>MID Server → Servers</strong> — all MID Servers show <strong>Up</strong></li>
-<li>Navigate to <strong>MID Server → MID Server Logs</strong> — no critical errors in the last 30 minutes</li>
-</ul>
-<p><strong>Incident workflow:</strong></p>
+<p>Is it stuck at <em>Validating</em> or <em>Down</em>? See <a href="../troubleshooting/common-issues/">Common Issues</a>.</p>
+<h2 id="5-email">5. Email<a class="headerlink" href="#5-email" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Create a new incident: <strong>Incident → Create New</strong></li>
-<li>Assign it to a user and a group</li>
-<li>Resolve the incident and confirm the state changes to <strong>Resolved</strong></li>
-<li>Confirm the requester receives an email notification at each state change</li>
+<li>ServiceNow's own mail server sends from the start. To send from your own domain, enter ServiceNow in SPF, and set up DKIM and DMARC. Otherwise messages land in spam.</li>
+<li>Incoming: forward your address, such as <code>help@example.com</code>, to the address of the instance.</li>
+<li><strong>On development and test: turn off sending</strong>, or redirect everything to one address.</li>
 </ol>
-<p><strong>Plugins:</strong></p>
-<ul>
-<li>Navigate to <strong>System Applications → Applications</strong> — all activated plugins show <strong>Active</strong>, none show <strong>Error</strong></li>
+<h2 id="6-processes">6. Processes<a class="headerlink" href="#6-processes" title="Permanent link">&para;</a></h2>
+<p>Incidents first. Then requests, changes, and only after that problems and the CMDB. Each one:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Categories: at most ten, and words that users understand</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Groups and rules for assignment</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Priorities and target times</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notifications: few. If there are too many, nobody reads them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Tried by people who'll work with it</li>
 </ul>
-<hr />
+<p>Change as little as possible. See <a href="../architecture/design-standards/#changing-the-platform">the rules for changing the platform</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<p>Before going live, on production:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign-in with SSO, as a normal user and as an agent</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Emergency account works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A user reports an incident in the portal, it reaches the right group, and the answer comes back by mail</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A person without a role sees only their own tickets</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MID Server <em>Up</em> and <em>Validated</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <em>Security Center</em> shows nothing critical</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test records deleted, and the default test users locked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Somebody checks the instance each day: <a href="../operations/health-checks/">Health Checks</a></li>
 </ul>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/t_InstallAMIDServerOnLinux.html">Install a MID Server on Linux</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/mid-server-install-prereqs.html">Install a MID Server on Windows</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/t_ValidateAMIDServer.html">Validate a MID Server</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/ldap-integration/t_DefineAnLDAPServer.html">Define an LDAP server</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Servicenow — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Servicenow — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Servicenow — How It Works</a></li>
+<li><a href="../architecture/how-it-works/">ServiceNow — How It Works</a></li>
+<li><a href="../security/">ServiceNow — Security</a></li>
 </ul>
 
 
@@ -7910,7 +7706,7 @@ Step-by-step guide to requesting a ServiceNow developer instance, configuring ad
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

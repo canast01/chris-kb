@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the primary firewall concern is the MID Server (on-premise agent) which bridges...">
+        <meta name="description" content="ServiceNow ports: HTTPS to the instance, download site and certificate check for the MID Server, SSH, WMI, WinRM and SNMP to targets, with tests.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the primary firewall concern is the MID Server (on-premise agent) which bridges...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow ports: HTTPS to the instance, download site and certificate check for the MID Server, SSH, WMI, WinRM and SNMP to targets, with tests.", "dateModified": "2026-12-27", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the primary firewall concern is the MID Server (on-premise agent) which bridges..." />
+<meta property="og:description" content="ServiceNow ports: HTTPS to the instance, download site and certificate check for the MID Server, SSH, WMI, WinRM and SNMP to targets, with tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the primary firewall concern is the MID Server (on-premise agent) which bridges..." />
+<meta property="twitter:description" content="ServiceNow ports: HTTPS to the instance, download site and certificate check for the MID Server, SSH, WMI, WinRM and SNMP to targets, with tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/ports.png" />
 </head>
   
@@ -5562,10 +5562,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-users-to-servicenow-saas-no-on-prem-rules-needed" class="md-nav__link">
+  <a href="#to-the-outside" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Users to ServiceNow (SaaS — No On-Prem Rules Needed)
+        To the outside
       
     </span>
   </a>
@@ -5573,10 +5573,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mid-server-outbound-to-servicenow-cloud" class="md-nav__link">
+  <a href="#from-the-mid-server-to-your-systems" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MID Server — Outbound to ServiceNow Cloud
+        From the MID Server to your systems
       
     </span>
   </a>
@@ -5584,43 +5584,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mid-server-outbound-to-managed-targets" class="md-nav__link">
+  <a href="#into-your-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MID Server — Outbound to Managed Targets
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#mid-server-outbound-for-cmdb-event-sources" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        MID Server — Outbound for CMDB / Event Sources
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#servicenow-inbound-integrations-webhooks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ServiceNow Inbound Integrations (Webhooks)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Into your network
       
     </span>
   </a>
@@ -5632,6 +5599,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7951,275 +7929,160 @@
 
 <h1 id="servicenow-ports-and-network-requirements">ServiceNow — Ports and Network Requirements<a class="headerlink" href="#servicenow-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the primary firewall concern is the MID Server (on-premise agent) which bridges the SaaS cloud to internal infrastructure, and webhook/integration receivers.
+Users and systems need HTTPS to the instance. The MID Server also needs access to the systems it works with. Nothing has to be opened from the internet to the inside.
 
-*Applies to: ServiceNow Washington DC / Xanadu release*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
-<p><img alt="ServiceNow — Ports and Network Requirements" src="../../../../assets/itsm-servicenow-architecture-ports.svg" /></p>
+
+<p><img alt="ServiceNow — Ports and Network Requirements diagram: Users, MID Server, Instance, install. service-now.com, Certificate check ocsp.digicert.com, Linux, Windows" src="kroki-generated-7fb2f5f4-6941-3b20-8d34-d4cf4fd1badb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>ServiceNow is SaaS — no on-premise server to configure for user access; browsers connect directly to <code>&lt;instance&gt;.service-now.com</code></li>
-<li>The MID Server is an on-premise Java agent that connects <strong>outbound</strong> to ServiceNow — no inbound from ServiceNow to MID Server is required</li>
-<li>All MID Server connections to managed targets are outbound from the MID Server's IP — this IP must have the relevant network access</li>
+<li>You need the IP address of each MID Server and a list of the networks it should work in.</li>
+<li>Ask for the firewall rules early. They often take longer than the installation.</li>
 </ul>
-<hr />
-<h2 id="inbound-users-to-servicenow-saas-no-on-prem-rules-needed">Inbound — Users to ServiceNow (SaaS — No On-Prem Rules Needed)<a class="headerlink" href="#inbound-users-to-servicenow-saas-no-on-prem-rules-needed" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td><code>&lt;instance&gt;.service-now.com</code></td>
-<td>ServiceNow web UI, mobile apps, integrations</td>
-</tr>
-</tbody>
-</table>
-<p>No on-premise firewall rules are needed for user browser access — traffic goes directly to the SaaS cloud.</p>
-<hr />
-<h2 id="mid-server-outbound-to-servicenow-cloud">MID Server — Outbound to ServiceNow Cloud<a class="headerlink" href="#mid-server-outbound-to-servicenow-cloud" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>MID Server</td>
-<td><code>*.service-now.com</code>, <code>*.servicenowservices.com</code></td>
-<td>MID Server ↔ ServiceNow SaaS — job polling, results, configuration</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="mid-server-outbound-to-managed-targets">MID Server — Outbound to Managed Targets<a class="headerlink" href="#mid-server-outbound-to-managed-targets" title="Permanent link">&para;</a></h2>
-<p>MID Server connects to internal infrastructure on behalf of ServiceNow. Open these ports from the MID Server IP to each target type:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Linux / Unix servers</td>
-<td>SSH — Discovery, Orchestration, event collection</td>
-</tr>
-<tr>
-<td>5985/5986</td>
-<td>TCP</td>
-<td>Windows servers</td>
-<td>WinRM — Discovery, Orchestration for Windows targets</td>
-</tr>
-<tr>
-<td>3389</td>
-<td>TCP</td>
-<td>Windows servers</td>
-<td>RDP (specific Orchestration workflows)</td>
-</tr>
-<tr>
-<td>161</td>
-<td>UDP</td>
-<td>Network devices, servers</td>
-<td>SNMP — Discovery polling</td>
-</tr>
-<tr>
-<td>162</td>
-<td>UDP (inbound to MID Server)</td>
-<td>SNMP-enabled devices</td>
-<td>SNMP traps inbound to MID Server</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter, NSX, cloud APIs, REST targets</td>
-<td>REST-based Discovery and Orchestration</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>SQL Server</td>
-<td>MSSQL Discovery</td>
-</tr>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL</td>
-<td>PostgreSQL Discovery</td>
-</tr>
-<tr>
-<td>3306</td>
-<td>TCP</td>
-<td>MySQL</td>
-<td>MySQL Discovery</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="mid-server-outbound-for-cmdb-event-sources">MID Server — Outbound for CMDB / Event Sources<a class="headerlink" href="#mid-server-outbound-for-cmdb-event-sources" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>AWS, Azure, GCP APIs</td>
-<td>Cloud Discovery (EC2, VMs, storage)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter, NSX</td>
-<td>VMware Discovery</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="servicenow-inbound-integrations-webhooks">ServiceNow Inbound Integrations (Webhooks)<a class="headerlink" href="#servicenow-inbound-integrations-webhooks" title="Permanent link">&para;</a></h2>
-<p>When external systems push data into ServiceNow (e.g., Zabbix, monitoring tools, GitHub):</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>External systems (monitoring, CICD, etc.)</td>
-<td><code>&lt;instance&gt;.service-now.com</code></td>
-<td>Inbound REST/SOAP webhooks to ServiceNow (SaaS — no on-prem firewall needed)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<h2 id="to-the-outside">To the outside<a class="headerlink" href="#to-the-outside" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Port</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>MID Server</td>
-<td>*.service-now.com</td>
-<td>443</td>
-<td>Primary MID outbound — must be open</td>
+<td>Users</td>
+<td><code>&lt;instance&gt;.service-now.com</code></td>
+<td>443 TCP</td>
+<td>Website, app</td>
+</tr>
+<tr>
+<td>Your systems</td>
+<td><code>&lt;instance&gt;.service-now.com</code></td>
+<td>443 TCP</td>
+<td>REST interface</td>
 </tr>
 <tr>
 <td>MID Server</td>
-<td>Linux targets</td>
-<td>22</td>
-<td>Discovery and Orchestration</td>
+<td><code>&lt;instance&gt;.service-now.com</code></td>
+<td>443 TCP</td>
+<td>Get work, return results</td>
 </tr>
 <tr>
 <td>MID Server</td>
-<td>Windows targets</td>
-<td>5985/5986</td>
-<td>WinRM for Windows</td>
+<td><code>install.service-now.com</code></td>
+<td>443 TCP</td>
+<td><strong>Automatic updates.</strong> If it's blocked, the MID Server stops after an upgrade of the instance</td>
 </tr>
 <tr>
 <td>MID Server</td>
-<td>Network devices</td>
-<td>161 UDP</td>
-<td>SNMP Discovery</td>
-</tr>
-<tr>
-<td>Network devices</td>
-<td>MID Server</td>
-<td>162 UDP</td>
-<td>SNMP trap ingest</td>
-</tr>
-<tr>
-<td>MID Server</td>
-<td>Cloud/platform APIs</td>
-<td>443</td>
-<td>REST Discovery</td>
-</tr>
-<tr>
-<td>User browsers</td>
-<td>*.service-now.com</td>
-<td>443</td>
-<td>SaaS access — no on-prem firewall needed</td>
+<td><code>ocsp.digicert.com</code>, or that of another certificate authority</td>
+<td>80 TCP</td>
+<td>Check whether a certificate was revoked. It's HTTP on purpose</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From MID Server — test ServiceNow SaaS reachability</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/api/now/table/sys_user?sysparm_limit<span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From MID Server — test SSH to a Linux target</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ssh<span class="w"> </span>-o<span class="w"> </span><span class="nv">BatchMode</span><span class="o">=</span>yes<span class="w"> </span>discovery@&lt;linux-target&gt;<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>ok
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From MID Server — test WinRM to a Windows target</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;windows-target&gt;<span class="w"> </span><span class="m">5986</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From MID Server — test SNMP to a network device</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>snmpget<span class="w"> </span>-v2c<span class="w"> </span>-c<span class="w"> </span>&lt;community&gt;<span class="w"> </span>&lt;device-ip&gt;<span class="w"> </span><span class="m">1</span>.3.6.1.2.1.1.1.0
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Check MID Server status in ServiceNow</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># ServiceNow UI → MID Server → select MID Server → verify Status = Up</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>A proxy that opens HTTPS connections must use a certificate that the MID Server trusts.</p>
+<h2 id="from-the-mid-server-to-your-systems">From the MID Server to your systems<a class="headerlink" href="#from-the-mid-server-to-your-systems" title="Permanent link">&para;</a></h2>
+<p>Only open what you use:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Target</th>
+<th>Port</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Linux, Unix</td>
+<td>22 TCP</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>135 TCP, plus dynamic ports, usually 49152–65535</td>
+<td>WMI</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>5985 or 5986 TCP</td>
+<td>PowerShell remoting (WinRM)</td>
+</tr>
+<tr>
+<td>Network devices, printers</td>
+<td>161 UDP</td>
+<td>SNMP</td>
+</tr>
+<tr>
+<td>Storage and others with CIM</td>
+<td>5989 or 5988 TCP</td>
+<td>WBEM. Prefer 5989, it's encrypted</td>
+</tr>
+<tr>
+<td>vCenter, cloud, other APIs</td>
+<td>443 TCP</td>
+<td>REST</td>
+</tr>
+<tr>
+<td>Domain controllers</td>
+<td>636 TCP</td>
+<td>LDAPS</td>
+</tr>
+<tr>
+<td>Databases</td>
+<td>The database's port, such as 1433, 1521, 5432</td>
+<td>Only for imports with JDBC</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
+<h2 id="into-your-network">Into your network<a class="headerlink" href="#into-your-network" title="Permanent link">&para;</a></h2>
+<p>Nothing from the internet. Only if devices <strong>send</strong> something to the MID Server, such as SNMP traps (162 UDP), it has to be allowed inside your network.</p>
+<p>An <strong>LDAP connection without a MID Server</strong> would need access from the internet to your domain controller. Don't do that. Use single sign-on for signing in, and a MID Server for importing users.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From the MID Server on Linux:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://&lt;instance&gt;.service-now.com/<span class="w">      </span><span class="c1"># 200 or 302</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://install.service-now.com/<span class="w">         </span><span class="c1"># any number = reachable</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>linux01.example.com<span class="w"> </span><span class="m">22</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>win01.example.com<span class="w"> </span><span class="m">135</span>
+</code></pre></div>
+<p>On Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">instance</span><span class="p">&gt;.</span><span class="n">service-now</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">443</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Test-NetConnection</span> <span class="n">win01</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">135</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Connection refused</em></td>
+<td>Target reached, but nothing is listening there</td>
+</tr>
+<tr>
+<td><em>Timed out</em></td>
+<td>A firewall drops it, or the route is missing</td>
+</tr>
+<tr>
+<td>Certificate error</td>
+<td>Usually a proxy that opens the connection. <strong>Don't switch off the check</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>nc</code> can't really test SNMP because UDP doesn't answer. Use <code>snmpwalk</code> with version 3, or <em>Quick Discovery</em> in ServiceNow.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/c_MIDServerConnectionPrerequisites.html">Connection prerequisites</a></li>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerSystemRequirements.html">System requirements and certificate check</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">ServiceNow — Architecture</a></li>
-<li><a href="../../deploy/">ServiceNow — Deploy</a></li>
-<li><a href="../../operations/">ServiceNow — Operations</a></li>
+<li><a href="../integrations/">ServiceNow — Integration Patterns</a></li>
+<li><a href="../../deploy/">ServiceNow — Initial Instance Setup</a></li>
 </ul>
 
 
@@ -8243,7 +8106,7 @@ Firewall port reference for ServiceNow. ServiceNow is a SaaS platform — the pr
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

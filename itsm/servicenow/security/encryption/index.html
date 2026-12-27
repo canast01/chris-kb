@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="ServiceNow encryption: in transit, on disk, single fields with Column Level Encryption and the Key Management Framework, and safe storage of credentials.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow Encryption", "url": "https://chrisanastasiadis.com/itsm/servicenow/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow Encryption", "url": "https://chrisanastasiadis.com/itsm/servicenow/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow encryption: in transit, on disk, single fields with Column Level Encryption and the Key Management Framework, and safe storage of credentials.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="ServiceNow encryption: in transit, on disk, single fields with Column Level Encryption and the Key Management Framework, and safe storage of credentials." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="ServiceNow encryption: in transit, on disk, single fields with Column Level Encryption and the Key Management Framework, and safe storage of credentials." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/security/encryption/index.png" />
 </head>
   
@@ -7847,106 +7847,113 @@
 
 
 <h1 id="servicenow-encryption">ServiceNow Encryption<a class="headerlink" href="#servicenow-encryption" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// Verify TLS certificate validation is enforced for outbound calls</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">// System Properties → glide.http.ssl_check_cert = true (default)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">getProperty</span><span class="p">(</span><span class="s1">'glide.http.ssl_check_cert'</span><span class="p">)</span><span class="w">  </span><span class="c1">// Should return 'true'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1">// For a specific REST message — verify SSL is enforced</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">// System Web Services → Outbound → REST Messages</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1">// Open REST Message → HTTP Methods → SSL enforcement: Enforce SSL/TLS</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// Enable field encryption on a specific field</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">// Navigate to: Dictionary Entry for the field</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">// System Definition → Dictionary → find table/field</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">// Set: Encryption context = Default Encryption Context</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">// Example: encrypt the 'password' field on an integration table</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">// Table: u_integration_credentials</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">// Field: u_password</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">// In Dictionary: Encryption context → select encryption context</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// Script to list fields with encryption enabled</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">dictRec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideRecord</span><span class="p">(</span><span class="s1">'sys_dictionary'</span><span class="p">);</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nx">dictRec</span><span class="p">.</span><span class="nx">addQuery</span><span class="p">(</span><span class="s1">'encryption_type'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ENCRYPT'</span><span class="p">);</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nx">dictRec</span><span class="p">.</span><span class="nx">query</span><span class="p">();</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">dictRec</span><span class="p">.</span><span class="nx">next</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'Table: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">dictRec</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">' | Field: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">dictRec</span><span class="p">.</span><span class="nx">element</span><span class="p">);</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// Retrieve a credential programmatically (Script Include)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">credMgr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">CredentialResolver</span><span class="p">();</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kd">var</span><span class="w"> </span><span class="nx">creds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">credMgr</span><span class="p">.</span><span class="nx">getCredentials</span><span class="p">(</span><span class="s1">'basic'</span><span class="p">,</span><span class="w"> </span><span class="s1">'target-host.corp.example.com'</span><span class="p">);</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">// Returns: {user_name: '...', password: '...'}  — encrypted in transit within the instance</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># curl asks for the password or API token (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># List all discovery credentials via REST API</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://&lt;instance&gt;.service-now.com/api/now/table/discovery_credentials"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result[] | {name: .name, type: .type, active: .active}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// External credential resolver — CyberArk integration</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1">// Plugin: com.snc.integration.credential_resolver.cyberark</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">// System Properties:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">// credential_resolver.cyberark.url = https://cyberark.corp.example.com</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">// credential_resolver.cyberark.app_id = SNOW-Integration</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">// credential_resolver.cyberark.safe = SNOW-Credentials</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">// credential_resolver.cyberark.certificate = &lt;path to cert&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">// Enforce per REST message via script</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">sm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">sn_ws</span><span class="p">.</span><span class="nx">RESTMessageV2</span><span class="p">(</span><span class="s1">'MyIntegration'</span><span class="p">,</span><span class="w"> </span><span class="s1">'get_data'</span><span class="p">);</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nx">sm</span><span class="p">.</span><span class="nx">setEndpoint</span><span class="p">(</span><span class="s1">'https://api.corp.example.com/data'</span><span class="p">);</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nx">sm</span><span class="p">.</span><span class="nx">setHttpMethod</span><span class="p">(</span><span class="s1">'GET'</span><span class="p">);</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">// These are set in the UI on the REST Message record:</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">// Authentication Type: Basic | OAuth 2.0 | Mutual Authentication</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">// Mutual Authentication: Select certificate alias</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1">// Enforce SSL: true</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="kd">var</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sm</span><span class="p">.</span><span class="nx">execute</span><span class="p">();</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s1">'Status: '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">getStatusCode</span><span class="p">());</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Import a CA certificate into ServiceNow trust store</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Navigate to: System Definition → Certificates → New</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Type: CA certificate</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># PEM certificate: paste CA certificate PEM</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Import a client certificate for mTLS</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Navigate to: System Definition → Certificates → New</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Type: Client certificate</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># PEM certificate: paste client cert</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># PEM private key: paste private key (stored encrypted)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// Test SMTP configuration</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kd">var</span><span class="w"> </span><span class="nx">mailer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">GlideEmailOutbound</span><span class="p">();</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nx">mailer</span><span class="p">.</span><span class="nx">setSubject</span><span class="p">(</span><span class="s1">'Test email from ServiceNow'</span><span class="p">);</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nx">mailer</span><span class="p">.</span><span class="nx">setBody</span><span class="p">(</span><span class="s1">'TLS connectivity test'</span><span class="p">);</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nx">mailer</span><span class="p">.</span><span class="nx">addAddress</span><span class="p">(</span><span class="s1">'to'</span><span class="p">,</span><span class="w"> </span><span class="s1">'admin@corp.example.com'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Admin'</span><span class="p">);</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nx">mailer</span><span class="p">.</span><span class="nx">send</span><span class="p">();</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// ACL preventing export of sensitive tables</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1">// Name: read_sc_request.export</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1">// Operation: export (custom operation)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1">// Condition:</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'report_admin'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">gs</span><span class="p">.</span><span class="nx">hasRole</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">)</span>
-</code></pre></div></p>
-<p><img alt="ServiceNow Encryption diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-eedc25f5-05ff-3d8e-b799-8377e8838459.svg" /></p>
+<div class="kb-summary">
+Connections are always encrypted. For especially sensitive fields, you can add your own encryption, but it has a price in functions.
+
+*Applies to: ServiceNow, checked against the Brazil release*
+</div>
+
+<p><img alt="ServiceNow Encryption diagram: Browser, Instance, Field, encrypted, Disk, encrypted, MID Server, TLS, only for certain roles" src="kroki-generated-8e5448c1-5c97-346e-b876-7ddba1668e19.svg" /></p>
+<h2 id="which-protects-against-what">Which protects against what?<a class="headerlink" href="#which-protects-against-what" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Protects against</th>
+<th>Doesn't protect against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLS in transit</td>
+<td>Listening on the network</td>
+<td>Somebody who's signed in</td>
+</tr>
+<tr>
+<td>Disk or database encryption</td>
+<td>Stolen disks</td>
+<td>Anybody with access to the application</td>
+</tr>
+<tr>
+<td>Single fields</td>
+<td>Administrators and users <strong>without the role</strong></td>
+<td>Users with the role, and scripts that you allow</td>
+</tr>
+<tr>
+<td>Edge encryption</td>
+<td>ServiceNow itself sees no plain text</td>
+<td>Costs many functions and your own proxy</td>
+</tr>
+</tbody>
+</table>
+<p>Which of them is included depends on the contract. Ask your ServiceNow contact, and get it in writing for an audit.</p>
+<p><strong>First question: does it have to be in ServiceNow at all?</strong> What isn't stored doesn't have to be encrypted. Passwords, credit card numbers and medical data don't belong in tickets.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Role <code>security_admin</code> or <code>sn_kmf.admin</code>.</li>
+<li>Decide with the data protection team which fields need it.</li>
+<li><strong>Test everything that uses the field</strong>: reports, search, imports, integrations, flows.</li>
 </ul>
-<hr />
-<hr />
+<h2 id="encrypt-single-fields">Encrypt single fields<a class="headerlink" href="#encrypt-single-fields" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Give yourself <code>sn_kmf.admin</code> in the <em>Key Management Framework</em>.</li>
+<li>Create a <strong>cryptographic module</strong>: what's protected, with which method (AES-256).</li>
+<li>Key from ServiceNow or your own? With your own, <strong>you</strong> are responsible for not losing it.</li>
+<li><strong>Module access policy:</strong> which roles and which scripts may read it?</li>
+<li>Assign the field, and encrypt the existing data.</li>
+</ol>
+<p>What it costs you: searching, sorting, grouping and calculating with this field only work in a limited way. Integrations without the role get nothing or unreadable text.</p>
+<p><strong>If the key is lost, the data is lost.</strong> Write down who may delete or replace keys. Two people.</p>
+<h2 id="certificates-and-outgoing-connections">Certificates and outgoing connections<a class="headerlink" href="#certificates-and-outgoing-connections" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.glide.communications.httpclient.verify_hostname</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>com.glide.communications.httpclient.verify_revoked_certificate</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>com.glide.communications.trustmanager_trust_all</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>If a connection to an internal system fails because of its certificate: upload <strong>your company's root certificate</strong> in <strong>System Definition</strong> → <strong>Certificates</strong>. Never set <em>trust all</em>: then ServiceNow accepts every certificate, also an attacker's.</p>
+<h2 id="credentials">Credentials<a class="headerlink" href="#credentials" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Accounts for Discovery and integrations belong in <strong>Connections &amp; Credentials</strong>, never in scripts, properties or descriptions.</li>
+<li>Better still: they stay in your own vault, such as CyberArk or HashiCorp Vault, and the <strong>MID Server</strong> collects them there (<em>external credential storage</em>). Then they're never in ServiceNow.</li>
+<li>For Discovery: a separate account that can only read.</li>
+<li>On the MID Server, <code>config.xml</code> contains its password. The program encrypts it at the first start. Check it, and restrict the file to the service account.</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> User without the role sees asterisks or nothing, also in reports, exports and through the API</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> User with the role can work with it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Integrations still run</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rotation of the key was tested on a test instance</li>
+</ul>
+<p>Find secrets that somebody wrote into tickets: search the work notes for words such as <code>password</code>, <code>BEGIN PRIVATE KEY</code> or <code>AKIA</code>. <strong>Replace what you find.</strong> Deleting the text isn't enough: it's in the history, in mails and in backups.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/platform-encryption/explore-kmf.html">Key Management Framework</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/exploring-column-level-encryption.html">Column Level Encryption</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/full-disk-encryption.html">Full disk encryption</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-verify-certificate-chain-and-hostname.html">Certificate chain and host name</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Servicenow — Hardening</a></li>
-<li><a href="../authentication/">Servicenow — Authentication</a></li>
-<li><a href="../access-control/">Servicenow — Access Control</a></li>
+<li><a href="../hardening/">ServiceNow Hardening</a></li>
+<li><a href="../authentication/">ServiceNow Authentication</a></li>
 </ul>
 
 
@@ -7970,7 +7977,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 11:40:31 UTC"><span class="timeago" datetime="2026-12-02T11:40:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 11:40:31 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

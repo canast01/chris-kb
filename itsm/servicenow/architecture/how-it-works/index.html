@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ServiceNow is delivered as a multi-instance SaaS platform running on dedicated infrastructure per customer. Each customer receives isolated database...">
+        <meta name="description" content="How ServiceNow works: separate instances, tables that inherit fields, access rules, business rules and flows, update sets, and the MID Server queue.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — How It Works", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow is delivered as a multi-instance SaaS platform running on dedicated infrastructure per customer. Each customer receives isolated database...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — How It Works", "url": "https://chrisanastasiadis.com/itsm/servicenow/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ServiceNow works: separate instances, tables that inherit fields, access rules, business rules and flows, update sets, and the MID Server queue.", "dateModified": "2026-12-27", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — How It Works - Chris KB" />
-<meta property="og:description" content="ServiceNow is delivered as a multi-instance SaaS platform running on dedicated infrastructure per customer. Each customer receives isolated database..." />
+<meta property="og:description" content="How ServiceNow works: separate instances, tables that inherit fields, access rules, business rules and flows, update sets, and the MID Server queue." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — How It Works - Chris KB" />
-<meta property="twitter:description" content="ServiceNow is delivered as a multi-instance SaaS platform running on dedicated infrastructure per customer. Each customer receives isolated database..." />
+<meta property="twitter:description" content="How ServiceNow works: separate instances, tables that inherit fields, access rules, business rules and flows, update sets, and the MID Server queue." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/architecture/how-it-works/index.png" />
 </head>
   
@@ -7816,99 +7816,128 @@
 
 <h1 id="servicenow-how-it-works">ServiceNow — How It Works<a class="headerlink" href="#servicenow-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ServiceNow is delivered as a multi-instance SaaS platform running on dedicated infrastructure per customer. Each customer receives isolated database, application, and storage layers — there is no shared compute between tenants.
+Almost everything in ServiceNow is a record in a table: incidents, users, servers, and even rules and forms.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<hr />
-<h2 id="multi-instance-cloud-model">Multi-Instance Cloud Model<a class="headerlink" href="#multi-instance-cloud-model" title="Permanent link">&para;</a></h2>
+<p><img alt="ServiceNow — How It Works diagram: Browser, mobile app, Instance, Application, Database, ECC queue, MID Server, Your servers, HTTPS" src="kroki-generated-ce4bf6c5-6738-3092-ac66-faf8c96609ed.svg" /></p>
+<h2 id="instances">Instances<a class="headerlink" href="#instances" title="Permanent link">&para;</a></h2>
+<p>Each customer gets their own instances with their own database. Several are usual:</p>
 <table>
 <thead>
 <tr>
-<th>Characteristic</th>
-<th>Detail</th>
+<th>Instance</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Database engine</td>
-<td>MariaDB (MySQL-compatible)</td>
+<td>Development</td>
+<td>Build and try</td>
 </tr>
 <tr>
-<td>App server</td>
-<td>Java / Jetty</td>
+<td>Test</td>
+<td>Check with users, rehearse upgrades</td>
 </tr>
 <tr>
-<td>Storage</td>
-<td>SAN-backed, encrypted at rest</td>
-</tr>
-<tr>
-<td>Redundancy</td>
-<td>Active-active within a data center zone</td>
-</tr>
-<tr>
-<td>Regions</td>
-<td>Americas, EMEA, AP-Southeast, GovCloud</td>
-</tr>
-<tr>
-<td>SLA</td>
-<td>99.8% uptime (standard), 99.95% (Hi)</td>
+<td>Production</td>
+<td>Real work</td>
 </tr>
 </tbody>
 </table>
-<p>Each instance receives a URL in the form <code>https://&lt;instance-name&gt;.service-now.com</code>.</p>
-<hr />
-<h2 id="instance-hierarchy">Instance Hierarchy<a class="headerlink" href="#instance-hierarchy" title="Permanent link">&para;</a></h2>
-<p>Most enterprise deployments maintain a minimum of three instances arranged in a promotion pipeline:</p>
-<p><img alt="Instance Hierarchy" src="../../../../assets/itsm-servicenow-architecture-how-it-works-mermaid-svg.svg" /></p>
+<p>Changes to settings go from left to right, <strong>data</strong> goes from production back to the others by <a href="../../operations/backup-restore/">cloning</a>. Never build directly in production.</p>
+<h2 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h2>
+<p>Tables inherit from each other. <em>Incident</em>, <em>Change Request</em> and <em>Problem</em> extend the table <em>Task</em>. That's why all of them have a number, a state, <em>Assigned to</em> and work notes.</p>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>Owner</th>
-<th>Duration</th>
+<th>Table</th>
+<th>Content</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Release notes review</td>
-<td>Platform team</td>
-<td>1 week</td>
+<td><code>task</code></td>
+<td>Parent of all work</td>
 </tr>
 <tr>
-<td>Dev upgrade + testing</td>
-<td>Platform team + developers</td>
-<td>2–3 weeks</td>
+<td><code>incident</code>, <code>change_request</code>, <code>problem</code></td>
+<td>The processes</td>
 </tr>
 <tr>
-<td>UAT upgrade + sign-off</td>
-<td>Business stakeholders</td>
-<td>1–2 weeks</td>
+<td><code>sys_user</code>, <code>sys_user_group</code></td>
+<td>People and groups</td>
 </tr>
 <tr>
-<td>Production upgrade scheduling</td>
-<td>ServiceNow + customer</td>
-<td>1 week</td>
+<td><code>cmdb_ci</code></td>
+<td>Devices and services</td>
 </tr>
 <tr>
-<td>Production upgrade window</td>
-<td>ServiceNow (automated)</td>
-<td>2–4 hours</td>
-</tr>
-<tr>
-<td>Post-upgrade validation</td>
-<td>Platform team</td>
-<td>1 day</td>
+<td><code>sys_dictionary</code></td>
+<td>Definition of all fields</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Type <code>incident.list</code> in the navigator and press Enter: it opens the list of a table directly.</p>
+<p>Each record has a <strong>sys_id</strong>, 32 characters that never change. Numbers such as <code>INC0012345</code> are for people, the <code>sys_id</code> is for programs.</p>
+<h2 id="what-happens-when-a-record-is-saved">What happens when a record is saved?<a class="headerlink" href="#what-happens-when-a-record-is-saved" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>In the browser:</strong> UI policies and client scripts, for example mandatory fields.</li>
+<li><strong>On the server:</strong> <a href="../../security/access-control/">access rules</a>, then <em>business rules</em>, before and after saving.</li>
+<li><strong>In the background:</strong> flows, notifications, SLAs.</li>
+</ol>
+<p>A check in the browser is only convenience. A program that uses the API never sees it. <strong>Everything that matters must be checked on the server.</strong></p>
+<h2 id="flows-business-rules-scripts">Flows, business rules, scripts<a class="headerlink" href="#flows-business-rules-scripts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flow Designer</td>
+<td>Processes with several steps, approvals, connections. The first choice</td>
+</tr>
+<tr>
+<td>Business rule</td>
+<td>A small check or calculation at the moment of saving</td>
+</tr>
+<tr>
+<td>Client script, UI policy</td>
+<td>Help while filling in a form</td>
+</tr>
+<tr>
+<td>Scheduled job</td>
+<td>Something regular</td>
+</tr>
+</tbody>
+</table>
+<p>The more standard functions you use, the easier every upgrade will be.</p>
+<h2 id="update-sets">Update sets<a class="headerlink" href="#update-sets" title="Permanent link">&para;</a></h2>
+<p>They collect changes to <strong>settings</strong>, such as forms, rules and scripts, to move them to another instance. Data, such as users, groups and CIs, isn't included.</p>
+<ol>
+<li>Create an update set with a clear name and select it. <strong>Never work in <em>Default</em>.</strong></li>
+<li>Build.</li>
+<li>Set it to <em>Complete</em>.</li>
+<li>In the target instance: retrieve, <strong>Preview</strong>, solve each problem, <strong>Commit</strong>.</li>
+</ol>
+<p>Several belong together? Put them in a batch, so that the order is right.</p>
+<h2 id="mid-server">MID Server<a class="headerlink" href="#mid-server" title="Permanent link">&para;</a></h2>
+<p>A small Java program in your network. It asks the instance for work, does it and sends back the result. The instance never connects to your network. More: <a href="../integrations/">Integrations</a> and <a href="../ports/">Ports</a>.</p>
+<h2 id="upgrades">Upgrades<a class="headerlink" href="#upgrades" title="Permanent link">&para;</a></h2>
+<p>New releases are named after places, in alphabetical order: Xanadu, Yokohama, Zurich, and then again from A: Australia, Brazil. How it's done: <a href="../../operations/install-upgrade/">Install &amp; Upgrade</a>.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://www.servicenow.com/docs/r/servicenow-platform/mid-server/r_MIDServerSystemRequirements.html">MID Server requirements</a></li>
+<li><a href="https://www.servicenow.com/docs/r/platform-administration/exploring-instance-clone.html">Cloning</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Servicenow — Design Standards</a></li>
-<li><a href="../integrations/">Servicenow — Integrations</a></li>
-<li><a href="../../deploy/">Servicenow — Deploy</a></li>
+<li><a href="../design-standards/">ServiceNow — ITSM Standards</a></li>
+<li><a href="../../learning-path/">ServiceNow — Learning Path</a></li>
 </ul>
 
 
@@ -7932,7 +7961,7 @@ ServiceNow is delivered as a multi-instance SaaS platform running on dedicated i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     

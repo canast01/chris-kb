@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for ServiceNow ITSM. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="ServiceNow learning path: for people who work on tickets and for administrators, with exercises on a free developer instance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Learning Path", "url": "https://chrisanastasiadis.com/itsm/servicenow/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for ServiceNow ITSM. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Learning Path", "url": "https://chrisanastasiadis.com/itsm/servicenow/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow learning path: for people who work on tickets and for administrators, with exercises on a free developer instance.", "dateModified": "2026-12-27", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ServiceNow — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for ServiceNow ITSM. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="ServiceNow learning path: for people who work on tickets and for administrators, with exercises on a free developer instance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/servicenow/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ServiceNow — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for ServiceNow ITSM. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="ServiceNow learning path: for people who work on tickets and for administrators, with exercises on a free developer instance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/servicenow/learning-path/index.png" />
 </head>
   
@@ -7571,88 +7571,112 @@
 
 <h1 id="servicenow-learning-path">ServiceNow — Learning Path<a class="headerlink" href="#servicenow-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for ServiceNow ITSM. Follow these stages in order to build a complete mental model before working with it in production.
+What to read in which order, depending on whether you work **with** ServiceNow or look after the platform.
 
-*Applies to: ServiceNow*
+*Applies to: ServiceNow, checked against the Brazil release*
 </div>
 
-<p><img alt="ServiceNow — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-1617218b-d761-35b9-ad4b-a71bfb5fb85a.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Table model, CMDB, update set discipline | 4–5 h |
-| 2 — Deployment | Update set promotion, Discovery, catalog | 2–3 h |
-| 3 — Operations | ITSM process health, MID Server, SLAs | ongoing |
-| 4 — Security | ACLs, SSO, OAuth, audit log | 2–3 h |
-| 5 — Troubleshooting | Flow history, sys_log, MID Server logs | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand ServiceNow's table-based data model, the CMDB as a single source of truth, and how ITSM modules relate to each other through the Now Platform.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — multi-tenant SaaS instance architecture, table inheritance model (<code>Task</code> → <code>Incident</code>, <code>Change_Request</code>, <code>Problem</code>), CMDB CI class hierarchy and relationship types, and the Now Platform application framework (Business Rules, Client Scripts, UI Policies, Script Includes)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — CMDB class hierarchy design for your environment, update set discipline (always develop in a named update set, never in Default), and naming conventions for catalog items, flows, and script includes</li>
-<li><a href="../architecture/integrations/">Integrations</a> — IntegrationHub spokes (AWS, Azure, Jira, Slack), MID Server for on-premises Discovery and integrations, outbound REST/SOAP messages from ServiceNow, and inbound REST (Table API, Scripted REST) for external systems</li>
+<p><img alt="ServiceNow — Learning Path diagram: Everybody: how it works, I work with it: incidents, changes, I run it: setup, security, operations" src="kroki-generated-ba6d819d-7282-3fb4-abc9-1f10b51d81e9.svg" /></p>
+<h2 id="for-everybody-one-hour">For everybody: one hour<a class="headerlink" href="#for-everybody-one-hour" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: tables, records, states</li>
+<li><a href="../architecture/design-standards/">Standards</a>: priorities and names</li>
+</ol>
+<h2 id="work-with-tickets">Work with tickets<a class="headerlink" href="#work-with-tickets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Read</th>
+<th>Then you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="../incident-management/triage/">Incident Triage</a>, <a href="../incident-management/impact/">Impact</a></td>
+<td>Set the right priority and group</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../incident-management/resolution/">Resolution</a>, <a href="../incident-management/communications/">Communications</a></td>
+<td>Resolve it and inform people</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../change-management/change-request/">Change Request</a>, <a href="../change-management/deployment-procedure/">Deployment Procedure</a>, <a href="../change-management/backout-plan/">Backout Plan</a></td>
+<td>Write a change that gets approved</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../maintenance-windows/">Maintenance Windows</a></td>
+<td>Plan an interruption</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../templates/">Templates</a></td>
+<td>Save time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="run-the-platform">Run the platform<a class="headerlink" href="#run-the-platform" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Read</th>
+<th>Then you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="../deploy/">Initial Instance Setup</a>, <a href="../architecture/ports/">Ports</a></td>
+<td>Set up an instance and a MID Server</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../security/authentication/">Authentication</a>, <a href="../security/access-control/">Access Control</a></td>
+<td>Control who may do what</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../asset-inventory/cmdb/">CMDB</a>, <a href="../asset-inventory/configuration-management/">Configuration Management</a></td>
+<td>Keep the inventory correct</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../architecture/integrations/">Integrations</a>, <a href="../operations/cli-reference/">CLI Reference</a></td>
+<td>Connect other systems</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/backup-restore/">Backup &amp; Restore</a>, <a href="../operations/install-upgrade/">Install &amp; Upgrade</a></td>
+<td>Keep it running</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="../troubleshooting/common-issues/">Common Issues</a>, <a href="../troubleshooting/diagnostics/">Diagnostics</a></td>
+<td>Find errors</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice<a class="headerlink" href="#practice" title="Permanent link">&para;</a></h2>
+<p>Get a free instance at <a href="https://developer.servicenow.com/">developer.servicenow.com</a>, and don't put any real data in it.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create an incident, change impact and urgency, and watch the priority</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Impersonate a user without a role: what do they see?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create a normal change and take it through all states</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Add a field to a form in an update set</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Write an access rule for this field and test it with two users</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Read an incident with <code>curl</code> and OAuth</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Look at the relationships of a server in the dependency view</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Build a small flow: with priority 1, a task is created</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
-<ul>
-<li>Everything in ServiceNow is a table record — incidents, changes, users, CI items, and even application metadata are rows in tables</li>
-<li>Update sets capture configuration changes (not data) and are the transport mechanism for promoting changes between dev → test → prod instances</li>
-<li>The CMDB is only as reliable as Discovery and its data quality — a CMDB with stale or wrong CIs will actively mislead incident and change processes</li>
-<li>Business Rules fire on server-side events; Client Scripts fire in the browser — mixing them up causes bugs that are hard to reproduce</li>
-</ul>
-<p><strong>Why first</strong>: ServiceNow is a platform, not just a ticket tool. Understanding the table model and CMDB relationships before customising prevents data model debt that is expensive to unwind later.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Promote changes through dev → test → prod using update sets safely, and configure Discovery for automatic CMDB population.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — update set creation (scope, description), remote update set retrieval, preview (conflict resolution), and commit on the target instance; MID Server installation on Windows/Linux and probe/sensor configuration; and Service Catalog item publication flow</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — ServiceNow release upgrade procedure (Family upgrade), pre-upgrade skipped record review, plugin activation, post-upgrade validation checklist, and instance clone for upgrade testing</li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Never make configuration changes directly on the production instance — always develop in dev, promote via update set through test, then to prod</li>
-<li>Preview update sets in the target instance before committing — conflicts must be resolved manually if the same record was modified in both instances</li>
-<li>Run Discovery against a lab environment first to tune CI class mapping and identifier rules before enabling it in production</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep ITSM processes running smoothly — managing incidents, changes, and the CMDB on a daily basis with visibility into platform health.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; instance performance metrics (Admin → Stats), MID Server online status, Discovery schedule last run and CI count, SLA breach risk (near-breach incidents), integration health (IntegrationHub activity), and open change windows</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — Table API REST calls (<code>GET /api/now/table/incident</code>), <code>sys_id</code> lookup patterns, bulk import via Transform Maps and Data Sources, and scripted background jobs via <code>Scripts - Background</code></li>
-<li><a href="../operations/procedures/">Procedures</a> — incident creation and priority escalation, change request approval routing, CMDB CI update via Discovery or manual correction, Flow Designer flow activation and testing, and scheduled report configuration</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — ServiceNow managed clone procedure (prod → dev/test), update set XML export for configuration backup, and data export via scheduled reports to SFTP or S3</li>
-<li><a href="../operations/scripts/">Scripts</a> — Business Rule templates, Script Include reusable utility classes, Scheduled Script Execution for maintenance tasks, and REST API automation wrappers for external integrations</li>
-</ul>
-<p><strong>Daily rhythm</strong>: Instance health → MID Server status → SLA near-breach list → open change approvals → Discovery schedule outcomes.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce role-based access to ITSM data, protect integration credentials, and audit all platform configuration changes.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — ACL (Access Control List) rules for table/field/record-level access, role assignment (<code>sys_user_has_role</code>), user criteria for Service Portal widget visibility, and data classification label enforcement</li>
-<li><a href="../security/authentication/">Authentication</a> — SAML 2.0 / OIDC SSO configuration (Multi-Provider SSO plugin), MFA enforcement, OAuth 2.0 provider configuration for inbound integrations, and service account management with API key rotation</li>
-<li><a href="../security/encryption/">Encryption</a> — HTTPS-only instance access (TLS 1.2+), credential storage in Connection &amp; Credential Aliases (not hardcoded in scripts), and field-level encryption for PII attributes using the Encrypted Fields plugin</li>
-<li><a href="../security/hardening/">Hardening</a> — High Security Plugin settings (session timeout, failed login lockout, password policy), audit log (<code>sys_audit</code>) retention and SIEM export, IP allowlisting for admin UI access, and Security Jump Start assessment findings remediation</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose broken flows, failed integrations, Discovery issues, and performance degradation without impacting live ITSM processes.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Flow not triggering (trigger condition or active flag), MID Server offline (service stopped or certificate expired), Discovery creating duplicate CIs (identifier rules), SLA not pausing on Hold state (SLA condition error), and email inbound not creating incidents (inbound action rules)</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Flow Designer execution history (execution detail per step), MID Server log (<code>agent/logs/agent0.log</code>), <code>sys_log</code> table for Business Rule errors, REST API tester (<code>/api/now/table/</code> in browser), instance performance analytics for slow queries, and <code>Script Debugger</code> for server-side code</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — ServiceNow Support case on the Hi Portal (severity 1–4), Instance Clone for issue reproduction without impacting production, HAR file capture for browser-side issues, and CSM (Customer Success Manager) escalation for business-critical platform failures</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the platform table model, CMDB relationships, and how Flows and Business Rules fire under normal conditions.</p>
-<hr />
+<p>If you can explain <strong>why</strong> a user doesn't see a field, you've understood the most important part.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Servicenow — Deploy</a></li>
-<li><a href="../operations/procedures/">Servicenow — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Servicenow — Common Issues</a></li>
+<li><a href="../operations/faq/">ServiceNow — Frequently Asked Questions</a></li>
 </ul>
 
 
@@ -7676,7 +7700,7 @@ Recommended reading order for ServiceNow ITSM. Follow these stages in order to b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 27, 2026 17:21:44 UTC"><span class="timeago" datetime="2026-12-27T17:21:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 27, 2026 17:21:44 UTC">2026-12-27</span>
   </span>
 
     
