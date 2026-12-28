@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-27 — Summary boxes display correctly
+
+- The summary box at the top of each page now shows formatting properly. Before, about 2,300 pages showed raw asterisks around the product version, and some links, tables and diagrams in these boxes didn't work.
+- Eight runbooks and reference pages had a squashed, cut-off table in that box. They now have a short summary, and the full table is still on the page.
+- The cards on [Capacity Planning](reference/capacity-planning/index.md) display correctly.
+
 ### 2026-12-27 — ServiceNow operations and troubleshooting
 
 - The last 13 ServiceNow pages are rewritten: [operations](itsm/servicenow/operations/index.md) and [troubleshooting](itsm/servicenow/troubleshooting/index.md).

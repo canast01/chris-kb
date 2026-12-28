@@ -1,11 +1,13 @@
 ---
 tags:
   - reference
-description: "![High Availability Design Overview](../../../../assets/high-availability-design-overview.svg)"
+description: "High availability design across compute, storage, networking and applications."
 ---
 # High Availability Design
 
 <div class="kb-summary">
+High availability design across compute, storage, networking and applications.
+
 ![High Availability Design Overview](../../../../assets/high-availability-design-overview.svg)
 
 *Applies to: vSphere 7.x / 8.x*

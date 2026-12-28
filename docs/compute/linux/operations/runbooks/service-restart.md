@@ -2,13 +2,13 @@
 tags:
   - linux
   - operations
-description: "| Field | Value | |---|---| | Risk | Low–Medium | | Approval | Notify service owner; standard change for planned restarts | | Estimated time | 5–20..."
+description: "How to restart a Linux service in a controlled way, with checks before and after."
 ---
 # Service Restart Runbook
 
 
 <div class="kb-summary">
-| Field | Value | |---|---| | Risk | Low–Medium | | Approval | Notify service owner; standard change for planned restarts | | Estimated time | 5–20 minutes | | Impact | Service unavailable during restart (seconds to minutes depending on startup time) |
+How to restart a Linux service in a controlled way, with checks before and after.
 
 *Applies to: RHEL / Ubuntu LTS*
 </div>

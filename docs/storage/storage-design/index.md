@@ -2,11 +2,13 @@
 tags:
   - storage
   - architecture
-description: "![Storage Design Overview](../../assets/storage-design-overview.svg)"
+description: "Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity."
 ---
 # Storage Design
 
 <div class="kb-summary">
+Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity.
+
 ![Storage Design Overview](../../assets/storage-design-overview.svg)
 </div>
 

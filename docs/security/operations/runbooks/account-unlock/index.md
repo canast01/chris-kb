@@ -2,12 +2,12 @@
 tags:
   - operations
   - security
-description: "| Field | Value | |---|---| | Risk | Low | | Approval | Verify requester identity — no change ticket required for standard user accounts | | Estimated..."
+description: "How to unlock a user account safely, starting with verifying who is asking."
 ---
 # Account Unlock Runbook
 
 <div class="kb-summary">
-| Field | Value | |---|---| | Risk | Low | | Approval | Verify requester identity — no change ticket required for standard user accounts | | Estimated time | 5–15 minutes | | Impact | User regains access; no service disruption |
+How to unlock a user account safely, starting with verifying who is asking.
 </div>
 
 | Field | Value |

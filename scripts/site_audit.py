@@ -1063,6 +1063,23 @@ if _missing_applies:
     if not FULL and len(_missing_applies) > 12:
         warn(issues, f'... and {len(_missing_applies)-12} more (run --full)')
 
+# Found 2026-12-27: Markdown in kb-summary boxes was never formatted, so 2,339 pages
+# showed raw asterisks. hooks/kb_summary.py plus md_in_html fix that at build time.
+_mk45 = open(os.path.join(REPO, 'mkdocs.yml'), encoding='utf-8').read()
+for _need in ('  - md_in_html\n', '  - hooks/kb_summary.py\n'):
+    if _need not in _mk45:
+        warn(issues, f'mkdocs.yml: "{_need.strip()}" missing, summary boxes would show raw Markdown')
+# Same day: tables squashed onto one line in boxes, and raw tables/images as search descriptions.
+for _path in all_md():
+    _c = open(_path, errors='replace').read()
+    _rel = os.path.relpath(_path, DOCS)
+    _m = re.search(r'\A---\n.*?^description: *([^\n]*)$.*?^---$', _c, re.S | re.M)
+    if _m and re.search(r'\|-{3}|!\[', _m.group(1)):
+        warn(issues, f'{_rel}: description contains a raw table or image')
+    for _b in re.findall(r'<div class="kb-summary">(.*?)</div>', _c, re.S):
+        if re.search(r'\| \|-{3}', _b):
+            warn(issues, f'{_rel}: table squashed onto one line in the summary box')
+
 
 # ── Check 46: Health-check pages missing bash command blocks ─────────────────
 issues = check(46, 'Health-check pages missing executable bash command blocks')

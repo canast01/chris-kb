@@ -4,7 +4,7 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "| Field | Value | |---|---| | Risk | Low — read-only capacity audit; no changes made during the review step | | Approval | No change required for the..."
+description: "How to review vSAN capacity, with the approval, time and impact."
 ---
 # vSAN Capacity Review Runbook
 

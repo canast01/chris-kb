@@ -4,7 +4,7 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "| Field | Value | |---|---| | Risk | Low — read-only operation on the VCSA | | Approval | No formal change required for scheduled backups; ad-hoc backup..."
+description: "How to run a file-based backup of vCenter, with the risk, approval and impact."
 ---
 # vCenter File-Based Backup Runbook
 

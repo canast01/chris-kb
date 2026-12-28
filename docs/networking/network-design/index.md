@@ -1,11 +1,13 @@
 ---
 tags:
   - networking
-description: "![Network Design Overview](../../assets/network-design-overview.svg)"
+description: "Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers."
 ---
 # Network Design
 
 <div class="kb-summary">
+Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.
+
 ![Network Design Overview](../../assets/network-design-overview.svg)
 </div>
 

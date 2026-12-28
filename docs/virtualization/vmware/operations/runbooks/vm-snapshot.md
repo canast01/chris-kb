@@ -2,12 +2,12 @@
 tags:
   - operations
   - vmware
-description: "| Field | Value | |---|---| | Risk | Low (taking) / Medium (removing) | | Approval | No formal change required to take; revert requires change ticket | |..."
+description: "How to take, revert and remove VM snapshots. Snapshots are not backups."
 ---
 # VM Snapshot Runbook
 
 <div class="kb-summary">
-| Field | Value | |---|---| | Risk | Low (taking) / Medium (removing) | | Approval | No formal change required to take; revert requires change ticket | | Estimated time | 2–5 minutes to create; 10–30 minutes to remove (consolidation) | | Impact | None during creation (brief I/O s
+How to take, revert and remove VM snapshots. Snapshots are not backups.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>

@@ -4,7 +4,7 @@ tags:
   - operations
   - vmware
   - vsphere-8
-description: "| Field | Value | |---|---| | Risk | Medium — VMs migrated off host; cluster capacity temporarily reduced | | Approval | Change ticket required for..."
+description: "How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for."
 ---
 # ESXi Host Maintenance Mode Runbook
 

@@ -1,12 +1,12 @@
 ---
 tags:
   - reference
-description: "| Product | FQDN | Certificate Type | Issuer | Expiration | Owner | Last Renewed | Next Review | |---|---|---|---|---|---|---|---| | vCenter |..."
+description: "Inventory template for VMware certificates: product, host name, type, issuer, expiry date and owner."
 ---
 # VMware Certificate Inventory
 
 <div class="kb-summary">
-| Product | FQDN | Certificate Type | Issuer | Expiration | Owner | Last Renewed | Next Review | |---|---|---|---|---|---|---|---| | vCenter | vcenter.domain.local | Machine SSL | VMCA | YYYY-MM-DD | infra-team | YYYY-MM-DD | YYYY-MM-DD | | vCenter | vcenter.domain.local | STS |
+Inventory template for VMware certificates: product, host name, type, issuer, expiry date and owner.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>

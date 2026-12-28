@@ -2,13 +2,13 @@
 tags:
   - linux
   - operations
-description: "| Field | Value | |---|---| | Risk | Medium | | Approval | Change ticket required; maintenance window recommended for production | | Estimated time |..."
+description: "How to reboot a Linux server in a controlled way, with checks before and after."
 ---
 # Server Reboot Runbook
 
 
 <div class="kb-summary">
-| Field | Value | |---|---| | Risk | Medium | | Approval | Change ticket required; maintenance window recommended for production | | Estimated time | 15–30 minutes (excludes application validation) | | Impact | Server and hosted services unavailable during reboot |
+How to reboot a Linux server in a controlled way, with checks before and after.
 
 *Applies to: RHEL / Ubuntu LTS*
 </div>

@@ -2,7 +2,7 @@
 tags:
   - operations
   - vmware
-description: "| Field | Value | |---|---| | Risk | High — certificate replacement causes brief service interruption; all agents must re-register | | Approval | Change..."
+description: "How to rotate vCenter certificates, with the risk, approval and service interruption to plan for."
 ---
 # vCenter Certificate Rotation Runbook
 

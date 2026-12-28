@@ -8,28 +8,29 @@ tags:
 
 # Capacity Planning Reference
 
-!!! summary "kb-summary"
-    Sizing formulas, rules of thumb, and worksheets for compute, storage, and network capacity planning.
+<div class="kb-summary">
+Sizing formulas, rules of thumb, and worksheets for compute, storage, and network capacity planning.
+</div>
 
 <div class="kb-grid" markdown>
 <div class="kb-card" markdown>
 
-**Compute** — CPU and memory sizing formulas for mixed, VDI, and latency-sensitive workloads with HA headroom built in.
+**Compute** CPU and memory sizing formulas for mixed, VDI, and latency-sensitive workloads with HA headroom built in.
 
 </div>
 <div class="kb-card" markdown>
 
-**Storage** — vSAN usable capacity tables, thin provisioning limits, snapshot overhead rules, and dedup/compression savings estimates.
+**Storage** vSAN usable capacity tables, thin provisioning limits, snapshot overhead rules, and dedup/compression savings estimates.
 
 </div>
 <div class="kb-card" markdown>
 
-**Network** — Bandwidth estimates for vSAN, NFS/iSCSI, and FC/FCoE, with per-host and per-port rules of thumb.
+**Network** Bandwidth estimates for vSAN, NFS/iSCSI, and FC/FCoE, with per-host and per-port rules of thumb.
 
 </div>
 <div class="kb-card" markdown>
 
-**Worksheet** — Blank-fillable table for current, 12-month, and 36-month projections across every resource dimension.
+**Worksheet** Blank-fillable table for current, 12-month, and 36-month projections across every resource dimension.
 
 </div>
 </div>

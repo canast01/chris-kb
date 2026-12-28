@@ -2,13 +2,13 @@
 tags:
   - linux
   - operations
-description: "| Field | Value | |---|---| | Risk | Low–Medium | | Approval | Standard change; confirm with app owner before deleting unfamiliar files | | Estimated time..."
+description: "How to find what is filling a Linux disk and free space without deleting files that are still needed."
 ---
 # Disk Space Cleanup Runbook
 
 
 <div class="kb-summary">
-| Field | Value | |---|---| | Risk | Low–Medium | | Approval | Standard change; confirm with app owner before deleting unfamiliar files | | Estimated time | 20–45 minutes | | Impact | No downtime expected; log deletion may affect audit trails |
+How to find what is filling a Linux disk and free space without deleting files that are still needed.
 
 *Applies to: RHEL / Ubuntu LTS*
 </div>
